@@ -27,7 +27,8 @@ export function Sheet({
       ref={ref}
       className={wide ? 'sheet sheet-wide' : 'sheet'}
       aria-label={title}
-      onClose={onClose}
+      // React passes a nested dialog's close event up the tree; only our own dialog closing counts.
+      onClose={(e) => e.target === e.currentTarget && onClose()}
       onClick={(e) => e.target === ref.current && onClose()}
     >
       {open && (

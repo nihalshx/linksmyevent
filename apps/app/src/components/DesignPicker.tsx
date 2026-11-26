@@ -1,7 +1,7 @@
 import type { EventContent } from '@linksmyevent/content'
 import type { TemplateInfo } from '../lib/types'
 import { names } from '../lib/words'
-import { Icon } from './Icon'
+import { Icon } from '@linksmyevent/ui'
 
 /** A small drawing of a design's cover in its own colours, with the couple's names on it. */
 export function DesignCard({

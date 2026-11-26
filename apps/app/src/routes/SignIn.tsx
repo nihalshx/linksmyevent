@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { Logo } from '../components/Icon'
+import { Logo } from '@linksmyevent/ui'
 import { api, ApiError } from '../lib/api'
 import { loadTurnstile, TURNSTILE_SITE_KEY } from '../lib/turnstile'
 

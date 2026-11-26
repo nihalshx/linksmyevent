@@ -1,8 +1,7 @@
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router'
 import { ApiError } from '../lib/api'
 import { useCurrentEventId, useEvent, useMe } from '../lib/queries'
-import { Icon, Logo, type IconName } from './Icon'
-import { Loading } from './States'
+import { Icon, type IconName, Loading, Logo } from '@linksmyevent/ui'
 
 /** Plain words for the tabs (golden rule 8). */
 const TABS: { to: string; label: string; icon: IconName }[] = [

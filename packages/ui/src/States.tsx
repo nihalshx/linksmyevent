@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ApiError } from '../lib/api'
+import { ApiError } from './api'
 import { Icon, type IconName } from './Icon'
 
 export function Loading({ label = 'Loading' }: { label?: string }) {

@@ -20,11 +20,8 @@ import { SECTION_LABELS, publishProblems, type EventContent, type Section } from
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { DesignCard, PaletteDots, sortForOccasion } from '../components/DesignPicker'
-import { Icon } from '../components/Icon'
+import { errorMessage, ErrorState, Icon, Loading, Sheet, useToast } from '@linksmyevent/ui'
 import { Preview } from '../components/Preview'
-import { Sheet } from '../components/Sheet'
-import { ErrorState, Loading, errorMessage } from '../components/States'
-import { useToast } from '../components/Toast'
 import { useCurrentEventId, useEvent, usePublish, useSaveContent, useTemplates } from '../lib/queries'
 
 /** True on screens wide enough to show the preview beside the list (matches .editor-preview CSS). */

@@ -1,8 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { Logo } from '../components/Icon'
-import { useToast } from '../components/Toast'
+import { Logo, useToast } from '@linksmyevent/ui'
 import { api, ApiError } from '../lib/api'
 
 export default function SignInCode() {

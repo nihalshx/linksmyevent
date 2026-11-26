@@ -3,9 +3,7 @@ import { newId } from '@linksmyevent/content/ids'
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, ApiError } from '../lib/api'
 import { fromIso, toIso } from '../lib/time'
-import { Field, TextArea, TextField, Toggle } from './Field'
-import { Icon } from './Icon'
-import { Sheet } from './Sheet'
+import { Field, Icon, Sheet, TextArea, TextField, Toggle } from '@linksmyevent/ui'
 
 type MapsState =
   { kind: 'idle' } | { kind: 'checking' } | { kind: 'ok' | 'fallback' | 'error'; message: string }

@@ -1,8 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router'
-import { Icon, type IconName } from '../components/Icon'
-import { errorMessage } from '../components/States'
-import { useToast } from '../components/Toast'
+import { errorMessage, Icon, type IconName, useToast } from '@linksmyevent/ui'
 import { api } from '../lib/api'
 import { useCurrentEventId, useEvent, useMe } from '../lib/queries'
 

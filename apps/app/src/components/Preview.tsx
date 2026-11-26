@@ -2,8 +2,7 @@ import type { EventContent } from '@linksmyevent/content'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api } from '../lib/api'
-import { Icon } from './Icon'
-import { ErrorState } from './States'
+import { ErrorState, Icon } from '@linksmyevent/ui'
 
 /**
  * The real page, rendered by the same renderer guests get, with unsaved changes. Shown in a
