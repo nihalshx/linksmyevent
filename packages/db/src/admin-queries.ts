@@ -1,0 +1,336 @@
+import { newId } from '@linksmyevent/content'
+import { and, desc, eq, gte, like, or, sql, type SQL } from 'drizzle-orm'
+import type { DB } from './queries'
+import * as schema from './schema'
+
+/** Queries behind the admin panel (phase 1 tasks 1.20, 1.21). Callers check staff roles first. */
+
+const since = (days: number) => new Date(Date.now() - days * 86_400_000)
+const count = sql<number>`count(*)`
+
+export async function overviewStats(db: DB) {
+  const [users, users7, live, rsvps, rsvps7, openReports, inReview] = await db.batch([
+    db.select({ n: count }).from(schema.users),
+    db
+      .select({ n: count })
+      .from(schema.users)
+      .where(gte(schema.users.createdAt, since(7))),
+    db.select({ n: count }).from(schema.events).where(eq(schema.events.status, 'live')),
+    db.select({ n: count }).from(schema.rsvps),
+    db
+      .select({ n: count })
+      .from(schema.rsvps)
+      .where(gte(schema.rsvps.createdAt, since(7))),
+    db.select({ n: count }).from(schema.reports).where(eq(schema.reports.status, 'open')),
+    db.select({ n: count }).from(schema.templates).where(eq(schema.templates.status, 'in_review')),
+  ])
+  const n = (rows: { n: number }[]) => Number(rows[0]?.n ?? 0)
+  return {
+    users: n(users),
+    usersThisWeek: n(users7),
+    liveEvents: n(live),
+    rsvps: n(rsvps),
+    rsvpsThisWeek: n(rsvps7),
+    openReports: n(openReports),
+    templatesInReview: n(inReview),
+  }
+}
+
+// ---------------------------------------------------------------- users
+
+export async function searchUsers(db: DB, q: string, limit = 50) {
+  const term = `%${q.trim().toLowerCase()}%`
+  const where: SQL | undefined = q.trim()
+    ? or(
+        like(sql`lower(${schema.users.email})`, term),
+        like(sql`lower(${schema.users.name})`, term),
+        eq(schema.users.id, q.trim()),
+      )
+    : undefined
+  return db
+    .select({
+      id: schema.users.id,
+      email: schema.users.email,
+      name: schema.users.name,
+      createdAt: schema.users.createdAt,
+      lastLoginAt: schema.users.lastLoginAt,
+      suspendedAt: schema.users.suspendedAt,
+      staffRole: schema.staff.role,
+      events: sql<number>`(select count(*) from ${schema.events} e join ${schema.workspaceMembers} m on m.workspace_id = e.workspace_id where m.user_id = ${schema.users.id})`,
+    })
+    .from(schema.users)
+    .leftJoin(schema.staff, eq(schema.staff.userId, schema.users.id))
+    .where(where)
+    .orderBy(desc(schema.users.createdAt))
+    .limit(limit)
+    .all()
+}
+
+export async function getUser(db: DB, userId: string) {
+  return db.select().from(schema.users).where(eq(schema.users.id, userId)).get()
+}
+
+export async function getUserByEmail(db: DB, email: string) {
+  return db
+    .select()
+    .from(schema.users)
+    .where(eq(sql`lower(${schema.users.email})`, email.trim().toLowerCase()))
+    .get()
+}
+
+export async function userEvents(db: DB, userId: string) {
+  return db
+    .select({
+      id: schema.events.id,
+      slug: schema.events.slug,
+      title: schema.events.title,
+      status: schema.events.status,
+      mainDate: schema.events.mainDate,
+      role: schema.workspaceMembers.role,
+      workspaceId: schema.events.workspaceId,
+    })
+    .from(schema.events)
+    .innerJoin(
+      schema.workspaceMembers,
+      and(
+        eq(schema.workspaceMembers.workspaceId, schema.events.workspaceId),
+        eq(schema.workspaceMembers.userId, userId),
+      ),
+    )
+    .orderBy(desc(schema.events.createdAt))
+    .all()
+}
+
+/** Suspend (reason) or restore (null). Suspending also signs the person out everywhere. */
+export async function setSuspended(db: DB, userId: string, reason: string | null) {
+  if (reason === null) {
+    await db
+      .update(schema.users)
+      .set({ suspendedAt: null, suspendedReason: null })
+      .where(eq(schema.users.id, userId))
+    return
+  }
+  await db.batch([
+    db
+      .update(schema.users)
+      .set({ suspendedAt: new Date(), suspendedReason: reason })
+      .where(eq(schema.users.id, userId)),
+    db.delete(schema.sessions).where(eq(schema.sessions.userId, userId)),
+  ])
+}
+
+export async function isSuspended(db: DB, userId: string) {
+  const row = await db
+    .select({ at: schema.users.suspendedAt })
+    .from(schema.users)
+    .where(eq(schema.users.id, userId))
+    .get()
+  return Boolean(row?.at)
+}
+
+// ---------------------------------------------------------------- events
+
+export async function searchEvents(db: DB, q: string, status?: string, limit = 50) {
+  const term = `%${q.trim().toLowerCase()}%`
+  const filters: SQL[] = []
+  if (q.trim())
+    filters.push(
+      or(
+        like(schema.events.slug, term),
+        like(sql`lower(${schema.events.title})`, term),
+        eq(schema.events.id, q.trim()),
+      )!,
+    )
+  if (status) filters.push(eq(schema.events.status, status as schema.EventStatus))
+  return db
+    .select({
+      id: schema.events.id,
+      slug: schema.events.slug,
+      title: schema.events.title,
+      occasion: schema.events.occasion,
+      status: schema.events.status,
+      mainDate: schema.events.mainDate,
+      publishedAt: schema.events.publishedAt,
+      createdAt: schema.events.createdAt,
+      workspaceId: schema.events.workspaceId,
+      ownerEmail: schema.users.email,
+      ownerId: schema.users.id,
+    })
+    .from(schema.events)
+    .innerJoin(schema.workspaces, eq(schema.workspaces.id, schema.events.workspaceId))
+    .innerJoin(schema.users, eq(schema.users.id, schema.workspaces.ownerUserId))
+    .where(filters.length ? and(...filters) : undefined)
+    .orderBy(desc(schema.events.createdAt))
+    .limit(limit)
+    .all()
+}
+
+export async function getEventAdmin(db: DB, eventId: string) {
+  return (await searchEvents(db, eventId, undefined, 1)).find((e) => e.id === eventId) ?? null
+}
+
+export async function getEventRow(db: DB, eventId: string) {
+  return db.select().from(schema.events).where(eq(schema.events.id, eventId)).get()
+}
+
+export async function moveEvent(db: DB, eventId: string, workspaceId: string) {
+  await db
+    .update(schema.events)
+    .set({ workspaceId, updatedAt: sql`${schema.events.updatedAt}` as unknown as Date })
+    .where(eq(schema.events.id, eventId))
+}
+
+// ---------------------------------------------------------------- templates
+
+export async function listAllTemplates(db: DB) {
+  return db.select().from(schema.templates).orderBy(desc(schema.templates.createdAt)).all()
+}
+
+export async function setTemplateStatus(
+  db: DB,
+  slug: string,
+  status: 'published' | 'retired',
+  version?: string,
+) {
+  await db
+    .update(schema.templates)
+    .set(version ? { status, currentVersion: version } : { status })
+    .where(eq(schema.templates.slug, slug))
+}
+
+export async function getTemplateBySlug(db: DB, slug: string) {
+  return db.select().from(schema.templates).where(eq(schema.templates.slug, slug)).get()
+}
+
+// ---------------------------------------------------------------- reports
+
+export const REPORT_REASONS = ['scam', 'impersonation', 'harmful', 'spam', 'other'] as const
+export type ReportReason = (typeof REPORT_REASONS)[number]
+
+export async function createReport(
+  db: DB,
+  input: { eventId: string; reason: ReportReason; details?: string; reporterIpHash?: string },
+) {
+  const id = newId('rpt')
+  await db.insert(schema.reports).values({ id, ...input })
+  return id
+}
+
+export async function recentReportsFrom(db: DB, eventId: string, ipHash: string, minutes = 60) {
+  const row = await db
+    .select({ n: count })
+    .from(schema.reports)
+    .where(
+      and(
+        eq(schema.reports.eventId, eventId),
+        eq(schema.reports.reporterIpHash, ipHash),
+        gte(schema.reports.createdAt, new Date(Date.now() - minutes * 60_000)),
+      ),
+    )
+    .get()
+  return Number(row?.n ?? 0)
+}
+
+export async function listReports(db: DB, status: 'open' | 'actioned' | 'dismissed' = 'open', limit = 100) {
+  return db
+    .select({
+      id: schema.reports.id,
+      reason: schema.reports.reason,
+      details: schema.reports.details,
+      status: schema.reports.status,
+      createdAt: schema.reports.createdAt,
+      eventId: schema.events.id,
+      slug: schema.events.slug,
+      title: schema.events.title,
+      eventStatus: schema.events.status,
+    })
+    .from(schema.reports)
+    .innerJoin(schema.events, eq(schema.events.id, schema.reports.eventId))
+    .where(eq(schema.reports.status, status))
+    .orderBy(desc(schema.reports.createdAt))
+    .limit(limit)
+    .all()
+}
+
+export async function getReport(db: DB, reportId: string) {
+  return db.select().from(schema.reports).where(eq(schema.reports.id, reportId)).get()
+}
+
+export async function closeReports(
+  db: DB,
+  eventId: string,
+  status: 'actioned' | 'dismissed',
+  staffId: string,
+  reportId?: string,
+) {
+  await db
+    .update(schema.reports)
+    .set({ status, handledBy: staffId })
+    .where(
+      reportId
+        ? eq(schema.reports.id, reportId)
+        : and(eq(schema.reports.eventId, eventId), eq(schema.reports.status, 'open')),
+    )
+}
+
+// ---------------------------------------------------------------- audit
+
+export async function listAudit(
+  db: DB,
+  filter: { targetType?: string; targetId?: string; limit?: number } = {},
+) {
+  const where: SQL[] = []
+  if (filter.targetType) where.push(eq(schema.auditLog.targetType, filter.targetType))
+  if (filter.targetId) where.push(eq(schema.auditLog.targetId, filter.targetId))
+  return db
+    .select({
+      id: schema.auditLog.id,
+      action: schema.auditLog.action,
+      targetType: schema.auditLog.targetType,
+      targetId: schema.auditLog.targetId,
+      details: schema.auditLog.details,
+      createdAt: schema.auditLog.createdAt,
+      staffEmail: schema.users.email,
+    })
+    .from(schema.auditLog)
+    .innerJoin(schema.staff, eq(schema.staff.id, schema.auditLog.staffId))
+    .innerJoin(schema.users, eq(schema.users.id, schema.staff.userId))
+    .where(where.length ? and(...where) : undefined)
+    .orderBy(desc(schema.auditLog.createdAt))
+    .limit(filter.limit ?? 100)
+    .all()
+}
+
+// ---------------------------------------------------------------- staff 2-step
+
+export async function getStaffRow(db: DB, userId: string) {
+  return db.select().from(schema.staff).where(eq(schema.staff.userId, userId)).get()
+}
+
+export async function setStaffTotp(db: DB, staffId: string, sealedSecret: string | null, enabled: boolean) {
+  await db
+    .update(schema.staff)
+    .set({ totpSecret: sealedSecret, twoFactorEnabled: enabled, totpLastStep: null })
+    .where(eq(schema.staff.id, staffId))
+}
+
+export async function setStaffLastStep(db: DB, staffId: string, step: number) {
+  await db.update(schema.staff).set({ totpLastStep: step }).where(eq(schema.staff.id, staffId))
+}
+
+export async function reportsForEvent(db: DB, eventId: string) {
+  return db
+    .select()
+    .from(schema.reports)
+    .where(eq(schema.reports.eventId, eventId))
+    .orderBy(desc(schema.reports.createdAt))
+    .all()
+}
+
+export async function eventMedia(db: DB, eventId: string) {
+  return db.select().from(schema.media).where(eq(schema.media.eventId, eventId)).all()
+}
+
+export async function setMediaLocation(db: DB, mediaId: string, r2Key: string, workspaceId: string) {
+  await db.update(schema.media).set({ r2Key, workspaceId }).where(eq(schema.media.id, mediaId))
+}

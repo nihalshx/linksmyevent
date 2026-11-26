@@ -1,0 +1,338 @@
+import { schema } from '@linksmyevent/db'
+import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { clearAccessKeys, verifyAccessJwt } from '../src/admin/access'
+import { open, seal } from '../src/admin/secrets'
+import { base32Encode, stepAt, totpCode, verifyTotp } from '../src/admin/totp'
+import { ADMIN, testApi } from './helpers'
+
+type Api = Awaited<ReturnType<typeof testApi>>
+type Client = Awaited<ReturnType<Api['signIn']>>
+const json = async (res: Response) => (await res.json()) as any
+
+describe('authenticator codes (RFC 6238)', () => {
+  const secret = base32Encode(new TextEncoder().encode('12345678901234567890'))
+  it('matches the RFC test vector', async () => {
+    expect(secret).toBe('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ')
+    expect(await totpCode(secret, Math.floor(59 / 30))).toBe('287082')
+    expect(await totpCode(secret, Math.floor(1111111109 / 30))).toBe('081804')
+  })
+  it('accepts one step of clock drift and refuses a code used before', async () => {
+    const now = 1_700_000_000_000
+    const code = await totpCode(secret, stepAt(now) - 1)
+    const step = await verifyTotp(secret, code, null, now)
+    expect(step).toBe(stepAt(now) - 1)
+    expect(await verifyTotp(secret, code, step, now)).toBeNull()
+    expect(await verifyTotp(secret, '000000', null, now)).toBeNull()
+  })
+  it('keeps secrets encrypted at rest', async () => {
+    const sealed = await seal('key-one', 'JBSWY3DPEHPK3PXP')
+    expect(sealed).not.toContain('JBSWY3DPEHPK3PXP')
+    expect(await open('key-one', sealed)).toBe('JBSWY3DPEHPK3PXP')
+    expect(await open('key-two', sealed)).toBeNull()
+  })
+})
+
+describe('Cloudflare Access tokens', () => {
+  let keys: CryptoKeyPair
+  let certs: () => Promise<Response>
+  const team = 'linksmyevent.cloudflareaccess.com'
+  const b64url = (data: Uint8Array | string) =>
+    btoa(typeof data === 'string' ? data : String.fromCharCode(...data))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '')
+  async function sign(claims: Record<string, unknown>, kid = 'k1', key = keys.privateKey) {
+    const head = b64url(JSON.stringify({ alg: 'RS256', kid }))
+    const body = b64url(JSON.stringify(claims))
+    const sig = new Uint8Array(
+      await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(`${head}.${body}`)),
+    )
+    return `${head}.${body}.${b64url(sig)}`
+  }
+  beforeAll(async () => {
+    keys = (await crypto.subtle.generateKey(
+      {
+        name: 'RSASSA-PKCS1-v1_5',
+        modulusLength: 2048,
+        publicExponent: new Uint8Array([1, 0, 1]),
+        hash: 'SHA-256',
+      },
+      true,
+      ['sign', 'verify'],
+    )) as CryptoKeyPair
+    const jwk = (await crypto.subtle.exportKey('jwk', keys.publicKey)) as { n: string; e: string }
+    certs = async () => Response.json({ keys: [{ kid: 'k1', kty: 'RSA', n: jwk.n, e: jwk.e, alg: 'RS256' }] })
+    clearAccessKeys()
+  })
+  const opts = () => ({ teamDomain: team, audience: 'aud-123', fetcher: certs as unknown as typeof fetch })
+  const exp = () => Math.floor(Date.now() / 1000) + 600
+
+  it('accepts a valid token and returns the email', async () => {
+    const token = await sign({
+      aud: ['aud-123'],
+      exp: exp(),
+      email: 'Admin@Linksmyevent.com',
+      iss: `https://${team}`,
+    })
+    expect(await verifyAccessJwt(token, opts())).toEqual({ email: 'admin@linksmyevent.com' })
+  })
+  it('refuses the wrong audience, an expired token, a tampered token and a missing one', async () => {
+    expect(await verifyAccessJwt(await sign({ aud: 'other', exp: exp(), email: 'a@b.c' }), opts())).toBeNull()
+    expect(await verifyAccessJwt(await sign({ aud: 'aud-123', exp: 10, email: 'a@b.c' }), opts())).toBeNull()
+    const good = await sign({ aud: 'aud-123', exp: exp(), email: 'a@b.c' })
+    const [h, , s] = good.split('.')
+    const forged = `${h}.${b64url(JSON.stringify({ aud: 'aud-123', exp: exp(), email: 'boss@b.c' }))}.${s}`
+    expect(await verifyAccessJwt(forged, opts())).toBeNull()
+    expect(await verifyAccessJwt(undefined, opts())).toBeNull()
+  })
+})
+
+describe('admin panel', () => {
+  let api: Api
+  let admin: Client
+  let couple: Client
+  let eventId: string
+  let coupleId: string
+  let secret: string
+
+  const code = async (offset = 0) => totpCode(secret, stepAt() + offset)
+
+  beforeAll(async () => {
+    api = await testApi()
+    // The couple: a live page with a photo.
+    couple = await api.signIn('priya@example.com')
+    const { event } = await json(
+      await couple.post('/v1/events', {
+        occasion: 'wedding',
+        primary: 'Priya',
+        secondary: 'Rahul',
+        mainDate: '2027-02-14',
+      }),
+    )
+    eventId = event.id
+    const content = structuredClone(event.content)
+    content.functions = [
+      {
+        id: 'fn_wedding0001',
+        name: 'Wedding',
+        startsAt: '2027-02-14T10:30:00+05:30',
+        venueName: 'Hall',
+        rsvpEnabled: true,
+      },
+    ]
+    await couple.put(`/v1/events/${eventId}/content`, { content })
+    const f = new FormData()
+    f.set('width', '800')
+    f.set('height', '600')
+    const bytes = new Uint8Array(64)
+    bytes.set(new TextEncoder().encode('RIFF'), 0)
+    bytes.set(new TextEncoder().encode('WEBP'), 8)
+    for (const s of [400, 800, 1600]) f.set(`w${s}`, new File([bytes], 'p.webp', { type: 'image/webp' }))
+    await couple.form(`/v1/events/${eventId}/media`, f)
+    await couple.post(`/v1/events/${eventId}/publish`)
+    coupleId = (await json(await couple.get('/v1/me'))).user.id
+
+    // The admin: a staff super admin, signed in from the admin panel.
+    admin = await api.signIn('admin@linksmyevent.com', ADMIN)
+    const user = await api.db.select().from(schema.users).all()
+    const me = user.find((u) => u.email === 'admin@linksmyevent.com')!
+    await api.db.insert(schema.staff).values({ id: 'stf_admin00001', userId: me.id, role: 'super_admin' })
+  })
+  afterAll(() => api.dispose())
+
+  it('turns away people who aren’t staff', async () => {
+    const res = await couple.with({}, ADMIN).get('/v1/admin/overview')
+    expect(res.status).toBe(403)
+    expect((await json(res)).error.code).toBe('not_staff')
+  })
+
+  it('only accepts admin writes from the admin panel', async () => {
+    const res = await admin.with({}, 'http://localhost:5173').post('/v1/admin/2fa/setup')
+    expect(res.status).toBe(403)
+    expect((await json(res)).error.code).toBe('bad_origin')
+  })
+
+  it('requires 2-step login before anything else', async () => {
+    expect(await json(await admin.get('/v1/admin/me'))).toMatchObject({
+      staff: { role: 'super_admin', twoFactorEnabled: false },
+      verified: false,
+    })
+    const res = await admin.get('/v1/admin/overview')
+    expect((await json(res)).error.code).toBe('two_step_required')
+  })
+
+  it('sets up an authenticator app and accepts its code', async () => {
+    const setup = await json(await admin.post('/v1/admin/2fa/setup'))
+    secret = setup.secret
+    expect(setup.uri).toMatch(/^otpauth:\/\/totp\/Linksmyevent%20Admin%3Aadmin%40linksmyevent\.com\?secret=/)
+    const row = await api.db.select().from(schema.staff).all()
+    expect(row[0]!.totpSecret).not.toContain(secret)
+    expect((await admin.post('/v1/admin/2fa/enable', { code: '123456' })).status).toBe(400)
+    expect((await admin.post('/v1/admin/2fa/enable', { code: await code() })).status).toBe(200)
+    expect((await admin.get('/v1/admin/overview')).status).toBe(200)
+  })
+
+  it('asks a new session for a fresh code, refuses a reused one, and locks after 5 wrong codes', async () => {
+    const second = await api.signIn('admin@linksmyevent.com', ADMIN)
+    expect((await json(await second.get('/v1/admin/overview'))).error.code).toBe('two_step_required')
+    expect((await second.post('/v1/admin/2fa/verify', { code: await code() })).status).toBe(400) // already used
+    expect((await second.post('/v1/admin/2fa/verify', { code: await code(1) })).status).toBe(200)
+    const third = await api.signIn('admin@linksmyevent.com', ADMIN)
+    for (let i = 0; i < 4; i++) await third.post('/v1/admin/2fa/verify', { code: '000000' })
+    expect((await third.post('/v1/admin/2fa/verify', { code: '000000' })).status).toBe(400)
+    expect((await third.post('/v1/admin/2fa/verify', { code: '111111' })).status).toBe(429)
+  })
+
+  it('shows the overview numbers', async () => {
+    const data = await json(await admin.get('/v1/admin/overview'))
+    expect(data.stats).toMatchObject({ users: 2, liveEvents: 1, openReports: 0 })
+    expect(data.recentUsers.map((u: { email: string }) => u.email)).toContain('priya@example.com')
+  })
+
+  it('finds people and pages', async () => {
+    expect((await json(await admin.get('/v1/admin/users?q=priya'))).users).toHaveLength(1)
+    const events = (await json(await admin.get('/v1/admin/events?q=priya'))).events
+    expect(events[0]).toMatchObject({ slug: 'priya-rahul', ownerEmail: 'priya@example.com', status: 'live' })
+  })
+
+  it('shows a read-only view of what the person sees, and audits it', async () => {
+    const view = await json(await admin.get(`/v1/admin/users/${coupleId}/view`))
+    expect(view.events[0]).toMatchObject({
+      slug: 'priya-rahul',
+      photos: 0,
+      guests: 0,
+      functions: [{ name: 'Wedding' }],
+    })
+  })
+
+  it('suspends a person: signed out, can’t sign back in; restore lets them in again', async () => {
+    expect((await admin.post(`/v1/admin/users/${coupleId}/suspend`, {})).status).toBe(400) // needs a reason
+    expect((await admin.post(`/v1/admin/users/${coupleId}/suspend`, { reason: 'Scam reports' })).status).toBe(
+      200,
+    )
+    expect((await couple.get('/v1/me')).status).toBe(401)
+    const again = await api.signIn('priya@example.com')
+    expect((await again.get('/v1/me')).status).toBe(401)
+    expect((await admin.post(`/v1/admin/users/${coupleId}/restore`)).status).toBe(200)
+    couple = await api.signIn('priya@example.com')
+    expect((await couple.get('/v1/me')).status).toBe(200)
+  })
+
+  it('takes down a reported page, which the couple can’t republish, and restores it', async () => {
+    const report = await api.app.request(
+      `http://api/v1/public/events/${eventId}/report`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'cf-connecting-ip': '198.51.100.9' },
+        body: JSON.stringify({ reason: 'scam', details: 'Asks for UPI' }),
+      },
+      api.env,
+    )
+    expect(await json(report)).toMatchObject({ ok: true })
+    const inbox = await json(await admin.get('/v1/admin/reports'))
+    expect(inbox.reports).toHaveLength(1)
+    const res = await admin.post(`/v1/admin/events/${eventId}/take-down`, {
+      reason: 'UPI scam',
+      reportId: inbox.reports[0].id,
+    })
+    expect(res.status).toBe(200)
+    const snap = await api.kv.get<PublishedSnapshot>(kvKeys.published(eventId), 'json')
+    expect(snap?.status).toBe('taken_down')
+    expect((await json(await admin.get('/v1/admin/reports'))).reports).toHaveLength(0)
+    const republish = await couple.post(`/v1/events/${eventId}/publish`)
+    expect((await json(republish)).error.code).toBe('taken_down')
+    expect(await json(await admin.post(`/v1/admin/events/${eventId}/restore`))).toEqual({
+      ok: true,
+      live: true,
+    })
+    expect((await api.kv.get<PublishedSnapshot>(kvKeys.published(eventId), 'json'))?.status).toBe('live')
+  })
+
+  it('transfers a page to another person, photos included', async () => {
+    await api.signIn('anjali@example.com')
+    expect(
+      (await admin.post(`/v1/admin/events/${eventId}/transfer`, { email: 'nobody@example.com' })).status,
+    ).toBe(404)
+    expect(
+      (await admin.post(`/v1/admin/events/${eventId}/transfer`, { email: 'anjali@example.com' })).status,
+    ).toBe(200)
+    const media = await api.db.select().from(schema.media).all()
+    const snap = await api.kv.get<PublishedSnapshot>(kvKeys.published(eventId), 'json')
+    expect(media[0]!.r2Key).toContain(snap!.workspaceId)
+    expect(await api.r2.get(`${media[0]!.r2Key}/800.webp`)).not.toBeNull()
+    expect((await couple.get(`/v1/events/${eventId}`)).status).toBe(404) // no longer theirs
+  })
+
+  it('publishes and retires designs only when the files exist', async () => {
+    await api.db.insert(schema.templates).values({
+      id: 'tpl_garden',
+      slug: 'garden',
+      name: 'Garden',
+      occasions: ['wedding'],
+      status: 'draft',
+      currentVersion: '1.0.0',
+    })
+    expect((await admin.post('/v1/admin/templates/garden/publish', { version: '1.0.0' })).status).toBe(409)
+    expect((await admin.post('/v1/admin/templates/starter/retire')).status).toBe(200)
+    expect(
+      (await json(await couple.get('/v1/templates'))).templates.map((t: { id: string }) => t.id),
+    ).toEqual(['royal'])
+    expect((await admin.post('/v1/admin/templates/starter/publish', { version: '1.0.0' })).status).toBe(200)
+  })
+
+  it('limits each role to its own actions', async () => {
+    const support = await api.signIn('support@example.com', ADMIN)
+    const supportUser = (await api.db.select().from(schema.users).all()).find(
+      (u) => u.email === 'support@example.com',
+    )!
+    await api.db
+      .insert(schema.staff)
+      .values({ id: 'stf_support0001', userId: supportUser.id, role: 'designer' })
+    const setup = await json(await support.post('/v1/admin/2fa/setup'))
+    await support.post('/v1/admin/2fa/enable', { code: await totpCode(setup.secret, stepAt()) })
+    expect((await support.get('/v1/admin/templates')).status).toBe(200)
+    const blocked = await support.post(`/v1/admin/users/${coupleId}/suspend`, { reason: 'x' })
+    expect((await json(blocked)).error.code).toBe('not_allowed')
+    expect((await support.get('/v1/admin/audit')).status).toBe(403)
+    const me = await json(await support.get('/v1/admin/me'))
+    expect(me.can).toMatchObject({
+      'templates.publish': true,
+      'users.suspend': false,
+      'events.take_down': false,
+    })
+  })
+
+  it('writes every staff action to the audit log', async () => {
+    const { entries } = await json(await admin.get('/v1/admin/audit'))
+    const actions = entries.map((e: { action: string }) => e.action)
+    for (const a of [
+      'staff.two_step_enabled',
+      'user.view_as',
+      'user.suspend',
+      'user.restore',
+      'event.take_down',
+      'event.restore',
+      'event.transfer',
+      'template.retire',
+      'template.publish',
+    ]) {
+      expect(actions).toContain(a)
+    }
+    expect(entries.find((e: { action: string }) => e.action === 'user.suspend').details).toEqual({
+      reason: 'Scam reports',
+    })
+    expect(entries[0].staffEmail).toBeTruthy()
+  })
+
+  it('needs a valid Cloudflare Access token once Access is configured', async () => {
+    const env = { ...api.env, ACCESS_TEAM_DOMAIN: 'team.cloudflareaccess.com', ACCESS_AUD: 'aud' }
+    const res = await api.app.request(
+      'http://localhost:8787/v1/admin/me',
+      { headers: { origin: ADMIN, cookie: admin.cookie } },
+      env,
+    )
+    expect(res.status).toBe(403)
+    expect((await json(res)).error.code).toBe('access_required')
+  })
+})

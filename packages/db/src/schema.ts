@@ -54,6 +54,9 @@ export const users = sqliteTable('users', {
   updatedAt: updatedAt(),
   lastLoginAt: isoTime('last_login_at'),
   deletedAt: isoTime('deleted_at'),
+  /** Set by staff (admin "Suspend"). A suspended person can't sign in; their pages stay as they are. */
+  suspendedAt: isoTime('suspended_at'),
+  suspendedReason: text('suspended_reason'),
 })
 
 export const sessions = sqliteTable(
@@ -341,6 +344,10 @@ export const staff = sqliteTable('staff', {
     .references(() => users.id),
   role: text('role', { enum: STAFF_ROLES }).notNull(),
   twoFactorEnabled: bool('two_factor_enabled').notNull().default(false),
+  /** Authenticator-app secret, encrypted (AES-GCM) by the API. Never stored or logged in plain text. */
+  totpSecret: text('totp_secret'),
+  /** Last accepted 30-second step, so a code can't be used twice. */
+  totpLastStep: integer('totp_last_step'),
   createdAt: createdAt(),
 })
 

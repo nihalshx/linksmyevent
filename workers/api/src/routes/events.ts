@@ -247,6 +247,14 @@ export function registerEventRoutes(app: Hono<AppEnv>) {
   app.post('/v1/events/:id/publish', async (c) => {
     const { db, row } = await eventFor(c, 'editor')
     if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
+    if (row.event.status === 'taken_down') {
+      return apiError(
+        c,
+        403,
+        'taken_down',
+        'This page was removed for breaking our rules. Write to hello@linksmyevent.com.',
+      )
+    }
     const content = row.event.draftContent as EventContent
     const problems = publishProblems(content)
     if (problems.length) {

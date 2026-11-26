@@ -1,0 +1,517 @@
+import type { EventContent } from '@linksmyevent/content'
+import {
+  REPORT_REASONS,
+  closeReports,
+  createDb,
+  eventMedia,
+  getReport,
+  ensurePersonalWorkspace,
+  getEventAdmin,
+  getEventRow,
+  getStaffRow,
+  getTemplateBySlug,
+  getUser,
+  getUserByEmail,
+  guestCount,
+  listAllTemplates,
+  listAudit,
+  listReports,
+  moveEvent,
+  overviewStats,
+  reportsForEvent,
+  rsvpSummary,
+  searchEvents,
+  searchUsers,
+  setEventStatus,
+  setMediaLocation,
+  setStaffLastStep,
+  setStaffTotp,
+  setSuspended,
+  setTemplateStatus,
+  userEvents,
+  writeAudit,
+  type DB,
+} from '@linksmyevent/db'
+import { kvKeys, removeSnapshot, writeSnapshot, type PublishedSnapshot } from '@linksmyevent/renderer'
+import type { Context, Hono } from 'hono'
+import type { AppEnv, StaffContext } from '../app'
+import type { Env } from '../env'
+import { apiError } from '../errors'
+import { verifyAccessJwt } from './access'
+import { open, seal } from './secrets'
+import { newTotpSecret, otpauthUri, verifyTotp } from './totp'
+
+type C = Context<AppEnv>
+type Role = StaffContext['role']
+
+/** Who may do what (phase 1: admin + moderation). Anything not listed is super_admin only. */
+const PERMISSIONS: Record<string, readonly Role[]> = {
+  'overview.read': ['super_admin', 'support', 'moderator', 'designer', 'finance'],
+  'users.read': ['super_admin', 'support', 'moderator'],
+  'users.suspend': ['super_admin', 'support'],
+  'users.view_as': ['super_admin', 'support'],
+  'events.read': ['super_admin', 'support', 'moderator'],
+  'events.unpublish': ['super_admin', 'support', 'moderator'],
+  'events.take_down': ['super_admin', 'moderator'],
+  'events.restore': ['super_admin', 'moderator'],
+  'events.transfer': ['super_admin', 'support'],
+  'templates.read': ['super_admin', 'designer'],
+  'templates.publish': ['super_admin', 'designer'],
+  'reports.read': ['super_admin', 'moderator', 'support'],
+  'reports.action': ['super_admin', 'moderator'],
+  'audit.read': ['super_admin'],
+}
+export type Permission = keyof typeof PERMISSIONS
+
+const can = (role: Role, action: Permission) => PERMISSIONS[action]?.includes(role) ?? role === 'super_admin'
+
+const VERIFIED_TTL = 12 * 60 * 60 // a staff 2-step check lasts 12 hours
+const verifiedKey = (sessionId: string) => `staff2fa:${sessionId}`
+const failKey = (staffId: string) => `staff2fa-fail:${staffId}`
+const staffKey = (env: Env) => env.STAFF_SECRET_KEY || env.BETTER_AUTH_SECRET
+const accessConfigured = (env: Env) =>
+  Boolean(env.ACCESS_TEAM_DOMAIN && env.ACCESS_AUD && !env.ACCESS_TEAM_DOMAIN.startsWith('REPLACE'))
+
+async function audit(
+  c: C,
+  action: string,
+  targetType: string,
+  targetId: string,
+  details: Record<string, unknown> = {},
+) {
+  await writeAudit(createDb(c.env.DB), {
+    staffId: c.get('staff').id,
+    action,
+    targetType,
+    targetId,
+    details,
+    ip: c.req.header('cf-connecting-ip') ?? undefined,
+  })
+}
+
+async function body<T extends Record<string, unknown>>(c: C): Promise<Partial<T>> {
+  return ((await c.req.json().catch(() => ({}))) ?? {}) as Partial<T>
+}
+
+const reasonOf = (raw: unknown) => (typeof raw === 'string' ? raw.trim().slice(0, 500) : '')
+
+async function snapshotOf(env: Env, eventId: string) {
+  return env.KV.get<PublishedSnapshot>(kvKeys.published(eventId), 'json')
+}
+
+/** Photos live under the workspace that uploaded them; moving an event moves its photos too. */
+async function movePhotos(env: Env, db: DB, eventId: string, toWorkspace: string) {
+  const rows = await eventMedia(db, eventId)
+  for (const m of rows) {
+    const next = `media/${toWorkspace}/${eventId}/${m.id}`
+    for (const size of [400, 800, 1600]) {
+      const obj = await env.MEDIA.get(`${m.r2Key}/${size}.webp`)
+      if (!obj) continue
+      await env.MEDIA.put(`${next}/${size}.webp`, await obj.arrayBuffer(), { httpMetadata: obj.httpMetadata })
+      await env.MEDIA.delete(`${m.r2Key}/${size}.webp`)
+    }
+    await setMediaLocation(db, m.id, next, toWorkspace)
+  }
+}
+
+export function registerAdminRoutes(app: Hono<AppEnv>, accessFetch?: typeof fetch) {
+  // ---------------------------------------------------------------- guard
+  app.use('/v1/admin/*', async (c, next) => {
+    const user = c.get('user')
+    // 1. Cloudflare Access (production): the admin site's Worker forwards Access's signed token.
+    if (accessConfigured(c.env)) {
+      const id = await verifyAccessJwt(c.req.header('cf-access-jwt-assertion'), {
+        teamDomain: c.env.ACCESS_TEAM_DOMAIN!,
+        audience: c.env.ACCESS_AUD!,
+        fetcher: accessFetch,
+      })
+      if (!id || id.email !== user.email.toLowerCase()) {
+        return apiError(c, 403, 'access_required', 'Open the admin panel through admin.linksmyevent.com.')
+      }
+    }
+    // 2. A staff member.
+    const staff = await getStaffRow(createDb(c.env.DB), user.id)
+    if (!staff) return apiError(c, 403, 'not_staff', 'This account isn’t on the Linksmyevent team.')
+    c.set('staff', { id: staff.id, role: staff.role })
+    // 3. Who has passed 2-step login in this session (except to set it up or pass it).
+    const path = c.req.path
+    if (path !== '/v1/admin/me' && !path.startsWith('/v1/admin/2fa/')) {
+      const verified = staff.twoFactorEnabled && (await c.env.KV.get(verifiedKey(c.get('sessionId'))))
+      if (!verified)
+        return apiError(c, 403, 'two_step_required', 'Enter the code from your authenticator app first.')
+    }
+    await next()
+  })
+
+  const guard = (action: Permission) => (c: C) =>
+    can(c.get('staff').role, action)
+      ? null
+      : apiError(c, 403, 'not_allowed', 'Your role can’t do this. Ask a super admin.')
+
+  // ---------------------------------------------------------------- me + 2-step
+  app.get('/v1/admin/me', async (c) => {
+    const staff = await getStaffRow(createDb(c.env.DB), c.get('user').id)
+    const verified = Boolean(staff?.twoFactorEnabled && (await c.env.KV.get(verifiedKey(c.get('sessionId')))))
+    const role = c.get('staff').role
+    return c.json({
+      user: c.get('user'),
+      staff: { role, twoFactorEnabled: Boolean(staff?.twoFactorEnabled) },
+      verified,
+      can: Object.fromEntries(Object.keys(PERMISSIONS).map((p) => [p, can(role, p as Permission)])),
+    })
+  })
+
+  app.post('/v1/admin/2fa/setup', async (c) => {
+    const db = createDb(c.env.DB)
+    const staff = (await getStaffRow(db, c.get('user').id))!
+    if (staff.twoFactorEnabled) return apiError(c, 409, 'already_set_up', '2-step login is already set up.')
+    const secret = newTotpSecret()
+    await setStaffTotp(db, staff.id, await seal(staffKey(c.env), secret), false)
+    return c.json({ secret, uri: otpauthUri(c.get('user').email, secret) })
+  })
+
+  async function check(c: C, enabling: boolean) {
+    const db = createDb(c.env.DB)
+    const staff = (await getStaffRow(db, c.get('user').id))!
+    if (enabling === staff.twoFactorEnabled) {
+      return apiError(
+        c,
+        409,
+        'wrong_step',
+        enabling ? '2-step login is already set up.' : 'Set up 2-step login first.',
+      )
+    }
+    const fails = Number((await c.env.KV.get(failKey(staff.id))) ?? 0)
+    if (fails >= 5)
+      return apiError(c, 429, 'too_many', 'Too many wrong codes. Wait 15 minutes and try again.')
+    const secret = staff.totpSecret ? await open(staffKey(c.env), staff.totpSecret) : null
+    const code = String((await body<{ code: string }>(c)).code ?? '')
+    const step = secret ? await verifyTotp(secret, code, staff.totpLastStep) : null
+    if (step === null) {
+      await c.env.KV.put(failKey(staff.id), String(fails + 1), { expirationTtl: 900 })
+      return apiError(
+        c,
+        400,
+        'wrong_code',
+        'That code didn’t work. Use the newest code in your authenticator app.',
+      )
+    }
+    if (enabling) await setStaffTotp(db, staff.id, staff.totpSecret, true)
+    await setStaffLastStep(db, staff.id, step)
+    await c.env.KV.delete(failKey(staff.id))
+    await c.env.KV.put(verifiedKey(c.get('sessionId')), '1', { expirationTtl: VERIFIED_TTL })
+    if (enabling) await audit(c, 'staff.two_step_enabled', 'staff', staff.id)
+    return c.json({ ok: true })
+  }
+  app.post('/v1/admin/2fa/enable', (c) => check(c, true))
+  app.post('/v1/admin/2fa/verify', (c) => check(c, false))
+
+  // ---------------------------------------------------------------- overview
+  app.get('/v1/admin/overview', async (c) => {
+    const db = createDb(c.env.DB)
+    const role = c.get('staff').role
+    const [stats, users, reports] = await Promise.all([
+      overviewStats(db),
+      can(role, 'users.read') ? searchUsers(db, '', 8) : [],
+      can(role, 'reports.read') ? listReports(db, 'open', 5) : [],
+    ])
+    return c.json({ stats, recentUsers: users, openReports: reports })
+  })
+
+  // ---------------------------------------------------------------- users
+  app.get('/v1/admin/users', async (c) => {
+    const denied = guard('users.read')(c)
+    if (denied) return denied
+    return c.json({ users: await searchUsers(createDb(c.env.DB), c.req.query('q') ?? '') })
+  })
+
+  app.get('/v1/admin/users/:id', async (c) => {
+    const denied = guard('users.read')(c)
+    if (denied) return denied
+    const db = createDb(c.env.DB)
+    const user = await getUser(db, c.req.param('id'))
+    if (!user) return apiError(c, 404, 'not_found', 'No such person.')
+    const [events, staff, history] = await Promise.all([
+      userEvents(db, user.id),
+      getStaffRow(db, user.id),
+      can(c.get('staff').role, 'audit.read')
+        ? listAudit(db, { targetType: 'user', targetId: user.id, limit: 20 })
+        : [],
+    ])
+    return c.json({
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        createdAt: user.createdAt,
+        lastLoginAt: user.lastLoginAt,
+        suspendedAt: user.suspendedAt,
+        suspendedReason: user.suspendedReason,
+        staffRole: staff?.role ?? null,
+      },
+      events,
+      history,
+    })
+  })
+
+  app.post('/v1/admin/users/:id/suspend', async (c) => {
+    const denied = guard('users.suspend')(c)
+    if (denied) return denied
+    const db = createDb(c.env.DB)
+    const target = await getUser(db, c.req.param('id'))
+    if (!target) return apiError(c, 404, 'not_found', 'No such person.')
+    if (target.id === c.get('user').id) return apiError(c, 400, 'self', 'You can’t suspend yourself.')
+    if ((await getStaffRow(db, target.id)) && c.get('staff').role !== 'super_admin') {
+      return apiError(c, 403, 'not_allowed', 'Only a super admin can suspend a team member.')
+    }
+    const reason = reasonOf((await body(c)).reason)
+    if (!reason) return apiError(c, 400, 'reason_needed', 'Write why, for the audit log.')
+    await setSuspended(db, target.id, reason)
+    await audit(c, 'user.suspend', 'user', target.id, { reason })
+    return c.json({ ok: true })
+  })
+
+  app.post('/v1/admin/users/:id/restore', async (c) => {
+    const denied = guard('users.suspend')(c)
+    if (denied) return denied
+    const db = createDb(c.env.DB)
+    if (!(await getUser(db, c.req.param('id')))) return apiError(c, 404, 'not_found', 'No such person.')
+    await setSuspended(db, c.req.param('id'), null)
+    await audit(c, 'user.restore', 'user', c.req.param('id'))
+    return c.json({ ok: true })
+  })
+
+  // Read-only "view as": what the person sees in the app, for support. Every view is audited.
+  app.get('/v1/admin/users/:id/view', async (c) => {
+    const denied = guard('users.view_as')(c)
+    if (denied) return denied
+    const db = createDb(c.env.DB)
+    const user = await getUser(db, c.req.param('id'))
+    if (!user) return apiError(c, 404, 'not_found', 'No such person.')
+    const events = await Promise.all(
+      (await userEvents(db, user.id)).map(async (e) => {
+        const row = await getEventRow(db, e.id)
+        const content = row!.draftContent as EventContent
+        return {
+          ...e,
+          functions: content.functions.map((f) => ({
+            name: f.name,
+            startsAt: f.startsAt,
+            venueName: f.venueName,
+            hasMap: Boolean(f.mapPlace),
+          })),
+          sections: content.sections,
+          template: content.look.templateId,
+          photos: content.album.photos.length,
+          replies: await rsvpSummary(db, e.id),
+          guests: await guestCount(db, e.id),
+        }
+      }),
+    )
+    await audit(c, 'user.view_as', 'user', user.id)
+    return c.json({ user: { id: user.id, email: user.email, name: user.name }, events })
+  })
+
+  // ---------------------------------------------------------------- events
+  app.get('/v1/admin/events', async (c) => {
+    const denied = guard('events.read')(c)
+    if (denied) return denied
+    return c.json({
+      events: await searchEvents(
+        createDb(c.env.DB),
+        c.req.query('q') ?? '',
+        c.req.query('status') || undefined,
+      ),
+    })
+  })
+
+  app.get('/v1/admin/events/:id', async (c) => {
+    const denied = guard('events.read')(c)
+    if (denied) return denied
+    const db = createDb(c.env.DB)
+    const event = await getEventAdmin(db, c.req.param('id'))
+    if (!event) return apiError(c, 404, 'not_found', 'No such page.')
+    const [snapshot, reports, history] = await Promise.all([
+      snapshotOf(c.env, event.id),
+      reportsForEvent(db, event.id),
+      can(c.get('staff').role, 'audit.read')
+        ? listAudit(db, { targetType: 'event', targetId: event.id, limit: 20 })
+        : [],
+    ])
+    const url = c.env.EVENT_URL.replace('{slug}', event.slug)
+    return c.json({
+      event: {
+        ...event,
+        url,
+        live: snapshot?.status ?? null,
+        publishedTemplate: snapshot?.templateId ?? null,
+      },
+      reports,
+      history,
+    })
+  })
+
+  app.post('/v1/admin/events/:id/unpublish', async (c) => {
+    const denied = guard('events.unpublish')(c)
+    if (denied) return denied
+    const db = createDb(c.env.DB)
+    const event = await getEventRow(db, c.req.param('id'))
+    if (!event) return apiError(c, 404, 'not_found', 'No such page.')
+    const reason = reasonOf((await body(c)).reason)
+    if (!reason) return apiError(c, 400, 'reason_needed', 'Write why, for the audit log.')
+    await removeSnapshot(c.env.KV, event.id, event.slug)
+    await setEventStatus(db, event.id, 'unpublished')
+    await audit(c, 'event.unpublish', 'event', event.id, { reason, slug: event.slug })
+    return c.json({ ok: true })
+  })
+
+  // Take down: the link shows "This page has been removed" and the couple can't publish it again.
+  app.post('/v1/admin/events/:id/take-down', async (c) => {
+    const denied = guard('events.take_down')(c)
+    if (denied) return denied
+    const db = createDb(c.env.DB)
+    const event = await getEventRow(db, c.req.param('id'))
+    if (!event) return apiError(c, 404, 'not_found', 'No such page.')
+    const input = await body<{ reason: string; reportId: string }>(c)
+    const reason = reasonOf(input.reason)
+    if (!reason) return apiError(c, 400, 'reason_needed', 'Write why, for the audit log.')
+    const snap = await snapshotOf(c.env, event.id)
+    if (snap) await writeSnapshot(c.env.KV, { ...snap, status: 'taken_down' })
+    await setEventStatus(db, event.id, 'taken_down')
+    await closeReports(db, event.id, 'actioned', c.get('staff').id)
+    await audit(c, 'event.take_down', 'event', event.id, {
+      reason,
+      slug: event.slug,
+      reportId: input.reportId ?? null,
+    })
+    return c.json({ ok: true })
+  })
+
+  app.post('/v1/admin/events/:id/restore', async (c) => {
+    const denied = guard('events.restore')(c)
+    if (denied) return denied
+    const db = createDb(c.env.DB)
+    const event = await getEventRow(db, c.req.param('id'))
+    if (!event) return apiError(c, 404, 'not_found', 'No such page.')
+    if (event.status !== 'taken_down')
+      return apiError(c, 400, 'not_taken_down', 'This page isn’t taken down.')
+    const snap = await snapshotOf(c.env, event.id)
+    if (snap) {
+      await writeSnapshot(c.env.KV, { ...snap, status: 'live' })
+      await setEventStatus(db, event.id, 'live', new Date(snap.publishedAt))
+    } else {
+      await setEventStatus(db, event.id, 'unpublished')
+    }
+    await audit(c, 'event.restore', 'event', event.id, { slug: event.slug, live: Boolean(snap) })
+    return c.json({ ok: true, live: Boolean(snap) })
+  })
+
+  app.post('/v1/admin/events/:id/transfer', async (c) => {
+    const denied = guard('events.transfer')(c)
+    if (denied) return denied
+    const db = createDb(c.env.DB)
+    const event = await getEventRow(db, c.req.param('id'))
+    if (!event) return apiError(c, 404, 'not_found', 'No such page.')
+    const email = String((await body(c)).email ?? '').trim()
+    const target = email ? await getUserByEmail(db, email) : null
+    if (!target)
+      return apiError(
+        c,
+        404,
+        'no_account',
+        'Nobody has signed in with that email yet. Ask them to sign in once first.',
+      )
+    const workspace = await ensurePersonalWorkspace(db, { id: target.id, name: target.name })
+    if (workspace === event.workspaceId)
+      return apiError(c, 400, 'same_owner', 'That person already owns this page.')
+    await movePhotos(c.env, db, event.id, workspace)
+    await moveEvent(db, event.id, workspace)
+    const snap = await snapshotOf(c.env, event.id)
+    if (snap) await writeSnapshot(c.env.KV, { ...snap, workspaceId: workspace })
+    await audit(c, 'event.transfer', 'event', event.id, {
+      from: event.workspaceId,
+      to: workspace,
+      toUser: target.id,
+    })
+    return c.json({ ok: true })
+  })
+
+  // ---------------------------------------------------------------- templates
+  app.get('/v1/admin/templates', async (c) => {
+    const denied = guard('templates.read')(c)
+    if (denied) return denied
+    const rows = await listAllTemplates(createDb(c.env.DB))
+    const templates = await Promise.all(
+      rows.map(async (t) => ({
+        ...t,
+        bundleReady: t.currentVersion
+          ? Boolean(await c.env.KV.get(kvKeys.template(t.slug, t.currentVersion), { cacheTtl: 60 }))
+          : false,
+      })),
+    )
+    return c.json({ templates })
+  })
+
+  app.post('/v1/admin/templates/:slug/publish', async (c) => {
+    const denied = guard('templates.publish')(c)
+    if (denied) return denied
+    const db = createDb(c.env.DB)
+    const template = await getTemplateBySlug(db, c.req.param('slug'))
+    if (!template) return apiError(c, 404, 'not_found', 'No such design.')
+    const version = String((await body(c)).version ?? template.currentVersion ?? '')
+    if (!version || !(await c.env.KV.get(kvKeys.template(template.slug, version)))) {
+      return apiError(
+        c,
+        409,
+        'not_uploaded',
+        `Version ${version || '?'} isn’t uploaded yet. Run the checker and upload it first.`,
+      )
+    }
+    await setTemplateStatus(db, template.slug, 'published', version)
+    await audit(c, 'template.publish', 'template', template.slug, { version })
+    return c.json({ ok: true })
+  })
+
+  app.post('/v1/admin/templates/:slug/retire', async (c) => {
+    const denied = guard('templates.publish')(c)
+    if (denied) return denied
+    const db = createDb(c.env.DB)
+    const template = await getTemplateBySlug(db, c.req.param('slug'))
+    if (!template) return apiError(c, 404, 'not_found', 'No such design.')
+    await setTemplateStatus(db, template.slug, 'retired')
+    await audit(c, 'template.retire', 'template', template.slug)
+    return c.json({ ok: true })
+  })
+
+  // ---------------------------------------------------------------- reports
+  app.get('/v1/admin/reports', async (c) => {
+    const denied = guard('reports.read')(c)
+    if (denied) return denied
+    const status =
+      (['open', 'actioned', 'dismissed'] as const).find((s) => s === c.req.query('status')) ?? 'open'
+    return c.json({ reports: await listReports(createDb(c.env.DB), status), reasons: REPORT_REASONS })
+  })
+
+  app.post('/v1/admin/reports/:id/dismiss', async (c) => {
+    const denied = guard('reports.action')(c)
+    if (denied) return denied
+    const db = createDb(c.env.DB)
+    const report = await getReport(db, c.req.param('id'))
+    if (!report) return apiError(c, 404, 'not_found', 'No such report.')
+    await closeReports(db, report.eventId, 'dismissed', c.get('staff').id, report.id)
+    await audit(c, 'report.dismiss', 'report', report.id, { eventId: report.eventId })
+    return c.json({ ok: true })
+  })
+
+  // ---------------------------------------------------------------- audit log
+  app.get('/v1/admin/audit', async (c) => {
+    const denied = guard('audit.read')(c)
+    if (denied) return denied
+    return c.json({
+      entries: await listAudit(createDb(c.env.DB), {
+        targetType: c.req.query('targetType') || undefined,
+        targetId: c.req.query('targetId') || undefined,
+      }),
+    })
+  })
+}

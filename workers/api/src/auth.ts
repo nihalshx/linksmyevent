@@ -1,5 +1,5 @@
 import { newId, type IdPrefix } from '@linksmyevent/content'
-import { createDb, ensurePersonalWorkspace, schema, touchLastLogin } from '@linksmyevent/db'
+import { createDb, ensurePersonalWorkspace, isSuspended, schema, touchLastLogin } from '@linksmyevent/db'
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { captcha } from 'better-auth/plugins/captcha'
@@ -29,7 +29,7 @@ export function createAuth(env: Env, send: SendEmail = sendWithResend) {
     baseURL: env.API_ORIGIN,
     basePath: AUTH_BASE_PATH,
     secret: env.BETTER_AUTH_SECRET,
-    trustedOrigins: [env.APP_ORIGIN],
+    trustedOrigins: [env.APP_ORIGIN, env.ADMIN_ORIGIN].filter(Boolean),
     database: drizzleAdapter(db, { provider: 'sqlite', schema }),
     user: {
       modelName: 'users',
@@ -93,6 +93,10 @@ export function createAuth(env: Env, send: SendEmail = sendWithResend) {
       },
       session: {
         create: {
+          // Suspended people can't sign in (admin "Suspend").
+          before: async (session) => {
+            if (await isSuspended(db, session.userId)) return false
+          },
           after: async (session) => {
             await touchLastLogin(db, session.userId)
           },

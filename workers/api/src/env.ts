@@ -2,6 +2,11 @@ export interface Env {
   ENVIRONMENT: 'dev' | 'staging' | 'production'
   /** The couple app origin allowed to make signed-in writes, e.g. https://app.linksmyevent.com */
   APP_ORIGIN: string
+  /** The admin panel's origin, e.g. https://admin.linksmyevent.com */
+  ADMIN_ORIGIN: string
+  /** Cloudflare Access team domain and audience tag. When both are set, admin routes need a valid Access token. */
+  ACCESS_TEAM_DOMAIN?: string
+  ACCESS_AUD?: string
   /** This API's own origin, e.g. https://api.linksmyevent.com (Better Auth base URL). */
   API_ORIGIN: string
   /** ".linksmyevent.com" so the session works on app. and api. (empty in dev: host-only cookie). */
@@ -26,6 +31,8 @@ export interface Env {
   GOOGLE_CLIENT_SECRET?: string
   RESEND_API_KEY?: string
   TURNSTILE_SECRET_KEY?: string
+  /** Key for encrypting staff authenticator secrets (falls back to BETTER_AUTH_SECRET in dev). */
+  STAFF_SECRET_KEY?: string
   /** Salt for hashing IP addresses (rate limits, RSVP spam). */
   IP_HASH_SALT?: string
 }

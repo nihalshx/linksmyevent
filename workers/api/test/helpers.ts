@@ -8,6 +8,7 @@ import type { Email } from '../src/email'
 import type { Env } from '../src/env'
 
 export const APP = 'http://localhost:5173'
+export const ADMIN = 'http://localhost:5174'
 const root = join(import.meta.dirname, '..', '..', '..')
 
 /** A full API against in-memory D1, KV and R2, with Royal and Simple published. */
@@ -35,6 +36,7 @@ export async function testApi(deps: AppDeps = {}) {
     ENVIRONMENT: 'dev',
     APP_ORIGIN: APP,
     API_ORIGIN: 'http://localhost:8787',
+    ADMIN_ORIGIN: 'http://localhost:5174',
     RENDER_ORIGIN: 'http://localhost:8788',
     EVENT_URL: 'http://{slug}.localhost:8788/',
     COOKIE_DOMAIN: '',
@@ -44,13 +46,13 @@ export async function testApi(deps: AppDeps = {}) {
     BETTER_AUTH_SECRET: 'test-secret-that-is-long-enough-for-better-auth',
   }
 
-  async function signIn(email: string) {
+  async function signIn(email: string, origin = APP) {
     const send = (path: string, body: unknown) =>
       app.request(
         `http://localhost:8787${path}`,
         {
           method: 'POST',
-          headers: { 'content-type': 'application/json', origin: APP },
+          headers: { 'content-type': 'application/json', origin },
           body: JSON.stringify(body),
         },
         env,
@@ -67,26 +69,27 @@ export async function testApi(deps: AppDeps = {}) {
       .getSetCookie()
       .map((c) => c.split(';')[0])
       .join('; ')
-    return client(cookie)
+    return client(cookie, origin)
   }
 
-  function client(cookie: string) {
-    const call = (method: string, path: string, body?: unknown, extra: RequestInit = {}) =>
+  function client(cookie: string, origin = APP, headers: Record<string, string> = {}) {
+    const call = (method: string, path: string, body?: unknown) =>
       app.request(
         `http://localhost:8787${path}`,
         {
           method,
           headers: {
-            origin: APP,
+            origin,
             cookie,
+            ...headers,
             ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
           },
           body: body !== undefined ? JSON.stringify(body) : undefined,
-          ...extra,
         },
         env,
       )
     return {
+      cookie,
       get: (p: string) => call('GET', p),
       post: (p: string, b?: unknown) => call('POST', p, b ?? {}),
       put: (p: string, b: unknown) => call('PUT', p, b),
@@ -95,11 +98,13 @@ export async function testApi(deps: AppDeps = {}) {
       form: (p: string, form: FormData) =>
         app.request(
           `http://localhost:8787${p}`,
-          { method: 'POST', headers: { origin: APP, cookie }, body: form },
+          { method: 'POST', headers: { origin, cookie, ...headers }, body: form },
           env,
         ),
+      /** The same session with extra headers (e.g. a Cloudflare Access token) or another origin. */
+      with: (h: Record<string, string>, o = origin) => client(cookie, o, { ...headers, ...h }),
     }
   }
 
-  return { ...t, app, env, outbox, signIn }
+  return { ...t, app, env, outbox, signIn, client }
 }
