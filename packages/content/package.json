@@ -1,0 +1,18 @@
+{
+  "name": "@linksmyevent/content",
+  "private": true,
+  "type": "module",
+  "description": "The shared content schema: the contract between the editor, API, renderer and every template.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./samples/*": "./samples/*"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "nanoid": "^6.0.2",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,168 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import {
+  EventContentSchema,
+  OCCASIONS,
+  SECTION_TYPES,
+  defaultContent,
+  friendlyIssues,
+  migrateContent,
+  publishProblems,
+  visibleSections,
+  ContentVersionError,
+} from '../src'
+
+const samplesDir = join(import.meta.dirname, '..', 'samples')
+const samples = readdirSync(samplesDir)
+  .filter((f) => f.endsWith('.json'))
+  .map((f) => [f, JSON.parse(readFileSync(join(samplesDir, f), 'utf8'))] as const)
+
+describe('sample data', () => {
+  it('has the five sample files the template checker needs', () => {
+    expect(samples.map(([f]) => f).sort()).toEqual([
+      'birthday.json',
+      'long-names.json',
+      'malayalam.json',
+      'no-photos.json',
+      'wedding-5-functions.json',
+    ])
+  })
+
+  it.each(samples)('%s is valid and ready to publish', (_name, data) => {
+    const result = EventContentSchema.safeParse(data)
+    if (!result.success) console.error(friendlyIssues(result.error))
+    expect(result.success).toBe(true)
+    expect(publishProblems(EventContentSchema.parse(data))).toEqual([])
+  })
+})
+
+describe('defaultContent', () => {
+  it.each(OCCASIONS)('gives a valid page for %s with every section exactly once', (occasion) => {
+    const content = defaultContent(occasion, { primary: 'Priya', secondary: 'Rahul', mainDate: '2027-02-14' })
+    expect(EventContentSchema.safeParse(content).success).toBe(true)
+    expect(content.sections.map((s) => s.type).sort()).toEqual([...SECTION_TYPES].sort())
+    expect(content.sections.at(-1)?.type).toBe('footer')
+  })
+
+  it('sets wedding food options and a friendly title', () => {
+    const c = defaultContent('wedding', { primary: ' Priya ', secondary: 'Rahul', mainDate: '2027-02-14' })
+    expect(c.title).toBe('Priya & Rahul’s wedding')
+    expect(c.rsvp.foodOptions).toEqual(['Vegetarian', 'Non-vegetarian', 'Jain'])
+    expect(c.timeZone).toBe('Asia/Kolkata')
+  })
+
+  it('does not ask about food for a birthday', () => {
+    const c = defaultContent('birthday', { primary: 'Aarav', mainDate: '2027-03-20' })
+    expect(c.rsvp.askFood).toBe(false)
+    expect(c.title).toBe('Aarav’s birthday')
+  })
+
+  it('a new page is not ready to publish until it has a function', () => {
+    const c = defaultContent('wedding', { primary: 'Priya', secondary: 'Rahul', mainDate: '2027-02-14' })
+    expect(publishProblems(c).map((p) => p.path)).toContain('functions')
+  })
+})
+
+describe('friendly errors', () => {
+  const base = () => defaultContent('wedding', { primary: 'Priya', secondary: 'Rahul', mainDate: '2027-02-14' })
+
+  it('explains a missing name in plain words', () => {
+    const bad = { ...base(), people: { primary: '   ' } }
+    const result = EventContentSchema.safeParse(bad)
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(friendlyIssues(result.error)).toContainEqual({ path: 'people.primary', message: 'Please add a name.' })
+    }
+  })
+
+  it('rejects a non-Google maps link with a hint', () => {
+    const bad = base()
+    bad.functions = [
+      {
+        id: 'fn_test0001',
+        name: 'Wedding',
+        startsAt: '2027-02-14T10:00:00+05:30',
+        venueName: 'Hall',
+        mapsUrl: 'https://example.com/map',
+        rsvpEnabled: true,
+      },
+    ]
+    const result = EventContentSchema.safeParse(bad)
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      const issue = friendlyIssues(result.error)[0]
+      expect(issue?.path).toBe('functions.0.mapsUrl')
+      expect(issue?.message).toMatch(/Google Maps link/)
+    }
+  })
+
+  it('catches an end time before the start time', () => {
+    const bad = base()
+    bad.functions = [
+      {
+        id: 'fn_test0001',
+        name: 'Wedding',
+        startsAt: '2027-02-14T10:00:00+05:30',
+        endsAt: '2027-02-14T09:00:00+05:30',
+        venueName: 'Hall',
+        rsvpEnabled: true,
+      },
+    ]
+    const result = EventContentSchema.safeParse(bad)
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(friendlyIssues(result.error)[0]?.message).toBe('The end time must be after the start time.')
+    }
+  })
+
+  it('refuses a page with a missing or repeated section (would break template switching)', () => {
+    const missing = base()
+    missing.sections = missing.sections.filter((s) => s.type !== 'faq')
+    expect(EventContentSchema.safeParse(missing).success).toBe(false)
+
+    const twice = base()
+    twice.sections = [...twice.sections, { type: 'cover', enabled: false }]
+    expect(EventContentSchema.safeParse(twice).success).toBe(false)
+  })
+
+  it('refuses more than 12 functions', () => {
+    const many = base()
+    many.functions = Array.from({ length: 13 }, (_, i) => ({
+      id: `fn_many${String(i).padStart(4, '0')}`,
+      name: `Function ${i}`,
+      startsAt: '2027-02-14T10:00:00+05:30',
+      venueName: 'Hall',
+      rsvpEnabled: true,
+    }))
+    const result = EventContentSchema.safeParse(many)
+    expect(result.success).toBe(false)
+    if (!result.success) expect(friendlyIssues(result.error)[0]?.message).toBe('Up to 12 functions per page.')
+  })
+
+  it('only allows https links (no javascript: urls on event pages)', () => {
+    const bad = base()
+    bad.links = [{ id: 'l1', label: 'Click', url: 'javascript:alert(1)', kind: 'other' }]
+    expect(EventContentSchema.safeParse(bad).success).toBe(false)
+  })
+})
+
+describe('migrateContent', () => {
+  it('passes current content through', () => {
+    const [, wedding] = samples.find(([f]) => f === 'wedding-5-functions.json')!
+    expect(migrateContent(wedding).title).toBe('Priya & Rahul’s wedding')
+  })
+  it('refuses content from a newer version', () => {
+    expect(() => migrateContent({ version: 99 })).toThrow(ContentVersionError)
+  })
+})
+
+describe('visibleSections', () => {
+  it('hides empty sections even when switched on', () => {
+    const [, data] = samples.find(([f]) => f === 'no-photos.json')!
+    const content = EventContentSchema.parse(data)
+    const types = visibleSections(content).map((s) => s.type)
+    expect(types).not.toContain('album')
+    expect(types).toContain('functions')
+  })
+})

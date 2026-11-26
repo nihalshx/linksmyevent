@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "occasion": "wedding",
+  "title": "Anantha Padmanabhan & Lakshmi Narayani’s wedding celebrations in Thiruvananthapuram",
+  "people": {
+    "primary": "Anantha Padmanabhan Venkataraghavan Srinivasa Iyengar",
+    "secondary": "Thiruvananthapuram Lakshmi Narayani Subramaniam",
+    "hosts": "With the heartfelt blessings of Smt. Kamala and Sri. Venkataraghavan Srinivasa Iyengar of Mylapore and Smt. Rukmini and Sri. Subramaniam Ramachandran of Thiruvananthapuram"
+  },
+  "mainDate": "2027-02-14",
+  "timeZone": "Asia/Kolkata",
+  "city": "Kochi",
+  "cover": {
+    "photo": {
+      "id": "med_sample0001",
+      "w": 1600,
+      "h": 2000,
+      "alt": "Priya and Rahul by the backwaters"
+    },
+    "tagline": "Two families from two states, three days of music, food and far too many cousins"
+  },
+  "story": {
+    "heading": "How it started",
+    "text": "We met at a friend’s sangeet in 2019, argued about the best biryani in Kochi, and have been eating together ever since. We would love you to be there as we begin this next chapter.",
+    "photo": {
+      "id": "med_sample0002",
+      "w": 1200,
+      "h": 1200,
+      "alt": "Priya and Rahul laughing"
+    }
+  },
+  "functions": [
+    {
+      "id": "fn_long0001",
+      "name": "Pandakkal / Muhurtha Kaal",
+      "startsAt": "2027-02-10T09:30:00+05:30",
+      "venueName": "Sree Chithira Thirunal Memorial Kalyana Mandapam and Convention Centre Annexe Hall B",
+      "address": "TC 25/1234, Near Padmanabhaswamy Temple East Fort, Fort Post Office Road, Thiruvananthapuram, Kerala 695023, India",
+      "dressCode": "Traditional silk: Kanjeevaram, kasavu mundu or sherwani in gold, cream or maroon",
+      "notes": "Breakfast and lunch served at the venue. Parking available behind the main hall; please carry this invitation for entry.",
+      "rsvpEnabled": true
+    },
+    {
+      "id": "fn_long0002",
+      "name": "Vratham and Nandi",
+      "startsAt": "2027-02-10T17:30:00+05:30",
+      "venueName": "Sree Chithira Thirunal Memorial Kalyana Mandapam and Convention Centre Annexe Hall B",
+      "address": "TC 25/1234, Near Padmanabhaswamy Temple East Fort, Fort Post Office Road, Thiruvananthapuram, Kerala 695023, India",
+      "dressCode": "Traditional silk: Kanjeevaram, kasavu mundu or sherwani in gold, cream or maroon",
+      "notes": "Breakfast and lunch served at the venue. Parking available behind the main hall; please carry this invitation for entry.",
+      "rsvpEnabled": true
+    },
+    {
+      "id": "fn_long0003",
+      "name": "Mehendi and Sangeet Extravaganza Night",
+      "startsAt": "2027-02-11T09:30:00+05:30",
+      "venueName": "Sree Chithira Thirunal Memorial Kalyana Mandapam and Convention Centre Annexe Hall B",
+      "address": "TC 25/1234, Near Padmanabhaswamy Temple East Fort, Fort Post Office Road, Thiruvananthapuram, Kerala 695023, India",
+      "dressCode": "Traditional silk: Kanjeevaram, kasavu mundu or sherwani in gold, cream or maroon",
+      "notes": "Breakfast and lunch served at the venue. Parking available behind the main hall; please carry this invitation for entry.",
+      "rsvpEnabled": true
+    },
+    {
+      "id": "fn_long0004",
+      "name": "Kashi Yatra",
+      "startsAt": "2027-02-11T17:30:00+05:30",
+      "venueName": "Sree Chithira Thirunal Memorial Kalyana Mandapam and Convention Centre Annexe Hall B",
+      "address": "TC 25/1234, Near Padmanabhaswamy Temple East Fort, Fort Post Office Road, Thiruvananthapuram, Kerala 695023, India",
+      "dressCode": "Traditional silk: Kanjeevaram, kasavu mundu or sherwani in gold, cream or maroon",
+      "notes": "Breakfast and lunch served at the venue. Parking available behind the main hall; please carry this invitation for entry.",
+      "rsvpEnabled": true
+    },
+    {
+      "id": "fn_long0005",
+      "name": "Wedding (Muhurtham)",
+      "startsAt": "2027-02-12T09:30:00+05:30",
+      "venueName": "Sree Chithira Thirunal Memorial Kalyana Mandapam and Convention Centre Annexe Hall B",
+      "address": "TC 25/1234, Near Padmanabhaswamy Temple East Fort, Fort Post Office Road, Thiruvananthapuram, Kerala 695023, India",
+      "dressCode": "Traditional silk: Kanjeevaram, kasavu mundu or sherwani in gold, cream or maroon",
+      "notes": "Breakfast and lunch served at the venue. Parking available behind the main hall; please carry this invitation for entry.",
+      "rsvpEnabled": true
+    },
+    {
+      "id": "fn_long0006",
+      "name": "Grihapravesham",
+      "startsAt": "2027-02-12T17:30:00+05:30",
+      "venueName": "Sree Chithira Thirunal Memorial Kalyana Mandapam and Convention Centre Annexe Hall B",
+      "address": "TC 25/1234, Near Padmanabhaswamy Temple East Fort, Fort Post Office Road, Thiruvananthapuram, Kerala 695023, India",
+      "dressCode": "Traditional silk: Kanjeevaram, kasavu mundu or sherwani in gold, cream or maroon",
+      "notes": "Breakfast and lunch served at the venue. Parking available behind the main hall; please carry this invitation for entry.",
+      "rsvpEnabled": true
+    },
+    {
+      "id": "fn_long0007",
+      "name": "Reception and Dinner at the Riverside Lawns",
+      "startsAt": "2027-02-13T09:30:00+05:30",
+      "venueName": "Sree Chithira Thirunal Memorial Kalyana Mandapam and Convention Centre Annexe Hall B",
+      "address": "TC 25/1234, Near Padmanabhaswamy Temple East Fort, Fort Post Office Road, Thiruvananthapuram, Kerala 695023, India",
+      "dressCode": "Traditional silk: Kanjeevaram, kasavu mundu or sherwani in gold, cream or maroon",
+      "notes": "Breakfast and lunch served at the venue. Parking available behind the main hall; please carry this invitation for entry.",
+      "rsvpEnabled": true
+    },
+    {
+      "id": "fn_long0008",
+      "name": "Thank-you Lunch for the Neighbours",
+      "startsAt": "2027-02-13T17:30:00+05:30",
+      "venueName": "Sree Chithira Thirunal Memorial Kalyana Mandapam and Convention Centre Annexe Hall B",
+      "address": "TC 25/1234, Near Padmanabhaswamy Temple East Fort, Fort Post Office Road, Thiruvananthapuram, Kerala 695023, India",
+      "dressCode": "Traditional silk: Kanjeevaram, kasavu mundu or sherwani in gold, cream or maroon",
+      "notes": "Breakfast and lunch served at the venue. Parking available behind the main hall; please carry this invitation for entry.",
+      "rsvpEnabled": false
+    }
+  ],
+  "rsvp": {
+    "enabled": true,
+    "deadline": "2027-01-31",
+    "askGuestCount": true,
+    "maxGuestsPerReply": 6,
+    "askFood": true,
+    "foodOptions": [
+      "Vegetarian",
+      "Non-vegetarian",
+      "Jain"
+    ],
+    "askMessage": true,
+    "extraQuestions": []
+  },
+  "album": {
+    "photos": [
+      {
+        "id": "med_sample0003",
+        "w": 1600,
+        "h": 1067,
+        "alt": "Engagement ceremony"
+      },
+      {
+        "id": "med_sample0004",
+        "w": 1200,
+        "h": 1600,
+        "alt": "Priya in her engagement saree"
+      },
+      {
+        "id": "med_sample0005",
+        "w": 1600,
+        "h": 1067,
+        "alt": "Families together"
+      },
+      {
+        "id": "med_sample0006",
+        "w": 1600,
+        "h": 1600,
+        "alt": "Rings"
+      }
+    ],
+    "allowDownload": false,
+    "watermark": false
+  },
+  "livestream": {
+    "url": "https://www.youtube.com/watch?v=example123",
+    "label": "Watch the wedding live"
+  },
+  "links": [
+    {
+      "id": "lnk_insta",
+      "label": "Our Instagram",
+      "url": "https://www.instagram.com/priyarahul",
+      "kind": "instagram"
+    }
+  ],
+  "faq": [
+    {
+      "q": "Question number 1 that a very careful auntie might ask about travel, food, parking and the exact muhurtham timing?",
+      "a": "A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer."
+    },
+    {
+      "q": "Question number 2 that a very careful auntie might ask about travel, food, parking and the exact muhurtham timing?",
+      "a": "A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer."
+    },
+    {
+      "q": "Question number 3 that a very careful auntie might ask about travel, food, parking and the exact muhurtham timing?",
+      "a": "A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer."
+    },
+    {
+      "q": "Question number 4 that a very careful auntie might ask about travel, food, parking and the exact muhurtham timing?",
+      "a": "A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer."
+    },
+    {
+      "q": "Question number 5 that a very careful auntie might ask about travel, food, parking and the exact muhurtham timing?",
+      "a": "A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer."
+    },
+    {
+      "q": "Question number 6 that a very careful auntie might ask about travel, food, parking and the exact muhurtham timing?",
+      "a": "A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer. A long and patient answer."
+    }
+  ],
+  "sections": [
+    {
+      "type": "cover",
+      "enabled": true
+    },
+    {
+      "type": "countdown",
+      "enabled": true
+    },
+    {
+      "type": "story",
+      "enabled": true
+    },
+    {
+      "type": "functions",
+      "enabled": true
+    },
+    {
+      "type": "rsvp",
+      "enabled": true
+    },
+    {
+      "type": "album",
+      "enabled": true
+    },
+    {
+      "type": "livestream",
+      "enabled": true
+    },
+    {
+      "type": "links",
+      "enabled": true
+    },
+    {
+      "type": "faq",
+      "enabled": true
+    },
+    {
+      "type": "footer",
+      "enabled": true
+    }
+  ],
+  "look": {
+    "templateId": "royal",
+    "palette": "gold",
+    "introAnimation": "none"
+  },
+  "settings": {
+    "showCountdown": true,
+    "easyMode": false
+  }
+}

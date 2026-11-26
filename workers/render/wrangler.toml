@@ -1,0 +1,55 @@
+# Linksmyevent event page renderer
+# Serves <slug>.linksmyevent.com, linksmyevent.com/<slug> (via the site worker) and custom domains (phase 2).
+name = "lme-render-dev"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ENVIRONMENT = "dev"
+ROOT_DOMAIN = "localhost"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "00000000000000000000000000000000"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "lme-media-dev"
+
+[observability]
+enabled = true
+
+# ---------- staging ----------
+[env.staging]
+name = "lme-render-staging"
+routes = [{ pattern = "*.staging.linksmyevent.com/*", zone_name = "linksmyevent.com" }]
+
+[env.staging.vars]
+ENVIRONMENT = "staging"
+ROOT_DOMAIN = "staging.linksmyevent.com"
+
+[[env.staging.kv_namespaces]]
+binding = "KV"
+id = "REPLACE_WITH_STAGING_KV_ID"
+
+[[env.staging.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "lme-media-staging"
+
+# ---------- production ----------
+[env.production]
+name = "lme-render"
+routes = [{ pattern = "*.linksmyevent.com/*", zone_name = "linksmyevent.com" }]
+
+[env.production.vars]
+ENVIRONMENT = "production"
+ROOT_DOMAIN = "linksmyevent.com"
+
+[[env.production.kv_namespaces]]
+binding = "KV"
+id = "REPLACE_WITH_PRODUCTION_KV_ID"
+
+[[env.production.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "lme-media"

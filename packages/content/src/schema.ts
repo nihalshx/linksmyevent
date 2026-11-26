@@ -1,0 +1,269 @@
+import { z } from 'zod'
+import { isGoogleMapsUrl } from './maps'
+
+/**
+ * The shared content schema (docs/02-data-model.md).
+ *
+ * This is the contract. The editor, the API, the renderer and every template read and write
+ * exactly this shape. Never add a field in one place only: change it here first, bump
+ * CONTENT_VERSION, add a migration in migrate.ts, then update the UI.
+ */
+export const CONTENT_VERSION = 1 as const
+
+export const OCCASIONS = [
+  'wedding',
+  'engagement',
+  'birthday',
+  'baby_shower',
+  'anniversary',
+  'festive',
+  'other',
+] as const
+export type Occasion = (typeof OCCASIONS)[number]
+
+export const SECTION_TYPES = [
+  'cover',
+  'countdown',
+  'story',
+  'functions',
+  'rsvp',
+  'album',
+  'livestream',
+  'links',
+  'faq',
+  'footer',
+] as const
+export type SectionType = (typeof SECTION_TYPES)[number]
+
+export const LINK_KINDS = ['instagram', 'whatsapp', 'youtube', 'website', 'other'] as const
+
+export const MAX_FUNCTIONS = 12
+
+// ---------- small building blocks ----------
+
+const text = (label: string, max: number) =>
+  z
+    .string({ error: `Please add ${label}.` })
+    .trim()
+    .min(1, `Please add ${label}.`)
+    .max(max, `${capitalise(label)} is too long (up to ${max} letters).`)
+
+const optionalText = (label: string, max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `${capitalise(label)} is too long (up to ${max} letters).`)
+    .optional()
+
+const httpsUrl = (label: string) =>
+  z
+    .string({ error: `Please add ${label}.` })
+    .trim()
+    .refine(isHttpsUrl, `${capitalise(label)} must be a full web link starting with https://`)
+
+const prefixedId = (prefix: string) =>
+  z.string().regex(new RegExp(`^${prefix}_[A-Za-z0-9_-]{4,32}$`), `Invalid ${prefix} id.`)
+
+const isoDate = z.iso.date({ error: 'Please pick a date.' })
+const isoDateTime = z.iso.datetime({ offset: true, error: 'Please pick a date and time.' })
+
+export const TimeZoneSchema = z.string().refine(isValidTimeZone, 'Unknown time zone.')
+
+// ---------- content pieces ----------
+
+export const MediaRefSchema = z.object({
+  id: prefixedId('med'),
+  w: z.number().int().positive(),
+  h: z.number().int().positive(),
+  alt: optionalText('the photo description', 200),
+})
+export type MediaRef = z.infer<typeof MediaRefSchema>
+
+export const MapPlaceSchema = z.object({
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+  label: optionalText('the place name', 200),
+})
+
+export const EventFunctionSchema = z
+  .object({
+    id: prefixedId('fn'),
+    name: text('a name for this function', 60),
+    startsAt: isoDateTime,
+    endsAt: isoDateTime.optional(),
+    venueName: text('the venue name', 120),
+    address: optionalText('the address', 300),
+    mapsUrl: z
+      .string()
+      .trim()
+      .refine(isGoogleMapsUrl, 'Please paste a Google Maps link (open the place in Google Maps and tap Share).')
+      .optional(),
+    mapPlace: MapPlaceSchema.optional(),
+    dressCode: optionalText('the dress code', 120),
+    notes: optionalText('the note', 500),
+    rsvpEnabled: z.boolean().default(true),
+  })
+  .superRefine((fn, ctx) => {
+    if (fn.endsAt && Date.parse(fn.endsAt) <= Date.parse(fn.startsAt)) {
+      ctx.addIssue({ code: 'custom', path: ['endsAt'], message: 'The end time must be after the start time.' })
+    }
+  })
+export type EventFunction = z.infer<typeof EventFunctionSchema>
+
+export const ExtraQuestionSchema = z
+  .object({
+    id: z.string().min(1).max(40),
+    label: text('the question', 120),
+    type: z.enum(['text', 'yesno', 'choice']),
+    options: z.array(text('an option', 60)).max(10).optional(),
+  })
+  .superRefine((q, ctx) => {
+    if (q.type === 'choice' && (!q.options || q.options.length < 2)) {
+      ctx.addIssue({ code: 'custom', path: ['options'], message: 'Add at least two choices.' })
+    }
+  })
+
+export const RsvpSettingsSchema = z.object({
+  enabled: z.boolean(),
+  deadline: isoDate.optional(),
+  askGuestCount: z.boolean(),
+  maxGuestsPerReply: z.number().int().min(1).max(20).default(6),
+  askFood: z.boolean(),
+  foodOptions: z.array(text('a food option', 40)).max(8, 'Up to 8 food options.'),
+  askMessage: z.boolean(),
+  /** Phase 2. Kept in the schema now so templates and the editor never need a migration for it. */
+  extraQuestions: z.array(ExtraQuestionSchema).max(10).default([]),
+})
+
+export const AlbumSchema = z.object({
+  photos: z.array(MediaRefSchema).max(500),
+  allowDownload: z.boolean().default(false),
+  watermark: z.boolean().default(false),
+})
+
+export const LinkSchema = z.object({
+  id: z.string().min(1).max(40),
+  label: text('a label for the link', 40),
+  url: httpsUrl('the link'),
+  kind: z.enum(LINK_KINDS),
+})
+
+export const FaqItemSchema = z.object({
+  q: text('the question', 200),
+  a: text('the answer', 1000),
+})
+
+export const SectionSchema = z.object({
+  type: z.enum(SECTION_TYPES),
+  enabled: z.boolean(),
+})
+export type Section = z.infer<typeof SectionSchema>
+
+// ---------- the whole page ----------
+
+export const EventContentSchema = z
+  .object({
+    version: z.literal(CONTENT_VERSION),
+    occasion: z.enum(OCCASIONS, { error: 'Please choose what you are celebrating.' }),
+    title: text('a title', 120),
+    people: z.object({
+      primary: text('a name', 80),
+      secondary: optionalText('the second name', 80),
+      hosts: optionalText('the hosts line', 200),
+    }),
+    mainDate: isoDate,
+    timeZone: TimeZoneSchema.default('Asia/Kolkata'),
+    city: optionalText('the city', 80),
+    cover: z.object({
+      photo: MediaRefSchema.optional(),
+      tagline: optionalText('the tagline', 160),
+    }),
+    story: z
+      .object({
+        heading: optionalText('the heading', 80),
+        text: text('your story', 3000),
+        photo: MediaRefSchema.optional(),
+      })
+      .optional(),
+    // 0 while a draft is being set up; publishing needs at least 1 (see readiness.ts).
+    functions: z.array(EventFunctionSchema).max(MAX_FUNCTIONS, `Up to ${MAX_FUNCTIONS} functions per page.`),
+    rsvp: RsvpSettingsSchema,
+    album: AlbumSchema,
+    livestream: z
+      .object({
+        url: httpsUrl('the live stream link'),
+        label: optionalText('the live stream label', 60),
+      })
+      .optional(),
+    links: z.array(LinkSchema).max(10, 'Up to 10 links.'),
+    faq: z.array(FaqItemSchema).max(20, 'Up to 20 questions.').optional(),
+    sections: z.array(SectionSchema),
+    look: z.object({
+      templateId: z.string().regex(/^[a-z0-9-]{2,40}$/, 'Unknown design.'),
+      palette: z.string().regex(/^[a-z0-9-]{1,40}$/, 'Unknown colour choice.'),
+      introAnimation: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
+    }),
+    settings: z.object({
+      showCountdown: z.boolean().default(true),
+      easyMode: z.boolean().default(false),
+      /** Phase 2. Always a hash, never the password itself. */
+      password: z.string().max(200).optional(),
+    }),
+  })
+  .superRefine((content, ctx) => {
+    // Every section type appears exactly once. This is what makes switching templates lossless.
+    const seen = new Set<string>()
+    content.sections.forEach((s, i) => {
+      if (seen.has(s.type)) {
+        ctx.addIssue({ code: 'custom', path: ['sections', i], message: `The ${s.type} section is listed twice.` })
+      }
+      seen.add(s.type)
+    })
+    for (const type of SECTION_TYPES) {
+      if (!seen.has(type)) {
+        ctx.addIssue({ code: 'custom', path: ['sections'], message: `The ${type} section is missing.` })
+      }
+    }
+    // Function ids are unique (RSVP answers point at them).
+    const ids = new Set<string>()
+    content.functions.forEach((fn, i) => {
+      if (ids.has(fn.id)) {
+        ctx.addIssue({ code: 'custom', path: ['functions', i, 'id'], message: 'Two functions have the same id.' })
+      }
+      ids.add(fn.id)
+    })
+    const ask = content.rsvp
+    if (ask.askFood && ask.foodOptions.length === 0) {
+      ctx.addIssue({ code: 'custom', path: ['rsvp', 'foodOptions'], message: 'Add at least one food option.' })
+    }
+  })
+
+/** What every template, the editor and the API work with (after defaults are applied). */
+export type EventContent = z.infer<typeof EventContentSchema>
+/** What may be sent in (defaults can be left out). */
+export type EventContentInput = z.input<typeof EventContentSchema>
+
+// ---------- helpers ----------
+
+function capitalise(s: string) {
+  const t = s.replace(/^(a|an|the|your) /, '')
+  return t.charAt(0).toUpperCase() + t.slice(1)
+}
+
+export function isHttpsUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'https:' && url.hostname.includes('.')
+  } catch {
+    return false
+  }
+}
+
+export function isValidTimeZone(tz: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: tz })
+    return true
+  } catch {
+    return false
+  }
+}

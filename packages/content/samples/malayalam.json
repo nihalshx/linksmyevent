@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "occasion": "wedding",
+  "title": "പ്രിയയുടെയും രാഹുലിന്റെയും വിവാഹം",
+  "people": {
+    "primary": "പ്രിയ",
+    "secondary": "രാഹുൽ",
+    "hosts": "മേനോൻ, നായർ കുടുംബങ്ങളുടെ അനുഗ്രഹത്തോടെ"
+  },
+  "mainDate": "2027-02-14",
+  "timeZone": "Asia/Kolkata",
+  "city": "കൊച്ചി",
+  "cover": {
+    "photo": {
+      "id": "med_sample0001",
+      "w": 1600,
+      "h": 2000,
+      "alt": "Priya and Rahul by the backwaters"
+    },
+    "tagline": "രണ്ട് കുടുംബങ്ങൾ, ഒരു ആഘോഷം"
+  },
+  "story": {
+    "heading": "ഞങ്ങളുടെ കഥ",
+    "text": "2019-ൽ ഒരു സുഹൃത്തിന്റെ കല്യാണത്തിൽ വെച്ചാണ് ഞങ്ങൾ കണ്ടുമുട്ടിയത്. ഈ പുതിയ യാത്രയുടെ തുടക്കത്തിൽ നിങ്ങളും ഞങ്ങളോടൊപ്പം ഉണ്ടാകണമെന്ന് ആഗ്രഹിക്കുന്നു."
+  },
+  "functions": [
+    {
+      "id": "fn_haldi0001",
+      "name": "ഹൽദി",
+      "startsAt": "2027-02-12T09:00:00+05:30",
+      "endsAt": "2027-02-12T12:00:00+05:30",
+      "venueName": "കല്യാണ മണ്ഡപം 1",
+      "address": "14 Temple Road, Tripunithura, Kochi",
+      "mapsUrl": "https://maps.app.goo.gl/AbCdEf123",
+      "dressCode": "പരമ്പരാഗത വസ്ത്രം",
+      "rsvpEnabled": true
+    },
+    {
+      "id": "fn_mehendi001",
+      "name": "മെഹന്തി",
+      "startsAt": "2027-02-12T16:00:00+05:30",
+      "venueName": "കല്യാണ മണ്ഡപം 2",
+      "address": "14 Temple Road, Tripunithura, Kochi",
+      "dressCode": "പരമ്പരാഗത വസ്ത്രം",
+      "rsvpEnabled": true
+    },
+    {
+      "id": "fn_sangeet001",
+      "name": "സംഗീത്",
+      "startsAt": "2027-02-13T19:00:00+05:30",
+      "endsAt": "2027-02-13T23:30:00+05:30",
+      "venueName": "കല്യാണ മണ്ഡപം 3",
+      "address": "Bolgatty Island, Mulavukad, Kochi, Kerala 682504",
+      "mapsUrl": "https://www.google.com/maps/place/Grand+Hyatt+Kochi+Bolgatty/@9.9832,76.2651,17z/data=!3m1!4b1!4m6!3m5!1s0x0:0x0!8m2!3d9.9831!4d76.2672",
+      "mapPlace": {
+        "lat": 9.9831,
+        "lng": 76.2672,
+        "label": "Grand Hyatt Kochi Bolgatty"
+      },
+      "dressCode": "പരമ്പരാഗത വസ്ത്രം",
+      "notes": "Dinner will be served from 8 pm.",
+      "rsvpEnabled": true
+    },
+    {
+      "id": "fn_wedding001",
+      "name": "വിവാഹം",
+      "startsAt": "2027-02-14T10:30:00+05:30",
+      "endsAt": "2027-02-14T13:00:00+05:30",
+      "venueName": "കല്യാണ മണ്ഡപം 4",
+      "address": "Tripunithura, Kochi, Kerala",
+      "mapsUrl": "https://www.google.co.in/maps/place/Sree+Poornathrayeesa+Temple/@9.9450,76.3440,17z",
+      "mapPlace": {
+        "lat": 9.945,
+        "lng": 76.344
+      },
+      "dressCode": "പരമ്പരാഗത വസ്ത്രം",
+      "notes": "Muhurtham at 10:52 am. Sadhya lunch follows.",
+      "rsvpEnabled": true
+    },
+    {
+      "id": "fn_reception1",
+      "name": "വിരുന്ന്",
+      "startsAt": "2027-02-14T19:00:00+05:30",
+      "venueName": "കല്യാണ മണ്ഡപം 5",
+      "address": "Maradu, NH Bypass, Kochi",
+      "rsvpEnabled": true,
+      "dressCode": "പരമ്പരാഗത വസ്ത്രം"
+    }
+  ],
+  "rsvp": {
+    "enabled": true,
+    "deadline": "2027-01-31",
+    "askGuestCount": true,
+    "maxGuestsPerReply": 6,
+    "askFood": true,
+    "foodOptions": [
+      "വെജിറ്റേറിയൻ",
+      "നോൺ-വെജിറ്റേറിയൻ"
+    ],
+    "askMessage": true,
+    "extraQuestions": []
+  },
+  "album": {
+    "photos": [
+      {
+        "id": "med_sample0003",
+        "w": 1600,
+        "h": 1067,
+        "alt": "Engagement ceremony"
+      },
+      {
+        "id": "med_sample0004",
+        "w": 1200,
+        "h": 1600,
+        "alt": "Priya in her engagement saree"
+      },
+      {
+        "id": "med_sample0005",
+        "w": 1600,
+        "h": 1067,
+        "alt": "Families together"
+      },
+      {
+        "id": "med_sample0006",
+        "w": 1600,
+        "h": 1600,
+        "alt": "Rings"
+      }
+    ],
+    "allowDownload": false,
+    "watermark": false
+  },
+  "livestream": {
+    "url": "https://www.youtube.com/watch?v=example123",
+    "label": "Watch the wedding live"
+  },
+  "links": [],
+  "faq": [
+    {
+      "q": "പാർക്കിംഗ് ഉണ്ടോ?",
+      "a": "ഉണ്ട്, എല്ലാ വേദികളിലും സൗജന്യ പാർക്കിംഗ്."
+    }
+  ],
+  "sections": [
+    {
+      "type": "cover",
+      "enabled": true
+    },
+    {
+      "type": "countdown",
+      "enabled": true
+    },
+    {
+      "type": "story",
+      "enabled": true
+    },
+    {
+      "type": "functions",
+      "enabled": true
+    },
+    {
+      "type": "rsvp",
+      "enabled": true
+    },
+    {
+      "type": "album",
+      "enabled": true
+    },
+    {
+      "type": "livestream",
+      "enabled": true
+    },
+    {
+      "type": "links",
+      "enabled": true
+    },
+    {
+      "type": "faq",
+      "enabled": true
+    },
+    {
+      "type": "footer",
+      "enabled": true
+    }
+  ],
+  "look": {
+    "templateId": "royal",
+    "palette": "gold",
+    "introAnimation": "none"
+  },
+  "settings": {
+    "showCountdown": true,
+    "easyMode": false
+  }
+}

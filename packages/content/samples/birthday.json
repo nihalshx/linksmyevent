@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "occasion": "birthday",
+  "title": "Aarav turns 5!",
+  "people": { "primary": "Aarav", "hosts": "Hosted by Neha and Vikram" },
+  "mainDate": "2027-03-20",
+  "timeZone": "Asia/Kolkata",
+  "city": "Bengaluru",
+  "cover": {
+    "photo": { "id": "med_sample0010", "w": 1600, "h": 1600, "alt": "Aarav with a toy rocket" },
+    "tagline": "Blast off to space with us"
+  },
+  "functions": [
+    {
+      "id": "fn_party0001",
+      "name": "Birthday party",
+      "startsAt": "2027-03-20T16:00:00+05:30",
+      "endsAt": "2027-03-20T19:00:00+05:30",
+      "venueName": "Funcity Play Area",
+      "address": "Phoenix Marketcity, Whitefield Main Road, Bengaluru",
+      "mapsUrl": "https://maps.google.com/?q=12.9975,77.6966",
+      "mapPlace": { "lat": 12.9975, "lng": 77.6966 },
+      "dressCode": "Space costumes welcome",
+      "rsvpEnabled": true
+    }
+  ],
+  "rsvp": {
+    "enabled": true,
+    "deadline": "2027-03-15",
+    "askGuestCount": true,
+    "maxGuestsPerReply": 4,
+    "askFood": false,
+    "foodOptions": [],
+    "askMessage": true,
+    "extraQuestions": []
+  },
+  "album": { "photos": [], "allowDownload": false, "watermark": false },
+  "links": [],
+  "sections": [
+    { "type": "cover", "enabled": true },
+    { "type": "countdown", "enabled": true },
+    { "type": "functions", "enabled": true },
+    { "type": "rsvp", "enabled": true },
+    { "type": "album", "enabled": true },
+    { "type": "story", "enabled": false },
+    { "type": "livestream", "enabled": false },
+    { "type": "links", "enabled": false },
+    { "type": "faq", "enabled": false },
+    { "type": "footer", "enabled": true }
+  ],
+  "look": { "templateId": "starry", "palette": "night", "introAnimation": "none" },
+  "settings": { "showCountdown": true, "easyMode": false }
+}

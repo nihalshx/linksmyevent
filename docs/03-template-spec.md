@@ -1,0 +1,133 @@
+# 03 · Templates: format, starter kit, animations, checker
+
+Templates are made by **our own design team**, in two ways:
+- **Code (phase 1):** download the starter kit, build with Claude Code, run the checker, upload.
+- **Visual editor (phase 3 step 1, phase 4 step 2):** adjust an existing template in the studio without code.
+
+Both produce the same template package. Couples never see code; they only fill in content.
+
+## Template package
+
+```
+my-template/
+  template.json        manifest (below)
+  layout.liquid        page shell: <head>, fonts, CSS, wraps sections in order
+  sections/
+    cover.liquid
+    countdown.liquid
+    story.liquid
+    functions.liquid   (each function: name, time, venue, map, Get directions, its own countdown)
+    rsvp.liquid        (form posts to {{ runtime.rsvpUrl }})
+    album.liquid
+    livestream.liquid
+    links.liquid
+    faq.liquid
+    footer.liquid      (shows the "Made with Linksmyevent" badge when runtime.showBadge)
+  styles.css
+  script.js            optional; may only use the presets from @linksmyevent/motion
+  assets/              images, SVG ornaments, fonts (licensed for web use)
+```
+
+### `template.json`
+
+```json
+{
+  "id": "kerala-kasavu",
+  "name": "Kerala Kasavu",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement"],
+  "tier": "premium",
+  "tags": ["south-indian", "gold", "traditional"],
+  "palettes": [
+    { "id": "gold", "name": "Gold", "vars": { "--bg": "#F8F3E6", "--ink": "#3A2A10", "--accent": "#C9A227" } },
+    { "id": "maroon", "name": "Maroon", "vars": { "--bg": "#5A1830", "--ink": "#FBF7F1", "--accent": "#D9B77A" } }
+  ],
+  "fonts": ["Cormorant Garamond", "Plus Jakarta Sans"],
+  "animations": ["curtain-reveal", "rise-by-word", "falling-petals", "fade-on-scroll"],
+  "introAnimations": ["curtain-reveal", "none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": true
+  }
+}
+```
+
+### Liquid variables available to templates
+
+| Variable | What |
+| --- | --- |
+| `content` | the full `EventContent` (see 02-data-model.md) |
+| `sections` | `content.sections` filtered to enabled, in order |
+| `palette` | the chosen palette's CSS variables |
+| `guest` | phase 2: `{ name, functions[] }` when opened from a personal link, else null |
+| `runtime.rsvpUrl`, `runtime.turnstileSiteKey`, `runtime.showBadge`, `runtime.mapsEmbedKey`, `runtime.now` | provided by the renderer |
+| filters | `date_local`, `time_local`, `countdown`, `img` (returns sized WebP URL), `maps_embed`, `maps_directions`, `wa_share` |
+
+Rules for templates:
+- No external `<script>` or tracking. No `fetch` except the RSVP form post.
+- Fonts from Google Fonts or files in `assets/` with a web licence.
+- Every section must look right with: 1 to 8 functions, very long names, no photos, Malayalam/Hindi text, `prefers-reduced-motion`.
+- Total page weight under 1 MB with sample photos.
+- Mobile first. Must also look good at 768 px and 1280 px.
+
+## Animation presets (`packages/motion`)
+
+One small library of **tested** presets. Templates and the editors only use these by id, so every animation is smooth on cheap phones and can be turned off for reduced motion.
+
+| Preset id | What it does |
+| --- | --- |
+| `fade-on-scroll` | element fades and rises 16 px when it enters the screen |
+| `rise-by-word` | heading words rise in one after another |
+| `draw-in` | SVG ornament strokes draw in |
+| `curtain-reveal` | intro: two curtains slide open |
+| `envelope-open` | intro: envelope flap opens, card slides up |
+| `falling-petals` | light petals fall in the background (max 12 at once) |
+| `twinkle` | stars or sparkles twinkle |
+| `soft-zoom` | cover photo slowly zooms (Ken Burns) |
+| `count-up` | numbers count up |
+
+API for template `script.js`:
+
+```js
+import { animate } from '@linksmyevent/motion'
+animate('[data-anim="rise-by-word"]', 'rise-by-word', { delay: 0.6, strength: 'gentle' })
+```
+
+Or declaratively in Liquid: `<h1 data-anim="rise-by-word" data-anim-delay="0.6">`. The runtime scans `data-anim` and runs presets; it does nothing when reduced motion is on.
+
+**Engine:** see the licence note in `05-decisions-and-risks.md`. Build `packages/motion` with a small adapter so the engine (GSAP or Motion) can be swapped without touching templates.
+
+## Starter kit (`packages/template-kit`)
+
+What the designer downloads from the studio ("Download starter kit"):
+
+```
+starter-kit/
+  CLAUDE.md            rules for Claude Code when building a template (copy of the rules above)
+  template/            a complete, plain working template to start from
+  sample-data/         wedding-5-functions.json, birthday.json, long-names.json, no-photos.json, malayalam.json
+  preview/             `pnpm dev` → local server rendering the template with any sample data at phone size, hot reload
+  check/               `pnpm check` → the checker (below)
+  package.json
+```
+
+Designer flow: unzip → open in Claude Code → describe the look ("South Indian, kasavu gold border, curtain intro, petals") → preview at phone size → `pnpm check` → zip → upload in the studio.
+
+## The checker (`pnpm check`, also run by the studio on upload)
+
+Fails the template if any of these fail:
+1. `template.json` is valid; every required section file exists.
+2. Renders without errors against **every** sample data file.
+3. Only uses variables that exist in the content schema (parse Liquid, compare names).
+4. No external scripts, iframes other than Google Maps embed and YouTube, or `eval`.
+5. Animations only through `@linksmyevent/motion` preset ids that exist.
+6. Page weight under 1 MB with sample photos (warning at 800 KB).
+7. Lighthouse mobile performance ≥ 85 and accessibility ≥ 90 (run headless).
+8. Text contrast passes 4.5:1 for each palette.
+9. Works with `prefers-reduced-motion` (no animation errors).
+
+Output: a JSON report saved with the template version and shown in the studio.
+
+## Publishing a template
+
+Upload → server re-runs the checker → preview with sample data in the studio → lead (staff role `super_admin` or `designer` lead) approves → `templates.status = published`, bundle copied to KV `tpl:<id>@<version>`. Existing events keep their version until the couple opts in to the update (or we push a fix version for bugs).

@@ -1,0 +1,74 @@
+# Linksmyevent API (api.linksmyevent.com)
+# Top level = local dev. IDs below are placeholders: replace with the real IDs from
+# `wrangler d1 create`, `wrangler kv namespace create`, `wrangler r2 bucket create`.
+name = "lme-api-dev"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ENVIRONMENT = "dev"
+APP_ORIGIN = "http://localhost:5173"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lme-dev"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "../../packages/db/migrations"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "00000000000000000000000000000000"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "lme-media-dev"
+
+[observability]
+enabled = true
+
+# ---------- staging ----------
+[env.staging]
+name = "lme-api-staging"
+routes = [{ pattern = "api.staging.linksmyevent.com", custom_domain = true }]
+
+[env.staging.vars]
+ENVIRONMENT = "staging"
+APP_ORIGIN = "https://app.staging.linksmyevent.com"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "lme-staging"
+database_id = "REPLACE_WITH_STAGING_D1_ID"
+migrations_dir = "../../packages/db/migrations"
+
+[[env.staging.kv_namespaces]]
+binding = "KV"
+id = "REPLACE_WITH_STAGING_KV_ID"
+
+[[env.staging.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "lme-media-staging"
+
+# ---------- production ----------
+[env.production]
+name = "lme-api"
+routes = [{ pattern = "api.linksmyevent.com", custom_domain = true }]
+
+[env.production.vars]
+ENVIRONMENT = "production"
+APP_ORIGIN = "https://app.linksmyevent.com"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "lme-production"
+database_id = "REPLACE_WITH_PRODUCTION_D1_ID"
+migrations_dir = "../../packages/db/migrations"
+
+[[env.production.kv_namespaces]]
+binding = "KV"
+id = "REPLACE_WITH_PRODUCTION_KV_ID"
+
+[[env.production.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "lme-media"
