@@ -1,0 +1,320 @@
+import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { testApi } from './helpers'
+
+type Api = Awaited<ReturnType<typeof testApi>>
+type Client = Awaited<ReturnType<Api['signIn']>>
+type EventView = {
+  id: string
+  slug: string
+  status: string
+  url: string
+  content: Record<string, any>
+  hasUnpublishedChanges: boolean
+}
+
+let api: Api
+let priya: Client
+let stranger: Client
+let event: EventView
+
+const json = async <T = any>(res: Response) => (await res.json()) as T
+
+beforeAll(async () => {
+  let redirectTo =
+    'https://www.google.com/maps/place/Lulu+Mall/@10.0270,76.3080,17z/data=!3d10.0271!4d76.3079'
+  api = await testApi({
+    mapsFetch: async () => new Response(null, { status: 302, headers: { location: redirectTo } }),
+  })
+  priya = await api.signIn('priya@example.com')
+  stranger = await api.signIn('stranger@example.com')
+  void redirectTo
+})
+afterAll(() => api.dispose())
+
+describe('creating a page (setup steps 1-2)', () => {
+  it('creates a draft with a free link name and a published design', async () => {
+    const res = await priya.post('/v1/events', {
+      occasion: 'wedding',
+      primary: 'Priya',
+      secondary: 'Rahul',
+      mainDate: '2027-02-14',
+      city: 'Kochi',
+    })
+    expect(res.status).toBe(201)
+    event = (await json(res)).event
+    expect(event).toMatchObject({
+      slug: 'priya-rahul',
+      status: 'draft',
+      url: 'http://priya-rahul.localhost:8788/',
+    })
+    expect(event.content.look.templateId).toBe('royal')
+    expect(event.content.title).toBe('Priya & Rahul’s wedding')
+  })
+
+  it('gives the next couple with the same names a different link', async () => {
+    const res = await priya.post('/v1/events', {
+      occasion: 'wedding',
+      primary: 'Priya',
+      secondary: 'Rahul',
+      mainDate: '2027-03-01',
+    })
+    expect((await json(res)).event.slug).toBe('priya-weds-rahul')
+  })
+
+  it('falls back to a design that exists when the occasion’s default is not built yet', async () => {
+    const res = await priya.post('/v1/events', {
+      occasion: 'birthday',
+      primary: 'Aarav',
+      mainDate: '2027-03-20',
+    })
+    expect((await json(res)).event.content.look.templateId).toBe('starter')
+  })
+
+  it('explains missing answers in plain words', async () => {
+    const res = await priya.post('/v1/events', { occasion: 'wedding', primary: '', mainDate: '2027-02-14' })
+    expect(await json(res)).toMatchObject({ error: { message: 'Please add a name.' } })
+  })
+
+  it('lists the person’s pages', async () => {
+    const { events } = await json(await priya.get('/v1/events'))
+    expect(events.length).toBe(3)
+    expect((await json(await stranger.get('/v1/events'))).events).toEqual([])
+  })
+})
+
+describe('editing and link names', () => {
+  it('saves the draft and keeps it valid', async () => {
+    const content = structuredClone(event.content)
+    content.functions = [
+      {
+        id: 'fn_wedding0001',
+        name: 'Wedding',
+        startsAt: '2027-02-14T10:30:00+05:30',
+        venueName: 'Temple Hall',
+        rsvpEnabled: true,
+      },
+    ]
+    const res = await priya.put(`/v1/events/${event.id}/content`, { content })
+    expect(res.status).toBe(200)
+    event = (await json(res)).event
+    expect(event.content.functions).toHaveLength(1)
+    const bad = await priya.put(`/v1/events/${event.id}/content`, {
+      content: { ...content, functions: [{ ...content.functions[0], venueName: '' }] },
+    })
+    expect(await json(bad)).toMatchObject({
+      error: { message: 'Please add the venue name.', field: 'content.functions.0.venueName' },
+    })
+  })
+
+  it('checks link names live and suggests free ones', async () => {
+    expect(await json(await priya.get(`/v1/slugs/priya-rahul?eventId=${event.id}`))).toMatchObject({
+      available: true,
+    })
+    const taken = await json(await stranger.get('/v1/slugs/priya-rahul'))
+    expect(taken).toMatchObject({ available: false, message: 'Someone already has that link name.' })
+    expect(await json(await priya.get('/v1/slugs/admin'))).toMatchObject({
+      available: false,
+      message: 'That name is not available. Try another.',
+    })
+    const own = await json(await priya.get(`/v1/slugs/priya-weds-rahul?eventId=${event.id}`))
+    expect(own.available).toBe(false)
+    expect(own.suggestions).toContain('priya-rahul')
+  })
+
+  it('never shows or changes another person’s page', async () => {
+    expect((await stranger.get(`/v1/events/${event.id}`)).status).toBe(404)
+    expect((await stranger.put(`/v1/events/${event.id}/content`, { content: event.content })).status).toBe(
+      404,
+    )
+    expect((await stranger.post(`/v1/events/${event.id}/publish`)).status).toBe(404)
+    expect((await stranger.get(`/v1/events/${event.id}/guests`)).status).toBe(404)
+  })
+})
+
+describe('publishing', () => {
+  it('refuses a page that is not ready, with the reason', async () => {
+    const { event: empty } = await json(
+      await priya.post('/v1/events', { occasion: 'other', primary: 'Nisha', mainDate: '2027-01-01' }),
+    )
+    const res = await priya.post(`/v1/events/${empty.id}/publish`)
+    expect(res.status).toBe(400)
+    expect(await json(res)).toMatchObject({
+      error: { code: 'not_ready', message: 'Add at least one function so guests know when and where.' },
+    })
+  })
+
+  it('publishes to KV, then changes the link and unpublishes', async () => {
+    const res = await priya.post(`/v1/events/${event.id}/publish`)
+    expect(res.status).toBe(200)
+    event = (await json(res)).event
+    expect(event.status).toBe('live')
+    const snap = await api.kv.get<PublishedSnapshot>(kvKeys.published(event.id), 'json')
+    expect(snap).toMatchObject({
+      slug: 'priya-rahul',
+      templateId: 'royal',
+      templateVersion: '1.0.0',
+      plan: 'free',
+      status: 'live',
+    })
+    expect(await api.kv.get(kvKeys.slug('priya-rahul'))).toBe(event.id)
+
+    const moved = await json(await priya.put(`/v1/events/${event.id}/slug`, { slug: 'priya-and-rahul' }))
+    expect(moved.event.url).toBe('http://priya-and-rahul.localhost:8788/')
+    expect(await api.kv.get(kvKeys.slug('priya-rahul'))).toBeNull()
+    expect(await api.kv.get(kvKeys.slug('priya-and-rahul'))).toBe(event.id)
+
+    const off = await json(await priya.post(`/v1/events/${event.id}/unpublish`))
+    expect(off.event.status).toBe('unpublished')
+    expect(await api.kv.get(kvKeys.published(event.id))).toBeNull()
+    await priya.post(`/v1/events/${event.id}/publish`)
+  })
+
+  it('previews unsaved changes with the real renderer', async () => {
+    const content = structuredClone(event.content)
+    content.people.primary = 'Priyanka'
+    const res = await priya.post(`/v1/events/${event.id}/preview`, { content })
+    expect(res.headers.get('content-type')).toContain('text/html')
+    const html = await res.text()
+    expect(html).toContain('Priyanka')
+    expect(html).toContain('data-preview="true"')
+    expect(html).toContain('src="http://localhost:8788/_lme/page.js"')
+  })
+
+  it('lists the designs couples can pick, with their colours', async () => {
+    const { templates } = await json(await priya.get('/v1/templates'))
+    expect(templates.map((t: { id: string }) => t.id)).toEqual(['royal', 'starter'])
+    expect(templates[0].palettes[0]).toMatchObject({ id: 'maroon', vars: { '--bg': '#5A1830' } })
+  })
+})
+
+describe('guests and replies', () => {
+  let lakshmi: string
+  it('adds guests with cleaned phone numbers', async () => {
+    const res = await priya.post(`/v1/events/${event.id}/guests`, {
+      name: 'Lakshmi Aunty',
+      phone: '98765 43210',
+      partySize: 4,
+    })
+    expect(res.status).toBe(201)
+    const { guest } = await json(res)
+    lakshmi = guest.id
+    expect(guest.phone).toBe('+919876543210')
+    await priya.post(`/v1/events/${event.id}/guests`, { name: 'Ravi', phone: '99887 76655' })
+    const bad = await priya.post(`/v1/events/${event.id}/guests`, { name: 'X', phone: '123' })
+    expect(bad.status).toBe(400)
+  })
+
+  it('matches replies to guests by phone and lists the rest as new from the page', async () => {
+    const reply = (body: object) =>
+      api.app.request(
+        `http://api/v1/public/events/${event.id}/rsvp`,
+        { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) },
+        api.env,
+      )
+    await reply({
+      name: 'Lakshmi',
+      phone: '+91 98765 43210',
+      attending: 'yes',
+      functions: ['fn_wedding0001'],
+      guestCount: 4,
+      food: 'Vegetarian',
+    })
+    await reply({ name: 'Fatima', attending: 'no' })
+    const data = await json(await priya.get(`/v1/events/${event.id}/guests`))
+    const byName = Object.fromEntries(
+      data.guests.map((g: { name: string; status: string }) => [g.name, g.status]),
+    )
+    expect(byName).toEqual({ 'Lakshmi Aunty': 'coming', Ravi: 'waiting' })
+    expect(data.fromPage.map((r: { name: string }) => r.name)).toEqual(['Fatima'])
+    expect(data.summary).toMatchObject({
+      coming: 4,
+      notComing: 1,
+      invited: 2,
+      waiting: 1,
+      food: { Vegetarian: 4 },
+    })
+
+    const linked = await json(await priya.post(`/v1/events/${event.id}/replies/${data.fromPage[0].id}/link`))
+    expect(linked.guestId).toMatch(/^gst_/)
+    const after = await json(await priya.get(`/v1/events/${event.id}/guests`))
+    expect(after.fromPage).toEqual([])
+    expect(after.guests.find((g: { name: string }) => g.name === 'Fatima').status).toBe('not_coming')
+  })
+
+  it('logs one-tap reminders', async () => {
+    const res = await priya.post(`/v1/events/${event.id}/reminders`, { guestId: lakshmi })
+    expect(res.status).toBe(200)
+    const data = await json(await priya.get(`/v1/events/${event.id}/guests`))
+    expect(data.guests.find((g: { id: string }) => g.id === lakshmi).lastRemindedAt).not.toBeNull()
+  })
+
+  it('edits and removes guests', async () => {
+    expect((await priya.patch(`/v1/events/${event.id}/guests/${lakshmi}`, { partySize: 5 })).status).toBe(200)
+    expect((await priya.del(`/v1/events/${event.id}/guests/${lakshmi}`)).status).toBe(200)
+    expect((await priya.del(`/v1/events/${event.id}/guests/${lakshmi}`)).status).toBe(404)
+  })
+})
+
+describe('photos', () => {
+  const webp = () => {
+    const bytes = new Uint8Array(64)
+    bytes.set(new TextEncoder().encode('RIFF'), 0)
+    bytes.set(new TextEncoder().encode('WEBP'), 8)
+    return new File([bytes], 'photo.webp', { type: 'image/webp' })
+  }
+  const form = (file: () => File) => {
+    const f = new FormData()
+    f.set('width', '1600')
+    f.set('height', '1200')
+    for (const s of [400, 800, 1600]) f.set(`w${s}`, file())
+    return f
+  }
+
+  it('stores all three sizes in R2 and serves them to the couple only', async () => {
+    const res = await priya.form(`/v1/events/${event.id}/media`, form(webp))
+    expect(res.status).toBe(201)
+    const { media } = await json(res)
+    expect(media).toMatchObject({ w: 1600, h: 1200 })
+    const own = await priya.get(`/v1/events/${event.id}/media/${media.id}/800.webp`)
+    expect(own.status).toBe(200)
+    expect(own.headers.get('content-type')).toBe('image/webp')
+    expect((await stranger.get(`/v1/events/${event.id}/media/${media.id}/800.webp`)).status).toBe(404)
+    expect((await priya.del(`/v1/events/${event.id}/media/${media.id}`)).status).toBe(200)
+    expect((await priya.get(`/v1/events/${event.id}/media/${media.id}/800.webp`)).status).toBe(404)
+  })
+
+  it('refuses files that are not really photos', async () => {
+    const fake = () => new File(['<svg onload=alert(1)>'], 'photo.webp', { type: 'image/webp' })
+    const res = await priya.form(`/v1/events/${event.id}/media`, form(fake))
+    expect(res.status).toBe(415)
+  })
+})
+
+describe('Google Maps links (task 1.13)', () => {
+  it('follows a short link once and reads the pin', async () => {
+    const res = await json(await priya.post('/v1/maps/resolve', { url: 'https://maps.app.goo.gl/AbCdEf123' }))
+    expect(res).toEqual({
+      mapsUrl: 'https://maps.app.goo.gl/AbCdEf123',
+      mapPlace: { lat: 10.0271, lng: 76.3079, label: 'Lulu Mall' },
+      message: 'Map and directions added',
+    })
+  })
+  it('reads full links without fetching', async () => {
+    const res = await json(
+      await priya.post('/v1/maps/resolve', {
+        url: 'https://www.google.com/maps/place/Temple/@9.9450,76.3440,17z',
+      }),
+    )
+    expect(res.mapPlace).toEqual({ lat: 9.945, lng: 76.344, label: 'Temple' })
+  })
+  it('still allows saving a link it cannot read', async () => {
+    const res = await json(
+      await priya.post('/v1/maps/resolve', { url: 'https://www.google.com/maps/@?api=1' }),
+    )
+    expect(res).toMatchObject({ mapPlace: null, message: 'We’ll show a Get directions button' })
+  })
+  it('rejects links that are not Google Maps', async () => {
+    expect((await priya.post('/v1/maps/resolve', { url: 'https://example.com/map' })).status).toBe(400)
+  })
+})

@@ -71,8 +71,8 @@ const sql: string[] = [
       tags: JSON.stringify(tags),
       tier,
       // Only templates that exist in templates/ and pass the checker are published.
-      status: id === 'royal' ? 'published' : 'draft',
-      current_version: id === 'royal' ? '1.0.0' : null,
+      status: id === 'royal' || id === 'starter' ? 'published' : 'draft',
+      current_version: id === 'royal' || id === 'starter' ? '1.0.0' : null,
       created_by: 'stf_seedadmin001',
       created_at: now,
     }),

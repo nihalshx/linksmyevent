@@ -6,6 +6,10 @@ export interface Env {
   API_ORIGIN: string
   /** ".linksmyevent.com" so the session works on app. and api. (empty in dev: host-only cookie). */
   COOKIE_DOMAIN: string
+  /** Where event pages and their scripts are served, e.g. https://linksmyevent.com (preview assets). */
+  RENDER_ORIGIN: string
+  /** A live page's address, with {slug}: https://{slug}.linksmyevent.com/ */
+  EVENT_URL: string
   /** Turnstile site key the app shows (public). */
   TURNSTILE_SITE_KEY?: string
 

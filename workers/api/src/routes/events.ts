@@ -1,0 +1,359 @@
+import {
+  DEFAULT_LOOK,
+  EventContentSchema,
+  OCCASIONS,
+  checkSlug,
+  defaultContent,
+  friendlyIssues,
+  publishProblems,
+  slugify,
+  suggestSlugs,
+  type EventContent,
+} from '@linksmyevent/content'
+import {
+  DbError,
+  countLiveEvents,
+  createDb,
+  createEvent,
+  ensurePersonalWorkspace,
+  getEventForUser,
+  getPublishedTemplate,
+  getWorkspace,
+  isFlagOn,
+  isSlugAvailable,
+  listEventsForUser,
+  listPublishedTemplates,
+  saveDraft,
+  setEventSlug,
+  setEventStatus,
+  type DB,
+} from '@linksmyevent/db'
+import {
+  kvKeys,
+  removeSnapshot,
+  renderEventPage,
+  writeSnapshot,
+  type PublishedSnapshot,
+  type TemplateBundle,
+} from '@linksmyevent/renderer'
+import type { Context, Hono } from 'hono'
+import { z } from 'zod'
+import type { AppEnv } from '../app'
+import type { Env } from '../env'
+import { apiError } from '../errors'
+
+type C = Context<AppEnv>
+
+const LIVE_EVENT_LIMIT: Record<string, number> = { free: 1, plus: 3, pro: 10, business: Infinity }
+
+export const eventUrl = (env: Env, slug: string) => env.EVENT_URL.replace('{slug}', slug)
+
+/** Load an event the signed-in person may use, or answer 404 (never reveal that it exists). */
+async function eventFor(c: C, role: 'viewer' | 'editor' | 'owner' = 'viewer') {
+  const db = createDb(c.env.DB)
+  const row = await getEventForUser(db, c.req.param('id') ?? '', c.get('user').id, role)
+  return { db, row }
+}
+
+function dbErrorResponse(c: C, err: unknown) {
+  if (err instanceof DbError) {
+    const status =
+      err.code === 'slug_taken' ? 409 : err.code === 'not_found' ? 404 : err.code === 'forbidden' ? 403 : 400
+    return apiError(c, status, err.code, err.message)
+  }
+  throw err
+}
+
+async function loadBundle(env: Env, id: string, version: string) {
+  return env.KV.get<TemplateBundle>(kvKeys.template(id, version), { type: 'json', cacheTtl: 300 })
+}
+
+/** The design a new page starts with: the occasion's default if it is published, else the first that fits. */
+async function startingLook(db: DB, occasion: (typeof OCCASIONS)[number]) {
+  const published = await listPublishedTemplates(db)
+  const preferred = DEFAULT_LOOK[occasion]
+  if (published.some((t) => t.id === preferred.templateId)) return preferred
+  const fits = published.find((t) => t.occasions.includes(occasion)) ?? published[0]
+  return { templateId: fits?.id ?? 'starter', palette: 'default' }
+}
+
+async function firstFreeSlug(db: DB, primary: string, secondary: string | undefined, year: number) {
+  for (const s of suggestSlugs({ primary, secondary }, year)) if (await isSlugAvailable(db, s)) return s
+  const base = slugify(primary) || 'my-event'
+  for (;;) {
+    const s = `${base.slice(0, 30)}-${Math.random().toString(36).slice(2, 6)}`
+    if (await isSlugAvailable(db, s)) return s
+  }
+}
+
+const NewEventSchema = z.object({
+  occasion: z.enum(OCCASIONS, { error: 'Please choose what you are celebrating.' }),
+  primary: z.string().trim().min(1, 'Please add a name.').max(80),
+  secondary: z.string().trim().max(80).optional(),
+  hosts: z.string().trim().max(200).optional(),
+  mainDate: z.iso.date({ error: 'Please pick the date.' }),
+  city: z.string().trim().max(80).optional(),
+})
+
+async function body<T>(
+  c: C,
+  schema: z.ZodType<T>,
+): Promise<{ ok: true; data: T } | { ok: false; res: Response }> {
+  let raw: unknown
+  try {
+    raw = await c.req.json()
+  } catch {
+    return { ok: false, res: apiError(c, 400, 'bad_request', 'Something was missing. Please try again.') }
+  }
+  const parsed = schema.safeParse(raw)
+  if (parsed.success) return { ok: true, data: parsed.data }
+  const issue = friendlyIssues(parsed.error)[0]
+  return {
+    ok: false,
+    res: c.json(
+      { error: { code: 'invalid', message: issue?.message ?? 'Please check this.', field: issue?.path } },
+      400,
+    ),
+  }
+}
+
+function eventView(env: Env, row: NonNullable<Awaited<ReturnType<typeof getEventForUser>>>) {
+  const e = row.event
+  return {
+    id: e.id,
+    slug: e.slug,
+    title: e.title,
+    occasion: e.occasion,
+    status: e.status,
+    role: row.role,
+    publishedAt: e.publishedAt,
+    updatedAt: e.updatedAt,
+    url: eventUrl(env, e.slug),
+    hasUnpublishedChanges: e.status === 'live' && e.publishedAt !== null && e.updatedAt > e.publishedAt,
+    content: e.draftContent,
+  }
+}
+
+export function registerEventRoutes(app: Hono<AppEnv>) {
+  app.get('/v1/events', async (c) => {
+    const rows = await listEventsForUser(createDb(c.env.DB), c.get('user').id)
+    return c.json({ events: rows.map((e) => ({ ...e, url: eventUrl(c.env, e.slug) })) })
+  })
+
+  // Setup step 2: the page is created once we know who and when. A link name is picked for now;
+  // the couple can change it in step 4.
+  app.post('/v1/events', async (c) => {
+    const parsed = await body(c, NewEventSchema)
+    if (!parsed.ok) return parsed.res
+    const input = parsed.data
+    const db = createDb(c.env.DB)
+    const user = c.get('user')
+    const workspaceId = await ensurePersonalWorkspace(db, { id: user.id, name: user.name })
+    const content = defaultContent(input.occasion, input)
+    content.look = { ...content.look, ...(await startingLook(db, input.occasion)) }
+    const slug = await firstFreeSlug(db, input.primary, input.secondary, Number(input.mainDate.slice(0, 4)))
+    try {
+      const event = await createEvent(db, { workspaceId, slug, content })
+      const row = await getEventForUser(db, event.id, user.id)
+      return c.json({ event: eventView(c.env, row!) }, 201)
+    } catch (err) {
+      return dbErrorResponse(c, err)
+    }
+  })
+
+  app.get('/v1/events/:id', async (c) => {
+    const { row } = await eventFor(c)
+    if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
+    return c.json({ event: eventView(c.env, row) })
+  })
+
+  app.put('/v1/events/:id/content', async (c) => {
+    const { db, row } = await eventFor(c, 'editor')
+    if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
+    const parsed = await body(c, z.object({ content: EventContentSchema }))
+    if (!parsed.ok) return parsed.res
+    try {
+      await saveDraft(db, row.event.id, parsed.data.content)
+    } catch (err) {
+      return dbErrorResponse(c, err)
+    }
+    const fresh = await getEventForUser(db, row.event.id, c.get('user').id)
+    return c.json({ event: eventView(c.env, fresh!) })
+  })
+
+  // "Choose your link name": live availability check with suggestions.
+  app.get('/v1/slugs/:slug', async (c) => {
+    const db = createDb(c.env.DB)
+    const check = checkSlug(c.req.param('slug'))
+    const wanted = check.ok ? check.slug : null
+    const eventId = c.req.query('eventId')
+    let mine = false
+    if (check.ok && eventId) {
+      const row = await getEventForUser(db, eventId, c.get('user').id)
+      mine = row?.event.slug === check.slug
+    }
+    const available = check.ok && (mine || (await isSlugAvailable(db, check.slug)))
+    let suggestions: string[] = []
+    if (!available && eventId) {
+      const row = await getEventForUser(db, eventId, c.get('user').id)
+      if (row) {
+        const people = row.event.draftContent.people
+        const year = Number(row.event.mainDate.slice(0, 4))
+        for (const s of suggestSlugs(people, year)) {
+          if (suggestions.length >= 3) break
+          if (s !== wanted && (s === row.event.slug || (await isSlugAvailable(db, s)))) suggestions.push(s)
+        }
+      }
+    }
+    return c.json({
+      slug: check.ok ? check.slug : c.req.param('slug'),
+      available,
+      message: !check.ok
+        ? check.message
+        : available
+          ? 'That link is yours.'
+          : 'Someone already has that link name.',
+      suggestions,
+      url: check.ok ? eventUrl(c.env, check.slug) : null,
+    })
+  })
+
+  app.put('/v1/events/:id/slug', async (c) => {
+    const { db, row } = await eventFor(c, 'editor')
+    if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
+    const parsed = await body(c, z.object({ slug: z.string().max(60) }))
+    if (!parsed.ok) return parsed.res
+    const check = checkSlug(parsed.data.slug)
+    if (!check.ok) return apiError(c, 400, check.reason, check.message)
+    const old = row.event.slug
+    if (check.slug !== old) {
+      if (!(await isSlugAvailable(db, check.slug)))
+        return apiError(c, 409, 'slug_taken', 'Someone already has that link name. Try another.')
+      await setEventSlug(db, row.event.id, check.slug)
+      // A live page moves to its new link at once; the old link stops working.
+      if (row.event.status === 'live') {
+        const snap = await c.env.KV.get<PublishedSnapshot>(kvKeys.published(row.event.id), 'json')
+        if (snap) {
+          await c.env.KV.delete(kvKeys.slug(old))
+          await writeSnapshot(c.env.KV, { ...snap, slug: check.slug })
+        }
+      }
+    }
+    const fresh = await getEventForUser(db, row.event.id, c.get('user').id)
+    return c.json({ event: eventView(c.env, fresh!) })
+  })
+
+  app.post('/v1/events/:id/publish', async (c) => {
+    const { db, row } = await eventFor(c, 'editor')
+    if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
+    const content = row.event.draftContent as EventContent
+    const problems = publishProblems(content)
+    if (problems.length) {
+      return c.json({ error: { code: 'not_ready', message: problems[0]!.message, problems } }, 400)
+    }
+    const workspace = await getWorkspace(db, row.event.workspaceId)
+    const plan = (workspace?.planId ?? 'free') as PublishedSnapshot['plan']
+    if (row.event.status !== 'live' && !(await isFlagOn(db, 'beta_unlimited'))) {
+      const live = await countLiveEvents(db, row.event.workspaceId)
+      if (live >= (LIVE_EVENT_LIMIT[plan] ?? 1)) {
+        return apiError(
+          c,
+          403,
+          'limit_reached',
+          'Your plan has no more live pages. Unpublish another page or upgrade.',
+        )
+      }
+    }
+    const template = await getPublishedTemplate(db, content.look.templateId)
+    if (!template?.version || !(await loadBundle(c.env, template.id, template.version))) {
+      return apiError(
+        c,
+        409,
+        'design_unavailable',
+        'That design is not available right now. Please pick another.',
+      )
+    }
+    const now = new Date()
+    await writeSnapshot(c.env.KV, {
+      eventId: row.event.id,
+      workspaceId: row.event.workspaceId,
+      slug: row.event.slug,
+      status: 'live',
+      content,
+      templateId: template.id,
+      templateVersion: template.version,
+      plan,
+      publishedAt: now.toISOString(),
+    })
+    await setEventStatus(db, row.event.id, 'live', now)
+    const fresh = await getEventForUser(db, row.event.id, c.get('user').id)
+    return c.json({ event: eventView(c.env, fresh!) })
+  })
+
+  app.post('/v1/events/:id/unpublish', async (c) => {
+    const { db, row } = await eventFor(c, 'owner')
+    if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
+    await removeSnapshot(c.env.KV, row.event.id, row.event.slug)
+    await setEventStatus(db, row.event.id, 'unpublished')
+    const fresh = await getEventForUser(db, row.event.id, c.get('user').id)
+    return c.json({ event: eventView(c.env, fresh!) })
+  })
+
+  // Live preview in the editor: the real renderer with the couple's unsaved changes.
+  app.post('/v1/events/:id/preview', async (c) => {
+    const { db, row } = await eventFor(c, 'viewer')
+    if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
+    let content = row.event.draftContent as EventContent
+    const raw = (await c.req.json().catch(() => ({}))) as { content?: unknown }
+    if (raw.content) {
+      const parsed = EventContentSchema.safeParse(raw.content)
+      if (parsed.success) content = parsed.data
+    }
+    const template =
+      (await getPublishedTemplate(db, content.look.templateId)) ?? (await getPublishedTemplate(db, 'starter'))
+    const bundle = template?.version ? await loadBundle(c.env, template.id, template.version) : null
+    if (!template || !bundle)
+      return apiError(c, 409, 'design_unavailable', 'That design is not available right now.')
+    const api = c.env.API_ORIGIN
+    const render = c.env.RENDER_ORIGIN
+    const html = renderEventPage({
+      bundle,
+      content,
+      runtime: {
+        eventId: row.event.id,
+        pageUrl: eventUrl(c.env, row.event.slug),
+        rsvpUrl: '#',
+        showBadge: true,
+        now: new Date(),
+        assetBase: `${render}/_t/${template.id}@${template.version}`,
+        runtimeBase: `${render}/_lme`,
+        icsBase: `${render}/_ics/${row.event.id}`,
+        reportUrl: '#',
+        mediaUrl: (ref, w) => `${api}/v1/events/${row.event.id}/media/${ref.id}/${w}.webp`,
+        preview: true,
+      },
+    })
+    return c.html(html, 200, { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' })
+  })
+
+  // Designs for "Pick a design" and "Change design".
+  app.get('/v1/templates', async (c) => {
+    const rows = await listPublishedTemplates(createDb(c.env.DB))
+    const templates = await Promise.all(
+      rows.map(async (t) => {
+        const bundle = t.version ? await loadBundle(c.env, t.id, t.version) : null
+        if (!bundle) return null
+        return {
+          id: t.id,
+          name: t.name,
+          tier: t.tier,
+          occasions: t.occasions,
+          version: t.version,
+          palettes: bundle.manifest.palettes,
+          introAnimations: bundle.manifest.introAnimations,
+        }
+      }),
+    )
+    return c.json({ templates: templates.filter(Boolean) })
+  })
+}

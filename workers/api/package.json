@@ -14,10 +14,12 @@
     "@linksmyevent/db": "workspace:*",
     "@linksmyevent/renderer": "workspace:*",
     "better-auth": "^1.7.28",
-    "hono": "^4.13.22"
+    "hono": "^4.13.22",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261125.1",
+    "@linksmyevent/template-kit": "workspace:*",
     "miniflare": "^4.20260730.0",
     "wrangler": "^4.168.0"
   }

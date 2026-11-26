@@ -46,6 +46,8 @@ beforeAll(async () => {
     ENVIRONMENT: 'dev',
     APP_ORIGIN: 'http://localhost:5173',
     API_ORIGIN: 'http://localhost:8787',
+    RENDER_ORIGIN: 'http://localhost:8788',
+    EVENT_URL: 'http://{slug}.localhost:8788/',
     COOKIE_DOMAIN: '',
     DB: t.d1,
     KV: t.kv,

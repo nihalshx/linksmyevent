@@ -82,7 +82,12 @@ export function createApp() {
     if (!snapshot || snapshot.status === 'taken_down') return c.notFound()
     const object = await c.env.MEDIA.get(`media/${snapshot.workspaceId}/${eventId}/${mediaId}/${width}.webp`)
     if (!object) return c.notFound()
-    return new Response(object.body, { headers: { 'Content-Type': 'image/webp', 'Cache-Control': ONE_YEAR } })
+    return new Response(object.body, {
+      headers: {
+        'Content-Type': object.httpMetadata?.contentType ?? 'image/webp',
+        'Cache-Control': ONE_YEAR,
+      },
+    })
   })
 
   // Add to calendar: /_ics/<eventId>/<functionId>.ics

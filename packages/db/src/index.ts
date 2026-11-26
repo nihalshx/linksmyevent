@@ -2,6 +2,7 @@ import { drizzle } from 'drizzle-orm/d1'
 import * as schema from './schema'
 
 export * from './queries'
+export * from './app-queries'
 export { schema }
 
 export function createDb(d1: D1Database) {

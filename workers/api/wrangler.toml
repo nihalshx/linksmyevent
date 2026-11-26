@@ -12,6 +12,8 @@ compatibility_flags = ["nodejs_compat"]
 ENVIRONMENT = "dev"
 APP_ORIGIN = "http://localhost:5173"
 API_ORIGIN = "http://localhost:8787"
+RENDER_ORIGIN = "http://localhost:8788"
+EVENT_URL = "http://{slug}.localhost:8788/"
 COOKIE_DOMAIN = ""
 TURNSTILE_SITE_KEY = ""
 
@@ -47,6 +49,8 @@ routes = [{ pattern = "api.staging.linksmyevent.com", custom_domain = true }]
 ENVIRONMENT = "staging"
 APP_ORIGIN = "https://app.staging.linksmyevent.com"
 API_ORIGIN = "https://api.staging.linksmyevent.com"
+RENDER_ORIGIN = "https://staging.linksmyevent.com"
+EVENT_URL = "https://{slug}.staging.linksmyevent.com/"
 COOKIE_DOMAIN = ".staging.linksmyevent.com"
 TURNSTILE_SITE_KEY = "REPLACE_WITH_TURNSTILE_SITE_KEY"
 
@@ -78,6 +82,8 @@ routes = [{ pattern = "api.linksmyevent.com", custom_domain = true }]
 ENVIRONMENT = "production"
 APP_ORIGIN = "https://app.linksmyevent.com"
 API_ORIGIN = "https://api.linksmyevent.com"
+RENDER_ORIGIN = "https://linksmyevent.com"
+EVENT_URL = "https://{slug}.linksmyevent.com/"
 COOKIE_DOMAIN = ".linksmyevent.com"
 TURNSTILE_SITE_KEY = "REPLACE_WITH_TURNSTILE_SITE_KEY"
 

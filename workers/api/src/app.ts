@@ -6,6 +6,10 @@ import { AUTH_BASE_PATH, createAuth } from './auth'
 import { sendWithResend, type SendEmail } from './email'
 import type { Env } from './env'
 import { apiError } from './errors'
+import { resolveMapsLink, type Fetcher } from './maps'
+import { registerEventRoutes } from './routes/events'
+import { registerGuestRoutes } from './routes/guests'
+import { registerMediaRoutes } from './routes/media'
 import { registerPublicRsvp } from './routes/public-rsvp'
 import { verifyTurnstile, type VerifyTurnstile } from './turnstile'
 
@@ -23,6 +27,8 @@ export type AppEnv = { Bindings: Env; Variables: { user: SessionUser } }
 export interface AppDeps {
   sendEmail?: SendEmail
   verifyTurnstile?: VerifyTurnstile
+  /** Used to follow Google Maps short links (tests pass a fake). */
+  mapsFetch?: Fetcher
 }
 
 export function createApp(deps: AppDeps = {}) {
@@ -71,6 +77,23 @@ export function createApp(deps: AppDeps = {}) {
     const u = session.user as SessionUser & { image?: string | null }
     c.set('user', { id: u.id, email: u.email, name: u.name, avatarUrl: u.avatarUrl ?? u.image ?? null })
     await next()
+  })
+
+  registerEventRoutes(app)
+  registerGuestRoutes(app)
+  registerMediaRoutes(app)
+
+  app.post('/v1/maps/resolve', async (c) => {
+    const raw = (await c.req.json().catch(() => ({}))) as { url?: unknown }
+    const result = typeof raw.url === 'string' ? await resolveMapsLink(raw.url, deps.mapsFetch) : null
+    if (!result)
+      return apiError(
+        c,
+        400,
+        'invalid',
+        'Please paste a Google Maps link (open the place in Google Maps and tap Share).',
+      )
+    return c.json(result)
   })
 
   app.get('/v1/me', async (c) => {

@@ -24,13 +24,16 @@ export async function createTestD1() {
     script: 'export default { fetch() { return new Response(null) } }',
     d1Databases: { DB: 'test' },
     kvNamespaces: ['KV'],
+    r2Buckets: ['MEDIA'],
   })
   const d1 = await mf.getD1Database('DB')
   for (const statement of migrationStatements()) await d1.prepare(statement).run()
   const kv = await mf.getKVNamespace('KV')
+  const r2 = await mf.getR2Bucket('MEDIA')
   return {
     d1: d1 as unknown as D1Database,
     kv: kv as unknown as KVNamespace,
+    r2: r2 as unknown as R2Bucket,
     db: createDb(d1 as unknown as D1Database),
     dispose: () => mf.dispose(),
   }

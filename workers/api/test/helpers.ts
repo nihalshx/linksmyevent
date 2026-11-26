@@ -1,0 +1,105 @@
+import { join } from 'node:path'
+import { schema } from '@linksmyevent/db'
+import { createTestD1 } from '@linksmyevent/db/testing'
+import { kvKeys } from '@linksmyevent/renderer'
+import { buildBundle } from '@linksmyevent/template-kit'
+import { createApp, type AppDeps } from '../src/app'
+import type { Email } from '../src/email'
+import type { Env } from '../src/env'
+
+export const APP = 'http://localhost:5173'
+const root = join(import.meta.dirname, '..', '..', '..')
+
+/** A full API against in-memory D1, KV and R2, with Royal and Simple published. */
+export async function testApi(deps: AppDeps = {}) {
+  const t = await createTestD1()
+  const outbox: Email[] = []
+  const app = createApp({ sendEmail: async (_e, mail) => void outbox.push(mail), ...deps })
+  for (const [id, dir, name] of [
+    ['royal', 'templates/royal', 'Royal'],
+    ['starter', 'packages/template-kit/template', 'Simple'],
+  ] as const) {
+    await t.kv.put(kvKeys.template(id, '1.0.0'), JSON.stringify(buildBundle(join(root, dir))))
+    await t.db.insert(schema.templates).values({
+      id: `tpl_${id}`,
+      slug: id,
+      name,
+      occasions: id === 'royal' ? ['wedding', 'engagement'] : ['wedding', 'birthday', 'other'],
+      tier: id === 'royal' ? 'premium' : 'free',
+      status: 'published',
+      currentVersion: '1.0.0',
+    })
+  }
+  await t.db.insert(schema.featureFlags).values({ key: 'beta_unlimited', enabled: true })
+  const env: Env = {
+    ENVIRONMENT: 'dev',
+    APP_ORIGIN: APP,
+    API_ORIGIN: 'http://localhost:8787',
+    RENDER_ORIGIN: 'http://localhost:8788',
+    EVENT_URL: 'http://{slug}.localhost:8788/',
+    COOKIE_DOMAIN: '',
+    DB: t.d1,
+    KV: t.kv,
+    MEDIA: t.r2,
+    BETTER_AUTH_SECRET: 'test-secret-that-is-long-enough-for-better-auth',
+  }
+
+  async function signIn(email: string) {
+    const send = (path: string, body: unknown) =>
+      app.request(
+        `http://localhost:8787${path}`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', origin: APP },
+          body: JSON.stringify(body),
+        },
+        env,
+      )
+    await send('/v1/auth/email-otp/send-verification-otp', { email, type: 'sign-in' })
+    const code =
+      outbox
+        .at(-1)
+        ?.text.match(/(\d{3}) (\d{3})/)
+        ?.slice(1)
+        .join('') ?? ''
+    const res = await send('/v1/auth/sign-in/email-otp', { email, otp: code })
+    const cookie = res.headers
+      .getSetCookie()
+      .map((c) => c.split(';')[0])
+      .join('; ')
+    return client(cookie)
+  }
+
+  function client(cookie: string) {
+    const call = (method: string, path: string, body?: unknown, extra: RequestInit = {}) =>
+      app.request(
+        `http://localhost:8787${path}`,
+        {
+          method,
+          headers: {
+            origin: APP,
+            cookie,
+            ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
+          },
+          body: body !== undefined ? JSON.stringify(body) : undefined,
+          ...extra,
+        },
+        env,
+      )
+    return {
+      get: (p: string) => call('GET', p),
+      post: (p: string, b?: unknown) => call('POST', p, b ?? {}),
+      put: (p: string, b: unknown) => call('PUT', p, b),
+      patch: (p: string, b: unknown) => call('PATCH', p, b),
+      del: (p: string) => call('DELETE', p),
+      form: (p: string, form: FormData) =>
+        app.request(
+          `http://localhost:8787${p}`,
+          { method: 'POST', headers: { origin: APP, cookie }, body: form },
+          env,
+        ),
+    }
+  }
+
+  return { ...t, app, env, outbox, signIn }
+}
