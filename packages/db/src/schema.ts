@@ -1,0 +1,391 @@
+import type { EventContent } from '@linksmyevent/content'
+import { sql } from 'drizzle-orm'
+import {
+  customType,
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core'
+
+/**
+ * Phase 1 tables (docs/02-data-model.md). Column names are snake_case in SQL, camelCase in code.
+ *
+ * Every timestamp is stored as an ISO 8601 UTC string (CLAUDE.md "Dates"), but read and written
+ * as a Date in code, which is what Better Auth expects.
+ */
+const isoTime = customType<{ data: Date; driverData: string }>({
+  dataType: () => 'text',
+  toDriver: (value) => value.toISOString(),
+  fromDriver: (value) => new Date(value),
+})
+
+const json = <T>() =>
+  customType<{ data: T; driverData: string }>({
+    dataType: () => 'text',
+    toDriver: (value) => JSON.stringify(value),
+    fromDriver: (value) => JSON.parse(value) as T,
+  })
+
+const bool = (name: string) => integer(name, { mode: 'boolean' })
+const createdAt = () =>
+  isoTime('created_at')
+    .notNull()
+    .$defaultFn(() => new Date())
+const updatedAt = () =>
+  isoTime('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date())
+    .$onUpdateFn(() => new Date())
+
+// ---------------------------------------------------------------- accounts
+
+/** Better Auth's "user" model, named `users` and extended with our columns. */
+export const users = sqliteTable('users', {
+  id: text('id').primaryKey(),
+  email: text('email').notNull().unique(),
+  name: text('name').notNull().default(''),
+  emailVerified: bool('email_verified').notNull().default(false),
+  /** Better Auth calls this `image`; mapped in workers/api/src/auth.ts. */
+  avatarUrl: text('avatar_url'),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+  lastLoginAt: isoTime('last_login_at'),
+  deletedAt: isoTime('deleted_at'),
+})
+
+export const sessions = sqliteTable(
+  'sessions',
+  {
+    id: text('id').primaryKey(),
+    token: text('token').notNull().unique(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    expiresAt: isoTime('expires_at').notNull(),
+    ipAddress: text('ip_address'),
+    userAgent: text('user_agent'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('sessions_user_idx').on(t.userId)],
+)
+
+export const accounts = sqliteTable(
+  'accounts',
+  {
+    id: text('id').primaryKey(),
+    accountId: text('account_id').notNull(),
+    providerId: text('provider_id').notNull(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    accessToken: text('access_token'),
+    refreshToken: text('refresh_token'),
+    idToken: text('id_token'),
+    accessTokenExpiresAt: isoTime('access_token_expires_at'),
+    refreshTokenExpiresAt: isoTime('refresh_token_expires_at'),
+    scope: text('scope'),
+    password: text('password'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('accounts_user_idx').on(t.userId)],
+)
+
+export const verifications = sqliteTable(
+  'verifications',
+  {
+    id: text('id').primaryKey(),
+    identifier: text('identifier').notNull(),
+    value: text('value').notNull(),
+    expiresAt: isoTime('expires_at').notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('verifications_identifier_idx').on(t.identifier)],
+)
+
+export const workspaces = sqliteTable('workspaces', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  kind: text('kind', { enum: ['personal', 'business'] })
+    .notNull()
+    .default('personal'),
+  ownerUserId: text('owner_user_id')
+    .notNull()
+    .references(() => users.id),
+  planId: text('plan_id').notNull().default('free'),
+  createdAt: createdAt(),
+})
+
+export const ROLES = ['owner', 'editor', 'viewer'] as const
+export type Role = (typeof ROLES)[number]
+
+export const workspaceMembers = sqliteTable(
+  'workspace_members',
+  {
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    role: text('role', { enum: ROLES }).notNull(),
+    invitedBy: text('invited_by'),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.userId] }), index('members_user_idx').on(t.userId)],
+)
+
+// ---------------------------------------------------------------- events
+
+export const EVENT_STATUSES = ['draft', 'live', 'unpublished', 'memory', 'taken_down'] as const
+export type EventStatus = (typeof EVENT_STATUSES)[number]
+
+export const events = sqliteTable(
+  'events',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    slug: text('slug').notNull().unique(),
+    occasion: text('occasion').notNull(),
+    title: text('title').notNull(),
+    status: text('status', { enum: EVENT_STATUSES }).notNull().default('draft'),
+    draftContent: json<EventContent>()('draft_content').notNull(),
+    publishedAt: isoTime('published_at'),
+    /** YYYY-MM-DD, copied from draftContent.mainDate for listing and sorting. */
+    mainDate: text('main_date').notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('events_workspace_idx').on(t.workspaceId)],
+)
+
+// ---------------------------------------------------------------- guests and RSVP
+
+export const guestGroups = sqliteTable(
+  'guest_groups',
+  {
+    id: text('id').primaryKey(),
+    eventId: text('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+  },
+  (t) => [index('groups_event_idx').on(t.eventId)],
+)
+
+export const guests = sqliteTable(
+  'guests',
+  {
+    id: text('id').primaryKey(),
+    eventId: text('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    /** E.164, e.g. +919876543210 */
+    phone: text('phone'),
+    email: text('email'),
+    partySize: integer('party_size').notNull().default(1),
+    groupId: text('group_id').references(() => guestGroups.id, { onDelete: 'set null' }),
+    tags: json<string[]>()('tags')
+      .notNull()
+      .$defaultFn(() => []),
+    /** Phase 2: personal guest link token. */
+    token: text('token').unique(),
+    notes: text('notes'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('guests_event_idx').on(t.eventId), index('guests_event_phone_idx').on(t.eventId, t.phone)],
+)
+
+export const ATTENDING = ['yes', 'no', 'maybe'] as const
+export type Attending = (typeof ATTENDING)[number]
+
+export const rsvps = sqliteTable(
+  'rsvps',
+  {
+    id: text('id').primaryKey(),
+    eventId: text('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    guestId: text('guest_id').references(() => guests.id, { onDelete: 'set null' }),
+    name: text('name').notNull(),
+    phone: text('phone'),
+    attending: text('attending', { enum: ATTENDING }).notNull(),
+    guestCount: integer('guest_count').notNull().default(1),
+    food: text('food'),
+    message: text('message'),
+    answers: json<Record<string, string | boolean>>()('answers')
+      .notNull()
+      .$defaultFn(() => ({})),
+    /** SHA-256 of IP + secret salt. Never the IP itself. */
+    ipHash: text('ip_hash'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('rsvps_event_idx').on(t.eventId),
+    index('rsvps_event_phone_idx').on(t.eventId, t.phone),
+    index('rsvps_guest_idx').on(t.guestId),
+  ],
+)
+
+export const rsvpFunctionAnswers = sqliteTable(
+  'rsvp_function_answers',
+  {
+    rsvpId: text('rsvp_id')
+      .notNull()
+      .references(() => rsvps.id, { onDelete: 'cascade' }),
+    functionId: text('function_id').notNull(),
+    attending: bool('attending').notNull(),
+    count: integer('count').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.rsvpId, t.functionId] })],
+)
+
+export const remindersLog = sqliteTable(
+  'reminders_log',
+  {
+    id: text('id').primaryKey(),
+    eventId: text('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    guestId: text('guest_id').references(() => guests.id, { onDelete: 'set null' }),
+    sentByUserId: text('sent_by_user_id').references(() => users.id, { onDelete: 'set null' }),
+    channel: text('channel', { enum: ['whatsapp_link'] })
+      .notNull()
+      .default('whatsapp_link'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('reminders_event_idx').on(t.eventId)],
+)
+
+// ---------------------------------------------------------------- media
+
+export const media = sqliteTable(
+  'media',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    eventId: text('event_id').references(() => events.id, { onDelete: 'cascade' }),
+    r2Key: text('r2_key').notNull(),
+    width: integer('width').notNull(),
+    height: integer('height').notNull(),
+    bytes: integer('bytes').notNull(),
+    mime: text('mime').notNull(),
+    uploadedBy: text('uploaded_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('media_event_idx').on(t.eventId), index('media_workspace_idx').on(t.workspaceId)],
+)
+
+// ---------------------------------------------------------------- templates
+
+export const templates = sqliteTable('templates', {
+  id: text('id').primaryKey(),
+  slug: text('slug').notNull().unique(),
+  name: text('name').notNull(),
+  occasions: json<string[]>()('occasions').notNull(),
+  tags: json<string[]>()('tags')
+    .notNull()
+    .$defaultFn(() => []),
+  tier: text('tier', { enum: ['free', 'premium'] })
+    .notNull()
+    .default('free'),
+  status: text('status', { enum: ['draft', 'in_review', 'published', 'retired'] })
+    .notNull()
+    .default('draft'),
+  currentVersion: text('current_version'),
+  previewImage: text('preview_image'),
+  createdBy: text('created_by'),
+  createdAt: createdAt(),
+})
+
+export const templateVersions = sqliteTable(
+  'template_versions',
+  {
+    id: text('id').primaryKey(),
+    templateId: text('template_id')
+      .notNull()
+      .references(() => templates.id, { onDelete: 'cascade' }),
+    version: text('version').notNull(),
+    r2Key: text('r2_key').notNull(),
+    manifest: json<Record<string, unknown>>()('manifest').notNull(),
+    checkReport: json<Record<string, unknown>>()('check_report'),
+    submittedBy: text('submitted_by'),
+    reviewedBy: text('reviewed_by'),
+    reviewNote: text('review_note'),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('template_versions_unique').on(t.templateId, t.version)],
+)
+
+// ---------------------------------------------------------------- admin and safety
+
+export const STAFF_ROLES = ['super_admin', 'support', 'designer', 'moderator', 'finance'] as const
+export type StaffRole = (typeof STAFF_ROLES)[number]
+
+export const staff = sqliteTable('staff', {
+  id: text('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .unique()
+    .references(() => users.id),
+  role: text('role', { enum: STAFF_ROLES }).notNull(),
+  twoFactorEnabled: bool('two_factor_enabled').notNull().default(false),
+  createdAt: createdAt(),
+})
+
+export const reports = sqliteTable(
+  'reports',
+  {
+    id: text('id').primaryKey(),
+    eventId: text('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    reason: text('reason').notNull(),
+    details: text('details'),
+    reporterIpHash: text('reporter_ip_hash'),
+    status: text('status', { enum: ['open', 'actioned', 'dismissed'] })
+      .notNull()
+      .default('open'),
+    handledBy: text('handled_by').references(() => staff.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index('reports_status_idx').on(t.status)],
+)
+
+export const auditLog = sqliteTable(
+  'audit_log',
+  {
+    id: text('id').primaryKey(),
+    staffId: text('staff_id')
+      .notNull()
+      .references(() => staff.id),
+    action: text('action').notNull(),
+    targetType: text('target_type').notNull(),
+    targetId: text('target_id').notNull(),
+    details: json<Record<string, unknown>>()('details')
+      .notNull()
+      .$defaultFn(() => ({})),
+    ip: text('ip'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('audit_target_idx').on(t.targetType, t.targetId), index('audit_created_idx').on(t.createdAt)],
+)
+
+export const featureFlags = sqliteTable('feature_flags', {
+  key: text('key').primaryKey(),
+  enabled: bool('enabled').notNull().default(false),
+  rules: json<Record<string, unknown>>()('rules')
+    .notNull()
+    .default(sql`'{}'`),
+})

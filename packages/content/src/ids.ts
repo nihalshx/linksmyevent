@@ -1,6 +1,25 @@
 import { customAlphabet } from 'nanoid'
 
-export const ID_PREFIXES = ['evt', 'fn', 'gst', 'rsv', 'usr', 'wsp', 'tpl', 'med'] as const
+/** CLAUDE.md lists the first eight; the rest are for tables the docs left without a prefix. */
+export const ID_PREFIXES = [
+  'evt',
+  'fn',
+  'gst',
+  'rsv',
+  'usr',
+  'wsp',
+  'tpl',
+  'med',
+  'grp',
+  'tpv',
+  'stf',
+  'rpt',
+  'aud',
+  'rem',
+  'ses',
+  'acc',
+  'ver',
+] as const
 export type IdPrefix = (typeof ID_PREFIXES)[number]
 
 const nano = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', 16)
