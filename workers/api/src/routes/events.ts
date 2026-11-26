@@ -193,7 +193,7 @@ export function registerEventRoutes(app: Hono<AppEnv>) {
       mine = row?.event.slug === check.slug
     }
     const available = check.ok && (mine || (await isSlugAvailable(db, check.slug)))
-    let suggestions: string[] = []
+    const suggestions: string[] = []
     if (!available && eventId) {
       const row = await getEventForUser(db, eventId, c.get('user').id)
       if (row) {

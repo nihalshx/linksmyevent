@@ -28,7 +28,6 @@ beforeAll(async () => {
   })
   priya = await api.signIn('priya@example.com')
   stranger = await api.signIn('stranger@example.com')
-  void redirectTo
 })
 afterAll(() => api.dispose())
 
