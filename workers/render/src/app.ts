@@ -9,7 +9,14 @@ import {
 } from '@linksmyevent/renderer'
 import { Hono, type Context } from 'hono'
 import type { Env } from './env'
-import { notFoundHtml, takenDownHtml } from './pages'
+import {
+  notFoundHtml,
+  REPORT_CHOICES,
+  REPORT_PAGE_CSP,
+  reportDoneHtml,
+  reportFormHtml,
+  takenDownHtml,
+} from './pages'
 import { resolveEvent } from './resolve'
 
 type C = Context<{ Bindings: Env }>
@@ -196,6 +203,91 @@ export function createApp() {
     )
   })
 
+  // "Report this page": a plain form on the event's own host, passed to the API (task 1.23).
+  const reportHeaders = { 'Cache-Control': 'no-store', 'Content-Security-Policy': REPORT_PAGE_CSP }
+  const liveSnapshot = async (c: C, eventId: string | undefined) => {
+    if (!eventId || !/^evt_[A-Za-z0-9_-]+$/.test(eventId)) return null
+    const snapshot = await loadSnapshot(c.env, eventId)
+    return snapshot && snapshot.status === 'live' ? snapshot : null
+  }
+  const pageAddress = (c: C, slug: string) => {
+    const url = new URL(c.req.url)
+    return `${url.protocol}//${slug}.${c.env.ROOT_DOMAIN}${url.port ? `:${url.port}` : ''}/`
+  }
+
+  app.get('/_report', async (c) => {
+    const snapshot = await liveSnapshot(c, c.req.query('e'))
+    if (!snapshot) return html(notFoundHtml, 404, { 'Cache-Control': 'no-store' })
+    return html(
+      reportFormHtml({
+        eventId: snapshot.eventId,
+        title: snapshot.content.title,
+        siteKey: c.env.TURNSTILE_SITE_KEY || undefined,
+      }),
+      200,
+      reportHeaders,
+    )
+  })
+
+  app.post('/_report', async (c) => {
+    let form: FormData
+    try {
+      form = await c.req.formData()
+    } catch {
+      return html(notFoundHtml, 400, { 'Cache-Control': 'no-store' })
+    }
+    const text = (k: string) => {
+      const v = form.get(k)
+      return typeof v === 'string' && v.trim() !== '' ? v.trim() : undefined
+    }
+    const snapshot = await liveSnapshot(c, text('e'))
+    if (!snapshot) return html(notFoundHtml, 404, { 'Cache-Control': 'no-store' })
+    const reason = text('reason')
+    const details = text('details')?.slice(0, 1000)
+    const again = (error: string, status: number) =>
+      html(
+        reportFormHtml({
+          eventId: snapshot.eventId,
+          title: snapshot.content.title,
+          siteKey: c.env.TURNSTILE_SITE_KEY || undefined,
+          error,
+          reason,
+          details,
+        }),
+        status,
+        reportHeaders,
+      )
+    if (!reason || !REPORT_CHOICES.some(([value]) => value === reason))
+      return again('Please choose what is wrong with this page.', 400)
+    if (!c.env.API) return again('Reports are not working right now. Please try again soon.', 503)
+
+    const upstream = await c.env.API.fetch(
+      `https://api.internal/v1/public/events/${snapshot.eventId}/report`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'CF-Connecting-IP': c.req.header('cf-connecting-ip') ?? '',
+        },
+        body: JSON.stringify({ reason, details, turnstileToken: text('cf-turnstile-response') }),
+      },
+    )
+    const data = (await upstream.json().catch(() => ({}))) as {
+      message?: string
+      error?: { message?: string }
+    }
+    if (!upstream.ok)
+      return again(data.error?.message ?? 'Something went wrong. Please try again.', upstream.status)
+    return html(
+      reportDoneHtml(
+        data.message ?? 'Thank you. Our team will look at this page soon.',
+        pageAddress(c, snapshot.slug),
+      ),
+      200,
+      reportHeaders,
+    )
+  })
+
   // The event page itself.
   app.get('*', async (c) => {
     const { snapshot, pageUrl } = await snapshotFor(c)
@@ -243,7 +335,7 @@ export function createApp() {
         assetBase: `/_t/${snapshot.templateId}@${snapshot.templateVersion}`,
         runtimeBase: '/_lme',
         icsBase: `/_ics/${snapshot.eventId}`,
-        reportUrl: `https://${c.env.ROOT_DOMAIN}/report?e=${snapshot.eventId}`,
+        reportUrl: `/_report?e=${snapshot.eventId}`,
         mediaUrl: mediaPath,
         ogImageUrl,
       },
