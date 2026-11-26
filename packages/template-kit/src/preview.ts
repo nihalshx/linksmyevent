@@ -19,7 +19,20 @@ function latestChange(dir: string): number {
 export async function pageScript() {
   const common = { bundle: true, format: 'esm', write: false, minify: true } as const
   const [page, motion] = await Promise.all([
-    build({ ...common, entryPoints: [PAGE_RUNTIME], external: ['@linksmyevent/motion'] }),
+    build({
+      ...common,
+      entryPoints: [PAGE_RUNTIME],
+      plugins: [
+        {
+          name: 'motion-next-to-me',
+          setup: (b) =>
+            b.onResolve({ filter: /^@linksmyevent\/motion$/ }, () => ({
+              path: './motion.js',
+              external: true,
+            })),
+        },
+      ],
+    }),
     build({ ...common, entryPoints: [join(import.meta.dirname, '..', '..', 'motion', 'src', 'index.ts')] }),
   ])
   return { page: page.outputFiles[0]!.text, motion: motion.outputFiles[0]!.text }

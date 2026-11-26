@@ -9,6 +9,9 @@ export interface Env {
   /** Turnstile site key the app shows (public). */
   TURNSTILE_SITE_KEY?: string
 
+  /** Workers rate limiting binding: RSVPs per IP + event. */
+  RSVP_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> }
+
   DB: D1Database
   KV: KVNamespace
   MEDIA: R2Bucket

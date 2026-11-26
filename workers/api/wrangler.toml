@@ -32,6 +32,12 @@ bucket_name = "lme-media-dev"
 [observability]
 enabled = true
 
+# RSVPs: at most 10 per minute per IP + event (docs/01-architecture.md).
+[[ratelimits]]
+name = "RSVP_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
 # ---------- staging ----------
 [env.staging]
 name = "lme-api-staging"
@@ -43,6 +49,11 @@ APP_ORIGIN = "https://app.staging.linksmyevent.com"
 API_ORIGIN = "https://api.staging.linksmyevent.com"
 COOKIE_DOMAIN = ".staging.linksmyevent.com"
 TURNSTILE_SITE_KEY = "REPLACE_WITH_TURNSTILE_SITE_KEY"
+
+[[env.staging.ratelimits]]
+name = "RSVP_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
 
 [[env.staging.d1_databases]]
 binding = "DB"
@@ -69,6 +80,11 @@ APP_ORIGIN = "https://app.linksmyevent.com"
 API_ORIGIN = "https://api.linksmyevent.com"
 COOKIE_DOMAIN = ".linksmyevent.com"
 TURNSTILE_SITE_KEY = "REPLACE_WITH_TURNSTILE_SITE_KEY"
+
+[[env.production.ratelimits]]
+name = "RSVP_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
 
 [[env.production.d1_databases]]
 binding = "DB"

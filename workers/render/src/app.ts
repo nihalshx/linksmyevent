@@ -100,6 +100,96 @@ export function createApp() {
     })
   })
 
+  // RSVPs are posted to the event's own address and passed to the API (docs/00-verification.md, S3).
+  // JSON from the page script, or a plain form post when JavaScript is off.
+  app.post('/_rsvp', async (c) => {
+    const type = c.req.header('content-type') ?? ''
+    const isForm = type.includes('application/x-www-form-urlencoded') || type.includes('multipart/form-data')
+    let payload: Record<string, unknown>
+    try {
+      if (isForm) {
+        const f = await c.req.formData()
+        const text = (k: string) => {
+          const v = f.get(k)
+          return typeof v === 'string' && v !== '' ? v : undefined
+        }
+        payload = {
+          eventId: text('eventId'),
+          name: text('name') ?? '',
+          phone: text('phone'),
+          attending: text('attending'),
+          functions: f.getAll('functions').filter((v): v is string => typeof v === 'string'),
+          guestCount: text('guestCount'),
+          food: text('food'),
+          message: text('message'),
+          turnstileToken: text('cf-turnstile-response'),
+        }
+      } else {
+        payload = (await c.req.json()) as Record<string, unknown>
+      }
+    } catch {
+      return c.json(
+        { error: { code: 'bad_request', message: 'Please fill in the form and try again.' } },
+        400,
+      )
+    }
+
+    // Which event? The page script says so; a plain form post comes from the page's own address.
+    let eventId = typeof payload.eventId === 'string' ? payload.eventId : null
+    const back = c.req.header('referer') ?? new URL(c.req.url).origin + '/'
+    if (!eventId) {
+      try {
+        const lookup = resolveEvent(new URL(back), c.env.ROOT_DOMAIN)
+        const key =
+          lookup.kind === 'slug'
+            ? kvKeys.slug(lookup.slug)
+            : lookup.kind === 'host'
+              ? kvKeys.host(lookup.host)
+              : null
+        eventId = key ? await c.env.KV.get(key) : null
+      } catch {
+        eventId = null
+      }
+    }
+    if (!eventId || !/^evt_[A-Za-z0-9_-]+$/.test(eventId)) {
+      return c.json({ error: { code: 'not_found', message: 'This page is not taking replies.' } }, 404)
+    }
+    if (!c.env.API)
+      return c.json(
+        {
+          error: {
+            code: 'unavailable',
+            message: 'Replies are not working right now. Please try again soon.',
+          },
+        },
+        503,
+      )
+
+    const { eventId: _drop, ...body } = payload
+    const upstream = await c.env.API.fetch(`https://api.internal/v1/public/events/${eventId}/rsvp`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'CF-Connecting-IP': c.req.header('cf-connecting-ip') ?? '',
+      },
+      body: JSON.stringify(body),
+    })
+    const data = (await upstream.json().catch(() => ({}))) as {
+      message?: string
+      error?: { message?: string }
+    }
+    if (!isForm) return c.json(data, upstream.status as 200)
+
+    const message = data.message ?? data.error?.message ?? 'Something went wrong. Please try again.'
+    const safe = message.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`)
+    const safeBack = /^https?:\/\//.test(back) ? back.replace(/"/g, '%22') : '/'
+    return html(
+      `<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Your reply</title><style>body{margin:0;min-height:100dvh;display:grid;place-items:center;font:17px/1.6 system-ui,sans-serif;background:#F6F7F6;color:#0B0F0D}main{max-width:420px;padding:24px}a{display:inline-flex;min-height:48px;align-items:center;padding:0 20px;border-radius:14px;background:#0E7A55;color:#fff;font-weight:700;text-decoration:none}</style></head><body><main><p>${safe}</p><a href="${safeBack}">Back to the invitation</a></main></body></html>`,
+      upstream.ok ? 200 : upstream.status,
+      { 'Cache-Control': 'no-store' },
+    )
+  })
+
   // The event page itself.
   app.get('*', async (c) => {
     const { snapshot, pageUrl } = await snapshotFor(c)
@@ -107,9 +197,10 @@ export function createApp() {
     if (snapshot.status === 'taken_down')
       return html(takenDownHtml, 410, { 'Cache-Control': 'public, max-age=60' })
 
-    // Edge cache keyed by publish time: a new publish never serves an old page.
+    // Edge cache keyed by deployment and publish time: a new publish or deploy never serves an old page.
+    const version = c.env.CF_VERSION_METADATA?.id ?? 'dev'
     const cacheKey = new Request(
-      `https://render.cache/${snapshot.eventId}/${encodeURIComponent(snapshot.publishedAt)}/${encodeURIComponent(pageUrl)}`,
+      `https://render.cache/${version}/${snapshot.eventId}/${encodeURIComponent(snapshot.publishedAt)}/${encodeURIComponent(pageUrl)}`,
     )
     const cache = typeof caches !== 'undefined' ? caches.default : null
     const cached = await cache?.match(cacheKey)

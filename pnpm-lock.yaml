@@ -182,6 +182,9 @@ importers:
       '@linksmyevent/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@linksmyevent/renderer':
+        specifier: workspace:*
+        version: link:../../packages/renderer
       better-auth:
         specifier: ^1.7.28
         version: 1.7.28(@opentelemetry/api@1.10.0)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@cloudflare/workers-types@5.20261125.1)(@opentelemetry/api@1.10.0)(kysely@0.29.9))(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)))

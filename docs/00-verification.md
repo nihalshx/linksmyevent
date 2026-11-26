@@ -38,32 +38,35 @@ Read once before phase 1. Each item says what the docs say, why it is a problem,
 
 ## Scope of this build pass
 
-Done in order from `phase-1-mvp.md`:
+Done in order from `phase-1-mvp.md` (schema approved by the owner after the first pass):
 
 | Task | Result | How to check |
 | --- | --- | --- |
-| 1.1 Monorepo | pnpm workspace, strict TS, ESLint, Prettier, Vitest, wrangler.toml (dev/staging/production), CI + deploy workflows | `pnpm i && pnpm test`; `pnpm --filter @linksmyevent/api dev` then open `localhost:8787/v1/health` |
-| 1.2 Content schema | `packages/content`: Zod schema, defaults per occasion, migrations, publish checks, slug rules, Maps link parsing, 5 sample files, 56 tests | `pnpm --filter @linksmyevent/content test` |
-| 1.5 Motion presets | `packages/motion`: 9 presets behind a swappable engine (GSAP now), `data-anim` scanner, off under reduced motion, 18 tests + demo | `pnpm --filter @linksmyevent/motion dev` |
-| 1.22 Marketing site | Home, Designs, Pricing, Privacy, Terms, Contact, 404. Self-hosted fonts, OG images, JSON-LD, sitemap, robots. A Worker sends `linksmyevent.com/<slug>` to the renderer | `pnpm --filter @linksmyevent/site dev` |
-| 1.22b Speed and SEO in CI | SEO/weight checker, size-limit, link checker, Lighthouse CI budgets | `pnpm --filter @linksmyevent/site build && pnpm --filter @linksmyevent/site check:seo` |
+| 1.1 Monorepo | pnpm workspace, strict TS, ESLint, Prettier, Vitest, wrangler.toml (dev/staging/production), CI + deploy | `pnpm i && pnpm test` |
+| 1.2 Content schema | `packages/content`: schema, defaults, migrations, publish checks, slugs, Maps links, RSVP rules, samples | `pnpm --filter @linksmyevent/content test` |
+| 1.3 Database | `packages/db`: 19 tables, first migration, seed, query helpers tested on real D1 | `pnpm dev:data` (migrate + seed + KV) |
+| 1.4 Sign-in | Better Auth in the API: Google + 6-digit email code, Turnstile, personal workspace, `/v1/me` | `pnpm --filter @linksmyevent/api test` |
+| 1.5 Motion presets | `packages/motion`: 9 presets behind a swappable engine, off under reduced motion | `pnpm --filter @linksmyevent/motion dev` |
+| 1.6 Renderer | `packages/renderer` + `workers/render`: LiquidJS with escaped output, filters, OG, CSP, edge cache, .ics, 404/410 | `pnpm --filter @linksmyevent/render dev` → http://priya-rahul.localhost:8788 |
+| 1.7 Royal + starter kit | `templates/royal`, `packages/template-kit` (base template, preview server, sample photos) | `pnpm template:dev templates/royal` |
+| 1.8 Checker | all 9 checks with a JSON report; Royal and the starter pass; broken fixture fails | `pnpm template:check templates/royal` |
+| 1.9 RSVP | `POST /_rsvp` on the event host → API: Turnstile, rate limit, validation against the published page, duplicate rule, thank-you | submit the form on the Royal page |
+| 1.22 Marketing site | Home, Designs, Pricing, legal, contact, 404; SEO and OG | `pnpm --filter @linksmyevent/site dev` |
+| 1.22b Speed and SEO in CI | SEO/weight checker, size-limit, link checker, Lighthouse CI | see `apps/site/package.json` scripts |
 
-Measured on this build (Lighthouse 13, mobile, simulated slow 4G):
+Measured: marketing pages score 100/100/100/100 on Lighthouse mobile; Royal and the starter template score 99 performance and 100 accessibility; the guest page script is 1.6 KB plus 30 KB for the animation engine (gzip).
 
-| Page | Performance | Accessibility | Best practices | SEO | LCP | CLS | Weight |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Home | 100 | 100 | 100 | 100 | 0.9 s | 0 | 102 KB |
-| Designs | 100 | 100 | 100 | 100 | 0.6 s | 0 | 64 KB |
-| Pricing | 100 | 100 | 100 | 100 | 0.6 s | 0 | 36 KB |
+## Found while building (and fixed)
 
-No horizontal scrolling at 360, 390, 768, 1024 or 1280 px. GSAP (28 KB gzip) loads only after the page is visible and never under reduced motion.
+- D1 allows at most 100 bound values per statement. Bulk inserts (guest import in phase 2) must be chunked; `chunk()` and `D1_MAX_BOUND_VALUES` are in `packages/db`.
+- A page cached before a deploy could load a newer page script. The render cache key now includes the deployment version, and the page script loads the presets by relative URL.
+- On a subdomain any path (even `/favicon.ico`) rendered the whole page. Pages now render only at the event address; event pages carry an inline icon.
+- Template `script.js` can import `@linksmyevent/motion` through an import map allowed by an exact CSP hash.
 
-## Before the next pass (owner)
+## Open decisions (owner)
 
-1. **Review the content schema** (`packages/content/src/schema.ts`), as task 1.2 asks. Two calls to confirm:
-   - A draft may have **0 functions**; publishing needs at least 1 (`publishProblems`). The doc says 1..12.
-   - `mainDate` stays **required**, so setup step 2 asks for names and the date together.
-2. Export the approved screens into `docs/designs/` (M1) so the next pass can compare against them.
-3. Share prices for Plus / Pro / Business when decided (M2).
+1. **WhatsApp preview image without a cover photo.** The spec asks for "a plain image with the names". Drawing text into a PNG inside a Worker needs an image library (satori/resvg, several hundred KB of WASM). Today: cover photo if there is one, otherwise the template's own `assets/og.png`; the title (with the names) still shows in the preview. Approve adding the library, or keep this.
+2. Export the approved screens into `docs/designs/` (M1), and share plan prices (M2).
+3. Real services to connect before staging: Cloudflare (D1/KV/R2 IDs in the wrangler files), Google OAuth client, Resend domain, Turnstile site and secret keys, Google Maps Embed key.
 
-Next tasks in order: 1.3 database, 1.4 auth, 1.6 renderer + 1.7 Royal template, 1.8 checker, 1.9 RSVP.
+Next tasks in order: 1.10 app shell, 1.11 sign-in screens, 1.12 setup flow, 1.13 Maps link resolving, 1.14 Home, 1.15 My page editor, 1.16 Photos, 1.17 Guests, 1.18 Share and QR.

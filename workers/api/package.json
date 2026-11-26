@@ -12,6 +12,7 @@
   "dependencies": {
     "@linksmyevent/content": "workspace:*",
     "@linksmyevent/db": "workspace:*",
+    "@linksmyevent/renderer": "workspace:*",
     "better-auth": "^1.7.28",
     "hono": "^4.13.22"
   },

@@ -42,8 +42,46 @@ document.querySelectorAll<HTMLElement>('[data-countdown-days]').forEach((el) => 
   if (Number.isFinite(days) && days > 0) el.textContent = String(days)
 })
 
-// ---- RSVP form: hide "which functions / how many / food" when the guest can't come ----
+// ---- RSVP form ----
+declare global {
+  interface Window {
+    turnstile?: {
+      render(
+        el: HTMLElement,
+        options: { sitekey: string; callback: (token: string) => void; 'expired-callback'?: () => void },
+      ): string
+      reset(id?: string): void
+    }
+  }
+}
+
+let turnstileLoading: Promise<void> | null = null
+function loadTurnstile(): Promise<void> {
+  turnstileLoading ??= new Promise((resolve, reject) => {
+    const s = document.createElement('script')
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+    s.async = true
+    s.onload = () => resolve()
+    s.onerror = () => reject(new Error('turnstile'))
+    document.head.appendChild(s)
+  })
+  return turnstileLoading
+}
+
 document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => {
+  const status = form.querySelector<HTMLElement>('[data-rsvp-status]')
+  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')
+  const box = form.querySelector<HTMLElement>('[data-turnstile]')
+  let token = ''
+  let widget: string | undefined
+
+  function say(text: string, error = false) {
+    if (!status) return
+    status.textContent = text
+    status.dataset.state = error ? 'error' : 'ok'
+  }
+
+  // Hide "which functions / how many / food" when the guest can't come.
   const sync = () => {
     const choice = form.querySelector<HTMLInputElement>('input[name="attending"]:checked')
     form.dataset.coming = choice?.value ?? 'yes'
@@ -53,6 +91,72 @@ document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => 
   }
   form.addEventListener('change', sync)
   sync()
+
+  // Turnstile loads only once a guest starts filling in the form.
+  const startTurnstile = () => {
+    if (!runtime.turnstileSiteKey || !box || widget !== undefined || runtime.preview) return
+    loadTurnstile()
+      .then(() => {
+        widget = window.turnstile?.render(box, {
+          sitekey: runtime.turnstileSiteKey!,
+          callback: (t) => (token = t),
+          'expired-callback': () => (token = ''),
+        })
+      })
+      .catch(() => say('We couldn’t load the spam check. Please check your connection.', true))
+  }
+  form.addEventListener('focusin', startTurnstile, { once: true })
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    if (runtime.preview) return say('This is a preview. Replies work on your live page.')
+    const data = new FormData(form)
+    const name = String(data.get('name') ?? '').trim()
+    if (!name) {
+      form.querySelector<HTMLInputElement>('input[name="name"]')?.focus()
+      return say('Please add your name.', true)
+    }
+    if (runtime.turnstileSiteKey && !token) {
+      startTurnstile()
+      return say('One moment: we’re checking you’re not a robot. Then press the button again.', true)
+    }
+    const body = {
+      eventId: runtime.eventId,
+      name,
+      phone: String(data.get('phone') ?? '').trim() || undefined,
+      attending: String(data.get('attending') ?? 'yes'),
+      functions: data.getAll('functions').map(String),
+      guestCount: Number(data.get('guestCount') ?? 1),
+      food: data.get('food') ? String(data.get('food')) : undefined,
+      message: String(data.get('message') ?? '').trim() || undefined,
+      turnstileToken: token || undefined,
+    }
+    if (button) button.disabled = true
+    say('Sending…')
+    try {
+      const res = await fetch(runtime.rsvpUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      const json = (await res.json().catch(() => ({}))) as { message?: string; error?: { message?: string } }
+      if (res.ok) {
+        say(json.message ?? 'Thank you! Your reply is saved.')
+        form.dataset.sent = 'true'
+        if (button) button.textContent = 'Update my reply'
+      } else {
+        say(json.error?.message ?? 'Something went wrong. Please try again.', true)
+      }
+    } catch {
+      say('No internet connection. Please try again when you’re back online.', true)
+    } finally {
+      if (button) button.disabled = false
+      if (widget !== undefined) {
+        window.turnstile?.reset(widget)
+        token = ''
+      }
+    }
+  })
 })
 
 // ---- share: the phone's share sheet when there is one, WhatsApp otherwise ----

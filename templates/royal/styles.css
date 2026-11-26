@@ -392,6 +392,8 @@ a {
 
 /* ---------- RSVP ---------- */
 .card {
+  position: relative;
+  z-index: 2; /* above the falling petals while a guest types */
   padding: 30px 20px 24px;
   border-radius: 28px;
   background: var(--card);
@@ -507,6 +509,10 @@ a {
 }
 .status:empty {
   display: none;
+}
+.status[data-state='error'] {
+  background: #fde8e8;
+  color: #8a1c1c;
 }
 .status {
   padding: 14px;

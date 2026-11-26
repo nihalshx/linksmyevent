@@ -12,6 +12,17 @@ import type { Attending, Role, StaffRole } from './schema'
 
 export type DB = DrizzleD1Database<typeof schema>
 
+/**
+ * D1 allows at most 100 bound values in one statement. Bulk inserts (guest import, phase 2) must be
+ * split so rows x columns stays under that: use chunk(rows, Math.floor(100 / columns)).
+ */
+export const D1_MAX_BOUND_VALUES = 100
+export function chunk<T>(items: T[], size: number): T[][] {
+  const out: T[][] = []
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size))
+  return out
+}
+
 /** Thrown for problems the person can fix. `code` goes into the API error shape. */
 export class DbError extends Error {
   constructor(
@@ -345,4 +356,22 @@ export async function isFlagOn(db: DB, key: string): Promise<boolean> {
 
 export async function touchLastLogin(db: DB, userId: string, at = new Date()) {
   await db.update(schema.users).set({ lastLoginAt: at }).where(eq(schema.users.id, userId))
+}
+
+export async function countRsvps(db: DB, eventId: string): Promise<number> {
+  const row = await db
+    .select({ n: sql<number>`count(*)` })
+    .from(schema.rsvps)
+    .where(eq(schema.rsvps.eventId, eventId))
+    .get()
+  return Number(row?.n ?? 0)
+}
+
+export async function hasRsvpFromPhone(db: DB, eventId: string, phone: string): Promise<boolean> {
+  const row = await db
+    .select({ id: schema.rsvps.id })
+    .from(schema.rsvps)
+    .where(and(eq(schema.rsvps.eventId, eventId), eq(schema.rsvps.phone, phone)))
+    .get()
+  return Boolean(row)
 }

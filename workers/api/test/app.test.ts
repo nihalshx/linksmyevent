@@ -31,6 +31,6 @@ describe('api', () => {
       { method: 'POST', headers: { origin: 'https://priya-rahul.linksmyevent.com' } },
       env,
     )
-    expect(res.status).toBe(404) // route not built yet (task 1.9), but not blocked
+    expect(res.status).not.toBe(403) // not blocked by the origin check (the body is empty, so 400)
   })
 })

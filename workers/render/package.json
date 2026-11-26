@@ -7,7 +7,7 @@
     "deploy:staging": "wrangler deploy --env staging",
     "deploy:production": "wrangler deploy --env production",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p runtime/tsconfig.json",
     "build": "node scripts/build-runtime.mjs",
     "dev:data": "tsx scripts/dev-data.ts"
   },

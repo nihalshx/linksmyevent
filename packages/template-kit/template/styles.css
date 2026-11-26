@@ -286,3 +286,7 @@ h2 {
     transition: none !important;
   }
 }
+.status[data-state='error'] {
+  background: #fde8e8;
+  color: #8a1c1c;
+}

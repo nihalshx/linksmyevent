@@ -6,6 +6,8 @@ import { AUTH_BASE_PATH, createAuth } from './auth'
 import { sendWithResend, type SendEmail } from './email'
 import type { Env } from './env'
 import { apiError } from './errors'
+import { registerPublicRsvp } from './routes/public-rsvp'
+import { verifyTurnstile, type VerifyTurnstile } from './turnstile'
 
 const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
@@ -20,6 +22,7 @@ export type AppEnv = { Bindings: Env; Variables: { user: SessionUser } }
 
 export interface AppDeps {
   sendEmail?: SendEmail
+  verifyTurnstile?: VerifyTurnstile
 }
 
 export function createApp(deps: AppDeps = {}) {
@@ -52,6 +55,8 @@ export function createApp(deps: AppDeps = {}) {
     }
     await next()
   })
+
+  registerPublicRsvp(app, deps.verifyTurnstile ?? verifyTurnstile)
 
   app.get('/v1/health', (c) => c.json({ ok: true, service: 'api', env: c.env.ENVIRONMENT }))
 

@@ -7,6 +7,8 @@ export interface Env {
   TURNSTILE_SITE_KEY?: string
   /** "on" when Cloudflare Image Resizing is enabled on the zone (JPEG previews for WhatsApp). */
   IMAGE_RESIZING?: string
+  /** Which deployment is running; part of the page cache key so a deploy never serves old HTML. */
+  CF_VERSION_METADATA?: { id: string }
   KV: KVNamespace
   MEDIA: R2Bucket
   /** The API worker, for RSVPs posted to /_rsvp on the event's own host (task 1.9). */

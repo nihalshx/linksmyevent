@@ -8,6 +8,9 @@ compatibility_flags = ["nodejs_compat"]
 [build]
 command = "node scripts/build-runtime.mjs"
 
+[version_metadata]
+binding = "CF_VERSION_METADATA"
+
 # /_lme/page.js and other files in public/ are served directly; everything else runs the Worker.
 [assets]
 directory = "./public"
