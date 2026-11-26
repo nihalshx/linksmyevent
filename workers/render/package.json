@@ -7,14 +7,22 @@
     "deploy:staging": "wrangler deploy --env staging",
     "deploy:production": "wrangler deploy --env production",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "node scripts/build-runtime.mjs",
+    "dev:data": "tsx scripts/dev-data.ts"
   },
   "dependencies": {
     "@linksmyevent/content": "workspace:*",
-    "hono": "^4.13.22"
+    "hono": "^4.13.22",
+    "@linksmyevent/renderer": "workspace:*",
+    "@linksmyevent/motion": "workspace:*"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261125.1",
-    "wrangler": "^4.168.0"
+    "wrangler": "^4.168.0",
+    "esbuild": "^0.28.2",
+    "@linksmyevent/db": "workspace:*",
+    "@linksmyevent/template-kit": "workspace:*",
+    "miniflare": "^4.20260730.0"
   }
 }

@@ -1,0 +1,29 @@
+/**
+ * Response headers for event pages (docs/01-architecture.md security checklist and
+ * docs/00-verification.md S4). Our templates are our own code, but couples' text is not.
+ */
+export const EVENT_PAGE_CSP = [
+  "default-src 'none'",
+  "script-src 'self' https://challenges.cloudflare.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: blob:",
+  "connect-src 'self' https://challenges.cloudflare.com",
+  'frame-src https://www.google.com https://www.youtube-nocookie.com https://www.youtube.com https://challenges.cloudflare.com',
+  "manifest-src 'self'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'self' https://app.linksmyevent.com https://app.staging.linksmyevent.com http://localhost:5173",
+].join('; ')
+
+export function eventPageHeaders(): Record<string, string> {
+  return {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Content-Security-Policy': EVENT_PAGE_CSP,
+    'X-Robots-Tag': 'noindex, nofollow',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+  }
+}

@@ -1,0 +1,40 @@
+import type { EventContent } from '@linksmyevent/content'
+
+/**
+ * What the API writes to KV when a couple publishes, and the render worker reads per request
+ * (docs/01-architecture.md, Storage keys).
+ */
+export interface PublishedSnapshot {
+  eventId: string
+  workspaceId: string
+  slug: string
+  status: 'live' | 'memory' | 'taken_down'
+  content: EventContent
+  templateId: string
+  templateVersion: string
+  plan: 'free' | 'plus' | 'pro' | 'business'
+  publishedAt: string
+}
+
+export const kvKeys = {
+  slug: (slug: string) => `slug:${slug}`,
+  host: (host: string) => `host:${host}`,
+  published: (eventId: string) => `pub:${eventId}`,
+  template: (id: string, version: string) => `tpl:${id}@${version}`,
+}
+
+interface KVLike {
+  put(key: string, value: string): Promise<void>
+  delete(key: string): Promise<void>
+}
+
+export async function writeSnapshot(kv: KVLike, snapshot: PublishedSnapshot) {
+  await kv.put(kvKeys.published(snapshot.eventId), JSON.stringify(snapshot))
+  await kv.put(kvKeys.slug(snapshot.slug), snapshot.eventId)
+}
+
+/** Unpublish: the link shows "not found". Take-downs keep the snapshot with status taken_down. */
+export async function removeSnapshot(kv: KVLike, eventId: string, slug: string) {
+  await kv.delete(kvKeys.published(eventId))
+  await kv.delete(kvKeys.slug(slug))
+}

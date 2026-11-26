@@ -6,6 +6,8 @@ import { checkSlug } from '@linksmyevent/content'
  *   - event pages at linksmyevent.com/<slug>, handed to the render worker
  * This Worker only runs when no static file matched.
  */
+const EVENT_PAGE_PATHS = new Set(['_lme', '_t', '_m', '_ics', '_rsvp'])
+
 interface Env {
   ASSETS: Fetcher
   RENDER: Fetcher
@@ -21,6 +23,8 @@ export default {
     }
 
     const first = url.pathname.split('/').filter(Boolean)[0] ?? ''
+    // An event page's own files and RSVP endpoint live on the same host as the page.
+    if (EVENT_PAGE_PATHS.has(first)) return env.RENDER.fetch(request)
     if (first && checkSlug(first).ok) {
       // Guests type "Priya-Rahul" from a printed card; send them to the real link.
       if (first !== first.toLowerCase()) {

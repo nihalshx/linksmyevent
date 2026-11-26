@@ -1,0 +1,39 @@
+{
+  "id": "starter",
+  "name": "Starter",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "birthday", "baby_shower", "anniversary", "festive", "other"],
+  "tier": "free",
+  "tags": ["plain", "starter"],
+  "palettes": [
+    {
+      "id": "light",
+      "name": "Light",
+      "vars": {
+        "--bg": "#FFFFFF",
+        "--ink": "#111814",
+        "--accent": "#0E7A55",
+        "--soft": "#F3F5F4",
+        "--muted": "#56605B",
+        "--on-accent": "#FFFFFF"
+      }
+    },
+    {
+      "id": "night",
+      "name": "Night",
+      "vars": {
+        "--bg": "#111814",
+        "--ink": "#F3F5F4",
+        "--accent": "#7FD9B0",
+        "--soft": "#1E2723",
+        "--muted": "#A9B5AF",
+        "--on-accent": "#0B0F0D"
+      }
+    }
+  ],
+  "fonts": ["Plus Jakarta Sans"],
+  "fontQuery": "family=Plus+Jakarta+Sans:wght@400;600;800",
+  "animations": ["fade-on-scroll", "rise-by-word"],
+  "introAnimations": ["none"],
+  "editable": { "palette": true, "introAnimation": false }
+}

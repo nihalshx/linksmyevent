@@ -5,7 +5,8 @@
   "description": "Tested animation presets for event page templates. Templates use preset ids only, so the engine can change.",
   "exports": {
     ".": "./src/index.ts",
-    "./auto": "./src/auto.ts"
+    "./auto": "./src/auto.ts",
+    "./ids": "./src/ids.ts"
   },
   "scripts": {
     "dev": "vite demo --port 5180",

@@ -1,0 +1,7 @@
+<section class="story wrap" id="story" data-anim="fade-on-scroll">
+  <h2>{{ content.story.heading | default: "Our story" }}</h2>
+  {% if content.story.photo %}
+    <img src="{{ content.story.photo | img: 800 }}" alt="{{ content.story.photo.alt }}" width="{{ content.story.photo.w }}" height="{{ content.story.photo.h }}" loading="lazy">
+  {% endif %}
+  <p>{{ content.story.text | escape | newline_to_br | raw }}</p>
+</section>

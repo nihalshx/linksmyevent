@@ -5,9 +5,23 @@ main = "src/index.ts"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
 
+[build]
+command = "node scripts/build-runtime.mjs"
+
+# /_lme/page.js and other files in public/ are served directly; everything else runs the Worker.
+[assets]
+directory = "./public"
+
 [vars]
 ENVIRONMENT = "dev"
 ROOT_DOMAIN = "localhost"
+MAPS_EMBED_KEY = ""
+TURNSTILE_SITE_KEY = ""
+IMAGE_RESIZING = "off"
+
+[[services]]
+binding = "API"
+service = "lme-api-dev"
 
 [[kv_namespaces]]
 binding = "KV"
@@ -28,6 +42,13 @@ routes = [{ pattern = "*.staging.linksmyevent.com/*", zone_name = "linksmyevent.
 [env.staging.vars]
 ENVIRONMENT = "staging"
 ROOT_DOMAIN = "staging.linksmyevent.com"
+MAPS_EMBED_KEY = ""
+TURNSTILE_SITE_KEY = "REPLACE_WITH_TURNSTILE_SITE_KEY"
+IMAGE_RESIZING = "on"
+
+[[env.staging.services]]
+binding = "API"
+service = "lme-api-staging"
 
 [[env.staging.kv_namespaces]]
 binding = "KV"
@@ -45,6 +66,13 @@ routes = [{ pattern = "*.linksmyevent.com/*", zone_name = "linksmyevent.com" }]
 [env.production.vars]
 ENVIRONMENT = "production"
 ROOT_DOMAIN = "linksmyevent.com"
+MAPS_EMBED_KEY = ""
+TURNSTILE_SITE_KEY = "REPLACE_WITH_TURNSTILE_SITE_KEY"
+IMAGE_RESIZING = "on"
+
+[[env.production.services]]
+binding = "API"
+service = "lme-api"
 
 [[env.production.kv_namespaces]]
 binding = "KV"

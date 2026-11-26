@@ -1,0 +1,22 @@
+{
+  "name": "@linksmyevent/template-kit",
+  "private": true,
+  "type": "module",
+  "description": "Starter kit for the design team: base template, bundler, preview server and the template checker.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "lme-template": "./src/cli.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@linksmyevent/content": "workspace:*",
+    "@linksmyevent/motion": "workspace:*",
+    "@linksmyevent/renderer": "workspace:*",
+    "liquidjs": "^10.30.1"
+  }
+}

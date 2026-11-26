@@ -38,6 +38,9 @@ importers:
       size-limit:
         specifier: ^14.3.0
         version: 14.3.0
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -126,6 +129,36 @@ importers:
         specifier: ^8.4.0
         version: 8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
 
+  packages/renderer:
+    dependencies:
+      '@linksmyevent/content':
+        specifier: workspace:*
+        version: link:../content
+      '@linksmyevent/motion':
+        specifier: workspace:*
+        version: link:../motion
+      liquidjs:
+        specifier: ^10.30.1
+        version: 10.30.1
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
+  packages/template-kit:
+    dependencies:
+      '@linksmyevent/content':
+        specifier: workspace:*
+        version: link:../content
+      '@linksmyevent/motion':
+        specifier: workspace:*
+        version: link:../motion
+      '@linksmyevent/renderer':
+        specifier: workspace:*
+        version: link:../renderer
+      liquidjs:
+        specifier: ^10.30.1
+        version: 10.30.1
+
   packages/ui: {}
 
   workers/api:
@@ -158,6 +191,12 @@ importers:
       '@linksmyevent/content':
         specifier: workspace:*
         version: link:../../packages/content
+      '@linksmyevent/motion':
+        specifier: workspace:*
+        version: link:../../packages/motion
+      '@linksmyevent/renderer':
+        specifier: workspace:*
+        version: link:../../packages/renderer
       hono:
         specifier: ^4.13.22
         version: 4.13.22
@@ -165,6 +204,18 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^5.20261125.1
         version: 5.20261125.1
+      '@linksmyevent/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@linksmyevent/template-kit':
+        specifier: workspace:*
+        version: link:../../packages/template-kit
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
+      miniflare:
+        specifier: ^4.20260730.0
+        version: 4.20260730.0
       wrangler:
         specifier: ^4.168.0
         version: 4.168.0(@cloudflare/workers-types@5.20261125.1)(@types/node@22.20.7)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@22.20.7)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)))
@@ -2459,6 +2510,10 @@ packages:
   comma-separated-tokens@2.0.3:
     resolution: {integrity: sha512-Fu4hJdvzeylCfQPp9SGWidpzrMs7tTrlu6Vb8XGaRGck8QSNZJJp538Wrb60Lax4fPwR64ViY468OIUTbRlGZg==}
 
+  commander@10.0.1:
+    resolution: {integrity: sha512-y4Mg2tXshplEbSGzx7amzPwKKOCGuoSRP/CjEdwwk0FOGlUbq6lKuoyDZTNZkmxHdJtp54hdfY/JUrdL7Xfdug==}
+    engines: {node: '>=14'}
+
   commander@11.1.0:
     resolution: {integrity: sha512-yPVavfyCcRhmorC7rWlkHn15b4wDVgVmBA7kV4QVBsF7kv/9TKJAbAXVTxvTnwP8HHKjRCJDClKbciiYS7p0DQ==}
     engines: {node: '>=16'}
@@ -3459,6 +3514,11 @@ packages:
   linkinator@8.1.0:
     resolution: {integrity: sha512-3AeucoHrnlsbxPinqP1w0bsVvit2ESRSFEhFoHAsJf8CNjvmNGny/f/AgtYQXVmz+x9qn+a74DlPX06yYbSRXg==}
     engines: {node: '>=22'}
+    hasBin: true
+
+  liquidjs@10.30.1:
+    resolution: {integrity: sha512-P1Iz14WUHZdfbOYwHOIhtl/iAWIOYk1ks5l9rPZlDM6vZo+6BLeYIuWHAPkIz+U8Mm8HKZKITIrjX7DQJO2fqA==}
+    engines: {node: '>=16'}
     hasBin: true
 
   locate-path@5.0.0:
@@ -6819,6 +6879,8 @@ snapshots:
 
   comma-separated-tokens@2.0.3: {}
 
+  commander@10.0.1: {}
+
   commander@11.1.0: {}
 
   common-ancestor-path@2.0.0: {}
@@ -7856,6 +7918,10 @@ snapshots:
       saxes: 6.0.0
       srcset: 5.0.3
       undici: 8.13.1
+
+  liquidjs@10.30.1:
+    dependencies:
+      commander: 10.0.1
 
   locate-path@5.0.0:
     dependencies:

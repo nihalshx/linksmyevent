@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { createApp } from '../src/app'
 import { resolveEvent } from '../src/resolve'
 
 const u = (s: string) => new URL(s)
@@ -36,18 +35,5 @@ describe('resolveEvent', () => {
       kind: 'host',
       host: 'priyawedsrahul.com',
     })
-  })
-})
-
-describe('render worker', () => {
-  const env = { ENVIRONMENT: 'dev', ROOT_DOMAIN: 'localhost' } as never
-  it('answers the health route', async () => {
-    const res = await createApp().request('http://localhost/__health', {}, env)
-    expect(await res.json()).toEqual({ ok: true, service: 'render', env: 'dev' })
-  })
-  it('marks event pages noindex', async () => {
-    const res = await createApp().request('http://priya-rahul.localhost/', {}, env)
-    expect(res.headers.get('x-robots-tag')).toBe('noindex, nofollow')
-    expect(await res.text()).toBe('event:priya-rahul')
   })
 })

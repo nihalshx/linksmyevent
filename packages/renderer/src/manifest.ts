@@ -1,0 +1,71 @@
+import { OCCASIONS } from '@linksmyevent/content'
+import { INTRO_PRESET_IDS, PRESET_IDS } from '@linksmyevent/motion/ids'
+import { z } from 'zod'
+
+/** template.json (docs/03-template-spec.md). */
+const cssColor = z
+  .string()
+  .regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/, 'Use a hex colour like #C9A227.')
+
+export const PaletteSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]{1,40}$/),
+  name: z.string().min(1).max(40),
+  vars: z
+    .record(z.string().regex(/^--[a-z0-9-]+$/, 'Palette variables start with -- (e.g. --bg).'), cssColor)
+    .refine(
+      (v) => '--bg' in v && '--ink' in v && '--accent' in v,
+      'Every palette needs --bg, --ink and --accent.',
+    ),
+})
+export type Palette = z.infer<typeof PaletteSchema>
+
+export const TemplateManifestSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]{2,40}$/, 'Template ids use small letters, numbers and hyphens.'),
+  name: z.string().min(1).max(40),
+  version: z.string().regex(/^\d+\.\d+\.\d+$/, 'Version must look like 1.0.0.'),
+  occasions: z.array(z.enum(OCCASIONS)).min(1),
+  tier: z.enum(['free', 'premium']),
+  tags: z.array(z.string().max(30)).max(12).default([]),
+  palettes: z.array(PaletteSchema).min(1, 'Add at least one palette.'),
+  fonts: z
+    .array(z.string().regex(/^[A-Za-z0-9 ]{2,40}$/))
+    .max(3)
+    .default([]),
+  /** Google Fonts css2 family spec, e.g. "Cormorant+Garamond:ital,wght@1,500". Optional; defaults from `fonts`. */
+  fontQuery: z
+    .string()
+    .regex(/^[A-Za-z0-9+:,;@.&=]*$/)
+    .optional(),
+  animations: z.array(z.enum(PRESET_IDS)).default([]),
+  introAnimations: z.array(z.union([z.enum(INTRO_PRESET_IDS), z.literal('none')])).default(['none']),
+  editable: z
+    .object({ palette: z.boolean(), introAnimation: z.boolean() })
+    .default({ palette: true, introAnimation: true }),
+})
+export type TemplateManifest = z.infer<typeof TemplateManifestSchema>
+
+export const REQUIRED_FILES = [
+  'template.json',
+  'layout.liquid',
+  'sections/cover.liquid',
+  'sections/countdown.liquid',
+  'sections/story.liquid',
+  'sections/functions.liquid',
+  'sections/rsvp.liquid',
+  'sections/album.liquid',
+  'sections/livestream.liquid',
+  'sections/links.liquid',
+  'sections/faq.liquid',
+  'sections/footer.liquid',
+  'styles.css',
+] as const
+
+/**
+ * A template package as stored in KV (`tpl:<id>@<version>`): the manifest, every text file,
+ * and small binary assets as base64.
+ */
+export interface TemplateBundle {
+  manifest: TemplateManifest
+  files: Record<string, string>
+  assets: Record<string, { mime: string; base64: string }>
+}

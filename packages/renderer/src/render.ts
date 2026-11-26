@@ -1,0 +1,278 @@
+import {
+  directionsUrl,
+  embedQuery,
+  visibleSections,
+  type EventContent,
+  type EventFunction,
+  type MediaRef,
+} from '@linksmyevent/content'
+import { Liquid } from 'liquidjs'
+import { googleCalendarUrl } from './calendar'
+import { countdownLabel, daysUntil, formatDate, formatTime } from './dates'
+import type { Palette, TemplateBundle } from './manifest'
+
+/** What the host (render worker, app preview, starter kit) tells the renderer about this request. */
+export interface RenderRuntime {
+  eventId: string
+  /** The page's public URL, used for sharing and Open Graph. */
+  pageUrl: string
+  /** Where the RSVP form posts (same origin: /_rsvp). */
+  rsvpUrl: string
+  turnstileSiteKey?: string | undefined
+  mapsEmbedKey?: string | undefined
+  /** The "Made with Linksmyevent" badge (free plan). */
+  showBadge: boolean
+  now: Date
+  /** URL prefix for this template's assets, e.g. /_t/royal@1.0.0 */
+  assetBase: string
+  /** URL prefix for Linksmyevent's own page scripts, e.g. /_lme */
+  runtimeBase: string
+  /** URL prefix for calendar files, e.g. /_ics/evt_123 */
+  icsBase: string
+  reportUrl: string
+  mediaUrl: (ref: MediaRef, width: number) => string
+  ogImageUrl?: string | undefined
+  /** Editor preview: no animations that cover the page, links open nothing. */
+  preview?: boolean | undefined
+}
+
+export interface RenderInput {
+  bundle: TemplateBundle
+  content: EventContent
+  runtime: RenderRuntime
+}
+
+const IMAGE_WIDTHS = [400, 800, 1600] as const
+
+const INTRO_COVER_CSS =
+  '@media (prefers-reduced-motion:no-preference){body[data-intro]::before{content:"";position:fixed;inset:0;z-index:9998;' +
+  'background:var(--curtain,var(--accent));animation:lme-unveil 0s 2.5s forwards}body.lme-ready::before{display:none}}' +
+  '@keyframes lme-unveil{to{visibility:hidden}}'
+
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+/** The palette the couple chose, or the template's first one. Never a value from the couple. */
+export function pickPalette(bundle: TemplateBundle, id: string): Palette {
+  return bundle.manifest.palettes.find((p) => p.id === id) ?? bundle.manifest.palettes[0]!
+}
+
+// One parsed engine per template version per isolate.
+const engines = new Map<string, Liquid>()
+
+function engineFor(bundle: TemplateBundle): Liquid {
+  const key = `${bundle.manifest.id}@${bundle.manifest.version}`
+  const cached = engines.get(key)
+  if (cached) return cached
+
+  const templates: Record<string, string> = {}
+  for (const [path, body] of Object.entries(bundle.files)) {
+    if (path.endsWith('.liquid')) templates[path.replace(/\.liquid$/, '')] = body
+  }
+  const engine = new Liquid({
+    templates,
+    // Couples type their own text: escape every {{ output }} unless a template says `| raw`.
+    outputEscape: 'escape',
+    strictFilters: true,
+    ownPropertyOnly: true,
+    cache: true,
+  })
+  registerFilters(engine)
+  engines.set(key, engine)
+  return engine
+}
+
+/** Test helper: forget parsed templates (the kit's preview server uses it for hot reload). */
+export function clearTemplateCache() {
+  engines.clear()
+}
+
+type Ctx = { runtime: RenderRuntime; content: EventContent }
+
+function registerFilters(engine: Liquid) {
+  const ctx = (self: { context: { getSync(p: PropertyKey[]): unknown } }) =>
+    ({
+      runtime: self.context.getSync(['__runtime']) as RenderRuntime,
+      content: self.context.getSync(['content']) as EventContent,
+    }) satisfies Ctx
+
+  engine.registerFilter('date_local', function (value: string, style: 'long' | 'short' | 'day' = 'long') {
+    return value ? formatDate(value, ctx(this).content.timeZone, style) : ''
+  })
+  engine.registerFilter('time_local', function (value: string) {
+    return value ? formatTime(value, ctx(this).content.timeZone) : ''
+  })
+  engine.registerFilter('countdown', function (value: string) {
+    const { content, runtime } = ctx(this)
+    return value ? daysUntil(value, content.timeZone, runtime.now) : 0
+  })
+  engine.registerFilter('countdown_label', function (value: string) {
+    const { content, runtime } = ctx(this)
+    return value ? countdownLabel(daysUntil(value, content.timeZone, runtime.now)) : ''
+  })
+  engine.registerFilter('img', function (ref: MediaRef | undefined, width = 800) {
+    if (!ref?.id) return ''
+    const w = IMAGE_WIDTHS.find((x) => x >= Number(width)) ?? 1600
+    return ctx(this).runtime.mediaUrl(ref, w)
+  })
+  engine.registerFilter('img_srcset', function (ref: MediaRef | undefined) {
+    if (!ref?.id) return ''
+    const { runtime } = ctx(this)
+    return IMAGE_WIDTHS.filter((w) => w <= ref.w || w === 400)
+      .map((w) => `${runtime.mediaUrl(ref, w)} ${w}w`)
+      .join(', ')
+  })
+  engine.registerFilter('maps_embed', function (fn: EventFunction) {
+    const { runtime } = ctx(this)
+    const q = fn ? embedQuery(fn) : null
+    if (!q || !runtime.mapsEmbedKey) return ''
+    return `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(runtime.mapsEmbedKey)}&q=${encodeURIComponent(q)}`
+  })
+  engine.registerFilter('maps_directions', (fn: EventFunction) => (fn ? directionsUrl(fn) : ''))
+  engine.registerFilter('gcal_url', function (fn: EventFunction) {
+    const { content, runtime } = ctx(this)
+    return fn ? googleCalendarUrl(content, fn, runtime.pageUrl) : ''
+  })
+  engine.registerFilter('ics_url', function (fn: EventFunction) {
+    return fn ? `${ctx(this).runtime.icsBase}/${fn.id}.ics` : ''
+  })
+  engine.registerFilter('wa_share', function (text?: string) {
+    const { content, runtime } = ctx(this)
+    const message = `${text || content.title}\n${runtime.pageUrl}`
+    return `https://wa.me/?text=${encodeURIComponent(message)}`
+  })
+  engine.registerFilter('asset_url', function (path: string) {
+    return `${ctx(this).runtime.assetBase}/${String(path).replace(/^\/+/, '')}`
+  })
+}
+
+function headHtml(
+  bundle: TemplateBundle,
+  content: EventContent,
+  palette: Palette,
+  runtime: RenderRuntime,
+  intro: string | null,
+) {
+  const description = [formatDate(content.mainDate, content.timeZone, 'day'), content.city]
+    .filter(Boolean)
+    .join(', ')
+  const fonts = bundle.manifest.fontQuery
+    ? bundle.manifest.fontQuery
+    : bundle.manifest.fonts.map((f) => `family=${f.replace(/ /g, '+')}`).join('&')
+  const vars = Object.entries(palette.vars)
+    .map(([k, v]) => `${k}:${v}`)
+    .join(';')
+  const runtimeJson = JSON.stringify({
+    eventId: runtime.eventId,
+    rsvpUrl: runtime.rsvpUrl,
+    turnstileSiteKey: runtime.turnstileSiteKey ?? null,
+    pageUrl: runtime.pageUrl,
+    preview: Boolean(runtime.preview),
+  }).replace(/</g, '\\u003c')
+  const og = runtime.ogImageUrl
+    ? `<meta property="og:image" content="${escapeHtml(runtime.ogImageUrl)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`
+    : ''
+  return [
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+    `<title>${escapeHtml(content.title)}</title>`,
+    `<meta name="description" content="${escapeHtml(description)}">`,
+    // Guests' names and venues must not appear in search results (docs/06-seo-performance.md).
+    '<meta name="robots" content="noindex, nofollow">',
+    `<meta name="theme-color" content="${escapeHtml(palette.vars['--bg'] ?? '#ffffff')}">`,
+    '<meta property="og:type" content="website">',
+    `<meta property="og:title" content="${escapeHtml(content.title)}">`,
+    `<meta property="og:description" content="${escapeHtml(description)}">`,
+    `<meta property="og:url" content="${escapeHtml(runtime.pageUrl)}">`,
+    og,
+    '<meta name="twitter:card" content="summary_large_image">',
+    fonts
+      ? `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?${escapeHtml(fonts)}&amp;display=swap">`
+      : '',
+    `<style>:root{${vars}}\n${bundle.files['styles.css'] ?? ''}</style>`,
+    // Opening animation: cover the page until the script starts the preset. If the script never
+    // runs, the cover lifts by itself after 2.5 s, so the page is never stuck hidden.
+    intro ? `<style>${INTRO_COVER_CSS}</style>` : '',
+    `<script type="application/json" id="lme-runtime">${runtimeJson}</script>`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+/**
+ * Render an event page. Every section type is rendered by the template's own file; only
+ * enabled sections with something to show are drawn, in the couple's order.
+ */
+export function renderEventPage({ bundle, content, runtime }: RenderInput): string {
+  const engine = engineFor(bundle)
+  const palette = pickPalette(bundle, content.look.palette)
+  const sections = visibleSections(content)
+  const intro =
+    !runtime.preview &&
+    content.look.introAnimation &&
+    content.look.introAnimation !== 'none' &&
+    (bundle.manifest.introAnimations as readonly string[]).includes(content.look.introAnimation)
+      ? content.look.introAnimation
+      : null
+
+  const scope = {
+    content,
+    sections,
+    palette: { id: palette.id, name: palette.name },
+    guest: null,
+    runtime: {
+      rsvpUrl: runtime.rsvpUrl,
+      turnstileSiteKey: runtime.turnstileSiteKey ?? '',
+      showBadge: runtime.showBadge,
+      mapsEmbedKey: runtime.mapsEmbedKey ?? '',
+      now: runtime.now.toISOString(),
+      pageUrl: runtime.pageUrl,
+      reportUrl: runtime.reportUrl,
+      preview: Boolean(runtime.preview),
+    },
+    // Filters read the full runtime from here; templates never see it.
+    __runtime: runtime,
+  }
+
+  const body = sections
+    .map((section, index) =>
+      engine.renderFileSync(`sections/${section.type}`, { ...scope, section: { ...section, index } }),
+    )
+    .join('\n')
+
+  const scripts = [
+    `<script type="module" src="${escapeHtml(runtime.runtimeBase)}/page.js"></script>`,
+    bundle.files['script.js']
+      ? `<script type="module" src="${escapeHtml(runtime.assetBase)}/script.js"></script>`
+      : '',
+  ]
+    .filter(Boolean)
+    .join('\n')
+
+  const htmlAttrs = [
+    'lang="en-IN"',
+    `data-template="${escapeHtml(bundle.manifest.id)}"`,
+    content.settings.easyMode ? 'data-easy="true"' : '',
+    runtime.preview ? 'data-preview="true"' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+  const bodyAttrs = intro ? `data-intro="${escapeHtml(intro)}"` : ''
+
+  return engine.renderFileSync('layout', {
+    ...scope,
+    page: {
+      head: headHtml(bundle, content, palette, runtime, intro),
+      sections: body,
+      scripts,
+      html_attrs: htmlAttrs,
+      body_attrs: bodyAttrs,
+    },
+  }) as string
+}

@@ -1,0 +1,39 @@
+# Building a Linksmyevent template
+
+You are helping our design team build an event page template. Read this whole file first.
+
+## The package
+- `template.json`: id, name, version, occasions, tier, palettes, fonts, animations, introAnimations.
+- `layout.liquid`: the page shell. Keep `{{ page.html_attrs | raw }}`, `{{ page.head | raw }}`,
+  `{{ page.body_attrs | raw }}`, `{{ page.sections | raw }}` and `{{ page.scripts | raw }}`.
+- `sections/*.liquid`: one file for each of the 10 sections: cover, countdown, story, functions,
+  rsvp, album, livestream, links, faq, footer. **Every file must exist.** The couple chooses which
+  appear and in what order; your section decides only how it looks.
+- `styles.css`: all styles. Palette colours arrive as CSS variables (`var(--bg)` etc.).
+- `script.js` (optional): may only `import { animate } from '@linksmyevent/motion'` presets.
+- `assets/`: SVG ornaments, small images. Reference with `{{ 'assets/x.svg' | asset_url }}`.
+
+## Rules (the checker enforces them)
+1. Read content only from `content.*` (the shared schema), `sections`, `section`, `palette`,
+   `guest`, `runtime`. Never store anything.
+2. Everything is escaped automatically. Never use `| raw` on anything a couple typed.
+3. No external `<script>`, no tracking, no `fetch`. Iframes only for Google Maps and YouTube.
+4. Animations only through `data-anim="<preset>"` with presets from the list in template.json.
+5. Must look right with 1 to 8 functions, very long names, no photos, Malayalam/Hindi text and
+   `prefers-reduced-motion`. Check all sample files in the preview.
+6. Phone first (360 to 390 px), and good at 768 and 1280 px. Touch targets at least 44 px.
+7. Text contrast at least 4.5:1 in every palette.
+8. Page under 1 MB with sample photos.
+
+## Filters
+`date_local` (`"long"`, `"short"`, `"day"`), `time_local`, `countdown` (days), `countdown_label`
+("In 80 days"), `img: 400|800|1600`, `img_srcset`, `maps_embed`, `maps_directions`, `gcal_url`,
+`ics_url`, `wa_share`, `asset_url`.
+
+## The RSVP form
+Keep `data-rsvp` on the form, the input names (`name`, `phone`, `attending`, `functions`,
+`guestCount`, `food`, `message`), the `data-turnstile` box and the `data-rsvp-status` line.
+Linksmyevent's page script handles sending.
+
+## Workflow
+`pnpm dev` (preview at phone size with every sample file) → `pnpm check` → fix → zip → upload.

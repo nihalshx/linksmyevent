@@ -1,0 +1,6 @@
+<section class="faq wrap" id="faq">
+  <h2>Questions</h2>
+  {% for item in content.faq %}
+    <details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+  {% endfor %}
+</section>

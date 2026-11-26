@@ -2,6 +2,13 @@ export interface Env {
   ENVIRONMENT: 'dev' | 'staging' | 'production'
   /** linksmyevent.com in production, localhost in dev. */
   ROOT_DOMAIN: string
+  /** Google Maps Embed API key, restricted to our domains (optional). */
+  MAPS_EMBED_KEY?: string
+  TURNSTILE_SITE_KEY?: string
+  /** "on" when Cloudflare Image Resizing is enabled on the zone (JPEG previews for WhatsApp). */
+  IMAGE_RESIZING?: string
   KV: KVNamespace
   MEDIA: R2Bucket
+  /** The API worker, for RSVPs posted to /_rsvp on the event's own host (task 1.9). */
+  API?: Fetcher
 }

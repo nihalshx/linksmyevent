@@ -1,4 +1,5 @@
 import { getEngine, type Playback } from './engine'
+import { INTRO_PRESET_IDS, type PresetId } from './ids'
 
 export type Strength = 'gentle' | 'normal' | 'bold'
 
@@ -287,19 +288,13 @@ export const PRESETS = {
   twinkle,
   'soft-zoom': softZoom,
   'count-up': countUp,
-} satisfies Record<string, Preset>
+} satisfies Record<PresetId, Preset>
 
-export type PresetId = keyof typeof PRESETS
-export const PRESET_IDS = Object.keys(PRESETS) as PresetId[]
-/** Presets that cover the page on load. Couples pick one of these as "opening animation". */
-export const INTRO_PRESET_IDS: readonly PresetId[] = ['curtain-reveal', 'envelope-open']
-
-export function isPresetId(id: string): id is PresetId {
-  return Object.prototype.hasOwnProperty.call(PRESETS, id)
-}
+export { INTRO_PRESET_IDS, PRESET_IDS, isPresetId, type PresetId } from './ids'
 
 export function runPreset(id: PresetId, els: HTMLElement[], options: PresetOptions = {}): Playback {
   const k = options.strength === 'gentle' ? 0.7 : options.strength === 'bold' ? 1.4 : 1
-  if (els.length === 0 && !INTRO_PRESET_IDS.includes(id) && id !== 'falling-petals') return NOOP
+  if (els.length === 0 && !(INTRO_PRESET_IDS as readonly string[]).includes(id) && id !== 'falling-petals')
+    return NOOP
   return PRESETS[id](els, { delay: options.delay ?? 0, k })
 }
