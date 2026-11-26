@@ -1,0 +1,205 @@
+---
+import CtaBand from '../components/CtaBand.astro'
+import Faq from '../components/Faq.astro'
+import Icon from '../components/Icon.astro'
+import { site } from '../content/site'
+import Base from '../layouts/Base.astro'
+import { faqPage, organization, softwareApplication } from '../lib/schema-org'
+
+const p = site.pricing
+---
+
+<Base
+  title={p.seo.title}
+  description={p.seo.description}
+  ogImage="/og/pricing.png"
+  jsonLd={[organization(), softwareApplication(), faqPage(p.faq)]}
+>
+  <section class="intro">
+    <div class="container head">
+      <h1>{p.heading}</h1>
+      <p class="lede">{p.sub}</p>
+      <div class="beta-card">
+        <div>
+          <span class="price">₹0</span>
+          <span class="price-note">for everything, while the beta lasts</span>
+        </div>
+        <ul role="list">
+          <li>
+            <Icon name="check" size={18} /> Unlimited functions and RSVP replies
+          </li>
+          <li>
+            <Icon name="check" size={18} /> Every design, including premium
+          </li>
+          <li>
+            <Icon name="check" size={18} /> Photos, QR code and WhatsApp reminders
+          </li>
+          <li>
+            <Icon name="check" size={18} /> Plus free for a year after launch
+          </li>
+        </ul>
+        <a class="btn btn-primary btn-lg" href={`${site.brand.appUrl}/signup`}>
+          {site.cta.primary}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section plans-sec" aria-labelledby="plans-h">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="plans-h">{p.plansHeading}</h2>
+        <p class="lede">{p.plansSub}</p>
+      </div>
+      <ul class="plans" role="list">
+        {p.plans.map((plan) => (
+          <li class:list={['plan', 'highlight' in plan && plan.highlight && 'hi']}>
+            <h3>{plan.name}</h3>
+            <p class="for">{plan.for}</p>
+            <p class="pp">{plan.price}</p>
+            <ul role="list">
+              {plan.features.map((f) => (
+                <li>
+                  <Icon name="check" size={16} />
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+      <p class="fine">
+        Plans and limits may change before launch. We will email every beta couple before anything changes.
+      </p>
+    </div>
+  </section>
+
+  <Faq id="billing" heading="Billing questions" items={p.faq} />
+  <CtaBand />
+</Base>
+
+<style>
+  .intro {
+    padding-block: clamp(40px, 6vw, 80px) 0;
+  }
+  .head {
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+  }
+  .head h1 {
+    max-width: 14ch;
+  }
+  .beta-card {
+    display: grid;
+    gap: 24px;
+    width: 100%;
+    margin-top: 20px;
+    padding: clamp(24px, 4vw, 40px);
+    border-radius: 28px;
+    background: var(--mint);
+  }
+  @media (min-width: 900px) {
+    .beta-card {
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 48px;
+    }
+  }
+  .beta-card > div {
+    display: grid;
+  }
+  .price {
+    font-size: clamp(3.5rem, 2.5rem + 4vw, 5rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    color: var(--primary-dark);
+  }
+  .price-note {
+    font-weight: 600;
+    color: var(--primary-dark);
+  }
+  .beta-card ul {
+    display: grid;
+    gap: 10px;
+    font-weight: 600;
+  }
+  .beta-card li {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .beta-card li :global(svg) {
+    color: var(--primary);
+    flex: none;
+  }
+  .plans {
+    display: grid;
+    gap: 16px;
+  }
+  @media (min-width: 720px) {
+    .plans {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1100px) {
+    .plans {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .plan {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 28px 24px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+  }
+  .plan.hi {
+    border: 2px solid var(--primary);
+    background: linear-gradient(var(--white), var(--white)) padding-box;
+  }
+  .plan h3 {
+    font-size: var(--fs-xl);
+  }
+  .for {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+  .pp {
+    margin: 10px 0 14px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface);
+    font-weight: 700;
+    font-size: var(--fs-sm);
+  }
+  .hi .pp {
+    background: var(--mint);
+    color: var(--primary-dark);
+  }
+  .plan ul {
+    display: grid;
+    gap: 9px;
+    font-size: var(--fs-sm);
+  }
+  .plan li {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+  }
+  .plan li :global(svg) {
+    flex: none;
+    margin-top: 4px;
+    color: var(--primary);
+  }
+  .plans-sec {
+    padding-bottom: 8px;
+  }
+  .fine {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+</style>

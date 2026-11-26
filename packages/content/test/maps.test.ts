@@ -10,10 +10,13 @@ describe('isGoogleMapsUrl', () => {
     'https://maps.google.com/?q=12.9,77.6',
   ])('accepts %s', (url) => expect(isGoogleMapsUrl(url)).toBe(true))
 
-  it.each(['https://example.com/maps', 'https://goo.gl/other', 'https://www.google.com/search?q=x', 'not a url', 'javascript:alert(1)'])(
-    'rejects %s',
-    (url) => expect(isGoogleMapsUrl(url)).toBe(false),
-  )
+  it.each([
+    'https://example.com/maps',
+    'https://goo.gl/other',
+    'https://www.google.com/search?q=x',
+    'not a url',
+    'javascript:alert(1)',
+  ])('rejects %s', (url) => expect(isGoogleMapsUrl(url)).toBe(false))
 })
 
 describe('parseMapsUrl', () => {
@@ -45,7 +48,9 @@ describe('directions and embed', () => {
     expect(embedQuery(fn)).toBe('9.9,76.3')
   })
   it('falls back to the pasted link, then to the venue text', () => {
-    expect(directionsUrl({ venueName: 'Hall', mapsUrl: 'https://maps.app.goo.gl/x' })).toBe('https://maps.app.goo.gl/x')
+    expect(directionsUrl({ venueName: 'Hall', mapsUrl: 'https://maps.app.goo.gl/x' })).toBe(
+      'https://maps.app.goo.gl/x',
+    )
     expect(directionsUrl({ venueName: 'Menon House', address: 'Kochi' })).toBe(
       'https://www.google.com/maps/dir/?api=1&destination=Menon%20House%2C%20Kochi',
     )

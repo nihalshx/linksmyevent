@@ -64,7 +64,9 @@ const rand = (min: number, max: number) => min + Math.random() * (max - min)
 const fadeOnScroll: Preset = (els, { delay, k }) => {
   const e = getEngine()
   e.set(els, { opacity: 0, y: 16 * k })
-  return whenVisible(els, (el) => e.fromTo([el], { opacity: 0, y: 16 * k }, { opacity: 1, y: 0 }, { duration: 0.7, delay }))
+  return whenVisible(els, (el) =>
+    e.fromTo([el], { opacity: 0, y: 16 * k }, { opacity: 1, y: 0 }, { duration: 0.7, delay }),
+  )
 }
 
 /** Wrap each word in an inline-block span. Spaces stay as text so screen readers read normally. */
@@ -105,7 +107,12 @@ const riseByWord: Preset = (els, { delay, k }) => {
   return all(
     els.map((el) => {
       const words = splitWords(el)
-      return e.fromTo(words, { opacity: 0, y: '0.6em' }, { opacity: 1, y: 0 }, { duration: 0.8, delay, stagger: 0.07 / k })
+      return e.fromTo(
+        words,
+        { opacity: 0, y: '0.6em' },
+        { opacity: 1, y: 0 },
+        { duration: 0.8, delay, stagger: 0.07 / k },
+      )
     }),
   )
 }
@@ -126,7 +133,12 @@ const drawIn: Preset = (els, { delay }) => {
   return whenVisible(els, () =>
     all(
       usable.map((p) =>
-        e.fromTo([p], { strokeDashoffset: Number(p.dataset.len) }, { strokeDashoffset: 0 }, { duration: 1.6, delay, ease: 'inOut' }),
+        e.fromTo(
+          [p],
+          { strokeDashoffset: Number(p.dataset.len) },
+          { strokeDashoffset: 0 },
+          { duration: 1.6, delay, ease: 'inOut' },
+        ),
       ),
     ),
   )
@@ -146,7 +158,12 @@ const curtainReveal: Preset = (_els, { delay }) => {
   const done = () => wrap.remove()
   return all([
     e.fromTo([left], { x: 0 }, { x: '-101%' }, { duration: 1.3, delay: delay + 0.2, ease: 'inOut' }),
-    e.fromTo([right], { x: 0 }, { x: '101%' }, { duration: 1.3, delay: delay + 0.2, ease: 'inOut', onComplete: done }),
+    e.fromTo(
+      [right],
+      { x: 0 },
+      { x: '101%' },
+      { duration: 1.3, delay: delay + 0.2, ease: 'inOut', onComplete: done },
+    ),
     { stop: done },
   ])
 }
@@ -213,19 +230,29 @@ const twinkle: Preset = (els, { delay }) => {
   })
   return all(
     stars.map((s) =>
-      e.fromTo([s], { opacity: 0.25, scale: 0.8 }, { opacity: 1, scale: 1 }, {
-        duration: rand(1.2, 2.4),
-        delay: delay + rand(0, 2),
-        ease: 'inOut',
-        repeat: -1,
-        yoyo: true,
-      }),
+      e.fromTo(
+        [s],
+        { opacity: 0.25, scale: 0.8 },
+        { opacity: 1, scale: 1 },
+        {
+          duration: rand(1.2, 2.4),
+          delay: delay + rand(0, 2),
+          ease: 'inOut',
+          repeat: -1,
+          yoyo: true,
+        },
+      ),
     ),
   )
 }
 
 const softZoom: Preset = (els, { delay, k }) =>
-  getEngine().fromTo(els, { scale: 1 }, { scale: 1 + 0.06 * k }, { duration: 14, delay, ease: 'inOut', repeat: -1, yoyo: true })
+  getEngine().fromTo(
+    els,
+    { scale: 1 },
+    { scale: 1 + 0.06 * k },
+    { duration: 14, delay, ease: 'inOut', repeat: -1, yoyo: true },
+  )
 
 /** Counting needs per-frame text updates, so it uses requestAnimationFrame instead of the engine. */
 const countUp: Preset = (els, { delay }) => {

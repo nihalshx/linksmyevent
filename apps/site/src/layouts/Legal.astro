@@ -1,0 +1,77 @@
+---
+import { site } from '../content/site'
+import Base from './Base.astro'
+
+interface Props {
+  title: string
+  description: string
+  heading: string
+  updated: string
+}
+const { title, description, heading, updated } = Astro.props
+---
+
+<Base title={title} description={description}>
+  <article class="container legal">
+    <h1>{heading}</h1>
+    <p class="updated">Last updated {updated}</p>
+    {site.legalDraft && (
+      <p class="draft" role="note">
+        This is a plain-language draft. It will be reviewed by a lawyer before Linksmyevent leaves beta.
+      </p>
+    )}
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .legal {
+    max-width: 760px;
+    padding-block: clamp(40px, 6vw, 80px) clamp(64px, 8vw, 112px);
+  }
+  h1 {
+    font-size: clamp(2.25rem, 1.6rem + 2.6vw, var(--fs-3xl));
+  }
+  .updated {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+  .draft {
+    margin-top: 24px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: #fdf2e3;
+    color: #7a3d05;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .prose {
+    margin-top: 32px;
+  }
+  .prose :global(h2) {
+    font-size: var(--fs-xl);
+    margin: 40px 0 12px;
+  }
+  .prose :global(p),
+  .prose :global(li) {
+    color: #2f3833;
+    max-width: 68ch;
+  }
+  .prose :global(p + p) {
+    margin-top: 12px;
+  }
+  .prose :global(ul) {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+    padding-left: 22px;
+  }
+  .prose :global(a) {
+    color: var(--primary-dark);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+</style>

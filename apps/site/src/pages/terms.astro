@@ -1,0 +1,58 @@
+---
+import { site } from '../content/site'
+import Legal from '../layouts/Legal.astro'
+---
+
+<Legal
+  title="Terms of use | Linksmyevent"
+  description="The rules for using Linksmyevent, in plain words: your content, what isn’t allowed, and what we promise."
+  heading="Terms of use"
+  updated="26 November 2026"
+>
+  <p>
+    By making an account or a page on Linksmyevent you agree to these terms. If you don’t agree, please don’t
+    use the service.
+  </p>
+
+  <h2>Your page and your content</h2>
+  <p>
+    What you write and upload stays yours. You give us permission to store it and show it to the people you
+    share your link with, only so we can run the service. Only upload photos you have the right to share.
+  </p>
+
+  <h2>What isn’t allowed</h2>
+  <ul>
+    <li>Pages that ask for money, bank details, OTPs or KYC, or that pretend to be someone else.</li>
+    <li>Scams, lotteries, loans, crypto offers or anything illegal.</li>
+    <li>Hateful, violent or sexual content, or anything that harms children.</li>
+    <li>Collecting guests’ details for anything other than your celebration.</li>
+  </ul>
+  <p>We may take down a page that breaks these rules, and we will tell you why.</p>
+
+  <h2>The beta</h2>
+  <p>
+    During the beta everything is free and we are still improving things, so some features may change. We will
+    email you before any change that affects your page.
+  </p>
+
+  <h2>Our promises and their limits</h2>
+  <p>
+    We work hard to keep your page online and fast, but we can’t promise it will never be unavailable. Keep
+    your own copy of important details such as your guest list, which you can download from the app. To the
+    extent the law allows, we are not responsible for indirect losses.
+  </p>
+
+  <h2>Ending your account</h2>
+  <p>
+    You can delete your account at any time from the app. We may close accounts that seriously or repeatedly
+    break these terms.
+  </p>
+
+  <h2>Law</h2>
+  <p>These terms are governed by the laws of India.</p>
+
+  <h2>Contact</h2>
+  <p>
+    Questions? Write to <a href={`mailto:${site.brand.email}`}>{site.brand.email}</a>.
+  </p>
+</Legal>

@@ -1,0 +1,9 @@
+{
+  "name": "@linksmyevent/ui",
+  "private": true,
+  "type": "module",
+  "description": "Design tokens and shared components (docs/04-design-system.md).",
+  "exports": {
+    "./tokens.css": "./tokens.css"
+  }
+}

@@ -65,14 +65,18 @@ describe('defaultContent', () => {
 })
 
 describe('friendly errors', () => {
-  const base = () => defaultContent('wedding', { primary: 'Priya', secondary: 'Rahul', mainDate: '2027-02-14' })
+  const base = () =>
+    defaultContent('wedding', { primary: 'Priya', secondary: 'Rahul', mainDate: '2027-02-14' })
 
   it('explains a missing name in plain words', () => {
     const bad = { ...base(), people: { primary: '   ' } }
     const result = EventContentSchema.safeParse(bad)
     expect(result.success).toBe(false)
     if (!result.success) {
-      expect(friendlyIssues(result.error)).toContainEqual({ path: 'people.primary', message: 'Please add a name.' })
+      expect(friendlyIssues(result.error)).toContainEqual({
+        path: 'people.primary',
+        message: 'Please add a name.',
+      })
     }
   })
 

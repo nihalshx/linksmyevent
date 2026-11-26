@@ -1,0 +1,194 @@
+---
+import { site } from '../content/site'
+import { cleanPath } from '../lib/path'
+import Icon from './Icon.astro'
+import Logo from './Logo.astro'
+
+const path = cleanPath(Astro.url.pathname)
+const signUp = `${site.brand.appUrl}/signup`
+---
+
+{site.announcement.enabled && (
+  <div class="announce">
+    <p class="container">
+      {site.announcement.text} <a href={site.announcement.link}>{site.announcement.linkText}</a>
+    </p>
+  </div>
+)}
+<header class="header" data-header>
+  <div class="container bar">
+    <Logo />
+    <nav class="nav" aria-label="Main">
+      <ul role="list" id="site-menu" data-menu>
+        {site.nav.map((item) => (
+          <li>
+            <a href={item.href} aria-current={item.href === path ? 'page' : undefined}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+        <li class="menu-signin">
+          <a href={`${site.brand.appUrl}/signin`}>{site.cta.signIn}</a>
+        </li>
+      </ul>
+    </nav>
+    <div class="actions">
+      <a class="btn btn-ghost btn-sm signin" href={`${site.brand.appUrl}/signin`}>
+        {site.cta.signIn}
+      </a>
+      <a class="btn btn-primary btn-sm" href={signUp}>
+        {site.cta.short}
+      </a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-btn>
+        <span class="sr-only">Menu</span>
+        <Icon name="menu" size={22} class="i-open" />
+        <Icon name="close" size={22} class="i-close" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]')
+  const header = document.querySelector<HTMLElement>('[data-header]')
+  btn?.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') !== 'true'
+    btn.setAttribute('aria-expanded', String(open))
+    header?.classList.toggle('open', open)
+  })
+  document.querySelectorAll<HTMLAnchorElement>('[data-menu] a').forEach((a) =>
+    a.addEventListener('click', () => {
+      btn?.setAttribute('aria-expanded', 'false')
+      header?.classList.remove('open')
+    }),
+  )
+  const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 8)
+  addEventListener('scroll', onScroll, { passive: true })
+  onScroll()
+</script>
+
+<style>
+  .announce {
+    background: var(--ink);
+    color: #d9e2dd;
+    font-size: var(--fs-xs);
+    line-height: 1.45;
+  }
+  .announce p {
+    padding-block: 9px;
+    text-align: center;
+  }
+  .announce a {
+    color: var(--mint-accent);
+    font-weight: 700;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: saturate(1.6) blur(14px);
+    -webkit-backdrop-filter: saturate(1.6) blur(14px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+  .header:global(.scrolled) {
+    border-bottom-color: var(--line);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 68px;
+  }
+  .nav {
+    margin-left: 24px;
+  }
+  .nav ul {
+    display: flex;
+    gap: 4px;
+  }
+  .nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .nav a:hover,
+  .nav a[aria-current='page'] {
+    color: var(--ink);
+    background: var(--surface);
+  }
+  .menu-signin {
+    display: none;
+  }
+  .actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .menu-btn {
+    display: none;
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--surface);
+    place-items: center;
+    cursor: pointer;
+  }
+  .menu-btn :global(.i-close) {
+    display: none;
+  }
+  @media (max-width: 899px) {
+    .signin {
+      display: none;
+    }
+    .menu-btn {
+      display: grid;
+    }
+    .nav {
+      position: absolute;
+      inset: 100% 0 auto;
+      margin: 0;
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+      box-shadow: var(--shadow-float);
+      display: none;
+    }
+    .header:global(.open) .nav {
+      display: block;
+    }
+    .header:global(.open) .menu-btn :global(.i-close) {
+      display: block;
+    }
+    .header:global(.open) .menu-btn :global(.i-open) {
+      display: none;
+    }
+    .nav ul {
+      flex-direction: column;
+      padding: 8px 16px 16px;
+    }
+    .nav a {
+      min-height: 52px;
+      font-size: var(--fs-md);
+      color: var(--ink);
+    }
+    .menu-signin {
+      display: block;
+    }
+  }
+  @media (max-width: 380px) {
+    .actions .btn-primary {
+      padding: 0 12px;
+    }
+  }
+</style>

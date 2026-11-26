@@ -1,0 +1,28 @@
+# Marketing site (linksmyevent.com). Static files from dist/; anything else goes to worker/index.ts,
+# which sends linksmyevent.com/<slug> to the render worker.
+name = "lme-site-dev"
+main = "worker/index.ts"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+not_found_handling = "none"
+
+[[services]]
+binding = "RENDER"
+service = "lme-render-dev"
+
+[env.staging]
+name = "lme-site-staging"
+routes = [{ pattern = "staging.linksmyevent.com", custom_domain = true }]
+services = [{ binding = "RENDER", service = "lme-render-staging" }]
+
+[env.production]
+name = "lme-site"
+routes = [
+  { pattern = "linksmyevent.com", custom_domain = true },
+  { pattern = "www.linksmyevent.com", custom_domain = true },
+]
+services = [{ binding = "RENDER", service = "lme-render" }]

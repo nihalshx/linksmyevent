@@ -93,10 +93,7 @@
     "askGuestCount": true,
     "maxGuestsPerReply": 6,
     "askFood": true,
-    "foodOptions": [
-      "വെജിറ്റേറിയൻ",
-      "നോൺ-വെജിറ്റേറിയൻ"
-    ],
+    "foodOptions": ["വെജിറ്റേറിയൻ", "നോൺ-വെജിറ്റേറിയൻ"],
     "askMessage": true,
     "extraQuestions": []
   },

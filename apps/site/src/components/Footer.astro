@@ -1,0 +1,106 @@
+---
+import { site } from '../content/site'
+import Logo from './Logo.astro'
+
+const year = new Date().getFullYear()
+const groups = [
+  {
+    title: 'Product',
+    links: [
+      { label: 'Designs', href: '/templates' },
+      { label: 'Pricing', href: '/pricing' },
+      { label: 'How it works', href: '/#how-it-works' },
+      { label: 'Questions', href: '/#questions' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'Contact', href: '/contact' },
+      { label: 'Privacy', href: '/privacy' },
+      { label: 'Terms', href: '/terms' },
+    ],
+  },
+]
+---
+
+<footer class="footer on-dark">
+  <div class="container grid">
+    <div class="brand">
+      <Logo tone="white" />
+      <p>{site.brand.tagline}.</p>
+      <a class="mail" href={`mailto:${site.brand.email}`}>
+        {site.brand.email}
+      </a>
+    </div>
+    {groups.map((g) => (
+      <nav aria-label={g.title}>
+        <h2>{g.title}</h2>
+        <ul role="list">
+          {g.links.map((l) => (
+            <li>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    ))}
+  </div>
+  <div class="container base">
+    <p>
+      © {year} Linksmyevent. {site.footer.note}
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--ink);
+    color: #c3cdc8;
+    padding-top: 64px;
+    font-size: var(--fs-sm);
+  }
+  .grid {
+    display: grid;
+    gap: 40px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 720px) {
+    .grid {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+  }
+  .brand p {
+    margin: 12px 0 8px;
+    max-width: 22rem;
+  }
+  .mail {
+    color: var(--mint-accent);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+  h2 {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--white);
+    margin-bottom: 10px;
+  }
+  ul a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    color: #c3cdc8;
+    text-decoration: none;
+  }
+  ul a:hover {
+    color: var(--white);
+  }
+  .base {
+    margin-top: 48px;
+    padding-block: 24px 32px;
+    border-top: 1px solid #23302a;
+    color: #95a29c;
+    font-size: var(--fs-xs);
+  }
+</style>

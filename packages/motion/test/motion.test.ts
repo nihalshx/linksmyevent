@@ -46,7 +46,17 @@ afterEach(() => {
 describe('presets', () => {
   it('has exactly the presets in docs/03-template-spec.md', () => {
     expect([...PRESET_IDS].sort()).toEqual(
-      ['count-up', 'curtain-reveal', 'draw-in', 'envelope-open', 'fade-on-scroll', 'falling-petals', 'rise-by-word', 'soft-zoom', 'twinkle'].sort(),
+      [
+        'count-up',
+        'curtain-reveal',
+        'draw-in',
+        'envelope-open',
+        'fade-on-scroll',
+        'falling-petals',
+        'rise-by-word',
+        'soft-zoom',
+        'twinkle',
+      ].sort(),
     )
     expect(INTRO_PRESET_IDS).toEqual(['curtain-reveal', 'envelope-open'])
     expect(isPresetId('spin-wildly')).toBe(false)

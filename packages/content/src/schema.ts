@@ -96,7 +96,10 @@ export const EventFunctionSchema = z
     mapsUrl: z
       .string()
       .trim()
-      .refine(isGoogleMapsUrl, 'Please paste a Google Maps link (open the place in Google Maps and tap Share).')
+      .refine(
+        isGoogleMapsUrl,
+        'Please paste a Google Maps link (open the place in Google Maps and tap Share).',
+      )
       .optional(),
     mapPlace: MapPlaceSchema.optional(),
     dressCode: optionalText('the dress code', 120),
@@ -105,7 +108,11 @@ export const EventFunctionSchema = z
   })
   .superRefine((fn, ctx) => {
     if (fn.endsAt && Date.parse(fn.endsAt) <= Date.parse(fn.startsAt)) {
-      ctx.addIssue({ code: 'custom', path: ['endsAt'], message: 'The end time must be after the start time.' })
+      ctx.addIssue({
+        code: 'custom',
+        path: ['endsAt'],
+        message: 'The end time must be after the start time.',
+      })
     }
   })
 export type EventFunction = z.infer<typeof EventFunctionSchema>
@@ -201,7 +208,10 @@ export const EventContentSchema = z
     look: z.object({
       templateId: z.string().regex(/^[a-z0-9-]{2,40}$/, 'Unknown design.'),
       palette: z.string().regex(/^[a-z0-9-]{1,40}$/, 'Unknown colour choice.'),
-      introAnimation: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
+      introAnimation: z
+        .string()
+        .regex(/^[a-z0-9-]{1,40}$/)
+        .optional(),
     }),
     settings: z.object({
       showCountdown: z.boolean().default(true),
@@ -215,7 +225,11 @@ export const EventContentSchema = z
     const seen = new Set<string>()
     content.sections.forEach((s, i) => {
       if (seen.has(s.type)) {
-        ctx.addIssue({ code: 'custom', path: ['sections', i], message: `The ${s.type} section is listed twice.` })
+        ctx.addIssue({
+          code: 'custom',
+          path: ['sections', i],
+          message: `The ${s.type} section is listed twice.`,
+        })
       }
       seen.add(s.type)
     })
@@ -228,13 +242,21 @@ export const EventContentSchema = z
     const ids = new Set<string>()
     content.functions.forEach((fn, i) => {
       if (ids.has(fn.id)) {
-        ctx.addIssue({ code: 'custom', path: ['functions', i, 'id'], message: 'Two functions have the same id.' })
+        ctx.addIssue({
+          code: 'custom',
+          path: ['functions', i, 'id'],
+          message: 'Two functions have the same id.',
+        })
       }
       ids.add(fn.id)
     })
     const ask = content.rsvp
     if (ask.askFood && ask.foodOptions.length === 0) {
-      ctx.addIssue({ code: 'custom', path: ['rsvp', 'foodOptions'], message: 'Add at least one food option.' })
+      ctx.addIssue({
+        code: 'custom',
+        path: ['rsvp', 'foodOptions'],
+        message: 'Add at least one food option.',
+      })
     }
   })
 

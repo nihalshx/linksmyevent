@@ -47,6 +47,7 @@ export function setEngine(engine: MotionEngine): void {
 }
 
 export function getEngine(): MotionEngine {
-  if (!current) throw new Error('No motion engine set. Import "@linksmyevent/motion" (it sets GSAP by default).')
+  if (!current)
+    throw new Error('No motion engine set. Import "@linksmyevent/motion" (it sets GSAP by default).')
   return current
 }

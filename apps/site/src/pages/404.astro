@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro'
+---
+
+<Base title="Page not found | Linksmyevent" description="This page doesn’t exist." noindex>
+  <section class="container nf">
+    <svg width="120" height="80" viewBox="0 0 120 80" fill="none" aria-hidden="true">
+      <circle cx="40" cy="40" r="28" stroke="var(--primary)" stroke-width="8"></circle>
+      <circle cx="84" cy="40" r="28" stroke="var(--line)" stroke-width="8" stroke-dasharray="14 10"></circle>
+    </svg>
+    <h1>This link doesn’t go anywhere</h1>
+    <p class="lede">
+      If someone sent you a link to their event, check the spelling with them. Link names use only small
+      letters, numbers and hyphens, like linksmyevent.com/priya-rahul.
+    </p>
+    <div class="ctas">
+      <a class="btn btn-primary" href="/">
+        Go to the home page
+      </a>
+      <a class="btn btn-secondary" href="/templates">
+        See the designs
+      </a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    display: grid;
+    justify-items: start;
+    gap: 20px;
+    padding-block: clamp(56px, 9vw, 120px);
+  }
+  h1 {
+    max-width: 16ch;
+    font-size: clamp(2.25rem, 1.6rem + 2.6vw, var(--fs-3xl));
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

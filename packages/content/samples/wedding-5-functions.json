@@ -97,11 +97,22 @@
   },
   "livestream": { "url": "https://www.youtube.com/watch?v=example123", "label": "Watch the wedding live" },
   "links": [
-    { "id": "lnk_insta", "label": "Our Instagram", "url": "https://www.instagram.com/priyarahul", "kind": "instagram" }
+    {
+      "id": "lnk_insta",
+      "label": "Our Instagram",
+      "url": "https://www.instagram.com/priyarahul",
+      "kind": "instagram"
+    }
   ],
   "faq": [
-    { "q": "Is there parking?", "a": "Yes, free parking at every venue. Valet at the sangeet and reception." },
-    { "q": "Where can I stay?", "a": "We have rooms held at Grand Hyatt Bolgatty. Message Arjun on +91 98765 43210." }
+    {
+      "q": "Is there parking?",
+      "a": "Yes, free parking at every venue. Valet at the sangeet and reception."
+    },
+    {
+      "q": "Where can I stay?",
+      "a": "We have rooms held at Grand Hyatt Bolgatty. Message Arjun on +91 98765 43210."
+    }
   ],
   "sections": [
     { "type": "cover", "enabled": true },

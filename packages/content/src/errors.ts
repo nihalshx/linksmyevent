@@ -16,7 +16,11 @@ export function friendlyIssues(error: z.ZodError): FriendlyIssue[] {
     const generic = issue.code === 'invalid_type' && issue.input === undefined
     return {
       path,
-      message: generic ? 'This is needed.' : issue.message.startsWith('Invalid') ? 'Please check this.' : issue.message,
+      message: generic
+        ? 'This is needed.'
+        : issue.message.startsWith('Invalid')
+          ? 'Please check this.'
+          : issue.message,
     }
   })
 }

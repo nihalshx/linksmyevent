@@ -1,0 +1,40 @@
+---
+/** Two linked rings: a link, and a wedding. */
+interface Props {
+  tone?: 'ink' | 'white'
+}
+const { tone = 'ink' } = Astro.props
+---
+
+<a href="/" class:list={['logo', tone]} aria-label="Linksmyevent home">
+  <svg width="30" height="22" viewBox="0 0 30 22" fill="none" aria-hidden="true">
+    <circle cx="10.5" cy="11" r="7.5" stroke="var(--primary)" stroke-width="3.2"></circle>
+    <circle cx="19.5" cy="11" r="7.5" stroke="var(--mint-accent)" stroke-width="3.2"></circle>
+    <path
+      d="M17.2 4.2a7.5 7.5 0 0 1 0 13.6"
+      stroke="var(--primary)"
+      stroke-width="3.2"
+      stroke-linecap="round"
+    ></path>
+  </svg>
+  <span>linksmyevent</span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 1.1875rem;
+    letter-spacing: -0.045em;
+  }
+  .ink {
+    color: var(--ink);
+  }
+  .white {
+    color: var(--white);
+  }
+</style>

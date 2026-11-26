@@ -1,0 +1,80 @@
+---
+import Icon from './Icon.astro'
+
+interface Props {
+  id?: string
+  heading: string
+  items: readonly { q: string; a: string }[]
+}
+const { id, heading, items } = Astro.props
+---
+
+<section class="section faq" id={id} aria-labelledby={`${id ?? 'faq'}-h`}>
+  <div class="container grid">
+    <h2 id={`${id ?? 'faq'}-h`}>{heading}</h2>
+    <div class="list">
+      {items.map((item) => (
+        <details>
+          <summary>
+            <span>{item.q}</span>
+            <Icon name="plus" size={20} class="plus" />
+          </summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    gap: 32px;
+  }
+  @media (min-width: 960px) {
+    .grid {
+      grid-template-columns: 1fr 1.6fr;
+      gap: 64px;
+      align-items: start;
+    }
+    h2 {
+      position: sticky;
+      top: 112px;
+    }
+  }
+  .list {
+    border-top: 1px solid var(--line);
+  }
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+    padding: 16px 4px;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 700;
+    font-size: var(--fs-lg);
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary :global(.plus) {
+    flex: none;
+    transition: rotate 0.25s var(--ease-out);
+  }
+  details[open] summary :global(.plus) {
+    rotate: 45deg;
+  }
+  details p {
+    padding: 0 4px 22px;
+    max-width: 40rem;
+    color: var(--muted);
+  }
+</style>

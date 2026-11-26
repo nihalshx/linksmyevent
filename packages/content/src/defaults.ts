@@ -1,4 +1,11 @@
-import { CONTENT_VERSION, SECTION_TYPES, type EventContent, type Occasion, type Section, type SectionType } from './schema'
+import {
+  CONTENT_VERSION,
+  SECTION_TYPES,
+  type EventContent,
+  type Occasion,
+  type Section,
+  type SectionType,
+} from './schema'
 
 /** Which design a new page starts with. The couple changes it in step 5 of setup. */
 export const DEFAULT_LOOK: Record<Occasion, { templateId: string; palette: string }> = {

@@ -1,9 +1,6 @@
 import { isReservedSlug } from '@linksmyevent/content'
 
-export type EventLookup =
-  | { kind: 'slug'; slug: string }
-  | { kind: 'host'; host: string }
-  | { kind: 'none' }
+export type EventLookup = { kind: 'slug'; slug: string } | { kind: 'host'; host: string } | { kind: 'none' }
 
 /**
  * Work out which event a request is for (docs/01-architecture.md, "Request flow").

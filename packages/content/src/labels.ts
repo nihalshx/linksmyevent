@@ -26,7 +26,18 @@ export const OCCASION_LABELS: Record<Occasion, string> = {
 
 /** The "+ Add haldi, mehendi, reception…" quick-add chips in setup. */
 export const FUNCTION_SUGGESTIONS: Record<Occasion, readonly string[]> = {
-  wedding: ['Haldi', 'Mehendi', 'Sangeet', 'Wedding', 'Reception', 'Engagement', 'Cocktail', 'Church ceremony', 'Nikah', 'Walima'],
+  wedding: [
+    'Haldi',
+    'Mehendi',
+    'Sangeet',
+    'Wedding',
+    'Reception',
+    'Engagement',
+    'Cocktail',
+    'Church ceremony',
+    'Nikah',
+    'Walima',
+  ],
   engagement: ['Engagement', 'Ring ceremony', 'Roka', 'Dinner'],
   birthday: ['Birthday party', 'Cake cutting', 'Dinner'],
   baby_shower: ['Baby shower', 'Godh bharai', 'Valakappu', 'Seemantham'],

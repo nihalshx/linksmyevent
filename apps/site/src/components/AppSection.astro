@@ -1,0 +1,340 @@
+---
+import { site } from '../content/site'
+import Icon from './Icon.astro'
+import PhoneFrame from './PhoneFrame.astro'
+
+const a = site.home.app
+const tabs = ['Home', 'Guests', 'My page', 'Photos', 'More']
+---
+
+<section class="section app on-dark" aria-labelledby="app-h">
+  <div class="container grid">
+    <div class="copy">
+      <h2 id="app-h">{a.heading}</h2>
+      <p class="lede">{a.sub}</p>
+      <ul role="list" class="points">
+        {a.points.map((p) => (
+          <li>
+            <span class="tick">
+              <Icon name="check" size={16} />
+            </span>
+            {p}
+          </li>
+        ))}
+      </ul>
+      <a class="btn btn-primary btn-lg" href={`${site.brand.appUrl}/signup`}>
+        {site.cta.primary}
+      </a>
+    </div>
+
+    <div class="stage">
+      <PhoneFrame
+        class="app-phone"
+        label="Example: the couple’s home screen with their link, reply counts and a button to remind guests on WhatsApp."
+      >
+        <div class="home">
+          <div class="top">
+            <span class="hello">Priya &amp; Rahul</span>
+            <span class="days">80 days to go</span>
+          </div>
+
+          <div class="card link">
+            <span class="lbl">Your link</span>
+            <b>linksmyevent.com/priya-rahul</b>
+            <div class="acts">
+              <span>
+                <Icon name="share" size={14} /> Share
+              </span>
+              <span>
+                <Icon name="eye" size={14} /> View
+              </span>
+              <span>
+                <Icon name="qr" size={14} /> QR
+              </span>
+            </div>
+          </div>
+
+          <div class="card replies">
+            <div class="r-head">
+              <b>Replies</b>
+              <span>240 invited</span>
+            </div>
+            <div class="seg" data-seg>
+              <i class="c" style="--v:186"></i>
+              <i class="n" style="--v:12"></i>
+              <i class="w" style="--v:42"></i>
+            </div>
+            <div class="legend">
+              <span>
+                <i class="c"></i>186 coming
+              </span>
+              <span>
+                <i class="n"></i>12 no
+              </span>
+              <span>
+                <i class="w"></i>42 waiting
+              </span>
+            </div>
+            <div class="remind">
+              <Icon name="chat" size={15} /> Remind 42 on WhatsApp
+            </div>
+          </div>
+
+          <div class="card todo">
+            <b>To do</b>
+            <span class="done">
+              <Icon name="check" size={14} /> Add your functions
+            </span>
+            <span class="done">
+              <Icon name="check" size={14} /> Pick a design
+            </span>
+            <span>
+              <i></i> Upload engagement photos
+            </span>
+            <span>
+              <i></i> Print the QR on your cards
+            </span>
+          </div>
+        </div>
+        <nav class="tabbar">
+          {tabs.map((t, i) => (
+            <span class:list={[i === 0 && 'on']}>
+              <i />
+              {t}
+            </span>
+          ))}
+        </nav>
+      </PhoneFrame>
+    </div>
+  </div>
+</section>
+
+<style>
+  .app {
+    background: var(--ink);
+    color: var(--white);
+  }
+  .grid {
+    display: grid;
+    gap: 56px;
+    align-items: center;
+  }
+  @media (min-width: 960px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .stage {
+      order: -1;
+    }
+  }
+  .copy {
+    display: grid;
+    gap: 22px;
+    justify-items: start;
+  }
+  .app .lede {
+    color: #b9c6c0;
+  }
+  .points {
+    display: grid;
+    gap: 12px;
+    font-weight: 600;
+  }
+  .points li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .tick {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(127, 217, 176, 0.16);
+    color: var(--mint-accent);
+  }
+  .stage {
+    display: grid;
+    place-items: center;
+    padding: 24px 0;
+    background: radial-gradient(closest-side, rgba(127, 217, 176, 0.18), transparent);
+  }
+  .stage :global(.app-phone) {
+    --w: clamp(250px, 66vw, 300px);
+  }
+  .home {
+    display: grid;
+    gap: 0.6em;
+    padding: 0.4em 0.9em 0.9em;
+    background: var(--surface-2);
+    color: var(--ink);
+    min-height: 100%;
+  }
+  .top {
+    display: grid;
+    padding: 0.3em 0.2em 0.2em;
+  }
+  .hello {
+    font-weight: 800;
+    font-size: 1.35em;
+    letter-spacing: -0.03em;
+  }
+  .days {
+    font-size: 0.75em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .card {
+    display: grid;
+    gap: 0.35em;
+    padding: 0.8em;
+    border-radius: 1em;
+    background: var(--white);
+    border: 1px solid var(--line);
+  }
+  .lbl {
+    font-size: 0.7em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .link b {
+    font-size: 0.86em;
+    color: var(--primary-dark);
+  }
+  .acts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.35em;
+    margin-top: 0.2em;
+  }
+  .acts span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3em;
+    padding: 0.5em 0;
+    border-radius: 0.6em;
+    background: var(--surface);
+    font-size: 0.7em;
+    font-weight: 700;
+  }
+  .r-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 0.85em;
+  }
+  .r-head span {
+    font-size: 0.82em;
+    color: var(--muted);
+  }
+  .seg {
+    display: flex;
+    gap: 3px;
+    height: 0.7em;
+    margin: 0.2em 0;
+  }
+  .seg i {
+    flex: var(--v);
+    border-radius: 99px;
+    transform-origin: left;
+  }
+  .c {
+    background: var(--primary);
+  }
+  .n {
+    background: #b9c3be;
+  }
+  .w {
+    background: #e7a35a;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3em 0.8em;
+    font-size: 0.66em;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+  .legend i {
+    width: 0.6em;
+    height: 0.6em;
+    border-radius: 50%;
+  }
+  .remind {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    margin-top: 0.4em;
+    padding: 0.7em;
+    border-radius: 0.7em;
+    background: var(--primary);
+    color: var(--white);
+    font-weight: 800;
+    font-size: 0.78em;
+  }
+  .todo {
+    font-size: 0.8em;
+  }
+  .todo span {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.92em;
+  }
+  .todo .done {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+  .todo .done :global(svg) {
+    color: var(--primary);
+  }
+  .todo span i {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1.5px solid #b9c3be;
+  }
+  .tabbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 0.5em 0.4em 1em;
+    background: var(--white);
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .tabbar span {
+    display: grid;
+    justify-items: center;
+    gap: 0.25em;
+    font-size: 0.58em;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .tabbar i {
+    width: 1.9em;
+    height: 1.9em;
+    border-radius: 0.6em;
+    background: var(--surface);
+  }
+  .tabbar .on {
+    color: var(--primary-dark);
+  }
+  .tabbar .on i {
+    background: var(--mint);
+    box-shadow: inset 0 0 0 2px var(--primary);
+  }
+</style>

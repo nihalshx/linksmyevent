@@ -1,0 +1,87 @@
+---
+import { site } from '../content/site'
+import Legal from '../layouts/Legal.astro'
+---
+
+<Legal
+  title="Privacy policy | Linksmyevent"
+  description="What Linksmyevent collects, why, how long we keep it and how to delete it. Written in plain words."
+  heading="Privacy policy"
+  updated="26 November 2026"
+>
+  <p>
+    Linksmyevent helps you make a page for your celebration and collect replies from your guests. This page
+    explains what information we hold, why, and what you can do about it. We follow India’s Digital Personal
+    Data Protection Act, 2023.
+  </p>
+
+  <h2>What we collect</h2>
+  <ul>
+    <li>
+      <strong>Your account:</strong> your name and email address, and your Google profile photo if you sign in
+      with Google.
+    </li>
+    <li>
+      <strong>Your page:</strong> what you type and upload: names, function details, venues, your story and
+      photos.
+    </li>
+    <li>
+      <strong>Guest replies:</strong> what a guest types into your RSVP form, such as their name, phone number
+      (if you ask for it), how many people are coming, food choice and message.
+    </li>
+    <li>
+      <strong>Basic technical data:</strong> to stop spam we keep a one-way scrambled version of the IP
+      address that sent a reply, not the address itself.
+    </li>
+  </ul>
+
+  <h2>Why we use it</h2>
+  <ul>
+    <li>To show your page to the people you share it with.</li>
+    <li>
+      To show you your guests’ replies. Guest details are only ever shown to you and the people you invite to
+      help.
+    </li>
+    <li>To send you sign-in codes and important messages about your page.</li>
+    <li>To keep the service safe, for example by blocking spam and taking down scam pages.</li>
+  </ul>
+  <p>We do not sell your data or your guests’ data, and we do not show ads.</p>
+
+  <h2>Who can see your page</h2>
+  <p>
+    Anyone with the link can open your page. Pages are hidden from Google and other search engines unless you
+    turn that on. Guest replies are never shown on the page.
+  </p>
+
+  <h2>Cookies</h2>
+  <p>
+    We use one cookie to keep you signed in to the app. Guests’ phones get no tracking cookies. We count
+    visits with Cloudflare Web Analytics, which does not use cookies.
+  </p>
+
+  <h2>Who helps us run the service</h2>
+  <p>
+    We use Cloudflare to host pages and store data and photos, Google for Google sign-in, and Resend to send
+    emails. They only process data to provide their service to us.
+  </p>
+
+  <h2>How long we keep it</h2>
+  <p>
+    We keep your page and replies while your account is open. When you delete your account we delete your
+    photos and pages and remove guests’ personal details from replies. Backups are kept for up to 30 days and
+    then deleted.
+  </p>
+
+  <h2>Your choices</h2>
+  <ul>
+    <li>Download or correct your data at any time from the app, or by writing to us.</li>
+    <li>Delete your account and everything in it.</li>
+    <li>Guests can ask the couple, or us, to remove their reply.</li>
+  </ul>
+
+  <h2>Contact and complaints</h2>
+  <p>
+    Write to <a href={`mailto:${site.brand.email}`}>{site.brand.email}</a>. We reply within 7 days. If you are
+    not happy with our answer, you can complain to the Data Protection Board of India.
+  </p>
+</Legal>

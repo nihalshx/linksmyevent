@@ -5,7 +5,11 @@ export const SLUG_MAX = 40
 
 export type SlugCheck =
   | { ok: true; slug: string }
-  | { ok: false; reason: 'too_short' | 'too_long' | 'bad_characters' | 'bad_hyphens' | 'reserved'; message: string }
+  | {
+      ok: false
+      reason: 'too_short' | 'too_long' | 'bad_characters' | 'bad_hyphens' | 'reserved'
+      message: string
+    }
 
 /**
  * Link names: 3-40 characters, a-z 0-9 and hyphens. Also no hyphen at the start or end and no
@@ -21,7 +25,11 @@ export function checkSlug(input: string): SlugCheck {
     return { ok: false, reason: 'too_long', message: `Use ${SLUG_MAX} letters or fewer.` }
   }
   if (!/^[a-z0-9-]+$/.test(slug)) {
-    return { ok: false, reason: 'bad_characters', message: 'Use only small letters (a–z), numbers and hyphens (-).' }
+    return {
+      ok: false,
+      reason: 'bad_characters',
+      message: 'Use only small letters (a–z), numbers and hyphens (-).',
+    }
   }
   if (slug.startsWith('-') || slug.endsWith('-') || slug.includes('--')) {
     return { ok: false, reason: 'bad_hyphens', message: 'A hyphen can only go between letters or numbers.' }
@@ -50,7 +58,10 @@ export function slugify(input: string): string {
 }
 
 /** Ideas for the "Choose your link name" screen, best first, all valid. */
-export function suggestSlugs(people: { primary: string; secondary?: string | undefined }, year?: number): string[] {
+export function suggestSlugs(
+  people: { primary: string; secondary?: string | undefined },
+  year?: number,
+): string[] {
   const a = slugify(people.primary.split(/\s+/)[0] ?? '')
   const b = slugify(people.secondary?.split(/\s+/)[0] ?? '')
   const ideas = b

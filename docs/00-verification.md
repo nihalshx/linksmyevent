@@ -38,4 +38,32 @@ Read once before phase 1. Each item says what the docs say, why it is a problem,
 
 ## Scope of this build pass
 
-Done in order from `phase-1-mvp.md`: 1.1 monorepo, 1.2 content schema, 1.5 motion presets, 1.22 marketing site, 1.22b speed and SEO checks. Task 1.2 asks for an owner review of the schema before continuing to database, auth, renderer and app (1.3–1.21): **please review `packages/content/src/schema.ts`** before the next pass.
+Done in order from `phase-1-mvp.md`:
+
+| Task | Result | How to check |
+| --- | --- | --- |
+| 1.1 Monorepo | pnpm workspace, strict TS, ESLint, Prettier, Vitest, wrangler.toml (dev/staging/production), CI + deploy workflows | `pnpm i && pnpm test`; `pnpm --filter @linksmyevent/api dev` then open `localhost:8787/v1/health` |
+| 1.2 Content schema | `packages/content`: Zod schema, defaults per occasion, migrations, publish checks, slug rules, Maps link parsing, 5 sample files, 56 tests | `pnpm --filter @linksmyevent/content test` |
+| 1.5 Motion presets | `packages/motion`: 9 presets behind a swappable engine (GSAP now), `data-anim` scanner, off under reduced motion, 18 tests + demo | `pnpm --filter @linksmyevent/motion dev` |
+| 1.22 Marketing site | Home, Designs, Pricing, Privacy, Terms, Contact, 404. Self-hosted fonts, OG images, JSON-LD, sitemap, robots. A Worker sends `linksmyevent.com/<slug>` to the renderer | `pnpm --filter @linksmyevent/site dev` |
+| 1.22b Speed and SEO in CI | SEO/weight checker, size-limit, link checker, Lighthouse CI budgets | `pnpm --filter @linksmyevent/site build && pnpm --filter @linksmyevent/site check:seo` |
+
+Measured on this build (Lighthouse 13, mobile, simulated slow 4G):
+
+| Page | Performance | Accessibility | Best practices | SEO | LCP | CLS | Weight |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Home | 100 | 100 | 100 | 100 | 0.9 s | 0 | 102 KB |
+| Designs | 100 | 100 | 100 | 100 | 0.6 s | 0 | 64 KB |
+| Pricing | 100 | 100 | 100 | 100 | 0.6 s | 0 | 36 KB |
+
+No horizontal scrolling at 360, 390, 768, 1024 or 1280 px. GSAP (28 KB gzip) loads only after the page is visible and never under reduced motion.
+
+## Before the next pass (owner)
+
+1. **Review the content schema** (`packages/content/src/schema.ts`), as task 1.2 asks. Two calls to confirm:
+   - A draft may have **0 functions**; publishing needs at least 1 (`publishProblems`). The doc says 1..12.
+   - `mainDate` stays **required**, so setup step 2 asks for names and the date together.
+2. Export the approved screens into `docs/designs/` (M1) so the next pass can compare against them.
+3. Share prices for Plus / Pro / Business when decided (M2).
+
+Next tasks in order: 1.3 database, 1.4 auth, 1.6 renderer + 1.7 Royal template, 1.8 checker, 1.9 RSVP.

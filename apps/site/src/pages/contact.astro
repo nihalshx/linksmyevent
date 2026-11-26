@@ -1,0 +1,108 @@
+---
+import Icon from '../components/Icon.astro'
+import { site } from '../content/site'
+import Base from '../layouts/Base.astro'
+import { organization } from '../lib/schema-org'
+
+const mail = (subject: string) => `mailto:${site.brand.email}?subject=${encodeURIComponent(subject)}`
+const options = [
+  {
+    icon: 'chat' as const,
+    title: 'Help with your page',
+    text: 'Stuck somewhere, or something looks wrong? Tell us your link name.',
+    subject: 'Help with my page',
+  },
+  {
+    icon: 'heart' as const,
+    title: 'Ideas and feedback',
+    text: 'We read every message from beta couples and families.',
+    subject: 'Feedback',
+  },
+  {
+    icon: 'bell' as const,
+    title: 'Report a page',
+    text: 'Seen a page that asks for money or pretends to be someone? Send us the link.',
+    subject: 'Report a page',
+  },
+]
+---
+
+<Base
+  title="Contact | Linksmyevent"
+  description="Get help with your Linksmyevent page, share feedback or report a page. We reply within one working day."
+  jsonLd={[organization()]}
+>
+  <section class="container contact">
+    <h1>Talk to us</h1>
+    <p class="lede">Real people answer, usually within one working day.</p>
+    <ul role="list" class="opts">
+      {options.map((o) => (
+        <li>
+          <span class="ic">
+            <Icon name={o.icon} size={22} />
+          </span>
+          <h2>{o.title}</h2>
+          <p>{o.text}</p>
+          <a class="btn btn-secondary" href={mail(o.subject)}>
+            Email us
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="direct">
+      Or write to <a href={`mailto:${site.brand.email}`}>{site.brand.email}</a>
+    </p>
+  </section>
+</Base>
+
+<style>
+  .contact {
+    display: grid;
+    gap: 16px;
+    padding-block: clamp(40px, 6vw, 80px) clamp(64px, 8vw, 112px);
+  }
+  .opts {
+    display: grid;
+    gap: 16px;
+    margin-top: 24px;
+  }
+  @media (min-width: 900px) {
+    .opts {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .opts li {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 10px;
+    padding: 24px;
+    border-radius: 24px;
+    background: var(--surface);
+  }
+  .opts h2 {
+    font-size: var(--fs-lg);
+    letter-spacing: -0.02em;
+  }
+  .opts p {
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .ic {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--white);
+    color: var(--primary);
+  }
+  .direct {
+    margin-top: 12px;
+    color: var(--muted);
+  }
+  .direct a {
+    color: var(--primary-dark);
+    font-weight: 700;
+  }
+</style>

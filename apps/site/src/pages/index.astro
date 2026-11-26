@@ -1,0 +1,41 @@
+---
+import AppSection from '../components/AppSection.astro'
+import CtaBand from '../components/CtaBand.astro'
+import Faq from '../components/Faq.astro'
+import Features from '../components/Features.astro'
+import Hero from '../components/Hero.astro'
+import Marquee from '../components/Marquee.astro'
+import Questions from '../components/Questions.astro'
+import Steps from '../components/Steps.astro'
+import { site } from '../content/site'
+import Base from '../layouts/Base.astro'
+import { faqPage, organization, softwareApplication, website } from '../lib/schema-org'
+---
+
+<Base
+  title={site.home.seo.title}
+  description={site.home.seo.description}
+  ogImage="/og/home.png"
+  preloadAccent
+  jsonLd={[organization(), website(), softwareApplication(), faqPage(site.faq)]}
+>
+  <Hero />
+  <Marquee />
+  <Questions />
+  <Steps />
+  <Features />
+  <AppSection />
+  <Faq id="questions" heading="Questions families ask" items={site.faq} />
+  <CtaBand />
+</Base>
+
+<script>
+  // Animation is an extra, never a requirement: load GSAP only after the page is visible,
+  // and never when the visitor asked for reduced motion.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!reduce) {
+    const start = () => import('../scripts/home-motion').then((m) => m.run())
+    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2000 })
+    else setTimeout(start, 600)
+  }
+</script>

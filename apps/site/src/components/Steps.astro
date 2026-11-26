@@ -1,0 +1,205 @@
+---
+import { site } from '../content/site'
+import { templates } from '../content/templates'
+import Icon from './Icon.astro'
+
+const s = site.home.steps
+const swatches = templates.slice(0, 3)
+---
+
+<section class="section" id="how-it-works" aria-labelledby="steps-h">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="steps-h">{s.heading}</h2>
+    </div>
+    <ol class="steps" role="list">
+      <li>
+        <div class="art a1" aria-hidden="true">
+          <span class="chip on">Haldi</span>
+          <span class="chip on">Sangeet</span>
+          <span class="chip on">Wedding</span>
+          <span class="chip add">
+            <Icon name="plus" size={14} /> Reception
+          </span>
+          <span class="maps">
+            <Icon name="pin" size={14} /> Map and directions added
+          </span>
+        </div>
+        <span class="num">1</span>
+        <h3>{s.items[0]!.title}</h3>
+        <p>{s.items[0]!.text}</p>
+      </li>
+      <li>
+        <div class="art a2" aria-hidden="true">
+          {swatches.map((t, i) => (
+            <span class="sw" style={`--bg:${t.look.bg};--ac:${t.look.accent};--i:${i}`}>
+              <i />
+            </span>
+          ))}
+        </div>
+        <span class="num">2</span>
+        <h3>{s.items[1]!.title}</h3>
+        <p>{s.items[1]!.text}</p>
+      </li>
+      <li>
+        <div class="art a3" aria-hidden="true">
+          <span class="link-bubble">
+            <b>Priya &amp; Rahul’s wedding</b>
+            <span>linksmyevent.com/priya-rahul</span>
+          </span>
+          <span class="seen">
+            <Icon name="check" size={14} />
+            <Icon name="check" size={14} /> Sent to Family group
+          </span>
+        </div>
+        <span class="num">3</span>
+        <h3>{s.items[2]!.title}</h3>
+        <p>{s.items[2]!.text}</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps {
+    display: grid;
+    gap: 20px;
+    counter-reset: step;
+  }
+  @media (min-width: 900px) {
+    .steps {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .steps > li {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 20px 20px 28px;
+    border: 1px solid var(--line);
+    border-radius: 26px;
+  }
+  .steps p {
+    color: var(--muted);
+    font-size: var(--fs-md);
+  }
+  .num {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-top: 10px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--white);
+    font-weight: 800;
+    font-size: var(--fs-sm);
+  }
+  .art {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 8px;
+    min-height: 164px;
+    padding: 20px;
+    border-radius: 18px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px;
+    border-radius: 99px;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    background: var(--white);
+    border: 1px solid var(--line);
+  }
+  .chip.on {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--white);
+  }
+  .chip.add {
+    border-style: dashed;
+    border-color: #b9c3be;
+    color: var(--muted);
+  }
+  .maps {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 6px;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--primary-dark);
+  }
+  .a2 {
+    justify-content: center;
+    flex-wrap: nowrap;
+  }
+  .sw {
+    width: 74px;
+    aspect-ratio: 10 / 15;
+    border-radius: 12px;
+    background: var(--bg);
+    display: grid;
+    place-items: center;
+    rotate: calc((var(--i) - 1) * 7deg);
+    translate: 0 calc(var(--i) * 0px);
+    box-shadow: 0 8px 18px -8px rgba(11, 15, 13, 0.35);
+    margin-inline: -10px;
+  }
+  .sw:nth-child(2) {
+    z-index: 1;
+    translate: 0 -8px;
+  }
+  .sw i {
+    width: 52%;
+    height: 34%;
+    border: 1.5px solid var(--ac);
+    border-bottom: 0;
+    border-radius: 99px 99px 0 0;
+  }
+  .a3 {
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    flex-wrap: nowrap;
+  }
+  .link-bubble {
+    display: grid;
+    gap: 2px;
+    max-width: 100%;
+    padding: 10px 14px;
+    border-radius: 16px 16px 6px 16px;
+    background: #dff5e9;
+    font-size: var(--fs-xs);
+  }
+  .link-bubble b {
+    font-size: var(--fs-sm);
+  }
+  .link-bubble span {
+    color: var(--primary-dark);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .seen {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--fs-xs);
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .seen :global(svg) {
+    color: #2b8fd6;
+    margin-right: -6px;
+  }
+  .seen :global(svg:last-of-type) {
+    margin-right: 6px;
+  }
+</style>

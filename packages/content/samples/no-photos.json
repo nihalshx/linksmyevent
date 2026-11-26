@@ -86,11 +86,7 @@
     "askGuestCount": true,
     "maxGuestsPerReply": 6,
     "askFood": true,
-    "foodOptions": [
-      "Vegetarian",
-      "Non-vegetarian",
-      "Jain"
-    ],
+    "foodOptions": ["Vegetarian", "Non-vegetarian", "Jain"],
     "askMessage": true,
     "extraQuestions": []
   },

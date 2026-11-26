@@ -16,7 +16,8 @@ const NOOP: Playback = { stop() {} }
  * set <html data-reduced-motion="true">.
  */
 export function prefersReducedMotion(): boolean {
-  if (typeof document !== 'undefined' && document.documentElement.dataset.reducedMotion === 'true') return true
+  if (typeof document !== 'undefined' && document.documentElement.dataset.reducedMotion === 'true')
+    return true
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
@@ -65,7 +66,11 @@ export function scan(root: ParentNode = document): Playback {
     const delay = Number(el.dataset.animDelay ?? 0)
     const strength = STRENGTHS.find((s) => s === el.dataset.animStrength) ?? 'normal'
     const key = `${preset}|${delay}|${strength}`
-    const group = groups.get(key) ?? { preset, options: { delay: Number.isFinite(delay) ? delay : 0, strength }, els: [] }
+    const group = groups.get(key) ?? {
+      preset,
+      options: { delay: Number.isFinite(delay) ? delay : 0, strength },
+      els: [],
+    }
     group.els.push(el)
     groups.set(key, group)
   })

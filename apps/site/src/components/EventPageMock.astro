@@ -1,0 +1,294 @@
+---
+/** The Royal design as guests see it on their phone. Drawn in HTML/CSS (no images) for speed. */
+const functions = [
+  { name: 'Haldi', when: 'Fri 12 Feb, 9:00 am', venue: 'Menon House', dot: '#F2C230' },
+  { name: 'Mehendi', when: 'Fri 12 Feb, 4:00 pm', venue: 'Menon House Garden', dot: '#5FA35B' },
+  { name: 'Sangeet', when: 'Sat 13 Feb, 7:00 pm', venue: 'Grand Hyatt Bolgatty', dot: '#E58A9B' },
+  { name: 'Wedding', when: 'Sun 14 Feb, 10:30 am', venue: 'Poornathrayeesa Temple Hall', dot: '#E2C07A' },
+  { name: 'Reception', when: 'Sun 14 Feb, 7:00 pm', venue: 'Le Méridien Kochi', dot: '#C9CED6' },
+]
+---
+
+<div class="royal" data-page>
+  <div class="petal p1"></div>
+  <div class="petal p2"></div>
+  <div class="petal p3"></div>
+
+  <section class="cover">
+    <svg class="arch" viewBox="0 0 200 250" fill="none" aria-hidden="true">
+      <path d="M8 248V100C8 48 50 8 100 8s92 40 92 92v148" stroke="currentColor" stroke-width="1.6"></path>
+      <path
+        d="M20 248V102c0-45 36-80 80-80s80 35 80 80v146"
+        stroke="currentColor"
+        stroke-width=".8"
+        opacity=".6"
+      ></path>
+      <path d="M100 8v-6M92 4l8-4 8 4" stroke="currentColor" stroke-width="1.2"></path>
+    </svg>
+    <p class="kicker">Together with their families</p>
+    <p class="names">
+      <span>Priya</span>
+      <span class="amp">&amp;</span>
+      <span>Rahul</span>
+    </p>
+    <p class="date">Sunday, 14 February 2027</p>
+    <p class="city">Kochi, Kerala</p>
+    <div class="count">
+      <span>
+        <b data-days>80</b>days
+      </span>
+      <span>
+        <b>14</b>hours
+      </span>
+      <span>
+        <b>22</b>mins
+      </span>
+    </div>
+  </section>
+
+  <section class="fns">
+    <p class="h">Functions</p>
+    {functions.map((f) => (
+      <div class="fn">
+        <i style={`background:${f.dot}`} />
+        <div>
+          <b>{f.name}</b>
+          <span>{f.when}</span>
+          <span>{f.venue}</span>
+        </div>
+        <em>Directions</em>
+      </div>
+    ))}
+  </section>
+
+  <section class="rsvp">
+    <p class="h">Will you join us?</p>
+    <p class="sub">Please reply by 31 January</p>
+    <div class="field">Lakshmi Iyer</div>
+    <div class="choices">
+      <span class="on">Sangeet</span>
+      <span class="on">Wedding</span>
+      <span>Haldi</span>
+    </div>
+    <div class="row">
+      <span class="field small">Guests: 4</span>
+      <span class="field small">Vegetarian</span>
+    </div>
+    <div class="send">Send my reply</div>
+  </section>
+</div>
+
+<style>
+  .royal {
+    --bg: #5a1830;
+    --ink: #fbf1e4;
+    --gold: #e2c07a;
+    --soft: #6e2340;
+    position: relative;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 0 1.1em 2em;
+    min-height: 100%;
+    will-change: transform;
+  }
+  .petal {
+    position: absolute;
+    width: 0.8em;
+    height: 0.6em;
+    border-radius: 80% 0 80% 0;
+    background: #e8a0b4;
+    opacity: 0.85;
+  }
+  .p1 {
+    top: 6%;
+    left: 8%;
+    rotate: 25deg;
+  }
+  .p2 {
+    top: 14%;
+    right: 10%;
+    rotate: -40deg;
+    scale: 0.8;
+  }
+  .p3 {
+    top: 30%;
+    left: 14%;
+    rotate: 70deg;
+    scale: 0.7;
+  }
+  .cover {
+    position: relative;
+    text-align: center;
+    padding: 2.6em 0.6em 1.6em;
+  }
+  .arch {
+    position: absolute;
+    inset: 0.4em 0.3em auto;
+    width: calc(100% - 0.6em);
+    height: auto;
+    color: var(--gold);
+  }
+  .kicker {
+    position: relative;
+    font-size: 0.72em;
+    letter-spacing: 0.06em;
+    opacity: 0.85;
+    margin-top: 2.2em;
+  }
+  .names {
+    position: relative;
+    display: grid;
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 2.6em;
+    line-height: 0.95;
+    margin: 0.35em 0 0.4em;
+    color: var(--ink);
+  }
+  .amp {
+    font-size: 0.55em;
+    color: var(--gold);
+    margin: 0.15em 0;
+  }
+  .date {
+    position: relative;
+    font-weight: 700;
+    font-size: 0.85em;
+  }
+  .city {
+    position: relative;
+    font-size: 0.78em;
+    opacity: 0.85;
+  }
+  .count {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    gap: 0.5em;
+    margin-top: 1.6em;
+  }
+  .count span {
+    display: grid;
+    min-width: 3.6em;
+    padding: 0.45em 0.3em;
+    border: 1px solid rgba(226, 192, 122, 0.55);
+    border-radius: 0.7em;
+    font-size: 0.66em;
+  }
+  .count b {
+    font-size: 1.9em;
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--gold);
+  }
+  .h {
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.5em;
+    text-align: center;
+    color: var(--gold);
+    margin: 0.4em 0 0.5em;
+  }
+  .fns {
+    display: grid;
+    gap: 0.5em;
+    padding-top: 0.8em;
+  }
+  .fn {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.7em;
+    padding: 0.75em 0.8em;
+    border-radius: 0.9em;
+    background: var(--soft);
+  }
+  .fn i {
+    width: 0.6em;
+    height: 0.6em;
+    border-radius: 50%;
+  }
+  .fn div {
+    display: grid;
+    line-height: 1.3;
+  }
+  .fn b {
+    font-size: 0.95em;
+  }
+  .fn span {
+    font-size: 0.68em;
+    opacity: 0.88;
+  }
+  .fn em {
+    font-style: normal;
+    font-size: 0.66em;
+    font-weight: 700;
+    padding: 0.5em 0.8em;
+    border-radius: 99px;
+    background: var(--gold);
+    color: #3d0f20;
+  }
+  .rsvp {
+    margin-top: 1.4em;
+    padding: 1em;
+    border-radius: 1.1em;
+    background: #fbf1e4;
+    color: #3d0f20;
+  }
+  .rsvp .h {
+    color: #5a1830;
+    margin-top: 0;
+  }
+  .sub {
+    text-align: center;
+    font-size: 0.7em;
+    margin: -0.4em 0 0.8em;
+    color: #6b3a4a;
+  }
+  .field {
+    padding: 0.65em 0.8em;
+    border-radius: 0.65em;
+    background: var(--white);
+    border: 1px solid #ead9c6;
+    font-size: 0.78em;
+    font-weight: 600;
+  }
+  .choices {
+    display: flex;
+    gap: 0.4em;
+    margin: 0.6em 0;
+  }
+  .choices span {
+    padding: 0.45em 0.75em;
+    border-radius: 99px;
+    border: 1px solid #d7bfa7;
+    font-size: 0.68em;
+    font-weight: 700;
+  }
+  .choices .on {
+    background: #5a1830;
+    border-color: #5a1830;
+    color: var(--ink);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4em;
+  }
+  .small {
+    font-size: 0.7em;
+  }
+  .send {
+    margin-top: 0.7em;
+    padding: 0.8em;
+    border-radius: 0.75em;
+    background: #5a1830;
+    color: var(--ink);
+    text-align: center;
+    font-weight: 800;
+    font-size: 0.82em;
+  }
+</style>

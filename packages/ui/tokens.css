@@ -1,0 +1,35 @@
+/* Linksmyevent design tokens (docs/04-design-system.md). Shared by the site, app, admin and studio. */
+:root {
+  --font-sans: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', system-ui, sans-serif;
+  --font-accent:
+    'Cormorant Garamond', 'Cormorant Garamond Fallback', Georgia, serif; /* italic, a few heading words only */
+
+  --ink: #0b0f0d;
+  --muted: #56605b;
+  --primary: #0e7a55;
+  --primary-dark: #0b5e41;
+  --mint: #e9f6f0;
+  --mint-accent: #7fd9b0;
+  --surface: #f3f5f4;
+  --surface-2: #f6f7f6;
+  --line: #e6eae8;
+  --warning: #b45309;
+  --white: #ffffff;
+
+  --radius-btn: 14px;
+  --radius-card: 22px;
+  --radius-pill: 999px;
+  --shadow-float: 0 12px 32px rgba(11, 15, 13, 0.1);
+
+  /* type scale: 13 / 15 / 17 / 20 / 28 / 40 / 56 / 66 */
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.5rem;
+  --fs-3xl: 3.5rem;
+  --fs-4xl: 4.125rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -1,0 +1,280 @@
+---
+import { site } from '../content/site'
+import EventPageMock from './EventPageMock.astro'
+import Icon from './Icon.astro'
+import PhoneFrame from './PhoneFrame.astro'
+
+const hero = site.home.hero
+---
+
+<section class="hero">
+  <div class="container grid">
+    <div class="copy">
+      <h1>
+        <span class="line">{hero.headline[0]}</span>
+        <span class="line">
+          <span class="accent">{hero.headline[1]}</span>
+        </span>
+      </h1>
+      <p class="lede">{hero.sub}</p>
+      <div class="ctas">
+        <a class="btn btn-primary btn-lg" href={`${site.brand.appUrl}/signup`}>
+          {site.cta.primary}
+        </a>
+        <a class="btn btn-secondary btn-lg" href="/templates">
+          {site.cta.designs}
+        </a>
+      </div>
+      <ul class="trust" role="list">
+        {site.trust.map((t) => (
+          <li>
+            <Icon name="check" size={18} />
+            {t}
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="stage" data-hero-stage>
+      <div class="arch" aria-hidden="true"></div>
+      <PhoneFrame
+        class="hero-phone"
+        url="linksmyevent.com/priya-rahul"
+        label="Example: Priya and Rahul’s wedding page on a phone, with their functions and an RSVP form, while guests’ replies arrive."
+      >
+        <EventPageMock />
+      </PhoneFrame>
+
+      <div class="float tally" data-float aria-hidden="true">
+        <span class="t-label">Coming</span>
+        <b data-tally>186</b>
+        <span class="t-sub">42 still to reply</span>
+      </div>
+      <div class="float reply r1" data-float aria-hidden="true">
+        <span class="avatar" style="background:#F6E3B4;color:#7A4B00">
+          L
+        </span>
+        <div>
+          <b>Lakshmi Aunty</b>
+          <span>Sangeet, Wedding</span>
+        </div>
+        <span class="pill pill-coming">4 coming</span>
+      </div>
+      <div class="float reply r2" data-float aria-hidden="true">
+        <span class="avatar" style="background:#D9EEF7;color:#0F5674">
+          A
+        </span>
+        <div>
+          <b>Arjun</b>
+          <span>All functions, veg</span>
+        </div>
+        <span class="pill pill-coming">2 coming</span>
+      </div>
+      <div class="float reply r3" data-float aria-hidden="true">
+        <span class="avatar" style="background:#F3DDE6;color:#7C2447">
+          F
+        </span>
+        <div>
+          <b>Fatima</b>
+          <span>“Sending love from Dubai!”</span>
+        </div>
+        <span class="pill pill-no">Can’t come</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: clip;
+    padding-block: clamp(36px, 6vw, 72px) clamp(56px, 8vw, 104px);
+  }
+  .grid {
+    display: grid;
+    gap: 40px;
+    align-items: center;
+  }
+  @media (min-width: 1024px) {
+    .grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 48px;
+    }
+  }
+  .copy {
+    display: grid;
+    gap: 24px;
+    justify-items: start;
+  }
+  h1 .line {
+    display: block;
+  }
+  h1 .accent {
+    color: var(--primary);
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  @media (max-width: 479px) {
+    .ctas {
+      width: 100%;
+    }
+    .ctas .btn {
+      flex: 1 1 100%;
+    }
+  }
+
+  /* ---------- stage ---------- */
+  .stage {
+    --pw: clamp(248px, 64vw, 312px);
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: calc(var(--pw) * 2.07 + 24px);
+    width: 100%;
+    max-width: 560px;
+    justify-self: center;
+  }
+  .arch {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    translate: -50% 0;
+    width: min(calc(var(--pw) * 1.62), 100%);
+    height: 88%;
+    border-radius: 999px 999px 32px 32px;
+    background: var(--mint);
+  }
+  .stage :global(.hero-phone) {
+    --w: var(--pw);
+    z-index: 1;
+  }
+  .float {
+    position: absolute;
+    z-index: 2;
+    background: var(--white);
+    border-radius: 18px;
+    box-shadow:
+      var(--shadow-float),
+      0 0 0 1px rgba(11, 15, 13, 0.04);
+  }
+  .reply {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+    max-width: 280px;
+    padding: 10px 12px;
+    font-size: var(--fs-xs);
+    line-height: 1.35;
+  }
+  .reply div {
+    display: grid;
+  }
+  .reply b {
+    font-size: var(--fs-sm);
+  }
+  .reply div span {
+    color: var(--muted);
+  }
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-weight: 800;
+  }
+  .tally {
+    display: grid;
+    padding: 14px 18px;
+    line-height: 1.15;
+  }
+  .t-label {
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--primary-dark);
+  }
+  .tally b {
+    font-size: 2.5rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-sub {
+    font-size: var(--fs-xs);
+    color: var(--muted);
+  }
+
+  /* phone-first placement: cards overlap the phone edges, never the page edge */
+  .tally {
+    top: 6%;
+    right: 0;
+  }
+  .r1 {
+    top: 34%;
+    left: 0;
+  }
+  .r2 {
+    bottom: 12%;
+    right: 0;
+  }
+  .r3 {
+    display: none;
+  }
+  @media (max-width: 420px) {
+    .reply {
+      max-width: 230px;
+      gap: 8px;
+      padding: 9px 10px;
+    }
+    .reply div span {
+      display: none;
+    }
+    .avatar {
+      width: 30px;
+      height: 30px;
+    }
+    .tally b {
+      font-size: 2rem;
+    }
+  }
+  @media (min-width: 640px) {
+    .r3 {
+      display: grid;
+      bottom: 30%;
+      left: 0;
+    }
+    .r1 {
+      top: 22%;
+    }
+  }
+  @media (min-width: 1024px) {
+    .stage {
+      --pw: 330px;
+      max-width: 620px;
+    }
+    .reply {
+      max-width: 260px;
+    }
+    .tally {
+      top: 5%;
+      right: -2%;
+    }
+    .r1 {
+      top: 20%;
+      left: -7%;
+    }
+    .r2 {
+      right: -5%;
+    }
+    .r3 {
+      bottom: 32%;
+      left: -4%;
+    }
+  }
+</style>
