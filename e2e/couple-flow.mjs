@@ -22,8 +22,12 @@ const fail = (msg) => {
   console.error(`FAIL: ${msg}`)
   process.exitCode = 1
 }
-const shot = async (page, name) =>
-  SHOTS && page.screenshot({ path: join(SHOTS, `${name}.png`), fullPage: true })
+// Wait out the 0.6 s screen fade-in so screenshots show the real colours.
+const shot = async (page, name) => {
+  if (!SHOTS) return
+  await page.waitForTimeout(700)
+  await page.screenshot({ path: join(SHOTS, `${name}.png`), fullPage: true })
+}
 
 async function latestCode(after) {
   for (let i = 0; i < 40; i++) {
