@@ -217,6 +217,31 @@ export async function createReport(
   return id
 }
 
+/**
+ * The scam word check found something on publish (task 1.23). One automatic report per page at a
+ * time: an open one is updated with the latest words; once the team has dealt with it, the same
+ * words don't raise it again (republishing an approved page stays quiet), new words do.
+ * Returns what happened, for the caller's log line.
+ */
+export async function flagPageAutomatically(db: DB, eventId: string, details: string) {
+  const last = await db
+    .select()
+    .from(schema.reports)
+    .where(and(eq(schema.reports.eventId, eventId), eq(schema.reports.source, 'auto')))
+    .orderBy(desc(schema.reports.createdAt))
+    .get()
+  if (last?.status === 'open') {
+    if (last.details !== details)
+      await db.update(schema.reports).set({ details }).where(eq(schema.reports.id, last.id))
+    return 'updated' as const
+  }
+  if (last && last.details === details) return 'already_seen' as const
+  await db
+    .insert(schema.reports)
+    .values({ id: newId('rpt'), eventId, reason: 'scam', details, source: 'auto' })
+  return 'created' as const
+}
+
 export async function recentReportsFrom(db: DB, eventId: string, ipHash: string, minutes = 60) {
   const row = await db
     .select({ n: count })
@@ -238,6 +263,7 @@ export async function listReports(db: DB, status: 'open' | 'actioned' | 'dismiss
       id: schema.reports.id,
       reason: schema.reports.reason,
       details: schema.reports.details,
+      source: schema.reports.source,
       status: schema.reports.status,
       createdAt: schema.reports.createdAt,
       eventId: schema.events.id,

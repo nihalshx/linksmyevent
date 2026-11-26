@@ -361,6 +361,10 @@ export const reports = sqliteTable(
     reason: text('reason').notNull(),
     details: text('details'),
     reporterIpHash: text('reporter_ip_hash'),
+    /** "guest" from "Report this page"; "auto" from the scam word check on publish. */
+    source: text('source', { enum: ['guest', 'auto'] })
+      .notNull()
+      .default('guest'),
     status: text('status', { enum: ['open', 'actioned', 'dismissed'] })
       .notNull()
       .default('open'),

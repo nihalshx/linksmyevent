@@ -1,4 +1,4 @@
-import type { EventContent } from '@linksmyevent/content'
+import { isPageRule, PAGE_RULES, type EventContent } from '@linksmyevent/content'
 import {
   REPORT_REASONS,
   closeReports,
@@ -41,6 +41,7 @@ import { verifyAccessJwt } from './access'
 import { open, seal } from './secrets'
 import { newTotpSecret, otpauthUri, verifyTotp } from './totp'
 
+import { pageRemovedEmail, pageRestoredEmail, type Email, type SendEmail } from '../email'
 type C = Context<AppEnv>
 type Role = StaffContext['role']
 
@@ -114,7 +115,23 @@ async function movePhotos(env: Env, db: DB, eventId: string, toWorkspace: string
   }
 }
 
-export function registerAdminRoutes(app: Hono<AppEnv>, accessFetch?: typeof fetch) {
+export function registerAdminRoutes(
+  app: Hono<AppEnv>,
+  { accessFetch, sendEmail }: { accessFetch?: typeof fetch; sendEmail: SendEmail },
+) {
+  /** Tell the page's owner. A failed email never undoes the action; staff are told to write instead. */
+  async function emailOwner(c: C, eventId: string, make: (to: string, title: string) => Email) {
+    const owner = await getEventAdmin(createDb(c.env.DB), eventId)
+    if (!owner) return false
+    try {
+      await sendEmail(c.env, make(owner.ownerEmail, owner.title))
+      return true
+    } catch {
+      console.error('owner_email_failed', eventId)
+      return false
+    }
+  }
+
   // ---------------------------------------------------------------- guard
   app.use('/v1/admin/*', async (c, next) => {
     const user = c.get('user')
@@ -372,19 +389,28 @@ export function registerAdminRoutes(app: Hono<AppEnv>, accessFetch?: typeof fetc
     const db = createDb(c.env.DB)
     const event = await getEventRow(db, c.req.param('id'))
     if (!event) return apiError(c, 404, 'not_found', 'No such page.')
-    const input = await body<{ reason: string; reportId: string }>(c)
+    const input = await body<{ reason: string; reportId: string; rule: string }>(c)
+    if (!isPageRule(input.rule))
+      return apiError(c, 400, 'rule_needed', 'Choose which rule the page broke. The couple’s email says it.')
     const reason = reasonOf(input.reason)
     if (!reason) return apiError(c, 400, 'reason_needed', 'Write why, for the audit log.')
     const snap = await snapshotOf(c.env, event.id)
     if (snap) await writeSnapshot(c.env.KV, { ...snap, status: 'taken_down' })
     await setEventStatus(db, event.id, 'taken_down')
     await closeReports(db, event.id, 'actioned', c.get('staff').id)
+    // Our terms promise to say why: the rule goes to the couple, the team's note stays inside.
+    const rule = input.rule
+    const emailed = await emailOwner(c, event.id, (to, title) =>
+      pageRemovedEmail(to, title, PAGE_RULES[rule]),
+    )
     await audit(c, 'event.take_down', 'event', event.id, {
       reason,
+      rule,
+      emailed,
       slug: event.slug,
       reportId: input.reportId ?? null,
     })
-    return c.json({ ok: true })
+    return c.json({ ok: true, emailed })
   })
 
   app.post('/v1/admin/events/:id/restore', async (c) => {
@@ -402,8 +428,10 @@ export function registerAdminRoutes(app: Hono<AppEnv>, accessFetch?: typeof fetc
     } else {
       await setEventStatus(db, event.id, 'unpublished')
     }
-    await audit(c, 'event.restore', 'event', event.id, { slug: event.slug, live: Boolean(snap) })
-    return c.json({ ok: true, live: Boolean(snap) })
+    const live = Boolean(snap)
+    const emailed = await emailOwner(c, event.id, (to, title) => pageRestoredEmail(to, title, live))
+    await audit(c, 'event.restore', 'event', event.id, { slug: event.slug, live, emailed })
+    return c.json({ ok: true, live, emailed })
   })
 
   app.post('/v1/admin/events/:id/transfer', async (c) => {

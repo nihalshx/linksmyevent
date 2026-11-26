@@ -2,8 +2,10 @@ import {
   DEFAULT_LOOK,
   EventContentSchema,
   OCCASIONS,
+  checkPageSafety,
   checkSlug,
   defaultContent,
+  describeMatches,
   friendlyIssues,
   publishProblems,
   slugify,
@@ -16,6 +18,7 @@ import {
   createDb,
   createEvent,
   ensurePersonalWorkspace,
+  flagPageAutomatically,
   getEventForUser,
   getPublishedTemplate,
   getWorkspace,
@@ -132,6 +135,22 @@ function eventView(env: Env, row: NonNullable<Awaited<ReturnType<typeof getEvent
     url: eventUrl(env, e.slug),
     hasUnpublishedChanges: e.status === 'live' && e.publishedAt !== null && e.updatedAt > e.publishedAt,
     content: e.draftContent,
+  }
+}
+
+/**
+ * Scam word check (task 1.23, packages/content/src/safety.ts). A match goes to the moderators as an
+ * automatic report; publishing is never blocked and the couple is never told. Logs the page ID only,
+ * never page text (it can hold guests' and couples' personal details).
+ */
+async function checkForScamWords(db: DB, eventId: string, content: EventContent) {
+  try {
+    const check = checkPageSafety(content)
+    if (!check.flagged) return
+    const result = await flagPageAutomatically(db, eventId, describeMatches(check.matches))
+    console.warn('page_auto_flagged', eventId, result)
+  } catch {
+    console.error('page_auto_flag_failed', eventId)
   }
 }
 
@@ -295,6 +314,7 @@ export function registerEventRoutes(app: Hono<AppEnv>) {
       publishedAt: now.toISOString(),
     })
     await setEventStatus(db, row.event.id, 'live', now)
+    await checkForScamWords(db, row.event.id, content)
     const fresh = await getEventForUser(db, row.event.id, c.get('user').id)
     return c.json({ event: eventView(c.env, fresh!) })
   })

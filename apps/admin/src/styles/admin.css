@@ -753,7 +753,67 @@ q {
   gap: 10px;
 }
 
+/* ---------- rule choice in the take-down confirm ---------- */
+.choices {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+}
+.choices legend {
+  margin-bottom: 8px;
+}
+.choice-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.choice-row:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--mint);
+}
+.choice-row:focus-within {
+  outline: 3px solid var(--mint-accent);
+  outline-offset: 2px;
+}
+.choice-row input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
 /* ---------- reports, designs, view-as ---------- */
+.auto-words {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.auto-words svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--warn-ink);
+}
+.auto-words .muted {
+  display: block;
+  margin-top: 2px;
+  font-weight: 500;
+}
 .report-list,
 .design-grid {
   display: grid;
@@ -762,6 +822,16 @@ q {
 }
 .design-grid {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+/* cards in a row are the same height: content at the top, buttons lined up at the bottom */
+.report,
+.design {
+  display: flex;
+  flex-direction: column;
+}
+.report .actions,
+.design .actions {
+  margin-top: auto;
 }
 .report h3,
 .design h3 {

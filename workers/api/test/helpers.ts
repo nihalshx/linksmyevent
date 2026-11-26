@@ -12,10 +12,16 @@ export const ADMIN = 'http://localhost:5174'
 const root = join(import.meta.dirname, '..', '..', '..')
 
 /** A full API against in-memory D1, KV and R2, with Royal and Simple published. */
-export async function testApi(deps: AppDeps = {}) {
+export async function testApi({ failEmail, ...deps }: AppDeps & { failEmail?: (m: Email) => boolean } = {}) {
   const t = await createTestD1()
   const outbox: Email[] = []
-  const app = createApp({ sendEmail: async (_e, mail) => void outbox.push(mail), ...deps })
+  const app = createApp({
+    sendEmail: async (_e, mail) => {
+      if (failEmail?.(mail)) throw new Error('email service down')
+      outbox.push(mail)
+    },
+    ...deps,
+  })
   for (const [id, dir, name] of [
     ['royal', 'templates/royal', 'Royal'],
     ['starter', 'packages/template-kit/template', 'Simple'],

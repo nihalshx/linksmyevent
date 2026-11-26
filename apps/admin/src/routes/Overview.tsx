@@ -128,7 +128,8 @@ export default function Overview() {
                   <span className="grow">
                     <strong>{r.title}</strong>
                     <span className="muted small">
-                      {REPORT_REASONS[r.reason]} · <Ago iso={r.createdAt} />
+                      {r.source === 'auto' ? 'Automatic check' : REPORT_REASONS[r.reason]} ·{' '}
+                      <Ago iso={r.createdAt} />
                     </span>
                   </span>
                   <Icon name="next" size={20} />

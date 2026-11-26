@@ -89,15 +89,19 @@ export const useAudit = (targetType: string) =>
     placeholderData: keepPreviousData,
   })
 
+type ActionResult = { ok: true; emailed?: boolean; live?: boolean }
+type Done = string | ((r: ActionResult) => string)
+
 /** A staff action (POST). Refreshes every admin list and says what happened. */
 export function useAction() {
   const qc = useQueryClient()
   const toast = useToast()
   return useMutation({
-    mutationFn: ({ path, body }: { path: string; body?: Record<string, unknown>; done: string }) =>
-      api<{ ok: true }>(path, { method: 'POST', json: body ?? {} }),
-    onSuccess: async (_d, v) => {
-      toast(v.done)
+    mutationFn: ({ path, body }: { path: string; body?: Record<string, unknown>; done: Done }) =>
+      api<ActionResult>(path, { method: 'POST', json: body ?? {} }),
+    onSuccess: async (data, v) => {
+      // An email that didn't send is worth a red toast: staff need to write to the couple themselves.
+      toast(typeof v.done === 'function' ? v.done(data) : v.done, data.emailed === false ? 'error' : 'ok')
       await qc.invalidateQueries({ queryKey: ['admin'] })
     },
   })

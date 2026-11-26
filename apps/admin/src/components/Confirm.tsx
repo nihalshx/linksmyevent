@@ -3,7 +3,8 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 
 /**
  * Asks before a staff action. Most actions need a short reason: it goes into the audit log.
- * `input` asks for something else instead (an email for "move page").
+ * `input` asks for something else instead (an email for "move page"). `choices` adds a required
+ * pick (which rule a page broke, for the couple's email).
  */
 export function Confirm({
   open,
@@ -13,6 +14,7 @@ export function Confirm({
   tone = 'danger',
   reason,
   input,
+  choices,
   onConfirm,
   onClose,
 }: {
@@ -21,24 +23,28 @@ export function Confirm({
   children: ReactNode
   action: string
   tone?: 'danger' | 'primary'
-  reason?: { initial?: string }
+  reason?: { initial?: string; label?: string; hint?: string }
   input?: { label: string; type: string; placeholder: string; hint?: string }
-  onConfirm: (value: string) => Promise<unknown>
+  choices?: { legend: string; hint: string; missing: string; options: [string, string][]; initial?: string }
+  onConfirm: (value: string, choice: string) => Promise<unknown>
   onClose: () => void
 }) {
   const [value, setValue] = useState('')
+  const [choice, setChoice] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     if (!open) return
     setValue(reason?.initial ?? '')
+    setChoice(choices?.initial ?? '')
     setError(null)
     setBusy(false)
-  }, [open, reason?.initial])
+  }, [open, reason?.initial, choices?.initial])
 
   const needsValue = Boolean(reason || input)
   async function submit(e: FormEvent) {
     e.preventDefault()
+    if (choices && !choice) return setError(choices.missing)
     if (needsValue && !value.trim())
       return setError(
         input ? `Please add ${input.label.toLowerCase()}.` : 'Write why. It goes in the audit log.',
@@ -46,7 +52,7 @@ export function Confirm({
     setBusy(true)
     setError(null)
     try {
-      await onConfirm(value.trim())
+      await onConfirm(value.trim(), choice)
       onClose()
     } catch (err) {
       setBusy(false)
@@ -58,17 +64,35 @@ export function Confirm({
     <Sheet open={open} title={title} onClose={onClose}>
       <form className="stack" onSubmit={submit} noValidate>
         <div className="muted confirm-body">{children}</div>
+        {choices && (
+          <fieldset className="choices">
+            <legend className="label">{choices.legend}</legend>
+            {choices.options.map(([v, label]) => (
+              <label key={v} className="choice-row">
+                <input
+                  type="radio"
+                  name="choice"
+                  value={v}
+                  checked={choice === v}
+                  onChange={() => (setChoice(v), setError(null))}
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+            <span className="hint">{choices.hint}</span>
+          </fieldset>
+        )}
         {reason && (
           <label className="field">
-            <span>Why?</span>
+            <span>{reason.label ?? 'Why?'}</span>
             <textarea
               value={value}
               onChange={(e) => setValue(e.target.value)}
               maxLength={500}
               placeholder="A short note for the team, e.g. “Asks guests to pay by UPI”"
-              autoFocus
+              autoFocus={!choices}
             />
-            <span className="hint">Saved in the audit log with your name.</span>
+            <span className="hint">{reason.hint ?? 'Saved in the audit log with your name.'}</span>
           </label>
         )}
         {input && (

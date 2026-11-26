@@ -15,6 +15,8 @@ import { chromium } from 'playwright'
 
 const ADMIN = process.env.ADMIN_URL ?? 'http://localhost:5174'
 const PAGE = 'http://priya-rahul.localhost:8788/'
+const API = process.env.API_URL ?? 'http://localhost:8787'
+const EVENT = 'evt_seedpriyarahul'
 const LOG = process.env.API_LOG
 const SHOTS = process.env.SHOTS
 if (!LOG) throw new Error('Set API_LOG to the API dev server log')
@@ -59,6 +61,31 @@ async function latestCode(after) {
   throw new Error('no sign-in code in the API log')
 }
 
+/** The seeded couple, talking to the real API as the couple app does. */
+async function coupleSession() {
+  const headers = { 'content-type': 'application/json', origin: 'http://localhost:5173' }
+  const post = (path, body) => fetch(`${API}${path}`, { method: 'POST', headers, body: JSON.stringify(body) })
+  const start = readFileSync(LOG, 'utf8').length
+  await post('/v1/auth/email-otp/send-verification-otp', { email: 'priya@example.com', type: 'sign-in' })
+  const res = await post('/v1/auth/sign-in/email-otp', {
+    email: 'priya@example.com',
+    otp: await latestCode(start),
+  })
+  const cookie = res.headers
+    .getSetCookie()
+    .map((c) => c.split(';')[0])
+    .join('; ')
+  return async (method, path, body) => {
+    const r = await fetch(`${API}${path}`, {
+      method,
+      headers: { ...headers, cookie },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+    if (!r.ok) throw new Error(`${method} ${path}: ${r.status}`)
+    return r.json()
+  }
+}
+
 /** Guests see a change within about a minute (KV read cache). */
 async function waitForPage(page, text) {
   for (let i = 0; i < 40; i++) {
@@ -87,6 +114,7 @@ execFileSync(
   { cwd: new URL('../workers/api', import.meta.url).pathname, stdio: 'ignore' },
 )
 
+let original = null
 const browser = await chromium.launch()
 const desk = await browser.newContext({ viewport: { width: 1366, height: 900 }, deviceScaleFactor: 1 })
 const page = await desk.newPage()
@@ -122,6 +150,17 @@ try {
   await shot(guest, 'a02-guest-report-sent')
   step('guest reported the page')
 
+  // ---- the couple publishes a page with a scam word (automatic check, task 1.23) ----
+  const couple = await coupleSession()
+  original = (await couple('GET', `/v1/events/${EVENT}`)).event.content
+  const story = {
+    ...(original.story ?? {}),
+    text: `${original.story?.text ?? ''} Complete your KYC to get your gift.`.trim(),
+  }
+  await couple('PUT', `/v1/events/${EVENT}/content`, { content: { ...original, story } })
+  await couple('POST', `/v1/events/${EVENT}/publish`)
+  step('the couple published a page with a scam word')
+
   // ---- staff sign in with an email code ----
   await page.goto(ADMIN)
   await page.waitForURL(/\/signin/)
@@ -150,23 +189,38 @@ try {
   // ---- overview ----
   await page.waitForSelector('.stat-warn')
   const openReports = Number(await page.textContent('.stat-warn .stat-value'))
-  if (!(openReports >= 1)) fail(`overview shows ${openReports} open reports`)
+  if (!(openReports >= 2))
+    fail(`overview shows ${openReports} open reports, expected the guest's and the automatic one`)
   await shot(page, 'a06-overview')
 
-  // ---- moderation: take the page down from the report ----
+  // ---- moderation: the guest's report and the automatic check; take the page down ----
   await page.click('.side-link:has-text("Reports")')
-  await page.waitForSelector('.report:has-text("Priya")')
+  await page.waitForSelector('.report:has-text("Money or scam")')
+  const auto = await page.textContent('.report:has-text("Automatic check")')
+  if (!auto.includes('KYC (Story)')) fail(`the automatic check card doesn't list the word: ${auto}`)
   await shot(page, 'a07-reports')
-  await page.click('.report:has-text("Priya") button:has-text("Take down")')
-  await page.waitForSelector('dialog[open] textarea')
-  if (!(await page.inputValue('dialog[open] textarea')).includes('Money or scam'))
-    fail('reason not filled in')
-  await page.fill('dialog[open] textarea', 'Asks guests for UPI payments (report).')
-  await shot(page, 'a08-take-down-confirm')
+  await page.click('.report:has-text("Automatic check") button:has-text("Take down")')
+  await page.waitForSelector('dialog[open] .choices')
+  await page.fill('dialog[open] textarea', 'Automatic check: asks guests for KYC (team note).')
   await page.click('dialog[open] button[type=submit]')
-  await page.waitForSelector('.toast:has-text("Taken down")')
+  await page.waitForSelector('dialog[open] .error:has-text("Choose the rule")')
+  await page.click('dialog[open] label.choice-row:has-text("asks guests for money")')
+  await shot(page, 'a08-take-down-confirm')
+  const mailStart = readFileSync(LOG, 'utf8').length
+  await page.click('dialog[open] button[type=submit]')
+  await page.waitForSelector('.toast:has-text("We emailed the couple")')
   await page.waitForSelector('text=No open reports')
-  step('taken down from the report; inbox empty')
+  step('taken down from the automatic check; both reports dealt with')
+  // The couple's email names the rule and never carries the team's note.
+  let mail = ''
+  for (let i = 0; i < 20 && !mail.includes('was taken down'); i++) {
+    await page.waitForTimeout(250)
+    mail = readFileSync(LOG, 'utf8').slice(mailStart)
+  }
+  if (!mail.includes('because it asks guests for money, bank details, OTPs or KYC'))
+    fail('no take-down email with the rule')
+  if (mail.includes('team note')) fail('the team’s note went into the couple’s email')
+  step('the couple was emailed which rule the page broke')
 
   const visitor = await desk.newPage()
   if (!(await waitForPage(visitor, 'This page has been removed'))) fail('guests still see the page')
@@ -273,5 +327,15 @@ try {
   await page.screenshot({ path: join(SHOTS ?? '.', 'admin-failure.png'), fullPage: true }).catch(() => {})
 } finally {
   await browser.close()
+  // Put the sample page back as it was (local dev data).
+  if (original) {
+    try {
+      const couple = await coupleSession()
+      await couple('PUT', `/v1/events/${EVENT}/content`, { content: original })
+      await couple('POST', `/v1/events/${EVENT}/publish`)
+    } catch (e) {
+      console.error(`Could not put the sample page back: ${e.message}`)
+    }
+  }
 }
 if (!process.exitCode) step('admin flow passed')

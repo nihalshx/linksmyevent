@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useOutletContext, useSearchParams } from 'react-router'
 import { Ago, EventPill, Locked, Pill, useOpenParam } from '../components/bits'
 import { Confirm } from '../components/Confirm'
+import { TakeDownConfirm } from '../components/TakeDown'
 import { useAction, useReports } from '../lib/queries'
 import type { Me, ReportRow, ReportStatus } from '../lib/types'
 import { REPORT_REASONS } from '../lib/words'
@@ -29,8 +30,8 @@ export default function Reports() {
         <div>
           <h1>Reports</h1>
           <p className="muted">
-            Guests report pages from the “Report this page” link. Look at the page, then take it down or
-            dismiss the report.
+            Guests report pages from the “Report this page” link, and the automatic check flags pages with
+            scam words when they’re published. Look at the page, then take it down or dismiss.
           </p>
         </div>
       </header>
@@ -60,7 +61,7 @@ export default function Reports() {
           icon={status === 'open' ? 'check' : 'flag'}
           title={status === 'open' ? 'No open reports' : 'Nothing here yet'}
         >
-          {status === 'open' && <p>When a guest reports a page, it shows up here.</p>}
+          {status === 'open' && <p>Guests’ reports and pages flagged by the automatic check show up here.</p>}
         </Empty>
       ) : (
         <ul className="report-list">
@@ -103,9 +104,13 @@ function ReportCard({
   return (
     <li className="card report" data-highlight={highlight || undefined}>
       <div className="spread report-top">
-        <Pill tone={r.reason === 'scam' || r.reason === 'harmful' ? 'danger' : 'warn'}>
-          {REPORT_REASONS[r.reason]}
-        </Pill>
+        {r.source === 'auto' ? (
+          <Pill tone="staff">Automatic check</Pill>
+        ) : (
+          <Pill tone={r.reason === 'scam' || r.reason === 'harmful' ? 'danger' : 'warn'}>
+            {REPORT_REASONS[r.reason]}
+          </Pill>
+        )}
         <span className="muted small">
           <Ago iso={r.createdAt} />
         </span>
@@ -116,7 +121,15 @@ function ReportCard({
           {r.slug} · <EventPill status={r.eventStatus} />
         </p>
       </div>
-      {r.details ? (
+      {r.source === 'auto' ? (
+        <p className="auto-words">
+          <Icon name="alert" size={18} />
+          <span>
+            {r.details}
+            <span className="muted">Found when the page was published. Look at the page before acting.</span>
+          </span>
+        </p>
+      ) : r.details ? (
         <blockquote>{r.details}</blockquote>
       ) : (
         <p className="muted small">The guest didn’t add details.</p>
@@ -138,23 +151,16 @@ function ReportCard({
           </button>
         )}
       </div>
-      <Confirm
+      <TakeDownConfirm
         open={ask === 'take_down'}
-        title={`Take down “${r.title}”?`}
-        action="Take down"
-        reason={{ initial: `Report: ${REPORT_REASONS[r.reason]}` }}
+        eventId={r.eventId}
+        title={r.title}
+        report={r}
         onClose={() => setAsk(null)}
-        onConfirm={(reason) =>
-          action.mutateAsync({
-            path: `/v1/admin/events/${r.eventId}/take-down`,
-            body: { reason, reportId: r.id },
-            done: 'Taken down. The report is marked as dealt with.',
-          })
-        }
       >
         Guests see “This page has been removed” within a minute, and the couple can’t publish it again. You
         can restore it from Pages.
-      </Confirm>
+      </TakeDownConfirm>
       <Confirm
         open={ask === 'dismiss'}
         title="Dismiss this report?"

@@ -4,6 +4,7 @@ import { Link, useOutletContext, useSearchParams } from 'react-router'
 import { Ago, EventPill, Locked, Pill, SearchBox, useOpenParam, useSearch } from '../components/bits'
 import { Confirm } from '../components/Confirm'
 import { Drawer, Facts } from '../components/Drawer'
+import { TakeDownConfirm } from '../components/TakeDown'
 import { History } from '../components/History'
 import { useAction, useEvent, useEvents } from '../lib/queries'
 import type { EventStatus, Me } from '../lib/types'
@@ -191,7 +192,7 @@ export function PageDrawer({
                   {data.reports.map((r) => (
                     <li key={r.id}>
                       <span className="row">
-                        <strong>{REPORT_REASONS[r.reason]}</strong>
+                        <strong>{r.source === 'auto' ? 'Automatic check' : REPORT_REASONS[r.reason]}</strong>
                         <Pill tone={r.status === 'open' ? 'warn' : 'off'}>
                           {r.status === 'open'
                             ? 'Open'
@@ -201,7 +202,12 @@ export function PageDrawer({
                         </Pill>
                       </span>
                       <span className="muted small">{when(r.createdAt)}</span>
-                      {r.details && <q>{r.details}</q>}
+                      {r.details &&
+                        (r.source === 'auto' ? (
+                          <span className="small">{r.details}</span>
+                        ) : (
+                          <q>{r.details}</q>
+                        ))}
                     </li>
                   ))}
                 </ul>
@@ -260,24 +266,17 @@ export function PageDrawer({
               The link stops working for guests. The couple keeps everything and can publish again. For pages
               that break the rules, take them down instead.
             </Confirm>
-            <Confirm
+            <TakeDownConfirm
               open={ask === 'take_down'}
-              title="Take this page down?"
-              action="Take down"
-              reason={{ initial: openReports[0] ? `Report: ${REPORT_REASONS[openReports[0].reason]}` : '' }}
+              eventId={e.id}
+              title={e.title}
+              report={(reportId ? data.reports.find((r) => r.id === reportId) : undefined) ?? openReports[0]}
               onClose={() => setAsk(null)}
-              onConfirm={(reason) =>
-                action.mutateAsync({
-                  path: `/v1/admin/events/${e.id}/take-down`,
-                  body: { reason, reportId: reportId ?? openReports[0]?.id },
-                  done: 'Taken down. Guests now see “This page has been removed”.',
-                })
-              }
             >
               Guests see “This page has been removed” within a minute, and the couple can’t publish it again.
               {openReports.length > 0 &&
                 ` The ${openReports.length} open report${openReports.length === 1 ? '' : 's'} will be marked as dealt with.`}
-            </Confirm>
+            </TakeDownConfirm>
             <Confirm
               open={ask === 'restore'}
               title="Restore this page?"
@@ -285,7 +284,13 @@ export function PageDrawer({
               tone="primary"
               onClose={() => setAsk(null)}
               onConfirm={() =>
-                action.mutateAsync({ path: `/v1/admin/events/${e.id}/restore`, done: 'Restored.' })
+                action.mutateAsync({
+                  path: `/v1/admin/events/${e.id}/restore`,
+                  done: (r) =>
+                    r.emailed === false
+                      ? 'Restored, but the email to the couple didn’t send. Please write to them.'
+                      : 'Restored. We emailed the couple.',
+                })
               }
             >
               {e.publishedAt

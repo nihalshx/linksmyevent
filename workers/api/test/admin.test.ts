@@ -232,11 +232,23 @@ describe('admin panel', () => {
     expect(await json(report)).toMatchObject({ ok: true })
     const inbox = await json(await admin.get('/v1/admin/reports'))
     expect(inbox.reports).toHaveLength(1)
+    const noRule = await admin.post(`/v1/admin/events/${eventId}/take-down`, { reason: 'UPI scam' })
+    expect((await json(noRule)).error.code).toBe('rule_needed')
+    const sent = api.outbox.length
     const res = await admin.post(`/v1/admin/events/${eventId}/take-down`, {
-      reason: 'UPI scam',
+      reason: 'UPI scam, reported by Lakshmi',
+      rule: 'money',
       reportId: inbox.reports[0].id,
     })
-    expect(res.status).toBe(200)
+    expect(await json(res)).toEqual({ ok: true, emailed: true })
+    // The couple hears which rule, never the team's own note.
+    const mail = api.outbox.at(-1)!
+    expect(api.outbox).toHaveLength(sent + 1)
+    expect(mail.to).toBe('priya@example.com')
+    expect(mail.subject).toBe('Your Linksmyevent page was taken down')
+    expect(mail.text).toContain('because it asks guests for money, bank details, OTPs or KYC')
+    expect(mail.text + mail.html).not.toContain('Lakshmi')
+    expect(mail.html).toContain('Priya &amp; Rahul')
     const snap = await api.kv.get<PublishedSnapshot>(kvKeys.published(eventId), 'json')
     expect(snap?.status).toBe('taken_down')
     expect((await json(await admin.get('/v1/admin/reports'))).reports).toHaveLength(0)
@@ -245,6 +257,11 @@ describe('admin panel', () => {
     expect(await json(await admin.post(`/v1/admin/events/${eventId}/restore`))).toEqual({
       ok: true,
       live: true,
+      emailed: true,
+    })
+    expect(api.outbox.at(-1)).toMatchObject({
+      to: 'priya@example.com',
+      subject: 'Your Linksmyevent page is back',
     })
     expect((await api.kv.get<PublishedSnapshot>(kvKeys.published(eventId), 'json'))?.status).toBe('live')
   })
@@ -321,6 +338,10 @@ describe('admin panel', () => {
     }
     expect(entries.find((e: { action: string }) => e.action === 'user.suspend').details).toEqual({
       reason: 'Scam reports',
+    })
+    expect(entries.find((e: { action: string }) => e.action === 'event.take_down').details).toMatchObject({
+      rule: 'money',
+      emailed: true,
     })
     expect(entries[0].staffEmail).toBeTruthy()
     // staff see who and what, not raw IDs

@@ -11,6 +11,7 @@
     "deploy:production": "vite build && wrangler deploy --env production"
   },
   "dependencies": {
+    "@linksmyevent/content": "workspace:*",
     "@linksmyevent/ui": "workspace:*",
     "@tanstack/react-query": "^5.108.4",
     "react": "^19.3.1",

@@ -107,6 +107,8 @@ export interface ReportRow {
   id: string
   reason: ReportReason
   details: string | null
+  /** "auto": the scam word check on publish found something (details lists the words). */
+  source: 'guest' | 'auto'
   status: ReportStatus
   createdAt: string
   eventId: string
@@ -121,6 +123,7 @@ export interface EventDetail {
     id: string
     reason: ReportReason
     details: string | null
+    source: 'guest' | 'auto'
     status: ReportStatus
     createdAt: string
   }[]

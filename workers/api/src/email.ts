@@ -50,3 +50,46 @@ export function signInCodeEmail(to: string, code: string): Email {
 </td></tr></table></td></tr></table></body></html>`,
   }
 }
+
+const escapeHtml = (s: string) =>
+  s.replace(
+    /[&<>"']/g,
+    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!,
+  )
+
+/** The same card as the sign-in email, for short notes from the team. Paragraphs are plain text. */
+function noteEmail(to: string, subject: string, paragraphs: string[]): Email {
+  const body = paragraphs
+    .map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.55">${escapeHtml(p)}</p>`)
+    .join('')
+  return {
+    to,
+    subject,
+    text: `Hello,\n\n${paragraphs.join('\n\n')}\n\nThe Linksmyevent team`,
+    html: `<!doctype html><html><body style="margin:0;background:#F3F5F4;font-family:Arial,sans-serif;color:#0B0F0D">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" style="max-width:480px;background:#fff;border-radius:20px" cellpadding="0" cellspacing="0"><tr><td style="padding:32px">
+<p style="margin:0 0 16px;font-size:15px;font-weight:bold;color:#0E7A55">linksmyevent</p>
+<p style="margin:0 0 16px;font-size:16px">Hello,</p>${body}
+<p style="margin:0;font-size:16px;color:#56605B">The Linksmyevent team</p>
+</td></tr></table></td></tr></table></body></html>`,
+  }
+}
+
+/** Our terms promise to say why a page was taken down (task 1.23). The team's own note is never sent. */
+export function pageRemovedEmail(to: string, title: string, rule: string): Email {
+  return noteEmail(to, 'Your Linksmyevent page was taken down', [
+    `We took down your page “${title}” because it ${rule}. This is against our rules for event pages: https://linksmyevent.com/terms`,
+    'People who open your link now see “This page has been removed”, and the page can’t be published again for now.',
+    'If you think this is a mistake, reply to this email and our team will look again.',
+  ])
+}
+
+export function pageRestoredEmail(to: string, title: string, live: boolean): Email {
+  return noteEmail(to, 'Your Linksmyevent page is back', [
+    `We looked again at your page “${title}”, and it’s back.`,
+    live
+      ? 'People who open your link see it again, just as before. Sorry for the trouble.'
+      : 'You can change it and publish it again from the app. Sorry for the trouble.',
+  ])
+}
