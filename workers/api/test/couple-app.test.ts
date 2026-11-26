@@ -21,7 +21,7 @@ let event: EventView
 const json = async <T = any>(res: Response) => (await res.json()) as T
 
 beforeAll(async () => {
-  let redirectTo =
+  const redirectTo =
     'https://www.google.com/maps/place/Lulu+Mall/@10.0270,76.3080,17z/data=!3d10.0271!4d76.3079'
   api = await testApi({
     mapsFetch: async () => new Response(null, { status: 302, headers: { location: redirectTo } }),
