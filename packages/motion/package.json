@@ -1,0 +1,22 @@
+{
+  "name": "@linksmyevent/motion",
+  "private": true,
+  "type": "module",
+  "description": "Tested animation presets for event page templates. Templates use preset ids only, so the engine can change.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./auto": "./src/auto.ts"
+  },
+  "scripts": {
+    "dev": "vite demo --port 5180",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.0"
+  }
+}

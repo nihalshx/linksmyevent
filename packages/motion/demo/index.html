@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Motion presets</title>
+    <style>
+      :root { --accent: #7a1f3d; --bg: #f8f3e6; --petal: #e8a0b4; color-scheme: light; }
+      body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--bg); color: #2b1a10; }
+      main { max-width: 720px; margin: 0 auto; padding: 24px 16px 120px; }
+      section { background: #fff; border-radius: 20px; padding: 24px; margin: 16px 0; overflow: hidden; }
+      h2 { margin: 0 0 4px; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: #7a1f3d; }
+      .big { font: 600 40px/1.1 Georgia, serif; margin: 12px 0; }
+      .row { display: flex; gap: 12px; flex-wrap: wrap; }
+      .box { width: 64px; height: 64px; border-radius: 14px; background: #c9a227; }
+      .star { width: 14px; height: 14px; background: #c9a227; clip-path: polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%); }
+      .photo { height: 180px; border-radius: 14px; background: linear-gradient(135deg, #e8a0b4, #c9a227); }
+      .frame { overflow: hidden; border-radius: 14px; }
+      button { font: inherit; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: #0b0f0d; color: #fff; cursor: pointer; }
+      .num { font: 800 48px/1 system-ui; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Motion presets</h1>
+      <p>Every preset from <code>docs/03-template-spec.md</code>. Turn on "reduce motion" in your OS settings: nothing should move.</p>
+      <div class="row">
+        <button type="button" data-play="curtain-reveal">Play curtain-reveal</button>
+        <button type="button" data-play="envelope-open">Play envelope-open</button>
+        <button type="button" data-play="falling-petals">Toggle falling-petals</button>
+      </div>
+      <section><h2>rise-by-word</h2><p class="big" data-anim="rise-by-word" data-anim-delay="0.2">Priya weds Rahul</p></section>
+      <section><h2>draw-in</h2>
+        <svg data-anim="draw-in" width="100%" height="80" viewBox="0 0 300 80" fill="none" stroke="#c9a227" stroke-width="2"><path d="M10 40 C 60 0, 100 80, 150 40 S 240 0, 290 40"/><circle cx="150" cy="40" r="12"/></svg>
+      </section>
+      <section><h2>twinkle</h2><div class="row" data-anim="twinkle"><span class="star" data-star></span><span class="star" data-star></span><span class="star" data-star></span><span class="star" data-star></span><span class="star" data-star></span></div></section>
+      <section><h2>soft-zoom</h2><div class="frame"><div class="photo" data-anim="soft-zoom"></div></div></section>
+      <section><h2>count-up</h2><p class="num" data-anim="count-up" data-anim-to="250">250</p><p>guests coming</p></section>
+      <section><h2>fade-on-scroll</h2><div class="row"><div class="box" data-anim="fade-on-scroll"></div><div class="box" data-anim="fade-on-scroll" data-anim-delay="0.1"></div><div class="box" data-anim="fade-on-scroll" data-anim-delay="0.2"></div></div></section>
+      <section><h2>strengths</h2>
+        <p class="big" data-anim="rise-by-word" data-anim-strength="gentle">gentle</p>
+        <p class="big" data-anim="rise-by-word" data-anim-strength="bold">bold</p>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
