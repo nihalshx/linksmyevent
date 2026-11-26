@@ -1,14 +1,44 @@
+import { createDb, listUserWorkspaces } from '@linksmyevent/db'
 import { Hono } from 'hono'
+import { cors } from 'hono/cors'
 import { secureHeaders } from 'hono/secure-headers'
+import { AUTH_BASE_PATH, createAuth } from './auth'
+import { sendWithResend, type SendEmail } from './email'
 import type { Env } from './env'
 import { apiError } from './errors'
 
 const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
-export function createApp() {
-  const app = new Hono<{ Bindings: Env }>()
+export interface SessionUser {
+  id: string
+  email: string
+  name: string
+  avatarUrl?: string | null
+}
+
+export type AppEnv = { Bindings: Env; Variables: { user: SessionUser } }
+
+export interface AppDeps {
+  sendEmail?: SendEmail
+}
+
+export function createApp(deps: AppDeps = {}) {
+  const sendEmail = deps.sendEmail ?? sendWithResend
+  const app = new Hono<AppEnv>()
 
   app.use('*', secureHeaders())
+
+  // The couple app (another origin) calls the API with the session cookie.
+  app.use('/v1/*', async (c, next) => {
+    if (c.req.path.startsWith('/v1/public/')) return next()
+    return cors({
+      origin: c.env.APP_ORIGIN,
+      credentials: true,
+      allowHeaders: ['Content-Type', 'X-Captcha-Response'],
+      allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+      maxAge: 600,
+    })(c, next)
+  })
 
   // Signed-in writes must come from the couple app. The session cookie is shared with every
   // *.linksmyevent.com event page, so we never trust a write from anywhere else.
@@ -24,6 +54,25 @@ export function createApp() {
   })
 
   app.get('/v1/health', (c) => c.json({ ok: true, service: 'api', env: c.env.ENVIRONMENT }))
+
+  // Better Auth: /v1/auth/sign-in/social, /v1/auth/email-otp/*, /v1/auth/sign-out, /v1/auth/get-session ...
+  app.on(['GET', 'POST'], `${AUTH_BASE_PATH}/*`, (c) => createAuth(c.env, sendEmail).handler(c.req.raw))
+
+  // Everything below needs a signed-in person.
+  app.use('/v1/*', async (c, next) => {
+    if (c.req.path.startsWith('/v1/public/') || c.req.path.startsWith(AUTH_BASE_PATH)) return next()
+    const session = await createAuth(c.env, sendEmail).api.getSession({ headers: c.req.raw.headers })
+    if (!session) return apiError(c, 401, 'signed_out', 'Please sign in again.')
+    const u = session.user as SessionUser & { image?: string | null }
+    c.set('user', { id: u.id, email: u.email, name: u.name, avatarUrl: u.avatarUrl ?? u.image ?? null })
+    await next()
+  })
+
+  app.get('/v1/me', async (c) => {
+    const user = c.get('user')
+    const workspaces = await listUserWorkspaces(createDb(c.env.DB), user.id)
+    return c.json({ user, workspaces })
+  })
 
   app.notFound((c) => apiError(c, 404, 'not_found', 'We could not find that.'))
   app.onError((err, c) => {

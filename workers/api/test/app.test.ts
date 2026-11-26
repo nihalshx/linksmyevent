@@ -11,7 +11,7 @@ describe('api', () => {
   })
 
   it('returns the standard error shape for unknown routes', async () => {
-    const res = await createApp().request('/v1/nope', {}, env)
+    const res = await createApp().request('/nope', {}, env)
     expect(res.status).toBe(404)
     expect(await res.json()).toEqual({ error: { code: 'not_found', message: 'We could not find that.' } })
   })

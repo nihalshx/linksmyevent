@@ -342,3 +342,7 @@ export async function isFlagOn(db: DB, key: string): Promise<boolean> {
     .get()
   return row?.enabled ?? false
 }
+
+export async function touchLastLogin(db: DB, userId: string, at = new Date()) {
+  await db.update(schema.users).set({ lastLoginAt: at }).where(eq(schema.users.id, userId))
+}

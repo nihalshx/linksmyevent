@@ -1,0 +1,10 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+BETTER_AUTH_SECRET=change-me-to-a-long-random-string
+# Google sign-in (Google Cloud console > OAuth client, redirect URI http://localhost:8787/v1/auth/callback/google)
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# Leave empty in dev: sign-in codes are printed in the terminal instead of emailed.
+RESEND_API_KEY=
+# Leave empty in dev to skip Turnstile. Test keys: https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+TURNSTILE_SECRET_KEY=
+IP_HASH_SALT=change-me

@@ -1,4 +1,6 @@
 # Linksmyevent API (api.linksmyevent.com)
+# Secrets (wrangler secret put): BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
+# RESEND_API_KEY, TURNSTILE_SECRET_KEY, IP_HASH_SALT. Locally: copy .dev.vars.example to .dev.vars.
 # Top level = local dev. IDs below are placeholders: replace with the real IDs from
 # `wrangler d1 create`, `wrangler kv namespace create`, `wrangler r2 bucket create`.
 name = "lme-api-dev"
@@ -9,6 +11,9 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 ENVIRONMENT = "dev"
 APP_ORIGIN = "http://localhost:5173"
+API_ORIGIN = "http://localhost:8787"
+COOKIE_DOMAIN = ""
+TURNSTILE_SITE_KEY = ""
 
 [[d1_databases]]
 binding = "DB"
@@ -35,6 +40,9 @@ routes = [{ pattern = "api.staging.linksmyevent.com", custom_domain = true }]
 [env.staging.vars]
 ENVIRONMENT = "staging"
 APP_ORIGIN = "https://app.staging.linksmyevent.com"
+API_ORIGIN = "https://api.staging.linksmyevent.com"
+COOKIE_DOMAIN = ".staging.linksmyevent.com"
+TURNSTILE_SITE_KEY = "REPLACE_WITH_TURNSTILE_SITE_KEY"
 
 [[env.staging.d1_databases]]
 binding = "DB"
@@ -58,6 +66,9 @@ routes = [{ pattern = "api.linksmyevent.com", custom_domain = true }]
 [env.production.vars]
 ENVIRONMENT = "production"
 APP_ORIGIN = "https://app.linksmyevent.com"
+API_ORIGIN = "https://api.linksmyevent.com"
+COOKIE_DOMAIN = ".linksmyevent.com"
+TURNSTILE_SITE_KEY = "REPLACE_WITH_TURNSTILE_SITE_KEY"
 
 [[env.production.d1_databases]]
 binding = "DB"
