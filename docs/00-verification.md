@@ -51,12 +51,26 @@ Done in order from `phase-1-mvp.md` (schema approved by the owner after the firs
 | 1.7 Royal + starter kit | `templates/royal`, `packages/template-kit` (base template, preview server, sample photos) | `pnpm template:dev templates/royal` |
 | 1.8 Checker | all 9 checks with a JSON report; Royal and the starter pass; broken fixture fails | `pnpm template:check templates/royal` |
 | 1.9 RSVP | `POST /_rsvp` on the event host → API: Turnstile, rate limit, validation against the published page, duplicate rule, thank-you | submit the form on the Royal page |
+| 1.10 App shell | `apps/app`: React 19, Vite, React Router, TanStack Query; bottom tabs on phones, sidebar on desktop; toasts, loading and error states | `pnpm --filter @linksmyevent/app dev` |
+| 1.11 Sign-in | Google, or a 6-digit email code (Turnstile when configured) | `/signin` |
+| 1.12 Setup | occasion → names and date → functions → link name → design → "Your page is ready" with confetti and WhatsApp share; saved at every step | `/setup` |
+| 1.13 Maps links | `POST /v1/maps/resolve`: Google hosts only, one redirect hop, never blocks saving | add a function with a Maps link |
+| 1.14 Home | link card, replies bar, remind, headcount per function, food, to-do, notes from guests | `/` |
+| 1.15 My page | drag to reorder (touch and keyboard), show/hide, a form per section, change design and colours, live preview, publish | `/page` |
+| 1.16 Photos | resized to WebP on the phone, upload with progress, cover, reorder, delete | `/photos` |
+| 1.17 Guests | list, search, filters, new-from-the-page linking, headcount and food, one-tap WhatsApp reminders with Next guest | `/guests` |
+| 1.18 Share & QR | copy, share sheet, editable WhatsApp message, QR as PNG and an A6 card PDF | `/share` |
 | 1.22 Marketing site | Home, Designs, Pricing, legal, contact, 404; SEO and OG | `pnpm --filter @linksmyevent/site dev` |
 | 1.22b Speed and SEO in CI | SEO/weight checker, size-limit, link checker, Lighthouse CI | see `apps/site/package.json` scripts |
 
 Measured: marketing pages score 100/100/100/100 on Lighthouse mobile; Royal and the starter template score 99 performance and 100 accessibility; the guest page script is 1.6 KB plus 30 KB for the animation engine (gzip).
 
 ## Found while building (and fixed)
+
+- The app cached "no pages yet" before setup and sent new couples back to the first setup screen after finishing. It now waits for the fresh list.
+- Publishing set "last edited" a few milliseconds after "published", so the app always said there were unpublished changes. Publishing and changing the link no longer count as edits.
+- Photos are served by `api.` to `app.`; the API's default security header blocked them. It now allows same-site, and the sandboxed editor preview (which can't send the cookie) gets signed links that expire after an hour.
+- Screens faded in from opacity 0, which Chrome doesn't count as a first paint. They now start at 1%. With fonts self-hosted and preloaded, the sign-in screens score 100/100/100 on Lighthouse with no layout shift.
 
 - D1 allows at most 100 bound values per statement. Bulk inserts (guest import in phase 2) must be chunked; `chunk()` and `D1_MAX_BOUND_VALUES` are in `packages/db`.
 - A page cached before a deploy could load a newer page script. The render cache key now includes the deployment version, and the page script loads the presets by relative URL.
@@ -65,8 +79,10 @@ Measured: marketing pages score 100/100/100/100 on Lighthouse mobile; Royal and 
 
 ## Open decisions (owner)
 
+0. **How fast a publish reaches guests.** The phase 1 check says "publish updates the live page within seconds". Published pages live in Workers KV, whose reads are cached at each location for at least 30 seconds, so guests elsewhere can see the old page for up to about a minute (the app now says so). Getting to seconds everywhere would mean reading the page version from a Durable Object on every visit. Recommendation: keep KV for phase 1.
+
 1. **WhatsApp preview image without a cover photo.** The spec asks for "a plain image with the names". Drawing text into a PNG inside a Worker needs an image library (satori/resvg, several hundred KB of WASM). Today: cover photo if there is one, otherwise the template's own `assets/og.png`; the title (with the names) still shows in the preview. Approve adding the library, or keep this.
 2. Export the approved screens into `docs/designs/` (M1), and share plan prices (M2).
 3. Real services to connect before staging: Cloudflare (D1/KV/R2 IDs in the wrangler files), Google OAuth client, Resend domain, Turnstile site and secret keys, Google Maps Embed key.
 
-Next tasks in order: 1.10 app shell, 1.11 sign-in screens, 1.12 setup flow, 1.13 Maps link resolving, 1.14 Home, 1.15 My page editor, 1.16 Photos, 1.17 Guests, 1.18 Share and QR.
+Next tasks in order: 1.19 launch templates (design team), 1.20 staff access, 1.21 admin screens, 1.23 safety and legal, 1.24 reliability, 1.25 beta launch.

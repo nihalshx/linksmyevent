@@ -1,0 +1,215 @@
+/**
+ * The main couple flow, end to end in a real browser (phase 1: "a new user goes from sign-in to a
+ * live page in under 5 minutes on a phone"). Needs the dev servers running:
+ *   API (8787, logs to $API_LOG), render (8788), app (5173), with `pnpm dev:data` done.
+ *   API_LOG=/path/to/api.log SHOTS=/tmp/shots node e2e/couple-flow.mjs
+ */
+import { readFileSync, mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { chromium } from 'playwright'
+
+const APP = process.env.APP_URL ?? 'http://localhost:5173'
+const LOG = process.env.API_LOG
+const SHOTS = process.env.SHOTS
+const PHOTO = new URL('../packages/template-kit/sample-photos/med_sample0003/1600.webp', import.meta.url)
+  .pathname
+const email = `couple-${Date.now()}@example.com`
+if (SHOTS) mkdirSync(SHOTS, { recursive: true })
+
+const started = Date.now()
+const step = (msg) => console.log(`${((Date.now() - started) / 1000).toFixed(1).padStart(5)}s  ${msg}`)
+const fail = (msg) => {
+  console.error(`FAIL: ${msg}`)
+  process.exitCode = 1
+}
+const shot = async (page, name) =>
+  SHOTS && page.screenshot({ path: join(SHOTS, `${name}.png`), fullPage: true })
+
+async function latestCode(after) {
+  for (let i = 0; i < 40; i++) {
+    const text = readFileSync(LOG, 'utf8').slice(after)
+    const m = [...text.matchAll(/sign-in code is (\d{3}) (\d{3})/g)].at(-1)
+    if (m) return m[1] + m[2]
+    await new Promise((r) => setTimeout(r, 250))
+  }
+  throw new Error('no sign-in code in the API log')
+}
+
+const browser = await chromium.launch()
+const context = await browser.newContext({
+  viewport: { width: 390, height: 844 },
+  deviceScaleFactor: 1,
+  hasTouch: true,
+  isMobile: true,
+})
+const page = await context.newPage()
+const errors = []
+page.on('pageerror', (e) => errors.push(e.message))
+page.on(
+  'console',
+  (m) =>
+    m.type() === 'error' && !/fonts\.g|favicon|401 \(Unauthorized\)/.test(m.text()) && errors.push(m.text()),
+)
+
+try {
+  // ---- 1.11 sign in with an email code ----
+  await page.goto(APP)
+  await page.waitForURL(/\/signin/)
+  await shot(page, '01-signin')
+  const logStart = readFileSync(LOG, 'utf8').length
+  await page.fill('input[type=email]', email)
+  await page.click('text=Email me a code')
+  await page.waitForURL(/\/signin\/code/)
+  await shot(page, '02-code')
+  await page.fill('input[autocomplete="one-time-code"]', await latestCode(logStart))
+  await page.waitForURL(/\/setup/)
+  step('signed in, sent to setup')
+
+  // ---- 1.12 setup ----
+  await shot(page, '03-occasion')
+  await page.click('text=Wedding')
+  await page.fill('label:has-text("Bride’s name") input', 'Anjali')
+  await page.fill('label:has-text("Groom’s name") input', 'Vishnu')
+  await page.fill('label:has-text("The main day") input', '2027-05-07')
+  await page.fill('label:has-text("City") input', 'Thrissur')
+  await shot(page, '04-names')
+  await page.click('button:has-text("Continue")')
+  await page.waitForURL(/\/setup\/functions/)
+  step('page created')
+
+  for (const [name, time, venue, maps] of [
+    ['Haldi', '09:00', 'Anjali’s home', ''],
+    [
+      'Wedding',
+      '10:30',
+      'Guruvayur Temple Hall',
+      'https://www.google.com/maps/place/Guruvayur+Temple/@10.5946,76.0411,17z',
+    ],
+  ]) {
+    await page.click(`.chip-add:has-text("${name}")`)
+    await page.fill('label:has-text("Starts") input', time)
+    await page.fill('label:has-text("Venue name") input', venue)
+    if (maps) {
+      await page.fill('label:has-text("Google Maps link") input', maps)
+      await page.locator('label:has-text("Venue name") input').focus()
+      await page.waitForSelector('text=Map and directions added')
+    }
+    await page.click('button:has-text("Add function")')
+    await page.waitForSelector(`.fn-card:has-text("${name}")`)
+  }
+  await shot(page, '05-functions')
+  await page.click('button:has-text("Continue")')
+  await page.waitForURL(/\/setup\/link/)
+  await page.waitForSelector('text=That link is yours.')
+  await shot(page, '06-link')
+  await page.click('text=Use this link')
+  await page.waitForURL(/\/setup\/design/)
+  await page.waitForSelector('.design-card')
+  await shot(page, '07-design')
+  await page.click('text=Make my page live')
+  await page.waitForURL(/\/setup\/ready/)
+  const url = await page.locator('.link-url').getAttribute('href')
+  await shot(page, '08-ready')
+  step(`page live at ${url} (target: under 5 minutes)`)
+
+  // ---- the guest side: open the page and reply ----
+  const guest = await context.newPage()
+  const res = await guest.goto(url)
+  if (res.status() !== 200) fail(`live page answered ${res.status()}`)
+  await guest.fill('input[name=name]', 'Meera Menon')
+  await guest.fill('input[name=phone]', '98950 12345')
+  await guest.click('button:has-text("Send my reply")')
+  await guest.waitForSelector('text=can’t wait to see you')
+  await guest.close()
+  step('a guest replied on the live page')
+
+  // ---- 1.14 Home ----
+  await page.click('text=Go to Home')
+  await page.waitForSelector('text=/(people are|person is) coming/')
+  await shot(page, '09-home')
+  step('home shows the reply')
+
+  // ---- 1.17 Guests: add, match reply, remind ----
+  await page.click('.tab:has-text("Guests")')
+  await page.waitForSelector('text=New from the page')
+  await page.click('button:has-text("Add to my list")')
+  await page.waitForSelector('.list-row:has-text("Meera Menon") .pill-coming')
+  await page.click('button:has-text("Add")')
+  await page.fill('label:has-text("Name") input', 'Ravi Uncle')
+  await page.fill('label:has-text("WhatsApp number") input', '99887 76655')
+  await page.click('button:has-text("Add guest")')
+  await page.waitForSelector('.list-row:has-text("Ravi Uncle") .pill-waiting')
+  await page.click('button:has-text("Remind 1 waiting on WhatsApp")')
+  const wa = await page.locator('a:has-text("Send on WhatsApp")').getAttribute('href')
+  if (!wa.startsWith('https://wa.me/919988776655?text=')) fail(`reminder link is ${wa}`)
+  await shot(page, '10-guests-remind')
+  step('guest list, reply linked, reminder ready')
+
+  // ---- 1.16 Photos ----
+  await page.click('.tab:has-text("Photos")')
+  await page.setInputFiles('input[type=file]', PHOTO)
+  await page.waitForSelector('.photo img')
+  await page.waitForSelector('.photo-badge:has-text("Cover")')
+  await shot(page, '11-photos')
+  step('photo resized, uploaded and set as cover')
+
+  // ---- 1.15 My page: toggle a section, preview, publish ----
+  await page.click('.tab:has-text("My page")')
+  await page.waitForSelector('.section-row')
+  await page.click('[aria-label="Show Questions on my page"]')
+  await page.click('.section-link:has-text("Questions")')
+  await page.click('text=Add a question')
+  await page.fill('label:has-text("Question") input', 'Is there parking?')
+  await page.fill('label:has-text("Answer") textarea', 'Yes, at the temple.')
+  await page.click('button:has-text("Save")')
+  await page.waitForURL(/\/page$/)
+  await page.click('text=Preview my page')
+  await page.waitForSelector('dialog[open] iframe[title="Preview of your page"]')
+  await page.waitForTimeout(800)
+  await shot(page, '12-preview')
+  await page.click('[aria-label="Close"]')
+  await page.click('button:has-text("Publish changes")')
+  await page.waitForSelector('text=Published. Everyone sees the changes within a minute.')
+  await shot(page, '13-mypage')
+  // Chromium resolves *.localhost; Node's HTTP client doesn't, so read the live page in a tab.
+  // Pages are cached at the edge; a publish reaches everyone within about a minute (KV read cache).
+  const check = await context.newPage()
+  let live = ''
+  for (let i = 0; i < 16 && !live.includes('Is there parking?'); i++) {
+    if (i) await check.waitForTimeout(5000)
+    await check.goto(url)
+    live = await check.content()
+  }
+  await check.close()
+  if (!live.includes('Is there parking?')) fail('published change is not on the live page')
+  if (!/\/_m\/evt_[^/]+\/med_/.test(live)) fail('cover photo is not on the live page')
+  step('section edited, previewed and published; live page updated')
+
+  // ---- 1.18 Share & QR ----
+  await page.goto(`${APP}/share`)
+  await page.waitForSelector('svg.qr')
+  const [pdf] = await Promise.all([page.waitForEvent('download'), page.click('text=A6 card (PDF)')])
+  const bytes = readFileSync(await pdf.path())
+  if (!bytes.subarray(0, 8).toString().startsWith('%PDF-1.4')) fail('PDF download is not a PDF')
+  await shot(page, '14-share')
+  step('QR shown, A6 card PDF downloaded')
+
+  // ---- desktop layout ----
+  await page.setViewportSize({ width: 1440, height: 900 })
+  for (const [path, name] of [
+    ['/', '20-home-desktop'],
+    ['/page', '21-mypage-desktop'],
+    ['/guests', '22-guests-desktop'],
+  ]) {
+    await page.goto(APP + path)
+    await page.waitForTimeout(1200)
+    await shot(page, name)
+  }
+} catch (e) {
+  fail(e.message)
+  await shot(page, 'zz-failure')
+} finally {
+  if (errors.length) console.log('page errors:', JSON.stringify(errors, null, 1))
+  await browser.close()
+  console.log(process.exitCode ? 'Couple flow FAILED' : 'Couple flow passed')
+}

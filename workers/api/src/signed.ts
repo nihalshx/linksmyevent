@@ -1,0 +1,40 @@
+/**
+ * Short-lived signed links for draft photos in the editor preview. The preview runs in a
+ * sandboxed frame that can't send the session cookie, so photos there use a link that proves
+ * the API made it (HMAC-SHA256) and stops working after an hour.
+ */
+const enc = new TextEncoder()
+
+async function key(secret: string) {
+  return crypto.subtle.importKey(
+    'raw',
+    enc.encode(`media:${secret}`),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify'],
+  )
+}
+
+const toHex = (buf: ArrayBuffer) =>
+  [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
+
+export async function signMedia(secret: string, eventId: string, mediaId: string, exp: number) {
+  return toHex(
+    await crypto.subtle.sign('HMAC', await key(secret), enc.encode(`${eventId}/${mediaId}/${exp}`)),
+  )
+}
+
+export async function verifyMedia(
+  secret: string,
+  eventId: string,
+  mediaId: string,
+  exp: number,
+  sig: string,
+) {
+  if (!Number.isFinite(exp) || exp < Date.now() / 1000 || !/^[0-9a-f]{64}$/.test(sig)) return false
+  const bytes = new Uint8Array(sig.match(/../g)!.map((h) => parseInt(h, 16)))
+  return crypto.subtle.verify('HMAC', await key(secret), bytes, enc.encode(`${eventId}/${mediaId}/${exp}`))
+}
+
+/** Expiry rounded up to the next hour + 1, so the same preview gets the same links (cacheable). */
+export const previewExpiry = (now = Date.now()) => (Math.floor(now / 3_600_000) + 2) * 3600

@@ -27,7 +27,8 @@ async function loadBundle(env: Env, id: string, version: string): Promise<Templa
 }
 
 async function loadSnapshot(env: Env, eventId: string) {
-  return env.KV.get<PublishedSnapshot>(kvKeys.published(eventId), { type: 'json', cacheTtl: 60 })
+  // KV's shortest read cache (30 s): a publish reaches every guest within about a minute.
+  return env.KV.get<PublishedSnapshot>(kvKeys.published(eventId), { type: 'json', cacheTtl: 30 })
 }
 
 async function snapshotFor(c: C): Promise<{ snapshot: PublishedSnapshot | null; pageUrl: string }> {
@@ -35,7 +36,7 @@ async function snapshotFor(c: C): Promise<{ snapshot: PublishedSnapshot | null; 
   const lookup = resolveEvent(url, c.env.ROOT_DOMAIN)
   if (lookup.kind === 'none') return { snapshot: null, pageUrl: '' }
   const key = lookup.kind === 'slug' ? kvKeys.slug(lookup.slug) : kvKeys.host(lookup.host)
-  const eventId = await c.env.KV.get(key, { cacheTtl: 60 })
+  const eventId = await c.env.KV.get(key, { cacheTtl: 30 })
   const snapshot = eventId ? await loadSnapshot(c.env, eventId) : null
   const port = url.port ? `:${url.port}` : ''
   const pageUrl =

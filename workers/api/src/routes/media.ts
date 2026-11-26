@@ -11,6 +11,7 @@ import {
 import type { Hono } from 'hono'
 import type { AppEnv } from '../app'
 import { apiError } from '../errors'
+import { verifyMedia } from '../signed'
 
 const SIZES = [400, 800, 1600] as const
 const MAX_FILE = 8 * 1024 * 1024
@@ -117,6 +118,26 @@ export function registerMediaRoutes(app: Hono<AppEnv>) {
       headers: {
         'Content-Type': object.httpMetadata?.contentType ?? 'image/webp',
         'Cache-Control': 'private, max-age=3600',
+      },
+    })
+  })
+
+  // Signed, expiring links for the editor preview (no cookie there).
+  app.get('/v1/public/media/:eventId/:mediaId/:file', async (c) => {
+    const { eventId, mediaId, file } = c.req.param()
+    const size = file.match(/^(400|800|1600)\.webp$/)?.[1]
+    const exp = Number(c.req.query('exp'))
+    const ok =
+      size && (await verifyMedia(c.env.BETTER_AUTH_SECRET, eventId, mediaId, exp, c.req.query('sig') ?? ''))
+    if (!ok) return apiError(c, 404, 'not_found', 'We could not find that photo.')
+    const media = await getMedia(createDb(c.env.DB), eventId, mediaId)
+    const object = media ? await c.env.MEDIA.get(`${media.r2Key}/${size}.webp`) : null
+    if (!object) return apiError(c, 404, 'not_found', 'We could not find that photo.')
+    return new Response(object.body, {
+      headers: {
+        'Content-Type': object.httpMetadata?.contentType ?? 'image/webp',
+        'Cache-Control': 'private, max-age=3600',
+        'Cross-Origin-Resource-Policy': 'cross-origin',
       },
     })
   })

@@ -148,6 +148,7 @@ describe('publishing', () => {
     expect(res.status).toBe(200)
     event = (await json(res)).event
     expect(event.status).toBe('live')
+    expect(event.hasUnpublishedChanges).toBe(false)
     const snap = await api.kv.get<PublishedSnapshot>(kvKeys.published(event.id), 'json')
     expect(snap).toMatchObject({
       slug: 'priya-rahul',
@@ -160,6 +161,7 @@ describe('publishing', () => {
 
     const moved = await json(await priya.put(`/v1/events/${event.id}/slug`, { slug: 'priya-and-rahul' }))
     expect(moved.event.url).toBe('http://priya-and-rahul.localhost:8788/')
+    expect(moved.event.hasUnpublishedChanges).toBe(false)
     expect(await api.kv.get(kvKeys.slug('priya-rahul'))).toBeNull()
     expect(await api.kv.get(kvKeys.slug('priya-and-rahul'))).toBe(event.id)
 
@@ -315,5 +317,37 @@ describe('Google Maps links (task 1.13)', () => {
   })
   it('rejects links that are not Google Maps', async () => {
     expect((await priya.post('/v1/maps/resolve', { url: 'https://example.com/map' })).status).toBe(400)
+  })
+})
+
+describe('photos in the editor preview', () => {
+  it('uses signed links that work without a cookie and expire', async () => {
+    const f = new FormData()
+    f.set('width', '800')
+    f.set('height', '600')
+    const bytes = new Uint8Array(64)
+    bytes.set(new TextEncoder().encode('RIFF'), 0)
+    bytes.set(new TextEncoder().encode('WEBP'), 8)
+    for (const s of [400, 800, 1600]) f.set(`w${s}`, new File([bytes], 'p.webp', { type: 'image/webp' }))
+    const { media } = await json(await priya.form(`/v1/events/${event.id}/media`, f))
+    const content = structuredClone(event.content)
+    content.album.photos = [media]
+    const html = await (await priya.post(`/v1/events/${event.id}/preview`, { content })).text()
+    const src = html
+      .match(/src="(http:\/\/localhost:8787\/v1\/public\/media\/[^"]+)"/)?.[1]
+      ?.replace(/&amp;/g, '&')
+    expect(src).toBeTruthy()
+    const ok = await api.app.request(src!, {}, api.env)
+    expect(ok.status).toBe(200)
+    expect(ok.headers.get('cross-origin-resource-policy')).toBe('cross-origin')
+    // Change the first signature character (to something it isn't), or this test would pass 15/16 times.
+    const tampered = await api.app.request(
+      src!.replace(/sig=(.)/, (_m, ch: string) => `sig=${ch === '0' ? '1' : '0'}`),
+      {},
+      api.env,
+    )
+    expect(tampered.status).toBe(404)
+    const expired = await api.app.request(src!.replace(/exp=\d+/, 'exp=1000'), {}, api.env)
+    expect(expired.status).toBe(404)
   })
 })

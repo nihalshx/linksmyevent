@@ -1,0 +1,86 @@
+import type { EventContent, MediaRef } from '@linksmyevent/content'
+
+export type Role = 'owner' | 'editor' | 'viewer'
+
+export interface Me {
+  user: { id: string; email: string; name: string; avatarUrl: string | null }
+  workspaces: { id: string; name: string; kind: string; planId: string; role: Role }[]
+}
+
+export interface EventSummaryRow {
+  id: string
+  slug: string
+  title: string
+  occasion: string
+  status: 'draft' | 'live' | 'unpublished' | 'memory' | 'taken_down'
+  mainDate: string
+  url: string
+  role: Role
+}
+
+export interface EventView {
+  id: string
+  slug: string
+  title: string
+  occasion: string
+  status: EventSummaryRow['status']
+  role: Role
+  publishedAt: string | null
+  updatedAt: string
+  url: string
+  hasUnpublishedChanges: boolean
+  content: EventContent
+}
+
+export interface TemplateInfo {
+  id: string
+  name: string
+  tier: 'free' | 'premium'
+  occasions: string[]
+  version: string
+  palettes: { id: string; name: string; vars: Record<string, string> }[]
+  introAnimations: string[]
+}
+
+export type GuestStatus = 'coming' | 'not_coming' | 'maybe' | 'waiting'
+
+export interface Reply {
+  id: string
+  guestId: string | null
+  name: string
+  phone: string | null
+  attending: 'yes' | 'no' | 'maybe'
+  guestCount: number
+  food: string | null
+  message: string | null
+  updatedAt: string
+  functions: { functionId: string; attending: boolean; count: number }[]
+}
+
+export interface Guest {
+  id: string
+  name: string
+  phone: string | null
+  partySize: number
+  notes: string | null
+  status: GuestStatus
+  reply: Reply | null
+  lastRemindedAt: string | null
+}
+
+export interface GuestsResponse {
+  guests: Guest[]
+  fromPage: Reply[]
+  summary: {
+    replies: number
+    coming: number
+    notComing: number
+    maybe: number
+    invited: number
+    waiting: number
+    perFunction: Record<string, { coming: number; notComing: number }>
+    food: Record<string, number>
+  }
+}
+
+export type { EventContent, MediaRef }

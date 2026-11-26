@@ -41,6 +41,7 @@ import { z } from 'zod'
 import type { AppEnv } from '../app'
 import type { Env } from '../env'
 import { apiError } from '../errors'
+import { previewExpiry, signMedia } from '../signed'
 
 type C = Context<AppEnv>
 
@@ -316,6 +317,18 @@ export function registerEventRoutes(app: Hono<AppEnv>) {
       return apiError(c, 409, 'design_unavailable', 'That design is not available right now.')
     const api = c.env.API_ORIGIN
     const render = c.env.RENDER_ORIGIN
+    // Sign every photo the page may show (the renderer's mediaUrl is synchronous).
+    const exp = previewExpiry()
+    const refs = [content.cover.photo, content.story?.photo, ...content.album.photos].filter(
+      (m) => m !== undefined,
+    )
+    const sigs = new Map(
+      await Promise.all(
+        refs.map(
+          async (m) => [m.id, await signMedia(c.env.BETTER_AUTH_SECRET, row.event.id, m.id, exp)] as const,
+        ),
+      ),
+    )
     const html = renderEventPage({
       bundle,
       content,
@@ -329,7 +342,8 @@ export function registerEventRoutes(app: Hono<AppEnv>) {
         runtimeBase: `${render}/_lme`,
         icsBase: `${render}/_ics/${row.event.id}`,
         reportUrl: '#',
-        mediaUrl: (ref, w) => `${api}/v1/events/${row.event.id}/media/${ref.id}/${w}.webp`,
+        mediaUrl: (ref, w) =>
+          `${api}/v1/public/media/${row.event.id}/${ref.id}/${w}.webp?exp=${exp}&sig=${sigs.get(ref.id) ?? ''}`,
         preview: true,
       },
     })

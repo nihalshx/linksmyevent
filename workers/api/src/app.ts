@@ -35,7 +35,13 @@ export function createApp(deps: AppDeps = {}) {
   const sendEmail = deps.sendEmail ?? sendWithResend
   const app = new Hono<AppEnv>()
 
-  app.use('*', secureHeaders())
+  // Runs last: signed preview photos are shown inside a sandboxed frame (an opaque origin).
+  app.use('/v1/public/media/*', async (c, next) => {
+    await next()
+    c.res.headers.set('Cross-Origin-Resource-Policy', 'cross-origin')
+  })
+  // same-site: the app (app.) shows photos served by the API (api.).
+  app.use('*', secureHeaders({ crossOriginResourcePolicy: 'same-site' }))
 
   // The couple app (another origin) calls the API with the session cookie.
   app.use('/v1/*', async (c, next) => {

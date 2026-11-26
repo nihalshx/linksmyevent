@@ -1,0 +1,652 @@
+import {
+  FUNCTION_SUGGESTIONS,
+  OCCASION_LABELS,
+  OCCASIONS,
+  type EventContent,
+  type EventFunction,
+  type Occasion,
+} from '@linksmyevent/content'
+import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { Navigate, Route, Routes, useNavigate, useSearchParams } from 'react-router'
+import { Confetti } from '../../components/Confetti'
+import { DesignCard, PaletteDots, sortForOccasion } from '../../components/DesignPicker'
+import { TextField } from '../../components/Field'
+import { FunctionSheet } from '../../components/FunctionSheet'
+import { Icon, Logo } from '../../components/Icon'
+import { Preview } from '../../components/Preview'
+import { Sheet } from '../../components/Sheet'
+import { ErrorState, Loading, errorMessage } from '../../components/States'
+import { useToast } from '../../components/Toast'
+import { api, ApiError } from '../../lib/api'
+import { rememberEvent, useEvent, usePublish, useSaveContent, useTemplates } from '../../lib/queries'
+import { formatWhen } from '../../lib/time'
+import type { EventView } from '../../lib/types'
+import { inviteMessage, names, whatsappUrl } from '../../lib/words'
+
+const STEPS = ['', 'names', 'functions', 'link', 'design', 'ready'] as const
+
+const TILES: Record<Occasion, { emoji: string; hint: string }> = {
+  wedding: { emoji: '💍', hint: 'Haldi to reception' },
+  engagement: { emoji: '💐', hint: 'Roka, ring ceremony' },
+  birthday: { emoji: '🎂', hint: 'Any age' },
+  baby_shower: { emoji: '🍼', hint: 'Godh bharai, valakappu' },
+  anniversary: { emoji: '🥂', hint: 'Years together' },
+  festive: { emoji: '🪔', hint: 'Diwali, Onam, Christmas, Eid' },
+  other: { emoji: '✨', hint: 'Anything else' },
+}
+
+function Frame({
+  step,
+  title,
+  sub,
+  children,
+  back,
+}: {
+  step: number
+  title: ReactNode
+  sub?: ReactNode
+  children: ReactNode
+  back?: string
+}) {
+  const navigate = useNavigate()
+  return (
+    <div className="setup">
+      <header className="setup-top">
+        {back !== undefined ? (
+          <button type="button" className="icon-btn" onClick={() => navigate(back)} aria-label="Back">
+            <Icon name="back" />
+          </button>
+        ) : (
+          <Logo />
+        )}
+        <div className="dots" aria-label={`Step ${step + 1} of ${STEPS.length}`} role="img">
+          {STEPS.map((s, i) => (
+            <i key={s} data-on={i <= step ? '' : undefined} data-current={i === step ? '' : undefined} />
+          ))}
+        </div>
+      </header>
+      <main className="setup-main screen" key={step}>
+        <div className="stack" style={{ gap: 8 }}>
+          <h1>{title}</h1>
+          {sub && <p className="muted">{sub}</p>}
+        </div>
+        {children}
+      </main>
+    </div>
+  )
+}
+
+/** 1. What are you celebrating? */
+function OccasionStep() {
+  const navigate = useNavigate()
+  return (
+    <Frame
+      step={0}
+      title="What are you celebrating?"
+      sub="We’ll set up the right functions and questions for you."
+    >
+      <div className="tiles">
+        {OCCASIONS.map((o) => (
+          <button key={o} type="button" className="tile" onClick={() => navigate(`/setup/names?o=${o}`)}>
+            <span className="tile-emoji" aria-hidden="true">
+              {TILES[o].emoji}
+            </span>
+            <strong>{OCCASION_LABELS[o]}</strong>
+            <span className="xs muted">{TILES[o].hint}</span>
+          </button>
+        ))}
+      </div>
+    </Frame>
+  )
+}
+
+const ASK: Record<Occasion, { title: string; primary: string; secondary?: string }> = {
+  wedding: { title: 'Who’s getting married?', primary: 'Bride’s name', secondary: 'Groom’s name' },
+  engagement: { title: 'Who’s getting engaged?', primary: 'First name', secondary: 'Second name' },
+  anniversary: { title: 'Whose anniversary is it?', primary: 'First name', secondary: 'Second name' },
+  birthday: { title: 'Whose birthday is it?', primary: 'Name' },
+  baby_shower: { title: 'Who is the baby shower for?', primary: 'Mother-to-be’s name' },
+  festive: { title: 'Who’s hosting?', primary: 'Your name or family name' },
+  other: { title: 'Whose celebration is it?', primary: 'Name' },
+}
+
+/** 2. Names and the main date. The page is created here, so nothing is lost if they leave. */
+function NamesStep() {
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const qc = useQueryClient()
+  const eventId = params.get('e')
+  const existing = useEvent(eventId)
+  const occasion = (existing.data?.content.occasion ?? params.get('o') ?? 'wedding') as Occasion
+  const ask = ASK[occasion] ?? ASK.other
+  const save = useSaveContent(eventId)
+  const [form, setForm] = useState({ primary: '', secondary: '', hosts: '', mainDate: '', city: '' })
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    const c = existing.data?.content
+    if (c)
+      setForm({
+        primary: c.people.primary,
+        secondary: c.people.secondary ?? '',
+        hosts: c.people.hosts ?? '',
+        mainDate: c.mainDate,
+        city: c.city ?? '',
+      })
+  }, [existing.data])
+
+  if (!OCCASIONS.includes(occasion)) return <Navigate to="/setup" replace />
+  const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
+    setForm((f) => ({ ...f, [k]: e.target.value }))
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    const next: Record<string, string> = {}
+    if (!form.primary.trim()) next.primary = 'Please add a name.'
+    if (ask.secondary && !form.secondary.trim()) next.secondary = 'Please add the second name.'
+    if (!form.mainDate) next.mainDate = 'Please pick the date. You can change it later.'
+    setErrors(next)
+    if (Object.keys(next).length) return
+    setBusy(true)
+    try {
+      let id = eventId
+      if (id && existing.data) {
+        const c = structuredClone(existing.data.content)
+        c.people = {
+          primary: form.primary.trim(),
+          ...(form.secondary.trim() ? { secondary: form.secondary.trim() } : {}),
+          ...(form.hosts.trim() ? { hosts: form.hosts.trim() } : {}),
+        }
+        c.mainDate = form.mainDate
+        c.city = form.city.trim() || undefined
+        await save.mutateAsync(c)
+      } else {
+        const res = await api<{ event: EventView }>('/v1/events', {
+          method: 'POST',
+          json: {
+            occasion,
+            primary: form.primary,
+            secondary: form.secondary || undefined,
+            hosts: form.hosts || undefined,
+            mainDate: form.mainDate,
+            city: form.city || undefined,
+          },
+        })
+        id = res.event.id
+        qc.setQueryData(['event', id], res.event)
+        rememberEvent(id)
+        void qc.invalidateQueries({ queryKey: ['events'] })
+      }
+      navigate(`/setup/functions?e=${id}`)
+    } catch (err) {
+      setErrors({ form: errorMessage(err) })
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Frame
+      step={1}
+      title={ask.title}
+      sub="You can change any of this later."
+      back={eventId ? undefined : '/setup'}
+    >
+      <form className="stack" onSubmit={submit} noValidate>
+        <TextField
+          label={ask.primary}
+          value={form.primary}
+          onChange={set('primary')}
+          error={errors.primary}
+          autoComplete="off"
+          maxLength={80}
+          autoFocus
+        />
+        {ask.secondary && (
+          <TextField
+            label={ask.secondary}
+            value={form.secondary}
+            onChange={set('secondary')}
+            error={errors.secondary}
+            autoComplete="off"
+            maxLength={80}
+          />
+        )}
+        {(occasion === 'wedding' || occasion === 'engagement') && (
+          <TextField
+            label="Blessings line (optional)"
+            placeholder="With the blessings of the Menon and Nair families"
+            value={form.hosts}
+            onChange={set('hosts')}
+            maxLength={200}
+          />
+        )}
+        <TextField
+          label="The main day"
+          type="date"
+          value={form.mainDate}
+          onChange={set('mainDate')}
+          error={errors.mainDate}
+        />
+        <TextField
+          label="City (optional)"
+          placeholder="Kochi"
+          value={form.city}
+          onChange={set('city')}
+          maxLength={80}
+        />
+        {errors.form && <p className="error">{errors.form}</p>}
+        <div className="setup-cta">
+          <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy}>
+            {busy ? 'Saving…' : 'Continue'}
+          </button>
+        </div>
+      </form>
+    </Frame>
+  )
+}
+
+function useSetupEvent() {
+  const [params] = useSearchParams()
+  const id = params.get('e')
+  return { id, event: useEvent(id) }
+}
+
+/** 3. Functions, each with its own time, venue and Google Maps link. */
+function FunctionsStep() {
+  const { id, event } = useSetupEvent()
+  const navigate = useNavigate()
+  const save = useSaveContent(id)
+  const toast = useToast()
+  const [editing, setEditing] = useState<Partial<EventFunction> | null>(null)
+  if (!id) return <Navigate to="/setup" replace />
+  if (event.isLoading) return <Loading />
+  if (event.error || !event.data) return <ErrorState error={event.error} retry={() => event.refetch()} />
+  const content = event.data.content
+  const fns = content.functions
+  const suggestions = FUNCTION_SUGGESTIONS[content.occasion]
+    .filter((s) => !fns.some((f) => f.name.toLowerCase() === s.toLowerCase()))
+    .slice(0, 6)
+
+  async function store(next: EventFunction[]) {
+    const c: EventContent = {
+      ...content,
+      functions: [...next].sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
+    }
+    try {
+      await save.mutateAsync(c)
+      setEditing(null)
+    } catch (e) {
+      toast(errorMessage(e), 'error')
+    }
+  }
+
+  return (
+    <Frame
+      step={2}
+      title={content.occasion === 'wedding' ? 'Add your functions' : 'When and where?'}
+      sub="Each one gets its own time, venue, map and directions on your page."
+      back={`/setup/names?e=${id}`}
+    >
+      {fns.length > 0 && (
+        <ul className="stack" style={{ gap: 10 }}>
+          {fns.map((f) => (
+            <li key={f.id}>
+              <button type="button" className="card fn-card" onClick={() => setEditing(f)}>
+                <div className="spread">
+                  <h3>{f.name}</h3>
+                  <Icon name="edit" size={20} />
+                </div>
+                <p className="small muted row">
+                  <Icon name="clock" size={16} /> {formatWhen(f.startsAt, content.timeZone)}
+                </p>
+                <p className="small muted row">
+                  <Icon name="pin" size={16} /> {f.venueName}
+                  {f.mapPlace ? ' · map added' : ''}
+                </p>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="stack" style={{ gap: 10 }}>
+        <p className="label">{fns.length ? 'Add another' : 'Tap to add'}</p>
+        <div className="row-wrap">
+          {suggestions.map((s) => (
+            <button key={s} type="button" className="chip chip-add" onClick={() => setEditing({ name: s })}>
+              <Icon name="plus" size={16} /> {s}
+            </button>
+          ))}
+          <button type="button" className="chip chip-add" onClick={() => setEditing({})}>
+            <Icon name="plus" size={16} /> Something else
+          </button>
+        </div>
+      </div>
+      <div className="setup-cta">
+        <button
+          type="button"
+          className="btn btn-primary btn-lg btn-block"
+          disabled={!fns.length}
+          onClick={() => navigate(`/setup/link?e=${id}`)}
+        >
+          Continue
+        </button>
+        {!fns.length && (
+          <p className="hint" style={{ textAlign: 'center' }}>
+            Add at least one so guests know when and where.
+          </p>
+        )}
+      </div>
+      <FunctionSheet
+        open={editing !== null}
+        initial={editing}
+        defaultDate={content.mainDate}
+        timeZone={content.timeZone}
+        onClose={() => setEditing(null)}
+        onSave={(fn) => store([...fns.filter((f) => f.id !== fn.id), fn])}
+        onDelete={editing?.id ? () => store(fns.filter((f) => f.id !== editing.id)) : undefined}
+      />
+    </Frame>
+  )
+}
+
+interface SlugCheck {
+  slug: string
+  available: boolean
+  message: string
+  suggestions: string[]
+  url: string | null
+}
+
+/** 4. Choose your link name, checked as they type. */
+function LinkStep() {
+  const { id, event } = useSetupEvent()
+  const navigate = useNavigate()
+  const qc = useQueryClient()
+  const [value, setValue] = useState('')
+  const [check, setCheck] = useState<SlugCheck | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (event.data && !value) setValue(event.data.slug)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [event.data])
+
+  useEffect(() => {
+    if (!id || !value) return setCheck(null)
+    const ctrl = new AbortController()
+    const t = setTimeout(() => {
+      api<SlugCheck>(`/v1/slugs/${encodeURIComponent(value.toLowerCase())}?eventId=${id}`, {
+        signal: ctrl.signal,
+      })
+        .then(setCheck)
+        .catch(() => {})
+    }, 350)
+    return () => {
+      clearTimeout(t)
+      ctrl.abort()
+    }
+  }, [value, id])
+
+  if (!id) return <Navigate to="/setup" replace />
+  if (event.isLoading) return <Loading />
+  if (!event.data) return <ErrorState error={event.error} />
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    if (!check?.available) return setError(check?.message ?? 'Please choose a link name.')
+    setBusy(true)
+    try {
+      const res = await api<{ event: EventView }>(`/v1/events/${id}/slug`, {
+        method: 'PUT',
+        json: { slug: check.slug },
+      })
+      qc.setQueryData(['event', id], res.event)
+      navigate(`/setup/design?e=${id}`)
+    } catch (err) {
+      setBusy(false)
+      setError(errorMessage(err))
+    }
+  }
+
+  const host = event.data.url.replace(/^https?:\/\/[^.]+\./, '').replace(/\/$/, '')
+  return (
+    <Frame
+      step={3}
+      title="Choose your link name"
+      sub="This is the link your guests will open. Keep it short and easy to say."
+      back={`/setup/functions?e=${id}`}
+    >
+      <form className="stack" onSubmit={submit} noValidate>
+        <label className="field">
+          <span>Your link</span>
+          <span className="prefix-input">
+            <input
+              value={value}
+              onChange={(e) => {
+                setError(null)
+                setValue(e.target.value.toLowerCase().replace(/\s+/g, '-'))
+              }}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={40}
+              aria-describedby="slug-status"
+            />
+            <span className="suffix">.{host}</span>
+          </span>
+        </label>
+        <div id="slug-status" aria-live="polite">
+          {check &&
+            (check.available ? (
+              <p className="ok row">
+                <Icon name="check" size={18} /> {check.message}
+              </p>
+            ) : (
+              <p className="error">{check.message}</p>
+            ))}
+        </div>
+        {check && !check.available && check.suggestions.length > 0 && (
+          <div className="stack" style={{ gap: 8 }}>
+            <p className="label">These are free</p>
+            <div className="row-wrap">
+              {check.suggestions.map((s) => (
+                <button key={s} type="button" className="chip" onClick={() => setValue(s)}>
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {error && <p className="error">{error}</p>}
+        <div className="setup-cta">
+          <button
+            type="submit"
+            className="btn btn-primary btn-lg btn-block"
+            disabled={busy || !check?.available}
+          >
+            {busy ? 'Saving…' : 'Use this link'}
+          </button>
+        </div>
+      </form>
+    </Frame>
+  )
+}
+
+/** 5. Pick a design, shown with their own names. Publishing happens here. */
+function DesignStep() {
+  const { id, event } = useSetupEvent()
+  const navigate = useNavigate()
+  const templates = useTemplates()
+  const save = useSaveContent(id)
+  const publish = usePublish(id)
+  const toast = useToast()
+  const [choice, setChoice] = useState<{ templateId: string; palette: string } | null>(null)
+  const [previewing, setPreviewing] = useState(false)
+  const sorted = useMemo(
+    () => (templates.data && event.data ? sortForOccasion(templates.data, event.data.content.occasion) : []),
+    [templates.data, event.data],
+  )
+
+  useEffect(() => {
+    if (!event.data || !templates.data || choice) return
+    const look = event.data.content.look
+    const t = templates.data.find((x) => x.id === look.templateId) ?? templates.data[0]
+    if (t)
+      setChoice({
+        templateId: t.id,
+        palette: t.palettes.find((p) => p.id === look.palette)?.id ?? t.palettes[0]!.id,
+      })
+  }, [event.data, templates.data, choice])
+
+  if (!id) return <Navigate to="/setup" replace />
+  if (event.isLoading || templates.isLoading) return <Loading />
+  if (!event.data || !templates.data) return <ErrorState error={event.error ?? templates.error} />
+  const content = event.data.content
+  const current = templates.data.find((t) => t.id === choice?.templateId)
+  const withChoice: EventContent = choice ? { ...content, look: { ...content.look, ...choice } } : content
+
+  async function finish() {
+    if (!choice) return
+    try {
+      await save.mutateAsync(withChoice)
+      await publish.mutateAsync()
+      navigate(`/setup/ready?e=${id}`)
+    } catch (e) {
+      toast(e instanceof ApiError ? e.message : errorMessage(e), 'error')
+    }
+  }
+
+  return (
+    <Frame
+      step={4}
+      title="Pick a design"
+      sub="Made by our design team. You can change it any time without losing anything."
+      back={`/setup/link?e=${id}`}
+    >
+      <div className="designs">
+        {sorted.map((t) => (
+          <DesignCard
+            key={t.id}
+            template={t}
+            content={content}
+            palette={choice?.templateId === t.id ? choice.palette : t.palettes[0]!.id}
+            selected={choice?.templateId === t.id}
+            onSelect={() => setChoice({ templateId: t.id, palette: t.palettes[0]!.id })}
+          />
+        ))}
+      </div>
+      {current && choice && (
+        <div className="stack" style={{ gap: 8 }}>
+          <p className="label">Colours</p>
+          <PaletteDots
+            template={current}
+            value={choice.palette}
+            onChange={(palette) => setChoice({ ...choice, palette })}
+          />
+        </div>
+      )}
+      <div className="setup-cta">
+        <button
+          type="button"
+          className="btn btn-secondary btn-block"
+          onClick={() => setPreviewing(true)}
+          disabled={!choice}
+        >
+          <Icon name="eye" /> See it full size
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary btn-lg btn-block"
+          onClick={finish}
+          disabled={!choice || save.isPending || publish.isPending}
+        >
+          {save.isPending || publish.isPending ? 'Making your page…' : 'Make my page live'}
+        </button>
+      </div>
+      <Sheet open={previewing} onClose={() => setPreviewing(false)} title="Preview" wide>
+        <Preview eventId={id} content={withChoice} />
+      </Sheet>
+    </Frame>
+  )
+}
+
+/** 6. Your page is ready: confetti and the WhatsApp share. */
+function ReadyStep() {
+  const { id, event } = useSetupEvent()
+  const navigate = useNavigate()
+  const toast = useToast()
+  if (!id) return <Navigate to="/setup" replace />
+  if (!event.data) return <Loading />
+  const { url, content } = event.data
+  rememberEvent(id)
+  return (
+    <div className="setup">
+      <Confetti />
+      <main className="setup-main screen ready">
+        <div className="ready-mark" aria-hidden="true">
+          <Icon name="check" size={40} />
+        </div>
+        <div className="stack" style={{ gap: 8, textAlign: 'center' }}>
+          <h1>
+            Your page is <span className="accent">ready</span>
+          </h1>
+          <p className="muted">{names(content)}, share this link with your family and friends.</p>
+        </div>
+        <div className="card link-card">
+          <a href={url} target="_blank" rel="noreferrer" className="link-url">
+            {url.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+          </a>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() =>
+              navigator.clipboard?.writeText(url).then(
+                () => toast('Link copied'),
+                () => toast('Copy didn’t work. Press and hold the link instead.', 'error'),
+              )
+            }
+          >
+            <Icon name="copy" /> Copy
+          </button>
+        </div>
+        <a
+          className="btn btn-whatsapp btn-lg btn-block"
+          href={whatsappUrl(inviteMessage(content, url))}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <Icon name="chat" /> Share on WhatsApp
+        </a>
+        <div className="row" style={{ width: '100%' }}>
+          <a className="btn btn-secondary btn-block" href={url} target="_blank" rel="noreferrer">
+            <Icon name="eye" /> See my page
+          </a>
+          <button
+            type="button"
+            className="btn btn-dark btn-block"
+            onClick={() => navigate('/', { replace: true })}
+          >
+            Go to Home
+          </button>
+        </div>
+      </main>
+    </div>
+  )
+}
+
+export default function Setup() {
+  return (
+    <Routes>
+      <Route index element={<OccasionStep />} />
+      <Route path="names" element={<NamesStep />} />
+      <Route path="functions" element={<FunctionsStep />} />
+      <Route path="link" element={<LinkStep />} />
+      <Route path="design" element={<DesignStep />} />
+      <Route path="ready" element={<ReadyStep />} />
+      <Route path="*" element={<Navigate to="/setup" replace />} />
+    </Routes>
+  )
+}

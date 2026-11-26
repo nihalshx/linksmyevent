@@ -34,8 +34,12 @@ export async function listEventsForUser(db: DB, userId: string) {
     .all()
 }
 
+/** A new link is not an edit to the page: keep updatedAt so "unpublished changes" stays correct. */
 export async function setEventSlug(db: DB, eventId: string, slug: string) {
-  await db.update(schema.events).set({ slug }).where(eq(schema.events.id, eventId))
+  await db
+    .update(schema.events)
+    .set({ slug, updatedAt: sql`${schema.events.updatedAt}` as unknown as Date })
+    .where(eq(schema.events.id, eventId))
 }
 
 export async function setEventStatus(
@@ -44,9 +48,12 @@ export async function setEventStatus(
   status: EventStatus,
   publishedAt?: Date | null,
 ) {
+  // Publishing makes the page match the draft, so updatedAt = publishedAt (no "unpublished changes").
+  // Other status changes keep updatedAt as it was.
+  const updatedAt = publishedAt ?? (sql`${schema.events.updatedAt}` as unknown as Date)
   await db
     .update(schema.events)
-    .set(publishedAt === undefined ? { status } : { status, publishedAt })
+    .set(publishedAt === undefined ? { status, updatedAt } : { status, publishedAt, updatedAt })
     .where(eq(schema.events.id, eventId))
 }
 

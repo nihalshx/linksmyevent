@@ -5,6 +5,9 @@
   "description": "The shared content schema: the contract between the editor, API, renderer and every template.",
   "exports": {
     ".": "./src/index.ts",
+    "./readiness": "./src/readiness.ts",
+    "./labels": "./src/labels.ts",
+    "./ids": "./src/ids.ts",
     "./samples/*": "./samples/*"
   },
   "scripts": {

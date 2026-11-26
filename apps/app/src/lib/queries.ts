@@ -1,0 +1,99 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { EventContent } from '@linksmyevent/content'
+import { api } from './api'
+import type { EventSummaryRow, EventView, GuestsResponse, Me, TemplateInfo } from './types'
+
+const CURRENT = 'lme:event'
+
+export function rememberEvent(id: string) {
+  try {
+    localStorage.setItem(CURRENT, id)
+  } catch {
+    /* private mode: we'll pick the latest event instead */
+  }
+}
+function rememberedEvent() {
+  try {
+    return localStorage.getItem(CURRENT)
+  } catch {
+    return null
+  }
+}
+
+export const useMe = () =>
+  useQuery({ queryKey: ['me'], queryFn: () => api<Me>('/v1/me'), retry: false, staleTime: 60_000 })
+
+export const useEvents = () =>
+  useQuery({
+    queryKey: ['events'],
+    queryFn: async () => (await api<{ events: EventSummaryRow[] }>('/v1/events')).events,
+  })
+
+/** The page the couple is working on: the one they last opened, or their most recent. */
+export function useCurrentEventId(): { id: string | null; loading: boolean } {
+  const events = useEvents()
+  const list = events.data ?? []
+  // An empty list from before setup may be cached; wait for the refresh rather than send them back to setup.
+  if (events.isLoading || (events.isFetching && list.length === 0)) return { id: null, loading: true }
+  const remembered = rememberedEvent()
+  const id = list.find((e) => e.id === remembered)?.id ?? list[0]?.id ?? null
+  return { id, loading: false }
+}
+
+export const useEvent = (id: string | null) =>
+  useQuery({
+    queryKey: ['event', id],
+    queryFn: async () => (await api<{ event: EventView }>(`/v1/events/${id}`)).event,
+    enabled: Boolean(id),
+  })
+
+export const useTemplates = () =>
+  useQuery({
+    queryKey: ['templates'],
+    queryFn: async () => (await api<{ templates: TemplateInfo[] }>('/v1/templates')).templates,
+    staleTime: 10 * 60_000,
+  })
+
+export const useGuests = (id: string | null) =>
+  useQuery({
+    queryKey: ['guests', id],
+    queryFn: () => api<GuestsResponse>(`/v1/events/${id}/guests`),
+    enabled: Boolean(id),
+  })
+
+/** Save the whole draft. The server validates it with the shared schema. */
+export function useSaveContent(id: string | null) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (content: EventContent) =>
+      (await api<{ event: EventView }>(`/v1/events/${id}/content`, { method: 'PUT', json: { content } }))
+        .event,
+    // Show the change at once, so a screen opened right after (e.g. editing a section just switched
+    // on) starts from it. Put the old page back if the save fails.
+    onMutate: async (content) => {
+      await qc.cancelQueries({ queryKey: ['event', id] })
+      const before = qc.getQueryData<EventView>(['event', id])
+      if (before) qc.setQueryData<EventView>(['event', id], { ...before, content })
+      return { before }
+    },
+    onError: (_err, _content, ctx) => {
+      if (ctx?.before) qc.setQueryData(['event', id], ctx.before)
+    },
+    onSuccess: (event) => {
+      qc.setQueryData(['event', event.id], event)
+      qc.invalidateQueries({ queryKey: ['events'] })
+    },
+  })
+}
+
+export function usePublish(id: string | null) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async () =>
+      (await api<{ event: EventView }>(`/v1/events/${id}/publish`, { method: 'POST', json: {} })).event,
+    onSuccess: (event) => {
+      qc.setQueryData(['event', event.id], event)
+      qc.invalidateQueries({ queryKey: ['events'] })
+    },
+  })
+}
