@@ -1,0 +1,130 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { Icon, Loading, Logo, type IconName } from '@linksmyevent/ui'
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { api, ApiError } from '../lib/api'
+import { useMe, useOverview } from '../lib/queries'
+import type { Me, Permission } from '../lib/types'
+import { ROLE_LABELS } from '../lib/words'
+
+const NAV: { to: string; label: string; icon: IconName; perm: Permission }[] = [
+  { to: '/', label: 'Overview', icon: 'overview', perm: 'overview.read' },
+  { to: '/people', label: 'People', icon: 'guests', perm: 'users.read' },
+  { to: '/pages', label: 'Pages', icon: 'page', perm: 'events.read' },
+  { to: '/reports', label: 'Reports', icon: 'flag', perm: 'reports.read' },
+  { to: '/designs', label: 'Designs', icon: 'designs', perm: 'templates.read' },
+  { to: '/audit', label: 'Audit log', icon: 'log', perm: 'audit.read' },
+]
+
+export function useSignOut() {
+  const qc = useQueryClient()
+  const navigate = useNavigate()
+  return async () => {
+    await api('/v1/auth/sign-out', { method: 'POST', json: {} }).catch(() => null)
+    qc.clear()
+    navigate('/signin', { replace: true })
+  }
+}
+
+/** Signed in, on the team and past 2-step login; otherwise send them to the right step. */
+export function RequireStaff() {
+  const me = useMe()
+  const location = useLocation()
+  if (me.isPending) return <Loading />
+  if (me.error) {
+    const e = me.error
+    if (e instanceof ApiError && e.status === 401)
+      return (
+        <Navigate to={`/signin?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
+      )
+    return <Blocked error={e} />
+  }
+  if (!me.data.verified) return <Navigate to="/two-step" replace />
+  return <Shell me={me.data} />
+}
+
+export function Blocked({ error }: { error: unknown }) {
+  const signOut = useSignOut()
+  const code = error instanceof ApiError ? error.code : ''
+  return (
+    <main className="auth screen">
+      <div className="auth-card">
+        <Logo />
+        <div className="stack" style={{ gap: 8 }}>
+          <h1>{code === 'not_staff' ? 'This is for our team' : 'You can’t open this yet'}</h1>
+          <p className="muted">
+            {code === 'not_staff'
+              ? 'This account isn’t on the Linksmyevent team. Making a page? Use app.linksmyevent.com.'
+              : error instanceof ApiError
+                ? error.message
+                : 'Something went wrong. Please try again.'}
+          </p>
+        </div>
+        <button type="button" className="btn btn-secondary btn-block" onClick={signOut}>
+          Sign out
+        </button>
+      </div>
+    </main>
+  )
+}
+
+function Shell({ me }: { me: Me }) {
+  const overview = useOverview()
+  const signOut = useSignOut()
+  const open = overview.data?.stats.openReports ?? 0
+  const items = NAV.filter((n) => me.can[n.perm])
+  const nav = (place: 'side' | 'top') =>
+    items.map((n) => (
+      <NavLink
+        key={n.to}
+        to={n.to}
+        end={n.to === '/'}
+        className={place === 'side' ? 'side-link' : 'top-link'}
+      >
+        <Icon name={n.icon} size={20} />
+        <span>{n.label}</span>
+        {n.to === '/reports' && open > 0 && (
+          <span className="count" aria-label={`${open} open`}>
+            {open}
+          </span>
+        )}
+      </NavLink>
+    ))
+  return (
+    <div className="admin">
+      <aside className="sidebar" aria-label="Admin">
+        <div className="side-brand">
+          <Logo />
+          <span className="admin-tag">Admin</span>
+        </div>
+        <nav className="side-nav">{nav('side')}</nav>
+        <div className="side-foot">
+          <div className="who">
+            <strong>{me.user.name || me.user.email.split('@')[0]}</strong>
+            <span>{ROLE_LABELS[me.staff.role]}</span>
+          </div>
+          <button type="button" className="side-link" onClick={signOut}>
+            <Icon name="logout" size={20} />
+            <span>Sign out</span>
+          </button>
+        </div>
+      </aside>
+      <header className="topbar">
+        <div className="top-row">
+          <div className="side-brand">
+            <Logo />
+            <span className="admin-tag">Admin</span>
+          </div>
+          <button type="button" className="icon-btn icon-btn-dark" onClick={signOut} aria-label="Sign out">
+            <Icon name="logout" />
+          </button>
+        </div>
+        <nav className="top-nav" aria-label="Admin">
+          {nav('top')}
+        </nav>
+      </header>
+      <main className="content">
+        <Outlet context={me} />
+      </main>
+    </div>
+  )
+}

@@ -60,8 +60,14 @@ Done in order from `phase-1-mvp.md` (schema approved by the owner after the firs
 | 1.16 Photos | resized to WebP on the phone, upload with progress, cover, reorder, delete | `/photos` |
 | 1.17 Guests | list, search, filters, new-from-the-page linking, headcount and food, one-tap WhatsApp reminders with Next guest | `/guests` |
 | 1.18 Share & QR | copy, share sheet, editable WhatsApp message, QR as PNG and an A6 card PDF | `/share` |
+| 1.20 Staff access | Staff table with roles; 2-step login (authenticator app, RFC 6238) once per session, secret sealed with AES-GCM, replayed codes refused, 5 wrong codes lock for 15 minutes; Cloudflare Access token checked on every admin call once configured; audit log on every action | `pnpm --filter @linksmyevent/api test` (admin tests) |
+| 1.21 Admin screens | `apps/admin` (admin.linksmyevent.com): Overview, People (search, suspend, restore, read-only "see what they see"), Pages (unpublish, take down, restore, move to another person), Reports, Designs (publish, retire), Audit log; table + filters + detail drawer; buttons follow the role | `pnpm --filter @linksmyevent/admin dev` → http://localhost:5174 as `admin@linksmyevent.com` |
+| 1.23 (part) Report a page | "Report this page" on every event page opens `/_report` on the page's own host: five reasons, optional details, Turnstile, 3 reports per page per hour per network | the footer link on the Royal page |
+| Shared UI | `packages/ui`: tokens, base styles, Icon, Sheet, Toast, fields, loading/error states, API client; used by the couple app and admin | — |
 | 1.22 Marketing site | Home, Designs, Pricing, legal, contact, 404; SEO and OG | `pnpm --filter @linksmyevent/site dev` |
 | 1.22b Speed and SEO in CI | SEO/weight checker, size-limit, link checker, Lighthouse CI | see `apps/site/package.json` scripts |
+
+Browser tests: `pnpm e2e` (couple: sign-in to live page, guest reply, photos, publish, QR) and `node e2e/admin-flow.mjs` (a guest reports the sample page; staff sign in, set up 2-step login, take the page down from the report, restore it, look at what the couple sees, suspend and restore them, and find every action in the audit log; then the phone layout). Both pass.
 
 Measured: marketing pages score 100/100/100/100 on Lighthouse mobile; Royal and the starter template score 99 performance and 100 accessibility; the guest page script is 1.6 KB plus 30 KB for the animation engine (gzip).
 
@@ -77,12 +83,24 @@ Measured: marketing pages score 100/100/100/100 on Lighthouse mobile; Royal and 
 - On a subdomain any path (even `/favicon.ico`) rendered the whole page. Pages now render only at the event address; event pages carry an inline icon.
 - Template `script.js` can import `@linksmyevent/motion` through an import map allowed by an exact CSP hash.
 
+- React passes a nested `<dialog>`'s close event up to its parent dialog, so closing a confirm sheet inside a drawer also closed the drawer. Sheets and drawers now only react to their own close.
+- Toasts were hidden under open sheets and drawers (dialogs sit in the browser's top layer, above any z-index). The toast box is now a popover, raised above whatever dialog is open when a new message arrives. This fixes the couple app's sheets too.
+- In the admin drawer on phones, long emails and IDs widened grid columns past the screen. Grid columns are now capped and long words wrap.
+- The audit log showed raw IDs. It now shows the person's email or the page's link name.
+
 ## Open decisions (owner)
 
 0. **How fast a publish reaches guests.** The phase 1 check says "publish updates the live page within seconds". Published pages live in Workers KV, whose reads are cached at each location for at least 30 seconds, so guests elsewhere can see the old page for up to about a minute (the app now says so). Getting to seconds everywhere would mean reading the page version from a Durable Object on every visit. Recommendation: keep KV for phase 1.
+
+**Admin decisions to confirm:**
+- **"Log in as" is a read-only "See what they see".** Staff get that person's pages, functions, replies, guests and photo counts, marked read-only, and every look is written to the audit log. Real impersonation (acting as the couple) would let staff change pages without the couple knowing. If support needs to fix something, they use the admin actions, which are audited. Approve this or ask for full impersonation.
+- **Staff sign in with an email code only** (no Google on admin), then 2-step login. One way in is easier to protect.
+- **Admin words match what couples see:** People, Pages, Designs, Reports (docs say Users, Events, Templates, Moderation), so support and couples use the same words.
+
+**Admin access (owner, before staging):** in Cloudflare Zero Trust, add a self-hosted Access application for `admin.linksmyevent.com` (and `admin.staging.…`), allowing only team emails. Copy its Application Audience (AUD) tag and the team domain (`<team>.cloudflareaccess.com`) into `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in `workers/api/wrangler.toml` (staging and production). Until they're filled in, the API skips the Access check, and the email code plus 2-step login still apply. Set `STAFF_SECRET_KEY` as a Wrangler secret (it encrypts the 2-step secrets). Then add each team member to the `staff` table with their role; they set up 2-step login on first sign-in.
 
 1. **WhatsApp preview image without a cover photo.** The spec asks for "a plain image with the names". Drawing text into a PNG inside a Worker needs an image library (satori/resvg, several hundred KB of WASM). Today: cover photo if there is one, otherwise the template's own `assets/og.png`; the title (with the names) still shows in the preview. Approve adding the library, or keep this.
 2. Export the approved screens into `docs/designs/` (M1), and share plan prices (M2).
 3. Real services to connect before staging: Cloudflare (D1/KV/R2 IDs in the wrangler files), Google OAuth client, Resend domain, Turnstile site and secret keys, Google Maps Embed key.
 
-Next tasks in order: 1.19 launch templates (design team), 1.20 staff access, 1.21 admin screens, 1.23 safety and legal, 1.24 reliability, 1.25 beta launch.
+Next tasks in order: 1.19 launch templates (design team), 1.23 safety and legal (what is left: keyword auto-flag on publish; the report link, RSVP consent line and legal pages are done), 1.24 reliability, 1.25 beta launch. The studio (`apps/studio`, template upload and review) is phase 2 task 2.14; until then designers upload with the template kit and publish from admin.

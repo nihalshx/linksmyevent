@@ -323,6 +323,13 @@ describe('admin panel', () => {
       reason: 'Scam reports',
     })
     expect(entries[0].staffEmail).toBeTruthy()
+    // staff see who and what, not raw IDs
+    expect(entries.find((e: { action: string }) => e.action === 'user.suspend').targetLabel).toBe(
+      'priya@example.com',
+    )
+    expect(entries.find((e: { action: string }) => e.action === 'event.take_down').targetLabel).toBe(
+      'priya-rahul',
+    )
   })
 
   it('needs a valid Cloudflare Access token once Access is configured', async () => {

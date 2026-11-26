@@ -65,7 +65,7 @@ label.field{display:block;font-weight:700;margin-bottom:8px}.hint{font-weight:40
 textarea{width:100%;min-height:110px;padding:12px 14px;border:1.5px solid #E6EAE8;border-radius:14px;font:inherit;background:#fff;color:inherit;resize:vertical}
 textarea:focus,.choice:focus-within{outline:3px solid #7FD9B0;outline-offset:2px}
 .ts{margin:20px 0 4px;min-height:65px}
-button,.btn{display:inline-flex;justify-content:center;align-items:center;width:100%;min-height:54px;padding:0 20px;border:0;border-radius:14px;background:#0E7A55;color:#fff;font:700 17px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+button,.btn{display:inline-flex;justify-content:center;align-items:center;width:100%;min-height:54px;padding:0 20px;border:0;border-radius:14px;background:#0E7A55;color:#fff;font:inherit;font-weight:700;line-height:1;text-decoration:none;cursor:pointer}
 button:hover,.btn:hover{background:#0B5E41}
 .error{padding:12px 16px;margin:0 0 20px;border-radius:14px;background:#FEF3E7;color:#7A3A06;font-weight:600}
 .small{margin-top:20px;font-size:14px;color:#56605B}

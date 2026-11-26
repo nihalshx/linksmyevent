@@ -1,5 +1,6 @@
 import { newId } from '@linksmyevent/content'
 import { and, desc, eq, gte, like, or, sql, type SQL } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/sqlite-core'
 import type { DB } from './queries'
 import * as schema from './schema'
 
@@ -275,6 +276,9 @@ export async function closeReports(
 
 // ---------------------------------------------------------------- audit
 
+const targetUser = alias(schema.users, 'target_user')
+const targetEvent = alias(schema.events, 'target_event')
+
 export async function listAudit(
   db: DB,
   filter: { targetType?: string; targetId?: string; limit?: number } = {},
@@ -291,10 +295,20 @@ export async function listAudit(
       details: schema.auditLog.details,
       createdAt: schema.auditLog.createdAt,
       staffEmail: schema.users.email,
+      // what staff recognise: the person's email or the page's link name
+      targetLabel: sql<string | null>`coalesce(${targetUser.email}, ${targetEvent.slug})`,
     })
     .from(schema.auditLog)
     .innerJoin(schema.staff, eq(schema.staff.id, schema.auditLog.staffId))
     .innerJoin(schema.users, eq(schema.users.id, schema.staff.userId))
+    .leftJoin(
+      targetUser,
+      and(eq(schema.auditLog.targetType, 'user'), eq(targetUser.id, schema.auditLog.targetId)),
+    )
+    .leftJoin(
+      targetEvent,
+      and(eq(schema.auditLog.targetType, 'event'), eq(targetEvent.id, schema.auditLog.targetId)),
+    )
     .where(where.length ? and(...where) : undefined)
     .orderBy(desc(schema.auditLog.createdAt))
     .limit(filter.limit ?? 100)

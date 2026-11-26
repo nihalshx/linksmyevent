@@ -18,7 +18,8 @@
     "template:dev": "pnpm --filter @linksmyevent/template-kit dev",
     "template:check": "pnpm --filter @linksmyevent/template-kit check",
     "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
-    "e2e": "node e2e/couple-flow.mjs"
+    "e2e": "node e2e/couple-flow.mjs",
+    "e2e:admin": "node e2e/admin-flow.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

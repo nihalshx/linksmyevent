@@ -1,0 +1,25 @@
+# Admin panel (admin.linksmyevent.com). Put a Cloudflare Access application in front of this host
+# (docs/00-verification.md, "Admin access"). Static files from dist/; /api/* goes to the API.
+name = "lme-admin-dev"
+main = "worker/index.ts"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[services]]
+binding = "API"
+service = "lme-api-dev"
+
+[env.staging]
+name = "lme-admin-staging"
+routes = [{ pattern = "admin.staging.linksmyevent.com", custom_domain = true }]
+services = [{ binding = "API", service = "lme-api-staging" }]
+
+[env.production]
+name = "lme-admin"
+routes = [{ pattern = "admin.linksmyevent.com", custom_domain = true }]
+services = [{ binding = "API", service = "lme-api" }]

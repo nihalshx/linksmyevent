@@ -1,0 +1,277 @@
+/**
+ * The admin flow, end to end in a real browser (phase 1 tasks 1.20, 1.21, 1.23). Needs the dev servers:
+ *   API (8787, logs to $API_LOG), render (8788), admin (5174), with `pnpm dev:data` done.
+ *   API_LOG=/path/to/api.log SHOTS=/tmp/shots node e2e/admin-flow.mjs
+ *
+ * A guest reports the sample page -> the seeded super admin signs in, sets up 2-step login, takes the
+ * page down from the report, restores it, looks at what the couple sees, suspends and restores them,
+ * and finds every one of those actions in the audit log.
+ */
+import { createHmac } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { chromium } from 'playwright'
+
+const ADMIN = process.env.ADMIN_URL ?? 'http://localhost:5174'
+const PAGE = 'http://priya-rahul.localhost:8788/'
+const LOG = process.env.API_LOG
+const SHOTS = process.env.SHOTS
+if (!LOG) throw new Error('Set API_LOG to the API dev server log')
+if (SHOTS) mkdirSync(SHOTS, { recursive: true })
+
+const started = Date.now()
+const step = (msg) => console.log(`${((Date.now() - started) / 1000).toFixed(1).padStart(5)}s  ${msg}`)
+const fail = (msg) => {
+  console.error(`FAIL: ${msg}`)
+  process.exitCode = 1
+}
+const shot = async (page, name, fullPage = true) => {
+  if (!SHOTS) return
+  await page.waitForTimeout(700)
+  await page.screenshot({ path: join(SHOTS, `${name}.png`), fullPage })
+}
+
+/** RFC 6238 code, like the staff member's authenticator app. */
+function totp(base32, now = Date.now()) {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+  let bits = ''
+  for (const ch of base32.replace(/[\s=]/g, '').toUpperCase())
+    bits += alphabet.indexOf(ch).toString(2).padStart(5, '0')
+  const key = Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)))
+  const counter = Buffer.alloc(8)
+  counter.writeBigUInt64BE(BigInt(Math.floor(now / 30_000)))
+  const h = createHmac('sha1', key).update(counter).digest()
+  const o = h[h.length - 1] & 15
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).padStart(6, '0')
+}
+
+/** The confirm sheet closes a moment after its toast; wait, so Escape reaches the drawer under it. */
+const sheetClosed = (page) => page.locator('dialog.sheet[open]').waitFor({ state: 'detached' })
+
+async function latestCode(after) {
+  for (let i = 0; i < 40; i++) {
+    const text = readFileSync(LOG, 'utf8').slice(after)
+    const m = [...text.matchAll(/sign-in code is (\d{3}) (\d{3})/g)].at(-1)
+    if (m) return m[1] + m[2]
+    await new Promise((r) => setTimeout(r, 250))
+  }
+  throw new Error('no sign-in code in the API log')
+}
+
+/** Guests see a change within about a minute (KV read cache). */
+async function waitForPage(page, text) {
+  for (let i = 0; i < 40; i++) {
+    await page.goto(PAGE)
+    if ((await page.content()).includes(text)) return true
+    await page.waitForTimeout(2000)
+  }
+  return false
+}
+
+// Local dev data only: start from a staff member who hasn't set up 2-step login yet, and clear the
+// sample page's old reports (guests may send 3 per page per hour, so reruns would be refused).
+execFileSync(
+  'npx',
+  [
+    'wrangler',
+    'd1',
+    'execute',
+    'DB',
+    '--local',
+    '--persist-to',
+    '../../.wrangler/state',
+    '--command',
+    "update staff set two_factor_enabled = 0, totp_secret = null, totp_last_step = null where id = 'stf_seedadmin001'; delete from reports where event_id = 'evt_seedpriyarahul'",
+  ],
+  { cwd: new URL('../workers/api', import.meta.url).pathname, stdio: 'ignore' },
+)
+
+const browser = await chromium.launch()
+const desk = await browser.newContext({ viewport: { width: 1366, height: 900 }, deviceScaleFactor: 1 })
+const page = await desk.newPage()
+const errors = []
+page.on('pageerror', (e) => errors.push(e.message))
+page.on(
+  'console',
+  (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errors.push(m.text()),
+)
+// Failed requests, except the two this test causes on purpose: "who am I?" before signing in, and
+// the wrong 2-step code.
+page.on('response', (r) => {
+  const path = new URL(r.url()).pathname
+  const expected =
+    (r.status() === 401 && path === '/api/v1/admin/me') ||
+    (r.status() === 400 && path === '/api/v1/admin/2fa/enable')
+  if (r.status() >= 400 && !expected) errors.push(`${r.status()} ${r.request().method()} ${path}`)
+})
+
+try {
+  // ---- a guest reports the page (render worker /_report -> API) ----
+  const guest = await desk.newPage()
+  await guest.goto(PAGE)
+  await guest.click('text=Report this page')
+  await guest.waitForURL(/\/_report\?e=/)
+  await guest.check('input[value="scam"]')
+  await guest.fill('textarea', 'Asks guests to send shagun by UPI to an unknown number.')
+  await shot(guest, 'a01-guest-report')
+  await guest.click('button:has-text("Send report")')
+  await guest.waitForSelector('h1')
+  if (!(await guest.textContent('h1')).includes('Report sent'))
+    throw new Error(`report not sent: ${await guest.textContent('.error').catch(() => '?')}`)
+  await shot(guest, 'a02-guest-report-sent')
+  step('guest reported the page')
+
+  // ---- staff sign in with an email code ----
+  await page.goto(ADMIN)
+  await page.waitForURL(/\/signin/)
+  await shot(page, 'a03-signin')
+  const logStart = readFileSync(LOG, 'utf8').length
+  await page.fill('input[type=email]', 'admin@linksmyevent.com')
+  await page.click('text=Email me a code')
+  await page.waitForSelector('text=Check your email')
+  await page.fill('input[autocomplete="one-time-code"]', await latestCode(logStart))
+  await page.waitForURL(/\/two-step/)
+  step('signed in, asked for 2-step setup')
+
+  // ---- 2-step setup with an authenticator app ----
+  await shot(page, 'a04-two-step-start')
+  await page.click('button:has-text("Start")')
+  await page.waitForSelector('svg.qr')
+  await page.click('text=Can’t scan? Show the key')
+  const secret = (await page.textContent('.key-box code')).replace(/\s/g, '')
+  await shot(page, 'a05-two-step-qr')
+  await page.fill('input[autocomplete="one-time-code"]', '000000')
+  await page.waitForSelector('text=That code didn’t work')
+  await page.fill('input[autocomplete="one-time-code"]', totp(secret))
+  await page.waitForSelector('h1:has-text("Good")')
+  step('2-step login on, overview open')
+
+  // ---- overview ----
+  await page.waitForSelector('.stat-warn')
+  const openReports = Number(await page.textContent('.stat-warn .stat-value'))
+  if (!(openReports >= 1)) fail(`overview shows ${openReports} open reports`)
+  await shot(page, 'a06-overview')
+
+  // ---- moderation: take the page down from the report ----
+  await page.click('.side-link:has-text("Reports")')
+  await page.waitForSelector('.report:has-text("Priya")')
+  await shot(page, 'a07-reports')
+  await page.click('.report:has-text("Priya") button:has-text("Take down")')
+  await page.waitForSelector('dialog[open] textarea')
+  if (!(await page.inputValue('dialog[open] textarea')).includes('Money or scam'))
+    fail('reason not filled in')
+  await page.fill('dialog[open] textarea', 'Asks guests for UPI payments (report).')
+  await shot(page, 'a08-take-down-confirm')
+  await page.click('dialog[open] button[type=submit]')
+  await page.waitForSelector('.toast:has-text("Taken down")')
+  await page.waitForSelector('text=No open reports')
+  step('taken down from the report; inbox empty')
+
+  const visitor = await desk.newPage()
+  if (!(await waitForPage(visitor, 'This page has been removed'))) fail('guests still see the page')
+  else step('guests see “This page has been removed”')
+  await shot(visitor, 'a09-removed-page')
+
+  // ---- pages: restore ----
+  await page.click('.side-link:has-text("Pages")')
+  await page.click('.chip:has-text("Taken down")')
+  await page.click(`tr:has-text("priya-rahul") .row-open`)
+  await page.waitForSelector('dialog.drawer[open] >> text=Taken down.')
+  await shot(page, 'a10-page-drawer')
+  await page.click('dialog.drawer[open] button:has-text("Restore")')
+  await page.click('dialog.sheet[open] button[type=submit]')
+  await page.waitForSelector('.toast:has-text("Restored")')
+  await page.waitForSelector('dialog.drawer[open] a:has-text("Open page")')
+  // The toast must show above the open drawer: both live in the browser's top layer, and the toast
+  // box is re-opened (raised) for each new message.
+  if (!(await page.evaluate(() => document.querySelector('.toasts').matches(':popover-open'))))
+    fail('the toast box is not in the top layer')
+  await shot(page, 'a10b-toast-over-drawer', false)
+  await sheetClosed(page)
+  step('restored')
+  if (!(await waitForPage(visitor, 'Priya'))) fail('page not live again')
+  else step('page live again for guests')
+  await page.keyboard.press('Escape')
+
+  // ---- people: view as, suspend, restore ----
+  await page.click('.side-link:has-text("People")')
+  await page.waitForSelector('h1:has-text("People")')
+  await page.fill('input[type=search]', 'priya')
+  await page.waitForURL(/q=priya/)
+  await page.click('tr:has-text("priya") .row-open')
+  await page.waitForSelector('dialog.drawer[open] >> text=Pages')
+  await shot(page, 'a11-person-drawer')
+  await page.click('button:has-text("See what they see")')
+  await page.waitForSelector('dialog.sheet[open] .view-card')
+  if (!(await page.textContent('dialog.sheet[open]')).includes('Read-only'))
+    fail('view-as not marked read-only')
+  await shot(page, 'a12-view-as')
+  await page.click('dialog.sheet[open] button[aria-label="Close"]')
+  await page.click('dialog.drawer[open] button:has-text("Suspend")')
+  await page.click('dialog.sheet[open] button[type=submit]')
+  await page.waitForSelector('dialog.sheet[open] .error:has-text("Write why")')
+  await page.fill('dialog.sheet[open] textarea', 'Checking the suspend flow (test).')
+  await page.click('dialog.sheet[open] button[type=submit]')
+  await page.waitForSelector('.toast:has-text("Suspended")')
+  await page.waitForSelector('dialog.drawer[open] >> text=Checking the suspend flow')
+  await page.click('dialog.drawer[open] button:has-text("Restore")')
+  await page.click('dialog.sheet[open] button[type=submit]')
+  await page.waitForSelector('.toast:has-text("Restored")')
+  await sheetClosed(page)
+  step('viewed as the couple, suspended and restored them')
+  await page.keyboard.press('Escape')
+
+  // ---- audit log: every action is there ----
+  await page.click('.side-link:has-text("Audit log")')
+  await page.waitForSelector('h1:has-text("Audit log")')
+  await page.waitForSelector('.table')
+  const log = await page.textContent('.table')
+  for (const a of [
+    'Set up 2-step login',
+    'Took down a page',
+    'Restored a page',
+    'Looked at what a person sees',
+    'Suspended a person',
+    'Restored a person',
+  ]) {
+    if (!log.includes(a)) fail(`audit log is missing “${a}”`)
+  }
+  await shot(page, 'a13-audit')
+  step('every action is in the audit log')
+
+  // ---- the same panel on a phone ----
+  const phone = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    hasTouch: true,
+    isMobile: true,
+    storageState: await desk.storageState(),
+  })
+  const p = await phone.newPage()
+  await p.goto(ADMIN)
+  await p.waitForSelector('h1:has-text("Good")')
+  const overflow = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+  if (overflow > 0) fail(`phone overview scrolls sideways by ${overflow}px`)
+  await shot(p, 'a14-phone-overview')
+  await p.goto(`${ADMIN}/people`)
+  await p.waitForSelector('.table')
+  await shot(p, 'a15-phone-people')
+  await p.click('.row-open >> nth=0')
+  await p.waitForSelector('dialog.drawer[open] .facts')
+  const wide = await p.evaluate(() => {
+    const d = document.querySelector('dialog.drawer[open] .drawer-body')
+    return d.scrollWidth - d.clientWidth
+  })
+  if (wide > 0) fail(`phone drawer scrolls sideways by ${wide}px`)
+  await shot(p, 'a16-phone-drawer', false)
+  step('phone layout checked')
+
+  if (errors.length) fail(`browser errors:\n  ${errors.join('\n  ')}`)
+} catch (e) {
+  fail(e.stack ?? String(e))
+  await page.screenshot({ path: join(SHOTS ?? '.', 'admin-failure.png'), fullPage: true }).catch(() => {})
+} finally {
+  await browser.close()
+}
+if (!process.exitCode) step('admin flow passed')

@@ -39,4 +39,5 @@ jobs:
         run: |
           pnpm --filter @linksmyevent/api run deploy:$TARGET
           pnpm --filter @linksmyevent/render run deploy:$TARGET
+          pnpm --filter @linksmyevent/admin run deploy:$TARGET
           pnpm --filter @linksmyevent/site run deploy:$TARGET
