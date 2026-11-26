@@ -3,9 +3,10 @@
  * event (packages/db seed: evt_seedpriyarahul). Then open http://priya-rahul.localhost:8788
  *   pnpm --filter @linksmyevent/render dev:data
  */
-import { execFileSync } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { promisify } from 'node:util'
 import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
 import { buildBundle } from '@linksmyevent/template-kit'
 
@@ -49,6 +50,43 @@ const snapshot: PublishedSnapshot = {
 entries.push({ key: kvKeys.published(snapshot.eventId), value: JSON.stringify(snapshot) })
 entries.push({ key: kvKeys.slug(snapshot.slug), value: snapshot.eventId })
 console.log(`event priya-rahul -> ${templateId}`)
+
+// Sample photos for the seeded page, at the R2 keys the render worker reads.
+const photos = join(root, 'packages/template-kit/sample-photos')
+const puts = readdirSync(photos).flatMap((id) =>
+  [400, 800, 1600].map((w) => [
+    `lme-media-dev/media/${snapshot.workspaceId}/${snapshot.eventId}/${id}/${w}.webp`,
+    join(photos, id, `${w}.webp`),
+  ]),
+)
+const run = promisify(execFile)
+for (let i = 0; i < puts.length; i += 6) {
+  await Promise.all(
+    puts.slice(i, i + 6).map(([key, path]) =>
+      run(
+        'npx',
+        [
+          'wrangler',
+          'r2',
+          'object',
+          'put',
+          key!,
+          '--file',
+          path!,
+          '--content-type',
+          'image/webp',
+          '--local',
+          '--persist-to',
+          join(root, '.wrangler/state'),
+        ],
+        {
+          cwd: join(root, 'workers/render'),
+        },
+      ),
+    ),
+  )
+}
+console.log(`${puts.length} sample photos in local R2`)
 
 const file = join(root, '.wrangler', 'kv-dev.json')
 writeFileSync(file, JSON.stringify(entries))

@@ -1,0 +1,24 @@
+<section class="functions wrap" id="functions">
+  <h2>{% if content.functions.size == 1 %}When and where{% else %}Functions{% endif %}</h2>
+  {% for fn in content.functions %}
+    <article class="fn" id="{{ fn.id }}" data-anim="fade-on-scroll">
+      <div class="fn-head">
+        <h3>{{ fn.name }}</h3>
+        <span class="soon" data-countdown-to="{{ fn.startsAt }}">{{ fn.startsAt | countdown_label }}</span>
+      </div>
+      <p class="fn-when">{{ fn.startsAt | date_local: "short" }}, {{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% endif %}</p>
+      <p class="fn-where"><strong>{{ fn.venueNmae }}</strong>{% if fn.address %}<br>{{ fn.address }}{% endif %}</p>
+      {% if fn.dressCode %}<p class="fn-dress">Dress code: {{ fn.dressCode }}</p>{% endif %}
+      {% if fn.notes %}<p class="fn-notes">{{ fn.notes }}</p>{% endif %}
+      {% assign embed = fn | maps_embed %}
+      {% if embed != "" %}
+        <iframe class="map" src="{{ embed }}" title="Map to {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      {% endif %}
+      <div class="actions">
+        <a class="button" href="{{ fn | maps_directions }}" target="_blank" rel="noopener">Get directions</a>
+        <a class="button ghost" href="{{ fn | ics_url }}" download>Add to calendar</a>
+        <a class="link" href="{{ fn | gcal_url }}" target="_blank" rel="noopener">Google Calendar</a>
+      </div>
+    </article>
+  {% endfor %}
+</section>

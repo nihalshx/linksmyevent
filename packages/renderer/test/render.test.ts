@@ -4,6 +4,8 @@ import { EventContentSchema, type EventContent } from '@linksmyevent/content'
 import { describe, expect, it } from 'vitest'
 import {
   EVENT_PAGE_CSP,
+  IMPORT_MAP,
+  IMPORT_MAP_HASH,
   TemplateManifestSchema,
   countdownLabel,
   daysUntil,
@@ -240,8 +242,14 @@ describe('calendar', () => {
 })
 
 describe('security headers', () => {
+  it('allows exactly the import map by hash', async () => {
+    const { createHash } = await import('node:crypto')
+    const hash = `sha256-${createHash('sha256').update(IMPORT_MAP).digest('base64')}`
+    expect(IMPORT_MAP_HASH).toBe(hash)
+    expect(EVENT_PAGE_CSP).toContain(`'${hash}'`)
+  })
   it('blocks third-party scripts and other sites framing the page', () => {
-    expect(EVENT_PAGE_CSP).toContain("script-src 'self' https://challenges.cloudflare.com")
+    expect(EVENT_PAGE_CSP).toMatch(/script-src 'self' 'sha256-[^']+' https:\/\/challenges\.cloudflare\.com/)
     expect(EVENT_PAGE_CSP).toContain("default-src 'none'")
     expect(EVENT_PAGE_CSP).not.toContain('unsafe-eval')
   })

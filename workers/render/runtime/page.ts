@@ -27,13 +27,32 @@ function label(days: number) {
   if (days === 0) return 'Today'
   return 'Done'
 }
-document.querySelectorAll<HTMLElement>('[data-countdown-to]').forEach((el) => {
-  const value = el.dataset.countdownTo ?? ''
+function daysUntil(value: string) {
   const day = /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : value.slice(0, 10)
   const today = new Date()
   const local = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
-  const days = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${local}T00:00:00Z`)) / 86_400_000)
+  return Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${local}T00:00:00Z`)) / 86_400_000)
+}
+document.querySelectorAll<HTMLElement>('[data-countdown-to]').forEach((el) => {
+  const days = daysUntil(el.dataset.countdownTo ?? '')
   if (Number.isFinite(days)) el.textContent = label(days)
+})
+document.querySelectorAll<HTMLElement>('[data-countdown-days]').forEach((el) => {
+  const days = daysUntil(el.dataset.countdownDays ?? '')
+  if (Number.isFinite(days) && days > 0) el.textContent = String(days)
+})
+
+// ---- RSVP form: hide "which functions / how many / food" when the guest can't come ----
+document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => {
+  const sync = () => {
+    const choice = form.querySelector<HTMLInputElement>('input[name="attending"]:checked')
+    form.dataset.coming = choice?.value ?? 'yes'
+    form
+      .querySelectorAll<HTMLElement>('[data-when-coming]')
+      .forEach((el) => (el.hidden = form.dataset.coming === 'no'))
+  }
+  form.addEventListener('change', sync)
+  sync()
 })
 
 // ---- share: the phone's share sheet when there is one, WhatsApp otherwise ----

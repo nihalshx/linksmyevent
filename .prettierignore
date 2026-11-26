@@ -7,3 +7,4 @@ CLAUDE.md
 **/.lighthouseci
 packages/db/migrations
 **/public/_lme
+**/test/fixtures

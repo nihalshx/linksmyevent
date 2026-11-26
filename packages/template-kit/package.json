@@ -11,12 +11,22 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "photos": "tsx scripts/make-sample-photos.ts",
+    "dev": "tsx src/cli.ts dev",
+    "check": "tsx src/cli.ts check",
+    "bundle": "tsx src/cli.ts bundle"
   },
   "dependencies": {
     "@linksmyevent/content": "workspace:*",
     "@linksmyevent/motion": "workspace:*",
     "@linksmyevent/renderer": "workspace:*",
-    "liquidjs": "^10.30.1"
+    "lighthouse": "^13.6.0",
+    "liquidjs": "^10.30.1",
+    "playwright-core": "1.63.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "sharp": "^0.35.5"
   }
 }

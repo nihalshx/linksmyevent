@@ -10,6 +10,7 @@ import { Liquid } from 'liquidjs'
 import { googleCalendarUrl } from './calendar'
 import { countdownLabel, daysUntil, formatDate, formatTime } from './dates'
 import type { Palette, TemplateBundle } from './manifest'
+import { IMPORT_MAP } from './security'
 
 /** What the host (render worker, app preview, starter kit) tells the renderer about this request. */
 export interface RenderRuntime {
@@ -43,6 +44,9 @@ export interface RenderInput {
 }
 
 const IMAGE_WIDTHS = [400, 800, 1600] as const
+
+const FAVICON =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12.5' cy='16' r='6' fill='none' stroke='%230E7A55' stroke-width='2.8'/%3E%3Ccircle cx='19.5' cy='16' r='6' fill='none' stroke='%237FD9B0' stroke-width='2.8'/%3E%3C/svg%3E"
 
 const INTRO_COVER_CSS =
   '@media (prefers-reduced-motion:no-preference){body[data-intro]::before{content:"";position:fixed;inset:0;z-index:9998;' +
@@ -186,6 +190,8 @@ function headHtml(
     // Guests' names and venues must not appear in search results (docs/06-seo-performance.md).
     '<meta name="robots" content="noindex, nofollow">',
     `<meta name="theme-color" content="${escapeHtml(palette.vars['--bg'] ?? '#ffffff')}">`,
+    // An inline icon, so browsers never ask the event host for /favicon.ico.
+    `<link rel="icon" href="${FAVICON}">`,
     '<meta property="og:type" content="website">',
     `<meta property="og:title" content="${escapeHtml(content.title)}">`,
     `<meta property="og:description" content="${escapeHtml(description)}">`,
@@ -200,6 +206,7 @@ function headHtml(
     // runs, the cover lifts by itself after 2.5 s, so the page is never stuck hidden.
     intro ? `<style>${INTRO_COVER_CSS}</style>` : '',
     `<script type="application/json" id="lme-runtime">${runtimeJson}</script>`,
+    `<script type="importmap">${IMPORT_MAP}</script>`,
   ]
     .filter(Boolean)
     .join('\n')

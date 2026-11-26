@@ -1,0 +1,10 @@
+<!doctype html>
+<html {{ page.html_attrs | raw }}>
+  <head>
+    {{ page.head | raw }}
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    <main>{{ page.sections | raw }}</main>
+    {{ page.scripts | raw }}
+  </body>
+</html>

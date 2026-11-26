@@ -1,0 +1,9 @@
+<footer class="footer wrap" id="footer">
+  {% render 'sections/_divider' %}
+  <p class="love">With love,</p>
+  <p class="sign">{{ content.people.primary }}{% if content.people.secondary %} &amp; {{ content.people.secondary }}{% endif %}</p>
+  <a class="btn btn-sm btn-line" href="{{ content.title | wa_share }}" data-share>Share this invitation</a>
+  <p class="small">
+    {% if runtime.showBadge %}<a href="https://linksmyevent.com/?ref=badge" rel="noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a>
+  </p>
+</footer>

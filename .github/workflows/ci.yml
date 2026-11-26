@@ -53,3 +53,23 @@ jobs:
         run: pnpm check:lighthouse
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+
+  templates:
+    name: Template checker (every template)
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check each template (uses the runner's Google Chrome)
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          for dir in templates/*/ packages/template-kit/template/; do
+            pnpm template:check "$dir"
+          done

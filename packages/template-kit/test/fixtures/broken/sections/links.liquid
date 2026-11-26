@@ -1,0 +1,5 @@
+<section class="links wrap" id="links">
+  <ul>
+    {% for link in content.links %}<li><a class="button ghost" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a></li>{% endfor %}
+  </ul>
+</section>

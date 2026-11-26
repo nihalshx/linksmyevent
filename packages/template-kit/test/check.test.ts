@@ -1,0 +1,48 @@
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { checkTemplate } from '../src/check'
+
+const root = join(import.meta.dirname, '..', '..', '..')
+const messages = (report: Awaited<ReturnType<typeof checkTemplate>>, id: number) =>
+  report.checks.find((c) => c.id === id)?.messages.join('\n') ?? ''
+
+describe('template checker (static checks)', () => {
+  it('passes Royal', async () => {
+    const report = await checkTemplate(join(root, 'templates/royal'), { browser: false })
+    expect(report.checks.filter((c) => c.status === 'fail')).toEqual([])
+    expect(report.checks.map((c) => c.id)).toEqual([1, 2, 3, 4, 5, 6, 8])
+  })
+
+  it('passes the starter template', async () => {
+    const report = await checkTemplate(join(import.meta.dirname, '..', 'template'), { browser: false })
+    expect(report.checks.filter((c) => c.status === 'fail')).toEqual([])
+  })
+
+  it('fails a broken template with clear messages', async () => {
+    const report = await checkTemplate(join(import.meta.dirname, 'fixtures', 'broken'), { browser: false })
+    expect(report.passed).toBe(false)
+    expect(messages(report, 1)).toContain('Missing sections/faq.liquid')
+  })
+
+  it('explains each problem once the files exist', async () => {
+    // Same broken template but with the missing file restored, so every later check runs.
+    const { cpSync, mkdtempSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const dir = mkdtempSync(join(tmpdir(), 'lme-broken-'))
+    cpSync(join(import.meta.dirname, 'fixtures', 'broken'), dir, { recursive: true })
+    writeFileSync(join(dir, 'sections', 'faq.liquid'), '<section id="faq"></section>')
+    const report = await checkTemplate(dir, { browser: false })
+    expect(report.passed).toBe(false)
+    expect(messages(report, 3)).toContain(
+      'fn.venueNmae → "functions[].venueNmae" is not in the content schema',
+    )
+    expect(messages(report, 3)).toContain('"couple" is not in the content schema')
+    expect(messages(report, 4)).toContain('cannot add <script> tags')
+    expect(messages(report, 4)).toContain('iframe to https://evil.example.com/ is not allowed')
+    expect(messages(report, 4)).toContain('can only import from @linksmyevent/motion')
+    expect(messages(report, 4)).toContain('cannot make network requests')
+    expect(messages(report, 4)).toContain('eval and new Function are not allowed')
+    expect(messages(report, 5)).toContain('"spin-wildly" is not a motion preset')
+    expect(messages(report, 8)).toContain('Faint: text --ink on --bg is 1.92:1 (needs 4.5:1)')
+  })
+})

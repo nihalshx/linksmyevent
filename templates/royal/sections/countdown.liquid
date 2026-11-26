@@ -1,0 +1,10 @@
+{%- assign days = content.mainDate | countdown -%}
+<section class="countdown wrap" id="countdown" aria-label="Countdown">
+  {% if days > 0 %}
+    <p class="cd"><span class="cd-num" data-countdown-days="{{ content.mainDate }}">{{ days }}</span> <span class="cd-label">{% if days == 1 %}day{% else %}days{% endif %} to go</span></p>
+  {% elsif days == 0 %}
+    <p class="cd cd-today">Today is the day</p>
+  {% else %}
+    <p class="cd cd-today">Thank you for celebrating with us</p>
+  {% endif %}
+</section>

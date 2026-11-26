@@ -12,11 +12,17 @@ export function resolveEvent(url: URL, rootDomain: string): EventLookup {
   const host = url.hostname.toLowerCase()
   const root = rootDomain.toLowerCase()
 
+  const parts = url.pathname.split('/').filter(Boolean)
+
   if (host === root || host === `www.${root}`) {
-    const first = url.pathname.split('/').filter(Boolean)[0]?.toLowerCase()
-    if (!first || isReservedSlug(first)) return { kind: 'none' }
+    // linksmyevent.com/<slug> (with or without a trailing slash), nothing deeper.
+    const first = parts[0]?.toLowerCase()
+    if (!first || parts.length > 1 || isReservedSlug(first)) return { kind: 'none' }
     return { kind: 'slug', slug: first }
   }
+
+  // On a subdomain or custom domain the page is only at "/" (files live under /_lme, /_t, /_m).
+  if (parts.length > 0) return { kind: 'none' }
 
   if (host.endsWith(`.${root}`)) {
     const sub = host.slice(0, -(root.length + 1))

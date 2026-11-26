@@ -30,6 +30,18 @@ describe('resolveEvent', () => {
     expect(resolveEvent(u('https://app.linksmyevent.com/'), 'linksmyevent.com')).toEqual({ kind: 'none' })
     expect(resolveEvent(u('https://linksmyevent.com/pricing'), 'linksmyevent.com')).toEqual({ kind: 'none' })
   })
+  it('only serves the page at the event address itself', () => {
+    expect(resolveEvent(u('https://priya-rahul.linksmyevent.com/favicon.ico'), 'linksmyevent.com')).toEqual({
+      kind: 'none',
+    })
+    expect(resolveEvent(u('https://linksmyevent.com/priya-rahul/extra'), 'linksmyevent.com')).toEqual({
+      kind: 'none',
+    })
+    expect(resolveEvent(u('https://linksmyevent.com/priya-rahul/'), 'linksmyevent.com')).toEqual({
+      kind: 'slug',
+      slug: 'priya-rahul',
+    })
+  })
   it('treats any other host as a custom domain', () => {
     expect(resolveEvent(u('https://priyawedsrahul.com/'), 'linksmyevent.com')).toEqual({
       kind: 'host',

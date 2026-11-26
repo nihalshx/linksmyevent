@@ -11,6 +11,7 @@ export default tseslint.config(
       '**/node_modules/**',
       '**/*.astro',
       '**/public/_lme/**',
+      '**/test/fixtures/**',
       '**/coverage/**',
     ],
   },

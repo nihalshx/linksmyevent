@@ -67,8 +67,8 @@ describe('event pages', () => {
   it('sends the security and privacy headers', async () => {
     const res = await get('http://priya-rahul.localhost:8788/')
     expect(res.headers.get('x-robots-tag')).toBe('noindex, nofollow')
-    expect(res.headers.get('content-security-policy')).toContain(
-      "script-src 'self' https://challenges.cloudflare.com",
+    expect(res.headers.get('content-security-policy')).toMatch(
+      /script-src 'self' 'sha256-[^']+' https:\/\/challenges\.cloudflare\.com/,
     )
     expect(res.headers.get('cache-control')).toContain('s-maxage=86400')
   })

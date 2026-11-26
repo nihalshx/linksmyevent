@@ -2,9 +2,14 @@
  * Response headers for event pages (docs/01-architecture.md security checklist and
  * docs/00-verification.md S4). Our templates are our own code, but couples' text is not.
  */
+/** Lets template script.js write `import { animate } from '@linksmyevent/motion'`. */
+export const IMPORT_MAP = '{"imports":{"@linksmyevent/motion":"/_lme/motion.js"}}'
+/** sha256 of IMPORT_MAP, so the CSP allows exactly this inline import map and nothing else. */
+export const IMPORT_MAP_HASH = 'sha256-RVyIqD6hyIRJ+WFlmwvLfD2j6pFg9Y6g3tdF+kywziY='
+
 export const EVENT_PAGE_CSP = [
   "default-src 'none'",
-  "script-src 'self' https://challenges.cloudflare.com",
+  `script-src 'self' '${IMPORT_MAP_HASH}' https://challenges.cloudflare.com`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob:",

@@ -1,0 +1,45 @@
+<section class="rsvp wrap" id="rsvp">
+  <h2>Will you join us?</h2>
+  {% if content.rsvp.deadline %}<p class="muted">Please reply by {{ content.rsvp.deadline | date_local: "day" }}.</p>{% endif %}
+  <form class="form" data-rsvp action="{{ runtime.rsvpUrl }}" method="post" novalidate>
+    <label>Your name<input name="name" required maxlength="80" autocomplete="name"></label>
+    <label>Phone (optional)<input name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel"></label>
+    <fieldset class="choice">
+      <legend>Are you coming?</legend>
+      <label><input type="radio" name="attending" value="yes" required checked> Yes, I’ll be there</label>
+      <label><input type="radio" name="attending" value="no"> Sorry, I can’t come</label>
+    </fieldset>
+    {% assign asking = content.functions | where: "rsvpEnabled", true %}
+    {% if asking.size > 1 %}
+      <fieldset class="choice" data-when-coming>
+        <legend>Which functions?</legend>
+        {% for fn in asking %}
+          <label><input type="checkbox" name="functions" value="{{ fn.id }}" checked> {{ fn.name }}</label>
+        {% endfor %}
+      </fieldset>
+    {% elsif asking.size == 1 %}
+      <input type="hidden" name="functions" value="{{ asking.first.id }}">
+    {% endif %}
+    {% if content.rsvp.askGuestCount %}
+      <label data-when-coming>How many people, including you?
+        <select name="guestCount">
+          {% for n in (1..content.rsvp.maxGuestsPerReply) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
+        </select>
+      </label>
+    {% endif %}
+    {% if content.rsvp.askFood and content.rsvp.foodOptions.size > 0 %}
+      <label data-when-coming>Food
+        <select name="food">
+          {% for f in content.rsvp.foodOptions %}<option>{{ f }}</option>{% endfor %}
+        </select>
+      </label>
+    {% endif %}
+    {% if content.rsvp.askMessage %}
+      <label>A message for {{ content.people.primary }}{% if content.people.secondary %} and {{ content.people.secondary }}{% endif %} (optional)<textarea name="message" rows="3" maxlength="500"></textarea></label>
+    {% endif %}
+    <div data-turnstile></div>
+    <p class="consent">Your reply is shared only with {{ content.people.primary }}{% if content.people.secondary %} and {{ content.people.secondary }}{% endif %}. <a href="https://linksmyevent.com/privacy">Privacy</a></p>
+    <button class="button" type="submit">Send my reply</button>
+    <p class="status" data-rsvp-status role="status" aria-live="polite"></p>
+  </form>
+</section>

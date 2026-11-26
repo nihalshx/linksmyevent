@@ -9,3 +9,4 @@ coverage
 .lighthouseci
 *.log
 .DS_Store
+check-report.json
