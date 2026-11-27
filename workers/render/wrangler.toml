@@ -1,6 +1,7 @@
 # Linksmyevent event page renderer
 # Serves <slug>.linksmyevent.com, linksmyevent.com/<slug> (via the site worker) and custom domains (phase 2).
 name = "lme-render-dev"
+account_id = "049ca5c0be8332339c8d855199f81fe2"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
@@ -67,7 +68,7 @@ simple = { limit = 20, period = 60 }
 ENVIRONMENT = "staging"
 ROOT_DOMAIN = "staging.linksmyevent.com"
 MAPS_EMBED_KEY = ""
-TURNSTILE_SITE_KEY = "REPLACE_WITH_TURNSTILE_SITE_KEY"
+TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ"
 IMAGE_RESIZING = "on"
 
 [[env.staging.services]]
@@ -101,7 +102,7 @@ simple = { limit = 20, period = 60 }
 ENVIRONMENT = "production"
 ROOT_DOMAIN = "linksmyevent.com"
 MAPS_EMBED_KEY = ""
-TURNSTILE_SITE_KEY = "REPLACE_WITH_TURNSTILE_SITE_KEY"
+TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ"
 IMAGE_RESIZING = "on"
 
 [[env.production.services]]

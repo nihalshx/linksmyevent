@@ -119,7 +119,7 @@ Measured: marketing pages score 100/100/100/100 on Lighthouse mobile; Royal and 
 1. **Sentry** (free plan): create one project. Set its DSN as a Wrangler secret on the API and render workers (`wrangler secret put SENTRY_DSN --env staging`, and `--env production`), and as the GitHub variable `SENTRY_DSN` (the apps' builds read it). Turn on email alerts for new issues. Without a DSN nothing is sent.
 2. **R2 buckets** for backups: `lme-backups-staging` and `lme-backups`, private (no public access). The nightly job deletes copies older than 30 days.
 3. **Outside uptime monitor** (UptimeRobot or Better Stack, free): check `https://status.linksmyevent.com/__health?deep=1` every 5 minutes, alert by email. The 10-minute check inside Cloudflare catches broken deploys and storage failures; only an outside monitor sees a Cloudflare or DNS outage.
-4. GitHub variable `TURNSTILE_SITE_KEY` for the apps' builds.
+4. The Turnstile site key is public and lives in the wrangler files and the apps' deploy scripts (no GitHub variable needed).
 
 **Restore a backup** (rehearsed locally: every table, row and index came back identical):
 1. Download it: Cloudflare dashboard → R2 → `lme-backups` → `d1/<date>.sql.gz`, or `wrangler r2 object get lme-backups/d1/<date>.sql.gz --remote --file backup.sql.gz`.

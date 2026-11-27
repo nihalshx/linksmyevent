@@ -1,6 +1,7 @@
 # Marketing site (linksmyevent.com). Static files from dist/; anything else goes to worker/index.ts,
 # which sends linksmyevent.com/<slug> to the render worker.
 name = "lme-site-dev"
+account_id = "049ca5c0be8332339c8d855199f81fe2"
 main = "worker/index.ts"
 compatibility_date = "2026-11-01"
 

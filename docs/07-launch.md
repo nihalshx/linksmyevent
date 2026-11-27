@@ -2,42 +2,28 @@
 
 Work through this in order: staging first, then production. Each step says where to do it. Steps marked **(owner)** need your accounts; the rest are commands in this repo. `pnpm preflight staging` (or `production`) tells you what is still missing.
 
-## A. Accounts and keys (owner, once)
+## A. Accounts and keys
 
-1. **Cloudflare**: add `linksmyevent.com` (point the domain's nameservers to Cloudflare). Add a proxied DNS record `*` (AAAA `100::`) so every `<names>.linksmyevent.com` reaches the event page worker.
-2. **Plan (decide):** everything fits Workers Free for the first couples. A busy wedding page can pass the free KV limits (100,000 reads a day); Workers Paid ($5 a month) removes that worry. Decide before the first big wedding.
-3. **Storage.** Done on 27 Nov 2026: databases `lme-staging` and `lme-production` (Asia-Pacific) and KV namespaces `lme-staging` and `lme-production`, with their IDs in `workers/api/wrangler.toml` and `workers/render/wrangler.toml`. **Still to do:** turn on R2 in the Cloudflare dashboard (R2 → its free tier asks for a card), then create the four buckets (or ask Claude to):
-   ```bash
-   npx wrangler r2 bucket create lme-media-staging --location apac
-   ```
-   ```bash
-   npx wrangler r2 bucket create lme-backups-staging --location apac
-   ```
-   ```bash
-   npx wrangler r2 bucket create lme-media --location apac
-   ```
-   ```bash
-   npx wrangler r2 bucket create lme-backups --location apac
-   ```
-   Keep all four private.
-4. **Turnstile** (Cloudflare dashboard → Turnstile): one widget for `linksmyevent.com` and its subdomains. Site key → `TURNSTILE_SITE_KEY` in both wrangler files and the GitHub variable `TURNSTILE_SITE_KEY`. Secret key: step 8.
-5. **Resend** (email): add the domain, add the DNS records it shows (SPF, DKIM), wait for "Verified". Make one API key per environment with "Sending access" only (step 8). Emails come from `hello@linksmyevent.com`; make sure that inbox exists, because couples reply to it.
-6. **Google sign-in** (optional for the beta; the email code works without it): Google Cloud → OAuth client (web). Redirect URI `https://api.linksmyevent.com/v1/auth/callback/google` (and the staging one). Client ID and secret: step 8.
-7. **Sentry**: one project. Turn on email alerts for new issues. Add its DSN in GitHub as the **variable** `SENTRY_DSN` (Settings → Secrets and variables → Actions → Variables; a variable, not a secret: the apps' builds read `vars.SENTRY_DSN`, and the DSN is public anyway).
-8. **Worker secrets**, once per environment. This works before the first deploy: if a Worker doesn't exist yet, it's created empty and the first deploy keeps its secrets.
-   ```bash
-   npx wrangler login
-   ```
-   ```bash
-   pnpm secrets staging
-   ```
-   ```bash
-   pnpm secrets production
-   ```
-   It generates our own keys (`BETTER_AUTH_SECRET`, `IP_HASH_SALT`, `STAFF_SECRET_KEY`) and sends them straight to Cloudflare, then asks for the Resend API key, Turnstile secret key, Sentry DSN and Google client ID and secret, with hidden typing. Press Enter to skip one and run it again later. A secret that's already set is never replaced (a new `BETTER_AUTH_SECRET` would sign everyone out; a new `STAFF_SECRET_KEY` would lock the team out of 2-step login). To change one on purpose: `npx wrangler secret put <NAME> --env <env>` in `workers/api` or `workers/render`. These go to Cloudflare, not GitHub: the Workers read them there.
-9. **Cloudflare Access** for `admin.linksmyevent.com` (and `admin.staging.…`): team emails only. Its AUD tag and team domain go into `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in `workers/api/wrangler.toml`.
-10. **GitHub** (repository settings): secrets `CLOUDFLARE_API_TOKEN` (create it from Cloudflare's "Edit Cloudflare Workers" template and add D1: Edit) and `CLOUDFLARE_ACCOUNT_ID`; environments `staging` and `production`.
-11. **Outside uptime monitor** (UptimeRobot or Better Stack, free): `https://status.linksmyevent.com/__health?deep=1` every 5 minutes, email alerts.
+### Already done (27 Nov 2026, through the Cloudflare connection)
+
+- **Storage**: databases `lme-staging` and `lme-production` and KV namespaces of the same names (IDs in the wrangler files); R2 buckets `lme-media-staging`, `lme-backups-staging`, `lme-media`, `lme-backups` (Asia-Pacific, private).
+- **Workers created empty**: `lme-api-staging`, `lme-render-staging`, `lme-api`, `lme-render`. The first deploy replaces their code and keeps their secrets.
+- **Secrets set on `lme-api-staging` and `lme-api`**: `BETTER_AUTH_SECRET`, `IP_HASH_SALT`, `STAFF_SECRET_KEY` (random, different per environment, generated inside Cloudflare and never shown to anyone) and `TURNSTILE_SECRET_KEY`. **Never change the first three after launch**: a new `BETTER_AUTH_SECRET` signs everyone out, a new `STAFF_SECRET_KEY` locks the team out of 2-step login.
+- **Turnstile** widget "Linksmyevent" for `linksmyevent.com` (managed). Its public site key is in the wrangler files and the apps' deploy scripts.
+- **Account ID** in every wrangler file, so GitHub doesn't need it.
+
+### Still to do (owner)
+
+1. **Domain**: add `linksmyevent.com` to Cloudflare and switch the nameservers at your registrar. Then add a proxied DNS record `*` (AAAA `100::`) so every `<names>.linksmyevent.com` reaches the event page worker.
+2. **Resend** (email): add the domain, add the DNS records it shows (SPF, DKIM), wait for "Verified". Make one API key per environment with "Sending access" only, and add each as a **Secret** named `RESEND_API_KEY` on `lme-api-staging` and `lme-api` (Cloudflare dashboard → Workers & Pages → the worker → Settings → Variables and Secrets → Add → type **Secret** → Deploy). Emails come from `hello@linksmyevent.com`; make sure that inbox exists, because couples reply to it.
+3. **Sentry**: one project, email alerts on new issues. Add its DSN as a **Secret** named `SENTRY_DSN` on all four workers (same steps as Resend), and in GitHub as the **variable** `SENTRY_DSN` (Settings → Secrets and variables → Actions → Variables; a variable, not a secret).
+4. **GitHub secret** `CLOUDFLARE_API_TOKEN` (Settings → Secrets and variables → Actions → Secrets). Create the token in Cloudflare (My Profile → API Tokens) from the "Edit Cloudflare Workers" template and add D1: Edit. Also create GitHub environments `staging` and `production`.
+5. **Google sign-in** (optional for the beta; the email code works without it): Google Cloud → OAuth client (web), redirect URI `https://api.linksmyevent.com/v1/auth/callback/google` (and the staging one). Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as Secrets on the API workers.
+6. **Cloudflare Access** for `admin.linksmyevent.com` (and `admin.staging.…`), team emails only. Its AUD tag and team domain go into `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in `workers/api/wrangler.toml` (Claude can do this once it exists).
+7. **Outside uptime monitor** (UptimeRobot or Better Stack, free): `https://status.linksmyevent.com/__health?deep=1` every 5 minutes, email alerts.
+8. **Plan (decide)**: Workers Free fits the first couples. A busy wedding page can pass the free KV limit (100,000 reads a day); Workers Paid ($5 a month) removes that worry. Decide before the first big wedding.
+
+Always pick type **Secret**, not Text, when adding values in the dashboard: our deploys reset Text values to what's in the config files. If you have Node.js on a computer, `pnpm secrets staging` / `pnpm secrets production` asks for the same values in a terminal instead.
 
 ## B. Staging
 

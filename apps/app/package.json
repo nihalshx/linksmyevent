@@ -8,8 +8,8 @@
     "preview": "vite preview --port 5173",
     "typecheck": "tsc -p tsconfig.json",
     "fonts": "cp ../site/node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2 public/fonts/plus-jakarta-sans-latin-var.woff2 && cp ../site/node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2 public/fonts/",
-    "deploy:staging": "VITE_API_URL=https://api.staging.linksmyevent.com vite build --mode staging && node scripts/headers.mjs staging && wrangler deploy --env staging",
-    "deploy:production": "VITE_API_URL=https://api.linksmyevent.com vite build --mode production && node scripts/headers.mjs production && wrangler deploy --env production"
+    "deploy:staging": "VITE_API_URL=https://api.staging.linksmyevent.com VITE_TURNSTILE_SITE_KEY=0x4AAAAAAGVTTbqKEpvFOiPJ vite build --mode staging && node scripts/headers.mjs staging && wrangler deploy --env staging",
+    "deploy:production": "VITE_API_URL=https://api.linksmyevent.com VITE_TURNSTILE_SITE_KEY=0x4AAAAAAGVTTbqKEpvFOiPJ vite build --mode production && node scripts/headers.mjs production && wrangler deploy --env production"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

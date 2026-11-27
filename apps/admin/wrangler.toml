@@ -1,6 +1,7 @@
 # Admin panel (admin.linksmyevent.com). Put a Cloudflare Access application in front of this host
 # (docs/00-verification.md, "Admin access"). Static files from dist/; /api/* goes to the API.
 name = "lme-admin-dev"
+account_id = "049ca5c0be8332339c8d855199f81fe2"
 main = "worker/index.ts"
 compatibility_date = "2026-11-01"
 

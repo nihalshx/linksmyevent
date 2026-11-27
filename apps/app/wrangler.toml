@@ -2,6 +2,7 @@
 # itself). Build with `pnpm deploy:staging` / `pnpm deploy:production`, which point the app at that
 # environment's API and write the matching security headers (scripts/headers.mjs).
 name = "lme-app-dev"
+account_id = "049ca5c0be8332339c8d855199f81fe2"
 compatibility_date = "2026-11-01"
 
 [assets]

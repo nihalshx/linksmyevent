@@ -105,8 +105,6 @@ if (process.env.CLOUDFLARE_API_TOKEN) {
 }
 
 if (process.env.CI) {
-  if (!process.env.VITE_TURNSTILE_SITE_KEY)
-    problems.push('GitHub variable TURNSTILE_SITE_KEY is not set (the apps’ sign-in check)')
   if (!process.env.VITE_SENTRY_DSN)
     warnings.push('GitHub variable SENTRY_DSN is not set, so the apps’ errors won’t reach Sentry')
 }

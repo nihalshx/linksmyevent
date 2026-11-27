@@ -4,6 +4,7 @@
 # Top level = local dev. IDs below are placeholders: replace with the real IDs from
 # `wrangler d1 create`, `wrangler kv namespace create`, `wrangler r2 bucket create`.
 name = "lme-api-dev"
+account_id = "049ca5c0be8332339c8d855199f81fe2"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
@@ -73,7 +74,7 @@ API_ORIGIN = "https://api.staging.linksmyevent.com"
 RENDER_ORIGIN = "https://staging.linksmyevent.com"
 EVENT_URL = "https://{slug}.staging.linksmyevent.com/"
 COOKIE_DOMAIN = ".staging.linksmyevent.com"
-TURNSTILE_SITE_KEY = "REPLACE_WITH_TURNSTILE_SITE_KEY"
+TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ"
 
 [[env.staging.ratelimits]]
 name = "RSVP_LIMITER"
@@ -121,7 +122,7 @@ API_ORIGIN = "https://api.linksmyevent.com"
 RENDER_ORIGIN = "https://linksmyevent.com"
 EVENT_URL = "https://{slug}.linksmyevent.com/"
 COOKIE_DOMAIN = ".linksmyevent.com"
-TURNSTILE_SITE_KEY = "REPLACE_WITH_TURNSTILE_SITE_KEY"
+TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ"
 
 [[env.production.ratelimits]]
 name = "RSVP_LIMITER"
