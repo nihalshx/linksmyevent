@@ -15,19 +15,16 @@ Work through this in order: staging first, then production. Each step says where
 - **Resend**: domain `linksmyevent.com` (Tokyo region) with sending verified (DKIM and SPF records are in the domain's current DNS). Keys `linksmyevent-staging-api` and `linksmyevent-production-api`, sending only and limited to `linksmyevent.com`, set as `RESEND_API_KEY` on `lme-api-staging` and `lme-api`. The older key "linksmyevent" isn't used by the app; delete it in Resend if nothing else uses it. Receiving is off in Resend (replies go through Cloudflare Email Routing, step 2 below), so the domain shows fully verified.
 - **GitHub**: repository secret `CLOUDFLARE_API_TOKEN`, an account token named `github-deploy` (Workers, KV, R2, D1, and Workers Routes on linksmyevent.com; no expiry). If it ever leaks: Cloudflare → Manage account → Account API tokens → `github-deploy` → Roll, and save the new value in GitHub. The repository is **public**, because GitHub didn't start any job on it while it was private (no secret has ever been committed; checked 27 Nov 2026). The `main` branch exists; every push to it deploys staging.
 - **Staging is live** (27 Nov 2026, Deploy run #1): `staging.linksmyevent.com` (site, and event pages at `/<name>`), `app.staging…`, `api.staging…`, `admin.staging…`, each with its own certificate. Database migrations 0000–0003 applied. Designs Royal and Starter uploaded (waiting for review) and `beta_unlimited` on.
-- **Claude's cloud sessions** for this repository use a personal environment named `linksmyevent`: it can reach the four staging addresses (to check deploys) and installs dependencies when a session starts.
+- **Claude's cloud sessions** for this repository use a personal environment named `linksmyevent`: it can reach the staging and production addresses (to check deploys) and installs dependencies when a session starts.
+- **Production is live** (27 Nov 2026, release `v1.0.0`, Deploy run on the tag): `linksmyevent.com`, `app.`, `api.`, `admin.`, event pages at `<name>.linksmyevent.com`, and `status.linksmyevent.com/__health` for monitors. Migrations 0000–0003 applied. DNS: GoDaddy's parked-page records removed, proxied `*` (AAAA `100::`) added. A Cloudflare redirect rule sends `www.linksmyevent.com/…` to `linksmyevent.com/…` (301, query kept), so search engines see one address. Designs Royal and Starter copied from staging (waiting for review) and `beta_unlimited` on. codifykit@gmail.com is super admin.
 
 ### Still to do (owner)
 
-1. **DNS, before the first production deploy** (staging needs none of this). `linksmyevent.com` is on Cloudflare (active since 27 Nov 2026, moved from GoDaddy) and the Resend records came across. Two changes are still needed; Claude can make them through the Cloudflare connection when you say so:
-   - Remove GoDaddy's parked-page records: `A linksmyevent.com → 15.197.148.33` and `→ 3.33.130.190`, and `CNAME www → linksmyevent.com`. The site Worker's Custom Domains take over `linksmyevent.com` and `www` (a Custom Domain can't be created where a CNAME exists). The domain shows nothing between removing them and the site's deploy, so do it right before.
-   - Add a proxied `*` record (AAAA `100::`) so every `<names>.linksmyevent.com` reaches the event page Worker.
-   - Optional: remove `_domainconnect` (a GoDaddy leftover).
-2. **Replies to `hello@linksmyevent.com`** (couples reply to our emails) go through **Cloudflare Email Routing**, forwarded to the owner's own inbox. Receiving is turned off in Resend (27 Nov 2026), so Resend now shows the domain fully verified for sending. In Cloudflare: linksmyevent.com → Email → Email Routing → Get started → custom address `hello` → your inbox → click the link Cloudflare emails you → **Add records and enable** (it adds the MX and SPF records; Resend's records are on `send.`/`rsend.` and don't clash). Answers you write from that inbox come from its own address.
-3. **Google sign-in** (optional for the beta; the email code works without it): Google Cloud → OAuth client (web), redirect URI `https://api.linksmyevent.com/v1/auth/callback/google` (and the staging one). Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as Secrets on the API workers.
-4. **Cloudflare Access** for `admin.linksmyevent.com` (and `admin.staging.…`), team emails only. Its AUD tag and team domain go into `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in `workers/api/wrangler.toml` (Claude can do this once it exists).
-5. **Outside uptime monitor**: once the domain is live, Claude can add a Sentry uptime monitor for `https://status.linksmyevent.com/__health?deep=1` (every 5 minutes, alerts by email). UptimeRobot or Better Stack (free) work too.
-6. **Plan (decide)**: Workers Free fits the first couples. A busy wedding page can pass the free KV limit (100,000 reads a day); Workers Paid ($5 a month) removes that worry. Decide before the first big wedding.
+1. **Replies to `hello@linksmyevent.com`** (couples reply to our emails) go through **Cloudflare Email Routing**, forwarded to the owner's own inbox. Receiving is turned off in Resend (27 Nov 2026), so Resend now shows the domain fully verified for sending. In Cloudflare: linksmyevent.com → Email → Email Routing → Get started → custom address `hello` → your inbox → click the link Cloudflare emails you → **Add records and enable** (it adds the MX and SPF records; Resend's records are on `send.`/`rsend.` and don't clash). Answers you write from that inbox come from its own address.
+2. **Google sign-in** (optional for the beta; the email code works without it): Google Cloud → OAuth client (web), redirect URI `https://api.linksmyevent.com/v1/auth/callback/google` (and the staging one). Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as Secrets on the API workers.
+3. **Cloudflare Access** for `admin.linksmyevent.com` (and `admin.staging.…`), team emails only. Its AUD tag and team domain go into `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in `workers/api/wrangler.toml` (Claude can do this once it exists).
+4. **Outside uptime monitor**: the domain is live, so Claude can add a Sentry uptime monitor for `https://status.linksmyevent.com/__health?deep=1` (every 5 minutes, alerts by email). UptimeRobot or Better Stack (free) work too.
+5. **Plan (decide)**: Workers Free fits the first couples. A busy wedding page can pass the free KV limit (100,000 reads a day); Workers Paid ($5 a month) removes that worry. Decide before the first big wedding.
 
 Always pick type **Secret**, not Text, when adding values in the dashboard: our deploys reset Text values to what's in the config files. If you have Node.js on a computer, `pnpm secrets staging` / `pnpm secrets production` asks for the same values in a terminal instead.
 
@@ -46,6 +43,10 @@ Always pick type **Secret**, not Text, when adding values in the dashboard: our 
    ```bash
    pnpm staff add you@example.com super_admin --env staging
    ```
+   Staging and production each need their own entry in the authenticator app; staging's is named "Linksmyevent Admin (staging)". Lost phone, or want to start again: reset it, delete the old entry in the app, open admin and scan the new QR code:
+   ```bash
+   pnpm staff reset-2step you@example.com --env staging
+   ```
 5. Admin → Designs → publish Royal and Starter.
 6. ✅ Everything free during the beta:
    ```bash
@@ -55,9 +56,9 @@ Always pick type **Secret**, not Text, when adding values in the dashboard: our 
 
 ## C. Production
 
-1. `pnpm preflight production` until ready.
-2. Tag a release (`git tag v1.0.0 && git push --tags`): the Deploy workflow goes to production.
-3. Repeat B3 to B6 with `--env production`.
+1. ✅ `pnpm preflight production` until ready.
+2. ✅ Tag a release: the Deploy workflow goes to production. On GitHub: Releases → Draft a new release → tag `v1.0.1` (new tag, target `main`) → Publish release. (Or `git tag v1.0.1 && git push --tags` from a computer; Claude's cloud sessions aren't allowed to push tags.)
+3. ✅ Repeat B3 to B6 with `--env production` (designs uploaded and beta on; publish Royal and Starter in admin → Designs, and add nihalshx@gmail.com as super admin after their first sign-in).
 4. Make one real page yourself and keep it live for a day before inviting anyone.
 
 ## D. Beta: 20 couples
