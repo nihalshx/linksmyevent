@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { assertPricesFinal, formatPrice } from '../lib/prices'
 import { site } from './site'
-import { templates } from './templates'
+import { templateById, templates } from './templates'
 
 describe('site content', () => {
   it('never says beta', () => {
@@ -42,6 +42,11 @@ describe('designs', () => {
       'little-star',
       'forever',
     ])
+  })
+
+  it('finds a design by id and refuses unknown ids', () => {
+    expect(templateById('kasavu').name).toBe('Kasavu')
+    expect(() => templateById('nope')).toThrow()
   })
 
   it('marks Mehendi, Royal, Ring and Forever as premium', () => {

@@ -1,0 +1,51 @@
+---
+import { site } from '../../content/site'
+
+const c = site.celebrations
+---
+
+<section id="celebrations" class="celebrations" aria-labelledby="cel-h" data-reveal>
+  <div class="container inner">
+    <h2 id="cel-h">{c.heading}</h2>
+    <ul role="list">
+      {c.items.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .celebrations {
+    margin: 0 clamp(8px, 1.2vw, 16px);
+    padding: clamp(56px, 6vw, 88px) 0;
+    border-radius: clamp(36px, 4vw, 56px);
+    background: var(--mint-section);
+  }
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 32px;
+  }
+  h2 {
+    flex: 1 1 420px;
+    font-size: clamp(2.25rem, 1.5rem + 2.8vw, 3.625rem);
+  }
+  ul {
+    flex: 1 1 460px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: var(--white);
+    font-size: var(--fs-md);
+    font-weight: 500;
+  }
+</style>

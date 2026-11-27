@@ -1,0 +1,109 @@
+---
+/** Shown only when site.reviews.enabled is true (sample reviews stay off until real ones replace them). */
+import { site } from '../../content/site'
+
+const r = site.reviews
+---
+
+{r.enabled && (
+  <section class="reviews" aria-labelledby="rev-h">
+    <div class="container head" data-reveal>
+      <div>
+        <span class="label">{r.label}</span>
+        <h2 id="rev-h">{r.heading}</h2>
+      </div>
+      <p>{r.sub}</p>
+    </div>
+    <div class="row container">
+      {r.items.map((it) => (
+        <figure style={`--bg:${it.bg}`}>
+          <blockquote>{it.quote}</blockquote>
+          <figcaption>
+            <span class="av" aria-hidden="true">
+              {it.initials}
+            </span>
+            <span>
+              <b>{it.name}</b>
+              <span class="meta">{it.meta}</span>
+            </span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .reviews {
+    padding: clamp(64px, 9vw, 120px) 0;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .head p {
+    max-width: 22em;
+    color: var(--muted);
+  }
+  .label {
+    display: inline-flex;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--section);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: #8a3208;
+  }
+  h2 {
+    margin-top: 18px;
+    font-size: clamp(2.25rem, 1.5rem + 2.8vw, 3.75rem);
+  }
+  .row {
+    margin-top: 40px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  figure {
+    margin: 0;
+    border-radius: 28px;
+    background: var(--bg);
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  blockquote {
+    margin: 0;
+    font-size: var(--fs-lg);
+    line-height: 1.5;
+  }
+  figcaption {
+    margin-top: auto;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .av {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: var(--fs-xs);
+  }
+  b {
+    display: block;
+    font-weight: 600;
+  }
+  .meta {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+</style>

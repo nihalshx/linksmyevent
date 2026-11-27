@@ -1,0 +1,166 @@
+---
+import { site } from '../../content/site'
+import { templateById } from '../../content/templates'
+import DesignCard from '../DesignCard.astro'
+
+const s = site.showcase
+---
+
+<section id="designs" class="showcase" aria-labelledby="designs-h">
+  {/* Radio inputs make the tabs work without JavaScript; they must come before .head and the panels. */}
+  {s.tabs.map((tab, i) => (
+    <input class="sr-only tab-input" type="radio" name="showcase" id={`sc-${i}`} checked={i === 0} />
+  ))}
+  <div class="container head" data-reveal>
+    <div class="left">
+      <span class="label">{s.label}</span>
+      <h2 id="designs-h">
+        {s.heading[0]}
+        <br />
+        {s.heading[1]}
+      </h2>
+    </div>
+    <div class="right">
+      <p>{s.sub}</p>
+      <div class="tabs">
+        {s.tabs.map((tab, i) => (
+          <label for={`sc-${i}`}>{tab.label}</label>
+        ))}
+      </div>
+    </div>
+  </div>
+  {s.tabs.map((tab, i) => (
+    <div class:list={['panel', `panel-${i}`]} role="group" aria-label={tab.label}>
+      <div class="container row">
+        {tab.templateIds.map((id) => (
+          <DesignCard template={templateById(id)} />
+        ))}
+      </div>
+    </div>
+  ))}
+  <div class="all">
+    <a class="btn btn-ghost btn-lg" href="/templates">
+      {s.allLink}
+    </a>
+  </div>
+</section>
+
+<style>
+  .showcase {
+    padding: clamp(64px, 9vw, 120px) 0 clamp(48px, 8vw, 116px);
+    background: linear-gradient(var(--white), #fff8f2);
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+  }
+  .left {
+    flex: 1 1 520px;
+    min-width: 0;
+  }
+  .label {
+    display: inline-flex;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--section);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: #8a3208;
+  }
+  h2 {
+    margin-top: 18px;
+    font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4rem);
+    line-height: 1.02;
+  }
+  .right {
+    flex: 0 1 400px;
+    min-width: 0;
+  }
+  .right p {
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .tabs {
+    display: inline-flex;
+    margin-top: 18px;
+    padding: 5px;
+    border-radius: 999px;
+    background: #f6f0eb;
+  }
+  .tabs label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 20px;
+    border-radius: 999px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 0.25s,
+      box-shadow 0.25s;
+  }
+  #sc-0:checked ~ .head label[for='sc-0'],
+  #sc-1:checked ~ .head label[for='sc-1'],
+  #sc-2:checked ~ .head label[for='sc-2'] {
+    background: var(--white);
+    box-shadow: 0 4px 12px rgba(35, 24, 21, 0.08);
+  }
+  #sc-0:focus-visible ~ .head label[for='sc-0'],
+  #sc-1:focus-visible ~ .head label[for='sc-1'],
+  #sc-2:focus-visible ~ .head label[for='sc-2'] {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .panel {
+    display: none;
+    margin-top: 44px;
+  }
+  #sc-0:checked ~ .panel-0,
+  #sc-1:checked ~ .panel-1,
+  #sc-2:checked ~ .panel-2 {
+    display: block;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .all {
+    margin-top: 34px;
+    text-align: center;
+  }
+  @media (max-width: 1023px) {
+    .panel {
+      margin-top: 24px;
+    }
+    .row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-left: 18px;
+      padding-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .row::-webkit-scrollbar {
+      display: none;
+    }
+    .row :global(.design-card) {
+      --phone-w: 170;
+      flex: 0 0 236px;
+      scroll-snap-align: start;
+    }
+    .row :global(.design-card .stage) {
+      height: 330px;
+    }
+    .all .btn {
+      width: calc(100% - 36px);
+      max-width: 420px;
+    }
+  }
+</style>

@@ -1,23 +1,25 @@
 ---
-import Icon from './Icon.astro'
-
 interface Props {
   id?: string
   heading: string
+  sub?: string
   items: readonly { q: string; a: string }[]
 }
-const { id, heading, items } = Astro.props
+const { id = 'questions', heading, sub, items } = Astro.props
 ---
 
-<section class="section faq" id={id} aria-labelledby={`${id ?? 'faq'}-h`}>
+<section class="faq" id={id} aria-labelledby={`${id}-h`} data-reveal>
   <div class="container grid">
-    <h2 id={`${id ?? 'faq'}-h`}>{heading}</h2>
+    <div class="intro">
+      <h2 id={`${id}-h`}>{heading}</h2>
+      {sub && <p>{sub}</p>}
+    </div>
     <div class="list">
-      {items.map((item) => (
-        <details>
+      {items.map((item, i) => (
+        <details open={i === 0}>
           <summary>
             <span>{item.q}</span>
-            <Icon name="plus" size={20} class="plus" />
+            <span class="sign" aria-hidden="true" />
           </summary>
           <p>{item.a}</p>
         </details>
@@ -27,54 +29,86 @@ const { id, heading, items } = Astro.props
 </section>
 
 <style>
-  .grid {
-    display: grid;
-    gap: 32px;
+  .faq {
+    padding: clamp(56px, 8vw, 80px) 0 40px;
   }
-  @media (min-width: 960px) {
-    .grid {
-      grid-template-columns: 1fr 1.6fr;
-      gap: 64px;
-      align-items: start;
-    }
-    h2 {
-      position: sticky;
-      top: 112px;
-    }
+  .grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    align-items: flex-start;
+  }
+  .intro {
+    flex: 1 1 380px;
+    min-width: 0;
+  }
+  h2 {
+    font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem);
+    line-height: 1.06;
+  }
+  .intro p {
+    margin-top: 14px;
+    max-width: 24em;
+    color: var(--muted);
   }
   .list {
-    border-top: 1px solid var(--line);
+    flex: 1 1 520px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
   details {
-    border-bottom: 1px solid var(--line);
+    border-radius: 22px;
+    background: #faf6f3;
   }
   summary {
+    list-style: none;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    min-height: 64px;
-    padding: 16px 4px;
+    min-height: 68px;
+    padding: 12px 22px;
     cursor: pointer;
-    list-style: none;
-    font-weight: 700;
-    font-size: var(--fs-lg);
-    letter-spacing: -0.015em;
-    line-height: 1.35;
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    border-radius: 22px;
   }
   summary::-webkit-details-marker {
     display: none;
   }
-  summary :global(.plus) {
+  .sign {
+    position: relative;
     flex: none;
-    transition: rotate 0.25s var(--ease-out);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--white);
   }
-  details[open] summary :global(.plus) {
-    rotate: 45deg;
+  .sign::before,
+  .sign::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 12px;
+    height: 2px;
+    margin: -1px 0 0 -6px;
+    border-radius: 2px;
+    background: var(--primary);
+    transition: transform 0.3s var(--ease-out);
+  }
+  .sign::after {
+    transform: rotate(90deg);
+  }
+  details[open] .sign::after {
+    transform: rotate(0deg);
   }
   details p {
-    padding: 0 4px 22px;
-    max-width: 40rem;
+    padding: 0 22px 22px;
     color: var(--muted);
+    line-height: 1.6;
   }
 </style>

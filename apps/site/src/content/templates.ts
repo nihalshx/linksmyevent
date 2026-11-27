@@ -176,6 +176,13 @@ export const templates: readonly TemplateCard[] = [
   }),
 ]
 
+/** Look up a design by id; unknown ids fail the build instead of drawing an empty phone. */
+export function templateById(id: string): TemplateCard {
+  const t = templates.find((x) => x.id === id)
+  if (!t) throw new Error(`Unknown design id: ${id}`)
+  return t
+}
+
 export const occasionFilters: readonly { id: Occasion | 'all'; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'wedding', label: 'Wedding' },

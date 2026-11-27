@@ -1,12 +1,16 @@
 ---
-import AppSection from '../components/AppSection.astro'
-import CtaBand from '../components/CtaBand.astro'
 import Faq from '../components/Faq.astro'
-import Features from '../components/Features.astro'
-import Hero from '../components/Hero.astro'
-import Marquee from '../components/Marquee.astro'
-import Questions from '../components/Questions.astro'
-import Steps from '../components/Steps.astro'
+import Celebrations from '../components/home/Celebrations.astro'
+import Demo from '../components/home/Demo.astro'
+import Functions from '../components/home/Functions.astro'
+import Hero from '../components/home/Hero.astro'
+import Numbers from '../components/home/Numbers.astro'
+import PhotoScenes from '../components/home/PhotoScenes.astro'
+import Plans from '../components/home/Plans.astro'
+import Reviews from '../components/home/Reviews.astro'
+import Showcase from '../components/home/Showcase.astro'
+import Statement from '../components/home/Statement.astro'
+import Ticker from '../components/home/Ticker.astro'
 import { site } from '../content/site'
 import Base from '../layouts/Base.astro'
 import { faqPage, organization, softwareApplication, website } from '../lib/schema-org'
@@ -20,16 +24,32 @@ import { faqPage, organization, softwareApplication, website } from '../lib/sche
   jsonLd={[organization(), website(), softwareApplication(), faqPage(site.faq)]}
 >
   <Hero />
-  <Marquee />
-  <Questions />
-  <Steps />
-  <Features />
-  <AppSection />
-  <Faq id="questions" heading="Questions families ask" items={site.faq} />
-  <CtaBand />
+  <Ticker />
+  <Showcase />
+  <Functions />
+  <Numbers />
+  <Statement />
+  <PhotoScenes />
+  <Demo />
+  <Reviews />
+  <Celebrations />
+  <Plans />
+  <Faq id="questions" heading="Questions families ask" sub={site.pricing.faqSub} items={site.faq} />
+  <div class="end-ticker">
+    <Ticker reverse tone="peach" />
+  </div>
 </Base>
 
+<style>
+  .end-ticker {
+    padding-top: 40px;
+  }
+</style>
+
 <script>
+  import { init } from '../scripts/home-ui'
+  init()
+
   // Animation is an extra, never a requirement: load GSAP only after the page is visible,
   // and never when the visitor asked for reduced motion.
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches

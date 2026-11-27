@@ -1,0 +1,86 @@
+---
+import { site } from '../../content/site'
+
+interface Props {
+  reverse?: boolean
+  tone?: 'white' | 'peach'
+}
+const { reverse = false, tone = 'white' } = Astro.props
+const spark =
+  'M1314 360C1309 358 1305 356 1302 350C1299 346 1299 341 1300 336C1301 333 1302 330 1305 327C1308 324 1308 324 1328 311C1334 307 1338 305 1348 298C1349 297 1352 295 1355 294C1357 292 1362 290 1365 288C1368 286 1374 282 1378 280C1388 274 1395 270 1400 269C1404 268 1415 268 1418 269C1430 272 1440 282 1443 294C1444 298 1444 308 1443 312C1440 323 1431 332 1418 336C1410 339 1341 356 1327 359C1321 360 1317 361 1314 360Z M1243 294C1232 291 1225 283 1225 271C1225 265 1225 264 1235 245C1239 236 1245 224 1248 218C1254 206 1275 164 1276 161C1277 160 1278 158 1279 156C1287 140 1294 133 1305 129C1316 125 1329 127 1338 132C1349 140 1355 151 1354 163C1354 173 1351 179 1344 189C1342 192 1339 195 1338 196C1337 198 1335 200 1334 202C1328 210 1316 224 1312 229C1310 232 1308 235 1307 236C1303 241 1292 255 1290 257C1286 261 1278 271 1273 278C1268 284 1264 288 1261 290C1254 294 1249 295 1243 294Z M1150 268C1143 267 1137 261 1134 254C1133 250 1129 227 1128 218C1127 215 1126 210 1126 205C1125 201 1124 193 1123 189C1122 184 1122 179 1122 177C1121 173 1120 160 1120 155C1120 145 1123 138 1130 130C1137 122 1149 119 1161 121C1171 122 1180 129 1184 138C1187 144 1188 150 1187 162C1187 165 1186 171 1186 175C1185 180 1185 185 1185 186C1184 188 1184 192 1184 194C1184 196 1183 201 1183 205C1182 209 1182 214 1181 218C1181 222 1180 227 1180 230C1180 234 1179 239 1179 242C1178 252 1176 257 1171 262C1166 267 1163 268 1156 268C1154 269 1152 268 1150 268Z'
+---
+
+<div class:list={['ticker', tone]} role="region" aria-label="What every page includes">
+  <div class="container">
+    <div class="band">
+      <div class:list={['run', reverse && 'rev']}>
+        {[0, 1].map((copy) => (
+          <ul role="list" aria-hidden={copy === 1 ? 'true' : undefined}>
+            {site.ticker.map((t) => (
+              <li>
+                {t}
+                <svg width="24" height="18" viewBox="1110 110 345 260" aria-hidden="true">
+                  <path fill="#FF6600" d={spark} />
+                </svg>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ticker {
+    position: relative;
+    z-index: 2;
+  }
+  .band {
+    border-radius: 999px;
+    overflow: hidden;
+    padding: 14px 0;
+  }
+  .white .band {
+    background: var(--white);
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 30px rgba(35, 24, 21, 0.05);
+  }
+  .peach .band {
+    background: var(--section);
+  }
+  .run {
+    display: flex;
+    width: max-content;
+  }
+  ul {
+    display: flex;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 26px;
+    padding-right: 26px;
+    white-space: nowrap;
+    font-size: clamp(0.9375rem, 0.9rem + 0.2vw, 1.0625rem);
+    font-weight: 500;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .run {
+      animation: run 36s linear infinite;
+    }
+    .rev {
+      animation-direction: reverse;
+    }
+    .band:hover .run {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes run {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

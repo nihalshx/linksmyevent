@@ -90,7 +90,6 @@ export const site = {
     dressCode: 'Dress code',
     coming: 'Coming',
     maps: 'Open in Maps',
-    chipDirections: 'One tap to directions',
     items: [
       {
         name: 'Haldi',
@@ -269,75 +268,6 @@ export const site = {
       title: 'Linksmyevent: wedding website and RSVP in one link',
       description:
         'A beautiful wedding page with every function, venue maps and RSVPs. Make it on your phone in 5 minutes and share one link on WhatsApp. Start free.',
-    },
-    questions: {
-      heading: 'The questions stop.',
-      sub: 'Every function has its own time, venue, map and dress code on the page, so guests stop asking and you stop forwarding location pins.',
-      bubbles: [
-        'Which hall is the sangeet in?',
-        'Send location pls',
-        'Is it veg only?',
-        'What time is the muhurtham?',
-        'How many from your side?',
-        'Can I bring the kids?',
-        'Is haldi only for family?',
-        'What should we wear to the mehendi?',
-      ],
-    },
-    steps: {
-      heading: 'Ready before your chai gets cold',
-      items: [
-        {
-          title: 'Tell us about your day',
-          text: 'Your names, then each function: haldi, mehendi, sangeet, wedding, reception. Paste a Google Maps link and we add the map and directions.',
-        },
-        {
-          title: 'Pick a design',
-          text: 'Royal, Kerala Kasavu, Chapel and more, made by our design team. Change it any time; nothing you typed is lost.',
-        },
-        {
-          title: 'Share one link',
-          text: 'Send it on WhatsApp, put the QR code on your printed card, and watch replies arrive per function.',
-        },
-      ],
-    },
-    features: {
-      heading: 'Everything guests ask, on one page',
-      items: {
-        functions: {
-          title: 'Every function, with its own map',
-          text: 'Time, venue, dress code and a Get directions button for each one. Guests can add it to their calendar in one tap.',
-        },
-        headcount: {
-          title: 'Headcount per function',
-          text: 'Guests reply for each function and choose their food, so you can give the caterer real numbers, not guesses.',
-        },
-        remind: {
-          title: 'Remind on WhatsApp',
-          text: 'See who hasn’t replied and nudge them one by one from your own WhatsApp, with the link already in the message.',
-        },
-        switch: {
-          title: 'Change the design, keep everything',
-          text: 'Try another look the night before you share. Your names, functions and photos stay exactly as they were.',
-        },
-        qr: {
-          title: 'QR for printed cards',
-          text: 'Print the code on your card so elders can scan it and land on the page.',
-        },
-        privacy: {
-          title: 'Private by default',
-          text: 'Your page is hidden from Google. We never handle money, and guest details are never shown to anyone else.',
-        },
-      },
-    },
-    app: {
-      heading: 'Run it from your phone',
-      sub: 'Check who’s coming between the mehendi and the sangeet. Nudge the cousins who haven’t replied. Add the reception venue when it’s finally decided. Your page updates in seconds.',
-      points: ['Replies per function, live', 'One-tap WhatsApp reminders', 'Change any detail, any time'],
-    },
-    marquee: {
-      heading: 'Designs for every kind of family',
-      sub: 'Made by our own design team, tested on cheap phones and slow networks.',
     },
     finalCta: {
       heading: 'Your guests are waiting for the link',

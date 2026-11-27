@@ -1,0 +1,227 @@
+---
+import { site } from '../../content/site'
+import Logo from '../Logo.astro'
+
+const n = site.numbers
+---
+
+<section id="numbers" class="numbers" aria-labelledby="num-h" data-reveal>
+  <div class="mark" aria-hidden="true">
+    <Logo size={420} />
+  </div>
+  <div class="container inner">
+    <div class="top">
+      <h2 id="num-h">{n.heading}</h2>
+      <a class="round" href="#functions" aria-label={site.functions.intro}>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M7 7l10 10M17 9v8H9"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+      </a>
+    </div>
+    <div class="grid">
+      <div class="left">
+        <div class="who">
+          <span class="faces" aria-hidden="true">
+            {n.initials.map((i, k) => (
+              <span class={`f f${k}`}>{i}</span>
+            ))}
+          </span>
+          <span class="badge">{n.badge}</span>
+        </div>
+        <p class="big">{n.big}</p>
+        <p class="note">{n.bigNote}</p>
+      </div>
+      <div class="cards">
+        <div class="c c-white">
+          <div class="c-top">
+            <b>linksmyevent</b>
+            <span class="live">{n.live}</span>
+          </div>
+          <span class="lbl">{n.comingLabel}</span>
+          <span class="val" data-count={n.coming}>
+            {n.coming}
+          </span>
+        </div>
+        <div class="c c-dark">
+          <span class="lbl">{n.daysLabel}</span>
+          <span class="val sm">
+            <span data-count={n.days}>{n.days}</span> {n.daysUnit}
+          </span>
+        </div>
+        <div class="c c-peach">
+          <span class="lbl">{n.waitingLabel}</span>
+          <span class="val sm" data-count={n.waiting}>
+            {n.waiting}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .numbers {
+    position: relative;
+    overflow: hidden;
+    margin: 0 clamp(8px, 1.2vw, 16px);
+    padding: clamp(56px, 7vw, 88px) 0 clamp(40px, 7vw, 96px);
+    border-radius: clamp(36px, 4vw, 56px);
+    background: var(--accent);
+  }
+  .mark {
+    position: absolute;
+    right: -60px;
+    bottom: -150px;
+    opacity: 0.16;
+    filter: brightness(0) invert(1);
+    pointer-events: none;
+  }
+  .inner {
+    position: relative;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  h2 {
+    max-width: 13em;
+    font-size: clamp(2rem, 1.3rem + 2.8vw, 3.5rem);
+    line-height: 1.04;
+  }
+  .round {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--white);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .round:hover {
+    transform: rotate(-45deg) scale(1.06);
+  }
+  .grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    align-items: flex-end;
+    margin-top: clamp(32px, 5vw, 60px);
+  }
+  .left {
+    flex: 1 1 300px;
+  }
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .faces {
+    display: flex;
+  }
+  .f {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 3px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+  }
+  .f + .f {
+    margin-left: -10px;
+  }
+  .f0 {
+    background: var(--peach);
+  }
+  .f1 {
+    background: var(--sky);
+  }
+  .f2 {
+    background: var(--mint);
+  }
+  .badge {
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--white);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+  }
+  .big {
+    margin-top: 26px;
+    font-size: clamp(4rem, 2.4rem + 6vw, 6.875rem);
+    line-height: 0.9;
+    font-weight: 500;
+    letter-spacing: -0.06em;
+  }
+  .note {
+    margin-top: 10px;
+    font-size: var(--fs-sm);
+  }
+  .cards {
+    flex: 1 1 420px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .c {
+    border-radius: 24px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .c-white {
+    grid-column: 1 / -1;
+    background: var(--white);
+  }
+  .c-dark {
+    background: #a93a0a;
+    color: var(--white);
+  }
+  .c-peach {
+    background: #fff4ea;
+  }
+  .c-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .live {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #ddf0e3;
+    color: #1f5a37;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+  }
+  .lbl {
+    font-size: var(--fs-sm);
+  }
+  .val {
+    font-size: clamp(2.75rem, 2rem + 2.4vw, 3.75rem);
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+  .val.sm {
+    font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
+  }
+</style>

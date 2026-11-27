@@ -1,0 +1,436 @@
+---
+import { site } from '../../content/site'
+import RealPhone from '../RealPhone.astro'
+
+const d = site.demo
+const inv = d.invitation
+---
+
+<section id="demo" class="demo" aria-labelledby="demo-h">
+  <div class="container inner">
+    <div class="text" data-reveal>
+      <span class="tag">{d.tag}</span>
+      <h2 id="demo-h">{d.heading}</h2>
+      <p class="sub">{d.sub}</p>
+      <ul role="list" class="points">
+        {d.points.map((pt) => (
+          <li>
+            <span class="tick" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 12 12">
+                <path
+                  d="M2 6.5l2.5 2.5L10 3.5"
+                  fill="none"
+                  stroke="#A93A0A"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </span>
+            {pt}
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="phone-spot">
+      <RealPhone kind="front" width={320} bg="#FBF7F2" fg="#2B1C12" interactive>
+        <div class="screen" data-envelope data-state="closed">
+          <div class="env-view">
+            <p class="invited">{d.invited}</p>
+            <div class="envelope" aria-hidden="true">
+              <span class="back"></span>
+              <span class="letter">
+                <b>{inv.names}</b>
+                <small>14 February 2027</small>
+              </span>
+              <span class="front"></span>
+              <span class="flap"></span>
+              <span class="seal">{inv.seal}</span>
+            </div>
+            <button type="button" class="open" data-envelope-open>
+              {d.open}
+            </button>
+          </div>
+          <div class="page-view">
+            <span class="frame-line" aria-hidden="true"></span>
+            <p class="in small">{inv.line}</p>
+            <h3 class="in names" tabindex="-1" data-envelope-title>
+              {inv.names}
+            </h3>
+            <p class="in small">{inv.invite}</p>
+            <span class="in rule" aria-hidden="true"></span>
+            <p class="in date">{inv.date}</p>
+            <p class="in small">{inv.place}</p>
+            <div class="in count">
+              {inv.countdown.map((c) => (
+                <div>
+                  <b>{c.value}</b>
+                  <span>{c.unit}</span>
+                </div>
+              ))}
+            </div>
+            <ul role="list" class="in fns">
+              {inv.functions.map((f) => (
+                <li>
+                  <b>{f.name}</b>
+                  <span>{f.when}</span>
+                </li>
+              ))}
+            </ul>
+            <span class="in reply">{d.reply}</span>
+            <button type="button" class="again" data-envelope-close>
+              {d.again}
+            </button>
+          </div>
+          <noscript>
+            <style>
+              .env-view {
+                display: none !important;
+              }
+              .page-view {
+                display: flex !important;
+              }
+              .again {
+                display: none !important;
+              }
+            </style>
+          </noscript>
+        </div>
+      </RealPhone>
+    </div>
+  </div>
+</section>
+
+<style>
+  .demo {
+    margin: 0 clamp(8px, 1.2vw, 16px) 16px;
+    padding: clamp(56px, 7vw, 96px) 0;
+    border-radius: clamp(36px, 4vw, 56px);
+    background: #fff8f2;
+  }
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 56px;
+  }
+  .text {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+  .tag {
+    display: inline-flex;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--white);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: #8a3208;
+  }
+  h2 {
+    margin-top: 18px;
+    font-size: clamp(2.25rem, 1.5rem + 2.8vw, 3.75rem);
+    line-height: 1.03;
+  }
+  .sub {
+    margin-top: 18px;
+    max-width: 26em;
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .points {
+    margin-top: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.0625rem);
+  }
+  .points li {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .tick {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--peach);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .phone-spot {
+    flex: 0 1 340px;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+  }
+  @media (max-width: 559px) {
+    .phone-spot {
+      --phone-w: 290;
+    }
+  }
+  /* the invitation inside the phone (393 x 852 screen) */
+  .screen {
+    position: absolute;
+    inset: 0;
+    color: #2b1c12;
+    font-family: var(--font-sans);
+  }
+  .env-view {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 34px;
+    padding: 24px;
+    text-align: center;
+  }
+  .invited {
+    font-size: 20px;
+    color: #6e5844;
+  }
+  .envelope {
+    position: relative;
+    width: 300px;
+    height: 200px;
+  }
+  .envelope > span {
+    position: absolute;
+  }
+  .back {
+    inset: 0;
+    z-index: 1;
+    border-radius: 12px;
+    background: #e6d3b5;
+    box-shadow: 0 24px 48px rgba(90, 60, 30, 0.16);
+  }
+  .letter {
+    z-index: 2;
+    left: 14px;
+    right: 14px;
+    top: 12px;
+    height: 170px;
+    background: #fff;
+    border: 1px solid #e9dcc8;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 22px;
+    gap: 2px;
+    transition: transform 0.9s var(--ease-out) 0.35s;
+  }
+  .letter b {
+    font-size: 25px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .letter small {
+    font-size: 13px;
+    color: #6e5844;
+  }
+  .front {
+    inset: 0;
+    z-index: 3;
+    border-radius: 12px;
+    background: #f3e8d8;
+    clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+  }
+  .flap {
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 118px;
+    z-index: 4;
+    background: #ead9be;
+    clip-path: polygon(0 0, 100% 0, 50% 96%);
+    border-radius: 12px 12px 0 0;
+    transform-origin: 50% 0;
+    transition: transform 0.8s cubic-bezier(0.6, 0, 0.3, 1);
+  }
+  .seal {
+    z-index: 5;
+    left: 50%;
+    top: 80px;
+    width: 64px;
+    height: 64px;
+    margin-left: -32px;
+    border-radius: 50%;
+    background: var(--primary);
+    box-shadow:
+      inset 0 0 0 5px #a93a0a,
+      0 6px 14px rgba(120, 50, 10, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffe9d6;
+    font-size: 18px;
+    font-weight: 600;
+    transition:
+      opacity 0.3s,
+      transform 0.3s;
+  }
+  .open {
+    min-height: 60px;
+    padding: 0 34px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--white);
+    font-size: 19px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .open:hover {
+    background: var(--primary-hover);
+  }
+  [data-state='opening'] .flap {
+    z-index: 0;
+    transform: perspective(700px) rotateX(180deg);
+  }
+  [data-state='opening'] .letter {
+    transform: translateY(-96px);
+  }
+  [data-state='opening'] .seal {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  .page-view {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 66px 26px 22px;
+  }
+  [data-state='open'] .env-view {
+    display: none;
+  }
+  [data-state='open'] .page-view {
+    display: flex;
+  }
+  .frame-line {
+    position: absolute;
+    inset: 52px 12px 12px;
+    border: 1px solid #e2cba4;
+    border-radius: 36px;
+    pointer-events: none;
+  }
+  .small {
+    font-size: 15px;
+    color: #74604e;
+    margin-top: 8px;
+  }
+  .names {
+    margin-top: 8px;
+    font-size: 46px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    outline: none;
+  }
+  .rule {
+    width: 48px;
+    height: 1.5px;
+    background: #c9a46a;
+    margin: 16px 0;
+  }
+  .date {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .count {
+    display: flex;
+    gap: 22px;
+    margin-top: 16px;
+  }
+  .count b {
+    display: block;
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .count span {
+    font-size: 13px;
+    color: #74604e;
+  }
+  .fns {
+    width: 100%;
+    margin-top: 16px;
+    border-top: 1px solid #e8dccb;
+    text-align: left;
+    font-size: 16px;
+  }
+  .fns li {
+    display: flex;
+    justify-content: space-between;
+    padding: 11px 2px;
+    border-bottom: 1px solid #e8dccb;
+  }
+  .fns span {
+    color: #6e5844;
+  }
+  .reply {
+    margin-top: auto;
+    width: 100%;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--white);
+    padding: 16px 0;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .again {
+    margin-top: 4px;
+    min-height: 44px;
+    border: 0;
+    background: none;
+    font-size: 15px;
+    color: #6e5844;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-state='open'] .in {
+      animation: in 0.8s var(--ease-out) both;
+    }
+    [data-state='open'] .in:nth-child(3) {
+      animation-delay: 0.08s;
+    }
+    [data-state='open'] .in:nth-child(4) {
+      animation-delay: 0.14s;
+    }
+    [data-state='open'] .in:nth-child(6) {
+      animation-delay: 0.22s;
+    }
+    [data-state='open'] .in:nth-child(8) {
+      animation-delay: 0.3s;
+    }
+    [data-state='open'] .in:nth-child(9) {
+      animation-delay: 0.38s;
+    }
+    [data-state='open'] .in:nth-child(10) {
+      animation-delay: 0.46s;
+    }
+  }
+  @keyframes in {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flap,
+    .letter,
+    .seal {
+      transition: none;
+    }
+  }
+</style>

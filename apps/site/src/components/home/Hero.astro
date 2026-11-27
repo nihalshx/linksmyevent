@@ -1,0 +1,329 @@
+---
+import { site } from '../../content/site'
+import { templateById } from '../../content/templates'
+import RealPhone from '../RealPhone.astro'
+import TemplateCover from '../TemplateCover.astro'
+
+const h = site.hero
+const words = (line: string) => line.split(' ')
+---
+
+<section class="hero" aria-labelledby="hero-h">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="container head">
+    <div class="title">
+      <span class="tag tag-a" data-hero-pop>
+        {h.tag}
+      </span>
+      <h1 id="hero-h">
+        <span class="line">
+          {words(h.headline[0]).map((w) => (
+            <span class="w" data-hero-word>
+              {w}
+            </span>
+          ))}
+          <span class="dots" data-hero-pop aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+          </span>
+        </span>
+        <span class="line">
+          {words(h.headline[1]).map((w) => (
+            <span class="w" data-hero-word>
+              {w}
+            </span>
+          ))}
+        </span>
+        <span class="line">
+          {words(h.headline[2]).map((w) => (
+            <span class="w" data-hero-word>
+              {w}
+            </span>
+          ))}
+          <span class="icons" data-hero-pop aria-hidden="true">
+            <span class="ic ic-y">
+              <svg viewBox="0 0 100 100">
+                <g fill="#B26B00">
+                  <circle cx="50" cy="24" r="14"></circle>
+                  <circle cx="50" cy="24" r="14" transform="rotate(72 50 50)"></circle>
+                  <circle cx="50" cy="24" r="14" transform="rotate(144 50 50)"></circle>
+                  <circle cx="50" cy="24" r="14" transform="rotate(216 50 50)"></circle>
+                  <circle cx="50" cy="24" r="14" transform="rotate(288 50 50)"></circle>
+                </g>
+              </svg>
+            </span>
+            <span class="ic ic-g">
+              <svg viewBox="0 0 120 70">
+                <path
+                  d="M60 64C30 64 14 44 14 26 14 14 24 6 34 6c12 0 18 10 26 18 8-8 14-18 26-18 10 0 20 8 20 20 0 18-16 38-46 38z"
+                  fill="none"
+                  stroke="#2F5A26"
+                  stroke-width="7"
+                ></path>
+              </svg>
+            </span>
+            <span class="ic ic-p">
+              <svg viewBox="0 0 16 16">
+                <path d="M6 12V3l7-1.5V10" fill="none" stroke="#7A2440" stroke-width="1.8"></path>
+                <circle cx="4.5" cy="12" r="2.2" fill="#7A2440"></circle>
+                <circle cx="11.5" cy="10" r="2.2" fill="#7A2440"></circle>
+              </svg>
+            </span>
+          </span>
+          {words(h.headline[3]).map((w) => (
+            <span class="w" data-hero-word>
+              {w}
+            </span>
+          ))}
+        </span>
+      </h1>
+      <span class="tag tag-b" data-hero-pop>
+        {h.tag2}
+      </span>
+    </div>
+    <p class="sub" data-hero-rise>
+      {h.sub}
+    </p>
+    <div class="ctas" data-hero-rise>
+      <a class="btn btn-primary btn-lg" href={`${site.brand.appUrl}/signup`}>
+        {h.primary}
+      </a>
+      <a class="btn btn-ghost btn-lg" href="#demo">
+        {h.secondary}
+      </a>
+    </div>
+  </div>
+  <div class="stage" data-hero-stage>
+    {h.phones.map((p, i) => {
+      const t = templateById(p.template)
+      return (
+        <div class:list={['spot', `spot-${p.kind}`]} data-hero-phone data-live-phone>
+          <RealPhone
+            kind={p.kind}
+            width={p.kind === 'front' ? 300 : p.kind === 'tilt-left' ? 330 : 352}
+            label={`${t.name} design`}
+            bg={t.look.bg}
+            fg={t.look.ink}
+            priority={i === 1}
+          >
+            <TemplateCover id={t.cover} />
+          </RealPhone>
+        </div>
+      )
+    })}
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-top: clamp(28px, 5vw, 64px);
+    background: radial-gradient(60% 45% at 50% 0%, #ffebdb 0%, rgba(255, 235, 219, 0) 70%);
+  }
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(#f3e9e2 1px, transparent 1px), linear-gradient(90deg, #f3e9e2 1px, transparent 1px);
+    background-size: 88px 88px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 30%, #000 20%, transparent 80%);
+    mask-image: radial-gradient(ellipse 70% 55% at 50% 30%, #000 20%, transparent 80%);
+  }
+  .glow {
+    position: absolute;
+    left: 50%;
+    top: 520px;
+    width: 760px;
+    height: 560px;
+    margin-left: -380px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #ffe2cc, rgba(255, 226, 204, 0));
+    pointer-events: none;
+  }
+  .head {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .title {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  h1 {
+    font-size: clamp(2rem, 1.1rem + 5.4vw, 5.125rem);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+    font-weight: 500;
+  }
+  .line {
+    display: block;
+    white-space: nowrap;
+  }
+  .w {
+    display: inline-block;
+  }
+  .w + .w {
+    margin-left: 0.24em;
+  }
+  .dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1em;
+    height: 0.82em;
+    padding: 0 0.28em;
+    margin-left: 0.18em;
+    border-radius: 999px;
+    background: var(--accent);
+    vertical-align: middle;
+  }
+  .dots i {
+    width: 0.13em;
+    height: 0.13em;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  .icons {
+    display: inline-flex;
+    vertical-align: middle;
+    margin: 0 0.06em 0 0.2em;
+  }
+  .ic {
+    width: 0.78em;
+    height: 0.78em;
+    border-radius: 50%;
+    border: 3px solid var(--white);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ic + .ic {
+    margin-left: -0.22em;
+  }
+  .ic svg {
+    width: 56%;
+    height: 56%;
+  }
+  .ic-y {
+    background: #ffd84d;
+  }
+  .ic-g {
+    background: #bfe3b4;
+  }
+  .ic-p {
+    background: #f7c1d3;
+  }
+  .tag {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tag-a {
+    background: var(--white);
+    box-shadow: 0 6px 16px rgba(35, 24, 21, 0.1);
+    transform: rotate(-4deg);
+    margin-bottom: 14px;
+  }
+  .tag-b {
+    background: var(--peach);
+    color: #8a3208;
+    transform: rotate(4deg);
+    margin-top: 14px;
+  }
+  @media (min-width: 900px) {
+    .tag-a {
+      position: absolute;
+      left: -34px;
+      top: -18px;
+      margin: 0;
+      transform: rotate(-6deg);
+    }
+    .tag-b {
+      position: absolute;
+      right: -40px;
+      bottom: -14px;
+      margin: 0;
+      transform: rotate(5deg);
+    }
+  }
+  .sub {
+    margin-top: clamp(20px, 3vw, 40px);
+    max-width: 34em;
+    font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem);
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 28px;
+    width: 100%;
+  }
+  @media (max-width: 559px) {
+    .ctas .btn {
+      width: 100%;
+    }
+  }
+  .stage {
+    position: relative;
+    max-width: 1100px;
+    height: 700px;
+    margin: 56px auto 0;
+  }
+  .spot {
+    position: absolute;
+  }
+  .spot-tilt-left {
+    left: 2%;
+    top: 96px;
+  }
+  .spot-tilt-right {
+    right: 1%;
+    top: 72px;
+  }
+  .spot-front {
+    left: 50%;
+    top: 14px;
+    margin-left: -150px;
+    z-index: 2;
+  }
+  @media (max-width: 1099px) {
+    .stage {
+      height: 600px;
+    }
+    .spot-tilt-left {
+      --phone-w: 270;
+      left: 0;
+    }
+    .spot-tilt-right {
+      --phone-w: 290;
+      right: 0;
+    }
+  }
+  @media (max-width: 799px) {
+    .stage {
+      height: 560px;
+      margin-top: 30px;
+    }
+    .spot-tilt-left,
+    .spot-tilt-right {
+      display: none;
+    }
+    .spot-front {
+      --phone-w: 264;
+      margin-left: -132px;
+      top: 4px;
+    }
+  }
+</style>
