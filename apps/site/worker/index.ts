@@ -6,7 +6,8 @@ import { checkSlug } from '@linksmyevent/content'
  *   - event pages at linksmyevent.com/<slug>, handed to the render worker
  * This Worker only runs when no static file matched.
  */
-const EVENT_PAGE_PATHS = new Set(['_lme', '_t', '_m', '_ics', '_rsvp', '_report', '_err'])
+// __health: the event page Worker's health check, so staging (pages by path) can be watched too.
+const EVENT_PAGE_PATHS = new Set(['_lme', '_t', '_m', '_ics', '_rsvp', '_report', '_err', '__health'])
 
 interface Env {
   ASSETS: Fetcher

@@ -12,7 +12,10 @@ Work through this in order: staging first, then production. Each step says where
 - **Turnstile** widget "Linksmyevent" for `linksmyevent.com` (managed). Its public site key is in the wrangler files and the apps' deploy scripts.
 - **Account ID** in every wrangler file, so GitHub doesn't need it.
 - **Sentry**: project `linksmyevent` in the `linksmyevents` organization (EU region), with its default alert that emails the team about high-priority issues. Its DSN is set as `SENTRY_DSN` on all four Workers and is in the apps' deploy scripts (the DSN is public: it ships in the browser code), so GitHub doesn't need it.
-- **Resend**: domain `linksmyevent.com` (Tokyo region) with sending verified (DKIM and SPF records are in the domain's current DNS). Keys `linksmyevent-staging-api` and `linksmyevent-production-api`, sending only and limited to `linksmyevent.com`, set as `RESEND_API_KEY` on `lme-api-staging` and `lme-api`. The older key "linksmyevent" isn't used by the app; delete it in Resend if nothing else uses it.
+- **Resend**: domain `linksmyevent.com` (Tokyo region) with sending verified (DKIM and SPF records are in the domain's current DNS). Keys `linksmyevent-staging-api` and `linksmyevent-production-api`, sending only and limited to `linksmyevent.com`, set as `RESEND_API_KEY` on `lme-api-staging` and `lme-api`. The older key "linksmyevent" isn't used by the app; delete it in Resend if nothing else uses it. Receiving is off in Resend (replies go through Cloudflare Email Routing, step 2 below), so the domain shows fully verified.
+- **GitHub**: repository secret `CLOUDFLARE_API_TOKEN`, an account token named `github-deploy` (Workers, KV, R2, D1, and Workers Routes on linksmyevent.com; no expiry). If it ever leaks: Cloudflare → Manage account → Account API tokens → `github-deploy` → Roll, and save the new value in GitHub. The repository is **public**, because GitHub didn't start any job on it while it was private (no secret has ever been committed; checked 27 Nov 2026). The `main` branch exists; every push to it deploys staging.
+- **Staging is live** (27 Nov 2026, Deploy run #1): `staging.linksmyevent.com` (site, and event pages at `/<name>`), `app.staging…`, `api.staging…`, `admin.staging…`, each with its own certificate. Database migrations 0000–0003 applied. Designs Royal and Starter uploaded (waiting for review) and `beta_unlimited` on.
+- **Claude's cloud sessions** for this repository use a personal environment named `linksmyevent`: it can reach the four staging addresses (to check deploys) and installs dependencies when a session starts.
 
 ### Still to do (owner)
 
@@ -21,25 +24,18 @@ Work through this in order: staging first, then production. Each step says where
    - Add a proxied `*` record (AAAA `100::`) so every `<names>.linksmyevent.com` reaches the event page Worker.
    - Optional: remove `_domainconnect` (a GoDaddy leftover).
 2. **Replies to `hello@linksmyevent.com`** (couples reply to our emails) go through **Cloudflare Email Routing**, forwarded to the owner's own inbox. Receiving is turned off in Resend (27 Nov 2026), so Resend now shows the domain fully verified for sending. In Cloudflare: linksmyevent.com → Email → Email Routing → Get started → custom address `hello` → your inbox → click the link Cloudflare emails you → **Add records and enable** (it adds the MX and SPF records; Resend's records are on `send.`/`rsend.` and don't clash). Answers you write from that inbox come from its own address.
-3. **GitHub secret** `CLOUDFLARE_API_TOKEN`, the only value GitHub needs. Use an **account** token (it keeps working if a person's login changes):
-   - Cloudflare → Manage account → **Account API tokens** → Create token → template **Edit Cloudflare Workers** → Use template.
-   - Permissions: keep the template's rows and **+ Add more** → Account · **D1** · **Edit** (deploys apply database migrations).
-   - Account Resources: this account. Zone Resources: **Specific zone → linksmyevent.com** (needed to attach `app.`, `api.`, `admin.` and the event page addresses).
-   - Continue to summary → Create token → **Copy** (it's shown once).
-   - GitHub → `nihalshx/linksmyevent` → Settings → Secrets and variables → Actions → **New repository secret**: name `CLOUDFLARE_API_TOKEN`, paste, Add secret. Never paste it into a chat or a file.
-   - The `staging` and `production` environments are created by the first Deploy run; nothing to make by hand.
-4. **Google sign-in** (optional for the beta; the email code works without it): Google Cloud → OAuth client (web), redirect URI `https://api.linksmyevent.com/v1/auth/callback/google` (and the staging one). Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as Secrets on the API workers.
-5. **Cloudflare Access** for `admin.linksmyevent.com` (and `admin.staging.…`), team emails only. Its AUD tag and team domain go into `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in `workers/api/wrangler.toml` (Claude can do this once it exists).
-6. **Outside uptime monitor**: once the domain is live, Claude can add a Sentry uptime monitor for `https://status.linksmyevent.com/__health?deep=1` (every 5 minutes, alerts by email). UptimeRobot or Better Stack (free) work too.
-7. **Plan (decide)**: Workers Free fits the first couples. A busy wedding page can pass the free KV limit (100,000 reads a day); Workers Paid ($5 a month) removes that worry. Decide before the first big wedding.
+3. **Google sign-in** (optional for the beta; the email code works without it): Google Cloud → OAuth client (web), redirect URI `https://api.linksmyevent.com/v1/auth/callback/google` (and the staging one). Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as Secrets on the API workers.
+4. **Cloudflare Access** for `admin.linksmyevent.com` (and `admin.staging.…`), team emails only. Its AUD tag and team domain go into `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in `workers/api/wrangler.toml` (Claude can do this once it exists).
+5. **Outside uptime monitor**: once the domain is live, Claude can add a Sentry uptime monitor for `https://status.linksmyevent.com/__health?deep=1` (every 5 minutes, alerts by email). UptimeRobot or Better Stack (free) work too.
+6. **Plan (decide)**: Workers Free fits the first couples. A busy wedding page can pass the free KV limit (100,000 reads a day); Workers Paid ($5 a month) removes that worry. Decide before the first big wedding.
 
 Always pick type **Secret**, not Text, when adding values in the dashboard: our deploys reset Text values to what's in the config files. If you have Node.js on a computer, `pnpm secrets staging` / `pnpm secrets production` asks for the same values in a terminal instead.
 
 ## B. Staging
 
-1. `pnpm preflight staging` until it says "Ready to deploy to staging".
-2. Merge to `main`. The Deploy workflow checks again, applies database migrations, then deploys the API, event pages, couple app, admin and site.
-3. Upload the designs (the checker runs first; Lighthouse needs a few minutes):
+1. ✅ `pnpm preflight staging` until it says "Ready to deploy to staging".
+2. ✅ Merge to `main`. The Deploy workflow checks again, applies database migrations, then deploys the API, event pages, couple app, admin and site.
+3. ✅ Upload the designs (the checker runs first; Lighthouse needs a few minutes). Done 27 Nov 2026 through the Cloudflare connection, with the same checker, KV key and rows as:
    ```bash
    pnpm template:upload templates/royal --env staging
    ```
@@ -50,8 +46,8 @@ Always pick type **Secret**, not Text, when adding values in the dashboard: our 
    ```bash
    pnpm staff add you@example.com super_admin --env staging
    ```
-5. Admin → Designs → publish Royal and Simple.
-6. Everything free during the beta:
+5. Admin → Designs → publish Royal and Starter.
+6. ✅ Everything free during the beta:
    ```bash
    pnpm flag set beta_unlimited on --env staging
    ```
