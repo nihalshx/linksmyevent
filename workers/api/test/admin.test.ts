@@ -3,7 +3,7 @@ import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { clearAccessKeys, verifyAccessJwt } from '../src/admin/access'
 import { open, seal } from '../src/admin/secrets'
-import { base32Encode, stepAt, totpCode, verifyTotp } from '../src/admin/totp'
+import { base32Encode, otpauthUri, stepAt, totpCode, verifyTotp } from '../src/admin/totp'
 import { ADMIN, testApi } from './helpers'
 
 type Api = Awaited<ReturnType<typeof testApi>>
@@ -24,6 +24,14 @@ describe('authenticator codes (RFC 6238)', () => {
     expect(step).toBe(stepAt(now) - 1)
     expect(await verifyTotp(secret, code, step, now)).toBeNull()
     expect(await verifyTotp(secret, '000000', null, now)).toBeNull()
+  })
+  it('names the entry so staging and production codes can be told apart', () => {
+    const prod = decodeURIComponent(otpauthUri('a@b.com', 'JBSWY3DPEHPK3PXP', 'production'))
+    expect(prod).toContain('totp/Linksmyevent Admin:a@b.com?')
+    expect(prod).toContain('issuer=Linksmyevent Admin&')
+    const staging = decodeURIComponent(otpauthUri('a@b.com', 'JBSWY3DPEHPK3PXP', 'staging'))
+    expect(staging).toContain('totp/Linksmyevent Admin (staging):a@b.com?')
+    expect(staging).toContain('issuer=Linksmyevent Admin (staging)&')
   })
   it('keeps secrets encrypted at rest', async () => {
     const sealed = await seal('key-one', 'JBSWY3DPEHPK3PXP')
@@ -165,7 +173,9 @@ describe('admin panel', () => {
   it('sets up an authenticator app and accepts its code', async () => {
     const setup = await json(await admin.post('/v1/admin/2fa/setup'))
     secret = setup.secret
-    expect(setup.uri).toMatch(/^otpauth:\/\/totp\/Linksmyevent%20Admin%3Aadmin%40linksmyevent\.com\?secret=/)
+    expect(setup.uri).toMatch(
+      /^otpauth:\/\/totp\/Linksmyevent%20Admin%20\(dev\)%3Aadmin%40linksmyevent\.com\?secret=/,
+    )
     const row = await api.db.select().from(schema.staff).all()
     expect(row[0]!.totpSecret).not.toContain(secret)
     expect((await admin.post('/v1/admin/2fa/enable', { code: '123456' })).status).toBe(400)

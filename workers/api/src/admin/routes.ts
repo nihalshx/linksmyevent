@@ -190,7 +190,7 @@ export function registerAdminRoutes(
     if (staff.twoFactorEnabled) return apiError(c, 409, 'already_set_up', '2-step login is already set up.')
     const secret = newTotpSecret()
     await setStaffTotp(db, staff.id, await seal(staffKey(c.env), secret), false)
-    return c.json({ secret, uri: otpauthUri(c.get('user').email, secret) })
+    return c.json({ secret, uri: otpauthUri(c.get('user').email, secret, c.env.ENVIRONMENT) })
   })
 
   async function check(c: C, enabling: boolean) {

@@ -74,7 +74,9 @@ export async function verifyTotp(secret: string, code: string, lastStep: number 
   return null
 }
 
-export function otpauthUri(email: string, secret: string) {
-  const label = encodeURIComponent(`Linksmyevent Admin:${email}`)
-  return `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent('Linksmyevent Admin')}&algorithm=SHA1&digits=6&period=30`
+/** Staging and production each need their own entry in the authenticator app; the name tells them apart. */
+export function otpauthUri(email: string, secret: string, environment = 'production') {
+  const issuer = environment === 'production' ? 'Linksmyevent Admin' : `Linksmyevent Admin (${environment})`
+  const label = encodeURIComponent(`${issuer}:${email}`)
+  return `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`
 }
