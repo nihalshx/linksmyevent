@@ -8,6 +8,8 @@ interface Props {
 }
 const { heading = 'h2' } = Astro.props
 const Heading = heading
+// Plan names sit one level below the section heading (h2 on the pricing page, h3 on the home page).
+const PlanHeading = heading === 'h1' ? 'h2' : 'h3'
 const p = site.pricing
 const signup = (id: string) =>
   id === 'business' ? '/contact' : `${site.brand.appUrl}/signup${id === 'free' ? '' : `?plan=${id}`}`
@@ -38,7 +40,7 @@ const signup = (id: string) =>
       return (
         <article class:list={['plan', 'badge' in plan && 'hi']} data-plan={plan.id} data-reveal>
           {'badge' in plan && <span class="badge">{plan.badge}</span>}
-          <h3>{plan.name}</h3>
+          <PlanHeading class="plan-name">{plan.name}</PlanHeading>
           <p class="who">{plan.who}</p>
           <p class="price m">
             <span class="amount">{formatPrice(plan.monthlyPaise)}</span>
@@ -182,7 +184,7 @@ const signup = (id: string) =>
     font-size: var(--fs-xs);
     font-weight: 600;
   }
-  h3 {
+  .plan-name {
     font-size: var(--fs-lg);
     font-weight: 600;
     letter-spacing: -0.02em;

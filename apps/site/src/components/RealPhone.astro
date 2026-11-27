@@ -68,16 +68,16 @@ const a11y = interactive
         </div>
       </div>
     </div>
-    <img
-      src={f.src}
-      alt=""
-      width={f.w}
-      height={f.h}
-      loading={priority ? 'eager' : 'lazy'}
-      fetchpriority={priority ? 'high' : 'auto'}
-      decoding="async"
-    />
   </div>
+  <img
+    src={f.src}
+    alt=""
+    width={f.w}
+    height={f.h}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : 'auto'}
+    decoding="async"
+  />
 </div>
 
 <style>
@@ -134,7 +134,8 @@ const a11y = interactive
     border-radius: 20px;
     background: #000;
   }
-  img {
+  /* The photo sits outside the scaled box, so its layout size is its real on-screen size. */
+  .phone > img {
     position: absolute;
     inset: 0;
     width: 100%;

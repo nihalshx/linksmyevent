@@ -184,7 +184,8 @@ check('gallery-preview', async () => {
   const dialog = page.locator('dialog[open]')
   try {
     await dialog.waitFor({ state: 'visible', timeout: 2000 })
-    if (!(await dialog.getByText('Kasavu').first().isVisible())) fail('gallery-preview', 'preview does not name Kasavu')
+    if (!(await dialog.getByText('Kasavu').first().isVisible()))
+      fail('gallery-preview', 'preview does not name Kasavu')
     await page.keyboard.press('Escape')
     await dialog.waitFor({ state: 'hidden', timeout: 2000 })
   } catch (e) {
@@ -207,7 +208,8 @@ check('not-found', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await page.goto(BASE + '/404', { waitUntil: 'load' })
   if ((await page.locator('h1').count()) !== 1) fail('not-found', 'needs exactly one <h1>')
-  if (!(await page.getByRole('heading', { name: 'This page isn’t here' }).isVisible())) fail('not-found', 'heading text')
+  if (!(await page.getByRole('heading', { name: 'This page isn’t here' }).isVisible()))
+    fail('not-found', 'heading text')
   await page.close()
 })
 
@@ -257,7 +259,8 @@ for (const [label, viewport] of [
           const step = (t) => {
             const p = Math.min(1, (t - start) / 6000)
             scrollTo(0, end * p)
-            p < 1 ? requestAnimationFrame(step) : done()
+            if (p < 1) requestAnimationFrame(step)
+            else done()
           }
           requestAnimationFrame(step)
         }),

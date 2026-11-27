@@ -36,6 +36,10 @@ jobs:
       - name: Check everything is filled in
         if: env.CLOUDFLARE_API_TOKEN != ''
         run: node scripts/preflight.mjs $TARGET
+      # Sample plan prices must never reach production; stop before anything deploys.
+      - name: Check the site's plan prices are real
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: pnpm --filter @linksmyevent/site run check:prices $TARGET
       - name: Deploy workers
         if: env.CLOUDFLARE_API_TOKEN != ''
         env:

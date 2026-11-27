@@ -1,5 +1,6 @@
 /**
- * Regenerates the Open Graph images (public/og/*.png, 1200x630) and app icons.
+ * Regenerates the Open Graph images (public/og/*.png, 1200x630) and app icons in the new look:
+ * the hand-drawn "me" mark, Inter Tight, and a design shown in the owner's real phone photo.
  * Run from apps/site:  node scripts/make-images.cjs   (needs Playwright + Chromium installed)
  */
 const { chromium } = require('playwright')
@@ -7,47 +8,71 @@ const fs = require('fs')
 const path = require('path')
 
 const root = path.resolve(__dirname, '..')
-const nm = (p) =>
-  'data:font/woff2;base64,' + fs.readFileSync(require.resolve(p, { paths: [root] })).toString('base64')
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8')
+const dataUri = (file, type) => `data:${type};base64,` + fs.readFileSync(file).toString('base64')
+const font = (p) => dataUri(require.resolve(p, { paths: [root] }), 'font/woff2')
+
 const fonts = `
-@font-face{font-family:J;font-weight:200 800;src:url(${nm('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2')})}
-@font-face{font-family:C;font-style:italic;font-weight:500;src:url(${nm('@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2')})}`
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(${font('@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2')})}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;src:url(${font('@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2')})}
+@font-face{font-family:'Cormorant Garamond';font-weight:600;src:url(${font('@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2')})}
+@font-face{font-family:'Cormorant Garamond';font-weight:700;src:url(${font('@fontsource/cormorant-garamond/files/cormorant-garamond-latin-700-normal.woff2')})}`
 
-const logo = (s = 1) =>
-  `<svg width="${30 * s}" height="${22 * s}" viewBox="0 0 30 22" fill="none"><circle cx="10.5" cy="11" r="7.5" stroke="#0E7A55" stroke-width="3.2"/><circle cx="19.5" cy="11" r="7.5" stroke="#7FD9B0" stroke-width="3.2"/><path d="M17.2 4.2a7.5 7.5 0 0 1 0 13.6" stroke="#0E7A55" stroke-width="3.2" stroke-linecap="round"/></svg>`
+// The mark's two paths (body, sparks) come straight from the Logo component.
+const [body, sparks] = [...read('src/components/Logo.astro').matchAll(/ d="([^"]+)"/g)].map((m) => m[1])
+const mark = (h) =>
+  `<svg viewBox="250 80 1233 704" height="${h}" width="${Math.round((h * 1233) / 704)}"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="120" x2="0" y2="744"><stop offset="0" stop-color="#FF9A2E"/><stop offset=".55" stop-color="#FF6600"/><stop offset="1" stop-color="#E04500"/></linearGradient></defs><path fill="url(#g)" d="${body}"/><path fill="url(#g)" d="${sparks}"/></svg>`
 
-const card = (title, sub) => `<!doctype html><html><head><style>${fonts}
-*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;font-family:J;background:#fff;color:#0B0F0D;display:grid;grid-template-columns:1fr 470px;overflow:hidden}
-.l{padding:64px 0 64px 72px;display:flex;flex-direction:column;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:14px;font-weight:800;font-size:34px;letter-spacing:-.045em}
-h1{font-weight:800;font-size:72px;line-height:1.02;letter-spacing:-.045em}h1 em{display:block;font-family:C;font-weight:500;font-size:1.08em;color:#0E7A55;letter-spacing:-.01em}
-.l p{font-size:26px;color:#56605B;font-weight:500}
-.r{position:relative;background:#E9F6F0;border-radius:999px 999px 0 0;margin:56px 40px 0 20px}
-.ph{position:absolute;left:50%;top:44px;translate:-50% 0;width:290px;height:600px;border-radius:46px;background:#111614;padding:10px}
-.sc{height:100%;border-radius:38px;background:#5A1830;color:#FBF1E4;text-align:center;padding:70px 22px 0;position:relative;overflow:hidden}
-.arch{position:absolute;inset:20px 16px auto;height:330px;border:2px solid #E2C07A;border-bottom:0;border-radius:999px 999px 0 0}
-.k{font-size:13px;opacity:.85;margin-top:40px}.n{font-family:C;font-size:60px;line-height:.95;margin:14px 0}.n span{display:block;font-size:30px;color:#E2C07A}
-.d{font-weight:700;font-size:15px}.f{margin:30px 0 0;display:grid;gap:8px}.f div{background:#6E2340;border-radius:14px;padding:12px 14px;text-align:left;font-weight:700;font-size:15px;display:flex;justify-content:space-between}.f i{font-style:normal;background:#E2C07A;color:#3d0f20;border-radius:99px;padding:2px 10px;font-size:12px}
-.tally{position:absolute;right:-6px;top:120px;background:#fff;border-radius:18px;padding:14px 20px;box-shadow:0 12px 32px rgba(11,15,13,.14);display:grid}.tally small{font-size:14px;font-weight:700;color:#0B5E41}.tally b{font-size:44px;letter-spacing:-.04em;line-height:1}
-</style></head><body><div class="l"><div class="brand">${logo(1.6)}linksmyevent</div><div><h1>${title}</h1></div><p>${sub}</p></div>
-<div class="r"><div class="ph"><div class="sc"><div class="arch"></div><p class="k">Together with their families</p><p class="n">Priya<span>&amp;</span>Rahul</p><p class="d">Sunday, 14 February 2027</p>
-<div class="f"><div>Sangeet <i>Directions</i></div><div>Wedding <i>Directions</i></div><div>Reception <i>Directions</i></div></div></div></div>
-<div class="tally"><small>Coming</small><b>186</b></div></div></body></html>`
+// The front phone frame and its screen transform, from src/content/phones.ts.
+const phonesTs = read('src/content/phones.ts')
+const front = phonesTs.slice(phonesTs.indexOf('front: {'))
+const num = (k) => Number(front.match(new RegExp(`${k}: (-?[\\d.]+)`))[1])
+const F = {
+  w: num('w'),
+  h: num('h'),
+  dx: num('dx'),
+  dy: num('dy'),
+  m: front.match(/matrix3d:\s*'([^']+)'/)[1],
+}
+const frame = dataUri(path.join(root, 'public/phones/phone-front.webp'), 'image/webp')
+const phone = (cover, width) => {
+  const k = width / F.w
+  return `<div style="position:relative;width:${width}px;height:${Math.round(F.h * k)}px"><div style="position:absolute;left:0;top:0;width:${F.w}px;height:${F.h}px;transform:scale(${k});transform-origin:0 0"><div style="position:absolute;left:${-F.dx}px;top:${-F.dy}px;width:393px;height:852px;transform-origin:0 0;transform:matrix3d(${F.m})"><div style="position:absolute;inset:-6px;border-radius:61px;overflow:hidden"><div style="position:absolute;left:6px;top:6px;width:393px;height:852px;overflow:hidden"><div class="cover">${read(`src/components/covers/${cover}.html`)}</div><span style="position:absolute;z-index:6;left:50%;top:11px;width:126px;height:37px;margin-left:-63px;border-radius:20px;background:#000"></span></div></div></div><img src="${frame}" style="position:absolute;inset:0;width:100%;height:100%"></div></div>`
+}
+
+const card = (title, sub, cover, tint) => `<!doctype html><html><head><meta charset="utf-8"><style>${fonts}
+*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;font-family:'Inter Tight';color:#231815;overflow:hidden;
+background:radial-gradient(60% 70% at 15% 0%,#FFEBDB 0%,rgba(255,235,219,0) 70%),#FFFFFF;display:grid;grid-template-columns:1fr 470px}
+.l{padding:64px 0 60px 72px;display:flex;flex-direction:column;justify-content:space-between}
+h1{font-weight:500;font-size:70px;line-height:1.02;letter-spacing:-.045em}
+p{font-size:27px;color:#5F534D;line-height:1.4;max-width:15em}
+.r{position:relative;margin:40px 40px 0 10px;border-radius:44px 44px 0 0;background:radial-gradient(70% 60% at 50% 70%,#FFFFFF 0%,${tint} 70%);display:flex;justify-content:center;align-items:flex-start;padding-top:44px;overflow:hidden}
+.cover{position:absolute;inset:0}.cover .cv-fall{position:absolute;top:0}
+</style></head><body><div class="l">${mark(64)}<h1>${title}</h1><p>${sub}</p></div><div class="r">${phone(cover, 300)}</div></body></html>`
 
 const pages = {
-  home: card('Send one link. <em>Know who’s coming.</em>', 'Wedding website and RSVPs, made on your phone.'),
-  templates: card('Designs for <em>every family.</em>', 'Royal, Kerala Kasavu, Chapel, Starry and more.'),
+  home: card(
+    'One beautiful link for your wedding and all its functions',
+    'Pick a design, add every function, share on WhatsApp.',
+    'marigold',
+    '#FFE3BD',
+  ),
+  templates: card(
+    'Designs for every celebration',
+    'Weddings, engagements, birthdays, Onam, Christmas and more.',
+    'ivory',
+    '#F8EBDA',
+  ),
   pricing: card(
-    'Free while <em>we’re in beta.</em>',
-    'Every feature unlocked. Plus free for a year after launch.',
+    'Start free. Upgrade when you need more.',
+    'Every design, unlimited replies and your own domain on paid plans.',
+    'kasavu',
+    '#F4EAD2',
   ),
 }
 
-const icon = (
-  size,
-  pad,
-) => `<!doctype html><html><body style="margin:0;width:${size}px;height:${size}px;background:#0B0F0D;display:grid;place-items:center">
-<div style="transform:scale(${(size * (1 - pad * 2)) / 30})">${logo(1)}</div></body></html>`
+const icon = (size, pad) =>
+  `<!doctype html><html><body style="margin:0;width:${size}px;height:${size}px;background:#FFF1E6;display:grid;place-items:center">${mark(Math.round(size * (1 - pad * 2) * (704 / 1233)))}</body></html>`
 
 ;(async () => {
   const b = await chromium.launch()
@@ -59,10 +84,10 @@ const icon = (
     await p.screenshot({ path: path.join(root, `public/og/${name}.png`) })
   }
   for (const [file, size, pad] of [
-    ['apple-touch-icon.png', 180, 0.16],
-    ['icon-192.png', 192, 0.16],
-    ['logo-512.png', 512, 0.16],
-    ['favicon-32.png', 32, 0.06],
+    ['apple-touch-icon.png', 180, 0.14],
+    ['icon-192.png', 192, 0.14],
+    ['logo-512.png', 512, 0.14],
+    ['favicon-32.png', 32, 0.04],
   ]) {
     await p.setViewportSize({ width: size, height: size })
     await p.setContent(icon(size, pad))

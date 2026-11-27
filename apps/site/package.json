@@ -9,14 +9,15 @@
     "check": "astro check",
     "typecheck": "astro check && tsc -p worker/tsconfig.json",
     "deploy:staging": "astro build && wrangler deploy --env staging",
-    "deploy:production": "astro build && wrangler deploy --env production",
+    "deploy:production": "tsx scripts/check-prices.ts production && astro build && wrangler deploy --env production",
     "images": "node scripts/make-images.cjs",
     "check:seo": "node scripts/check-site.mjs",
     "check:size": "size-limit",
     "check:links": "linkinator http://localhost:4321 --recurse --skip \"^(?!http://localhost:4321)\"",
     "check:lighthouse": "lhci autorun",
     "test": "vitest run",
-    "check:ui": "node scripts/check-ui.mjs"
+    "check:ui": "node scripts/check-ui.mjs",
+    "check:prices": "tsx scripts/check-prices.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
