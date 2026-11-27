@@ -1,139 +1,80 @@
 ---
-import CtaBand from '../components/CtaBand.astro'
-import Icon from '../components/Icon.astro'
-import TemplatePreview from '../components/TemplatePreview.astro'
+import DesignCard from '../components/DesignCard.astro'
+import RealPhone from '../components/RealPhone.astro'
 import { site } from '../content/site'
 import { occasionFilters, templates } from '../content/templates'
 import Base from '../layouts/Base.astro'
-import { breadcrumbs, organization } from '../lib/schema-org'
-import { OCCASION_LABELS } from '@linksmyevent/content'
+import { organization } from '../lib/schema-org'
 
-const page = site.templatesPage
-const signUp = (id: string) => `${site.brand.appUrl}/signup?design=${id}`
+const p = site.templatesPage
+const count = (id: string) =>
+  id === 'all' ? templates.length : templates.filter((t) => t.occasions.some((o) => o === id)).length
+const countText = (n: number) => (n === 1 ? p.countOne : p.count.replace('{n}', String(n)))
 ---
 
 <Base
-  title={page.seo.title}
-  description={page.seo.description}
+  title={p.seo.title}
+  description={p.seo.description}
   ogImage="/og/templates.png"
   preloadAccent
-  jsonLd={[
-    organization(),
-    breadcrumbs([
-      { name: 'Home', path: '/' },
-      { name: 'Designs', path: '/templates' },
-    ]),
-  ]}
+  jsonLd={[organization()]}
 >
-  <section class="intro">
-    <div class="container">
-      <h1>{page.heading}</h1>
-      <p class="lede">{page.sub}</p>
+  <section class="intro container">
+    <h1>{p.heading}</h1>
+    <p>{p.sub}</p>
+  </section>
 
-      <div class="controls">
-        <label class="names-field">
-          <span>Your names</span>
-          <input
-            type="text"
-            data-names-input
-            placeholder="Priya & Rahul"
-            maxlength="40"
-            autocomplete="off"
-            enterkeyhint="done"
-          />
+  <div class="filters-wrap">
+    {/* Radio inputs filter the designs without JavaScript; they must come before .chips and .gallery. */}
+    {occasionFilters.map((f, i) => (
+      <input
+        class="sr-only"
+        type="radio"
+        name="occasion"
+        id={`f-${f.id}`}
+        value={f.id}
+        checked={i === 0}
+        data-filter
+        data-n={count(f.id)}
+      />
+    ))}
+    <div class="container chips" role="group" aria-label="Show designs for">
+      {occasionFilters.map((f) => (
+        <label for={`f-${f.id}`}>
+          {f.label}
+          <span>{count(f.id)}</span>
         </label>
-        <div class="filters" role="group" aria-label="Show designs for">
-          {occasionFilters.map((f) => (
-            <button
-              type="button"
-              class="chip"
-              data-filter={f.id}
-              aria-pressed={f.id === 'all' ? 'true' : 'false'}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      ))}
     </div>
-  </section>
-
-  <section class="gallery" aria-label="Designs">
-    <div class="container">
-      <div class="count-row">
-        <p class="count" aria-live="polite" data-count>
-          {templates.length} designs
-        </p>
-      </div>
-      <ul class="grid" role="list">
-        {templates.map((t) => (
-          <li
-            class="card"
-            id={t.id}
-            data-card
-            data-occasions={t.occasions.join(' ')}
-            data-search={`${t.name} ${t.blurb} ${t.occasions.join(' ')}`.toLowerCase()}
-          >
-            <button type="button" class="preview-btn" data-preview={t.id} aria-label={`Preview ${t.name}`}>
-              <TemplatePreview t={t} />
-            </button>
-            <div class="meta">
-              <div class="title-row">
-                <h2>{t.name}</h2>
-                <span class:list={['tier', t.tier]}>{t.tier === 'premium' ? 'Premium' : 'Free'}</span>
-              </div>
-              <p>{t.blurb}</p>
-              <p class="for">
-                For{' '}
-                {t.occasions.length > 4
-                  ? 'any occasion'
-                  : t.occasions.map((o) => OCCASION_LABELS[o].toLowerCase()).join(', ')}
-              </p>
-              <div class="actions">
-                <a class="btn btn-primary btn-sm" href={signUp(t.id)}>
-                  Use this design
-                </a>
-                <button type="button" class="btn btn-secondary btn-sm" data-preview={t.id}>
-                  <Icon name="eye" size={18} /> Preview
-                </button>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <div class="empty" data-empty hidden>
-        <p>No designs match that yet.</p>
-        <button type="button" class="btn btn-secondary" data-filter="all">
-          Show all designs
-        </button>
-      </div>
+    <p class="container count" aria-live="polite" data-count data-one={p.countOne} data-many={p.count}>
+      {countText(templates.length)}
+    </p>
+    <div class="container gallery">
+      {templates.map((t) => (
+        <DesignCard template={t} heading="h2" />
+      ))}
     </div>
-  </section>
+  </div>
 
-  <dialog class="dlg" data-dialog aria-labelledby="dlg-title">
-    <div class="dlg-inner">
-      <div class="dlg-head">
-        <h2 id="dlg-title" data-dlg-title>
-          Preview
-        </h2>
-        <button type="button" class="close" data-close aria-label="Close preview">
-          <Icon name="close" size={22} />
-        </button>
+  <dialog class="preview" data-preview-dialog aria-labelledby="pv-name">
+    <div class="pv-inner">
+      <div class="pv-phone" data-live-phone>
+        <RealPhone kind="front" width={300} interactive>
+          <div class="pv-screen" data-preview-screen></div>
+        </RealPhone>
       </div>
-      <div class="dlg-preview" data-dlg-preview></div>
-      <p class="dlg-note">
-        This is the cover. Your page also has your functions, RSVP form and photos in this design.
-      </p>
-      <a class="btn btn-primary btn-lg dlg-use" data-dlg-use href={signUp('royal')}>
-        Use this design
-      </a>
+      <div class="pv-text">
+        <h2 id="pv-name" data-preview-name></h2>
+        <p data-preview-tag></p>
+        <a class="btn btn-primary btn-lg" href={site.brand.appUrl + '/signup'} data-preview-use>
+          {site.showcase.use}
+        </a>
+        <form method="dialog">
+          <button class="btn btn-secondary btn-lg">Close</button>
+        </form>
+      </div>
     </div>
   </dialog>
-
-  <CtaBand
-    heading="Found one you love?"
-    sub="Make your page in five minutes. You can still switch designs later."
-  />
 </Base>
 
 <script>
@@ -143,263 +84,166 @@ const signUp = (id: string) => `${site.brand.appUrl}/signup?design=${id}`
 
 <style>
   .intro {
-    padding-block: clamp(40px, 6vw, 80px) 24px;
+    padding-top: clamp(40px, 6vw, 72px);
+    text-align: center;
   }
-  .intro h1 {
-    max-width: 16ch;
-    font-size: clamp(2.25rem, 1.5rem + 3.4vw, var(--fs-3xl));
+  h1 {
+    font-size: clamp(2.5rem, 1.4rem + 4.4vw, 4.5rem);
+    line-height: 1.04;
   }
-  .intro .lede {
-    margin-top: 16px;
+  .intro p {
+    max-width: 32em;
+    margin: 16px auto 0;
+    font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem);
+    color: var(--muted);
   }
-  .controls {
-    display: grid;
-    gap: 18px;
-    margin-top: 32px;
-  }
-  @media (min-width: 900px) {
-    .controls {
-      grid-template-columns: 320px 1fr;
-      align-items: end;
-      gap: 32px;
-    }
-  }
-  .names-field {
-    display: grid;
-    gap: 8px;
-    font-weight: 700;
-    font-size: var(--fs-sm);
-  }
-  .names-field input {
-    min-height: 54px;
-    padding: 0 16px;
-    border: 1.5px solid var(--line);
-    border-radius: var(--radius-btn);
-    background: var(--white);
-    font-size: var(--fs-lg);
-    font-weight: 600;
-  }
-  .names-field input::placeholder {
-    color: #8a948f;
-  }
-  .names-field input:focus {
-    outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 4px var(--mint);
-  }
-  .filters {
+  .chips {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-    margin-inline: -16px;
-    padding-inline: 16px;
+    margin-top: 36px;
   }
-  @media (min-width: 900px) {
-    .filters {
-      flex-wrap: wrap;
-      margin-inline: 0;
-      padding-inline: 0;
+  .chips label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 46px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1.5px solid #e6ddd6;
+    background: var(--white);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+  .chips span {
+    font-weight: 500;
+    opacity: 0.75;
+  }
+  .count {
+    margin-top: 22px;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 12px;
+    padding-bottom: clamp(64px, 8vw, 96px);
+  }
+  @media (max-width: 1023px) {
+    .gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-  .chip {
-    flex: none;
-    min-height: 44px;
-    padding: 0 18px;
-    border: 1.5px solid var(--line);
-    border-radius: var(--radius-pill);
-    background: var(--white);
-    font-weight: 700;
-    font-size: var(--fs-sm);
-    cursor: pointer;
+  @media (max-width: 559px) {
+    .chips {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+    .chips label {
+      flex: none;
+      min-height: 44px;
+      padding: 0 16px;
+    }
+    .gallery {
+      gap: 10px;
+      padding-inline: 14px;
+    }
   }
-  .chip:hover {
-    border-color: #c5cdc9;
-  }
-  .chip[aria-pressed='true'] {
+  /* checked chip + keyboard focus ring on its label */
+  #f-all:checked ~ .chips label[for='f-all'],
+  #f-wedding:checked ~ .chips label[for='f-wedding'],
+  #f-engagement:checked ~ .chips label[for='f-engagement'],
+  #f-birthday:checked ~ .chips label[for='f-birthday'],
+  #f-festive:checked ~ .chips label[for='f-festive'],
+  #f-baby_shower:checked ~ .chips label[for='f-baby_shower'],
+  #f-anniversary:checked ~ .chips label[for='f-anniversary'] {
     background: var(--ink);
     border-color: var(--ink);
     color: var(--white);
   }
-  .gallery {
-    padding-bottom: clamp(64px, 8vw, 104px);
+  #f-all:focus-visible ~ .chips label[for='f-all'],
+  #f-wedding:focus-visible ~ .chips label[for='f-wedding'],
+  #f-engagement:focus-visible ~ .chips label[for='f-engagement'],
+  #f-birthday:focus-visible ~ .chips label[for='f-birthday'],
+  #f-festive:focus-visible ~ .chips label[for='f-festive'],
+  #f-baby_shower:focus-visible ~ .chips label[for='f-baby_shower'],
+  #f-anniversary:focus-visible ~ .chips label[for='f-anniversary'] {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
   }
-  .count-row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 4px 16px;
-    margin-bottom: 16px;
-    font-size: var(--fs-sm);
-  }
-  .count {
-    color: var(--muted);
-    font-weight: 600;
-  }
-  .grid {
-    display: grid;
-    gap: 28px 20px;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  }
-  @media (max-width: 559px) {
-    .grid {
-      grid-template-columns: 1fr 1fr;
-      gap: 24px 12px;
-    }
-    .actions .btn-secondary {
-      display: none;
-    }
-    .card .for {
-      display: none;
-    }
-  }
-  .card[hidden] {
+  /* filtering */
+  #f-wedding:checked ~ .gallery :global(.design-card:not([data-occasions~='wedding'])),
+  #f-engagement:checked ~ .gallery :global(.design-card:not([data-occasions~='engagement'])),
+  #f-birthday:checked ~ .gallery :global(.design-card:not([data-occasions~='birthday'])),
+  #f-festive:checked ~ .gallery :global(.design-card:not([data-occasions~='festive'])),
+  #f-baby_shower:checked ~ .gallery :global(.design-card:not([data-occasions~='baby_shower'])),
+  #f-anniversary:checked ~ .gallery :global(.design-card:not([data-occasions~='anniversary'])) {
     display: none;
   }
-  .preview-btn {
-    display: block;
-    width: 100%;
+  /* preview */
+  .preview {
+    width: min(760px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
     padding: 0;
     border: 0;
-    background: none;
-    border-radius: 22px;
-    cursor: zoom-in;
-  }
-  .preview-btn :global(.tp) {
-    transition:
-      transform 0.35s var(--ease-out),
-      box-shadow 0.35s var(--ease-out);
-  }
-  .preview-btn:hover :global(.tp) {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-float);
-  }
-  .meta {
-    display: grid;
-    gap: 6px;
-    padding: 14px 4px 0;
-  }
-  .title-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px 10px;
-  }
-  .meta h2 {
-    font-size: var(--fs-lg);
-    letter-spacing: -0.02em;
-  }
-  .meta p {
-    color: var(--muted);
-    font-size: var(--fs-sm);
-    line-height: 1.5;
-  }
-  .meta .for {
-    font-size: var(--fs-xs);
-    font-weight: 600;
-  }
-  .tier {
-    padding: 3px 9px;
-    border-radius: 99px;
-    font-size: var(--fs-xs);
-    font-weight: 700;
-  }
-  .tier.free {
-    background: var(--mint);
-    color: var(--primary-dark);
-  }
-  .tier.premium {
-    background: #fbf0d9;
-    color: #7a4b00;
-  }
-  .actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 8px;
-  }
-  .actions .btn {
-    padding: 0 14px;
-  }
-  @media (max-width: 559px) {
-    .actions .btn {
-      width: 100%;
-      padding: 0 8px;
-    }
-  }
-  .empty {
-    display: grid;
-    justify-items: start;
-    gap: 14px;
-    padding: 32px;
-    border-radius: var(--radius-card);
-    background: var(--surface);
-  }
-  .empty[hidden] {
-    display: none;
-  }
-
-  /* dialog: bottom sheet on phone, centred on desktop */
-  .dlg {
-    width: min(440px, 100vw);
-    max-height: 100dvh;
-    margin: auto auto 0;
-    padding: 0;
-    border: 0;
-    border-radius: 28px 28px 0 0;
+    border-radius: 32px;
     background: var(--white);
     color: var(--ink);
+    box-shadow: 0 40px 100px rgba(35, 24, 21, 0.25);
   }
-  @media (min-width: 640px) {
-    .dlg {
-      margin: auto;
-      border-radius: 28px;
-    }
-  }
-  .dlg::backdrop {
-    background: rgba(11, 15, 13, 0.55);
+  .preview::backdrop {
+    background: rgba(35, 24, 21, 0.45);
+    -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
   }
-  .dlg-inner {
-    display: grid;
-    gap: 14px;
-    padding: 16px 20px 24px;
-  }
-  .dlg-head {
+  .pv-inner {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
+    gap: 32px;
+    padding: 28px;
   }
-  .dlg-head h2 {
-    font-size: var(--fs-xl);
-  }
-  .close {
-    display: grid;
-    place-items: center;
-    width: 46px;
-    height: 46px;
-    border: 0;
-    border-radius: 12px;
-    background: var(--surface);
-    cursor: pointer;
-  }
-  .dlg-preview {
-    max-width: 300px;
-    width: 100%;
+  .pv-phone {
+    flex: 0 0 auto;
     margin-inline: auto;
   }
-  @media (max-height: 760px) {
-    .dlg-preview {
-      max-width: 220px;
-    }
+  .pv-screen {
+    position: absolute;
+    inset: 0;
   }
-  .dlg-note {
-    font-size: var(--fs-sm);
+  .pv-text {
+    flex: 1 1 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .pv-text h2 {
+    font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+  }
+  .pv-text p {
     color: var(--muted);
-    text-align: center;
   }
-  .dlg-use {
+  .pv-text form .btn {
     width: 100%;
+  }
+  @media (max-width: 559px) {
+    .pv-phone {
+      --phone-w: 230;
+    }
+    .pv-inner {
+      padding: 18px;
+      gap: 18px;
+    }
   }
 </style>

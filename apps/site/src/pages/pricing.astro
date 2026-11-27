@@ -1,10 +1,8 @@
 ---
-import CtaBand from '../components/CtaBand.astro'
 import Faq from '../components/Faq.astro'
-import Icon from '../components/Icon.astro'
+import Plans from '../components/home/Plans.astro'
 import { site } from '../content/site'
 import Base from '../layouts/Base.astro'
-import { formatPrice } from '../lib/prices'
 import { faqPage, organization, softwareApplication } from '../lib/schema-org'
 
 const p = site.pricing
@@ -16,134 +14,112 @@ const p = site.pricing
   ogImage="/og/pricing.png"
   jsonLd={[organization(), softwareApplication(), faqPage(p.faq)]}
 >
-  <section class="intro">
-    <div class="container head">
-      <h1>{p.heading}</h1>
-      <p class="lede">{p.sub}</p>
-    </div>
-  </section>
+  <Plans heading="h1" />
 
-  <section class="section plans-sec" aria-labelledby="plans-h">
-    <div class="container">
-      <div class="section-head">
-        <h2 id="plans-h">{p.compareHeading}</h2>
-        <p class="lede">{p.note}</p>
-      </div>
-      <ul class="plans" role="list">
-        {p.plans.map((plan) => (
-          <li class:list={['plan', 'badge' in plan && 'hi']}>
-            <h3>{plan.name}</h3>
-            <p class="for">{plan.who}</p>
-            <p class="pp">
-              {formatPrice(plan.monthlyPaise)} {plan.monthlyPaise ? p.perMonth : p.forever}
-            </p>
-            <ul role="list">
-              {plan.items.map((f) => (
-                <li>
-                  <Icon name="check" size={16} />
-                  {f}
-                </li>
+  <section class="compare container" aria-labelledby="cmp-h" data-reveal>
+    <h2 id="cmp-h">{p.compareHeading}</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{p.compareFirst}</th>
+            {p.plans.map((plan) => (
+              <th scope="col" class:list={['badge' in plan && 'hi']}>
+                {plan.name}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {p.compare.map((r) => (
+            <tr>
+              <th scope="row">{r.row}</th>
+              {r.values.map((v, i) => (
+                <td class:list={[i === 1 && 'hi']}>
+                  {v === 'yes' ? (
+                    <svg width="18" height="18" viewBox="0 0 12 12" role="img" aria-label="Yes">
+                      <path
+                        d="M2 6.5l2.5 2.5L10 3.5"
+                        fill="none"
+                        stroke="#1F7A43"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  ) : v === 'no' ? (
+                    <span class="no">No</span>
+                  ) : (
+                    v
+                  )}
+                </td>
               ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   </section>
 
-  <Faq id="billing" heading={p.faqHeading} items={p.faq} />
-  <CtaBand />
+  <Faq id="paying" heading={p.faqHeading} sub={p.faqSub} items={p.faq} />
 </Base>
 
+<script>
+  import { liveCovers } from '../scripts/live-covers'
+  liveCovers()
+</script>
+
 <style>
-  .intro {
-    padding-block: clamp(40px, 6vw, 80px) 0;
+  .compare {
+    padding-top: clamp(56px, 7vw, 72px);
   }
-  .head {
-    display: grid;
-    gap: 18px;
-    justify-items: start;
+  h2 {
+    font-size: clamp(2rem, 1.4rem + 2vw, 2.75rem);
   }
-  .head h1 {
-    max-width: 14ch;
-  }
-  .price {
-    font-size: clamp(3.5rem, 2.5rem + 4vw, 5rem);
-    font-weight: 800;
-    letter-spacing: -0.05em;
-    line-height: 1;
-    color: var(--primary-dark);
-  }
-  .price-note {
-    font-weight: 600;
-    color: var(--primary-dark);
-  }
-  .plans {
-    display: grid;
-    gap: 16px;
-  }
-  @media (min-width: 720px) {
-    .plans {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (min-width: 1100px) {
-    .plans {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-  .plan {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 28px 24px;
+  .table-wrap {
+    margin-top: 24px;
     border: 1px solid var(--line);
     border-radius: 24px;
+    overflow-x: auto;
   }
-  .plan.hi {
-    border: 2px solid var(--primary);
-    background: linear-gradient(var(--white), var(--white)) padding-box;
+  table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
   }
-  .plan h3 {
-    font-size: var(--fs-xl);
-  }
-  .for {
-    color: var(--muted);
-    font-size: var(--fs-sm);
-  }
-  .pp {
-    margin: 10px 0 14px;
-    padding: 10px 12px;
-    border-radius: 12px;
+  thead tr {
     background: var(--surface);
-    font-weight: 700;
+  }
+  th,
+  td {
+    padding: 14px 12px;
+    text-align: center;
     font-size: var(--fs-sm);
   }
-  .hi .pp {
-    background: var(--mint);
-    color: var(--primary-dark);
+  thead th {
+    font-size: var(--fs-md);
+    font-weight: 600;
   }
-  .plan ul {
-    display: grid;
-    gap: 9px;
+  thead th:first-child {
+    text-align: left;
     font-size: var(--fs-sm);
-  }
-  .plan li {
-    display: flex;
-    gap: 9px;
-    align-items: flex-start;
-  }
-  .plan li :global(svg) {
-    flex: none;
-    margin-top: 4px;
-    color: var(--primary);
-  }
-  .plans-sec {
-    padding-bottom: 8px;
-  }
-  .fine {
-    margin-top: 20px;
     color: var(--muted);
-    font-size: var(--fs-sm);
+    width: 28%;
+  }
+  tbody tr {
+    border-top: 1px solid #f1eae5;
+  }
+  tbody th {
+    text-align: left;
+    font-weight: 500;
+  }
+  .hi {
+    background: #fff4ea;
+  }
+  td svg {
+    display: inline-block;
+  }
+  .no {
+    color: #7f7169;
   }
 </style>

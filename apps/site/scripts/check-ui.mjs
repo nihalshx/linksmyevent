@@ -163,6 +163,54 @@ check('keyboard', async () => {
   await page.close()
 })
 
+check('gallery-filter', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  await page.goto(BASE + '/templates', { waitUntil: 'load' })
+  const visible = () => page.locator('.gallery .design-card:visible').count()
+  const all = await visible()
+  if (all !== 11) fail('gallery-filter', `expected 11 designs, saw ${all}`)
+  await page.locator('label', { hasText: 'Festivals' }).click()
+  const festive = await visible()
+  if (festive !== 2) fail('gallery-filter', `Festivals should leave 2 designs, saw ${festive}`)
+  const count = await page.locator('[data-count]').textContent()
+  if (!/2 designs/.test(count ?? '')) fail('gallery-filter', `count says "${count}" for Festivals`)
+  await page.close()
+})
+
+check('gallery-preview', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  await page.goto(BASE + '/templates', { waitUntil: 'load' })
+  await page.locator('[data-design="kasavu"] [data-preview]').click()
+  const dialog = page.locator('dialog[open]')
+  try {
+    await dialog.waitFor({ state: 'visible', timeout: 2000 })
+    if (!(await dialog.getByText('Kasavu').first().isVisible())) fail('gallery-preview', 'preview does not name Kasavu')
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'hidden', timeout: 2000 })
+  } catch (e) {
+    fail('gallery-preview', e.message.split('\n')[0])
+  }
+  await page.close()
+})
+
+check('pricing-page', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  await page.goto(BASE + '/pricing', { waitUntil: 'load' })
+  if ((await page.locator('h1').count()) !== 1) fail('pricing-page', 'needs exactly one <h1>')
+  if ((await page.locator('table').count()) !== 1) fail('pricing-page', 'needs one comparison table')
+  const cols = await page.locator('table thead th').count()
+  if (cols !== 5) fail('pricing-page', `table should have a label column and 4 plans, has ${cols} headers`)
+  await page.close()
+})
+
+check('not-found', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  await page.goto(BASE + '/404', { waitUntil: 'load' })
+  if ((await page.locator('h1').count()) !== 1) fail('not-found', 'needs exactly one <h1>')
+  if (!(await page.getByRole('heading', { name: 'This page isn’t here' }).isVisible())) fail('not-found', 'heading text')
+  await page.close()
+})
+
 /** Review Focus 3: no long task or frame gap over 50 ms while the page animates and scrolls, CPU slowed 4×. */
 for (const [label, viewport] of [
   ['phone', { width: 390, height: 844 }],

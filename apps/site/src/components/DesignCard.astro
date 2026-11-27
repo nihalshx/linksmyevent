@@ -6,17 +6,22 @@ import TemplateCover from './TemplateCover.astro'
 
 interface Props {
   template: TemplateCard
-  /** lg: home showcase and gallery on a computer; sm: two columns on a phone. */
-  size?: 'lg' | 'sm'
   heading?: 'h2' | 'h3'
 }
-const { template: t, size = 'lg', heading = 'h3' } = Astro.props
+const { template: t, heading = 'h3' } = Astro.props
 const Heading = heading
 const preview = `/templates#${t.id}`
 const use = `${site.brand.appUrl}/signup?design=${t.id}`
 ---
 
-<article class:list={['design-card', size]} data-design={t.id} data-occasions={t.occasions.join(' ')}>
+<article
+  class="design-card"
+  id={t.id}
+  data-design={t.id}
+  data-name={t.name}
+  data-tag={t.tag}
+  data-occasions={t.occasions.join(' ')}
+>
   <div class="stage" style={`--tint:${t.tint}`}>
     {t.tier === 'premium' && <span class="plus">{site.showcase.premium}</span>}
     <div class="shot" data-live-phone>
@@ -31,7 +36,12 @@ const use = `${site.brand.appUrl}/signup?design=${t.id}`
       <span class="tag">{t.tag}</span>
     </div>
     <div class="actions">
-      <a class="btn btn-secondary btn-sm" href={preview} aria-label={`${site.showcase.preview} ${t.name}`}>
+      <a
+        class="btn btn-secondary btn-sm"
+        data-preview
+        href={preview}
+        aria-label={`${site.showcase.preview} ${t.name}`}
+      >
         {site.showcase.preview}
       </a>
       <a class="btn btn-primary btn-sm" href={use} aria-label={`${site.showcase.use}: ${t.name} design`}>
@@ -43,18 +53,15 @@ const use = `${site.brand.appUrl}/signup?design=${t.id}`
 
 <style>
   .design-card {
-    --phone-w: 208;
+    container-type: inline-size;
     border-radius: 30px;
     background: var(--white);
     border: 1px solid var(--line);
     overflow: hidden;
     min-width: 0;
   }
-  .design-card.sm {
-    --phone-w: 150;
-    border-radius: 24px;
-  }
   .stage {
+    --phone-w: 208;
     position: relative;
     height: 468px;
     display: flex;
@@ -62,9 +69,6 @@ const use = `${site.brand.appUrl}/signup?design=${t.id}`
     align-items: flex-end;
     overflow: hidden;
     background: radial-gradient(70% 60% at 50% 70%, var(--white) 0%, var(--tint) 70%);
-  }
-  .sm .stage {
-    height: 290px;
   }
   .shot {
     margin-bottom: calc(var(--phone-w) * -0.42px);
@@ -88,18 +92,11 @@ const use = `${site.brand.appUrl}/signup?design=${t.id}`
   .body {
     padding: 16px 18px 18px;
   }
-  .sm .body {
-    padding: 12px 12px 14px;
-  }
   .title {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 8px;
-  }
-  .sm .title {
-    flex-direction: column;
-    gap: 0;
   }
   .name {
     font-size: 1.3125rem;
@@ -107,15 +104,9 @@ const use = `${site.brand.appUrl}/signup?design=${t.id}`
     letter-spacing: -0.025em;
     line-height: 1.2;
   }
-  .sm .name {
-    font-size: 1.0625rem;
-  }
   .tag {
     font-size: var(--fs-sm);
     color: var(--muted);
-  }
-  .sm .tag {
-    font-size: var(--fs-xs);
   }
   .actions {
     display: grid;
@@ -123,16 +114,36 @@ const use = `${site.brand.appUrl}/signup?design=${t.id}`
     gap: 8px;
     margin-top: 12px;
   }
-  .sm .actions {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
   .actions .btn {
     --h: 46px;
     padding: 0 10px;
   }
-  .sm .actions .btn {
-    --h: 44px;
+  /* Narrow cards (two columns on a phone) */
+  @container (max-width: 220px) {
+    .stage {
+      --phone-w: 150;
+      height: 290px;
+    }
+    .body {
+      padding: 12px 12px 14px;
+    }
+    .title {
+      flex-direction: column;
+      gap: 0;
+    }
+    .name {
+      font-size: 1.0625rem;
+    }
+    .tag {
+      font-size: var(--fs-xs);
+    }
+    .actions {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .actions .btn {
+      --h: 44px;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .shot {

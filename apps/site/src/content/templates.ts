@@ -185,10 +185,10 @@ export function templateById(id: string): TemplateCard {
 
 export const occasionFilters: readonly { id: Occasion | 'all'; label: string }[] = [
   { id: 'all', label: 'All' },
-  { id: 'wedding', label: 'Wedding' },
+  { id: 'wedding', label: 'Weddings' },
   { id: 'engagement', label: 'Engagement' },
-  { id: 'birthday', label: 'Birthday' },
-  { id: 'baby_shower', label: 'Baby shower' },
-  { id: 'anniversary', label: 'Anniversary' },
-  { id: 'festive', label: 'Festive' },
+  { id: 'birthday', label: 'Birthdays' },
+  { id: 'festive', label: 'Festivals' },
+  { id: 'baby_shower', label: 'Baby showers' },
+  { id: 'anniversary', label: 'Anniversaries' },
 ]

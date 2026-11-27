@@ -269,10 +269,6 @@ export const site = {
       description:
         'A beautiful wedding page with every function, venue maps and RSVPs. Make it on your phone in 5 minutes and share one link on WhatsApp. Start free.',
     },
-    finalCta: {
-      heading: 'Your guests are waiting for the link',
-      sub: 'Make your page tonight. It takes about five minutes, and the Free plan costs nothing.',
-    },
   },
 
   faq: [
