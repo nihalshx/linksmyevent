@@ -7,6 +7,7 @@
 import { readFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
+import { checkContrast, checkLook } from './lib/look.mjs'
 
 const APP = process.env.APP_URL ?? 'http://localhost:5173'
 const LOG = process.env.API_LOG
@@ -27,6 +28,11 @@ const shot = async (page, name) => {
   if (!SHOTS) return
   await page.waitForTimeout(700)
   await page.screenshot({ path: join(SHOTS, `${name}.png`), fullPage: true })
+}
+// New-look checks on the screen as it is now (Phase B): font, colours, touch targets, contrast.
+const look = async (page, where, { contrast = false } = {}) => {
+  for (const p of await checkLook(page, where)) fail(p)
+  if (contrast) for (const p of await checkContrast(page, where)) fail(p)
 }
 
 async function latestCode(after) {
@@ -60,17 +66,20 @@ try {
   await page.goto(APP)
   await page.waitForURL(/\/signin/)
   await shot(page, '01-signin')
+  await look(page, 'sign-in', { contrast: true })
   const logStart = readFileSync(LOG, 'utf8').length
   await page.fill('input[type=email]', email)
   await page.click('text=Email me a code')
   await page.waitForURL(/\/signin\/code/)
   await shot(page, '02-code')
+  await look(page, 'code')
   await page.fill('input[autocomplete="one-time-code"]', await latestCode(logStart))
   await page.waitForURL(/\/setup/)
   step('signed in, sent to setup')
 
   // ---- 1.12 setup ----
   await shot(page, '03-occasion')
+  await look(page, 'setup start')
   await page.click('text=Wedding')
   await page.fill('label:has-text("Bride’s name") input', 'Anjali')
   await page.fill('label:has-text("Groom’s name") input', 'Vishnu')
@@ -102,18 +111,22 @@ try {
     await page.waitForSelector(`.fn-card:has-text("${name}")`)
   }
   await shot(page, '05-functions')
+  await look(page, 'setup functions')
   await page.click('button:has-text("Continue")')
   await page.waitForURL(/\/setup\/link/)
   await page.waitForSelector('text=That link is yours.')
   await shot(page, '06-link')
+  await look(page, 'setup link')
   await page.click('text=Use this link')
   await page.waitForURL(/\/setup\/design/)
   await page.waitForSelector('.design-card')
   await shot(page, '07-design')
+  await look(page, 'setup design')
   await page.click('text=Make my page live')
   await page.waitForURL(/\/setup\/ready/)
   const url = await page.locator('.link-url').getAttribute('href')
   await shot(page, '08-ready')
+  await look(page, 'ready')
   step(`page live at ${url} (target: under 5 minutes)`)
 
   // ---- 1.25 beta feedback: one tap, then a few words ----
@@ -141,6 +154,7 @@ try {
   await page.click('text=Go to Home')
   await page.waitForSelector('text=/(people are|person is) coming/')
   await shot(page, '09-home')
+  await look(page, 'home', { contrast: true })
   step('home shows the reply')
 
   // ---- 1.17 Guests: add, match reply, remind ----
@@ -157,6 +171,7 @@ try {
   const wa = await page.locator('a:has-text("Send on WhatsApp")').getAttribute('href')
   if (!wa.startsWith('https://wa.me/919988776655?text=')) fail(`reminder link is ${wa}`)
   await shot(page, '10-guests-remind')
+  await look(page, 'guests', { contrast: true })
   step('guest list, reply linked, reminder ready')
 
   // ---- 1.16 Photos ----
@@ -165,6 +180,7 @@ try {
   await page.waitForSelector('.photo img')
   await page.waitForSelector('.photo-badge:has-text("Cover")')
   await shot(page, '11-photos')
+  await look(page, 'photos')
   step('photo resized, uploaded and set as cover')
 
   // ---- 1.15 My page: toggle a section, preview, publish ----
@@ -185,6 +201,7 @@ try {
   await page.click('button:has-text("Publish changes")')
   await page.waitForSelector('text=Published. Everyone sees the changes within a minute.')
   await shot(page, '13-mypage')
+  await look(page, 'my page', { contrast: true })
   // Chromium resolves *.localhost; Node's HTTP client doesn't, so read the live page in a tab.
   // Pages are cached at the edge; a publish reaches everyone within about a minute (KV read cache).
   const check = await context.newPage()
@@ -206,6 +223,7 @@ try {
   const bytes = readFileSync(await pdf.path())
   if (!bytes.subarray(0, 8).toString().startsWith('%PDF-1.4')) fail('PDF download is not a PDF')
   await shot(page, '14-share')
+  await look(page, 'share')
   step('QR shown, A6 card PDF downloaded')
 
   // ---- desktop layout ----
@@ -218,6 +236,7 @@ try {
     await page.goto(APP + path)
     await page.waitForTimeout(1200)
     await shot(page, name)
+    await look(page, name, { contrast: true })
   }
 } catch (e) {
   fail(e.message)

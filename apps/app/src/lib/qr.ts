@@ -23,7 +23,7 @@ export async function qrPng(text: string, size = 1200): Promise<Blob> {
   const ctx = canvas.getContext('2d')!
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, canvas.width, canvas.height)
-  ctx.fillStyle = '#0B0F0D'
+  ctx.fillStyle = '#231815'
   m.forEach((row, y) =>
     row.forEach((on, x) => on && ctx.fillRect((x + quiet) * scale, (y + quiet) * scale, scale, scale)),
   )

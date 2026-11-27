@@ -94,7 +94,7 @@ function ListEditor<T>({
           <button
             type="button"
             className="link-btn"
-            style={{ color: '#8a1c1c' }}
+            style={{ color: 'var(--no-ink)' }}
             onClick={() => onChange(items.filter((_, j) => j !== i))}
           >
             Remove

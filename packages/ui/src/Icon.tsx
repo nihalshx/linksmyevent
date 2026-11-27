@@ -74,21 +74,3 @@ export function Icon({ name, label, size = 24 }: { name: IconName; label?: strin
     />
   )
 }
-
-export function Logo() {
-  return (
-    <span className="brand">
-      <svg width="30" height="22" viewBox="0 0 30 22" fill="none" aria-hidden="true">
-        <circle cx="10.5" cy="11" r="7.5" stroke="var(--primary)" strokeWidth="3.2" />
-        <circle cx="19.5" cy="11" r="7.5" stroke="var(--mint-accent)" strokeWidth="3.2" />
-        <path
-          d="M17.2 4.2a7.5 7.5 0 0 1 0 13.6"
-          stroke="var(--primary)"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
-      </svg>
-      linksmyevent
-    </span>
-  )
-}

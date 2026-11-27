@@ -35,7 +35,12 @@ export function Shell() {
   return (
     <div className="shell">
       <aside className="sidebar" aria-label="Main">
-        <NavLink to="/" className="brand-link" style={{ textDecoration: 'none' }}>
+        <NavLink
+          to="/"
+          className="brand-link"
+          style={{ textDecoration: 'none' }}
+          aria-label="Linksmyevent home"
+        >
           <Logo />
         </NavLink>
         {TABS.map((t) => (

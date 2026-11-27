@@ -1,25 +1,50 @@
-/* Linksmyevent design tokens (docs/04-design-system.md). Shared by the site, app, admin and studio. */
+/* Linksmyevent design tokens: the new look (spec docs/superpowers/specs/2026-11-27-new-look-design.md,
+   docs/04-design-system.md). One source for the site, the couple app, admin and studio. Light theme only. */
 :root {
-  --font-sans: 'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', system-ui, sans-serif;
-  --font-accent:
-    'Cormorant Garamond', 'Cormorant Garamond Fallback', Georgia, serif; /* italic, a few heading words only */
+  --font-sans: 'Inter Tight', 'Inter Tight Fallback', system-ui, sans-serif;
+  /* Only inside wedding templates and their small previews, never in app chrome. */
+  --font-accent: 'Cormorant Garamond', 'Cormorant Garamond Fallback', Georgia, serif;
 
-  --ink: #0b0f0d;
-  --muted: #56605b;
-  --primary: #0e7a55;
-  --primary-dark: #0b5e41;
-  --mint: #e9f6f0;
-  --mint-accent: #7fd9b0;
-  --surface: #f3f5f4;
-  --surface-2: #f6f7f6;
-  --line: #e6eae8;
-  --warning: #b45309;
+  --ink: #231815;
+  --muted: #5f534d;
+  --primary: #c2410c;
+  --primary-hover: #a93a0a;
+  --primary-dark: #a93a0a; /* older name for the hover colour */
+  --accent: #ff8a3d;
+  --peach: #fce6cc;
+  --sky: #d7ecf0;
+  --mint: #ddf0e3;
+  --lilac: #eae2fa;
+  --section: #fff1e6;
+  --mint-section: #f4f9f5;
+  --surface: #fbf8f5;
+  --surface-2: #f4eee9;
+  --line: #f0e6df;
+  --line-strong: #e4d9d3;
   --white: #ffffff;
+  --mint-accent: #ff8a3d; /* older name; the second logo colour is now the accent orange */
 
-  --radius-btn: 14px;
-  --radius-card: 22px;
+  --whatsapp: #107c41;
+  --whatsapp-hover: #0c6a37;
+  --switch-on: #2e9c5e;
+
+  /* reply status: background / text */
+  --coming-bg: #ddf0e3;
+  --coming-ink: #1f5a37;
+  --waiting-bg: #fff0d1;
+  --waiting-ink: #7a4a00;
+  --no-bg: #f7e3e3;
+  --no-ink: #8a2b2b;
+  --maybe-bg: #eae2fa;
+  --maybe-ink: #4a3780;
+  --error: #8a2b2b;
+
+  --radius-btn: 999px;
+  --radius-field: 18px;
+  --radius-card: 24px;
   --radius-pill: 999px;
-  --shadow-float: 0 12px 32px rgba(11, 15, 13, 0.1);
+  --shadow-float: 0 18px 40px rgba(35, 24, 21, 0.12);
+  --shadow-cta: 0 8px 20px rgba(194, 65, 12, 0.25);
 
   /* type scale: 13 / 15 / 17 / 20 / 28 / 40 / 56 / 66 */
   --fs-xs: 0.8125rem;

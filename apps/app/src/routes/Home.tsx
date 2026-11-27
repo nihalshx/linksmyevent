@@ -145,7 +145,7 @@ export default function Home() {
       <div className="grid-2">
         <div className="stack">
           <section className="card card-dark" aria-labelledby="link-h">
-            <p id="link-h" className="xs" style={{ color: '#b9c6c0', fontWeight: 700 }}>
+            <p id="link-h" className="xs" style={{ color: 'var(--line-strong)', fontWeight: 700 }}>
               Your link
             </p>
             <a

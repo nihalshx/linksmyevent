@@ -59,7 +59,18 @@ const puts = readdirSync(photos).flatMap((id) =>
     join(photos, id, `${w}.webp`),
   ]),
 )
-const run = promisify(execFile)
+const exec = promisify(execFile)
+// Parallel puts share one local store and now and then one is refused (500); try that one again.
+const run = async (...args: Parameters<typeof exec>) => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await exec(...args)
+    } catch (e) {
+      if (attempt === 3) throw e
+      await new Promise((r) => setTimeout(r, 300 * attempt))
+    }
+  }
+}
 for (let i = 0; i < puts.length; i += 6) {
   await Promise.all(
     puts.slice(i, i + 6).map(([key, path]) =>

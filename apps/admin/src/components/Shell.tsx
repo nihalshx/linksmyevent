@@ -96,7 +96,7 @@ function Shell({ me }: { me: Me }) {
     <div className="admin">
       <aside className="sidebar" aria-label="Admin">
         <div className="side-brand">
-          <Logo />
+          <Logo label="Linksmyevent" />
           <span className="admin-tag">Admin</span>
         </div>
         <nav className="side-nav">{nav('side')}</nav>
@@ -114,7 +114,7 @@ function Shell({ me }: { me: Me }) {
       <header className="topbar">
         <div className="top-row">
           <div className="side-brand">
-            <Logo />
+            <Logo label="Linksmyevent" />
             <span className="admin-tag">Admin</span>
           </div>
           <button type="button" className="icon-btn icon-btn-dark" onClick={signOut} aria-label="Sign out">

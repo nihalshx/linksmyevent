@@ -11,7 +11,7 @@ export function Confetti() {
     const dpr = Math.min(2, devicePixelRatio || 1)
     const w = (canvas.width = innerWidth * dpr)
     const h = (canvas.height = innerHeight * dpr)
-    const colors = ['#0E7A55', '#7FD9B0', '#E2C07A', '#E8A0B4', '#F2C230', '#5A1830']
+    const colors = ['#C2410C', '#FF8A3D', '#FF9A2E', '#EAE2FA', '#D7ECF0', '#DDF0E3']
     const bits = Array.from({ length: 140 }, () => ({
       x: w / 2 + (Math.random() - 0.5) * w * 0.3,
       y: h * 0.35,

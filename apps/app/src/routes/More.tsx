@@ -27,13 +27,13 @@ function Row({
     <>
       <span
         className="avatar"
-        style={danger ? { background: '#fde8e8', color: '#8a1c1c' } : undefined}
+        style={danger ? { background: 'var(--no-bg)', color: 'var(--no-ink)' } : undefined}
         aria-hidden="true"
       >
         <Icon name={icon} size={20} />
       </span>
       <span className="grow">
-        <strong style={{ display: 'block', color: danger ? '#8a1c1c' : undefined }}>{label}</strong>
+        <strong style={{ display: 'block', color: danger ? 'var(--no-ink)' : undefined }}>{label}</strong>
         {hint && <span className="xs muted">{hint}</span>}
       </span>
       <Icon name="right" size={20} />

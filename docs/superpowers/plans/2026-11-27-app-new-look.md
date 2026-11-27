@@ -180,7 +180,7 @@
 - [ ] **Step 4: Run** both flows → PASS with no look or contrast problems.
 - [ ] **Step 5: Commit** `feat(app,admin): new look for photos, share, more and admin`.
 
-### Task 8: Full verification, then merge for staging
+### Task 8: Full verification and push
 
 **Files:**
 - Modify: `e2e/couple-flow.mjs` (final passes), `README.md` (how to run `e2e:stack`), `docs/04-design-system.md` (apps section: shell, sign-in, status pills)
@@ -189,4 +189,4 @@
 - [ ] **Step 2: Run everything:** `pnpm -r test`, `pnpm lint`, `pnpm typecheck`, `node e2e/with-stack.mjs node e2e/couple-flow.mjs`, `node e2e/with-stack.mjs node e2e/admin-flow.mjs`, `node e2e/signup-link.mjs` (against `vite preview`), app build with first-screen JS gzip printed (< 200 KB), and the site checks (`apps/site`: test, build, check-site, check-ui) → all pass.
 - [ ] **Step 3: Visual check:** screenshots of every app screen at 390 and 1440 px beside the matching board in `docs/design/canvas/`; fix mismatches (same layout, colours, type sizes, spacing within a few pixels; later-phase pieces absent by design).
 - [ ] **Step 4: Commit and push** to `claude/hopeful-maxwell-5yiqh4`.
-- [ ] **Step 5: Merge for staging** (owner's instruction: merge to staging only after Phase B is complete): open a pull request from `claude/hopeful-maxwell-5yiqh4` to `main` with the repository's PR template, wait for CI to pass, merge it, watch the Deploy workflow's staging run, and check `staging` hosts answer (site home, `/templates`, `/pricing`, app `/signin`, `/signup`). Production is not touched (it waits for real prices).
+- [ ] **Step 5: Stop.** The owner merges to `main` (staging) later themselves; do not open or merge a pull request.

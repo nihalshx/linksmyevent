@@ -1,34 +1,8 @@
 @import '@linksmyevent/ui/tokens.css';
 
-/* New look (docs/04-design-system.md). The site owns these values; the apps move to them in phase B. */
+/* Colours, fonts and shapes come from the shared tokens (packages/ui/tokens.css). The site only adds its
+   bigger display sizes. */
 :root {
-  --font-sans: 'Inter Tight', 'Inter Tight Fallback', system-ui, sans-serif;
-  --font-accent: 'Cormorant Garamond', 'Cormorant Garamond Fallback', Georgia, serif;
-
-  --ink: #231815;
-  --muted: #5f534d;
-  --primary: #c2410c;
-  --primary-hover: #a93a0a;
-  --primary-dark: #a93a0a;
-  --accent: #ff8a3d;
-  --peach: #fce6cc;
-  --sky: #d7ecf0;
-  --mint: #ddf0e3;
-  --lilac: #eae2fa;
-  --section: #fff1e6;
-  --mint-section: #f4f9f5;
-  --surface: #fbf8f5;
-  --surface-2: #f4eee9;
-  --line: #f0e6df;
-  --line-strong: #e4d9d3;
-  --white: #ffffff;
-
-  --radius-btn: 999px;
-  --radius-card: 24px;
-  --radius-pill: 999px;
-  --shadow-float: 0 18px 40px rgba(35, 24, 21, 0.12);
-  --shadow-cta: 0 8px 20px rgba(194, 65, 12, 0.25);
-
   /* type scale: 13 / 15 / 17 / 20 / 28 / 40 / 58 / 82 */
   --fs-3xl: 3.625rem;
   --fs-4xl: 5.125rem;

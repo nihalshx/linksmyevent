@@ -99,7 +99,7 @@ export default function Share() {
             shapeRendering="crispEdges"
           >
             <rect x="-4" y="-4" width={matrix.length + 8} height={matrix.length + 8} fill="#fff" />
-            <path d={qrPath(matrix)} fill="#0B0F0D" />
+            <path d={qrPath(matrix)} fill="#231815" />
           </svg>
           <p className="small muted" style={{ textAlign: 'center' }}>
             Guests point their phone camera at it and your page opens. Print it at least 2.5 cm wide.
