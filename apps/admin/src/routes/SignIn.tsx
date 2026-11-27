@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { loadTurnstile, Logo, useToast } from '@linksmyevent/ui'
+import { loadTurnstile, Logo, TURNSTILE_FAILED, turnstileErrors, useToast } from '@linksmyevent/ui'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { api, ApiError, TURNSTILE_SITE_KEY } from '../lib/api'
@@ -23,13 +23,19 @@ export default function SignIn() {
     if (step !== 'email' || !TURNSTILE_SITE_KEY || !box.current) return
     const el = box.current
     loadTurnstile()
-      .then(() =>
+      .then(() => {
+        const errors = turnstileErrors(() => setError(TURNSTILE_FAILED))
         window.turnstile?.render(el, {
           sitekey: TURNSTILE_SITE_KEY,
-          callback: setToken,
+          callback: (t) => {
+            errors.passed()
+            setError((e) => (e === TURNSTILE_FAILED ? null : e))
+            setToken(t)
+          },
           'expired-callback': () => setToken(''),
-        }),
-      )
+          'error-callback': errors,
+        })
+      })
       .catch(() => setError('We couldn’t load the spam check. Please check your connection.'))
   }, [step])
 

@@ -5,7 +5,7 @@ import { buildBundle } from '@linksmyevent/template-kit'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { bundleByKey, createApp, type Capture } from '../src/app'
 import type { Env } from '../src/env'
-import { checkPages, PAGES_CHECK_KEY, recordPagesCheck, type PagesCheck } from '../src/health'
+import { checkPages, PAGES_CHECK_KEY, PagesFailing, recordPagesCheck, type PagesCheck } from '../src/health'
 
 const root = join(import.meta.dirname, '..', '..', '..')
 type T = Awaited<ReturnType<typeof createTestD1>>
@@ -125,5 +125,15 @@ describe('when the worker itself breaks', () => {
     expect(await res.text()).toContain('This page didn’t load')
     expect(captured.length).toBe(before + 1)
     expect(captured.at(-1)!.error.message).toBe('KV exploded')
+  })
+})
+
+describe('the alert when pages fail', () => {
+  it('has a name Sentry can show as the title', () => {
+    const error = new PagesFailing('No designs are in KV, so no page can be built.')
+    expect(error).toBeInstanceOf(Error)
+    // Sentry titles an error "<name>: <message>"; a plain message was titled by a stack frame.
+    expect(error.name).toBe('EventPagesFailing')
+    expect(error.message).toBe('Event pages are failing: No designs are in KV, so no page can be built.')
   })
 })
