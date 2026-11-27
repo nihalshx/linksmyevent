@@ -2,6 +2,12 @@ export interface Env {
   ENVIRONMENT: 'dev' | 'staging' | 'production'
   /** linksmyevent.com in production, localhost in dev. */
   ROOT_DOMAIN: string
+  /**
+   * A live page's address, with {slug}: https://{slug}.linksmyevent.com/ in production,
+   * https://staging.linksmyevent.com/{slug} on staging (two-level subdomains get no free
+   * certificate). Without it: <slug>.<ROOT_DOMAIN> on the request's scheme and port.
+   */
+  EVENT_URL?: string
   /** Google Maps Embed API key, restricted to our domains (optional). */
   MAPS_EMBED_KEY?: string
   TURNSTILE_SITE_KEY?: string

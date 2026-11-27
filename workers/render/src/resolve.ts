@@ -32,3 +32,20 @@ export function resolveEvent(url: URL, rootDomain: string): EventLookup {
 
   return { kind: 'host', host }
 }
+
+/**
+ * Hosts under our domain that other Workers serve on their own Custom Domains: the couple app,
+ * API, admin, studio, the www redirect and everything for staging. The event page route
+ * `*.linksmyevent.com/*` matches them too, and Cloudflare runs routes before Custom Domains, so
+ * the render worker hands these straight on (app.ts). A route's `*.` matches subdomains at any
+ * depth, so anything two or more levels down (api.staging.linksmyevent.com) is someone else's.
+ */
+const OTHER_WORKERS = new Set(['app', 'api', 'admin', 'studio', 'www', 'staging'])
+
+export function belongsToAnotherWorker(url: URL, rootDomain: string): boolean {
+  const host = url.hostname.toLowerCase()
+  const root = rootDomain.toLowerCase()
+  if (!host.endsWith(`.${root}`)) return false
+  const sub = host.slice(0, -(root.length + 1))
+  return sub.includes('.') || OTHER_WORKERS.has(sub)
+}

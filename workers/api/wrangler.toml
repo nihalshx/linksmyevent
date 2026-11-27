@@ -72,7 +72,7 @@ ACCESS_TEAM_DOMAIN = "REPLACE_WITH_TEAM.cloudflareaccess.com"
 ACCESS_AUD = "REPLACE_WITH_ACCESS_APPLICATION_AUD"
 API_ORIGIN = "https://api.staging.linksmyevent.com"
 RENDER_ORIGIN = "https://staging.linksmyevent.com"
-EVENT_URL = "https://{slug}.staging.linksmyevent.com/"
+EVENT_URL = "https://staging.linksmyevent.com/{slug}"
 COOKIE_DOMAIN = ".staging.linksmyevent.com"
 TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ"
 

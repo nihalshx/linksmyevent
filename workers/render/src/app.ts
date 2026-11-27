@@ -21,7 +21,7 @@ import {
   reportFormHtml,
   takenDownHtml,
 } from './pages'
-import { resolveEvent } from './resolve'
+import { belongsToAnotherWorker, resolveEvent } from './resolve'
 
 type C = Context<{ Bindings: Env }>
 
@@ -45,6 +45,13 @@ async function loadSnapshot(env: Env, eventId: string) {
   return env.KV.get<PublishedSnapshot>(kvKeys.published(eventId), { type: 'json', cacheTtl: 30 })
 }
 
+/** The page's public address (EVENT_URL), or <slug>.<ROOT_DOMAIN> on the request's scheme and port. */
+function eventPageUrl(c: C, slug: string) {
+  if (c.env.EVENT_URL) return c.env.EVENT_URL.replace('{slug}', slug)
+  const url = new URL(c.req.url)
+  return `${url.protocol}//${slug}.${c.env.ROOT_DOMAIN}${url.port ? `:${url.port}` : ''}/`
+}
+
 async function snapshotFor(c: C): Promise<{ snapshot: PublishedSnapshot | null; pageUrl: string }> {
   const url = new URL(c.req.url)
   const lookup = resolveEvent(url, c.env.ROOT_DOMAIN)
@@ -52,9 +59,7 @@ async function snapshotFor(c: C): Promise<{ snapshot: PublishedSnapshot | null; 
   const key = lookup.kind === 'slug' ? kvKeys.slug(lookup.slug) : kvKeys.host(lookup.host)
   const eventId = await c.env.KV.get(key, { cacheTtl: 30 })
   const snapshot = eventId ? await loadSnapshot(c.env, eventId) : null
-  const port = url.port ? `:${url.port}` : ''
-  const pageUrl =
-    lookup.kind === 'slug' ? `${url.protocol}//${lookup.slug}.${c.env.ROOT_DOMAIN}${port}/` : `${url.origin}/`
+  const pageUrl = lookup.kind === 'slug' ? eventPageUrl(c, lookup.slug) : `${url.origin}/`
   return { snapshot, pageUrl }
 }
 
@@ -76,6 +81,13 @@ const sentryCapture: Capture = (error, tags, context) =>
 
 export function createApp({ capture = sentryCapture }: { capture?: Capture } = {}) {
   const app = new Hono<{ Bindings: Env }>()
+
+  // app., api., admin., www., staging. … belong to other Workers' Custom Domains, which run after
+  // routes: hand the request on unchanged (resolve.ts).
+  app.use('*', async (c, next) => {
+    if (belongsToAnotherWorker(new URL(c.req.url), c.env.ROOT_DOMAIN)) return fetch(c.req.raw)
+    await next()
+  })
 
   // Hono catches errors before Sentry's wrapper sees them: report here, show guests a calm page.
   app.onError((err, c) => {
@@ -160,7 +172,7 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     const snapshot = await loadSnapshot(c.env, eventId)
     const fn = snapshot?.content.functions.find((f) => `${f.id}.ics` === file)
     if (!snapshot || !fn || snapshot.status === 'taken_down') return c.notFound()
-    const pageUrl = `https://${snapshot.slug}.${c.env.ROOT_DOMAIN}/`
+    const pageUrl = eventPageUrl(c, snapshot.slug)
     const name = fn.name.replace(/[^\w-]+/g, '-').toLowerCase() || 'event'
     return c.body(icsFile(snapshot.content, fn, pageUrl), 200, {
       'Content-Type': 'text/calendar; charset=utf-8',
@@ -266,10 +278,6 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     const snapshot = await loadSnapshot(c.env, eventId)
     return snapshot && snapshot.status === 'live' ? snapshot : null
   }
-  const pageAddress = (c: C, slug: string) => {
-    const url = new URL(c.req.url)
-    return `${url.protocol}//${slug}.${c.env.ROOT_DOMAIN}${url.port ? `:${url.port}` : ''}/`
-  }
 
   app.get('/_report', async (c) => {
     const snapshot = await liveSnapshot(c, c.req.query('e'))
@@ -337,7 +345,7 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     return html(
       reportDoneHtml(
         data.message ?? 'Thank you. Our team will look at this page soon.',
-        pageAddress(c, snapshot.slug),
+        eventPageUrl(c, snapshot.slug),
       ),
       200,
       reportHeaders,

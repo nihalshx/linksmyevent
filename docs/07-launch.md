@@ -16,14 +16,16 @@ Work through this in order: staging first, then production. Each step says where
 
 ### Still to do (owner)
 
-1. **Domain**: add `linksmyevent.com` to Cloudflare and switch the nameservers at your registrar. Then add a proxied DNS record `*` (AAAA `100::`) so every `<names>.linksmyevent.com` reaches the event page worker.
-2. **Keep email working when the domain moves**: the Resend records (TXT `resend._domainkey`, CNAME `send` → `send.forge.rmta.net`, CNAME `rsend` → `rsend-apne1.forge.rmta.net`) are in the domain's current DNS. When `linksmyevent.com` moves to Cloudflare, they must be there too (Cloudflare's import usually copies them; Claude can check and add any that are missing).
-3. **Replies to `hello@linksmyevent.com`**: couples reply to that address. Decide where it lands: Resend's inbox (add the pending MX record, `receive-apne1.forge.rmta.net`, priority 10), or a mailbox like Google Workspace or Zoho (their MX records instead; then turn off receiving in Resend).
-4. **GitHub secret** `CLOUDFLARE_API_TOKEN` (Settings → Secrets and variables → Actions → Secrets). Create the token in Cloudflare (My Profile → API Tokens) from the "Edit Cloudflare Workers" template and add D1: Edit. Also create GitHub environments `staging` and `production`. This is the only value GitHub needs.
-5. **Google sign-in** (optional for the beta; the email code works without it): Google Cloud → OAuth client (web), redirect URI `https://api.linksmyevent.com/v1/auth/callback/google` (and the staging one). Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as Secrets on the API workers.
-6. **Cloudflare Access** for `admin.linksmyevent.com` (and `admin.staging.…`), team emails only. Its AUD tag and team domain go into `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in `workers/api/wrangler.toml` (Claude can do this once it exists).
-7. **Outside uptime monitor**: once the domain is live, Claude can add a Sentry uptime monitor for `https://status.linksmyevent.com/__health?deep=1` (every 5 minutes, alerts by email). UptimeRobot or Better Stack (free) work too.
-8. **Plan (decide)**: Workers Free fits the first couples. A busy wedding page can pass the free KV limit (100,000 reads a day); Workers Paid ($5 a month) removes that worry. Decide before the first big wedding.
+1. **DNS, before the first production deploy** (staging needs none of this). `linksmyevent.com` is on Cloudflare (active since 27 Nov 2026, moved from GoDaddy) and the Resend records came across. Two changes are still needed; Claude can make them through the Cloudflare connection when you say so:
+   - Remove GoDaddy's parked-page records: `A linksmyevent.com → 15.197.148.33` and `→ 3.33.130.190`, and `CNAME www → linksmyevent.com`. The site Worker's Custom Domains take over `linksmyevent.com` and `www` (a Custom Domain can't be created where a CNAME exists). The domain shows nothing between removing them and the site's deploy, so do it right before.
+   - Add a proxied `*` record (AAAA `100::`) so every `<names>.linksmyevent.com` reaches the event page Worker.
+   - Optional: remove `_domainconnect` (a GoDaddy leftover).
+2. **Replies to `hello@linksmyevent.com`**: couples reply to that address. Decide where it lands: Resend's inbox (add the pending MX record, `receive-apne1.forge.rmta.net`, priority 10), or a mailbox like Google Workspace or Zoho (their MX records instead; then turn off receiving in Resend).
+3. **GitHub secret** `CLOUDFLARE_API_TOKEN` (Settings → Secrets and variables → Actions → Secrets). Create the token in Cloudflare (My Profile → API Tokens) from the "Edit Cloudflare Workers" template and add D1: Edit. Also create GitHub environments `staging` and `production`. This is the only value GitHub needs.
+4. **Google sign-in** (optional for the beta; the email code works without it): Google Cloud → OAuth client (web), redirect URI `https://api.linksmyevent.com/v1/auth/callback/google` (and the staging one). Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as Secrets on the API workers.
+5. **Cloudflare Access** for `admin.linksmyevent.com` (and `admin.staging.…`), team emails only. Its AUD tag and team domain go into `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in `workers/api/wrangler.toml` (Claude can do this once it exists).
+6. **Outside uptime monitor**: once the domain is live, Claude can add a Sentry uptime monitor for `https://status.linksmyevent.com/__health?deep=1` (every 5 minutes, alerts by email). UptimeRobot or Better Stack (free) work too.
+7. **Plan (decide)**: Workers Free fits the first couples. A busy wedding page can pass the free KV limit (100,000 reads a day); Workers Paid ($5 a month) removes that worry. Decide before the first big wedding.
 
 Always pick type **Secret**, not Text, when adding values in the dashboard: our deploys reset Text values to what's in the config files. If you have Node.js on a computer, `pnpm secrets staging` / `pnpm secrets production` asks for the same values in a terminal instead.
 

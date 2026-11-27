@@ -102,6 +102,9 @@ Measured: marketing pages score 100/100/100/100 on Lighthouse mobile; Royal and 
 - Designs only reached the database and KV through dev scripts, so a new production database would have had no designs. `pnpm template:upload` is the way in until the studio (phase 2, task 2.14).
 - The admin sidebar's counts (open reports, new feedback) now refresh every minute.
 
+- **Routing on the real domain.** A route `*.linksmyevent.com/*` matches every subdomain at any depth, and Cloudflare runs routes before Custom Domains, so the event page Worker would have answered `app.`, `api.`, `admin.`, `www.` and all of staging with "This link doesn't go anywhere". It now hands those on unchanged (`workers/render/src/resolve.ts`, `belongsToAnotherWorker`).
+- **Staging event pages** were at `<slug>.staging.linksmyevent.com`: two levels deep, which Cloudflare's free certificate doesn't cover. They're now at `staging.linksmyevent.com/<slug>` (forwarded by the staging site, like `linksmyevent.com/<slug>` in production); page addresses come from `EVENT_URL` in the render Worker too. Production keeps `<slug>.linksmyevent.com`. Advanced Certificate Manager ($10 a month) would allow the subdomain form on staging, if ever needed.
+
 ## Open decisions (owner)
 
 0. **How fast a publish reaches guests.** The phase 1 check says "publish updates the live page within seconds". Published pages live in Workers KV, whose reads are cached at each location for at least 30 seconds, so guests elsewhere can see the old page for up to about a minute (the app now says so). Getting to seconds everywhere would mean reading the page version from a Durable Object on every visit. Recommendation: keep KV for phase 1.
