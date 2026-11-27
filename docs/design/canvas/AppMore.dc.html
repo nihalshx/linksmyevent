@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>More</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#FBF8F5;color:#231815;font-family:'Inter Tight',system-ui,sans-serif}
+button,input,select,textarea{font-family:inherit;color:inherit}
+a{color:#231815}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #231815;outline-offset:2px}
+.scr{position:relative;width:390px;background:#FBF8F5;overflow:hidden}
+.sb{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:14px;font-weight:600}
+.body{padding:6px 18px 112px}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:84px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid #EFE7E1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 6px 22px;box-sizing:border-box;z-index:20}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:#6E625B;text-decoration:none;min-height:48px;border-radius:14px}
+.tab.on{color:#C2410C}
+.card{background:#FFFFFF;border-radius:24px;border:1px solid #F0E8E2;padding:18px}
+.h1{margin:0;font-size:32px;line-height:1.05;font-weight:500;letter-spacing:-0.045em}
+.h2{margin:0;font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-0.02em}
+.muted{color:#5F534D}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;border:0;border-radius:999px;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;box-sizing:border-box;transition:transform .2s ease,background-color .2s ease}
+.btn:active{transform:scale(.98)}
+.btn-p{background:#C2410C;color:#FFFFFF}.btn-p:hover{background:#A93A0A}
+.btn-d{background:#231815;color:#FFFFFF}.btn-d:hover{background:#3A2A24}
+.btn-s{background:#F4EEE9;color:#231815}.btn-s:hover{background:#EDE4DD}
+.btn-wa{background:#107C41;color:#FFFFFF}.btn-wa:hover{background:#0C6A37}
+.btn-sm{min-height:44px;padding:0 16px;font-size:15px}
+.pill{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-yes{background:#DDF0E3;color:#1F5A37}.p-wait{background:#FFF0D1;color:#7A4A00}.p-no{background:#F7E3E3;color:#8A2B2B}
+.row{display:flex;align-items:center;gap:12px}
+.field{width:100%;box-sizing:border-box;min-height:54px;padding:0 16px;border-radius:16px;border:1.5px solid #E6DDD6;background:#FFFFFF;font-size:17px;transition:border-color .2s ease,box-shadow .2s ease}
+.field:focus{outline:none;border-color:#C2410C;box-shadow:0 0 0 4px rgba(194,65,12,.14)}
+.lbl{display:block;font-size:14px;font-weight:600;margin:0 0 8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #E6DDD6;background:#FFFFFF;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .2s ease,border-color .2s ease,color .2s ease}
+.ico{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.sw{position:relative;width:50px;height:30px;border-radius:999px;border:0;cursor:pointer;transition:background-color .25s ease;flex:0 0 auto;padding:0}
+.sw span{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .25s cubic-bezier(.3,1.3,.5,1)}
+.sw.on span{transform:translateX(20px)}
+@keyframes aIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.in{animation:aIn .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes aBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.bar{transform-origin:left center;animation:aBar 1.2s cubic-bezier(.65,0,.35,1) .3s both}
+@keyframes aSheet{from{transform:translateY(100%)}to{transform:none}}
+.sheet{animation:aSheet .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes aFade{from{opacity:0}to{opacity:1}}
+.fade{animation:aFade .3s ease both}
+@keyframes aFall{0%{transform:translateY(-40px) rotate(0deg);opacity:0}10%{opacity:1}100%{transform:translateY(520px) rotate(540deg);opacity:0}}
+.confetti i{position:absolute;top:0;width:8px;height:14px;border-radius:2px;animation:aFall 2.8s cubic-bezier(.3,.6,.5,1) infinite}
+@keyframes aPulse{0%,100%{box-shadow:0 0 0 0 rgba(31,122,67,.35)}50%{box-shadow:0 0 0 6px rgba(31,122,67,0)}}
+.live{animation:aPulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.in,.bar,.sheet,.fade,.live{animation:none}.confetti i{animation:none;opacity:0}.btn,.sw,.sw span,.chip,.field{transition:none}}
+</style>
+</helmet>
+<div class="scr" style="min-height: 1100px">
+<div class="sb" aria-hidden="true"><span>9:41</span><span style="display: inline-flex; gap: 6px; align-items: center"><svg width="18" height="12" viewBox="0 0 18 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3.5H9zM13 11h2V1h-2z" fill="#231815"></path></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="#231815" opacity=".4"></rect><rect x="2" y="2" width="16" height="8" rx="2" fill="#231815"></rect><rect x="23" y="4" width="1.5" height="4" rx=".7" fill="#231815" opacity=".4"></rect></svg></span></div>
+<main class="body">
+<h1 class="h1 in">More</h1>
+<section class="card in row" aria-label="Account" style="animation-delay: .05s; margin-top: 16px"><span aria-hidden="true" style="width: 50px; height: 50px; border-radius: 50%; background: #FCE6CC; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #8A3208">A</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 17px; font-weight: 600">Anu Varghese</span><span class="muted" style="font-size: 14px">anu@example.com</span></span></section>
+<section class="in" aria-labelledby="h-plan" style="animation-delay: .1s; margin-top: 12px; border-radius: 24px; background: #FFF1E6; padding: 18px">
+<div class="row" style="justify-content: space-between"><h2 id="h-plan" class="h2">Plus plan</h2><span class="pill" style="background: #FFFFFF">Paid yearly</span></div>
+<ul class="muted" style="margin: 10px 0 0; padding: 0 0 0 18px; font-size: 15px; line-height: 1.7"><li>1 of 3 live pages</li><li>Every function, unlimited replies</li><li>1.2 GB of 5 GB photos</li><li>Renews on 14 March 2027</li></ul>
+<a href="SaasHome2Mobile.dc.html" class="btn btn-s" style="margin-top: 14px; background: #FFFFFF">Change plan</a>
+</section>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+<ul class="card in" style="animation-delay: .15s; list-style: none; margin: 12px 0 0; padding: 2px 16px">
+<sc-for list="{{g.items}}" as="it" hint-placeholder-count="4">
+<li><a href="#" class="row" style="min-height: 58px; text-decoration: none; border-bottom: 1px solid {{it.line}}"><span aria-hidden="true" class="ico" style="background: {{it.bg}}; width: 36px; height: 36px; border-radius: 12px"><svg width="18" height="18" viewBox="0 0 24 24"><path d="{{it.d}}" fill="none" stroke="#231815" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 600">{{it.name}}</span><span class="muted" style="font-size: 13px">{{it.sub}}</span></span><sc-if value="{{it.lock}}" hint-placeholder-val="{{false}}"><span class="pill" style="background: #FFF1E6; color: #8A3208">Plus</span></sc-if><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="#B3A69D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></a></li>
+</sc-for>
+</ul>
+</sc-for>
+<button type="button" class="btn btn-s in" style="animation-delay: .2s; width: 100%; margin-top: 16px">Sign out</button>
+<a href="#" style="display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 6px; font-size: 14px; color: #9A2B2B">Delete my page and data</a>
+</main>
+<nav class="tabs" aria-label="App">
+<a href="AppHome.dc.html" class="tab"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V20h-5.5v-5h-5v5H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>Home</a>
+<a href="AppGuests.dc.html" class="tab"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><circle cx="17" cy="8.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M16.5 13.6c2.2.2 3.6 1.6 4.1 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Guests</a>
+<a href="AppMyPage.dc.html" class="tab"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M9.5 7.5h5M9.5 11h5M9.5 14.5h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>My page</a>
+<a href="AppPhotos.dc.html" class="tab"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"></rect><circle cx="9" cy="10" r="1.8" fill="currentColor"></circle><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>Photos</a>
+<a href="AppMore.dc.html" class="tab on" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.7" fill="currentColor"></circle><circle cx="12" cy="12" r="1.7" fill="currentColor"></circle><circle cx="18" cy="12" r="1.7" fill="currentColor"></circle></svg>More</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1118}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var mk = function (rows) { return rows.map(function (r, i) { return { name: r[0], sub: r[1], bg: r[2], d: r[3], lock: !!r[4], line: i === rows.length - 1 ? 'transparent' : '#F3ECE6' }; }); };
+    return {
+      groups: [
+        { items: mk([
+          ['Co-editors', 'Meera can edit with you', '#E7E0FA', 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M17 8v6M14 11h6'],
+          ['Your own domain', 'Connect a domain you already own', '#D7ECF0', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z'],
+          ['Page password', 'Off. Anyone with the link can open it', '#FFF1B8', 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3'],
+          ['Language', 'English', '#DDF0E3', 'M4 6h10M9 4v2c0 4-2 7-5 9M7 10c1 2 3 4 6 5M13 20l4-9 4 9M14.5 17h5']
+        ]) },
+        { items: mk([
+          ['Help', 'Write to us, we reply the same day', '#FCE6CC', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01'],
+          ['Privacy', 'How we keep your guests’ details safe', '#F4EEE9', 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z'],
+          ['Terms', 'The rules for using Linksmyevent', '#F4EEE9', 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5']
+        ]) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

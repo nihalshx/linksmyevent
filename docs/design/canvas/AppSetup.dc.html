@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Set up your page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#FBF8F5;color:#231815;font-family:'Inter Tight',system-ui,sans-serif}
+button,input,select,textarea{font-family:inherit;color:inherit}
+a{color:#231815}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #231815;outline-offset:2px}
+.scr{position:relative;width:390px;background:#FBF8F5;overflow:hidden}
+.sb{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:14px;font-weight:600}
+.body{padding:6px 18px 112px}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:84px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid #EFE7E1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 6px 22px;box-sizing:border-box;z-index:20}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:#6E625B;text-decoration:none;min-height:48px;border-radius:14px}
+.tab.on{color:#C2410C}
+.card{background:#FFFFFF;border-radius:24px;border:1px solid #F0E8E2;padding:18px}
+.h1{margin:0;font-size:32px;line-height:1.05;font-weight:500;letter-spacing:-0.045em}
+.h2{margin:0;font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-0.02em}
+.muted{color:#5F534D}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;border:0;border-radius:999px;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;box-sizing:border-box;transition:transform .2s ease,background-color .2s ease}
+.btn:active{transform:scale(.98)}
+.btn-p{background:#C2410C;color:#FFFFFF}.btn-p:hover{background:#A93A0A}
+.btn-d{background:#231815;color:#FFFFFF}.btn-d:hover{background:#3A2A24}
+.btn-s{background:#F4EEE9;color:#231815}.btn-s:hover{background:#EDE4DD}
+.btn-wa{background:#107C41;color:#FFFFFF}.btn-wa:hover{background:#0C6A37}
+.btn-sm{min-height:44px;padding:0 16px;font-size:15px}
+.pill{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-yes{background:#DDF0E3;color:#1F5A37}.p-wait{background:#FFF0D1;color:#7A4A00}.p-no{background:#F7E3E3;color:#8A2B2B}
+.row{display:flex;align-items:center;gap:12px}
+.field{width:100%;box-sizing:border-box;min-height:54px;padding:0 16px;border-radius:16px;border:1.5px solid #E6DDD6;background:#FFFFFF;font-size:17px;transition:border-color .2s ease,box-shadow .2s ease}
+.field:focus{outline:none;border-color:#C2410C;box-shadow:0 0 0 4px rgba(194,65,12,.14)}
+.lbl{display:block;font-size:14px;font-weight:600;margin:0 0 8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #E6DDD6;background:#FFFFFF;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .2s ease,border-color .2s ease,color .2s ease}
+.ico{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.sw{position:relative;width:50px;height:30px;border-radius:999px;border:0;cursor:pointer;transition:background-color .25s ease;flex:0 0 auto;padding:0}
+.sw span{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .25s cubic-bezier(.3,1.3,.5,1)}
+.sw.on span{transform:translateX(20px)}
+@keyframes aIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.in{animation:aIn .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes aBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.bar{transform-origin:left center;animation:aBar 1.2s cubic-bezier(.65,0,.35,1) .3s both}
+@keyframes aSheet{from{transform:translateY(100%)}to{transform:none}}
+.sheet{animation:aSheet .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes aFade{from{opacity:0}to{opacity:1}}
+.fade{animation:aFade .3s ease both}
+@keyframes aFall{0%{transform:translateY(-40px) rotate(0deg);opacity:0}10%{opacity:1}100%{transform:translateY(520px) rotate(540deg);opacity:0}}
+.confetti i{position:absolute;top:0;width:8px;height:14px;border-radius:2px;animation:aFall 2.8s cubic-bezier(.3,.6,.5,1) infinite}
+@keyframes aPulse{0%,100%{box-shadow:0 0 0 0 rgba(31,122,67,.35)}50%{box-shadow:0 0 0 6px rgba(31,122,67,0)}}
+.live{animation:aPulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.in,.bar,.sheet,.fade,.live{animation:none}.confetti i{animation:none;opacity:0}.btn,.sw,.sw span,.chip,.field{transition:none}}
+</style>
+</helmet>
+<div class="scr" style="height: 844px; background: #FFFFFF">
+<div class="sb" aria-hidden="true"><span>9:41</span><span style="display: inline-flex; gap: 6px; align-items: center"><svg width="18" height="12" viewBox="0 0 18 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3.5H9zM13 11h2V1h-2z" fill="#231815"></path></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="#231815" opacity=".4"></rect><rect x="2" y="2" width="16" height="8" rx="2" fill="#231815"></rect><rect x="23" y="4" width="1.5" height="4" rx=".7" fill="#231815" opacity=".4"></rect></svg></span></div>
+<sc-if value="{{notReady}}" hint-placeholder-val="{{true}}">
+<div class="row" style="padding: 4px 18px 0; justify-content: space-between">
+<button type="button" onClick="{{back}}" aria-label="Back" class="btn btn-s" style="width: 44px; min-height: 44px; padding: 0; visibility: {{backVis}}"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="#231815" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<div role="progressbar" aria-label="Setup progress" aria-valuemin="1" aria-valuemax="5" aria-valuenow="{{stepNo}}" style="display: flex; gap: 6px"><sc-for list="{{dots}}" as="d" hint-placeholder-count="5"><span style="width: {{d.w}}; height: 8px; border-radius: 99px; background: {{d.bg}}; transition: width .35s ease, background-color .35s ease"></span></sc-for></div>
+<span style="width: 44px; font-size: 13px; color: #5F534D; text-align: right">{{stepNo}} of 5</span>
+</div>
+</sc-if>
+
+<main style="padding: 20px 20px 0">
+<sc-if value="{{s1}}" hint-placeholder-val="{{true}}">
+<div class="in">
+<h1 class="h1">What are you celebrating?</h1>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 22px">
+<sc-for list="{{kinds}}" as="k" hint-placeholder-count="8"><button type="button" aria-pressed="{{k.on}}" onClick="{{k.pick}}" style="min-height: 96px; border-radius: 22px; border: 2px solid {{k.bd}}; background: {{k.bg}}; padding: 14px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; cursor: pointer; text-align: left; transition: border-color .2s ease, background-color .2s ease"><span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 12px; background: {{k.tint}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24"><path d="{{k.d}}" fill="none" stroke="#231815" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span style="font-size: 17px; font-weight: 600">{{k.name}}</span></button></sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{s2}}" hint-placeholder-val="{{false}}">
+<div class="in">
+<h1 class="h1">Whose wedding is it?</h1>
+<p class="muted" style="margin: 8px 0 0; font-size: 16px">First names are enough.</p>
+<label class="lbl" for="su-a" style="margin-top: 22px">First name</label><input id="su-a" class="field" value="{{nameA}}" onChange="{{setA}}">
+<label class="lbl" for="su-b" style="margin-top: 14px">Second name</label><input id="su-b" class="field" value="{{nameB}}" onChange="{{setB}}">
+<div style="margin-top: 20px; border-radius: 22px; background: #FFF9F1; border: 1px solid #EAD9C1; padding: 18px; text-align: center"><div style="font-size: 12px; color: #74604E">Your page will say</div><div style="font-size: 30px; font-weight: 600; letter-spacing: -0.035em; margin-top: 4px">{{couple}}</div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{s3}}" hint-placeholder-val="{{false}}">
+<div class="in">
+<h1 class="h1">Which functions are you having?</h1>
+<p class="muted" style="margin: 8px 0 0; font-size: 16px">Pick all that apply. You can add dates and places for each one later.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px">
+<sc-for list="{{fnChips}}" as="c" hint-placeholder-count="8"><button type="button" aria-pressed="{{c.on}}" onClick="{{c.pick}}" class="chip" style="min-height: 48px; font-size: 16px; background: {{c.bg}}; color: {{c.fg}}; border-color: {{c.bd}}"><span aria-hidden="true" style="opacity: {{c.tick}}">✓</span>{{c.name}}</button></sc-for>
+<button type="button" class="chip" style="min-height: 48px; font-size: 16px; border-style: dashed">Add your own</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{s4}}" hint-placeholder-val="{{false}}">
+<div class="in">
+<h1 class="h1">When and where is the wedding?</h1>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 22px">
+<div><label class="lbl" for="su-d">Date</label><input id="su-d" class="field" value="14 Feb 2027"></div>
+<div><label class="lbl" for="su-t">Time</label><input id="su-t" class="field" value="11:00 am"></div>
+</div>
+<label class="lbl" for="su-p" style="margin-top: 14px">Place</label><input id="su-p" class="field" value="Bolgatty Palace, Kochi">
+<label class="lbl" for="su-m" style="margin-top: 14px">Google Maps link <span class="muted" style="font-weight: 500">(optional)</span></label><input id="su-m" class="field" placeholder="Paste the link from Google Maps">
+<p class="muted" style="margin: 8px 0 0; font-size: 14px; line-height: 1.5">In Google Maps, tap Share on the place and copy the link. Guests get one-tap directions.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{s5}}" hint-placeholder-val="{{false}}">
+<div class="in">
+<h1 class="h1">Pick a design</h1>
+<p class="muted" style="margin: 8px 0 0; font-size: 16px">You can change it any time. Your words and photos stay.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 20px">
+<sc-for list="{{designs}}" as="d" hint-placeholder-count="4"><button type="button" aria-pressed="{{d.on}}" onClick="{{d.pick}}" style="padding: 8px; border-radius: 22px; border: 2px solid {{d.ring}}; background: #FFFFFF; cursor: pointer; transition: border-color .2s ease"><span style="height: 170px; border-radius: 16px; background: {{d.bg}}; color: {{d.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative"><span aria-hidden="true" style="position: absolute; inset: 8px; border: 1px solid {{d.line}}; border-radius: 11px"></span><span style="font-size: 9px">Together with our families</span><span style="font-size: 19px; font-weight: 600; letter-spacing: -0.03em; margin-top: 3px">{{couple}}</span><span aria-hidden="true" style="width: 22px; height: 1.5px; background: {{d.accent}}; margin: 8px 0"></span><span style="font-size: 9px">14 February 2027</span></span><span style="display: block; font-size: 15px; font-weight: 600; padding: 8px 0 2px">{{d.name}}</span></button></sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{s6}}" hint-placeholder-val="{{false}}">
+<div class="in">
+<h1 class="h1">Choose your link</h1>
+<p class="muted" style="margin: 8px 0 0; font-size: 16px">This is what you share. Short and easy to type is best.</p>
+<label class="lbl" for="su-l" style="margin-top: 22px">Your link</label>
+<div style="display: flex; align-items: center; border-radius: 16px; border: 1.5px solid #2E9C5E; background: #FFFFFF; min-height: 54px; padding: 0 0 0 16px; box-shadow: 0 0 0 4px rgba(46,156,94,.12)"><span class="muted" style="font-size: 16px">linksmyevent.com/</span><input id="su-l" value="anu-rahul" style="flex: 1; min-width: 0; border: 0; outline: none; background: none; font-size: 17px; font-weight: 600; padding: 0 12px 0 1px; min-height: 50px"></div>
+<p class="row" style="margin: 10px 0 0; gap: 8px; font-size: 15px; font-weight: 600; color: #1F5A37"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 50%; background: #DDF0E3; display: inline-flex; align-items: center; justify-content: center"><svg width="11" height="11" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="#1F7A43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>Great, this link is free</p>
+<div class="muted" style="margin-top: 20px; font-size: 14px">Other ideas</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px"><span class="chip">anuandrahul</span><span class="chip">anu-weds-rahul</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ready}}" hint-placeholder-val="{{false}}">
+<div style="position: relative; text-align: center; padding-top: 40px">
+<div aria-hidden="true" class="confetti" style="position: absolute; left: -20px; right: -20px; top: -60px; height: 560px; overflow: hidden; pointer-events: none">
+<sc-for list="{{bits}}" as="b" hint-placeholder-count="0"><i style="left: {{b.x}}; background: {{b.c}}; animation-delay: {{b.d}}; transform: rotate({{b.r}})"></i></sc-for>
+</div>
+<div class="in" style="position: relative">
+<svg aria-hidden="true" viewBox="250 80 1233 704" width="96" height="55"><defs><linearGradient id="lgSetup" gradientUnits="userSpaceOnUse" x1="0" y1="120" x2="0" y2="744"><stop offset="0" stop-color="#FF9A2E"></stop><stop offset=".55" stop-color="#FF6600"></stop><stop offset="1" stop-color="#E04500"></stop></linearGradient></defs><path fill="url(#lgSetup)" d="M1223 745C1205 744 1190 741 1175 735C1151 725 1135 714 1117 696C1113 692 1110 689 1110 689C1109 689 1108 690 1105 690C1082 700 1065 703 1044 702C1034 702 1030 701 1019 698C1003 694 990 688 975 675C972 672 970 671 962 662C951 649 940 628 933 608C929 596 926 583 925 574C925 572 924 568 924 566C923 558 922 544 921 531C920 517 918 505 916 502C914 498 910 498 906 502C901 506 893 521 886 537C880 552 876 561 871 574C868 582 864 592 862 596C849 627 838 645 825 654C810 664 792 664 778 654C775 652 768 645 766 642C763 639 758 629 756 624C752 616 747 604 744 594C744 590 742 585 741 581C740 578 739 574 738 573C738 572 737 567 736 562C734 557 733 552 732 550C729 538 723 522 720 515C716 507 713 504 709 503C703 501 698 505 693 515C688 525 682 546 675 574C673 585 670 595 668 603C666 606 665 611 664 614C664 617 660 629 657 636C654 644 648 656 643 667C638 676 630 689 623 697C610 712 598 722 583 729C561 739 534 740 512 732C502 728 489 720 480 712C473 706 470 703 465 697C452 680 443 663 436 640C431 626 427 605 425 589C424 586 424 583 424 582C424 579 423 570 422 559C421 548 421 520 422 509C422 489 423 485 423 476C424 471 424 462 424 456C425 450 426 441 426 436C426 432 427 422 427 415C428 407 428 399 428 397C429 395 429 392 429 390C429 386 429 384 431 365C431 354 432 308 431 297C430 287 430 278 429 271C428 264 428 263 427 263C426 263 425 264 411 282C409 284 407 288 406 288C405 289 404 291 402 293C401 294 398 298 396 301C394 304 390 309 387 312C385 315 382 318 381 320C379 322 376 326 374 329C357 349 350 355 340 359C334 361 324 361 318 359C305 356 295 345 291 332C290 328 290 327 290 323C290 313 293 306 300 297C304 291 310 283 316 276C319 272 322 268 324 266C325 264 328 261 329 258C331 256 335 251 338 247C341 243 346 237 348 233C351 230 355 225 356 223C358 221 360 219 361 217C362 216 365 212 367 209C380 192 394 177 402 171C412 165 417 162 427 160C431 159 431 159 438 159C447 159 451 160 458 162C472 167 481 176 492 193C495 197 496 199 498 204C511 233 518 270 521 323C521 335 521 370 521 378C520 382 520 391 520 399C519 407 518 416 518 420C514 477 513 498 513 523C513 548 514 561 517 581C520 604 525 620 532 630C540 642 552 644 562 636C564 635 570 628 572 625C574 623 579 613 580 609C583 601 588 584 592 568C600 528 606 510 613 491C621 470 627 460 635 447C641 440 641 439 646 433C655 424 666 415 675 411C690 404 702 402 717 404C732 407 746 414 758 426C769 437 776 447 784 463C789 475 797 494 803 514C807 524 807 525 808 525C809 525 809 525 810 523C812 520 814 514 818 506C819 502 821 498 821 496C822 495 823 492 824 490C826 485 834 468 838 461C848 440 861 426 876 415C881 411 884 409 890 407C898 404 899 403 908 402C918 400 926 401 935 403C960 410 981 430 992 457C999 475 1001 486 1006 530C1007 541 1008 545 1008 549C1009 551 1010 555 1010 557C1012 567 1017 584 1021 593C1022 596 1027 604 1030 607C1035 614 1044 620 1053 622C1058 622 1066 622 1069 621C1070 620 1070 619 1067 612C1059 587 1055 563 1055 537C1055 521 1057 509 1061 492C1068 457 1085 425 1109 398C1116 391 1117 390 1124 384C1142 370 1154 364 1173 359C1181 357 1184 357 1194 356C1203 356 1204 356 1209 357C1217 358 1225 361 1233 364C1237 366 1239 366 1245 371C1252 375 1255 377 1261 383C1270 393 1276 402 1282 416C1287 428 1289 439 1289 455C1289 468 1288 476 1284 488C1282 500 1280 503 1273 520C1271 526 1266 536 1262 543C1260 546 1258 550 1257 552C1252 561 1238 580 1227 594C1214 609 1195 628 1183 639C1179 643 1179 643 1181 645C1182 647 1189 652 1193 654C1207 661 1224 665 1242 664C1259 663 1269 661 1285 655C1290 653 1303 647 1309 643C1325 633 1335 625 1358 600C1371 587 1390 583 1405 590C1420 598 1428 613 1427 629C1426 639 1421 648 1412 658C1401 670 1386 683 1374 692C1364 700 1358 703 1343 713C1339 716 1319 725 1313 727C1311 728 1308 730 1306 730C1303 732 1286 737 1280 739C1262 743 1241 746 1223 745Z M1143 574C1155 563 1169 547 1180 532C1197 509 1210 484 1213 468C1214 463 1215 455 1214 450C1212 444 1208 438 1203 436C1200 434 1198 434 1194 434C1189 434 1186 435 1181 437C1167 444 1151 464 1142 487C1134 509 1131 536 1134 560C1136 572 1138 578 1139 578C1140 578 1141 576 1143 574Z"></path><path fill="url(#lgSetup)" d="M1314 360C1309 358 1305 356 1302 350C1299 346 1299 341 1300 336C1301 333 1302 330 1305 327C1308 324 1308 324 1328 311C1334 307 1338 305 1348 298C1349 297 1352 295 1355 294C1357 292 1362 290 1365 288C1368 286 1374 282 1378 280C1388 274 1395 270 1400 269C1404 268 1415 268 1418 269C1430 272 1440 282 1443 294C1444 298 1444 308 1443 312C1440 323 1431 332 1418 336C1410 339 1341 356 1327 359C1321 360 1317 361 1314 360Z M1243 294C1232 291 1225 283 1225 271C1225 265 1225 264 1235 245C1239 236 1245 224 1248 218C1254 206 1275 164 1276 161C1277 160 1278 158 1279 156C1287 140 1294 133 1305 129C1316 125 1329 127 1338 132C1349 140 1355 151 1354 163C1354 173 1351 179 1344 189C1342 192 1339 195 1338 196C1337 198 1335 200 1334 202C1328 210 1316 224 1312 229C1310 232 1308 235 1307 236C1303 241 1292 255 1290 257C1286 261 1278 271 1273 278C1268 284 1264 288 1261 290C1254 294 1249 295 1243 294Z M1150 268C1143 267 1137 261 1134 254C1133 250 1129 227 1128 218C1127 215 1126 210 1126 205C1125 201 1124 193 1123 189C1122 184 1122 179 1122 177C1121 173 1120 160 1120 155C1120 145 1123 138 1130 130C1137 122 1149 119 1161 121C1171 122 1180 129 1184 138C1187 144 1188 150 1187 162C1187 165 1186 171 1186 175C1185 180 1185 185 1185 186C1184 188 1184 192 1184 194C1184 196 1183 201 1183 205C1182 209 1182 214 1181 218C1181 222 1180 227 1180 230C1180 234 1179 239 1179 242C1178 252 1176 257 1171 262C1166 267 1163 268 1156 268C1154 269 1152 268 1150 268Z"></path></svg>
+<h1 class="h1" style="font-size: 38px; margin-top: 18px">Your page is ready</h1>
+<p class="muted" style="margin: 10px 0 0; font-size: 17px; line-height: 1.5">Send it to family first. They’ll love it.</p>
+<div style="margin-top: 22px; border-radius: 22px; background: #FFF1E6; padding: 16px; text-align: left"><div class="muted" style="font-size: 13px">Your link</div><div style="font-size: 18px; font-weight: 600; margin-top: 2px">linksmyevent.com/anu-rahul</div></div>
+<a href="AppShare.dc.html" class="btn btn-wa" style="margin-top: 14px">Share on WhatsApp</a>
+<a href="AppHome.dc.html" class="btn btn-s" style="margin-top: 10px">Go to my home</a>
+</div>
+</div>
+</sc-if>
+</main>
+
+<sc-if value="{{notReady}}" hint-placeholder-val="{{true}}">
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 30px; background: linear-gradient(rgba(255,255,255,0), #FFFFFF 30%)"><button type="button" onClick="{{next}}" class="btn btn-p" style="width: 100%; min-height: 56px; font-size: 17px">{{nextLabel}}</button></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var st = this.state || {};
+    var step = st.step || 1;
+    var kind = st.kind || 'Wedding';
+    var nameA = st.nameA !== undefined ? st.nameA : 'Anu';
+    var nameB = st.nameB !== undefined ? st.nameB : 'Rahul';
+    var couple = (nameA || 'Name') + ' & ' + (nameB || 'Name');
+    var K = [
+      ['Wedding', '#FCE6CC', 'M9 15a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM15 18a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z'],
+      ['Engagement', '#EAE2FA', 'M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM9.5 4h5l1.5 3-4 2-4-2z'],
+      ['Birthday', '#FFF1B8', 'M5 21h14v-8H5zM5 16c2 1.2 3.5 1.2 5 0s3.5-1.2 5 0 3 1.2 4 0M12 13V9M12 6.5c-1-1 0-2.5 0-2.5s1 1.5 0 2.5z'],
+      ['Baby shower', '#D7ECF0', 'M8 10a4 4 0 1 1 8 0v6a4 4 0 0 1-8 0zM12 3v3M9 13h6'],
+      ['Anniversary', '#F8D5DF', 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'],
+      ['Festival', '#DDF0E3', 'M12 3c1.5 2 3 3.5 3 5.5a3 3 0 0 1-6 0C9 6.5 10.5 5 12 3zM5 15h14l-2 5H7z'],
+      ['Housewarming', '#FFE9DF', 'M4 11l8-6.5 8 6.5V20H4zM10 20v-5h4v5'],
+      ['Something else', '#F4EEE9', 'M12 4l1.8 4.6L18.5 10l-4.7 1.4L12 16l-1.8-4.6L5.5 10l4.7-1.4z']
+    ];
+    var kinds = K.map(function (k) { var on = kind === k[0]; return { name: k[0], tint: k[1], d: k[2], on: on, bd: on ? '#C2410C' : '#EFE6DF', bg: on ? '#FFF6EF' : '#FFFFFF', pick: function () { self.setState({ kind: k[0] }); } }; });
+    var fnOn = st.fns || { Haldi: true, Mehendi: true, Sangeet: true, Wedding: true, Reception: true };
+    var fnChips = ['Haldi', 'Mehendi', 'Sangeet', 'Wedding', 'Reception', 'Engagement', 'Nikah', 'Church wedding'].map(function (n) {
+      var on = !!fnOn[n];
+      return { name: n, on: on, tick: on ? 1 : 0, bg: on ? '#231815' : '#FFFFFF', fg: on ? '#FFFFFF' : '#231815', bd: on ? '#231815' : '#E6DDD6', pick: function () { var f = Object.assign({}, fnOn); f[n] = !on; self.setState({ fns: f }); } };
+    });
+    var di = st.design || 0;
+    var D = [['Ivory', '#FFF9F1', '#2B1C12', '#E2CBA4', '#C9A46A'], ['Marigold', '#FFF1DE', '#3A1A08', '#F3B66B', '#E8891C'], ['Mehendi', '#F1F6EC', '#24331A', '#B9CCA4', '#6E8B4E'], ['Kasavu', '#FFFFFF', '#2B1C12', '#D4AF5A', '#C49A3A']];
+    var designs = D.map(function (d, i) { return { name: d[0], bg: d[1], fg: d[2], line: d[3], accent: d[4], on: di === i, ring: di === i ? '#C2410C' : '#EFE6DF', pick: function () { self.setState({ design: i }); } }; });
+    var cols = ['#FF8A3D', '#FFC93D', '#2E9C5E', '#9B87E8', '#F27BA0', '#5AA9E6'];
+    var bits = [];
+    for (var i = 0; i < 28; i++) bits.push({ x: ((i * 37) % 100) + '%', c: cols[i % 6], d: ((i * 0.17) % 2.6).toFixed(2) + 's', r: ((i * 47) % 180) + 'deg' });
+    // Steps: 1 kind, 2 names, 3 functions, 4 when/where, 5 design, 6 link, 7 ready. Dots group 3+4 as one.
+    var stepNo = step <= 2 ? step : step <= 4 ? 3 : step - 1;
+    return {
+      s1: step === 1, s2: step === 2, s3: step === 3, s4: step === 4, s5: step === 5, s6: step === 6, ready: step === 7, notReady: step < 7,
+      kinds: kinds, fnChips: fnChips, designs: designs, couple: couple, nameA: nameA, nameB: nameB, bits: bits,
+      dots: [1, 2, 3, 4, 5].map(function (n) { var cur = n === stepNo; return { w: cur ? '26px' : '8px', bg: n <= stepNo ? '#C2410C' : '#EDE4DD' }; }),
+      stepNo: stepNo, backVis: step > 1 ? 'visible' : 'hidden',
+      nextLabel: step === 6 ? 'Create my page' : 'Next',
+      setA: function (e) { self.setState({ nameA: e.target.value }); },
+      setB: function (e) { self.setState({ nameB: e.target.value }); },
+      next: function () { self.setState({ step: Math.min(7, step + 1) }); },
+      back: function () { self.setState({ step: Math.max(1, step - 1) }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

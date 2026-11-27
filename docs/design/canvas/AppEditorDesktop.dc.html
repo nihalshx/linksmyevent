@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Page editor on a computer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#FBF8F5;color:#231815;font-family:'Inter Tight',system-ui,sans-serif}
+button,input,select,textarea{font-family:inherit;color:inherit}
+a{color:#231815}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #231815;outline-offset:2px}
+.scr{position:relative;width:390px;background:#FBF8F5;overflow:hidden}
+.sb{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:14px;font-weight:600}
+.body{padding:6px 18px 112px}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:84px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid #EFE7E1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 6px 22px;box-sizing:border-box;z-index:20}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:#6E625B;text-decoration:none;min-height:48px;border-radius:14px}
+.tab.on{color:#C2410C}
+.card{background:#FFFFFF;border-radius:24px;border:1px solid #F0E8E2;padding:18px}
+.h1{margin:0;font-size:32px;line-height:1.05;font-weight:500;letter-spacing:-0.045em}
+.h2{margin:0;font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-0.02em}
+.muted{color:#5F534D}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;border:0;border-radius:999px;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;box-sizing:border-box;transition:transform .2s ease,background-color .2s ease}
+.btn:active{transform:scale(.98)}
+.btn-p{background:#C2410C;color:#FFFFFF}.btn-p:hover{background:#A93A0A}
+.btn-d{background:#231815;color:#FFFFFF}.btn-d:hover{background:#3A2A24}
+.btn-s{background:#F4EEE9;color:#231815}.btn-s:hover{background:#EDE4DD}
+.btn-wa{background:#107C41;color:#FFFFFF}.btn-wa:hover{background:#0C6A37}
+.btn-sm{min-height:44px;padding:0 16px;font-size:15px}
+.pill{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-yes{background:#DDF0E3;color:#1F5A37}.p-wait{background:#FFF0D1;color:#7A4A00}.p-no{background:#F7E3E3;color:#8A2B2B}
+.row{display:flex;align-items:center;gap:12px}
+.field{width:100%;box-sizing:border-box;min-height:54px;padding:0 16px;border-radius:16px;border:1.5px solid #E6DDD6;background:#FFFFFF;font-size:17px;transition:border-color .2s ease,box-shadow .2s ease}
+.field:focus{outline:none;border-color:#C2410C;box-shadow:0 0 0 4px rgba(194,65,12,.14)}
+.lbl{display:block;font-size:14px;font-weight:600;margin:0 0 8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #E6DDD6;background:#FFFFFF;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .2s ease,border-color .2s ease,color .2s ease}
+.ico{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.sw{position:relative;width:50px;height:30px;border-radius:999px;border:0;cursor:pointer;transition:background-color .25s ease;flex:0 0 auto;padding:0}
+.sw span{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .25s cubic-bezier(.3,1.3,.5,1)}
+.sw.on span{transform:translateX(20px)}
+@keyframes aIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.in{animation:aIn .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes aBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.bar{transform-origin:left center;animation:aBar 1.2s cubic-bezier(.65,0,.35,1) .3s both}
+@keyframes aSheet{from{transform:translateY(100%)}to{transform:none}}
+.sheet{animation:aSheet .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes aFade{from{opacity:0}to{opacity:1}}
+.fade{animation:aFade .3s ease both}
+@keyframes aFall{0%{transform:translateY(-40px) rotate(0deg);opacity:0}10%{opacity:1}100%{transform:translateY(520px) rotate(540deg);opacity:0}}
+.confetti i{position:absolute;top:0;width:8px;height:14px;border-radius:2px;animation:aFall 2.8s cubic-bezier(.3,.6,.5,1) infinite}
+@keyframes aPulse{0%,100%{box-shadow:0 0 0 0 rgba(31,122,67,.35)}50%{box-shadow:0 0 0 6px rgba(31,122,67,0)}}
+.live{animation:aPulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.in,.bar,.sheet,.fade,.live{animation:none}.confetti i{animation:none;opacity:0}.btn,.sw,.sw span,.chip,.field{transition:none}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; display: flex; background: #FBF8F5">
+<aside style="flex: 0 0 248px; box-sizing: border-box; padding: 22px 16px; border-right: 1px solid #F0E8E2; background: #FFFFFF; display: flex; flex-direction: column; gap: 18px">
+<a href="SaasHome2.dc.html" aria-label="Linksmyevent home" style="display: inline-flex; padding: 0 8px"><svg viewBox="250 80 1233 704" width="58" height="33" aria-hidden="true"><defs><linearGradient id="lgSideE" gradientUnits="userSpaceOnUse" x1="0" y1="120" x2="0" y2="744"><stop offset="0" stop-color="#FF9A2E"></stop><stop offset=".55" stop-color="#FF6600"></stop><stop offset="1" stop-color="#E04500"></stop></linearGradient></defs><path fill="url(#lgSideE)" d="M1223 745C1205 744 1190 741 1175 735C1151 725 1135 714 1117 696C1113 692 1110 689 1110 689C1109 689 1108 690 1105 690C1082 700 1065 703 1044 702C1034 702 1030 701 1019 698C1003 694 990 688 975 675C972 672 970 671 962 662C951 649 940 628 933 608C929 596 926 583 925 574C925 572 924 568 924 566C923 558 922 544 921 531C920 517 918 505 916 502C914 498 910 498 906 502C901 506 893 521 886 537C880 552 876 561 871 574C868 582 864 592 862 596C849 627 838 645 825 654C810 664 792 664 778 654C775 652 768 645 766 642C763 639 758 629 756 624C752 616 747 604 744 594C744 590 742 585 741 581C740 578 739 574 738 573C738 572 737 567 736 562C734 557 733 552 732 550C729 538 723 522 720 515C716 507 713 504 709 503C703 501 698 505 693 515C688 525 682 546 675 574C673 585 670 595 668 603C666 606 665 611 664 614C664 617 660 629 657 636C654 644 648 656 643 667C638 676 630 689 623 697C610 712 598 722 583 729C561 739 534 740 512 732C502 728 489 720 480 712C473 706 470 703 465 697C452 680 443 663 436 640C431 626 427 605 425 589C424 586 424 583 424 582C424 579 423 570 422 559C421 548 421 520 422 509C422 489 423 485 423 476C424 471 424 462 424 456C425 450 426 441 426 436C426 432 427 422 427 415C428 407 428 399 428 397C429 395 429 392 429 390C429 386 429 384 431 365C431 354 432 308 431 297C430 287 430 278 429 271C428 264 428 263 427 263C426 263 425 264 411 282C409 284 407 288 406 288C405 289 404 291 402 293C401 294 398 298 396 301C394 304 390 309 387 312C385 315 382 318 381 320C379 322 376 326 374 329C357 349 350 355 340 359C334 361 324 361 318 359C305 356 295 345 291 332C290 328 290 327 290 323C290 313 293 306 300 297C304 291 310 283 316 276C319 272 322 268 324 266C325 264 328 261 329 258C331 256 335 251 338 247C341 243 346 237 348 233C351 230 355 225 356 223C358 221 360 219 361 217C362 216 365 212 367 209C380 192 394 177 402 171C412 165 417 162 427 160C431 159 431 159 438 159C447 159 451 160 458 162C472 167 481 176 492 193C495 197 496 199 498 204C511 233 518 270 521 323C521 335 521 370 521 378C520 382 520 391 520 399C519 407 518 416 518 420C514 477 513 498 513 523C513 548 514 561 517 581C520 604 525 620 532 630C540 642 552 644 562 636C564 635 570 628 572 625C574 623 579 613 580 609C583 601 588 584 592 568C600 528 606 510 613 491C621 470 627 460 635 447C641 440 641 439 646 433C655 424 666 415 675 411C690 404 702 402 717 404C732 407 746 414 758 426C769 437 776 447 784 463C789 475 797 494 803 514C807 524 807 525 808 525C809 525 809 525 810 523C812 520 814 514 818 506C819 502 821 498 821 496C822 495 823 492 824 490C826 485 834 468 838 461C848 440 861 426 876 415C881 411 884 409 890 407C898 404 899 403 908 402C918 400 926 401 935 403C960 410 981 430 992 457C999 475 1001 486 1006 530C1007 541 1008 545 1008 549C1009 551 1010 555 1010 557C1012 567 1017 584 1021 593C1022 596 1027 604 1030 607C1035 614 1044 620 1053 622C1058 622 1066 622 1069 621C1070 620 1070 619 1067 612C1059 587 1055 563 1055 537C1055 521 1057 509 1061 492C1068 457 1085 425 1109 398C1116 391 1117 390 1124 384C1142 370 1154 364 1173 359C1181 357 1184 357 1194 356C1203 356 1204 356 1209 357C1217 358 1225 361 1233 364C1237 366 1239 366 1245 371C1252 375 1255 377 1261 383C1270 393 1276 402 1282 416C1287 428 1289 439 1289 455C1289 468 1288 476 1284 488C1282 500 1280 503 1273 520C1271 526 1266 536 1262 543C1260 546 1258 550 1257 552C1252 561 1238 580 1227 594C1214 609 1195 628 1183 639C1179 643 1179 643 1181 645C1182 647 1189 652 1193 654C1207 661 1224 665 1242 664C1259 663 1269 661 1285 655C1290 653 1303 647 1309 643C1325 633 1335 625 1358 600C1371 587 1390 583 1405 590C1420 598 1428 613 1427 629C1426 639 1421 648 1412 658C1401 670 1386 683 1374 692C1364 700 1358 703 1343 713C1339 716 1319 725 1313 727C1311 728 1308 730 1306 730C1303 732 1286 737 1280 739C1262 743 1241 746 1223 745Z M1143 574C1155 563 1169 547 1180 532C1197 509 1210 484 1213 468C1214 463 1215 455 1214 450C1212 444 1208 438 1203 436C1200 434 1198 434 1194 434C1189 434 1186 435 1181 437C1167 444 1151 464 1142 487C1134 509 1131 536 1134 560C1136 572 1138 578 1139 578C1140 578 1141 576 1143 574Z"></path><path fill="url(#lgSideE)" d="M1314 360C1309 358 1305 356 1302 350C1299 346 1299 341 1300 336C1301 333 1302 330 1305 327C1308 324 1308 324 1328 311C1334 307 1338 305 1348 298C1349 297 1352 295 1355 294C1357 292 1362 290 1365 288C1368 286 1374 282 1378 280C1388 274 1395 270 1400 269C1404 268 1415 268 1418 269C1430 272 1440 282 1443 294C1444 298 1444 308 1443 312C1440 323 1431 332 1418 336C1410 339 1341 356 1327 359C1321 360 1317 361 1314 360Z M1243 294C1232 291 1225 283 1225 271C1225 265 1225 264 1235 245C1239 236 1245 224 1248 218C1254 206 1275 164 1276 161C1277 160 1278 158 1279 156C1287 140 1294 133 1305 129C1316 125 1329 127 1338 132C1349 140 1355 151 1354 163C1354 173 1351 179 1344 189C1342 192 1339 195 1338 196C1337 198 1335 200 1334 202C1328 210 1316 224 1312 229C1310 232 1308 235 1307 236C1303 241 1292 255 1290 257C1286 261 1278 271 1273 278C1268 284 1264 288 1261 290C1254 294 1249 295 1243 294Z M1150 268C1143 267 1137 261 1134 254C1133 250 1129 227 1128 218C1127 215 1126 210 1126 205C1125 201 1124 193 1123 189C1122 184 1122 179 1122 177C1121 173 1120 160 1120 155C1120 145 1123 138 1130 130C1137 122 1149 119 1161 121C1171 122 1180 129 1184 138C1187 144 1188 150 1187 162C1187 165 1186 171 1186 175C1185 180 1185 185 1185 186C1184 188 1184 192 1184 194C1184 196 1183 201 1183 205C1182 209 1182 214 1181 218C1181 222 1180 227 1180 230C1180 234 1179 239 1179 242C1178 252 1176 257 1171 262C1166 267 1163 268 1156 268C1154 269 1152 268 1150 268Z"></path></svg></a>
+<button type="button" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 0 12px; border-radius: 16px; border: 1px solid #F0E8E2; background: #FBF8F5; cursor: pointer; text-align: left"><span aria-hidden="true" style="width: 34px; height: 34px; border-radius: 10px; background: #FCE6CC; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #8A3208">A&amp;R</span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 600">Anu &amp; Rahul</span><span style="font-size: 12px; color: #5F534D">Wedding, 14 Feb</span></span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="#7A6D65" stroke-width="2" stroke-linecap="round"></path></svg></button>
+<nav aria-label="App" style="display: flex; flex-direction: column; gap: 2px"><a href="AppHomeDesktop.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #4A3F39"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5V20h-5.5v-5h-5v5H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Home</a><a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #4A3F39"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M17 11a2.5 2.5 0 1 0 0-5M16.5 13.6c2.2.2 3.6 1.6 4.1 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Guests</a><a href="AppEditorDesktop.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-size: 15px; font-weight: 600; background: #FFF1E6; color: #A93A0A" aria-current="page"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9.5 7.5h5M9.5 11h5M9.5 14.5h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>My page</a><a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #4A3F39"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M3.5 5h17v14h-17zM4 17l5-4.5 4 3.5 3-2.5 4 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Photos</a><a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #4A3F39"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M8 12l8-5M8 12l8 5M6 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Share</a><a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px; border-radius: 14px; text-decoration: none; font-size: 15px; font-weight: 600; background: transparent; color: #4A3F39"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-1-3-2 .3-1.4-1.4.3-2-3-1-1 2h-2l-1-2-3 1 .3 2L6.8 7.3 5 7l-1 3 2 1v2l-2 1 1 3 2-.3 1.4 1.4-.3 2 3 1 1-2h2l1 2 3-1-.3-2 1.4-1.4 2 .3 1-3-2-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Settings</a></nav>
+<div style="margin-top: auto; border-radius: 18px; background: #FFF1E6; padding: 14px"><div style="font-size: 14px; font-weight: 600">Plus plan</div><div style="font-size: 13px; color: #5F534D; margin-top: 2px">1 of 3 live pages</div><div aria-hidden="true" style="height: 5px; border-radius: 99px; background: #FFFFFF; margin-top: 10px"><div style="width: 33%; height: 100%; border-radius: 99px; background: #FF6600"></div></div></div>
+</aside>
+<div style="flex: 0 0 300px; box-sizing: border-box; border-right: 1px solid #F0E8E2; background: #FFFFFF; padding: 26px 16px; overflow: hidden">
+<h1 class="h2" style="font-size: 24px; padding: 0 6px">My page</h1>
+<p class="muted" style="margin: 4px 0 0; padding: 0 6px; font-size: 14px">Pick a section to change it.</p>
+<ul style="list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{secs}}" as="s" hint-placeholder-count="8"><li><button type="button" onClick="{{s.pick}}" aria-current="{{s.cur}}" class="row" style="width: 100%; min-height: 52px; padding: 0 10px; border: 1.5px solid {{s.bd}}; border-radius: 16px; background: {{s.bg}}; cursor: pointer; text-align: left; transition: background-color .2s ease, border-color .2s ease"><svg aria-hidden="true" width="12" height="18" viewBox="0 0 14 20"><g fill="#B3A69D"><circle cx="4" cy="4" r="1.6"></circle><circle cx="10" cy="4" r="1.6"></circle><circle cx="4" cy="10" r="1.6"></circle><circle cx="10" cy="10" r="1.6"></circle><circle cx="4" cy="16" r="1.6"></circle><circle cx="10" cy="16" r="1.6"></circle></g></svg><span style="flex: 1; font-size: 15px; font-weight: 600">{{s.name}}</span><span class="pill" style="background: {{s.pillBg}}; color: {{s.pillFg}}">{{s.state}}</span></button></li></sc-for>
+</ul>
+<a href="#" class="btn btn-s btn-sm" style="margin-top: 14px; width: 100%">Change design</a>
+</div>
+<main style="flex: 1; min-width: 0; padding: 26px 32px; box-sizing: border-box">
+<div class="row" style="justify-content: space-between"><div><div class="muted" style="font-size: 14px">Editing</div><h2 class="h1" style="font-size: 32px">Cover</h2></div><div class="row" style="gap: 8px"><span class="muted" style="font-size: 14px">{{saved}}</span><button type="button" onClick="{{publish}}" class="btn btn-p btn-sm">Publish changes</button></div></div>
+<div class="card in" style="margin-top: 18px; padding: 24px">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<div><label class="lbl" for="ed-a">First name</label><input id="ed-a" class="field" value="{{nameA}}" onChange="{{setA}}"></div>
+<div><label class="lbl" for="ed-b">Second name</label><input id="ed-b" class="field" value="{{nameB}}" onChange="{{setB}}"></div>
+</div>
+<label class="lbl" for="ed-line" style="margin-top: 16px">Line above your names</label><input id="ed-line" class="field" value="{{line}}" onChange="{{setLine}}">
+<label class="lbl" for="ed-date" style="margin-top: 16px">Date shown on the cover</label><input id="ed-date" class="field" value="14 February 2027">
+<div class="lbl" style="margin-top: 16px">Cover photo</div>
+<div style="display: flex; gap: 12px; align-items: center; border-radius: 18px; border: 1.5px dashed #E1D5CC; padding: 14px"><span aria-hidden="true" style="width: 72px; height: 72px; border-radius: 14px; background: linear-gradient(160deg, #FCE7D2, #F0B88F)"></span><span style="flex: 1"><span style="display: block; font-size: 15px; font-weight: 600">Add a photo of you both</span><span class="muted" style="font-size: 13px">We make it small and fast for guests.</span></span><button type="button" class="btn btn-s btn-sm">Choose photo</button></div>
+<div class="lbl" style="margin-top: 16px">Colours</div>
+<div role="radiogroup" aria-label="Colours" class="row" style="gap: 10px"><sc-for list="{{pals}}" as="p" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{p.on}}" aria-label="{{p.name}}" onClick="{{p.pick}}" style="width: 44px; height: 44px; border-radius: 50%; border: {{p.ring}}; background: {{p.sw}}; cursor: pointer; padding: 0"></button></sc-for></div>
+</div>
+</main>
+<div style="flex: 0 0 400px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #F4EEE9; position: relative">
+<div class="muted" style="font-size: 13px; position: absolute; top: 22px">Live preview</div>
+<div style="width: 300px; height: 620px; border-radius: 50px; background: linear-gradient(145deg, #4A4A4D, #161618 38%, #2E2E31); padding: 10px; box-sizing: border-box; box-shadow: 0 40px 70px rgba(35,24,21,.2)">
+<div style="height: 100%; border-radius: 41px; overflow: hidden; background: {{p.bg}}; color: {{p.fg}}; position: relative; transition: background-color .4s ease">
+<span aria-hidden="true" style="position: absolute; z-index: 2; top: 11px; left: 50%; margin-left: -42px; width: 84px; height: 24px; border-radius: 20px; background: #0B0B0C"></span>
+<div aria-hidden="true" style="position: absolute; inset: 46px 12px 12px; border: 1px solid {{p.line}}; border-radius: 30px"></div>
+<div style="padding: 92px 26px 26px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center">
+<div style="width: 130px; height: 130px; border-radius: 50%; background: linear-gradient(160deg, #FCE7D2, #F0B88F); border: 4px solid #FFFFFF; box-shadow: 0 10px 24px rgba(0,0,0,.08)"></div>
+<div style="font-size: 12px; margin-top: 18px; opacity: .8">{{line}}</div>
+<div style="font-size: 36px; line-height: 1.02; font-weight: 600; letter-spacing: -0.04em; margin-top: 8px">{{couple}}</div>
+<div aria-hidden="true" style="width: 40px; height: 1.5px; background: {{p.accent}}; margin: 14px 0"></div>
+<div style="font-size: 16px; font-weight: 600">14 February 2027</div>
+<div style="font-size: 12px; opacity: .8; margin-top: 2px">Bolgatty Palace, Kochi</div>
+<div style="margin-top: auto; width: 100%; border-radius: 999px; background: #C2410C; color: #FFFFFF; padding: 12px 0; font-size: 13px; font-weight: 600">Reply now</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var st = this.state || {};
+    var cur = st.cur || 'Cover';
+    var names = [['Cover', 'On'], ['Countdown', 'On'], ['Functions', 'On'], ['Our story', 'Off'], ['Photos', 'On'], ['Replies', 'On'], ['Dress code', 'On'], ['Contact', 'On']];
+    var secs = names.map(function (n) {
+      var on = cur === n[0];
+      return { name: n[0], state: n[1], cur: on ? 'true' : 'false', bg: on ? '#FFF6EF' : '#FFFFFF', bd: on ? '#FF8A3D' : 'transparent', pillBg: n[1] === 'On' ? '#DDF0E3' : '#F1EAE5', pillFg: n[1] === 'On' ? '#1F5A37' : '#5F534D', pick: function () { self.setState({ cur: n[0] }); } };
+    });
+    var P = [['Ivory', '#FFF9F1', '#2B1C12', '#E2CBA4', '#C9A46A', '#F3E6D2'], ['Marigold', '#FFF1DE', '#3A1A08', '#F3B66B', '#E8891C', '#FFB06B'], ['Mehendi', '#F1F6EC', '#24331A', '#B9CCA4', '#6E8B4E', '#A9BF96'], ['Blush', '#FFF5F6', '#3A1520', '#F0C3CD', '#D0798C', '#F2B8C4']];
+    var pi = st.pal || 0;
+    var pals = P.map(function (p, i) { return { name: p[0] + ' colours', on: pi === i, sw: p[5], ring: pi === i ? '3px solid #231815' : '3px solid #FFFFFF', pick: function () { self.setState({ pal: i, dirty: true }); } }; });
+    var nameA = st.nameA !== undefined ? st.nameA : 'Anu';
+    var nameB = st.nameB !== undefined ? st.nameB : 'Rahul';
+    var line = st.line !== undefined ? st.line : 'Together with our families';
+    return {
+      secs: secs, pals: pals, p: { bg: P[pi][1], fg: P[pi][2], line: P[pi][3], accent: P[pi][4] },
+      nameA: nameA, nameB: nameB, line: line, couple: (nameA || 'Name') + ' & ' + (nameB || 'Name'),
+      saved: st.dirty ? 'Not published yet' : 'All changes published',
+      setA: function (e) { self.setState({ nameA: e.target.value, dirty: true }); },
+      setB: function (e) { self.setState({ nameB: e.target.value, dirty: true }); },
+      setLine: function (e) { self.setState({ line: e.target.value, dirty: true }); },
+      publish: function () { self.setState({ dirty: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

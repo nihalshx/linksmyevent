@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#FBF8F5;color:#231815;font-family:'Inter Tight',system-ui,sans-serif}
+button,input,select,textarea{font-family:inherit;color:inherit}
+a{color:#231815}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #231815;outline-offset:2px}
+.scr{position:relative;width:390px;background:#FBF8F5;overflow:hidden}
+.sb{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:14px;font-weight:600}
+.body{padding:6px 18px 112px}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:84px;background:rgba(255,255,255,.95);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid #EFE7E1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 6px 22px;box-sizing:border-box;z-index:20}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:#6E625B;text-decoration:none;min-height:48px;border-radius:14px}
+.tab.on{color:#C2410C}
+.card{background:#FFFFFF;border-radius:24px;border:1px solid #F0E8E2;padding:18px}
+.h1{margin:0;font-size:32px;line-height:1.05;font-weight:500;letter-spacing:-0.045em}
+.h2{margin:0;font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-0.02em}
+.muted{color:#5F534D}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;border:0;border-radius:999px;font-size:16px;font-weight:600;cursor:pointer;text-decoration:none;box-sizing:border-box;transition:transform .2s ease,background-color .2s ease}
+.btn:active{transform:scale(.98)}
+.btn-p{background:#C2410C;color:#FFFFFF}.btn-p:hover{background:#A93A0A}
+.btn-d{background:#231815;color:#FFFFFF}.btn-d:hover{background:#3A2A24}
+.btn-s{background:#F4EEE9;color:#231815}.btn-s:hover{background:#EDE4DD}
+.btn-wa{background:#107C41;color:#FFFFFF}.btn-wa:hover{background:#0C6A37}
+.btn-sm{min-height:44px;padding:0 16px;font-size:15px}
+.pill{display:inline-flex;align-items:center;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-yes{background:#DDF0E3;color:#1F5A37}.p-wait{background:#FFF0D1;color:#7A4A00}.p-no{background:#F7E3E3;color:#8A2B2B}
+.row{display:flex;align-items:center;gap:12px}
+.field{width:100%;box-sizing:border-box;min-height:54px;padding:0 16px;border-radius:16px;border:1.5px solid #E6DDD6;background:#FFFFFF;font-size:17px;transition:border-color .2s ease,box-shadow .2s ease}
+.field:focus{outline:none;border-color:#C2410C;box-shadow:0 0 0 4px rgba(194,65,12,.14)}
+.lbl{display:block;font-size:14px;font-weight:600;margin:0 0 8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #E6DDD6;background:#FFFFFF;font-size:15px;font-weight:600;cursor:pointer;transition:background-color .2s ease,border-color .2s ease,color .2s ease}
+.ico{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.sw{position:relative;width:50px;height:30px;border-radius:999px;border:0;cursor:pointer;transition:background-color .25s ease;flex:0 0 auto;padding:0}
+.sw span{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#FFFFFF;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .25s cubic-bezier(.3,1.3,.5,1)}
+.sw.on span{transform:translateX(20px)}
+@keyframes aIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.in{animation:aIn .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes aBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.bar{transform-origin:left center;animation:aBar 1.2s cubic-bezier(.65,0,.35,1) .3s both}
+@keyframes aSheet{from{transform:translateY(100%)}to{transform:none}}
+.sheet{animation:aSheet .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes aFade{from{opacity:0}to{opacity:1}}
+.fade{animation:aFade .3s ease both}
+@keyframes aFall{0%{transform:translateY(-40px) rotate(0deg);opacity:0}10%{opacity:1}100%{transform:translateY(520px) rotate(540deg);opacity:0}}
+.confetti i{position:absolute;top:0;width:8px;height:14px;border-radius:2px;animation:aFall 2.8s cubic-bezier(.3,.6,.5,1) infinite}
+@keyframes aPulse{0%,100%{box-shadow:0 0 0 0 rgba(31,122,67,.35)}50%{box-shadow:0 0 0 6px rgba(31,122,67,0)}}
+.live{animation:aPulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.in,.bar,.sheet,.fade,.live{animation:none}.confetti i{animation:none;opacity:0}.btn,.sw,.sw span,.chip,.field{transition:none}}
+</style>
+</helmet>
+<div class="scr" style="min-height: 1240px">
+<div class="sb" aria-hidden="true"><span>9:41</span><span style="display: inline-flex; gap: 6px; align-items: center"><svg width="18" height="12" viewBox="0 0 18 12"><path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3.5H9zM13 11h2V1h-2z" fill="#231815"></path></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="#231815" opacity=".4"></rect><rect x="2" y="2" width="16" height="8" rx="2" fill="#231815"></rect><rect x="23" y="4" width="1.5" height="4" rx=".7" fill="#231815" opacity=".4"></rect></svg></span></div>
+<main class="body">
+<div class="row in" style="justify-content: space-between; align-items: flex-end">
+<h1 class="h1">My page</h1>
+<a href="#" class="btn btn-s btn-sm">Preview</a>
+</div>
+<section class="card in" aria-label="Design" style="animation-delay: .06s; margin-top: 16px; display: flex; gap: 16px; align-items: center">
+<div aria-hidden="true" style="flex: 0 0 104px; height: 196px; border-radius: 22px; background: #231815; padding: 5px; box-sizing: border-box">
+<div class="fade" style="height: 100%; border-radius: 18px; background: {{d.bg}}; color: {{d.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; transition: background-color .4s ease">
+<span style="position: absolute; inset: 8px; border: 1px solid {{d.line}}; border-radius: 13px"></span>
+<span style="font-size: 7px">Together with our families</span><span style="font-size: 15px; font-weight: 600; letter-spacing: -0.03em; margin-top: 3px">Anu &amp; Rahul</span><span style="width: 18px; height: 1px; background: {{d.accent}}; margin: 6px 0"></span><span style="font-size: 7px">14 February 2027</span>
+</div>
+</div>
+<div style="flex: 1; min-width: 0">
+<div class="muted" style="font-size: 13px">Design</div>
+<div style="font-size: 24px; font-weight: 600; letter-spacing: -0.03em">{{d.name}}</div>
+<div class="muted" style="font-size: 14px; margin-top: 2px">{{d.note}}</div>
+<button type="button" onClick="{{nextDesign}}" class="btn btn-s btn-sm" style="margin-top: 12px">Change design</button>
+</div>
+</section>
+<div class="in" style="animation-delay: .12s; margin-top: 22px"><h2 class="h2">Sections</h2><p class="muted" style="margin: 4px 0 0; font-size: 14px">Turn a section off to hide it. Drag to change the order.</p></div>
+<ul class="card in" style="animation-delay: .18s; list-style: none; margin: 12px 0 0; padding: 2px 14px">
+<sc-for list="{{sections}}" as="s" hint-placeholder-count="8">
+<li class="row" style="padding: 12px 0; border-bottom: 1px solid {{s.line}}; opacity: {{s.op}}; transition: opacity .25s ease">
+<svg aria-hidden="true" width="14" height="20" viewBox="0 0 14 20"><g fill="#B3A69D"><circle cx="4" cy="4" r="1.6"></circle><circle cx="10" cy="4" r="1.6"></circle><circle cx="4" cy="10" r="1.6"></circle><circle cx="10" cy="10" r="1.6"></circle><circle cx="4" cy="16" r="1.6"></circle><circle cx="10" cy="16" r="1.6"></circle></g></svg>
+<span aria-hidden="true" class="ico" style="background: {{s.bg}}">{{s.icon}}</span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 16px; font-weight: 600">{{s.name}}</span><span class="muted" style="font-size: 13px">{{s.sub}}</span></span>
+<button type="button" role="switch" aria-checked="{{s.on}}" aria-label="{{s.aria}}" onClick="{{s.toggle}}" class="sw {{s.cls}}" style="background: {{s.swBg}}"><span></span></button>
+</li>
+</sc-for>
+</ul>
+</main>
+<sc-if value="{{dirty}}" hint-placeholder-val="{{false}}">
+<div class="sheet" style="position: absolute; left: 12px; right: 12px; bottom: 96px; z-index: 15; border-radius: 22px; background: #231815; color: #FFFFFF; padding: 12px 12px 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 18px 40px rgba(35,24,21,.3)"><span style="font-size: 15px; font-weight: 600">You have changes</span><button type="button" onClick="{{publish}}" class="btn btn-p btn-sm">Publish changes</button></div>
+</sc-if>
+<nav class="tabs" aria-label="App">
+<a href="AppHome.dc.html" class="tab"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5V20h-5.5v-5h-5v5H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>Home</a>
+<a href="AppGuests.dc.html" class="tab"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><circle cx="17" cy="8.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M16.5 13.6c2.2.2 3.6 1.6 4.1 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Guests</a>
+<a href="AppMyPage.dc.html" class="tab on" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M9.5 7.5h5M9.5 11h5M9.5 14.5h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>My page</a>
+<a href="AppPhotos.dc.html" class="tab"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"></rect><circle cx="9" cy="10" r="1.8" fill="currentColor"></circle><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>Photos</a>
+<a href="AppMore.dc.html" class="tab"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.7" fill="currentColor"></circle><circle cx="12" cy="12" r="1.7" fill="currentColor"></circle><circle cx="18" cy="12" r="1.7" fill="currentColor"></circle></svg>More</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var st = this.state || {};
+    var designs = [
+      { name: 'Ivory', note: 'Calm cream and gold', bg: '#FFF9F1', fg: '#2B1C12', line: '#E2CBA4', accent: '#C9A46A' },
+      { name: 'Marigold', note: 'Warm orange and yellow', bg: '#FFF1DE', fg: '#3A1A08', line: '#F3B66B', accent: '#E8891C' },
+      { name: 'Mehendi', note: 'Soft green with leaves', bg: '#F1F6EC', fg: '#24331A', line: '#B9CCA4', accent: '#6E8B4E' },
+      { name: 'Kasavu', note: 'Kerala white and gold', bg: '#FFFFFF', fg: '#2B1C12', line: '#D4AF5A', accent: '#C49A3A' }
+    ];
+    var di = st.design || 0;
+    var off = st.off || { story: true };
+    var rows = [
+      ['cover', 'Cover', 'Names, date and photo', '#FCE6CC'],
+      ['count', 'Countdown', 'Days to the wedding', '#FFF1B8'],
+      ['fns', 'Functions', '5 functions with maps', '#E3F1DF'],
+      ['story', 'Our story', 'How you met', '#E7E0FA'],
+      ['photos', 'Photos', '34 photos', '#D7ECF0'],
+      ['rsvp', 'Replies', 'Open until 7 February', '#DDF0E3'],
+      ['dress', 'Dress code', 'One line per function', '#FFE9DF'],
+      ['contact', 'Contact', 'Call or WhatsApp the family', '#F4EEE9']
+    ];
+    var icons = { cover: 'Aa', count: '78', fns: '5', story: '♡', photos: '34', rsvp: '✓', dress: '✦', contact: '☏' };
+    var sections = rows.map(function (r, i) {
+      var on = !off[r[0]];
+      return { name: r[1], sub: on ? r[2] : 'Hidden from guests', bg: r[3], icon: icons[r[0]], on: on, cls: on ? 'on' : '', swBg: on ? '#2E9C5E' : '#D9CEC6', op: on ? 1 : 0.55,
+        aria: 'Show ' + r[1], line: i === rows.length - 1 ? 'transparent' : '#F3ECE6',
+        toggle: function () { var o = Object.assign({}, off); o[r[0]] = on; self.setState({ off: o, dirty: true }); } };
+    });
+    return {
+      d: designs[di], sections: sections, dirty: !!st.dirty,
+      nextDesign: function () { self.setState({ design: (di + 1) % designs.length, dirty: true }); },
+      publish: function () { self.setState({ dirty: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
