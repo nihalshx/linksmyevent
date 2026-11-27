@@ -1,3 +1,23 @@
-import { createApp } from './app'
+import { workerSentryOptions } from '@linksmyevent/monitoring'
+import * as Sentry from '@sentry/cloudflare'
+import { bundleByKey, createApp } from './app'
+import type { Env } from './env'
+import { checkPages, HEALTH_CRON, recordPagesCheck } from './health'
 
-export default createApp()
+const app = createApp()
+
+export default Sentry.withSentry((env: Env) => workerSentryOptions(env, 'render'), {
+  fetch: (request, env, ctx) => app.fetch(request, env, ctx),
+  // Every 10 minutes: can a page be built? A failure goes to Sentry, which emails the team.
+  async scheduled(controller, env) {
+    if (controller.cron !== HEALTH_CRON) return
+    const check = await recordPagesCheck(env, await checkPages(env, (key) => bundleByKey(env, key)))
+    if (!check.ok) {
+      Sentry.withScope((scope) => {
+        scope.setFingerprint(['event-pages-failing'])
+        scope.setTag('service', 'render')
+        Sentry.captureMessage(`Event pages are failing: ${check.error}`, 'error')
+      })
+    }
+  },
+} satisfies ExportedHandler<Env>)

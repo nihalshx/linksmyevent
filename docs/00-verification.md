@@ -63,11 +63,12 @@ Done in order from `phase-1-mvp.md` (schema approved by the owner after the firs
 | 1.20 Staff access | Staff table with roles; 2-step login (authenticator app, RFC 6238) once per session, secret sealed with AES-GCM, replayed codes refused, 5 wrong codes lock for 15 minutes; Cloudflare Access token checked on every admin call once configured; audit log on every action | `pnpm --filter @linksmyevent/api test` (admin tests) |
 | 1.21 Admin screens | `apps/admin` (admin.linksmyevent.com): Overview, People (search, suspend, restore, read-only "see what they see"), Pages (unpublish, take down, restore, move to another person), Reports, Designs (publish, retire), Audit log; table + filters + detail drawer; buttons follow the role | `pnpm --filter @linksmyevent/admin dev` → http://localhost:5174 as `admin@linksmyevent.com` |
 | 1.23 Safety and legal | "Report this page" on every event page (`/_report` on the page's own host: five reasons, optional details, Turnstile, 3 per page per hour per network). Scam word check on every publish (`packages/content/src/safety.ts`): a match goes to Reports as "Automatic check" with the words and where they are; publishing is never blocked and the couple isn't told. Taking a page down needs the rule it broke; the couple is emailed that rule (never the team's note), and again when it's restored. Consent line on the RSVP form; privacy and terms pages | the footer link on the Royal page; publish a story with "KYC" and open admin Reports |
+| 1.24 Reliability | **Sentry** in the API, render worker, couple app and admin, through one privacy filter (`packages/monitoring`): no user, cookies, bodies or query strings, emails and phone numbers blanked. The apps load Sentry (32 KB) after the first screen, only when a DSN is set, and report through the API (`POST /v1/errors`). Guests' phones send our scripts' errors to `/_err` on the page host (0.5 KB, at most 3 per visit). A crashed screen shows a calm "Something went wrong" page. **Nightly backup** (01:47 India time) of the whole database to the `BACKUPS` R2 bucket as gzipped SQL, kept 30 days; restore rehearsed. **Event page check** every 10 minutes (a sample page built from a real design) and `/__health?deep=1` for an outside monitor. The admin Overview shows the last backup and page check. **"Your page is live" email** on the first publish. **Couple app deploy**: `apps/app/wrangler.toml` + generated security headers | `pnpm --filter @linksmyevent/db test` (backup + restore); admin Overview |
 | Shared UI | `packages/ui`: tokens, base styles, Icon, Sheet, Toast, fields, loading/error states, API client; used by the couple app and admin | — |
 | 1.22 Marketing site | Home, Designs, Pricing, legal, contact, 404; SEO and OG | `pnpm --filter @linksmyevent/site dev` |
 | 1.22b Speed and SEO in CI | SEO/weight checker, size-limit, link checker, Lighthouse CI | see `apps/site/package.json` scripts |
 
-Browser tests: `pnpm e2e` (couple: sign-in to live page, guest reply, photos, publish, QR) and `pnpm e2e:admin` (a guest reports the sample page and the couple publishes a scam word; staff sign in, set up 2-step login, see both in Reports, take the page down choosing the rule, check the couple's email names it, restore the page, look at what the couple sees, suspend and restore them, and find every action in the audit log; then the phone layout). Both pass.
+Browser tests: `pnpm e2e` (couple: sign-in to live page, guest reply, photos, publish, QR; fails on any browser error, so it also catches the security policy blocking something) and `pnpm e2e:admin` (a guest reports the sample page and the couple publishes a scam word; staff sign in, set up 2-step login, see both in Reports, take the page down choosing the rule, check the couple's email names it, restore the page, look at what the couple sees, suspend and restore them, and find every action in the audit log; then the phone layout). Both pass. The couple test also passes against the production build served by Wrangler with its generated security headers.
 
 Measured: marketing pages score 100/100/100/100 on Lighthouse mobile; Royal and the starter template score 99 performance and 100 accessibility; the guest page script is 1.6 KB plus 30 KB for the animation engine (gzip).
 
@@ -88,6 +89,13 @@ Measured: marketing pages score 100/100/100/100 on Lighthouse mobile; Royal and 
 - In the admin drawer on phones, long emails and IDs widened grid columns past the screen. Grid columns are now capped and long words wrap.
 - The audit log showed raw IDs. It now shows the person's email or the page's link name.
 
+- The render worker's deployment version (part of the page cache key) was only bound in dev. Bindings aren't inherited by Wrangler environments, so staging and production would have used "dev" and could serve stale page HTML after a deploy for up to a day. Now bound in every environment.
+- Sentry's SDK collects request bodies, cookies, headers and query strings by default. Switched off in the SDK, and scrubbed again before sending.
+- Loading Sentry with `import('@sentry/react')` pulled in the whole SDK (155 KB gzip). A small module with only the two calls we use brings it to 32 KB.
+- The couple app had no deploy setup. Added, with security headers generated per environment. The editor preview is a srcdoc frame, which takes the app's policy, so the policy allows what event pages load.
+- The page script now loads the animation presets after it runs: the error reporter and countdowns never wait on them, and if they can't load the cover over the page lifts at once.
+- **For the design team, before the first design with its own `script.js`:** the import map points to `/_lme/motion.js`, which in the editor preview resolves against the app, not the page host. The preview needs an import map with the absolute address (and its hash in the app's policy). No design uses `script.js` yet.
+
 ## Open decisions (owner)
 
 0. **How fast a publish reaches guests.** The phase 1 check says "publish updates the live page within seconds". Published pages live in Workers KV, whose reads are cached at each location for at least 30 seconds, so guests elsewhere can see the old page for up to about a minute (the app now says so). Getting to seconds everywhere would mean reading the page version from a Durable Object on every visit. Recommendation: keep KV for phase 1.
@@ -101,10 +109,23 @@ Measured: marketing pages score 100/100/100/100 on Lighthouse mobile; Royal and 
 - **Staff sign in with an email code only** (no Google on admin), then 2-step login. One way in is easier to protect.
 - **Admin words match what couples see:** People, Pages, Designs, Reports (docs say Users, Events, Templates, Moderation), so support and couples use the same words.
 
+**Reliability setup (owner, before staging):**
+1. **Sentry** (free plan): create one project. Set its DSN as a Wrangler secret on the API and render workers (`wrangler secret put SENTRY_DSN --env staging`, and `--env production`), and as the GitHub variable `SENTRY_DSN` (the apps' builds read it). Turn on email alerts for new issues. Without a DSN nothing is sent.
+2. **R2 buckets** for backups: `lme-backups-staging` and `lme-backups`, private (no public access). The nightly job deletes copies older than 30 days.
+3. **Outside uptime monitor** (UptimeRobot or Better Stack, free): check `https://status.linksmyevent.com/__health?deep=1` every 5 minutes, alert by email. The 10-minute check inside Cloudflare catches broken deploys and storage failures; only an outside monitor sees a Cloudflare or DNS outage.
+4. GitHub variable `TURNSTILE_SITE_KEY` for the apps' builds.
+
+**Restore a backup** (rehearsed locally: every table, row and index came back identical):
+1. Download it: Cloudflare dashboard → R2 → `lme-backups` → `d1/<date>.sql.gz`, or `wrangler r2 object get lme-backups/d1/<date>.sql.gz --remote --file backup.sql.gz`.
+2. `gunzip backup.sql.gz`
+3. Make an EMPTY database: `wrangler d1 create lme-restore-<date>`
+4. `wrangler d1 execute lme-restore-<date> --remote --file backup.sql`
+5. Check it (counts in admin, a few pages), then point `database_id` in `workers/api/wrangler.toml` at it and deploy. For an undo within the last 30 days, D1 Time Travel (`wrangler d1 time-travel restore`) is quicker; backups are for a deleted database or a problem found late.
+
 **Admin access (owner, before staging):** in Cloudflare Zero Trust, add a self-hosted Access application for `admin.linksmyevent.com` (and `admin.staging.…`), allowing only team emails. Copy its Application Audience (AUD) tag and the team domain (`<team>.cloudflareaccess.com`) into `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in `workers/api/wrangler.toml` (staging and production). Until they're filled in, the API skips the Access check, and the email code plus 2-step login still apply. Set `STAFF_SECRET_KEY` as a Wrangler secret (it encrypts the 2-step secrets). Then add each team member to the `staff` table with their role; they set up 2-step login on first sign-in.
 
 1. **WhatsApp preview image without a cover photo.** The spec asks for "a plain image with the names". Drawing text into a PNG inside a Worker needs an image library (satori/resvg, several hundred KB of WASM). Today: cover photo if there is one, otherwise the template's own `assets/og.png`; the title (with the names) still shows in the preview. Approve adding the library, or keep this.
 2. Export the approved screens into `docs/designs/` (M1), and share plan prices (M2).
 3. Real services to connect before staging: Cloudflare (D1/KV/R2 IDs in the wrangler files), Google OAuth client, Resend domain, Turnstile site and secret keys, Google Maps Embed key.
 
-Next tasks in order: 1.19 launch templates (design team), 1.24 reliability, 1.25 beta launch. The studio (`apps/studio`, template upload and review) is phase 2 task 2.14; until then designers upload with the template kit and publish from admin.
+Next tasks in order: 1.19 launch templates (design team), 1.25 beta launch. The studio (`apps/studio`, template upload and review) is phase 2 task 2.14; until then designers upload with the template kit and publish from admin.

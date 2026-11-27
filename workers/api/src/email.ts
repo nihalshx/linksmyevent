@@ -57,20 +57,34 @@ const escapeHtml = (s: string) =>
     (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!,
   )
 
+interface EmailButton {
+  label: string
+  url: string
+  /** green (main action) or dark */
+  tone?: 'green' | 'dark'
+}
+
 /** The same card as the sign-in email, for short notes from the team. Paragraphs are plain text. */
-function noteEmail(to: string, subject: string, paragraphs: string[]): Email {
+function noteEmail(to: string, subject: string, paragraphs: string[], buttons: EmailButton[] = []): Email {
   const body = paragraphs
     .map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.55">${escapeHtml(p)}</p>`)
     .join('')
+  const actions = buttons
+    .map(
+      (b) =>
+        `<p style="margin:0 0 12px"><a href="${escapeHtml(b.url)}" style="display:inline-block;padding:14px 22px;border-radius:12px;background:${b.tone === 'dark' ? '#0B0F0D' : '#0E7A55'};color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none">${escapeHtml(b.label)}</a></p>`,
+    )
+    .join('')
+  const buttonText = buttons.map((b) => `${b.label}: ${b.url}`).join('\n')
   return {
     to,
     subject,
-    text: `Hello,\n\n${paragraphs.join('\n\n')}\n\nThe Linksmyevent team`,
+    text: `Hello,\n\n${paragraphs.join('\n\n')}${buttonText ? `\n\n${buttonText}` : ''}\n\nThe Linksmyevent team`,
     html: `<!doctype html><html><body style="margin:0;background:#F3F5F4;font-family:Arial,sans-serif;color:#0B0F0D">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" style="max-width:480px;background:#fff;border-radius:20px" cellpadding="0" cellspacing="0"><tr><td style="padding:32px">
 <p style="margin:0 0 16px;font-size:15px;font-weight:bold;color:#0E7A55">linksmyevent</p>
-<p style="margin:0 0 16px;font-size:16px">Hello,</p>${body}
+<p style="margin:0 0 16px;font-size:16px">Hello,</p>${body}${actions ? `<div style="margin:4px 0 16px">${actions}</div>` : ''}
 <p style="margin:0;font-size:16px;color:#56605B">The Linksmyevent team</p>
 </td></tr></table></td></tr></table></body></html>`,
   }
@@ -92,4 +106,23 @@ export function pageRestoredEmail(to: string, title: string, live: boolean): Ema
       ? 'People who open your link see it again, just as before. Sorry for the trouble.'
       : 'You can change it and publish it again from the app. Sorry for the trouble.',
   ])
+}
+
+/** The first time a page goes live (task 1.24): the link, one tap to share it, where replies show up. */
+export function pageLiveEmail(to: string, title: string, url: string, appUrl: string): Email {
+  const share = `https://wa.me/?text=${encodeURIComponent(`${title}\n${url}`)}`
+  return noteEmail(
+    to,
+    `Your page is live: ${title}`,
+    [
+      `Your page “${title}” is live. Here’s your link: ${url}`,
+      'Share it with your family and friends on WhatsApp. Guests reply on the page, and you see every reply in the app.',
+      'Want to change something? Change it in the app and tap Publish again. Your link stays the same.',
+    ],
+    [
+      { label: 'Open your page', url },
+      { label: 'Share on WhatsApp', url: share, tone: 'dark' },
+      { label: 'See replies in the app', url: appUrl, tone: 'dark' },
+    ],
+  )
 }

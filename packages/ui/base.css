@@ -800,3 +800,14 @@ h3 {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+
+/* crash screen */
+.crash-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #fdf2e3;
+  color: #8a4206;
+}

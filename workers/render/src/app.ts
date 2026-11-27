@@ -7,9 +7,13 @@ import {
   type PublishedSnapshot,
   type TemplateBundle,
 } from '@linksmyevent/renderer'
+import { scrubText } from '@linksmyevent/monitoring'
+import * as Sentry from '@sentry/cloudflare'
 import { Hono, type Context } from 'hono'
 import type { Env } from './env'
+import { checkPages } from './health'
 import {
+  errorHtml,
   notFoundHtml,
   REPORT_CHOICES,
   REPORT_PAGE_CSP,
@@ -25,7 +29,10 @@ const ONE_YEAR = 'public, max-age=31536000, immutable'
 const bundles = new Map<string, TemplateBundle>()
 
 async function loadBundle(env: Env, id: string, version: string): Promise<TemplateBundle | null> {
-  const key = kvKeys.template(id, version)
+  return bundleByKey(env, kvKeys.template(id, version))
+}
+
+export async function bundleByKey(env: Env, key: string): Promise<TemplateBundle | null> {
   const hit = bundles.get(key)
   if (hit) return hit
   const bundle = await env.KV.get<TemplateBundle>(key, { type: 'json', cacheTtl: 3600 })
@@ -57,10 +64,59 @@ const html = (body: string, status: number, extra: Record<string, string> = {}) 
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', ...extra },
   })
 
-export function createApp() {
+/** How errors are reported (Sentry; tests pass their own). */
+export type Capture = (error: Error, tags: Record<string, string>, context?: Record<string, unknown>) => void
+
+const sentryCapture: Capture = (error, tags, context) =>
+  Sentry.withScope((scope) => {
+    scope.setTags(tags)
+    if (context) scope.setContext('page', context)
+    Sentry.captureException(error)
+  })
+
+export function createApp({ capture = sentryCapture }: { capture?: Capture } = {}) {
   const app = new Hono<{ Bindings: Env }>()
 
-  app.get('/__health', (c) => c.json({ ok: true, service: 'render', env: c.env.ENVIRONMENT }))
+  // Hono catches errors before Sentry's wrapper sees them: report here, show guests a calm page.
+  app.onError((err, c) => {
+    capture(err instanceof Error ? err : new Error(String(err)), { where: 'render' })
+    console.error('render_error', c.req.path)
+    return html(errorHtml, 500, { 'Cache-Control': 'no-store' })
+  })
+
+  // Shallow: the worker answers. Deep (?deep=1): a sample page is built from a real design, for an
+  // outside uptime monitor (task 1.24, docs/00-verification.md "Uptime").
+  app.get('/__health', async (c) => {
+    if (c.req.query('deep') === undefined)
+      return c.json({ ok: true, service: 'render', env: c.env.ENVIRONMENT })
+    const check = await checkPages(c.env, (key) => bundleByKey(c.env, key))
+    return c.json({ service: 'render', ...check }, check.ok ? 200 : 503, { 'Cache-Control': 'no-store' })
+  })
+
+  // Errors from guests' phones (page.js sends at most 3 per page view). Text is scrubbed of emails
+  // and phone numbers before it goes to Sentry; each network can send 20 a minute.
+  app.post('/_err', async (c) => {
+    const ip = c.req.header('cf-connecting-ip') ?? 'unknown'
+    if (c.env.ERRORS_LIMITER && !(await c.env.ERRORS_LIMITER.limit({ key: ip })).success)
+      return c.body(null, 204)
+    const text = (await c.req.text()).slice(0, 8000)
+    let data: { m?: unknown; s?: unknown; t?: unknown }
+    try {
+      data = JSON.parse(text) as typeof data
+    } catch {
+      return c.body(null, 400)
+    }
+    const message = scrubText(String(data.m ?? 'Unknown error')).slice(0, 300)
+    const stack = scrubText(String(data.s ?? '')).slice(0, 4000)
+    const error = new Error(message)
+    error.name = 'EventPageError'
+    error.stack =
+      stack.startsWith(message) || !stack
+        ? `${error.name}: ${message}`
+        : `${error.name}: ${message}\n${stack}`
+    capture(error, { service: 'page', template: String(data.t ?? 'unknown').slice(0, 60) }, { stack })
+    return c.body(null, 204)
+  })
 
   // Template files: /_t/<id>@<version>/script.js or /_t/<id>@<version>/assets/...
   app.get('/_t/:tpl/*', async (c) => {

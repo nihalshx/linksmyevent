@@ -1,6 +1,7 @@
 import { ErrorState, Icon, Loading } from '@linksmyevent/ui'
 import { Link, useOutletContext } from 'react-router'
 import { Ago, Avatar, PersonPill, Pill } from '../components/bits'
+import { OpsStatus } from '../components/OpsStatus'
 import { useOverview } from '../lib/queries'
 import type { Me } from '../lib/types'
 import { REPORT_REASONS } from '../lib/words'
@@ -90,6 +91,8 @@ export default function Overview() {
           tone={stats.openReports ? 'warn' : undefined}
         />
       </section>
+
+      <OpsStatus ops={data.ops} />
 
       <div className="split">
         <section className="panel" aria-labelledby="attention">

@@ -347,6 +347,49 @@ q {
   display: grid;
 }
 
+/* platform health strip */
+.ops {
+  display: grid;
+  gap: 10px;
+}
+@media (min-width: 900px) {
+  .ops {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.ops-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+}
+.ops-line > span {
+  display: grid;
+  min-width: 0;
+}
+.ops-line svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--primary);
+}
+.ops-line[data-tone='warn'] {
+  border-color: var(--warn-line);
+  background: var(--warn-bg);
+}
+.ops-line[data-tone='warn'] svg {
+  color: var(--warn-ink);
+}
+.ops-line[data-tone='bad'] {
+  border-color: #f5c2c2;
+  background: var(--danger-bg);
+}
+.ops-line[data-tone='bad'] svg {
+  color: var(--danger-ink);
+}
+
 /* ---------- search, filters, tabs ---------- */
 .toolbar {
   display: flex;

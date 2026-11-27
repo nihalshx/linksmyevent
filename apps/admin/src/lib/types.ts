@@ -34,6 +34,25 @@ export interface Stats {
   templatesInReview: number
 }
 
+/** The nightly backup (workers/api/src/ops.ts). */
+export type BackupStatus =
+  | { ok: true; at: string; key: string; bytes: number; tables: number; rows: number }
+  | { ok: false; at: string; error: string; lastGood?: BackupStatus }
+
+/** The 10-minute event page check (workers/render/src/health.ts). */
+export interface PagesCheck {
+  ok: boolean
+  at: string
+  ms: number
+  error?: string
+  failingSince?: string
+}
+
+export interface Ops {
+  backup: BackupStatus | null
+  pages: PagesCheck | null
+}
+
 export interface UserRow {
   id: string
   email: string

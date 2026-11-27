@@ -4,17 +4,21 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 5173",
-    "build": "vite build",
+    "build": "vite build && node scripts/headers.mjs dev",
     "preview": "vite preview --port 5173",
     "typecheck": "tsc -p tsconfig.json",
-    "fonts": "cp ../site/node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2 public/fonts/plus-jakarta-sans-latin-var.woff2 && cp ../site/node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2 public/fonts/"
+    "fonts": "cp ../site/node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2 public/fonts/plus-jakarta-sans-latin-var.woff2 && cp ../site/node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2 public/fonts/",
+    "deploy:staging": "VITE_API_URL=https://api.staging.linksmyevent.com vite build --mode staging && node scripts/headers.mjs staging && wrangler deploy --env staging",
+    "deploy:production": "VITE_API_URL=https://api.linksmyevent.com vite build --mode production && node scripts/headers.mjs production && wrangler deploy --env production"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@linksmyevent/content": "workspace:*",
+    "@linksmyevent/monitoring": "workspace:*",
     "@linksmyevent/ui": "workspace:*",
+    "@sentry/react": "11.19.0",
     "@tanstack/react-query": "^5.108.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -25,6 +29,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "wrangler": "^4.168.0"
   }
 }

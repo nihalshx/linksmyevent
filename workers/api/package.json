@@ -12,7 +12,9 @@
   "dependencies": {
     "@linksmyevent/content": "workspace:*",
     "@linksmyevent/db": "workspace:*",
+    "@linksmyevent/monitoring": "workspace:*",
     "@linksmyevent/renderer": "workspace:*",
+    "@sentry/cloudflare": "11.19.0",
     "better-auth": "^1.7.28",
     "hono": "^4.13.22",
     "zod": "^4.6.7"

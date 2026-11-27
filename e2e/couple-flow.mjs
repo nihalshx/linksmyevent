@@ -213,7 +213,8 @@ try {
   fail(e.message)
   await shot(page, 'zz-failure')
 } finally {
-  if (errors.length) console.log('page errors:', JSON.stringify(errors, null, 1))
+  // Any browser error fails the run, including a security policy refusing something the app needs.
+  if (errors.length) fail(`browser errors:\n  ${errors.join('\n  ')}`)
   await browser.close()
   console.log(process.exitCode ? 'Couple flow FAILED' : 'Couple flow passed')
 }

@@ -2,7 +2,6 @@
  * Linksmyevent's script on every event page (/_lme/page.js). Templates never load anything else
  * except their own script.js. Everything here is an enhancement: the page works without it.
  */
-import { animate, prefersReducedMotion, scan } from '@linksmyevent/motion'
 
 interface Runtime {
   eventId: string
@@ -14,11 +13,44 @@ interface Runtime {
 
 const runtime: Runtime = JSON.parse(document.getElementById('lme-runtime')?.textContent ?? '{}')
 
+// ---- errors on guests' phones reach our team (task 1.24) ----
+// Only errors from our own scripts (/_lme/, /_t/), not browser extensions; at most 3 per visit.
+// The worker blanks out emails and phone numbers before anything goes to Sentry.
+let reported = 0
+function report(error: unknown, file = '') {
+  if (runtime.preview || reported >= 3) return
+  const e = error instanceof Error ? error : new Error(String(error))
+  const stack = e.stack ?? ''
+  if (!/\/_(lme|t)\//.test(`${file} ${stack}`)) return
+  reported++
+  const body = JSON.stringify({
+    m: e.message,
+    s: stack.slice(0, 4000),
+    t: document.documentElement.dataset.template,
+  })
+  try {
+    if (!navigator.sendBeacon?.('/_err', body)) void fetch('/_err', { method: 'POST', body, keepalive: true })
+  } catch {
+    // reporting must never break the page
+  }
+}
+addEventListener('error', (ev) => report(ev.error ?? ev.message, ev.filename))
+addEventListener('unhandledrejection', (ev) => report(ev.reason))
+
 // ---- opening animation, then the template's data-anim presets ----
+// Loaded after this script runs, so the error reporter and countdowns never wait on it. The cover
+// over the page lifts once the animation has started, or at once if the animation can't load.
 const intro = document.body.dataset.intro
-if (intro && !prefersReducedMotion()) animate(document.body, intro)
-document.body.classList.add('lme-ready')
-scan()
+import('@linksmyevent/motion')
+  .then(({ animate, prefersReducedMotion, scan }) => {
+    if (intro && !prefersReducedMotion()) animate(document.body, intro)
+    document.body.classList.add('lme-ready')
+    scan()
+  })
+  .catch((error: unknown) => {
+    document.body.classList.add('lme-ready')
+    report(error, '/_lme/motion.js')
+  })
 
 // ---- countdowns: the page may be cached for a day, so recount on the guest's phone ----
 function label(days: number) {

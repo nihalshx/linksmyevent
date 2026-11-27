@@ -39,7 +39,9 @@ import {
   type PublishedSnapshot,
   type TemplateBundle,
 } from '@linksmyevent/renderer'
+import * as Sentry from '@sentry/cloudflare'
 import type { Context, Hono } from 'hono'
+import { pageLiveEmail, type SendEmail } from '../email'
 import { z } from 'zod'
 import type { AppEnv } from '../app'
 import type { Env } from '../env'
@@ -154,7 +156,7 @@ async function checkForScamWords(db: DB, eventId: string, content: EventContent)
   }
 }
 
-export function registerEventRoutes(app: Hono<AppEnv>) {
+export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmail: SendEmail }) {
   app.get('/v1/events', async (c) => {
     const rows = await listEventsForUser(createDb(c.env.DB), c.get('user').id)
     return c.json({ events: rows.map((e) => ({ ...e, url: eventUrl(c.env, e.slug) })) })
@@ -315,6 +317,22 @@ export function registerEventRoutes(app: Hono<AppEnv>) {
     })
     await setEventStatus(db, row.event.id, 'live', now)
     await checkForScamWords(db, row.event.id, content)
+    if (row.event.publishedAt === null) {
+      // First publish: email the link (task 1.24). In the background, so publishing never waits on it.
+      const url = eventUrl(c.env, row.event.slug)
+      const mail = sendEmail(
+        c.env,
+        pageLiveEmail(c.get('user').email, content.title, url, c.env.APP_ORIGIN),
+      ).catch((error: unknown) => {
+        Sentry.captureException(error)
+        console.error('page_live_email_failed', row.event.id)
+      })
+      try {
+        c.executionCtx.waitUntil(mail)
+      } catch {
+        await mail // tests have no execution context
+      }
+    }
     const fresh = await getEventForUser(db, row.event.id, c.get('user').id)
     return c.json({ event: eventView(c.env, fresh!) })
   })

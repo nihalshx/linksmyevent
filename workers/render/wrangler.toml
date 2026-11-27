@@ -37,10 +37,31 @@ bucket_name = "lme-media-dev"
 [observability]
 enabled = true
 
+# Every 10 minutes: build a sample page from a real design; failures go to Sentry (task 1.24, src/health.ts).
+# Secret: SENTRY_DSN (wrangler secret put SENTRY_DSN).
+[triggers]
+crons = ["*/10 * * * *"]
+
+# Error reports from guests' phones (POST /_err): at most 20 per minute per IP.
+[[ratelimits]]
+name = "ERRORS_LIMITER"
+namespace_id = "2001"
+simple = { limit = 20, period = 60 }
+
 # ---------- staging ----------
 [env.staging]
 name = "lme-render-staging"
 routes = [{ pattern = "*.staging.linksmyevent.com/*", zone_name = "linksmyevent.com" }]
+
+# Bindings aren't inherited from the top level: without this, the page cache key would always say
+# "dev" here and a deploy could serve guests stale page HTML for up to a day.
+[env.staging.version_metadata]
+binding = "CF_VERSION_METADATA"
+
+[[env.staging.ratelimits]]
+name = "ERRORS_LIMITER"
+namespace_id = "2001"
+simple = { limit = 20, period = 60 }
 
 [env.staging.vars]
 ENVIRONMENT = "staging"
@@ -65,6 +86,16 @@ bucket_name = "lme-media-staging"
 [env.production]
 name = "lme-render"
 routes = [{ pattern = "*.linksmyevent.com/*", zone_name = "linksmyevent.com" }]
+
+# Bindings aren't inherited from the top level: without this, the page cache key would always say
+# "dev" here and a deploy could serve guests stale page HTML for up to a day.
+[env.production.version_metadata]
+binding = "CF_VERSION_METADATA"
+
+[[env.production.ratelimits]]
+name = "ERRORS_LIMITER"
+namespace_id = "2001"
+simple = { limit = 20, period = 60 }
 
 [env.production.vars]
 ENVIRONMENT = "production"

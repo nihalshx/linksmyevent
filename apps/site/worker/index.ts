@@ -6,7 +6,7 @@ import { checkSlug } from '@linksmyevent/content'
  *   - event pages at linksmyevent.com/<slug>, handed to the render worker
  * This Worker only runs when no static file matched.
  */
-const EVENT_PAGE_PATHS = new Set(['_lme', '_t', '_m', '_ics', '_rsvp', '_report'])
+const EVENT_PAGE_PATHS = new Set(['_lme', '_t', '_m', '_ics', '_rsvp', '_report', '_err'])
 
 interface Env {
   ASSETS: Fetcher

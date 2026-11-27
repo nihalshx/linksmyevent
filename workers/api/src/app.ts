@@ -2,12 +2,14 @@ import { createDb, isSuspended, listUserWorkspaces } from '@linksmyevent/db'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { secureHeaders } from 'hono/secure-headers'
+import * as Sentry from '@sentry/cloudflare'
 import { registerAdminRoutes } from './admin/routes'
 import { AUTH_BASE_PATH, createAuth } from './auth'
 import { sendWithResend, type SendEmail } from './email'
 import type { Env } from './env'
 import { apiError } from './errors'
 import { resolveMapsLink, type Fetcher } from './maps'
+import { registerErrorTunnel } from './ops'
 import { registerEventRoutes } from './routes/events'
 import { registerGuestRoutes } from './routes/guests'
 import { registerMediaRoutes } from './routes/media'
@@ -78,7 +80,7 @@ export function createApp(deps: AppDeps = {}) {
       const path = c.req.path
       const ok = path.startsWith('/v1/admin/')
         ? origin === c.env.ADMIN_ORIGIN
-        : path.startsWith(AUTH_BASE_PATH)
+        : path.startsWith(AUTH_BASE_PATH) || path === '/v1/errors'
           ? origin === c.env.APP_ORIGIN || origin === c.env.ADMIN_ORIGIN
           : origin === c.env.APP_ORIGIN
       if (!ok) return apiError(c, 403, 'bad_origin', 'This request is not allowed from here.')
@@ -86,6 +88,7 @@ export function createApp(deps: AppDeps = {}) {
     await next()
   })
 
+  registerErrorTunnel(app)
   registerPublicRsvp(app, deps.verifyTurnstile ?? verifyTurnstile)
   registerPublicReport(app, deps.verifyTurnstile ?? verifyTurnstile)
 
@@ -114,7 +117,7 @@ export function createApp(deps: AppDeps = {}) {
   })
 
   registerAdminRoutes(app, { accessFetch: deps.accessFetch, sendEmail })
-  registerEventRoutes(app)
+  registerEventRoutes(app, { sendEmail })
   registerGuestRoutes(app)
   registerMediaRoutes(app)
 
@@ -139,6 +142,8 @@ export function createApp(deps: AppDeps = {}) {
 
   app.notFound((c) => apiError(c, 404, 'not_found', 'We could not find that.'))
   app.onError((err, c) => {
+    // Hono catches the error before Sentry's wrapper can see it, so report it here.
+    Sentry.captureException(err)
     console.error('unhandled_error', err instanceof Error ? err.message : 'unknown')
     return apiError(c, 500, 'server_error', 'Something went wrong on our side. Please try again.')
   })

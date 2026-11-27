@@ -1,8 +1,10 @@
-import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { reportError, startBrowserMonitoring } from '@linksmyevent/monitoring'
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Loading, ToastProvider } from '@linksmyevent/ui'
 import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
+import { RouteCrash } from './components/RouteCrash'
 import { RequireStaff } from './components/Shell'
 import { ApiError } from './lib/api'
 import Overview from './routes/Overview'
@@ -18,19 +20,25 @@ const Audit = lazy(() => import('./routes/Audit'))
 
 const page = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>
 
+// One boundary for every screen: a crash shows a calm page and is reported (task 1.24).
 const router = createBrowserRouter([
-  { path: '/signin', element: <SignIn /> },
-  { path: '/two-step', element: <TwoStep /> },
   {
-    element: <RequireStaff />,
+    errorElement: <RouteCrash />,
     children: [
-      { index: true, element: <Overview /> },
-      { path: '/people', element: page(<People />) },
-      { path: '/pages', element: page(<Pages />) },
-      { path: '/reports', element: page(<Reports />) },
-      { path: '/designs', element: page(<Designs />) },
-      { path: '/audit', element: page(<Audit />) },
-      { path: '*', element: <Overview /> },
+      { path: '/signin', element: <SignIn /> },
+      { path: '/two-step', element: <TwoStep /> },
+      {
+        element: <RequireStaff />,
+        children: [
+          { index: true, element: <Overview /> },
+          { path: '/people', element: page(<People />) },
+          { path: '/pages', element: page(<Pages />) },
+          { path: '/reports', element: page(<Reports />) },
+          { path: '/designs', element: page(<Designs />) },
+          { path: '/audit', element: page(<Audit />) },
+          { path: '*', element: <Overview /> },
+        ],
+      },
     ],
   },
 ])
@@ -40,17 +48,28 @@ const queryClient = new QueryClient({
   // staff to sign in or to the code screen (components/Shell.tsx).
   queryCache: new QueryCache({
     onError: (err, query) => {
-      if (query.queryKey[0] === 'me' || !(err instanceof ApiError)) return
+      if (!(err instanceof ApiError)) return reportError(err)
+      if (query.queryKey[0] === 'me') return
       if (err.status === 401 || err.code === 'two_step_required')
         void queryClient.invalidateQueries({ queryKey: ['me'] })
     },
   }),
+  mutationCache: new MutationCache({ onError: (err) => void (err instanceof ApiError || reportError(err)) }),
   defaultOptions: {
     queries: {
       retry: (count, err) => !(err instanceof ApiError && err.status > 0 && err.status < 500) && count < 2,
       staleTime: 10_000,
     },
   },
+})
+
+startBrowserMonitoring({
+  load: () => import('./lib/sentry'),
+  dsn: import.meta.env.VITE_SENTRY_DSN as string | undefined,
+  tunnel: '/api/v1/errors',
+  service: 'admin',
+  environment: import.meta.env.MODE,
+  release: import.meta.env.VITE_RELEASE as string | undefined,
 })
 
 createRoot(document.getElementById('root')!).render(

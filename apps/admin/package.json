@@ -12,7 +12,9 @@
   },
   "dependencies": {
     "@linksmyevent/content": "workspace:*",
+    "@linksmyevent/monitoring": "workspace:*",
     "@linksmyevent/ui": "workspace:*",
+    "@sentry/react": "11.19.0",
     "@tanstack/react-query": "^5.108.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

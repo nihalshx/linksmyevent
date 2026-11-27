@@ -1,0 +1,13 @@
+{
+  "name": "@linksmyevent/monitoring",
+  "private": true,
+  "type": "module",
+  "description": "Sentry settings shared by the workers and apps, with the privacy filter (task 1.24).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

@@ -1,10 +1,12 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { reportError, startBrowserMonitoring } from '@linksmyevent/monitoring'
 import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { RequireAuth, Shell } from './components/Shell'
 import { Loading, ToastProvider } from '@linksmyevent/ui'
-import { ApiError } from './lib/api'
+import { RouteCrash } from './components/RouteCrash'
+import { API_URL, ApiError } from './lib/api'
 import Home from './routes/Home'
 import SignIn from './routes/SignIn'
 import SignInCode from './routes/SignInCode'
@@ -21,30 +23,43 @@ const More = lazy(() => import('./routes/More'))
 
 const page = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>
 
+// One boundary for every screen: a crash shows a calm page and is reported (task 1.24).
 const router = createBrowserRouter([
-  { path: '/signin', element: <SignIn /> },
-  { path: '/signin/code', element: <SignInCode /> },
   {
-    element: <RequireAuth />,
+    errorElement: <RouteCrash />,
     children: [
-      { path: '/setup/*', element: page(<Setup />) },
+      { path: '/signin', element: <SignIn /> },
+      { path: '/signin/code', element: <SignInCode /> },
       {
-        element: <Shell />,
+        element: <RequireAuth />,
         children: [
-          { index: true, element: <Home /> },
-          { path: '/guests', element: page(<Guests />) },
-          { path: '/page', element: page(<MyPage />) },
-          { path: '/page/:section', element: page(<EditSection />) },
-          { path: '/photos', element: page(<Photos />) },
-          { path: '/share', element: page(<Share />) },
-          { path: '/more', element: page(<More />) },
+          { path: '/setup/*', element: page(<Setup />) },
+          {
+            element: <Shell />,
+            children: [
+              { index: true, element: <Home /> },
+              { path: '/guests', element: page(<Guests />) },
+              { path: '/page', element: page(<MyPage />) },
+              { path: '/page/:section', element: page(<EditSection />) },
+              { path: '/photos', element: page(<Photos />) },
+              { path: '/share', element: page(<Share />) },
+              { path: '/more', element: page(<More />) },
+            ],
+          },
         ],
       },
     ],
   },
 ])
 
+// Errors the API didn't answer with are bugs on our side of the screen: report them. (The API
+// reports its own failures.)
+const reportUnexpected = (err: unknown) => {
+  if (!(err instanceof ApiError)) reportError(err)
+}
 const queryClient = new QueryClient({
+  queryCache: new QueryCache({ onError: reportUnexpected }),
+  mutationCache: new MutationCache({ onError: reportUnexpected }),
   defaultOptions: {
     queries: {
       retry: (count, err) => !(err instanceof ApiError && err.status > 0 && err.status < 500) && count < 2,
@@ -52,6 +67,15 @@ const queryClient = new QueryClient({
       staleTime: 15_000,
     },
   },
+})
+
+startBrowserMonitoring({
+  load: () => import('./lib/sentry'),
+  dsn: import.meta.env.VITE_SENTRY_DSN as string | undefined,
+  tunnel: `${API_URL}/v1/errors`,
+  service: 'app',
+  environment: import.meta.env.MODE,
+  release: import.meta.env.VITE_RELEASE as string | undefined,
 })
 
 createRoot(document.getElementById('root')!).render(

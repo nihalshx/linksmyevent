@@ -36,8 +36,14 @@ jobs:
         run: echo "CLOUDFLARE_API_TOKEN is not set; skipping deploy."
       - name: Deploy workers
         if: env.CLOUDFLARE_API_TOKEN != ''
+        # Public values baked into the apps at build time (repository or environment variables).
+        env:
+          VITE_SENTRY_DSN: ${{ vars.SENTRY_DSN }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          VITE_RELEASE: ${{ github.sha }}
         run: |
           pnpm --filter @linksmyevent/api run deploy:$TARGET
           pnpm --filter @linksmyevent/render run deploy:$TARGET
+          pnpm --filter @linksmyevent/app run deploy:$TARGET
           pnpm --filter @linksmyevent/admin run deploy:$TARGET
           pnpm --filter @linksmyevent/site run deploy:$TARGET

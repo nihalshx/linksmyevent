@@ -20,10 +20,16 @@ export interface Env {
 
   /** Workers rate limiting binding: RSVPs per IP + event. */
   RSVP_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> }
+  /** Error reports from the apps, per IP (POST /v1/errors). */
+  ERRORS_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> }
+  /** Which deployment is running (Sentry release). */
+  CF_VERSION_METADATA?: { id: string }
 
   DB: D1Database
   KV: KVNamespace
   MEDIA: R2Bucket
+  /** Nightly database backups (task 1.24). Separate from photos: different access, kept 30 days. */
+  BACKUPS?: R2Bucket
 
   // ---- secrets (wrangler secret put / .dev.vars) ----
   BETTER_AUTH_SECRET: string
@@ -35,4 +41,6 @@ export interface Env {
   STAFF_SECRET_KEY?: string
   /** Salt for hashing IP addresses (rate limits, RSVP spam). */
   IP_HASH_SALT?: string
+  /** Sentry project DSN. Without it, nothing is sent to Sentry. */
+  SENTRY_DSN?: string
 }

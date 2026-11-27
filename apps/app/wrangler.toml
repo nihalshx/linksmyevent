@@ -1,0 +1,17 @@
+# Couple app (app.linksmyevent.com): static files only, every unknown path gets the app (it routes
+# itself). Build with `pnpm deploy:staging` / `pnpm deploy:production`, which point the app at that
+# environment's API and write the matching security headers (scripts/headers.mjs).
+name = "lme-app-dev"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+
+[env.staging]
+name = "lme-app-staging"
+routes = [{ pattern = "app.staging.linksmyevent.com", custom_domain = true }]
+
+[env.production]
+name = "lme-app"
+routes = [{ pattern = "app.linksmyevent.com", custom_domain = true }]

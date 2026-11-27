@@ -6,6 +6,7 @@ import type {
   EventDetail,
   EventRow,
   Me,
+  Ops,
   ReportRow,
   ReportStatus,
   Stats,
@@ -27,7 +28,7 @@ export const useOverview = (enabled = true) =>
   useQuery({
     queryKey: ['admin', 'overview'],
     queryFn: () =>
-      api<{ stats: Stats; recentUsers: UserRow[]; openReports: ReportRow[] }>('/v1/admin/overview'),
+      api<{ stats: Stats; recentUsers: UserRow[]; openReports: ReportRow[]; ops: Ops }>('/v1/admin/overview'),
     enabled,
   })
 

@@ -16,6 +16,13 @@ export const notFoundHtml = shell(
 <a href="https://linksmyevent.com/">Go to Linksmyevent</a>`,
 )
 
+export const errorHtml = shell(
+  'Something went wrong',
+  `<h1>This page didn’t load</h1>
+<p>Something went wrong on our side. Please try again in a minute.</p>
+<a href="/">Try again</a>`,
+)
+
 export const takenDownHtml = shell(
   'Page removed',
   `<h1>This page has been removed</h1>

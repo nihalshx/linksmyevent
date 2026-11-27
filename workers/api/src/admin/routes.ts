@@ -42,6 +42,7 @@ import { open, seal } from './secrets'
 import { newTotpSecret, otpauthUri, verifyTotp } from './totp'
 
 import { pageRemovedEmail, pageRestoredEmail, type Email, type SendEmail } from '../email'
+import { OPS_KEYS } from '../ops'
 type C = Context<AppEnv>
 type Role = StaffContext['role']
 
@@ -232,7 +233,12 @@ export function registerAdminRoutes(
       can(role, 'users.read') ? searchUsers(db, '', 8) : [],
       can(role, 'reports.read') ? listReports(db, 'open', 5) : [],
     ])
-    return c.json({ stats, recentUsers: users, openReports: reports })
+    // How the nightly backup and the event page check went (task 1.24; src/ops.ts).
+    const [backup, pages] = await Promise.all([
+      c.env.KV.get(OPS_KEYS.backup, 'json'),
+      c.env.KV.get(OPS_KEYS.pages, 'json'),
+    ])
+    return c.json({ stats, recentUsers: users, openReports: reports, ops: { backup, pages } })
   })
 
   // ---------------------------------------------------------------- users

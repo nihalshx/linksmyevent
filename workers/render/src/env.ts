@@ -13,4 +13,8 @@ export interface Env {
   MEDIA: R2Bucket
   /** The API worker, for RSVPs posted to /_rsvp on the event's own host (task 1.9). */
   API?: Fetcher
+  /** Error reports from guests' phones (POST /_err), per IP. */
+  ERRORS_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> }
+  /** Sentry project DSN (secret). Without it, nothing is sent to Sentry. */
+  SENTRY_DSN?: string
 }

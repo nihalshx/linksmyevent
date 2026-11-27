@@ -1,4 +1,5 @@
 export { ApiError, createApi, type ApiInit } from './api'
+export { Crash } from './Crash'
 export { Field, TextArea, TextField, Toggle } from './Field'
 export { Icon, Logo, type IconName } from './Icon'
 export { Sheet } from './Sheet'
