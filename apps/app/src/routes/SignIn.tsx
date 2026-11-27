@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Logo } from '@linksmyevent/ui'
 import { api, ApiError } from '../lib/api'
-import { loadTurnstile, TURNSTILE_SITE_KEY } from '../lib/turnstile'
+import { loadTurnstile, TURNSTILE_FAILED, TURNSTILE_SITE_KEY, turnstileErrors } from '../lib/turnstile'
 
 function GoogleMark() {
   return (
@@ -43,13 +43,19 @@ export default function SignIn() {
     if (!TURNSTILE_SITE_KEY || !box.current) return
     const el = box.current
     loadTurnstile()
-      .then(() =>
+      .then(() => {
+        const errors = turnstileErrors(() => setError(TURNSTILE_FAILED))
         window.turnstile?.render(el, {
           sitekey: TURNSTILE_SITE_KEY,
-          callback: setToken,
+          callback: (t) => {
+            errors.passed()
+            setError((e) => (e === TURNSTILE_FAILED ? null : e))
+            setToken(t)
+          },
           'expired-callback': () => setToken(''),
-        }),
-      )
+          'error-callback': errors,
+        })
+      })
       .catch(() => setError('We couldn’t load the spam check. Please check your connection.'))
   }, [])
 

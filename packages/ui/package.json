@@ -9,6 +9,7 @@
     "./base.css": "./base.css"
   },
   "scripts": {
+    "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },
   "peerDependencies": {

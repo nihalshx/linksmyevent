@@ -80,7 +80,12 @@ declare global {
     turnstile?: {
       render(
         el: HTMLElement,
-        options: { sitekey: string; callback: (token: string) => void; 'expired-callback'?: () => void },
+        options: {
+          sitekey: string
+          callback: (token: string) => void
+          'expired-callback'?: () => void
+          'error-callback'?: (code: string) => boolean
+        },
       ): string
       reset(id?: string): void
     }
@@ -127,12 +132,25 @@ document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => 
   // Turnstile loads only once a guest starts filling in the form.
   const startTurnstile = () => {
     if (!runtime.turnstileSiteKey || !box || widget !== undefined || runtime.preview) return
+    // Without an error-callback, every failed check throws an uncaught error. Turnstile retries by
+    // itself: stay quiet for two failures, then tell the guest once (same rule as @linksmyevent/ui).
+    let failures = 0
     loadTurnstile()
       .then(() => {
         widget = window.turnstile?.render(box, {
           sitekey: runtime.turnstileSiteKey!,
-          callback: (t) => (token = t),
+          callback: (t) => {
+            token = t
+            failures = 0
+          },
           'expired-callback': () => (token = ''),
+          'error-callback': (code) => {
+            failures++
+            if (!/^(110|400)/.test(String(code)) && failures <= 2) return false
+            if (failures === 3 || /^(110|400)/.test(String(code)))
+              say('We couldn’t check this browser. Refresh the page, or try another browser.', true)
+            return true
+          },
         })
       })
       .catch(() => say('We couldn’t load the spam check. Please check your connection.', true))

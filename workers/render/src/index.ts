@@ -2,7 +2,7 @@ import { workerSentryOptions } from '@linksmyevent/monitoring'
 import * as Sentry from '@sentry/cloudflare'
 import { bundleByKey, createApp } from './app'
 import type { Env } from './env'
-import { checkPages, HEALTH_CRON, recordPagesCheck } from './health'
+import { checkPages, HEALTH_CRON, PagesFailing, recordPagesCheck } from './health'
 
 const app = createApp()
 
@@ -16,7 +16,7 @@ export default Sentry.withSentry((env: Env) => workerSentryOptions(env, 'render'
       Sentry.withScope((scope) => {
         scope.setFingerprint(['event-pages-failing'])
         scope.setTag('service', 'render')
-        Sentry.captureMessage(`Event pages are failing: ${check.error}`, 'error')
+        Sentry.captureException(new PagesFailing(check.error ?? 'unknown'))
       })
     }
   },

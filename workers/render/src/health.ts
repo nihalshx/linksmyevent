@@ -11,6 +11,14 @@ import type { Env } from './env'
 export const PAGES_CHECK_KEY = 'ops:pages'
 export const HEALTH_CRON = '*/10 * * * *'
 
+/** What the 10-minute check sends to Sentry. The name becomes the alert's title. */
+export class PagesFailing extends Error {
+  override name = 'EventPagesFailing'
+  constructor(reason: string) {
+    super(`Event pages are failing: ${reason}`)
+  }
+}
+
 export interface PagesCheck {
   ok: boolean
   at: string
