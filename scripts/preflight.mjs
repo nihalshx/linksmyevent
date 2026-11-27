@@ -104,11 +104,6 @@ if (process.env.CLOUDFLARE_API_TOKEN) {
   warnings.push('CLOUDFLARE_API_TOKEN isn’t set here, so secrets weren’t checked')
 }
 
-if (process.env.CI) {
-  if (!process.env.VITE_SENTRY_DSN)
-    warnings.push('GitHub variable SENTRY_DSN is not set, so the apps’ errors won’t reach Sentry')
-}
-
 for (const w of warnings) console.log(`warning  ${w}`)
 for (const p of problems) console.log(`PROBLEM  ${p}`)
 console.log(

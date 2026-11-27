@@ -4,23 +4,25 @@ Work through this in order: staging first, then production. Each step says where
 
 ## A. Accounts and keys
 
-### Already done (27 Nov 2026, through the Cloudflare connection)
+### Already done (27 Nov 2026, through the Cloudflare, Sentry and Resend connections)
 
 - **Storage**: databases `lme-staging` and `lme-production` and KV namespaces of the same names (IDs in the wrangler files); R2 buckets `lme-media-staging`, `lme-backups-staging`, `lme-media`, `lme-backups` (Asia-Pacific, private).
 - **Workers created empty**: `lme-api-staging`, `lme-render-staging`, `lme-api`, `lme-render`. The first deploy replaces their code and keeps their secrets.
 - **Secrets set on `lme-api-staging` and `lme-api`**: `BETTER_AUTH_SECRET`, `IP_HASH_SALT`, `STAFF_SECRET_KEY` (random, different per environment, generated inside Cloudflare and never shown to anyone) and `TURNSTILE_SECRET_KEY`. **Never change the first three after launch**: a new `BETTER_AUTH_SECRET` signs everyone out, a new `STAFF_SECRET_KEY` locks the team out of 2-step login.
 - **Turnstile** widget "Linksmyevent" for `linksmyevent.com` (managed). Its public site key is in the wrangler files and the apps' deploy scripts.
 - **Account ID** in every wrangler file, so GitHub doesn't need it.
+- **Sentry**: project `linksmyevent` in the `linksmyevents` organization (EU region), with its default alert that emails the team about high-priority issues. Its DSN is set as `SENTRY_DSN` on all four Workers and is in the apps' deploy scripts (the DSN is public: it ships in the browser code), so GitHub doesn't need it.
+- **Resend**: domain `linksmyevent.com` (Tokyo region) with sending verified (DKIM and SPF records are in the domain's current DNS). Keys `linksmyevent-staging-api` and `linksmyevent-production-api`, sending only and limited to `linksmyevent.com`, set as `RESEND_API_KEY` on `lme-api-staging` and `lme-api`. The older key "linksmyevent" isn't used by the app; delete it in Resend if nothing else uses it.
 
 ### Still to do (owner)
 
 1. **Domain**: add `linksmyevent.com` to Cloudflare and switch the nameservers at your registrar. Then add a proxied DNS record `*` (AAAA `100::`) so every `<names>.linksmyevent.com` reaches the event page worker.
-2. **Resend** (email): add the domain, add the DNS records it shows (SPF, DKIM), wait for "Verified". Make one API key per environment with "Sending access" only, and add each as a **Secret** named `RESEND_API_KEY` on `lme-api-staging` and `lme-api` (Cloudflare dashboard → Workers & Pages → the worker → Settings → Variables and Secrets → Add → type **Secret** → Deploy). Emails come from `hello@linksmyevent.com`; make sure that inbox exists, because couples reply to it.
-3. **Sentry**: one project, email alerts on new issues. Add its DSN as a **Secret** named `SENTRY_DSN` on all four workers (same steps as Resend), and in GitHub as the **variable** `SENTRY_DSN` (Settings → Secrets and variables → Actions → Variables; a variable, not a secret).
-4. **GitHub secret** `CLOUDFLARE_API_TOKEN` (Settings → Secrets and variables → Actions → Secrets). Create the token in Cloudflare (My Profile → API Tokens) from the "Edit Cloudflare Workers" template and add D1: Edit. Also create GitHub environments `staging` and `production`.
+2. **Keep email working when the domain moves**: the Resend records (TXT `resend._domainkey`, CNAME `send` → `send.forge.rmta.net`, CNAME `rsend` → `rsend-apne1.forge.rmta.net`) are in the domain's current DNS. When `linksmyevent.com` moves to Cloudflare, they must be there too (Cloudflare's import usually copies them; Claude can check and add any that are missing).
+3. **Replies to `hello@linksmyevent.com`**: couples reply to that address. Decide where it lands: Resend's inbox (add the pending MX record, `receive-apne1.forge.rmta.net`, priority 10), or a mailbox like Google Workspace or Zoho (their MX records instead; then turn off receiving in Resend).
+4. **GitHub secret** `CLOUDFLARE_API_TOKEN` (Settings → Secrets and variables → Actions → Secrets). Create the token in Cloudflare (My Profile → API Tokens) from the "Edit Cloudflare Workers" template and add D1: Edit. Also create GitHub environments `staging` and `production`. This is the only value GitHub needs.
 5. **Google sign-in** (optional for the beta; the email code works without it): Google Cloud → OAuth client (web), redirect URI `https://api.linksmyevent.com/v1/auth/callback/google` (and the staging one). Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as Secrets on the API workers.
 6. **Cloudflare Access** for `admin.linksmyevent.com` (and `admin.staging.…`), team emails only. Its AUD tag and team domain go into `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in `workers/api/wrangler.toml` (Claude can do this once it exists).
-7. **Outside uptime monitor** (UptimeRobot or Better Stack, free): `https://status.linksmyevent.com/__health?deep=1` every 5 minutes, email alerts.
+7. **Outside uptime monitor**: once the domain is live, Claude can add a Sentry uptime monitor for `https://status.linksmyevent.com/__health?deep=1` (every 5 minutes, alerts by email). UptimeRobot or Better Stack (free) work too.
 8. **Plan (decide)**: Workers Free fits the first couples. A busy wedding page can pass the free KV limit (100,000 reads a day); Workers Paid ($5 a month) removes that worry. Decide before the first big wedding.
 
 Always pick type **Secret**, not Text, when adding values in the dashboard: our deploys reset Text values to what's in the config files. If you have Node.js on a computer, `pnpm secrets staging` / `pnpm secrets production` asks for the same values in a terminal instead.

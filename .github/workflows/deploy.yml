@@ -35,14 +35,10 @@ jobs:
         run: echo "CLOUDFLARE_API_TOKEN is not set; skipping deploy."
       - name: Check everything is filled in
         if: env.CLOUDFLARE_API_TOKEN != ''
-        env:
-          VITE_SENTRY_DSN: ${{ vars.SENTRY_DSN }}
         run: node scripts/preflight.mjs $TARGET
       - name: Deploy workers
         if: env.CLOUDFLARE_API_TOKEN != ''
-        # Public values baked into the apps at build time (repository or environment variables).
         env:
-          VITE_SENTRY_DSN: ${{ vars.SENTRY_DSN }}
           VITE_RELEASE: ${{ github.sha }}
         run: |
           pnpm --filter @linksmyevent/api run deploy:$TARGET

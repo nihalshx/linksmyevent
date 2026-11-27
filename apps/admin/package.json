@@ -7,8 +7,8 @@
     "build": "vite build",
     "preview": "vite preview --port 5174",
     "typecheck": "tsc -p tsconfig.json && tsc -p worker/tsconfig.json",
-    "deploy:staging": "VITE_TURNSTILE_SITE_KEY=0x4AAAAAAGVTTbqKEpvFOiPJ vite build && wrangler deploy --env staging",
-    "deploy:production": "VITE_TURNSTILE_SITE_KEY=0x4AAAAAAGVTTbqKEpvFOiPJ vite build && wrangler deploy --env production"
+    "deploy:staging": "VITE_TURNSTILE_SITE_KEY=0x4AAAAAAGVTTbqKEpvFOiPJ VITE_SENTRY_DSN=https://87dad53a5b4f4fe0e5e4558010b55b87@o4512502315876352.ingest.de.sentry.io/4512502331932752 vite build && wrangler deploy --env staging",
+    "deploy:production": "VITE_TURNSTILE_SITE_KEY=0x4AAAAAAGVTTbqKEpvFOiPJ VITE_SENTRY_DSN=https://87dad53a5b4f4fe0e5e4558010b55b87@o4512502315876352.ingest.de.sentry.io/4512502331932752 vite build && wrangler deploy --env production"
   },
   "dependencies": {
     "@linksmyevent/content": "workspace:*",
