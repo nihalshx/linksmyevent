@@ -83,12 +83,12 @@ simple = { limit = 10, period = 60 }
 [[env.staging.d1_databases]]
 binding = "DB"
 database_name = "lme-staging"
-database_id = "REPLACE_WITH_STAGING_D1_ID"
+database_id = "a7859234-437c-438f-9f7a-8c6a8c89e1c8"
 migrations_dir = "../../packages/db/migrations"
 
 [[env.staging.kv_namespaces]]
 binding = "KV"
-id = "REPLACE_WITH_STAGING_KV_ID"
+id = "680838ed55344c6f8880710f94474c62"
 
 [[env.staging.r2_buckets]]
 binding = "MEDIA"
@@ -131,12 +131,12 @@ simple = { limit = 10, period = 60 }
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "lme-production"
-database_id = "REPLACE_WITH_PRODUCTION_D1_ID"
+database_id = "5d699eff-e040-4a12-ad1e-637293c453d3"
 migrations_dir = "../../packages/db/migrations"
 
 [[env.production.kv_namespaces]]
 binding = "KV"
-id = "REPLACE_WITH_PRODUCTION_KV_ID"
+id = "99fdb7319f914a26bdceb382d2010135"
 
 [[env.production.r2_buckets]]
 binding = "MEDIA"

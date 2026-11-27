@@ -6,20 +6,20 @@ Work through this in order: staging first, then production. Each step says where
 
 1. **Cloudflare**: add `linksmyevent.com` (point the domain's nameservers to Cloudflare). Add a proxied DNS record `*` (AAAA `100::`) so every `<names>.linksmyevent.com` reaches the event page worker.
 2. **Plan (decide):** everything fits Workers Free for the first couples. A busy wedding page can pass the free KV limits (100,000 reads a day); Workers Paid ($5 a month) removes that worry. Decide before the first big wedding.
-3. **Create the storage**, once for staging and once for production (replace `staging` with nothing for production names):
+3. **Storage.** Done on 27 Nov 2026: databases `lme-staging` and `lme-production` (Asia-Pacific) and KV namespaces `lme-staging` and `lme-production`, with their IDs in `workers/api/wrangler.toml` and `workers/render/wrangler.toml`. **Still to do:** turn on R2 in the Cloudflare dashboard (R2 → its free tier asks for a card), then create the four buckets (or ask Claude to):
    ```bash
-   npx wrangler d1 create lme-staging
+   npx wrangler r2 bucket create lme-media-staging --location apac
    ```
    ```bash
-   npx wrangler kv namespace create lme-staging
+   npx wrangler r2 bucket create lme-backups-staging --location apac
    ```
    ```bash
-   npx wrangler r2 bucket create lme-media-staging
+   npx wrangler r2 bucket create lme-media --location apac
    ```
    ```bash
-   npx wrangler r2 bucket create lme-backups-staging
+   npx wrangler r2 bucket create lme-backups --location apac
    ```
-   Paste the D1 `database_id` into `workers/api/wrangler.toml` and the KV `id` into both `workers/api/wrangler.toml` and `workers/render/wrangler.toml` (the same namespace), in the matching `[env.staging]` / `[env.production]` sections. Keep the backups bucket private.
+   Keep all four private.
 4. **Turnstile** (Cloudflare dashboard → Turnstile): one widget for `linksmyevent.com` and its subdomains. Site key → `TURNSTILE_SITE_KEY` in both wrangler files and the GitHub variable `TURNSTILE_SITE_KEY`. Secret key → `wrangler secret put TURNSTILE_SECRET_KEY --env staging` (in `workers/api`).
 5. **Resend** (email): add the domain, add the DNS records it shows (SPF, DKIM), wait for "Verified". API key → `wrangler secret put RESEND_API_KEY --env staging` (in `workers/api`). Emails come from `hello@linksmyevent.com`; make sure that inbox exists, because couples reply to it.
 6. **Google sign-in** (optional for the beta; the email code works without it): Google Cloud → OAuth client (web). Redirect URI `https://api.linksmyevent.com/v1/auth/callback/google` (and the staging one). `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as secrets on `workers/api`.
