@@ -39,7 +39,7 @@ export const softwareApplication = () => ({
     '@type': 'Offer',
     price: '0',
     priceCurrency: 'INR',
-    description: 'Free during beta',
+    description: 'Free plan available',
   },
   publisher: { '@id': `${site.brand.url}/#organization` },
 })

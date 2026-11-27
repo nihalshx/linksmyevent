@@ -86,12 +86,15 @@ docs/          These documents
 
 ## Design system (match the approved designs)
 
-- Fonts: **Plus Jakarta Sans** (400–800) for everything; **Cormorant Garamond italic** only for a few accent words in headings.
-- Colours: ink `#0B0F0D`, muted text `#56605B`, primary green `#0E7A55`, dark green `#0B5E41`, mint `#E9F6F0`, mint accent `#7FD9B0`, surface `#F3F5F4` / `#F6F7F6`, lines `#E6EAE8`, warning `#B45309`, white `#FFFFFF`.
-- Radius: buttons 12–14 px, cards 16–28 px, pills 999 px.
-- Buttons: 46–58 px tall, bold 700. Primary = green; secondary = surface grey; dark = ink.
-- Headings: weight 800, letter-spacing −0.03 to −0.045 em.
+The new look (approved 27 Nov 2026, spec `docs/superpowers/specs/2026-11-27-new-look-design.md`). Light theme only.
+
+- Fonts: **Inter Tight** (400–800) for everything. **Cormorant Garamond** (500–700, italic for a few accent words) only inside wedding templates.
+- Colours: ink `#231815`, muted text `#5F534D`, primary (buttons) `#C2410C` with hover `#A93A0A`, accent orange `#FF8A3D`, logo gradient `#FF9A2E → #FF6600 → #E04500`. Pastels: peach `#FCE6CC`, sky `#D7ECF0`, mint `#DDF0E3`, lilac `#EAE2FA`; sections `#FFF1E6` and `#F4F9F5`. Surface `#FBF8F5` / `#F4EEE9`, lines `#F0E6DF`, white `#FFFFFF`.
+- Status: coming `#DDF0E3` on `#1F5A37`, waiting `#FFF0D1` on `#7A4A00`, not coming `#F7E3E3` on `#8A2B2B`.
+- Shape: buttons and chips are pills (999 px), 46–58 px tall, weight 600; cards 22–30 px radius.
+- Headings: weight 500, letter-spacing −0.04 to −0.045 em.
+- Templates are shown in the owner's real phone photos (screen cut out, live content inside).
 - Couple app on phone: bottom tab bar (Home, Guests, My page, Photos, More). On desktop: left sidebar.
-- Approved design canvas: https://claude.ai/artifact/V5DkSzzFvEjm1jVP2v769G (the owner can export screenshots of any screen into `docs/designs/` for you).
+- Approved design canvas: https://claude.ai/artifact/2tLsBzg7rcX4juNqbLnheP (pages Website, Couple app, Guest pages).
 
 See `docs/04-design-system.md` for components and every screen.

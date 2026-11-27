@@ -14,7 +14,8 @@
     "check:seo": "node scripts/check-site.mjs",
     "check:size": "size-limit",
     "check:links": "linkinator http://localhost:4321 --recurse --skip \"^(?!http://localhost:4321)\"",
-    "check:lighthouse": "lhci autorun"
+    "check:lighthouse": "lhci autorun",
+    "test": "vitest run"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

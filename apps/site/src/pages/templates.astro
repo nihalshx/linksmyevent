@@ -64,7 +64,6 @@ const signUp = (id: string) => `${site.brand.appUrl}/signup?design=${id}`
         <p class="count" aria-live="polite" data-count>
           {templates.length} designs
         </p>
-        {site.beta && <p class="beta-note">Every design is free during the beta, premium ones too.</p>}
       </div>
       <ul class="grid" role="list">
         {templates.map((t) => (
@@ -236,10 +235,6 @@ const signUp = (id: string) => `${site.brand.appUrl}/signup?design=${id}`
   }
   .count {
     color: var(--muted);
-    font-weight: 600;
-  }
-  .beta-note {
-    color: var(--primary-dark);
     font-weight: 600;
   }
   .grid {

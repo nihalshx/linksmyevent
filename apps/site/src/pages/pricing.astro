@@ -4,6 +4,7 @@ import Faq from '../components/Faq.astro'
 import Icon from '../components/Icon.astro'
 import { site } from '../content/site'
 import Base from '../layouts/Base.astro'
+import { formatPrice } from '../lib/prices'
 import { faqPage, organization, softwareApplication } from '../lib/schema-org'
 
 const p = site.pricing
@@ -19,46 +20,25 @@ const p = site.pricing
     <div class="container head">
       <h1>{p.heading}</h1>
       <p class="lede">{p.sub}</p>
-      <div class="beta-card">
-        <div>
-          <span class="price">₹0</span>
-          <span class="price-note">for everything, while the beta lasts</span>
-        </div>
-        <ul role="list">
-          <li>
-            <Icon name="check" size={18} /> Unlimited functions and RSVP replies
-          </li>
-          <li>
-            <Icon name="check" size={18} /> Every design, including premium
-          </li>
-          <li>
-            <Icon name="check" size={18} /> Photos, QR code and WhatsApp reminders
-          </li>
-          <li>
-            <Icon name="check" size={18} /> Plus free for a year after launch
-          </li>
-        </ul>
-        <a class="btn btn-primary btn-lg" href={`${site.brand.appUrl}/signup`}>
-          {site.cta.primary}
-        </a>
-      </div>
     </div>
   </section>
 
   <section class="section plans-sec" aria-labelledby="plans-h">
     <div class="container">
       <div class="section-head">
-        <h2 id="plans-h">{p.plansHeading}</h2>
-        <p class="lede">{p.plansSub}</p>
+        <h2 id="plans-h">{p.compareHeading}</h2>
+        <p class="lede">{p.note}</p>
       </div>
       <ul class="plans" role="list">
         {p.plans.map((plan) => (
-          <li class:list={['plan', 'highlight' in plan && plan.highlight && 'hi']}>
+          <li class:list={['plan', 'badge' in plan && 'hi']}>
             <h3>{plan.name}</h3>
-            <p class="for">{plan.for}</p>
-            <p class="pp">{plan.price}</p>
+            <p class="for">{plan.who}</p>
+            <p class="pp">
+              {formatPrice(plan.monthlyPaise)} {plan.monthlyPaise ? p.perMonth : p.forever}
+            </p>
             <ul role="list">
-              {plan.features.map((f) => (
+              {plan.items.map((f) => (
                 <li>
                   <Icon name="check" size={16} />
                   {f}
@@ -68,13 +48,10 @@ const p = site.pricing
           </li>
         ))}
       </ul>
-      <p class="fine">
-        Plans and limits may change before launch. We will email every beta couple before anything changes.
-      </p>
     </div>
   </section>
 
-  <Faq id="billing" heading="Billing questions" items={p.faq} />
+  <Faq id="billing" heading={p.faqHeading} items={p.faq} />
   <CtaBand />
 </Base>
 
@@ -90,25 +67,6 @@ const p = site.pricing
   .head h1 {
     max-width: 14ch;
   }
-  .beta-card {
-    display: grid;
-    gap: 24px;
-    width: 100%;
-    margin-top: 20px;
-    padding: clamp(24px, 4vw, 40px);
-    border-radius: 28px;
-    background: var(--mint);
-  }
-  @media (min-width: 900px) {
-    .beta-card {
-      grid-template-columns: auto 1fr auto;
-      align-items: center;
-      gap: 48px;
-    }
-  }
-  .beta-card > div {
-    display: grid;
-  }
   .price {
     font-size: clamp(3.5rem, 2.5rem + 4vw, 5rem);
     font-weight: 800;
@@ -119,20 +77,6 @@ const p = site.pricing
   .price-note {
     font-weight: 600;
     color: var(--primary-dark);
-  }
-  .beta-card ul {
-    display: grid;
-    gap: 10px;
-    font-weight: 600;
-  }
-  .beta-card li {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
-  .beta-card li :global(svg) {
-    color: var(--primary);
-    flex: none;
   }
   .plans {
     display: grid;

@@ -1,35 +1,41 @@
 # 04 · Design system and screens
 
-Approved design canvas: https://claude.ai/artifact/V5DkSzzFvEjm1jVP2v769G
-Export each screen as a PNG into `docs/designs/` so Claude Code can look at it while building.
+Approved design canvas (new look, 27 Nov 2026): https://claude.ai/artifact/2tLsBzg7rcX4juNqbLnheP — pages **Website**, **Couple app**, **Guest pages**. Spec: `docs/superpowers/specs/2026-11-27-new-look-design.md`. Light theme only.
 
-## Tokens (`packages/ui/tokens.css`)
+## Tokens
+
+The marketing site carries these in `apps/site/src/styles/global.css`; `packages/ui/tokens.css` (couple app and admin) moves to them in phase B of the launch roadmap.
 
 ```css
 :root {
-  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-accent: 'Cormorant Garamond', Georgia, serif; /* italic, a few heading words only */
+  --font-sans: 'Inter Tight', system-ui, sans-serif;
+  --font-accent: 'Cormorant Garamond', Georgia, serif; /* inside wedding templates only */
 
-  --ink: #0B0F0D;
-  --muted: #56605B;
-  --primary: #0E7A55;
-  --primary-dark: #0B5E41;
-  --mint: #E9F6F0;
-  --mint-accent: #7FD9B0;
-  --surface: #F3F5F4;
-  --surface-2: #F6F7F6;
-  --line: #E6EAE8;
-  --warning: #B45309;
+  --ink: #231815;
+  --muted: #5F534D;
+  --primary: #C2410C;
+  --primary-hover: #A93A0A;
+  --accent: #FF8A3D;
+  --peach: #FCE6CC;
+  --sky: #D7ECF0;
+  --mint: #DDF0E3;
+  --lilac: #EAE2FA;
+  --section: #FFF1E6;
+  --mint-section: #F4F9F5;
+  --surface: #FBF8F5;
+  --surface-2: #F4EEE9;
+  --line: #F0E6DF;
   --white: #FFFFFF;
 
-  --radius-btn: 14px;
-  --radius-card: 22px;
-  --radius-pill: 999px;
-  --shadow-float: 0 12px 32px rgba(11,15,13,.10);
+  --radius-pill: 999px;   /* buttons, chips */
+  --radius-card: 24px;    /* 22–30 px */
+  --shadow-float: 0 18px 40px rgba(35,24,21,.12);
 }
 ```
 
-Type scale: 13 / 15 / 17 / 20 / 28 / 40 / 56 / 66 px. Headings 800 weight, letter-spacing −0.03 to −0.045em. Body 15–19 px, line-height 1.55–1.6.
+Status pills: coming `#DDF0E3`/`#1F5A37`, waiting `#FFF0D1`/`#7A4A00`, not coming `#F7E3E3`/`#8A2B2B`.
+
+Type scale: 13 / 15 / 17 / 20 / 28 / 40 / 58 / 82 px. Headings weight 500, letter-spacing −0.04 to −0.045em. Body 15–19 px, line-height 1.55–1.6.
 
 ## Components (`packages/ui`)
 

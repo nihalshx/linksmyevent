@@ -7,119 +7,173 @@ import type { Occasion } from '@linksmyevent/content'
 export type Ornament =
   'arch' | 'line' | 'toran' | 'kasavu' | 'leaves' | 'stars' | 'flowers' | 'rings' | 'lights' | 'none'
 
+export type CoverId =
+  | 'ivory'
+  | 'marigold'
+  | 'mehendi'
+  | 'royal'
+  | 'chapel'
+  | 'kasavu'
+  | 'noel'
+  | 'balloons'
+  | 'ring'
+  | 'little-star'
+  | 'forever'
+
 export interface TemplateCard {
-  id: string
+  id: CoverId
   name: string
+  /** Short label under the name on cards, e.g. "Wedding", "Onam". */
+  tag: string
   blurb: string
   occasions: readonly Occasion[]
+  /** Premium designs need a paid plan (Plus, Pro or Business); the server enforces it. */
   tier: 'free' | 'premium'
   ornament: Ornament
+  /** Which cover the real-phone preview draws. */
+  cover: CoverId
+  /** Card backdrop tint behind the phone. */
+  tint: string
   /** Colours used to draw the preview; the real palettes live in each template.json. */
   look: { bg: string; ink: string; accent: string; soft: string; display: 'serif' | 'sans' }
   sample: { names: string; line: string }
 }
 
+const card = (t: Omit<TemplateCard, 'cover'>): TemplateCard => ({ ...t, cover: t.id })
+
 export const templates: readonly TemplateCard[] = [
-  {
+  card({
+    id: 'ivory',
+    name: 'Ivory',
+    tag: 'Wedding',
+    blurb: 'Cream and gold, an arched frame and a soft shimmer.',
+    occasions: ['wedding', 'engagement'],
+    tier: 'free',
+    ornament: 'arch',
+    tint: '#F8EBDA',
+    look: { bg: '#FFF9F1', ink: '#2B1C12', accent: '#C9A46A', soft: '#F6ECDD', display: 'serif' },
+    sample: { names: 'Anu & Rahul', line: '14 February 2027, Kochi' },
+  }),
+  card({
+    id: 'marigold',
+    name: 'Marigold',
+    tag: 'Wedding',
+    blurb: 'Marigold garlands, warm orange and falling petals.',
+    occasions: ['wedding', 'engagement'],
+    tier: 'free',
+    ornament: 'toran',
+    tint: '#FFE3BD',
+    look: { bg: '#FFF4E2', ink: '#3A1A08', accent: '#E8891C', soft: '#FFE7C4', display: 'sans' },
+    sample: { names: 'Priya & Karthik', line: '22 January 2027, Chennai' },
+  }),
+  card({
+    id: 'mehendi',
+    name: 'Mehendi',
+    tag: 'Nikah and Walima',
+    blurb: 'Soft green with hanging leaves that sway.',
+    occasions: ['wedding', 'engagement'],
+    tier: 'premium',
+    ornament: 'leaves',
+    tint: '#E1EDD6',
+    look: { bg: '#F3F7EE', ink: '#22301A', accent: '#6E8B4E', soft: '#E3EDD8', display: 'serif' },
+    sample: { names: 'Sara & Imran', line: '5 March 2027, Kozhikode' },
+  }),
+  card({
     id: 'royal',
     name: 'Royal',
-    blurb: 'Maroon and gold, an arched cover and soft falling petals.',
+    tag: 'Wedding',
+    blurb: 'Blush and plum with a turning mandala.',
     occasions: ['wedding', 'engagement'],
     tier: 'premium',
     ornament: 'arch',
-    look: { bg: '#5A1830', ink: '#FBF1E4', accent: '#E2C07A', soft: '#6E2340', display: 'serif' },
-    sample: { names: 'Priya & Rahul', line: '14 February 2027, Kochi' },
-  },
-  {
-    id: 'kerala-kasavu',
-    name: 'Kerala Kasavu',
-    blurb: 'Ivory with a gold kasavu border, like the mundu on the day.',
-    occasions: ['wedding', 'engagement'],
-    tier: 'premium',
-    ornament: 'kasavu',
-    look: { bg: '#FBF6E9', ink: '#3A2A10', accent: '#A87E12', soft: '#F3EAD3', display: 'serif' },
-    sample: { names: 'Anjali & Vishnu', line: '7 May 2027, Thrissur' },
-  },
-  {
+    tint: '#F6DCE5',
+    look: { bg: '#FBF3F6', ink: '#3A1020', accent: '#B0305A', soft: '#F8D5DF', display: 'serif' },
+    sample: { names: 'Meera & Arjun', line: '9 December 2027, Jodhpur' },
+  }),
+  card({
     id: 'chapel',
     name: 'Chapel',
-    blurb: 'Quiet ivory and sage for a church wedding.',
+    tag: 'Church wedding',
+    blurb: 'Quiet white and grey with an arched window.',
     occasions: ['wedding', 'engagement', 'anniversary'],
     tier: 'free',
     ornament: 'line',
-    look: { bg: '#F7F5F0', ink: '#26332B', accent: '#5F7560', soft: '#ECE9E1', display: 'serif' },
-    sample: { names: 'Ann & Joseph', line: '12 June 2027, Kottayam' },
-  },
-  {
-    id: 'temple',
-    name: 'Temple',
-    blurb: 'Saffron, kumkum red and a marigold toran across the top.',
-    occasions: ['wedding', 'engagement'],
-    tier: 'premium',
-    ornament: 'toran',
-    look: { bg: '#FFF4E0', ink: '#5C1A0C', accent: '#B3441A', soft: '#FBE6C4', display: 'serif' },
-    sample: { names: 'Lakshmi & Karthik', line: '22 January 2027, Madurai' },
-  },
-  {
-    id: 'garden',
-    name: 'Garden',
-    blurb: 'Fresh leaves and a light green wash for daytime functions.',
-    occasions: ['wedding', 'engagement', 'baby_shower'],
+    tint: '#E8EDF3',
+    look: { bg: '#FFFFFF', ink: '#1F2430', accent: '#5B6578', soft: '#E6ECF3', display: 'serif' },
+    sample: { names: 'Anna & Thomas', line: '30 April 2027, Kochi' },
+  }),
+  card({
+    id: 'kasavu',
+    name: 'Kasavu',
+    tag: 'Onam',
+    blurb: 'Kerala white and gold with a turning pookalam.',
+    occasions: ['festive'],
     tier: 'free',
-    ornament: 'leaves',
-    look: { bg: '#EEF3EA', ink: '#1F3B2C', accent: '#4D7A50', soft: '#E1EADB', display: 'serif' },
-    sample: { names: 'Sara & Imran', line: '3 March 2027, Bengaluru' },
-  },
-  {
-    id: 'starry',
-    name: 'Starry',
-    blurb: 'A night sky full of twinkling stars for birthdays.',
-    occasions: ['birthday'],
-    tier: 'free',
-    ornament: 'stars',
-    look: { bg: '#14193A', ink: '#F4F1FF', accent: '#FFD66B', soft: '#1F2650', display: 'sans' },
-    sample: { names: 'Aarav turns 5', line: '20 March 2027, Bengaluru' },
-  },
-  {
-    id: 'blossom',
-    name: 'Blossom',
-    blurb: 'Soft pink flowers for baby showers and first birthdays.',
-    occasions: ['baby_shower', 'birthday'],
-    tier: 'free',
-    ornament: 'flowers',
-    look: { bg: '#FDEEEF', ink: '#5B2333', accent: '#B4485F', soft: '#FADDE1', display: 'serif' },
-    sample: { names: 'Meera’s baby shower', line: '9 April 2027, Pune' },
-  },
-  {
-    id: 'silver',
-    name: 'Silver',
-    blurb: 'Charcoal and silver for anniversaries worth celebrating.',
-    occasions: ['anniversary'],
-    tier: 'premium',
-    ornament: 'rings',
-    look: { bg: '#24282E', ink: '#F2F3F5', accent: '#C9CED6', soft: '#2F343B', display: 'serif' },
-    sample: { names: 'Anita & Raj, 25 years', line: '18 November 2027, Delhi' },
-  },
-  {
-    id: 'festive',
-    name: 'Festive',
-    blurb: 'Deep red and warm lights for Diwali, Onam, Christmas and Eid.',
+    ornament: 'kasavu',
+    tint: '#F4EAD2',
+    look: { bg: '#FFFDF7', ink: '#2B1C12', accent: '#C9A13A', soft: '#F7EEDA', display: 'serif' },
+    sample: { names: 'Onam Sadhya', line: '12 September 2027, Kottayam' },
+  }),
+  card({
+    id: 'noel',
+    name: 'Noel',
+    tag: 'Christmas',
+    blurb: 'A green wreath, red berries and drifting stars.',
     occasions: ['festive'],
     tier: 'free',
     ornament: 'lights',
-    look: { bg: '#6E1220', ink: '#FFF3E3', accent: '#F2B544', soft: '#821A2A', display: 'serif' },
-    sample: { names: 'Diwali at the Menons', line: '29 October 2027, Mumbai' },
-  },
-  {
-    id: 'minimal',
-    name: 'Minimal',
-    blurb: 'Clean white and bold type that suits any occasion.',
-    occasions: ['wedding', 'engagement', 'birthday', 'baby_shower', 'anniversary', 'festive', 'other'],
+    tint: '#F6E1DC',
+    look: { bg: '#FFFBF5', ink: '#2A1A14', accent: '#9E1B32', soft: '#F8E8E4', display: 'serif' },
+    sample: { names: 'Christmas dinner', line: '25 December, Kottayam' },
+  }),
+  card({
+    id: 'balloons',
+    name: 'Balloons',
+    tag: 'Birthday',
+    blurb: 'Pastel balloons that float and soft confetti.',
+    occasions: ['birthday'],
     tier: 'free',
+    ornament: 'stars',
+    tint: '#FBE1EE',
+    look: { bg: '#FFF7FB', ink: '#2E1A2A', accent: '#B83280', soft: '#FCE4F1', display: 'sans' },
+    sample: { names: 'Ira turns 1', line: '17 January, Bengaluru' },
+  }),
+  card({
+    id: 'ring',
+    name: 'Ring',
+    tag: 'Engagement',
+    blurb: 'Lilac and a sparkling ring for the big yes.',
+    occasions: ['engagement'],
+    tier: 'premium',
+    ornament: 'rings',
+    tint: '#E9E2FA',
+    look: { bg: '#F7F5FF', ink: '#241A3A', accent: '#7A63C9', soft: '#EAE2FA', display: 'serif' },
+    sample: { names: 'Divya & Rohan', line: '3 October 2027, Mumbai' },
+  }),
+  card({
+    id: 'little-star',
+    name: 'Little star',
+    tag: 'Baby shower',
+    blurb: 'Sky blue with little gold stars.',
+    occasions: ['baby_shower'],
+    tier: 'free',
+    ornament: 'stars',
+    tint: '#DDEFF6',
+    look: { bg: '#F3FAFD', ink: '#16303A', accent: '#3E8FB0', soft: '#D7ECF0', display: 'sans' },
+    sample: { names: 'Baby shower', line: '20 June 2027, Pune' },
+  }),
+  card({
+    id: 'forever',
+    name: 'Forever',
+    tag: 'Anniversary',
+    blurb: 'Warm cream with a big golden number.',
+    occasions: ['anniversary'],
+    tier: 'premium',
     ornament: 'none',
-    look: { bg: '#FFFFFF', ink: '#111814', accent: '#0E7A55', soft: '#F3F5F4', display: 'sans' },
-    sample: { names: 'Nisha & Dev', line: '1 December 2027, Goa' },
-  },
+    tint: '#FBE5D8',
+    look: { bg: '#FFF8F2', ink: '#2B1C12', accent: '#C2410C', soft: '#FFE9DF', display: 'serif' },
+    sample: { names: 'Joseph & Mary', line: '1 May 2027, Kochi' },
+  }),
 ]
 
 export const occasionFilters: readonly { id: Occasion | 'all'; label: string }[] = [
