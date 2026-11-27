@@ -23,7 +23,8 @@
     "staff": "pnpm --filter @linksmyevent/db --silent admin staff",
     "flag": "pnpm --filter @linksmyevent/db --silent admin flag",
     "template:upload": "pnpm --filter @linksmyevent/template-kit upload",
-    "preflight": "node scripts/preflight.mjs"
+    "preflight": "node scripts/preflight.mjs",
+    "secrets": "node scripts/secrets.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

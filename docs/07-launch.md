@@ -20,14 +20,21 @@ Work through this in order: staging first, then production. Each step says where
    npx wrangler r2 bucket create lme-backups --location apac
    ```
    Keep all four private.
-4. **Turnstile** (Cloudflare dashboard → Turnstile): one widget for `linksmyevent.com` and its subdomains. Site key → `TURNSTILE_SITE_KEY` in both wrangler files and the GitHub variable `TURNSTILE_SITE_KEY`. Secret key → `wrangler secret put TURNSTILE_SECRET_KEY --env staging` (in `workers/api`).
-5. **Resend** (email): add the domain, add the DNS records it shows (SPF, DKIM), wait for "Verified". API key → `wrangler secret put RESEND_API_KEY --env staging` (in `workers/api`). Emails come from `hello@linksmyevent.com`; make sure that inbox exists, because couples reply to it.
-6. **Google sign-in** (optional for the beta; the email code works without it): Google Cloud → OAuth client (web). Redirect URI `https://api.linksmyevent.com/v1/auth/callback/google` (and the staging one). `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as secrets on `workers/api`.
-7. **Secrets of our own**, in `workers/api` for each environment: `BETTER_AUTH_SECRET`, `IP_HASH_SALT`, `STAFF_SECRET_KEY`, each a fresh random value:
+4. **Turnstile** (Cloudflare dashboard → Turnstile): one widget for `linksmyevent.com` and its subdomains. Site key → `TURNSTILE_SITE_KEY` in both wrangler files and the GitHub variable `TURNSTILE_SITE_KEY`. Secret key: step 8.
+5. **Resend** (email): add the domain, add the DNS records it shows (SPF, DKIM), wait for "Verified". Make one API key per environment with "Sending access" only (step 8). Emails come from `hello@linksmyevent.com`; make sure that inbox exists, because couples reply to it.
+6. **Google sign-in** (optional for the beta; the email code works without it): Google Cloud → OAuth client (web). Redirect URI `https://api.linksmyevent.com/v1/auth/callback/google` (and the staging one). Client ID and secret: step 8.
+7. **Sentry**: one project. Turn on email alerts for new issues. Add its DSN in GitHub as the **variable** `SENTRY_DSN` (Settings → Secrets and variables → Actions → Variables; a variable, not a secret: the apps' builds read `vars.SENTRY_DSN`, and the DSN is public anyway).
+8. **Worker secrets**, once per environment. This works before the first deploy: if a Worker doesn't exist yet, it's created empty and the first deploy keeps its secrets.
    ```bash
-   openssl rand -base64 32
+   npx wrangler login
    ```
-8. **Sentry**: one project; its DSN as the secret `SENTRY_DSN` on `workers/api` and `workers/render`, and the GitHub variable `SENTRY_DSN`. Turn on email alerts for new issues.
+   ```bash
+   pnpm secrets staging
+   ```
+   ```bash
+   pnpm secrets production
+   ```
+   It generates our own keys (`BETTER_AUTH_SECRET`, `IP_HASH_SALT`, `STAFF_SECRET_KEY`) and sends them straight to Cloudflare, then asks for the Resend API key, Turnstile secret key, Sentry DSN and Google client ID and secret, with hidden typing. Press Enter to skip one and run it again later. A secret that's already set is never replaced (a new `BETTER_AUTH_SECRET` would sign everyone out; a new `STAFF_SECRET_KEY` would lock the team out of 2-step login). To change one on purpose: `npx wrangler secret put <NAME> --env <env>` in `workers/api` or `workers/render`. These go to Cloudflare, not GitHub: the Workers read them there.
 9. **Cloudflare Access** for `admin.linksmyevent.com` (and `admin.staging.…`): team emails only. Its AUD tag and team domain go into `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in `workers/api/wrangler.toml`.
 10. **GitHub** (repository settings): secrets `CLOUDFLARE_API_TOKEN` (create it from Cloudflare's "Edit Cloudflare Workers" template and add D1: Edit) and `CLOUDFLARE_ACCOUNT_ID`; environments `staging` and `production`.
 11. **Outside uptime monitor** (UptimeRobot or Better Stack, free): `https://status.linksmyevent.com/__health?deep=1` every 5 minutes, email alerts.
