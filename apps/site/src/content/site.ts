@@ -382,9 +382,9 @@ export const site = {
 
   pricing: {
     seo: {
-      title: 'Pricing: start free, upgrade when you need more | Linksmyevent',
+      title: 'Pricing: start free, upgrade any time | Linksmyevent',
       description:
-        'Start free with one page. Plus, Pro and Business add every design, unlimited replies, more photos, your own domain and co-editors. Pay with UPI, card or net banking.',
+        'Start free with one page. Paid plans add every design, unlimited replies, more photos, your own domain and co-editors. Pay by UPI, card or net banking.',
     },
     heading: 'Start free. Upgrade when you need more.',
     sub: 'Every plan includes the invitation, functions, maps, countdown and replies. No card needed to start.',

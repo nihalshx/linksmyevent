@@ -1,106 +1,161 @@
 ---
 import { site } from '../content/site'
-import Logo from './Logo.astro'
 
+const f = site.footer
 const year = new Date().getFullYear()
-const groups = [
-  {
-    title: 'Product',
-    links: [
-      { label: 'Designs', href: '/templates' },
-      { label: 'Pricing', href: '/pricing' },
-      { label: 'How it works', href: '/#how-it-works' },
-      { label: 'Questions', href: '/#questions' },
-    ],
-  },
-  {
-    title: 'Company',
-    links: [
-      { label: 'Contact', href: '/contact' },
-      { label: 'Privacy', href: '/privacy' },
-      { label: 'Terms', href: '/terms' },
-    ],
-  },
-]
 ---
 
-<footer class="footer on-dark">
-  <div class="container grid">
-    <div class="brand">
-      <Logo tone="white" />
-      <p>{site.brand.tagline}.</p>
-      <a class="mail" href={`mailto:${site.brand.email}`}>
-        {site.brand.email}
-      </a>
+<footer class="footer">
+  <div class="container top">
+    <div class="hello">
+      <p class="heading">{f.heading}</p>
+      <div class="mail">
+        <a class="round" href={`mailto:${site.brand.email}`} aria-label={f.writeToUs}>
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M7 17L17 7M9 7h8v8"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </a>
+        <a class="email" href={`mailto:${site.brand.email}`}>
+          {site.brand.email}
+        </a>
+      </div>
     </div>
-    {groups.map((g) => (
-      <nav aria-label={g.title}>
-        <h2>{g.title}</h2>
-        <ul role="list">
-          {g.links.map((l) => (
-            <li>
-              <a href={l.href}>{l.label}</a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    ))}
+    <div class="cols">
+      {f.columns.map((c) => (
+        <nav aria-label={c.title}>
+          <h2>{c.title}</h2>
+          <ul role="list">
+            {c.links.map((l) => (
+              <li>
+                <a href={l.href}>{l.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+    </div>
   </div>
-  <div class="container base">
-    <p>
-      © {year} Linksmyevent. {site.footer.note}
-    </p>
+  <div class="container sign" aria-hidden="true">
+    <img
+      src="/brand/me-logo-toplight-loop.svg"
+      alt=""
+      width="190"
+      height="110"
+      loading="lazy"
+      decoding="async"
+    />
+    <p class="word">linksmyevent</p>
   </div>
+  <p class="container rights">
+    © {year} {site.brand.name}. {f.rights} {f.note}
+  </p>
 </footer>
 
 <style>
   .footer {
-    background: var(--ink);
-    color: #c3cdc8;
-    padding-top: 64px;
-    font-size: var(--fs-sm);
+    overflow: hidden;
+    padding: 72px 0 32px;
+    background: var(--white);
   }
-  .grid {
-    display: grid;
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
     gap: 40px;
-    grid-template-columns: 1fr;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--line);
   }
-  @media (min-width: 720px) {
-    .grid {
-      grid-template-columns: 2fr 1fr 1fr;
-    }
+  .hello {
+    flex: 1 1 360px;
+    min-width: 0;
   }
-  .brand p {
-    margin: 12px 0 8px;
-    max-width: 22rem;
+  .heading {
+    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 1.875rem);
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    max-width: 14em;
   }
   .mail {
-    color: var(--mint-accent);
-    font-weight: 600;
-    text-underline-offset: 3px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 26px;
   }
-  h2 {
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    letter-spacing: 0;
+  .round {
+    width: 64px;
+    height: 64px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--primary);
     color: var(--white);
-    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1),
+      background-color 0.2s;
   }
-  ul a {
+  .round:hover {
+    background: var(--primary-hover);
+    transform: rotate(-45deg) scale(1.06);
+  }
+  .email {
+    font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px 56px;
+  }
+  .cols h2 {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0;
+    margin-bottom: 6px;
+  }
+  .cols a {
     display: inline-flex;
     align-items: center;
     min-height: 40px;
-    color: #c3cdc8;
+    font-size: var(--fs-sm);
+    color: var(--muted);
     text-decoration: none;
   }
-  ul a:hover {
-    color: var(--white);
+  .cols a:hover {
+    color: var(--primary);
   }
-  .base {
-    margin-top: 48px;
-    padding-block: 24px 32px;
-    border-top: 1px solid #23302a;
-    color: #95a29c;
+  .sign {
+    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .sign img {
+    width: clamp(120px, 14vw, 190px);
+    height: auto;
+    margin-bottom: 8px;
+  }
+  .word {
+    font-size: min(15vw, 14.25rem);
+    line-height: 0.85;
+    font-weight: 600;
+    letter-spacing: -0.065em;
+    white-space: nowrap;
+  }
+  .rights {
+    margin-top: 28px;
+    text-align: center;
     font-size: var(--fs-xs);
+    color: var(--muted);
   }
 </style>
