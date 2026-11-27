@@ -2,7 +2,7 @@ import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@ta
 import { reportError, startBrowserMonitoring } from '@linksmyevent/monitoring'
 import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createBrowserRouter, RouterProvider } from 'react-router'
+import { createBrowserRouter, Navigate, RouterProvider, useLocation } from 'react-router'
 import { RequireAuth, Shell } from './components/Shell'
 import { Loading, ToastProvider } from '@linksmyevent/ui'
 import { RouteCrash } from './components/RouteCrash'
@@ -23,11 +23,19 @@ const More = lazy(() => import('./routes/More'))
 
 const page = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>
 
+// The website's "Start free" and "Use it" buttons link to /signup (?design=, ?plan=). Signing in
+// and signing up are the same screen, so send them there with the query kept.
+function SignUp() {
+  const { search } = useLocation()
+  return <Navigate to={{ pathname: '/signin', search }} replace />
+}
+
 // One boundary for every screen: a crash shows a calm page and is reported (task 1.24).
 const router = createBrowserRouter([
   {
     errorElement: <RouteCrash />,
     children: [
+      { path: '/signup', element: <SignUp /> },
       { path: '/signin', element: <SignIn /> },
       { path: '/signin/code', element: <SignInCode /> },
       {

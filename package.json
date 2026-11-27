@@ -20,6 +20,7 @@
     "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
     "e2e": "node e2e/couple-flow.mjs",
     "e2e:admin": "node e2e/admin-flow.mjs",
+    "e2e:signup": "node e2e/signup-link.mjs",
     "staff": "pnpm --filter @linksmyevent/db --silent admin staff",
     "flag": "pnpm --filter @linksmyevent/db --silent admin flag",
     "template:upload": "pnpm --filter @linksmyevent/template-kit upload",
