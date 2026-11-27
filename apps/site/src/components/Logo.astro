@@ -12,7 +12,7 @@ const width = Math.round((size * 1233) / 704)
 const gid = 'lme-g-' + Math.random().toString(36).slice(2, 8)
 const fill = `url(#${gid})`
 const Tag = link ? 'a' : 'span'
-const attrs = link ? { href: '/', 'aria-label': 'Linksmyevent home' } : { 'aria-hidden': 'true' }
+const attrs = link ? { href: '/', 'aria-label': 'Linksmyevent home' } : { 'aria-hidden': 'true' as const }
 ---
 
 <Tag class:list={['mark', cls]} {...attrs}>
