@@ -5,7 +5,8 @@ import RealPhone from '../RealPhone.astro'
 import TemplateCover from '../TemplateCover.astro'
 
 const h = site.hero
-const words = (line: string) => line.split(' ')
+let wi = 0
+const words = (line: string) => line.split(' ').map((w) => ({ w, i: wi++ }))
 ---
 
 <section class="hero" aria-labelledby="hero-h">
@@ -18,8 +19,8 @@ const words = (line: string) => line.split(' ')
       </span>
       <h1 id="hero-h">
         <span class="line">
-          {words(h.headline[0]).map((w) => (
-            <span class="w" data-hero-word>
+          {words(h.headline[0]).map(({ w, i }) => (
+            <span class="w" style={`--i:${i}`}>
               {w}
             </span>
           ))}
@@ -30,15 +31,15 @@ const words = (line: string) => line.split(' ')
           </span>
         </span>
         <span class="line">
-          {words(h.headline[1]).map((w) => (
-            <span class="w" data-hero-word>
+          {words(h.headline[1]).map(({ w, i }) => (
+            <span class="w" style={`--i:${i}`}>
               {w}
             </span>
           ))}
         </span>
         <span class="line">
-          {words(h.headline[2]).map((w) => (
-            <span class="w" data-hero-word>
+          {words(h.headline[2]).map(({ w, i }) => (
+            <span class="w" style={`--i:${i}`}>
               {w}
             </span>
           ))}
@@ -72,8 +73,8 @@ const words = (line: string) => line.split(' ')
               </svg>
             </span>
           </span>
-          {words(h.headline[3]).map((w) => (
-            <span class="w" data-hero-word>
+          {words(h.headline[3]).map(({ w, i }) => (
+            <span class="w" style={`--i:${i}`}>
               {w}
             </span>
           ))}
@@ -228,15 +229,17 @@ const words = (line: string) => line.split(' ')
     white-space: nowrap;
   }
   .tag-a {
+    --r: -4deg;
     background: var(--white);
     box-shadow: 0 6px 16px rgba(35, 24, 21, 0.1);
-    transform: rotate(-4deg);
+    transform: rotate(var(--r));
     margin-bottom: 14px;
   }
   .tag-b {
+    --r: 4deg;
     background: var(--peach);
     color: #8a3208;
-    transform: rotate(4deg);
+    transform: rotate(var(--r));
     margin-top: 14px;
   }
   @media (min-width: 900px) {
@@ -245,14 +248,14 @@ const words = (line: string) => line.split(' ')
       left: -34px;
       top: -18px;
       margin: 0;
-      transform: rotate(-6deg);
+      --r: -6deg;
     }
     .tag-b {
       position: absolute;
       right: -40px;
       bottom: -14px;
       margin: 0;
-      transform: rotate(5deg);
+      --r: 5deg;
     }
   }
   .sub {
@@ -324,6 +327,61 @@ const words = (line: string) => line.split(' ')
       --phone-w: 264;
       margin-left: -132px;
       top: 4px;
+    }
+  }
+  /* Entrance: plain CSS so it starts with the first paint (GSAP arrives later and only adds the float).
+     Words start at 1% opacity so the headline still counts as painted for Largest Contentful Paint. */
+  @media (prefers-reduced-motion: no-preference) {
+    .w {
+      animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-delay: calc(var(--i) * 55ms);
+    }
+    [data-hero-pop] {
+      animation: pop 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) 0.55s both;
+    }
+    .tag-b {
+      animation-delay: 0.8s;
+    }
+    [data-hero-rise] {
+      animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s both;
+    }
+    .ctas {
+      animation-delay: 0.45s;
+    }
+    .spot {
+      animation: up 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both;
+    }
+    .spot-tilt-left {
+      animation-delay: 0.62s;
+    }
+    .spot-tilt-right {
+      animation-delay: 0.74s;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0.01;
+      transform: translateY(40%);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.4) rotate(-12deg);
+    }
+    70% {
+      opacity: 1;
+      transform: scale(1.08) rotate(calc(var(--r, 0deg) + 3deg));
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) rotate(var(--r, 0deg));
+    }
+  }
+  @keyframes up {
+    from {
+      opacity: 0;
+      transform: translateY(60px);
     }
   }
 </style>

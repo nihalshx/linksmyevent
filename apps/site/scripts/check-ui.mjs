@@ -163,6 +163,74 @@ check('keyboard', async () => {
   await page.close()
 })
 
+/** Review Focus 3: no long task or frame gap over 50 ms while the page animates and scrolls, CPU slowed 4×. */
+for (const [label, viewport] of [
+  ['phone', { width: 390, height: 844 }],
+  ['computer', { width: 1440, height: 900 }],
+]) {
+  check(`smooth-${label}`, async () => {
+    const ctx = await browser.newContext({ viewport })
+    const page = await ctx.newPage()
+    const cdp = await ctx.newCDPSession(page)
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+    await page.addInitScript(() => {
+      const w = window
+      w.__long = []
+      w.__gaps = []
+      w.__from = Infinity
+      new PerformanceObserver((list) =>
+        list.getEntries().forEach((e) => w.__long.push([e.startTime, e.duration])),
+      ).observe({ type: 'longtask', buffered: true })
+      let last = 0
+      const tick = (t) => {
+        if (last && t > w.__from) w.__gaps.push([t, t - last])
+        last = t
+        requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    })
+    // JANK=1 plants a 120 ms freeze mid-scroll, to prove this check catches stutter.
+    if (process.env.JANK)
+      await page.addInitScript(() =>
+        setTimeout(() => {
+          const t = performance.now()
+          while (performance.now() - t < 120);
+        }, 4500),
+      )
+    await page.goto(BASE + '/', { waitUntil: 'load' })
+    await page.waitForTimeout(1500) // first paint work and the idle-loaded animation script
+    await page.evaluate(() => (window.__from = performance.now() + 500))
+    // Scroll the whole page over about 6 s, like a visitor reading it.
+    await page.evaluate(
+      () =>
+        new Promise((done) => {
+          const end = document.documentElement.scrollHeight - innerHeight
+          const start = performance.now()
+          const step = (t) => {
+            const p = Math.min(1, (t - start) / 6000)
+            scrollTo(0, end * p)
+            p < 1 ? requestAnimationFrame(step) : done()
+          }
+          requestAnimationFrame(step)
+        }),
+    )
+    const { long, gaps } = await page.evaluate(() => ({
+      long: window.__long.filter(([t]) => t > window.__from),
+      gaps: window.__gaps.filter(([, g]) => g > 50),
+    }))
+    const worstGap = gaps.reduce((m, [, g]) => Math.max(m, g), 0)
+    const worstLong = long.reduce((m, [, d]) => Math.max(m, d), 0)
+    console.log(
+      `  ${label}: ${long.length} long tasks (worst ${worstLong.toFixed(0)} ms), ${gaps.length} frame gaps over 50 ms (worst ${worstGap.toFixed(0)} ms)`,
+    )
+    if (long.some(([, d]) => d > 50))
+      fail(`smooth-${label}`, `${long.length} long task(s), worst ${worstLong.toFixed(0)} ms`)
+    if (gaps.length)
+      fail(`smooth-${label}`, `${gaps.length} frame gap(s) over 50 ms, worst ${worstGap.toFixed(0)} ms`)
+    await ctx.close()
+  })
+}
+
 for (const c of checks) {
   if (ONLY && !ONLY.includes(c.name)) continue
   try {
