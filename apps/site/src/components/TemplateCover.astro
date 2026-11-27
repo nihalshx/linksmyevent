@@ -1,0 +1,105 @@
+---
+/**
+ * The first screen of each design, as it looks on a guest's phone. Drawn from the approved canvas covers.
+ * Animations play only while the phone is on screen (class "is-live", set by scripts/live-covers.ts)
+ * and never for visitors who asked for reduced motion.
+ */
+import type { CoverId } from '../content/templates'
+import ivory from './covers/ivory.html?raw'
+import marigold from './covers/marigold.html?raw'
+import mehendi from './covers/mehendi.html?raw'
+import royal from './covers/royal.html?raw'
+import chapel from './covers/chapel.html?raw'
+import kasavu from './covers/kasavu.html?raw'
+import noel from './covers/noel.html?raw'
+import balloons from './covers/balloons.html?raw'
+import ring from './covers/ring.html?raw'
+import little_star from './covers/little-star.html?raw'
+import forever from './covers/forever.html?raw'
+
+interface Props {
+  id: CoverId
+}
+const covers: Record<CoverId, string> = {
+  ivory,
+  marigold,
+  mehendi,
+  royal,
+  chapel,
+  kasavu,
+  noel,
+  balloons,
+  ring,
+  'little-star': little_star,
+  forever,
+}
+---
+
+<div class="cover" data-cover set:html={covers[Astro.props.id]} />
+
+<style is:global>
+  .cover {
+    position: absolute;
+    inset: 0;
+  }
+  .cover .cv-fall {
+    position: absolute;
+    top: 0;
+  }
+  .cover .cv-shine {
+    background: linear-gradient(90deg, var(--acc), #fff4d6 50%, var(--acc));
+  }
+  .cover .cv-sway {
+    transform-origin: 50% 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .is-live .cv-fall {
+      animation: cv-fall 9s linear infinite;
+    }
+    .is-live .cv-spin {
+      animation: cv-spin 60s linear infinite;
+    }
+    .is-live .cv-sway {
+      animation: cv-sway 5s ease-in-out infinite;
+    }
+    .is-live .cv-rise {
+      animation: cv-rise 6s ease-in-out infinite;
+    }
+  }
+  @keyframes cv-fall {
+    0% {
+      transform: translateY(-30px) rotate(0deg);
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(860px) rotate(360deg);
+      opacity: 0;
+    }
+  }
+  @keyframes cv-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes cv-sway {
+    0%,
+    100% {
+      transform: rotate(-3deg);
+    }
+    50% {
+      transform: rotate(3deg);
+    }
+  }
+  @keyframes cv-rise {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-14px);
+    }
+  }
+</style>

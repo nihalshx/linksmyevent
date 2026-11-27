@@ -1,0 +1,130 @@
+---
+/**
+ * One of the owner's phone photos with live content inside the cut-out screen (docs: spec "Assets").
+ * The phone is sized by the CSS variable --w (pixels, unitless), so a parent can change it per screen width.
+ * The default slot is laid out on the real 393×852 screen.
+ */
+import { phones, SCREEN, type PhoneKind } from '../content/phones'
+
+interface Props {
+  kind: PhoneKind
+  /** Default width in px; a parent can override it with the CSS variable --phone-w (unitless). */
+  width: number
+  /** Describe the screen for screen readers; leave out for decoration. */
+  label?: string
+  bg?: string
+  fg?: string
+  /** Load the frame eagerly (first screen only). */
+  priority?: boolean
+  class?: string
+}
+const { kind, width, label, bg = '#FFFFFF', fg = '#231815', priority = false, class: cls } = Astro.props
+const f = phones[kind]
+const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' as const }
+---
+
+<div class:list={['phone', cls]} style={`--w:var(--phone-w, ${width});--fw:${f.w};--fh:${f.h}`} {...a11y}>
+  <div class="frame" style={`width:${f.w}px;height:${f.h}px`}>
+    <div
+      class="screen"
+      style={`left:${-f.dx}px;top:${-f.dy}px;width:${SCREEN.w}px;height:${SCREEN.h}px;transform:matrix3d(${f.matrix3d})`}
+    >
+      <div class="clip" style={`background:${bg}`}>
+        <div class="inner" style={`width:${SCREEN.w}px;height:${SCREEN.h}px`}>
+          <div class="status" style={`color:${fg}`}>
+            <span>9:41</span>
+            <svg width="44" height="12" viewBox="0 0 44 12">
+              <path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3.5H9zM13 11h2V1h-2z" fill="currentColor"></path>
+              <rect
+                x="19.5"
+                y=".5"
+                width="21"
+                height="11"
+                rx="3"
+                fill="none"
+                stroke="currentColor"
+                opacity=".4"
+              ></rect>
+              <rect x="21" y="2" width="16" height="8" rx="2" fill="currentColor"></rect>
+            </svg>
+          </div>
+          <slot />
+          <span class="island"></span>
+        </div>
+      </div>
+    </div>
+    <img
+      src={f.src}
+      alt=""
+      width={f.w}
+      height={f.h}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      decoding="async"
+    />
+  </div>
+</div>
+
+<style>
+  .phone {
+    position: relative;
+    width: calc(var(--w) * 1px);
+    height: calc(var(--w) * var(--fh) / var(--fw) * 1px);
+    flex: none;
+  }
+  .frame {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: scale(calc(var(--w) / var(--fw)));
+    transform-origin: 0 0;
+  }
+  .screen {
+    position: absolute;
+    transform-origin: 0 0;
+  }
+  .clip {
+    position: absolute;
+    inset: -6px;
+    border-radius: 61px;
+    overflow: hidden;
+  }
+  .inner {
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    overflow: hidden;
+  }
+  .status {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 54px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 34px 0 40px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: var(--font-sans);
+  }
+  .island {
+    position: absolute;
+    z-index: 6;
+    left: 50%;
+    top: 11px;
+    width: 126px;
+    height: 37px;
+    margin-left: -63px;
+    border-radius: 20px;
+    background: #000;
+  }
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    pointer-events: none;
+  }
+</style>
