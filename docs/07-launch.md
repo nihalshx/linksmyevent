@@ -21,7 +21,13 @@ Work through this in order: staging first, then production. Each step says where
    - Add a proxied `*` record (AAAA `100::`) so every `<names>.linksmyevent.com` reaches the event page Worker.
    - Optional: remove `_domainconnect` (a GoDaddy leftover).
 2. **Replies to `hello@linksmyevent.com`**: couples reply to that address. Decide where it lands: Resend's inbox (add the pending MX record, `receive-apne1.forge.rmta.net`, priority 10), or a mailbox like Google Workspace or Zoho (their MX records instead; then turn off receiving in Resend).
-3. **GitHub secret** `CLOUDFLARE_API_TOKEN` (Settings → Secrets and variables → Actions → Secrets). Create the token in Cloudflare (My Profile → API Tokens) from the "Edit Cloudflare Workers" template and add D1: Edit. Also create GitHub environments `staging` and `production`. This is the only value GitHub needs.
+3. **GitHub secret** `CLOUDFLARE_API_TOKEN`, the only value GitHub needs. Use an **account** token (it keeps working if a person's login changes):
+   - Cloudflare → Manage account → **Account API tokens** → Create token → template **Edit Cloudflare Workers** → Use template.
+   - Permissions: keep the template's rows and **+ Add more** → Account · **D1** · **Edit** (deploys apply database migrations).
+   - Account Resources: this account. Zone Resources: **Specific zone → linksmyevent.com** (needed to attach `app.`, `api.`, `admin.` and the event page addresses).
+   - Continue to summary → Create token → **Copy** (it's shown once).
+   - GitHub → `nihalshx/linksmyevent` → Settings → Secrets and variables → Actions → **New repository secret**: name `CLOUDFLARE_API_TOKEN`, paste, Add secret. Never paste it into a chat or a file.
+   - The `staging` and `production` environments are created by the first Deploy run; nothing to make by hand.
 4. **Google sign-in** (optional for the beta; the email code works without it): Google Cloud → OAuth client (web), redirect URI `https://api.linksmyevent.com/v1/auth/callback/google` (and the staging one). Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as Secrets on the API workers.
 5. **Cloudflare Access** for `admin.linksmyevent.com` (and `admin.staging.…`), team emails only. Its AUD tag and team domain go into `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in `workers/api/wrangler.toml` (Claude can do this once it exists).
 6. **Outside uptime monitor**: once the domain is live, Claude can add a Sentry uptime monitor for `https://status.linksmyevent.com/__health?deep=1` (every 5 minutes, alerts by email). UptimeRobot or Better Stack (free) work too.

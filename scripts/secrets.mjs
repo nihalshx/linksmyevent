@@ -161,11 +161,6 @@ rl.close()
 console.log(
   `\n${done.length} set${skipped.length ? `, ${skipped.length} skipped: ${skipped.join(', ')}` : ''}.`,
 )
-if (typed.SENTRY_DSN || have.api.has('SENTRY_DSN')) {
-  console.log(
-    'Also add the Sentry DSN in GitHub: Settings → Secrets and variables → Actions → Variables → SENTRY_DSN (a variable, not a secret).',
-  )
-}
 console.log(
   `Check everything with: pnpm preflight ${target} (with CLOUDFLARE_API_TOKEN set, it checks secrets too).`,
 )
