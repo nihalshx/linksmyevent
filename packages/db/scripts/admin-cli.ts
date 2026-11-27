@@ -4,6 +4,7 @@
  *
  *   pnpm staff add you@example.com super_admin --env production
  *   pnpm staff remove someone@example.com --env production
+ *   pnpm staff reset-2step someone@example.com --env production   (lost phone, or start again)
  *   pnpm staff list --env production
  *   pnpm flag set beta_unlimited on --env production
  *   pnpm flag list --env production
@@ -50,6 +51,22 @@ ON CONFLICT(user_id) DO UPDATE SET role = excluded.role;`,
     `DELETE FROM staff WHERE user_id IN (SELECT id FROM users WHERE lower(email) = lower(${sqlValue(email)}));`,
   )
   console.log(`${email} is no longer on the team on ${where}.`)
+} else if (area === 'staff' && command === 'reset-2step') {
+  // A lost phone, or starting again: the next time they open admin it shows a new QR code.
+  const [email] = rest
+  if (!email) fail('Usage: pnpm staff reset-2step <email> [--env production]')
+  const [row] = d1Query<{ id: string }>(
+    target,
+    `SELECT s.id FROM staff s JOIN users u ON u.id = s.user_id WHERE lower(u.email) = lower(${sqlValue(email)})`,
+  )
+  if (!row) fail(`${email} isn't on the team on ${where}.`)
+  d1Run(
+    target,
+    `UPDATE staff SET two_factor_enabled = 0, totp_secret = NULL, totp_last_step = NULL WHERE id = ${sqlValue(row!.id)};`,
+  )
+  console.log(
+    `2-step login is reset for ${email} on ${where}. They delete the old entry in their authenticator app, open admin and scan the new QR code.`,
+  )
 } else if (area === 'staff' && command === 'list') {
   const rows = d1Query<{ email: string; role: string; two_step: number }>(
     target,
@@ -81,5 +98,7 @@ ON CONFLICT(key) DO UPDATE SET enabled = excluded.enabled;`,
     rows.length ? rows.map((r) => `${r.enabled ? 'on ' : 'off'} ${r.key}`).join('\n') : 'No flags yet.',
   )
 } else {
-  fail('Use: pnpm staff add|remove|list …, or pnpm flag set|list … (add --env staging or --env production).')
+  fail(
+    'Use: pnpm staff add|remove|reset-2step|list …, or pnpm flag set|list … (add --env staging or --env production).',
+  )
 }

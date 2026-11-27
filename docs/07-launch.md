@@ -43,6 +43,10 @@ Always pick type **Secret**, not Text, when adding values in the dashboard: our 
    ```bash
    pnpm staff add you@example.com super_admin --env staging
    ```
+   Staging and production each need their own entry in the authenticator app; staging's is named "Linksmyevent Admin (staging)". Lost phone, or want to start again: reset it, delete the old entry in the app, open admin and scan the new QR code:
+   ```bash
+   pnpm staff reset-2step you@example.com --env staging
+   ```
 5. Admin → Designs → publish Royal and Starter.
 6. ✅ Everything free during the beta:
    ```bash
