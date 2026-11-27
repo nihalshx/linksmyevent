@@ -1,5 +1,5 @@
 import { newId } from '@linksmyevent/content'
-import { and, asc, desc, eq, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, sql } from 'drizzle-orm'
 import type { DB } from './queries'
 import * as schema from './schema'
 import type { Attending, EventStatus } from './schema'
@@ -353,6 +353,58 @@ export async function countWorkspaceMedia(db: DB, workspaceId: string) {
     .select({ n: sql<number>`count(*)` })
     .from(schema.media)
     .where(eq(schema.media.workspaceId, workspaceId))
+    .get()
+  return Number(row?.n ?? 0)
+}
+
+// ---------------------------------------------------------------- beta feedback (task 1.25)
+
+export interface FeedbackInput {
+  userId: string
+  eventId?: string | null
+  rating?: number | null
+  message?: string | null
+  source: 'ready' | 'more'
+  canContact: boolean
+}
+
+export async function addFeedback(db: DB, input: FeedbackInput) {
+  const id = newId('fbk')
+  await db.insert(schema.feedback).values({ id, ...input, eventId: input.eventId ?? null })
+  return id
+}
+
+/** Add words to a note just sent (the one-tap rating first, then "anything to add?"). Within an hour, own notes only. */
+export async function updateOwnFeedback(
+  db: DB,
+  id: string,
+  userId: string,
+  change: { message?: string | null; canContact?: boolean; rating?: number | null },
+) {
+  const res = await db
+    .update(schema.feedback)
+    .set(change)
+    .where(
+      and(
+        eq(schema.feedback.id, id),
+        eq(schema.feedback.userId, userId),
+        gte(schema.feedback.createdAt, new Date(Date.now() - 3_600_000)),
+      ),
+    )
+    .run()
+  return (res.meta?.changes ?? 0) > 0
+}
+
+export async function feedbackSentToday(db: DB, userId: string) {
+  const row = await db
+    .select({ n: sql<number>`count(*)` })
+    .from(schema.feedback)
+    .where(
+      and(
+        eq(schema.feedback.userId, userId),
+        gte(schema.feedback.createdAt, new Date(Date.now() - 86_400_000)),
+      ),
+    )
     .get()
   return Number(row?.n ?? 0)
 }

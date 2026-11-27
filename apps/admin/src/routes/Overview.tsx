@@ -122,6 +122,22 @@ export default function Overview() {
                 </Link>
               </li>
             )}
+            {stats.newFeedback > 0 && me.can['feedback.read'] && (
+              <li>
+                <Link to="/feedback" className="list-row">
+                  <span className="row-icon">
+                    <Icon name="star" size={20} />
+                  </span>
+                  <span className="grow">
+                    <strong>
+                      {stats.newFeedback} new note{stats.newFeedback === 1 ? '' : 's'} from couples
+                    </strong>
+                    <span className="muted small">Read them and fix the top issues</span>
+                  </span>
+                  <Icon name="next" size={20} />
+                </Link>
+              </li>
+            )}
             {openReports.map((r) => (
               <li key={r.id}>
                 <Link to={`/reports?open=${r.id}`} className="list-row">
@@ -140,17 +156,19 @@ export default function Overview() {
               </li>
             ))}
           </ul>
-          {openReports.length === 0 && !(stats.templatesInReview > 0 && me.can['templates.read']) && (
-            <div className="all-clear">
-              <span className="row-icon">
-                <Icon name="check" size={20} />
-              </span>
-              <p>
-                <strong>Nothing needs you right now.</strong>
-                <span className="muted small">New reports from guests show up here.</span>
-              </p>
-            </div>
-          )}
+          {openReports.length === 0 &&
+            !(stats.templatesInReview > 0 && me.can['templates.read']) &&
+            !(stats.newFeedback > 0 && me.can['feedback.read']) && (
+              <div className="all-clear">
+                <span className="row-icon">
+                  <Icon name="check" size={20} />
+                </span>
+                <p>
+                  <strong>Nothing needs you right now.</strong>
+                  <span className="muted small">New reports from guests show up here.</span>
+                </p>
+              </div>
+            )}
         </section>
 
         {me.can['users.read'] && (

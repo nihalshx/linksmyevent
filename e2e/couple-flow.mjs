@@ -116,6 +116,16 @@ try {
   await shot(page, '08-ready')
   step(`page live at ${url} (target: under 5 minutes)`)
 
+  // ---- 1.25 beta feedback: one tap, then a few words ----
+  await page.click('button.face[aria-label="Very easy"]')
+  await page.waitForSelector('text=Thank you! Anything we should fix or add?')
+  await page.fill('.ready-feedback textarea', 'So easy. Please add a Malayalam font.')
+  await page.check('.ready-feedback input[type=checkbox]')
+  await shot(page, '08b-feedback')
+  await page.click('.ready-feedback button[type=submit]')
+  await page.waitForSelector('.feedback-done')
+  step('rated it and sent a note')
+
   // ---- the guest side: open the page and reply ----
   const guest = await context.newPage()
   const res = await guest.goto(url)

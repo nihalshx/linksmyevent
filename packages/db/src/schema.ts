@@ -351,6 +351,33 @@ export const staff = sqliteTable('staff', {
   createdAt: createdAt(),
 })
 
+/**
+ * Notes from couples during the beta (phase 1 task 1.25): a one-tap "how easy was it" after the
+ * first publish, and "Tell us what to improve" in More. Only signed-in people can send one.
+ */
+export const feedback = sqliteTable(
+  'feedback',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    eventId: text('event_id').references(() => events.id, { onDelete: 'set null' }),
+    /** 1 very hard … 5 very easy */
+    rating: integer('rating'),
+    message: text('message'),
+    /** Which screen it came from: "ready" (after publishing) or "more". */
+    source: text('source', { enum: ['ready', 'more'] }).notNull(),
+    /** The person said we may email them about it. */
+    canContact: bool('can_contact').notNull().default(false),
+    status: text('status', { enum: ['new', 'done'] })
+      .notNull()
+      .default('new'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('feedback_status_idx').on(t.status)],
+)
+
 export const reports = sqliteTable(
   'reports',
   {

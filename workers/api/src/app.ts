@@ -11,6 +11,7 @@ import { apiError } from './errors'
 import { resolveMapsLink, type Fetcher } from './maps'
 import { registerErrorTunnel } from './ops'
 import { registerEventRoutes } from './routes/events'
+import { registerFeedbackRoutes } from './routes/feedback'
 import { registerGuestRoutes } from './routes/guests'
 import { registerMediaRoutes } from './routes/media'
 import { registerPublicReport } from './routes/public-report'
@@ -119,6 +120,7 @@ export function createApp(deps: AppDeps = {}) {
   registerAdminRoutes(app, { accessFetch: deps.accessFetch, sendEmail })
   registerEventRoutes(app, { sendEmail })
   registerGuestRoutes(app)
+  registerFeedbackRoutes(app)
   registerMediaRoutes(app)
 
   app.post('/v1/maps/resolve', async (c) => {

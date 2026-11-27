@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --port 8787 --persist-to ../../.wrangler/state",
-    "deploy:staging": "wrangler deploy --env staging",
-    "deploy:production": "wrangler deploy --env production",
+    "deploy:staging": "wrangler d1 migrations apply DB --remote --env staging && wrangler deploy --env staging",
+    "deploy:production": "wrangler d1 migrations apply DB --remote --env production && wrangler deploy --env production",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },

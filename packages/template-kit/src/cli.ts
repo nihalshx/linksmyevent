@@ -3,6 +3,8 @@
  *   lme-template dev [dir]      preview with every sample file, hot reload
  *   lme-template check [dir]    run the checker, print and save the JSON report
  *   lme-template bundle [dir]   write <id>@<version>.json (what goes into KV)
+ *   lme-template upload [dir] --env staging|production
+ *                               check, upload the files, and put the design up for review in admin
  */
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -25,7 +27,15 @@ if (command === 'dev') {
   printReport(report)
   writeFileSync(resolve(dir, 'check-report.json'), JSON.stringify(report, null, 2))
   process.exitCode = report.passed ? 0 : 1
+} else if (command === 'upload') {
+  const { upload } = await import('./upload')
+  try {
+    await upload(dir, process.argv.slice(4))
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error)
+    process.exitCode = 1
+  }
 } else {
-  console.error(`Unknown command "${command}". Use dev, check or bundle.`)
+  console.error(`Unknown command "${command}". Use dev, check, bundle or upload.`)
   process.exitCode = 1
 }

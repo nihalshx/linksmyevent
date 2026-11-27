@@ -4,6 +4,7 @@ import {
   closeReports,
   createDb,
   eventMedia,
+  feedbackRatings,
   getReport,
   ensurePersonalWorkspace,
   getEventAdmin,
@@ -15,6 +16,7 @@ import {
   guestCount,
   listAllTemplates,
   listAudit,
+  listFeedback,
   listReports,
   moveEvent,
   overviewStats,
@@ -23,6 +25,7 @@ import {
   searchEvents,
   searchUsers,
   setEventStatus,
+  setFeedbackStatus,
   setMediaLocation,
   setStaffLastStep,
   setStaffTotp,
@@ -62,6 +65,8 @@ const PERMISSIONS: Record<string, readonly Role[]> = {
   'reports.read': ['super_admin', 'moderator', 'support'],
   'reports.action': ['super_admin', 'moderator'],
   'audit.read': ['super_admin'],
+  'feedback.read': ['super_admin', 'support', 'designer'],
+  'feedback.action': ['super_admin', 'support'],
 }
 export type Permission = keyof typeof PERMISSIONS
 
@@ -475,13 +480,22 @@ export function registerAdminRoutes(
     const denied = guard('templates.read')(c)
     if (denied) return denied
     const rows = await listAllTemplates(createDb(c.env.DB))
+    const ready = async (slug: string, version: string | null) =>
+      version ? Boolean(await c.env.KV.get(kvKeys.template(slug, version), { cacheTtl: 60 })) : false
     const templates = await Promise.all(
-      rows.map(async (t) => ({
-        ...t,
-        bundleReady: t.currentVersion
-          ? Boolean(await c.env.KV.get(kvKeys.template(t.slug, t.currentVersion), { cacheTtl: 60 }))
-          : false,
-      })),
+      rows.map(async ({ latestVersion, ...t }) => {
+        // A new version uploaded behind a live one waits here until someone publishes it.
+        const pendingVersion =
+          t.status === 'published' && latestVersion && latestVersion !== t.currentVersion
+            ? latestVersion
+            : null
+        return {
+          ...t,
+          bundleReady: await ready(t.slug, t.currentVersion),
+          pendingVersion,
+          pendingReady: await ready(t.slug, pendingVersion),
+        }
+      }),
     )
     return c.json({ templates })
   })
@@ -534,6 +548,26 @@ export function registerAdminRoutes(
     if (!report) return apiError(c, 404, 'not_found', 'No such report.')
     await closeReports(db, report.eventId, 'dismissed', c.get('staff').id, report.id)
     await audit(c, 'report.dismiss', 'report', report.id, { eventId: report.eventId })
+    return c.json({ ok: true })
+  })
+
+  // ---------------------------------------------------------------- beta feedback (task 1.25)
+  app.get('/v1/admin/feedback', async (c) => {
+    const denied = guard('feedback.read')(c)
+    if (denied) return denied
+    const status = c.req.query('status') === 'done' ? 'done' : 'new'
+    const db = createDb(c.env.DB)
+    const [items, ratings] = await Promise.all([listFeedback(db, status), feedbackRatings(db)])
+    return c.json({ feedback: items, ratings })
+  })
+
+  app.post('/v1/admin/feedback/:id/:to{done|new}', async (c) => {
+    const denied = guard('feedback.action')(c)
+    if (denied) return denied
+    const to = c.req.param('to') as 'done' | 'new'
+    if (!(await setFeedbackStatus(createDb(c.env.DB), c.req.param('id'), to)))
+      return apiError(c, 404, 'not_found', 'No such note.')
+    await audit(c, to === 'done' ? 'feedback.done' : 'feedback.reopen', 'feedback', c.req.param('id'))
     return c.json({ ok: true })
   })
 

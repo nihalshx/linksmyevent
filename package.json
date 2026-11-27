@@ -19,7 +19,11 @@
     "template:check": "pnpm --filter @linksmyevent/template-kit check",
     "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
     "e2e": "node e2e/couple-flow.mjs",
-    "e2e:admin": "node e2e/admin-flow.mjs"
+    "e2e:admin": "node e2e/admin-flow.mjs",
+    "staff": "pnpm --filter @linksmyevent/db --silent admin staff",
+    "flag": "pnpm --filter @linksmyevent/db --silent admin flag",
+    "template:upload": "pnpm --filter @linksmyevent/template-kit upload",
+    "preflight": "node scripts/preflight.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

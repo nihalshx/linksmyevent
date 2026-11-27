@@ -5,6 +5,8 @@ import type {
   AuditEntry,
   EventDetail,
   EventRow,
+  FeedbackRatings,
+  FeedbackRow,
   Me,
   Ops,
   ReportRow,
@@ -30,6 +32,8 @@ export const useOverview = (enabled = true) =>
     queryFn: () =>
       api<{ stats: Stats; recentUsers: UserRow[]; openReports: ReportRow[]; ops: Ops }>('/v1/admin/overview'),
     enabled,
+    // The sidebar's counts (open reports, new feedback) stay fresh while admin is left open.
+    refetchInterval: 60_000,
   })
 
 export const useUsers = (q: string) =>
@@ -92,6 +96,13 @@ export const useAudit = (targetType: string) =>
 
 type ActionResult = { ok: true; emailed?: boolean; live?: boolean }
 type Done = string | ((r: ActionResult) => string)
+
+export const useFeedback = (status: 'new' | 'done') =>
+  useQuery({
+    queryKey: ['admin', 'feedback', status],
+    queryFn: () =>
+      api<{ feedback: FeedbackRow[]; ratings: FeedbackRatings }>(`/v1/admin/feedback${qs({ status })}`),
+  })
 
 /** A staff action (POST). Refreshes every admin list and says what happened. */
 export function useAction() {

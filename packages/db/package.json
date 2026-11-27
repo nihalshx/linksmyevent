@@ -6,14 +6,16 @@
   "exports": {
     ".": "./src/index.ts",
     "./schema": "./src/schema.ts",
-    "./testing": "./src/testing.ts"
+    "./testing": "./src/testing.ts",
+    "./cli": "./src/cli.ts"
   },
   "scripts": {
     "generate": "drizzle-kit generate",
     "migrate:local": "wrangler d1 migrations apply DB --local --config ../../workers/api/wrangler.toml --persist-to ../../.wrangler/state",
     "seed:local": "node scripts/seed.ts > ../../.wrangler/seed.sql && wrangler d1 execute DB --local --config ../../workers/api/wrangler.toml --persist-to ../../.wrangler/state --file ../../.wrangler/seed.sql",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "admin": "tsx scripts/admin-cli.ts"
   },
   "dependencies": {
     "@linksmyevent/content": "workspace:*",

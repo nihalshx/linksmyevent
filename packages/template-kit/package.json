@@ -15,10 +15,12 @@
     "photos": "tsx scripts/make-sample-photos.ts",
     "dev": "tsx src/cli.ts dev",
     "check": "tsx src/cli.ts check",
-    "bundle": "tsx src/cli.ts bundle"
+    "bundle": "tsx src/cli.ts bundle",
+    "upload": "tsx src/cli.ts upload"
   },
   "dependencies": {
     "@linksmyevent/content": "workspace:*",
+    "@linksmyevent/db": "workspace:*",
     "@linksmyevent/motion": "workspace:*",
     "@linksmyevent/renderer": "workspace:*",
     "lighthouse": "^13.6.0",
@@ -26,6 +28,7 @@
     "playwright-core": "1.63.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261125.1",
     "esbuild": "^0.28.2",
     "sharp": "^0.35.5"
   }

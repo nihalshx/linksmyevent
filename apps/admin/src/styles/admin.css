@@ -956,3 +956,85 @@ q {
 .toasts {
   bottom: calc(24px + env(safe-area-inset-bottom));
 }
+
+/* ---------- feedback (task 1.25) ---------- */
+.ratings {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px 20px;
+  padding-bottom: 16px;
+}
+.ratings-average {
+  font-size: 15px;
+}
+.ratings-average strong {
+  font-size: clamp(2rem, 1.5rem + 1.5vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.ratings-bars {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 6px;
+}
+.ratings-bars li {
+  display: grid;
+  grid-template-columns: 28px 1fr 40px;
+  align-items: center;
+  gap: 10px;
+}
+.ratings-face {
+  font-size: 20px;
+  line-height: 1;
+}
+.ratings-track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface);
+}
+.ratings-track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+}
+.note-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 14px;
+}
+.note {
+  display: flex;
+  flex-direction: column;
+}
+.note .actions {
+  margin-top: auto;
+}
+.note-face {
+  font-weight: 700;
+}
+.note blockquote {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--mint-accent);
+  border-radius: 0 12px 12px 0;
+  background: var(--surface-2);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.note-from a {
+  color: var(--primary-dark);
+  font-weight: 700;
+}
+
+.pending {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--warn-ink);
+  font-weight: 600;
+}

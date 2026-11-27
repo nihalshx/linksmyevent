@@ -17,6 +17,7 @@ const Pages = lazy(() => import('./routes/Pages'))
 const Reports = lazy(() => import('./routes/Reports'))
 const Designs = lazy(() => import('./routes/Designs'))
 const Audit = lazy(() => import('./routes/Audit'))
+const Feedback = lazy(() => import('./routes/Feedback'))
 
 const page = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>
 
@@ -35,6 +36,7 @@ const router = createBrowserRouter([
           { path: '/pages', element: page(<Pages />) },
           { path: '/reports', element: page(<Reports />) },
           { path: '/designs', element: page(<Designs />) },
+          { path: '/feedback', element: page(<Feedback />) },
           { path: '/audit', element: page(<Audit />) },
           { path: '*', element: <Overview /> },
         ],

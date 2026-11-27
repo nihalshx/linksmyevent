@@ -276,6 +276,24 @@ try {
   step('viewed as the couple, suspended and restored them')
   await page.keyboard.press('Escape')
 
+  // ---- beta feedback (task 1.25): the couple's note reaches the team ----
+  const writer = await coupleSession()
+  const { id: noteId } = await writer('POST', '/v1/feedback', {
+    rating: 4,
+    source: 'more',
+    canContact: true,
+    message: 'Can guests add the date to their calendar on iPhone?',
+  })
+  await page.click('.side-link:has-text("Feedback")')
+  await page.waitForSelector('h1:has-text("Feedback")')
+  await page.waitForSelector('.note:has-text("calendar on iPhone")')
+  if (!(await page.textContent('.note:has-text("calendar on iPhone")')).includes('Email them'))
+    fail('no Email button for an opted-in note')
+  await shot(page, 'a12b-feedback')
+  await page.click('.note:has-text("calendar on iPhone") button:has-text("Done")')
+  await page.waitForSelector('.toast:has-text("Marked as done")')
+  step(`read the couple's note (${noteId}) and marked it done`)
+
   // ---- audit log: every action is there ----
   await page.click('.side-link:has-text("Audit log")')
   await page.waitForSelector('h1:has-text("Audit log")')

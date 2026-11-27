@@ -261,6 +261,9 @@ importers:
       '@linksmyevent/content':
         specifier: workspace:*
         version: link:../content
+      '@linksmyevent/db':
+        specifier: workspace:*
+        version: link:../db
       '@linksmyevent/motion':
         specifier: workspace:*
         version: link:../motion
@@ -277,6 +280,9 @@ importers:
         specifier: 1.63.0
         version: 1.63.0
     devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^5.20261125.1
+        version: 5.20261125.1
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2

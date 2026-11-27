@@ -16,6 +16,8 @@ export type Permission =
   | 'reports.read'
   | 'reports.action'
   | 'audit.read'
+  | 'feedback.read'
+  | 'feedback.action'
 
 export interface Me {
   user: { id: string; email: string; name: string | null }
@@ -32,6 +34,30 @@ export interface Stats {
   rsvpsThisWeek: number
   openReports: number
   templatesInReview: number
+  newFeedback: number
+}
+
+/** A note from a couple during the beta (task 1.25). */
+export interface FeedbackRow {
+  id: string
+  rating: number | null
+  message: string | null
+  source: 'ready' | 'more'
+  canContact: boolean
+  status: 'new' | 'done'
+  createdAt: string
+  userId: string
+  email: string
+  name: string | null
+  eventId: string | null
+  eventTitle: string | null
+  eventSlug: string | null
+}
+
+export interface FeedbackRatings {
+  counts: Record<string, number>
+  total: number
+  average: number | null
 }
 
 /** The nightly backup (workers/api/src/ops.ts). */
@@ -159,4 +185,7 @@ export interface TemplateRow {
   currentVersion: string | null
   createdAt: string
   bundleReady: boolean
+  /** A newer version uploaded behind the live one, waiting to be published. */
+  pendingVersion: string | null
+  pendingReady: boolean
 }

@@ -18,7 +18,7 @@ export default function Designs() {
   const me = useOutletContext<Me>()
   const { data, error, refetch, isPending } = useTemplates()
   const action = useAction()
-  const [ask, setAsk] = useState<{ t: TemplateRow; to: 'publish' | 'retire' } | null>(null)
+  const [ask, setAsk] = useState<{ t: TemplateRow; to: 'publish' | 'retire'; version?: string } | null>(null)
 
   return (
     <div className="screen stack-lg">
@@ -62,8 +62,24 @@ export default function Designs() {
                   <Icon name={t.bundleReady ? 'check' : 'alert'} size={18} />
                   {t.bundleReady ? 'Files uploaded' : 'Files not uploaded yet'}
                 </p>
+                {t.pendingVersion && (
+                  <p className="small pending">
+                    <Icon name="upload" size={18} />
+                    Version {t.pendingVersion} uploaded, waiting for review
+                  </p>
+                )}
                 {me.can['templates.publish'] && (
                   <div className="actions">
+                    {t.pendingVersion && (
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        disabled={!t.pendingReady}
+                        onClick={() => setAsk({ t, to: 'publish', version: t.pendingVersion! })}
+                      >
+                        Publish {t.pendingVersion}
+                      </button>
+                    )}
                     {t.status === 'published' ? (
                       <button
                         type="button"
@@ -91,19 +107,21 @@ export default function Designs() {
       )}
       <Confirm
         open={ask?.to === 'publish'}
-        title={`Publish ${ask?.t.name ?? ''}?`}
+        title={`Publish ${ask?.t.name ?? ''} ${ask?.version ?? ask?.t.currentVersion ?? ''}?`}
         action="Publish"
         tone="primary"
         onClose={() => setAsk(null)}
         onConfirm={() =>
           action.mutateAsync({
             path: `/v1/admin/templates/${ask!.t.slug}/publish`,
-            body: { version: ask!.t.currentVersion },
-            done: `${ask!.t.name} is live for couples.`,
+            body: { version: ask!.version ?? ask!.t.currentVersion },
+            done: `${ask!.t.name} ${ask!.version ?? ask!.t.currentVersion} is live for couples.`,
           })
         }
       >
-        Couples can pick it straight away. Check it with every sample file first (pnpm template:dev).
+        {ask?.version
+          ? `New pages get ${ask.version} straight away. Pages already using ${ask.t.currentVersion} keep it until the couple publishes again.`
+          : 'Couples can pick it straight away. Check it with every sample file first (pnpm template:dev).'}
       </Confirm>
       <Confirm
         open={ask?.to === 'retire'}

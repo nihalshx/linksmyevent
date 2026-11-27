@@ -1,6 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { errorMessage, Icon, type IconName, useToast } from '@linksmyevent/ui'
+import { FeedbackSheet } from '../components/Feedback'
 import { api } from '../lib/api'
 import { useCurrentEventId, useEvent, useMe } from '../lib/queries'
 
@@ -63,6 +65,7 @@ export default function More() {
   const qc = useQueryClient()
   const navigate = useNavigate()
   const toast = useToast()
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
 
   async function unpublish() {
     if (
@@ -118,6 +121,14 @@ export default function More() {
         <ul className="list">
           <li>
             <Row
+              icon="star"
+              label="Tell us what to improve"
+              hint="Two minutes. Our team reads every note."
+              onClick={() => setFeedbackOpen(true)}
+            />
+          </li>
+          <li>
+            <Row
               icon="chat"
               label="Help"
               hint="Write to us. Real people answer."
@@ -132,6 +143,7 @@ export default function More() {
           </li>
         </ul>
       </section>
+      <FeedbackSheet open={feedbackOpen} onClose={() => setFeedbackOpen(false)} eventId={id} />
       <section className="card" style={{ padding: '4px 16px' }}>
         <ul className="list">
           {event.data?.status === 'live' && event.data.role === 'owner' && (

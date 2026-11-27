@@ -1,5 +1,5 @@
 import { newId } from '@linksmyevent/content'
-import { and, desc, eq, gte, like, or, sql, type SQL } from 'drizzle-orm'
+import { and, desc, eq, getTableColumns, gte, like, or, sql, type SQL } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 import type { DB } from './queries'
 import * as schema from './schema'
@@ -10,7 +10,7 @@ const since = (days: number) => new Date(Date.now() - days * 86_400_000)
 const count = sql<number>`count(*)`
 
 export async function overviewStats(db: DB) {
-  const [users, users7, live, rsvps, rsvps7, openReports, inReview] = await db.batch([
+  const [users, users7, live, rsvps, rsvps7, openReports, inReview, newFeedback] = await db.batch([
     db.select({ n: count }).from(schema.users),
     db
       .select({ n: count })
@@ -24,6 +24,7 @@ export async function overviewStats(db: DB) {
       .where(gte(schema.rsvps.createdAt, since(7))),
     db.select({ n: count }).from(schema.reports).where(eq(schema.reports.status, 'open')),
     db.select({ n: count }).from(schema.templates).where(eq(schema.templates.status, 'in_review')),
+    db.select({ n: count }).from(schema.feedback).where(eq(schema.feedback.status, 'new')),
   ])
   const n = (rows: { n: number }[]) => Number(rows[0]?.n ?? 0)
   return {
@@ -34,6 +35,7 @@ export async function overviewStats(db: DB) {
     rsvpsThisWeek: n(rsvps7),
     openReports: n(openReports),
     templatesInReview: n(inReview),
+    newFeedback: n(newFeedback),
   }
 }
 
@@ -184,7 +186,17 @@ export async function moveEvent(db: DB, eventId: string, workspaceId: string) {
 // ---------------------------------------------------------------- templates
 
 export async function listAllTemplates(db: DB) {
-  return db.select().from(schema.templates).orderBy(desc(schema.templates.createdAt)).all()
+  return db
+    .select({
+      ...getTableColumns(schema.templates),
+      // The newest uploaded version (task 1.25 design upload), to spot one waiting behind a live one.
+      latestVersion: sql<
+        string | null
+      >`(select v.version from ${schema.templateVersions} v where v.template_id = ${schema.templates.id} order by v.created_at desc limit 1)`,
+    })
+    .from(schema.templates)
+    .orderBy(desc(schema.templates.createdAt))
+    .all()
 }
 
 export async function setTemplateStatus(
@@ -373,4 +385,52 @@ export async function eventMedia(db: DB, eventId: string) {
 
 export async function setMediaLocation(db: DB, mediaId: string, r2Key: string, workspaceId: string) {
   await db.update(schema.media).set({ r2Key, workspaceId }).where(eq(schema.media.id, mediaId))
+}
+
+// ---------------------------------------------------------------- beta feedback (task 1.25)
+
+export async function listFeedback(db: DB, status: 'new' | 'done' = 'new', limit = 200) {
+  return db
+    .select({
+      id: schema.feedback.id,
+      rating: schema.feedback.rating,
+      message: schema.feedback.message,
+      source: schema.feedback.source,
+      canContact: schema.feedback.canContact,
+      status: schema.feedback.status,
+      createdAt: schema.feedback.createdAt,
+      userId: schema.users.id,
+      email: schema.users.email,
+      name: schema.users.name,
+      eventId: schema.events.id,
+      eventTitle: schema.events.title,
+      eventSlug: schema.events.slug,
+    })
+    .from(schema.feedback)
+    .innerJoin(schema.users, eq(schema.users.id, schema.feedback.userId))
+    .leftJoin(schema.events, eq(schema.events.id, schema.feedback.eventId))
+    .where(eq(schema.feedback.status, status))
+    .orderBy(desc(schema.feedback.createdAt))
+    .limit(limit)
+    .all()
+}
+
+/** How easy people found it: replies per rating, and the average. */
+export async function feedbackRatings(db: DB) {
+  const rows = await db
+    .select({ rating: schema.feedback.rating, n: count })
+    .from(schema.feedback)
+    .where(sql`${schema.feedback.rating} is not null`)
+    .groupBy(schema.feedback.rating)
+    .all()
+  const counts = Object.fromEntries([1, 2, 3, 4, 5].map((r) => [r, 0])) as Record<number, number>
+  for (const r of rows) counts[Number(r.rating)] = Number(r.n)
+  const total = Object.values(counts).reduce((a, b) => a + b, 0)
+  const average = total ? Object.entries(counts).reduce((a, [r, n]) => a + Number(r) * n, 0) / total : null
+  return { counts, total, average }
+}
+
+export async function setFeedbackStatus(db: DB, id: string, status: 'new' | 'done') {
+  const res = await db.update(schema.feedback).set({ status }).where(eq(schema.feedback.id, id)).run()
+  return (res.meta?.changes ?? 0) > 0
 }

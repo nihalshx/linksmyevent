@@ -12,6 +12,7 @@ const NAV: { to: string; label: string; icon: IconName; perm: Permission }[] = [
   { to: '/pages', label: 'Pages', icon: 'page', perm: 'events.read' },
   { to: '/reports', label: 'Reports', icon: 'flag', perm: 'reports.read' },
   { to: '/designs', label: 'Designs', icon: 'designs', perm: 'templates.read' },
+  { to: '/feedback', label: 'Feedback', icon: 'star', perm: 'feedback.read' },
   { to: '/audit', label: 'Audit log', icon: 'log', perm: 'audit.read' },
 ]
 
@@ -70,7 +71,9 @@ export function Blocked({ error }: { error: unknown }) {
 function Shell({ me }: { me: Me }) {
   const overview = useOverview()
   const signOut = useSignOut()
-  const open = overview.data?.stats.openReports ?? 0
+  const stats = overview.data?.stats
+  const badge = (to: string) =>
+    to === '/reports' ? (stats?.openReports ?? 0) : to === '/feedback' ? (stats?.newFeedback ?? 0) : 0
   const items = NAV.filter((n) => me.can[n.perm])
   const nav = (place: 'side' | 'top') =>
     items.map((n) => (
@@ -82,9 +85,9 @@ function Shell({ me }: { me: Me }) {
       >
         <Icon name={n.icon} size={20} />
         <span>{n.label}</span>
-        {n.to === '/reports' && open > 0 && (
-          <span className="count" aria-label={`${open} open`}>
-            {open}
+        {badge(n.to) > 0 && (
+          <span className="count" aria-label={`${badge(n.to)} new`}>
+            {badge(n.to)}
           </span>
         )}
       </NavLink>

@@ -1,0 +1,121 @@
+#!/usr/bin/env node
+/**
+ * Before deploying (task 1.25): is everything filled in for this environment?
+ *   node scripts/preflight.mjs staging|production
+ * Checks every wrangler.toml for placeholder IDs and keys, and, when CLOUDFLARE_API_TOKEN is set,
+ * that each worker's secrets exist. Problems stop the deploy; warnings are printed.
+ */
+import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+const target = process.argv[2]
+if (target !== 'staging' && target !== 'production') {
+  console.error('Usage: node scripts/preflight.mjs staging|production')
+  process.exit(2)
+}
+const root = join(import.meta.dirname, '..')
+
+const WORKERS = [
+  {
+    dir: 'workers/api',
+    secrets: [
+      'BETTER_AUTH_SECRET',
+      'IP_HASH_SALT',
+      'STAFF_SECRET_KEY',
+      'RESEND_API_KEY',
+      'TURNSTILE_SECRET_KEY',
+    ],
+    optional: {
+      SENTRY_DSN: 'errors won’t reach Sentry',
+      GOOGLE_CLIENT_ID: 'no “Continue with Google”',
+      GOOGLE_CLIENT_SECRET: 'no “Continue with Google”',
+    },
+  },
+  { dir: 'workers/render', secrets: [], optional: { SENTRY_DSN: 'errors won’t reach Sentry' } },
+  { dir: 'apps/admin', secrets: [], optional: {} },
+  { dir: 'apps/site', secrets: [], optional: {} },
+  { dir: 'apps/app', secrets: [], optional: {} },
+]
+
+// Placeholders that only weaken something (admin still needs the email code and 2-step login).
+const SOFT = { ACCESS_: 'the admin panel isn’t behind Cloudflare Access yet' }
+
+const problems = []
+const warnings = []
+
+/** Names of the secrets set on a worker, or null if Wrangler can't tell (not deployed yet). */
+function listSecrets(dir) {
+  try {
+    const out = execFileSync('npx', ['wrangler', 'secret', 'list', '--env', target, '--format', 'json'], {
+      cwd: join(root, dir),
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    return JSON.parse(out.slice(out.indexOf('['))).map((s) => s.name)
+  } catch {
+    return null
+  }
+}
+
+/** The lines of one environment's sections in a wrangler.toml. */
+function envSection(toml) {
+  const out = []
+  let inside = false
+  for (const line of toml.split('\n')) {
+    const header = line.match(/^\s*\[\[?env\.([a-z]+)/)
+    if (header) inside = header[1] === target
+    else if (/^\s*\[/.test(line)) inside = false
+    if (inside) out.push(line)
+  }
+  return out
+}
+
+for (const w of WORKERS) {
+  const file = join(root, w.dir, 'wrangler.toml')
+  const lines = envSection(readFileSync(file, 'utf8'))
+  if (!lines.length) problems.push(`${w.dir}/wrangler.toml has no [env.${target}] section`)
+  for (const line of lines) {
+    const m = line.match(/^\s*([A-Za-z_]+)\s*=\s*"([^"]*(?:REPLACE_|00000000)[^"]*)"/)
+    if (!m) continue
+    const soft = Object.entries(SOFT).find(([prefix]) => m[1].startsWith(prefix))
+    const what = `${w.dir}/wrangler.toml [env.${target}] ${m[1]} = "${m[2]}"`
+    if (soft) warnings.push(`${what}: ${soft[1]}`)
+    else problems.push(`${what} is a placeholder`)
+  }
+}
+
+if (process.env.CLOUDFLARE_API_TOKEN) {
+  for (const w of WORKERS) {
+    const wanted = [...w.secrets, ...Object.keys(w.optional)]
+    if (!wanted.length) continue
+    const have = listSecrets(w.dir)
+    if (!have) {
+      warnings.push(`${w.dir}: couldn’t list secrets (first deploy?)`)
+      continue
+    }
+    for (const s of w.secrets)
+      if (!have.includes(s))
+        problems.push(`${w.dir}: secret ${s} is not set (wrangler secret put ${s} --env ${target})`)
+    for (const [s, why] of Object.entries(w.optional))
+      if (!have.includes(s)) warnings.push(`${w.dir}: ${s} is not set, so ${why}`)
+  }
+} else {
+  warnings.push('CLOUDFLARE_API_TOKEN isn’t set here, so secrets weren’t checked')
+}
+
+if (process.env.CI) {
+  if (!process.env.VITE_TURNSTILE_SITE_KEY)
+    problems.push('GitHub variable TURNSTILE_SITE_KEY is not set (the apps’ sign-in check)')
+  if (!process.env.VITE_SENTRY_DSN)
+    warnings.push('GitHub variable SENTRY_DSN is not set, so the apps’ errors won’t reach Sentry')
+}
+
+for (const w of warnings) console.log(`warning  ${w}`)
+for (const p of problems) console.log(`PROBLEM  ${p}`)
+console.log(
+  problems.length
+    ? `\n${problems.length} problem${problems.length === 1 ? '' : 's'}: fix before deploying to ${target} (docs/07-launch.md).`
+    : `\nReady to deploy to ${target}.`,
+)
+process.exitCode = problems.length ? 1 : 0

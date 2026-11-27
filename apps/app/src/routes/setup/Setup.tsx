@@ -10,6 +10,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Navigate, Route, Routes, useNavigate, useSearchParams } from 'react-router'
 import { Confetti } from '../../components/Confetti'
+import { FeedbackForm } from '../../components/Feedback'
 import { DesignCard, PaletteDots, sortForOccasion } from '../../components/DesignPicker'
 import { errorMessage, ErrorState, Icon, Loading, Logo, Sheet, TextField, useToast } from '@linksmyevent/ui'
 import { FunctionSheet } from '../../components/FunctionSheet'
@@ -628,6 +629,9 @@ function ReadyStep() {
             Go to Home
           </button>
         </div>
+        <section className="card ready-feedback" aria-label="Your feedback">
+          <FeedbackForm source="ready" eventId={id} />
+        </section>
       </main>
     </div>
   )
