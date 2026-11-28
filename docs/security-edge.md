@@ -14,9 +14,9 @@ any new domain, because new HTTPS certificates are published in public logs that
 | SSL/TLS mode | Full (strict) |
 | HSTS | on: max-age 2 years, include subdomains, preload, nosniff |
 | Security level | medium (higher would challenge real guests on Indian mobile networks) |
-| DNSSEC | on in Cloudflare; **active only after the DS record below is added at GoDaddy** |
+| DNSSEC | active (DS record added at GoDaddy on 28 Nov 2026; Cloudflare reports it active) |
 
-DS record to add at GoDaddy (Domain → DNS → DNSSEC): key tag `2371`, algorithm `13`, digest type `2`,
+DS record at GoDaddy (Domain → DNS → DS Records). If DNS ever moves away from Cloudflare, remove it there first: key tag `2371`, algorithm `13`, digest type `2`,
 digest `AA01B4E1F10024380CFD41615DA1AE6390DFC40AB6BEB8670B4AF68A01F4442E`.
 
 ## Firewall (Security → WAF)
