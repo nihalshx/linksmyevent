@@ -3,9 +3,22 @@
  * of problems, each starting with `where`, so a flow can report them all and keep going.
  */
 
+/** Wait for fades and colour transitions to end, so a check never measures a screen halfway. */
+async function settle(page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect && a.effect.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => {})),
+    ),
+  )
+}
+
 /** New-look basics: Inter Tight, orange pill primary buttons, no sideways scroll, 44 px touch targets,
  * no "beta" wording. */
 export async function checkLook(page, where) {
+  await settle(page)
   const problems = await page.evaluate(() => {
     const out = []
     const shown = (el) => {
@@ -55,15 +68,7 @@ export async function checkLook(page, where) {
 /** Text contrast 4.5:1 (3:1 for large text) against the background actually behind it. Template previews
  * (role=img, aria-hidden, iframes) are the couple's design and are skipped; so are disabled controls. */
 export async function checkContrast(page, where) {
-  // Measure the settled screen, not a fade-in halfway through.
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => a.effect && a.effect.getTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => {})),
-    ),
-  )
+  await settle(page)
   const problems = await page.evaluate(() => {
     const parse = (c) => {
       const m = c.match(/rgba?\(([^)]+)\)/)
