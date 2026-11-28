@@ -39,9 +39,15 @@ Type scale: 13 / 15 / 17 / 20 / 28 / 40 / 58 / 82 px. Headings weight 500, lette
 
 ## Components (`packages/ui`)
 
-Button (primary, secondary, dark, ghost; sizes 46/50/58 px) · Input, Select, Textarea with label above · Toggle switch · Chip / filter pill · Card · Bottom tab bar (phone) · Sidebar (desktop) · Progress dots (setup steps) · Status pill (Coming / Waiting / Not coming) · Progress bar (replies) · Empty state · Toast · Bottom sheet (phone) / Dialog (desktop) · Phone preview frame · Section row (drag handle, name, subtitle, toggle).
+All values come from `packages/ui/tokens.css` (one source for the site, the couple app and admin); `packages/ui/base.css` holds the shared pieces:
 
-Motion in the app UI (not templates): fade-and-rise on screen load (0.6 s), progress bars grow, confetti on "Your page is ready". Always off with reduced motion.
+Button — pills: primary (orange), dark (ink), secondary (warm grey), white, WhatsApp green, ghost, danger; 52 px tall, `btn-sm` 44 px, `btn-lg` 56 px · Input, Select, Textarea with the label above (52 px, 18 px corners) · Switch (52 × 32 track inside a 44 px tap area, green when on) · Chip / filter pill (44 px, ink when picked) · Card (white, 24 px corners; `card-warn` amber, `card-lilac`, `card-mint`) · Status pill (Coming, Waiting, Not coming, Maybe, Live, Draft) · Progress dots (setup) · Empty state · Toast (ink pill) · Sheet (bottom sheet with a grab handle on phones, dialog on computers) · Logo (the hand-drawn "me" mark, `Logo({ size, label })`).
+
+App-only pieces (`apps/app`): bottom tab bar (phone) and sidebar with the event badge (computer) · Sign-in frame with the dotted hand and two real phones (computers only download the phone picture) · Home link card, reply tiles, reminder card, function rows, "Finish your page" list · Guest rows with soft initials and the floating "Add guest" · Section rows (drag, tinted tile with a count, status, switch) · Three-column editor on computers (sections, form, live preview).
+
+Motion in the app UI (not templates): fade-and-rise on screen load, the hand and phones floating on sign-in, the logo drawing itself on "Your page is ready", confetti. Always off with reduced motion.
+
+Checks: `e2e/lib/look.mjs` runs inside the couple and admin end-to-end flows on every screen (font, button colour and shape, 44 px touch targets, sideways scroll, "beta" wording, text contrast, nothing moving with reduced motion). Approved boards for every app screen: `docs/design/canvas/`.
 
 ## Screens
 
@@ -58,21 +64,21 @@ Designed = on the canvas now. To design = Claude Code builds from these rules an
 ### Couple app (`apps/app`) — phone first
 | Screen | Status |
 | --- | --- |
-| Sign in (Google, email code) | Designed |
-| Email code entry | To design |
+| Sign in (Google, email code) | Built (new look) |
+| Email code entry | Built (new look) |
 | Choose your link name | To design |
-| What are you celebrating? | Designed |
+| What are you celebrating? | Built (new look) |
 | Names + functions (with Google Maps link field) | Designed |
 | Pick a design | Designed |
-| Your page is ready (confetti, share) | Designed |
-| Home (link, replies, remind, to-do) | Designed (phone + desktop) |
-| Guests (filters, search, status) | Designed (phone + desktop) |
-| Add / edit guest, import | To design |
-| My page (sections list, toggles, design) | Designed (phone + desktop editor) |
+| Your page is ready (confetti, share) | Built (new look) |
+| Home (link, replies, remind, to-do) | Built (phone + computer) |
+| Guests (filters, search, status) | Built (phone + computer) |
+| Add / edit guest | Built (sheet); import comes later |
+| My page (sections list, toggles, design) | Built (phone + three-column computer editor) |
 | Edit a section (form per section type) | Designed for Cover; others follow the same pattern |
 | Functions list + add/edit function | Partly designed (in setup) |
-| Photos (album, upload, order) | To design |
-| Share & QR | To design |
+| Photos (album, upload, order) | Built (new look) |
+| Share & QR | Built (new look) |
 | Settings, plan & billing, co-editors, domain, stats | To design (phase 2) |
 
 ### Event page templates (`templates/`)

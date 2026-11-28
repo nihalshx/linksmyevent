@@ -23,6 +23,6 @@ Marketing site checks (after `pnpm --filter @linksmyevent/site build`): `check:s
 
 Full local stack: copy `workers/api/.dev.vars.example` to `.dev.vars`, run `pnpm dev:data` once, then start
 `workers/api`, `workers/render` and `apps/app` with `pnpm dev`. Sign-in codes are printed in the API terminal.
-End-to-end couple flow (servers running): `API_LOG=<api log file> pnpm e2e`.
+End-to-end couple flow, with the local servers started and stopped for you: `pnpm e2e:stack node e2e/couple-flow.mjs` (admin: `pnpm e2e:stack node e2e/admin-flow.mjs`; add `SHOTS=<folder>` for screenshots). With your own servers running: `API_LOG=<api log file> pnpm e2e`.
 
 Start with `docs/00-verification.md`: it lists what was checked in the build docs and the open questions.

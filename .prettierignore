@@ -8,3 +8,4 @@ CLAUDE.md
 packages/db/migrations
 **/public/_lme
 **/test/fixtures
+.superpowers

@@ -438,6 +438,33 @@ try {
         fail(`home (computer): sidebar wrong ${JSON.stringify(computerShell)}`)
     }
   }
+
+  // ---- long names on the smallest phones, and stillness with reduced motion ----
+  await page.goto(`${APP}/page/cover`)
+  await page
+    .locator('label')
+    .filter({ hasText: /^Name/ })
+    .first()
+    .locator('input')
+    .fill('Anjali Krishnamoorthy')
+  await page.fill('label:has-text("Second name") input', 'Vishnuvardhan Nair')
+  await page.click('button:has-text("Save")')
+  await page.waitForURL(/\/page$/)
+  await page.setViewportSize({ width: 320, height: 700 })
+  for (const path of ['/', '/page', '/share', '/more']) {
+    await page.goto(APP + path)
+    await page.waitForLoadState('networkidle')
+    await shot(page, `30-narrow${path.replace(/\W/g, '-')}`)
+    for (const p of await checkLook(page, `320 px ${path}`)) fail(p)
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const path of ['/', '/guests', '/page', '/photos', '/more']) {
+    await page.goto(APP + path)
+    await page.waitForLoadState('networkidle')
+    for (const p of await checkStill(page, `reduced motion ${path}`)) fail(p)
+  }
+  step('long names fit at 320 px; nothing moves with reduced motion')
 } catch (e) {
   fail(e.message)
   await shot(page, 'zz-failure')
