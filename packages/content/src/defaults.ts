@@ -11,11 +11,11 @@ import {
 export const DEFAULT_LOOK: Record<Occasion, { templateId: string; palette: string }> = {
   wedding: { templateId: 'royal', palette: 'maroon' },
   engagement: { templateId: 'royal', palette: 'maroon' },
-  birthday: { templateId: 'starry', palette: 'night' },
-  baby_shower: { templateId: 'blossom', palette: 'pink' },
-  anniversary: { templateId: 'silver', palette: 'silver' },
-  festive: { templateId: 'festive', palette: 'red' },
-  other: { templateId: 'minimal', palette: 'light' },
+  birthday: { templateId: 'balloons', palette: 'bubblegum' },
+  baby_shower: { templateId: 'balloons', palette: 'sky' },
+  anniversary: { templateId: 'ivory', palette: 'cream' },
+  festive: { templateId: 'kasavu', palette: 'kasavu' },
+  other: { templateId: 'kasavu', palette: 'jasmine' },
 }
 
 /** Sections switched on for a new page, in order. Everything else is listed after, switched off. */

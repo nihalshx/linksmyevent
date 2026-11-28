@@ -82,13 +82,24 @@ Designed = on the canvas now. To design = Claude Code builds from these rules an
 | Settings, plan & billing, co-editors, domain, stats | To design (phase 2) |
 
 ### Event page templates (`templates/`)
-| Template | Status |
-| --- | --- |
-| Royal (Indian wedding, petals) | Designed |
-| Chapel (Christian / minimal) | Designed |
-| Starry (birthday) | Designed |
-| Kerala Kasavu (South Indian) | Designed in studio preview |
-| 6 more for the launch set | To design by the design team |
+The launch set: every design in `templates/` is published by the seed and passes all ten checker checks.
+Ivory, Marigold, Mehendi, Kasavu, Noel and Balloons share their sections (countdown, functions, reply,
+photos, footer…) from `packages/template-kit/family/`; each has its own cover, words and colours.
+Edit shared sections there and run `pnpm template:family`.
+
+| Template | Made for | Tier | Colours | Status |
+| --- | --- | --- | --- | --- |
+| Royal (Indian wedding, petals) | wedding, engagement | premium | maroon, ivory, emerald | Built |
+| Ivory (arch, Cormorant names) | wedding, engagement, anniversary | free | cream, blush | Built (board `GuestIvory`) |
+| Marigold (garlands, falling petals) | wedding, engagement | free | marigold, rose | Built (board `GuestMarigold`) |
+| Mehendi (vines and berries) | wedding, engagement | premium | sage, henna | Built (board `GuestMehendi`) |
+| Kasavu (Onam, pookalam) | festive, other | free | kasavu, jasmine | Built (board `GuestOnam`) |
+| Noel (Christmas wreath) | festive, other | free | holly, snow | Built (board `GuestChristmas`) |
+| Balloons (birthday) | birthday, baby shower | free | bubblegum, sky | Built (board `GuestBirthday`) |
+| Chapel, Ring, Little star, Forever | — | — | — | Next: design on the canvas for approval |
+
+A new page starts on Royal (wedding, engagement), Ivory (anniversary), Balloons (birthday, baby shower) or
+Kasavu (festive, other); the couple picks another design in setup step 5.
 
 ### Studio (`apps/studio`)
 | Screen | Status |

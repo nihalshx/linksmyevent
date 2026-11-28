@@ -128,6 +128,7 @@ Fails the template if any of these fail:
 7. Lighthouse mobile performance ≥ 85 and accessibility ≥ 90 (run headless).
 8. Text contrast passes 4.5:1 for each palette.
 9. Works with `prefers-reduced-motion` (no animation errors).
+10. No sideways scroll on a 360 px phone with any sample data file.
 
 Output: a JSON report saved with the template version and shown in the studio.
 

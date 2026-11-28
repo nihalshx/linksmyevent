@@ -565,9 +565,7 @@ textarea {
   width: var(--w);
   height: calc(var(--w) * 1.19);
   border-radius: 50% 50% 48% 48%;
-  background:
-    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.6) 0 12%, transparent 13%),
-    var(--c);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.6) 0 12%, transparent 13%), var(--c);
 }
 .string {
   display: block;

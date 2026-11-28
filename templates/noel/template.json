@@ -57,7 +57,14 @@
   ],
   "fonts": ["Cormorant Garamond", "Inter Tight"],
   "fontQuery": "family=Cormorant+Garamond:wght@700&family=Inter+Tight:wght@400;600;700",
-  "animations": ["envelope-open", "curtain-reveal", "sway", "falling-petals", "rise-by-word", "fade-on-scroll"],
+  "animations": [
+    "envelope-open",
+    "curtain-reveal",
+    "sway",
+    "falling-petals",
+    "rise-by-word",
+    "fade-on-scroll"
+  ],
   "introAnimations": ["envelope-open", "curtain-reveal", "none"],
   "editable": { "palette": true, "introAnimation": true }
 }

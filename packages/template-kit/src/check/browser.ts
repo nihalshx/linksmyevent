@@ -35,7 +35,19 @@ async function launch(port: number): Promise<Browser | null> {
 const ignorable = (text: string) =>
   /fonts\.(googleapis|gstatic)\.com|ERR_TUNNEL|ERR_NAME_NOT_RESOLVED|net::ERR_/i.test(text)
 
-/** 7 (Lighthouse) and 9 (reduced motion) need a real browser. */
+/** Messages for pages that scroll sideways on a phone (the page is wider than the screen). */
+export function sidewaysProblems(
+  measures: { sample: string; scrollWidth: number; width: number }[],
+): string[] {
+  return measures
+    .filter((m) => m.scrollWidth > m.width)
+    .map(
+      (m) =>
+        `No sideways scroll on phones: with ${m.sample} the page is ${m.scrollWidth} px wide on a ${m.width} px screen`,
+    )
+}
+
+/** 7 (Lighthouse), 9 (reduced motion) and 10 (phone width) need a real browser. */
 export async function browserChecks(dir: string, options: { lighthouse: boolean }): Promise<CheckResult[]> {
   const debugPort = 9300 + Math.floor(Math.random() * 500)
   const browser = await launch(debugPort)
@@ -44,6 +56,7 @@ export async function browserChecks(dir: string, options: { lighthouse: boolean 
     return [
       { id: 7, name: 'Lighthouse mobile', status: 'skip', messages: msg },
       { id: 9, name: 'Works with reduced motion', status: 'skip', messages: msg },
+      { id: 10, name: 'No sideways scroll on phones', status: 'skip', messages: msg },
     ]
   }
   const { server, port } = await startPreview(dir, 0, { quiet: true })
@@ -81,6 +94,20 @@ export async function browserChecks(dir: string, options: { lighthouse: boolean 
     }
     const motion = result(9, 'Works with reduced motion', motionProblems)
 
+    // ---- 10: nothing pokes out sideways on a small phone (360 px), with any sample ----
+    const measures: { sample: string; scrollWidth: number; width: number }[] = []
+    for (const sample of sampleNames()) {
+      const width = 360
+      const context = await browser.newContext({ reducedMotion: 'reduce', viewport: { width, height: 780 } })
+      const page = await context.newPage()
+      await page.goto(`${base}/render?sample=${sample}`, { waitUntil: 'load' })
+      await page.waitForTimeout(300)
+      const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth)
+      measures.push({ sample, scrollWidth, width })
+      await context.close()
+    }
+    const phone = result(10, 'No sideways scroll on phones', sidewaysProblems(measures))
+
     // ---- 7: Lighthouse mobile performance >= 85 and accessibility >= 90 ----
     let lh: CheckResult
     if (!options.lighthouse) {
@@ -109,7 +136,7 @@ export async function browserChecks(dir: string, options: { lighthouse: boolean 
       )
       if (lh.status === 'warn') lh.status = 'pass'
     }
-    return [lh, motion]
+    return [lh, motion, phone]
   } finally {
     await browser.close()
     server.close()

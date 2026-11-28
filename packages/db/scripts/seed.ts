@@ -3,7 +3,7 @@
  *   pnpm --filter @linksmyevent/db seed:local
  * SEED_ADMIN_EMAIL sets the first super admin (default admin@linksmyevent.com).
  */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const now = new Date().toISOString()
@@ -24,25 +24,22 @@ const q = (v: string | number | boolean | null): string =>
 const insert = (table: string, row: Record<string, string | number | boolean | null>) =>
   `INSERT OR IGNORE INTO ${table} (${Object.keys(row).join(', ')}) VALUES (${Object.values(row).map(q).join(', ')});`
 
-const launchSet: [id: string, name: string, occasions: string[], tier: 'free' | 'premium', tags: string[]][] =
-  [
-    ['royal', 'Royal', ['wedding', 'engagement'], 'premium', ['north-indian', 'petals', 'maroon']],
-    ['kerala-kasavu', 'Kerala Kasavu', ['wedding', 'engagement'], 'premium', ['south-indian', 'gold']],
-    ['chapel', 'Chapel', ['wedding', 'engagement', 'anniversary'], 'free', ['christian', 'minimal']],
-    ['temple', 'Temple', ['wedding', 'engagement'], 'premium', ['traditional', 'marigold']],
-    ['garden', 'Garden', ['wedding', 'engagement', 'baby_shower'], 'free', ['floral', 'daytime']],
-    ['starry', 'Starry', ['birthday'], 'free', ['kids', 'night']],
-    ['blossom', 'Blossom', ['baby_shower', 'birthday'], 'free', ['pink', 'floral']],
-    ['silver', 'Silver', ['anniversary'], 'premium', ['silver', 'elegant']],
-    ['festive', 'Festive', ['festive'], 'free', ['diwali', 'christmas', 'onam', 'eid']],
-    [
-      'minimal',
-      'Minimal',
-      ['wedding', 'engagement', 'birthday', 'baby_shower', 'anniversary', 'festive', 'other'],
-      'free',
-      ['clean'],
-    ],
-  ]
+/** The launch set: every design in templates/ (each passes the template checker before it is committed). */
+const templatesDir = join(import.meta.dirname, '..', '..', '..', 'templates')
+const launchSet = readdirSync(templatesDir)
+  .filter((d) => existsSync(join(templatesDir, d, 'template.json')))
+  .sort()
+  .map(
+    (d) =>
+      JSON.parse(readFileSync(join(templatesDir, d, 'template.json'), 'utf8')) as {
+        id: string
+        name: string
+        version: string
+        occasions: string[]
+        tier: 'free' | 'premium'
+        tags: string[]
+      },
+  )
 
 const sql: string[] = [
   '-- Linksmyevent seed data',
@@ -62,7 +59,7 @@ const sql: string[] = [
     created_at: now,
   }),
   insert('feature_flags', { key: 'beta_unlimited', enabled: true, rules: '{}' }),
-  ...launchSet.map(([id, name, occasions, tier, tags]) =>
+  ...launchSet.map(({ id, name, version, occasions, tier, tags }) =>
     insert('templates', {
       id: `tpl_${id.replace(/-/g, '')}`.slice(0, 20),
       slug: id,
@@ -70,9 +67,8 @@ const sql: string[] = [
       occasions: JSON.stringify(occasions),
       tags: JSON.stringify(tags),
       tier,
-      // Only templates that exist in templates/ and pass the checker are published.
-      status: id === 'royal' || id === 'starter' ? 'published' : 'draft',
-      current_version: id === 'royal' || id === 'starter' ? '1.0.0' : null,
+      status: 'published',
+      current_version: version,
       created_by: 'stf_seedadmin001',
       created_at: now,
     }),

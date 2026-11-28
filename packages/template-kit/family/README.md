@@ -11,22 +11,22 @@ Each design adds its own `sections/cover.liquid`, `sections/_words.liquid`, `sty
 Called as `{% render 'sections/_words', key: '<key>', content: content %}`. Every design answers these
 keys (a `{% case key %}` block; `content.occasion` and the filters `number_words` and `day_count` help):
 
-| Key | Board example |
-| --- | --- |
-| `countdown_kicker` | "Counting down to the wedding" |
-| `countdown_today` | "Today is the day" |
-| `countdown_after` | "Thank you for celebrating with us" |
-| `functions_kicker` | "Two days, five functions" |
-| `functions_heading` | "The celebrations" |
-| `story_kicker` | "How it started" |
-| `story_heading` | "Our story" (used when the couple gives no heading) |
-| `album_heading` | "Photos" |
-| `rsvp_heading` | "Will you join us?" |
-| `rsvp_sub` | "Tap for each function. It takes a minute." (when there is no reply-by date) |
-| `faq_heading` | "Good to know" |
-| `live_heading` | "Watching from far away?" |
-| `footer_title` | "Anu & Rahul" / "Happy Onam" |
-| `footer_line` | "With love, the Varghese and Menon families" |
+| Key                 | Board example                                                                |
+| ------------------- | ---------------------------------------------------------------------------- |
+| `countdown_kicker`  | "Counting down to the wedding"                                               |
+| `countdown_today`   | "Today is the day"                                                           |
+| `countdown_after`   | "Thank you for celebrating with us"                                          |
+| `functions_kicker`  | "Two days, five functions"                                                   |
+| `functions_heading` | "The celebrations"                                                           |
+| `story_kicker`      | "How it started"                                                             |
+| `story_heading`     | "Our story" (used when the couple gives no heading)                          |
+| `album_heading`     | "Photos"                                                                     |
+| `rsvp_heading`      | "Will you join us?"                                                          |
+| `rsvp_sub`          | "Tap for each function. It takes a minute." (when there is no reply-by date) |
+| `faq_heading`       | "Good to know"                                                               |
+| `live_heading`      | "Watching from far away?"                                                    |
+| `footer_title`      | "Anu & Rahul" / "Happy Onam"                                                 |
+| `footer_line`       | "With love, the Varghese and Menon families"                                 |
 
 ## Styling hooks (classes each design's `styles.css` styles)
 

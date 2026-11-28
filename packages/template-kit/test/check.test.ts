@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { checkTemplate } from '../src/check'
+import { sidewaysProblems } from '../src/check/browser'
 
 const root = join(import.meta.dirname, '..', '..', '..')
 const messages = (report: Awaited<ReturnType<typeof checkTemplate>>, id: number) =>
@@ -78,5 +79,18 @@ describe('template checker (static checks)', () => {
     expect(messages(report, 3)).toContain(
       'sections/_words.liquid: "stray" is not something templates can read',
     )
+  })
+})
+
+describe('template checker (phone width)', () => {
+  it('fails a page that scrolls sideways on a 360 px phone, naming the sample and the width', () => {
+    expect(
+      sidewaysProblems([
+        { sample: 'long-names.json', scrollWidth: 412, width: 360 },
+        { sample: 'birthday.json', scrollWidth: 360, width: 360 },
+      ]),
+    ).toEqual([
+      'No sideways scroll on phones: with long-names.json the page is 412 px wide on a 360 px screen',
+    ])
   })
 })

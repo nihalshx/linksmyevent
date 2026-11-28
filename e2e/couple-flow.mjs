@@ -465,6 +465,75 @@ try {
     for (const p of await checkStill(page, `reduced motion ${path}`)) fail(p)
   }
   step('long names fit at 320 px; nothing moves with reduced motion')
+
+  // ---- switching design never loses anything: publish the page in every design, one after another ----
+  const API = process.env.API_URL ?? 'http://localhost:8787'
+  const call = (path, method = 'GET', body) =>
+    page.evaluate(
+      async ({ url, method, body }) => {
+        const res = await fetch(url, {
+          method,
+          credentials: 'include',
+          headers: body ? { 'content-type': 'application/json' } : {},
+          body: body ? JSON.stringify(body) : undefined,
+        })
+        return { status: res.status, json: await res.json().catch(() => null) }
+      },
+      { url: API + path, method, body },
+    )
+  const designs = ['royal', 'ivory', 'marigold', 'mehendi', 'kasavu', 'noel', 'balloons'].map((id) => {
+    const m = JSON.parse(readFileSync(new URL(`../templates/${id}/template.json`, import.meta.url), 'utf8'))
+    return { id, palette: m.palettes[0].id }
+  })
+  const listed = await call('/v1/events')
+  const ours = listed.json?.events?.[0]
+  if (!ours) throw new Error('switch: the couple has no page')
+  const guestView = await context.newPage()
+  let switchFailures = 0
+  for (const { id, palette } of designs) {
+    const { json } = await call(`/v1/events/${ours.id}`)
+    const content = json.event.content
+    content.look = { ...content.look, templateId: id, palette }
+    const saved = await call(`/v1/events/${ours.id}/content`, 'PUT', { content })
+    const published = await call(`/v1/events/${ours.id}/publish`, 'POST')
+    if (saved.status !== 200 || published.status !== 200) {
+      fail(
+        `switch to ${id}: save ${saved.status}, publish ${published.status} ${JSON.stringify(published.json)}`,
+      )
+      switchFailures++
+      continue
+    }
+    // A publish reaches guests within about a minute (KV read cache), as in the edit step above,
+    // so keep looking until this publish shows (the page may still show the last one).
+    const want = [content.people.primary, content.people.secondary, ...content.functions.map((f) => f.name)]
+    const storyOn = content.sections.some((s) => s.type === 'story' && s.enabled)
+    if (storyOn && content.story?.text) want.push(content.story.text.replace(/\s+/g, ' ').slice(0, 40))
+    let missing = []
+    for (let i = 0; i < 18; i++) {
+      if (i) await guestView.waitForTimeout(5000)
+      await guestView.goto(json.event.url, { waitUntil: 'load' })
+      const seen = await guestView.evaluate(() => ({
+        design: document.querySelector('[data-template]')?.getAttribute('data-template'),
+        text: document.body.textContent.replace(/\s+/g, ' '),
+        images: [...document.images].map((i) => i.getAttribute('src') ?? ''),
+        wide: document.documentElement.scrollWidth > window.innerWidth,
+      }))
+      missing = []
+      if (seen.design !== id) missing.push(`design is ${seen.design}`)
+      for (const w of want.filter(Boolean)) if (!seen.text.includes(w)) missing.push(`"${w}"`)
+      if (content.cover.photo && !seen.images.some((s) => s.includes(content.cover.photo.id)))
+        missing.push('the cover photo')
+      if (seen.wide) missing.push('no sideways scroll')
+      if (!missing.length) break
+    }
+    if (missing.length) {
+      fail(`switch to ${id}: live page lost ${missing.join(', ')}`)
+      switchFailures++
+    }
+  }
+  await guestView.close()
+  if (!switchFailures)
+    step(`published in all ${designs.length} designs; names, functions, story and photo kept every time`)
 } catch (e) {
   fail(e.message)
   await shot(page, 'zz-failure')

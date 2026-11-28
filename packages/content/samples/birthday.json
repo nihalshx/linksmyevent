@@ -48,6 +48,6 @@
     { "type": "faq", "enabled": false },
     { "type": "footer", "enabled": true }
   ],
-  "look": { "templateId": "starry", "palette": "night", "introAnimation": "none" },
+  "look": { "templateId": "balloons", "palette": "bubblegum", "introAnimation": "none" },
   "settings": { "showCountdown": true, "easyMode": false }
 }
