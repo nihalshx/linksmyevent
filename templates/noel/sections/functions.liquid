@@ -1,0 +1,21 @@
+<section class="functions wrap" id="functions">
+  <p class="kicker">{% render 'sections/_words', key: 'functions_kicker', content: content %}</p>
+  <h2 class="h" data-anim="fade-on-scroll">{% render 'sections/_words', key: 'functions_heading', content: content %}</h2>
+  <ol class="fn-list">
+    {% for fn in content.functions %}
+      <li class="fn-card" id="{{ fn.id }}" data-anim="fade-on-scroll">
+        <h3 class="fn-name">{{ fn.name }}</h3>
+        <p class="fn-when"><span class="sr-only">When: </span>{{ fn.startsAt | date_local: "short" }}, {{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% endif %}</p>
+        <p class="fn-where"><span class="sr-only">Where: </span>{{ fn.venueName }}{% if fn.address %}, {{ fn.address }}{% endif %}</p>
+        {% if fn.dressCode %}<p class="fn-chip"><span class="sr-only">Dress code: </span>{{ fn.dressCode }}</p>{% endif %}
+        {% if fn.notes %}<p class="fn-notes">{{ fn.notes }}</p>{% endif %}
+        {% assign embed = fn | maps_embed %}
+        {% if embed != "" %}<iframe class="fn-map" src="{{ embed }}" title="Map to {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{% endif %}
+        <div class="fn-actions">
+          <a class="btn btn-main" href="{{ fn | maps_directions }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Directions</a>
+          <a class="btn btn-soft" href="{{ fn | ics_url }}" download><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>Calendar</a>
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+</section>

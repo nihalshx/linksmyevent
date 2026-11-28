@@ -22,6 +22,7 @@ describe('sample data', () => {
   it('has the sample files the template checker needs', () => {
     expect(samples.map(([f]) => f).sort()).toEqual([
       'birthday.json',
+      'christmas.json',
       'long-names.json',
       'malayalam.json',
       'no-photos.json',
