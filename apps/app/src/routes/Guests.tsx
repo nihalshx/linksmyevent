@@ -5,7 +5,6 @@ import {
   Empty,
   errorMessage,
   ErrorState,
-  Field,
   Icon,
   Loading,
   Sheet,
@@ -25,6 +24,10 @@ const STATUS: Record<GuestStatus, string> = {
   maybe: 'Maybe',
 }
 type Filter = 'all' | GuestStatus
+
+/** Soft avatar colours, picked by the name so a person keeps theirs (board AppGuests). */
+const AVATAR = ['#DDF0E3', '#FCE6CC', '#EAE2FA', '#D7ECF0', '#FFF1B8']
+const avatarTint = (name: string) => AVATAR[(name.trim().codePointAt(0) ?? 0) % AVATAR.length]
 
 function GuestSheet({
   eventId,
@@ -92,19 +95,43 @@ function GuestSheet({
         <TextField label="Name" value={form.name} onChange={set('name')} maxLength={80} autoComplete="off" />
         <TextField
           label="WhatsApp number (optional)"
-          hint="Needed for one-tap reminders. 10 digits, or + and the country code."
+          hint="For one-tap reminders. Only you can see it."
           type="tel"
           inputMode="tel"
+          placeholder="98xxx xxxxx"
           value={form.phone}
           onChange={set('phone')}
         />
-        <Field label="People in their family or group">
-          <select value={form.partySize} onChange={set('partySize')}>
-            {Array.from({ length: 12 }, (_, i) => (
-              <option key={i + 1}>{i + 1}</option>
-            ))}
-          </select>
-        </Field>
+        <div className="stepper">
+          <span id="party-label">How many people?</span>
+          <span className="stepper-controls">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              aria-label="One less"
+              onClick={() =>
+                setForm((f) => ({ ...f, partySize: String(Math.max(1, Number(f.partySize) - 1)) }))
+              }
+              disabled={Number(form.partySize) <= 1}
+            >
+              −
+            </button>
+            <output aria-labelledby="party-label" aria-live="polite">
+              {form.partySize}
+            </output>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              aria-label="One more"
+              onClick={() =>
+                setForm((f) => ({ ...f, partySize: String(Math.min(20, Number(f.partySize) + 1)) }))
+              }
+              disabled={Number(form.partySize) >= 20}
+            >
+              +
+            </button>
+          </span>
+        </div>
         <TextArea
           label="Notes (optional)"
           value={form.notes}
@@ -115,7 +142,7 @@ function GuestSheet({
         />
         {error && <p className="error">{error}</p>}
         <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={save.isPending}>
-          {guest?.id ? 'Save' : 'Add guest'}
+          Save guest
         </button>
         {guest?.id && (
           <button
@@ -143,7 +170,7 @@ function RemindRun({ eventId, list, onDone }: { eventId: string; list: Guest[]; 
   const message = reminderMessage(event.data.content, event.data.url, guest.name)
   const next = () => (index + 1 < list.length ? setIndex(index + 1) : onDone())
   return (
-    <section className="card card-mint remind" aria-labelledby="remind-h" aria-live="polite">
+    <section className="card card-lilac remind" aria-labelledby="remind-h" aria-live="polite">
       <div className="spread">
         <h2 id="remind-h">Remind on WhatsApp</h2>
         <span className="small" style={{ fontWeight: 700 }}>
@@ -228,6 +255,7 @@ export default function Guests() {
   const { guests, fromPage, summary } = data.data
   const fns = event.data.content.functions.filter((f) => f.rsvpEnabled)
   const count = (s: Filter) => (s === 'all' ? guests.length : guests.filter((g) => g.status === s).length)
+  const people = guests.reduce((n, g) => n + g.partySize, 0)
 
   return (
     <div className="screen stack">
@@ -235,11 +263,14 @@ export default function Guests() {
         <div>
           <h1>Guests</h1>
           <p className="muted">
-            {summary.coming} coming · {summary.waiting} waiting · {summary.notComing} can’t come
+            {guests.length === 0
+              ? 'Nobody on your list yet'
+              : `${people} ${people === 1 ? 'person' : 'people'} in ${guests.length} ${guests.length === 1 ? 'family' : 'families'}`}
           </p>
         </div>
-        <button type="button" className="btn btn-primary btn-sm" onClick={() => setEditing({})}>
-          <Icon name="plus" /> Add
+        <button type="button" className="btn btn-primary add-guest" onClick={() => setEditing({})}>
+          <Icon name="plus" />
+          Add guest
         </button>
       </header>
 
@@ -337,11 +368,12 @@ export default function Guests() {
                 aria-pressed={filter === f}
                 onClick={() => setFilter(f)}
               >
-                {f === 'all' ? 'All' : STATUS[f as GuestStatus]} ({count(f)})
+                {f === 'all' ? 'All' : STATUS[f as GuestStatus]}{' '}
+                <span className="chip-count">{count(f)}</span>
               </button>
             ))}
           </div>
-          <section className="card" style={{ padding: '4px 16px' }} aria-label="Guest list">
+          <section className="card guest-list" aria-label="Guest list">
             {guests.length === 0 ? (
               <Empty icon="guests" title="Your guest list is empty">
                 <p className="small">
@@ -360,7 +392,7 @@ export default function Guests() {
                 {shown.map((g) => (
                   <li key={g.id}>
                     <button type="button" className="list-row" onClick={() => setEditing(g)}>
-                      <span className="avatar" aria-hidden="true">
+                      <span className="avatar" style={{ background: avatarTint(g.name) }} aria-hidden="true">
                         {initials(g.name)}
                       </span>
                       <span className="grow">
@@ -368,7 +400,7 @@ export default function Guests() {
                         <span className="xs muted">
                           {g.reply?.attending === 'yes'
                             ? `${g.reply.guestCount} coming${g.reply.food ? ` · ${g.reply.food}` : ''}`
-                            : (g.phone ?? 'No number')}
+                            : `${g.partySize} ${g.partySize === 1 ? 'person' : 'people'}${g.phone ? ` · ${g.phone}` : ''}`}
                         </span>
                       </span>
                       <span className={`pill pill-${g.status}`}>{STATUS[g.status]}</span>

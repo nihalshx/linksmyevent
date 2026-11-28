@@ -33,6 +33,7 @@ export function Sheet({
     >
       {open && (
         <div className="sheet-inner">
+          <span className="sheet-grip" aria-hidden="true" />
           <div className="sheet-head">
             <h2>{title}</h2>
             <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
