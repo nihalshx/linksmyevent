@@ -47,3 +47,60 @@ export function countdownLabel(days: number) {
   if (days === 0) return 'Today'
   return 'Done'
 }
+
+/** The local calendar day (YYYY-MM-DD) of an instant in a time zone. */
+const localDay = (value: string, timeZone: string) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone }).format(toDate(value))
+
+/** The UTC instant of midnight at the start of `day` in `timeZone`. */
+function startOfDay(day: string, timeZone: string): Date {
+  const guess = Date.parse(`${day}T00:00:00Z`)
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    })
+      .formatToParts(new Date(guess))
+      .map((p) => [p.type, p.value]),
+  )
+  const asLocal = Date.parse(
+    `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}:${parts.second}Z`,
+  )
+  return new Date(guess - (asLocal - guess))
+}
+
+/**
+ * What the live countdown counts to: the earliest function on the main day, else the earliest
+ * function, else the start of the main day in the event's time zone.
+ */
+export function countdownTarget(content: {
+  mainDate: string
+  timeZone: string
+  functions: readonly { startsAt: string }[]
+}): string {
+  const times = content.functions
+    .map((f) => f.startsAt)
+    .filter((t) => !Number.isNaN(Date.parse(t)))
+    .sort((a, b) => Date.parse(a) - Date.parse(b))
+  const onMain = times.find((t) => localDay(t, content.timeZone) === content.mainDate)
+  const pick = onMain ?? times[0]
+  return pick ? new Date(pick).toISOString() : startOfDay(content.mainDate, content.timeZone).toISOString()
+}
+
+/** How many different days the functions fall on, in the event's time zone. */
+export function dayCount(functions: readonly { startsAt: string }[], timeZone: string): number {
+  return new Set(functions.map((f) => localDay(f.startsAt, timeZone))).size
+}
+
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+
+/** 1 → "one" … 10 → "ten"; bigger numbers stay as digits. */
+export function numberWords(n: number): string {
+  return Number.isInteger(n) && n >= 0 && n <= 10 ? WORDS[n]! : String(n)
+}

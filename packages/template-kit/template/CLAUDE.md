@@ -28,12 +28,28 @@ You are helping our design team build an event page template. Read this whole fi
 ## Filters
 `date_local` (`"long"`, `"short"`, `"day"`), `time_local`, `countdown` (days), `countdown_label`
 ("In 80 days"), `img: 400|800|1600`, `img_srcset`, `maps_embed`, `maps_directions`, `gcal_url`,
-`ics_url`, `wa_share`, `asset_url`.
+`ics_url`, `wa_share`, `asset_url`, `countdown_target` (`content | countdown_target`: the moment a
+live countdown counts to), `day_count` (`content.functions | day_count`: how many different days),
+`number_words` (`3 | number_words` → "three", up to ten).
+
+## Live countdown
+`<div data-countdown-clock="{{ content | countdown_target }}">` with four boxes inside, each holding
+`[data-unit="days"]`, `"hours"`, `"mins"` or `"secs"`. The page script fills them every second and adds
+`data-done` when the moment has come (show a "Today" line with `[data-done]` styles).
 
 ## The RSVP form
 Keep `data-rsvp` on the form, the input names (`name`, `phone`, `attending`, `functions`,
 `guestCount`, `food`, `message`), the `data-turnstile` box and the `data-rsvp-status` line.
 Linksmyevent's page script handles sending.
+
+Instead of one "Are you coming?" (`attending`) plus function checkboxes, a design may ask
+"Coming / Can't come" for each function: two radios per function,
+`name="fn-{{ fn.id }}" value="coming"` and `value="no"`, both with `data-fn="{{ fn.id }}"`. The page
+script then works out `attending` and `functions` itself and asks the guest to answer every function.
+
+"How many people?" can be a stepper: `<div data-stepper>` with `<button type="button" data-step="-1">`,
+`<input name="guestCount" type="number" min="1" max="{{ content.rsvp.maxGuestsPerReply }}" value="1">`
+and `<button type="button" data-step="1">`.
 
 ## Workflow
 `pnpm dev` (preview at phone size with every sample file) → `pnpm check` → fix → zip → upload.

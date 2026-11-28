@@ -255,6 +255,28 @@ const softZoom: Preset = (els, { delay, k }) =>
     { duration: 14, delay, ease: 'inOut', repeat: -1, yoyo: true },
   )
 
+/** Garlands, vines and bows: a gentle rock around the top edge (set transform-origin in CSS). */
+const sway: Preset = (els, { delay, k }) =>
+  getEngine().fromTo(
+    els,
+    { rotate: -3 * k },
+    { rotate: 3 * k },
+    { duration: 5, delay, ease: 'inOut', repeat: -1, yoyo: true },
+  )
+
+/** Balloons and lanterns: a slow drift up and down. */
+const float: Preset = (els, { delay, k }) =>
+  getEngine().fromTo(
+    els,
+    { y: 0 },
+    { y: -12 * k },
+    { duration: 6, delay, ease: 'inOut', repeat: -1, yoyo: true },
+  )
+
+/** A pookalam or wreath turning once a minute. */
+const spinSlow: Preset = (els, { delay }) =>
+  getEngine().fromTo(els, { rotate: 0 }, { rotate: 360 }, { duration: 60, delay, ease: 'linear', repeat: -1 })
+
 /** Counting needs per-frame text updates, so it uses requestAnimationFrame instead of the engine. */
 const countUp: Preset = (els, { delay }) => {
   const frames = new Set<number>()
@@ -288,6 +310,9 @@ export const PRESETS = {
   twinkle,
   'soft-zoom': softZoom,
   'count-up': countUp,
+  sway,
+  float,
+  'spin-slow': spinSlow,
 } satisfies Record<PresetId, Preset>
 
 export { INTRO_PRESET_IDS, PRESET_IDS, isPresetId, type PresetId } from './ids'

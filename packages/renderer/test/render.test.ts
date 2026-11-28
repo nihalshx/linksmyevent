@@ -8,10 +8,13 @@ import {
   IMPORT_MAP_HASH,
   TemplateManifestSchema,
   countdownLabel,
+  countdownTarget,
+  dayCount,
   daysUntil,
   formatDate,
   formatTime,
   icsFile,
+  numberWords,
   renderEventPage,
   type RenderRuntime,
   type TemplateBundle,
@@ -252,5 +255,51 @@ describe('security headers', () => {
     expect(EVENT_PAGE_CSP).toMatch(/script-src 'self' 'sha256-[^']+' https:\/\/challenges\.cloudflare\.com/)
     expect(EVENT_PAGE_CSP).toContain("default-src 'none'")
     expect(EVENT_PAGE_CSP).not.toContain('unsafe-eval')
+  })
+})
+
+describe('helpers for the new designs', () => {
+  const fn = (id: string, startsAt: string) => ({ id, startsAt })
+  it('counts down to the earliest function on the main day', () => {
+    expect(
+      countdownTarget({
+        mainDate: '2027-02-14',
+        timeZone: 'Asia/Kolkata',
+        functions: [
+          fn('a', '2027-02-13T04:30:00.000Z'),
+          fn('b', '2027-02-14T06:00:00.000Z'),
+          fn('c', '2027-02-14T05:30:00.000Z'),
+        ],
+      }),
+    ).toBe('2027-02-14T05:30:00.000Z')
+  })
+  it('falls back to the first function, then to the start of the main day in the event’s zone', () => {
+    expect(
+      countdownTarget({
+        mainDate: '2027-02-20',
+        timeZone: 'Asia/Kolkata',
+        functions: [fn('a', '2027-02-13T04:30:00.000Z')],
+      }),
+    ).toBe('2027-02-13T04:30:00.000Z')
+    expect(countdownTarget({ mainDate: '2027-02-14', timeZone: 'Asia/Kolkata', functions: [] })).toBe(
+      '2027-02-13T18:30:00.000Z',
+    )
+  })
+  it('counts the different days the functions fall on', () => {
+    expect(
+      dayCount(
+        [
+          fn('a', '2027-02-13T04:30:00.000Z'),
+          fn('b', '2027-02-13T13:30:00.000Z'),
+          fn('c', '2027-02-14T05:30:00.000Z'),
+        ],
+        'Asia/Kolkata',
+      ),
+    ).toBe(2)
+  })
+  it('writes small numbers as words', () => {
+    expect(numberWords(1)).toBe('one')
+    expect(numberWords(5)).toBe('five')
+    expect(numberWords(12)).toBe('12')
   })
 })

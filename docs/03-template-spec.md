@@ -85,6 +85,9 @@ One small library of **tested** presets. Templates and the editors only use thes
 | `twinkle` | stars or sparkles twinkle |
 | `soft-zoom` | cover photo slowly zooms (Ken Burns) |
 | `count-up` | numbers count up |
+| `sway` | garlands, vines or a bow rock gently from the top |
+| `float` | balloons or lanterns drift slowly up and down |
+| `spin-slow` | a pookalam or wreath turns once a minute |
 
 API for template `script.js`:
 

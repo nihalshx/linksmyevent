@@ -56,6 +56,9 @@ describe('presets', () => {
         'rise-by-word',
         'soft-zoom',
         'twinkle',
+        'sway',
+        'float',
+        'spin-slow',
       ].sort(),
     )
     expect(INTRO_PRESET_IDS).toEqual(['curtain-reveal', 'envelope-open'])
@@ -143,5 +146,25 @@ describe('splitWords', () => {
     expect(h1.textContent).toBe('Priya weds Rahul')
     expect(splitWords(h1)).toHaveLength(3)
     expect(h1.querySelectorAll('.lme-word')).toHaveLength(3)
+  })
+})
+
+describe('gentle ambient presets for the new designs', () => {
+  it('has sway, float and spin-slow', () => {
+    expect(PRESET_IDS).toEqual(expect.arrayContaining(['sway', 'float', 'spin-slow']))
+  })
+  it('runs them endlessly, and not at all with reduced motion', () => {
+    const { engine, calls } = recordingEngine()
+    setEngine(engine)
+    document.body.innerHTML =
+      '<span data-anim="sway"></span><span data-anim="float"></span><span data-anim="spin-slow"></span>'
+    scan()
+    expect(
+      calls.filter((c) => (c.options as { repeat?: number })?.repeat === -1).length,
+    ).toBeGreaterThanOrEqual(3)
+    calls.length = 0
+    setReducedMotion(true)
+    scan()
+    expect(calls).toEqual([])
   })
 })

@@ -8,7 +8,15 @@ import {
 } from '@linksmyevent/content'
 import { Liquid } from 'liquidjs'
 import { googleCalendarUrl } from './calendar'
-import { countdownLabel, daysUntil, formatDate, formatTime } from './dates'
+import {
+  countdownLabel,
+  countdownTarget,
+  dayCount,
+  daysUntil,
+  formatDate,
+  formatTime,
+  numberWords,
+} from './dates'
 import type { Palette, TemplateBundle } from './manifest'
 import { IMPORT_MAP } from './security'
 
@@ -120,6 +128,15 @@ function registerFilters(engine: Liquid) {
     const { content, runtime } = ctx(this)
     return value ? countdownLabel(daysUntil(value, content.timeZone, runtime.now)) : ''
   })
+  // The new designs (Phase C): live countdown target, "two days, five functions".
+  engine.registerFilter('countdown_target', (content: EventContent) =>
+    content ? countdownTarget(content) : '',
+  )
+  engine.registerFilter('day_count', function (functions: EventFunction[] | undefined) {
+    const { content } = ctx(this)
+    return functions ? dayCount(functions, content.timeZone) : 0
+  })
+  engine.registerFilter('number_words', (n: number) => numberWords(Number(n)))
   engine.registerFilter('img', function (ref: MediaRef | undefined, width = 800) {
     if (!ref?.id) return ''
     const w = IMAGE_WIDTHS.find((x) => x >= Number(width)) ?? 1600

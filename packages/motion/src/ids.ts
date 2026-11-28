@@ -12,6 +12,9 @@ export const PRESET_IDS = [
   'twinkle',
   'soft-zoom',
   'count-up',
+  'sway',
+  'float',
+  'spin-slow',
 ] as const
 export type PresetId = (typeof PRESET_IDS)[number]
 
