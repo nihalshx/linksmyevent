@@ -189,9 +189,38 @@ try {
 
   // ---- 1.14 Home ----
   await page.click('text=Go to Home')
-  await page.waitForSelector('text=/(people are|person is) coming/')
+  await page.waitForSelector('text=/(people|person)( are| is)? coming/')
   await shot(page, '09-home')
   await look(page, 'home', { contrast: true })
+  const linkCard = await page
+    .locator('.home-link')
+    .evaluate((el) => getComputedStyle(el).backgroundColor)
+    .catch(() => 'missing')
+  if (linkCard !== 'rgb(255, 241, 230)') fail(`home: link card is ${linkCard}`)
+  const waButton = await page
+    .getByRole('link', { name: 'Share on WhatsApp' })
+    .evaluate((el) => getComputedStyle(el).backgroundColor)
+    .catch(() => 'missing')
+  if (waButton !== 'rgb(16, 124, 65)') fail(`home: WhatsApp button is ${waButton}`)
+  if (!(await page.getByRole('heading', { name: 'Your wedding page' }).isVisible()))
+    fail('home: heading "Your wedding page" is missing')
+  const phoneShell = await page.evaluate(() => {
+    const tabs = document.querySelector('nav.tabbar')
+    const side = document.querySelector('aside.sidebar')
+    return {
+      position: tabs && getComputedStyle(tabs).position,
+      links: tabs ? tabs.querySelectorAll('a').length : 0,
+      tabsShown: Boolean(tabs && tabs.getBoundingClientRect().height > 0),
+      sideShown: Boolean(side && side.getBoundingClientRect().width > 0),
+    }
+  })
+  if (
+    phoneShell.position !== 'fixed' ||
+    phoneShell.links !== 5 ||
+    !phoneShell.tabsShown ||
+    phoneShell.sideShown
+  )
+    fail(`home (phone): tab bar/sidebar wrong ${JSON.stringify(phoneShell)}`)
   step('home shows the reply')
 
   // ---- 1.17 Guests: add, match reply, remind ----
@@ -274,6 +303,24 @@ try {
     await page.waitForTimeout(1200)
     await shot(page, name)
     await look(page, name, { contrast: true })
+    if (path === '/') {
+      const computerShell = await page.evaluate(() => {
+        const side = document.querySelector('aside.sidebar')
+        const tabs = document.querySelector('nav.tabbar')
+        return {
+          sideShown: Boolean(side && side.getBoundingClientRect().width > 0),
+          links: side ? [...side.querySelectorAll('a')].map((a) => a.textContent.trim()) : [],
+          tabsShown: Boolean(tabs && tabs.getBoundingClientRect().height > 0),
+        }
+      })
+      if (
+        !computerShell.sideShown ||
+        computerShell.tabsShown ||
+        !computerShell.links.includes('Share') ||
+        !computerShell.links.includes('Settings')
+      )
+        fail(`home (computer): sidebar wrong ${JSON.stringify(computerShell)}`)
+    }
   }
 } catch (e) {
   fail(e.message)

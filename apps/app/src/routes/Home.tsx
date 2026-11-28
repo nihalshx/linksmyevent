@@ -1,9 +1,10 @@
 import { publishProblems } from '@linksmyevent/content/readiness'
 import { Link } from 'react-router'
 import { errorMessage, ErrorState, Icon, type IconName, Loading, useToast } from '@linksmyevent/ui'
-import { useCurrentEventId, useEvent, useGuests, usePublish } from '../lib/queries'
-import { daysLabel, daysUntil, formatDay } from '../lib/time'
-import { names } from '../lib/words'
+import { useState } from 'react'
+import { useCurrentEventId, useEvent, useGuests, useMe, usePublish } from '../lib/queries'
+import { daysLabel, daysUntil, formatWhen } from '../lib/time'
+import { initials, inviteMessage, occasionWord, whatsappUrl } from '../lib/words'
 
 export async function shareLink(url: string, title: string, toast: (m: string, k?: 'ok' | 'error') => void) {
   if (navigator.share) {
@@ -22,36 +23,52 @@ export async function shareLink(url: string, title: string, toast: (m: string, k
   }
 }
 
+/** Soft tints for the function letters, in order (board AppHome). */
+const TINTS = ['#FFF1B8', '#E3F1DF', '#E7E0FA', '#FCE6CC', '#D7ECF0']
+
 export default function Home() {
   const { id } = useCurrentEventId()
+  const me = useMe()
   const event = useEvent(id)
   const guests = useGuests(id)
   const publish = usePublish(id)
   const toast = useToast()
+  const [copied, setCopied] = useState(false)
 
   if (event.isLoading) return <Loading />
   if (event.error || !event.data) return <ErrorState error={event.error} retry={() => event.refetch()} />
   const e = event.data
   const c = e.content
+  const live = e.status === 'live'
   const days = daysUntil(c.mainDate)
   const problems = publishProblems(c)
   const s = guests.data?.summary
   const shortUrl = e.url.replace(/^https?:\/\//, '').replace(/\/$/, '')
+  const myName = me.data?.user.name && !me.data.user.name.includes('@') ? me.data.user.name : c.people.primary
+  const first = myName.trim().split(/\s+/)[0] ?? ''
 
   async function goLive() {
     try {
       await publish.mutateAsync()
-      toast(
-        e.status === 'live' ? 'Published. Everyone sees the changes within a minute.' : 'Your page is live!',
-      )
+      toast(live ? 'Published. Everyone sees the changes within a minute.' : 'Your page is live!')
     } catch (err) {
       toast(errorMessage(err), 'error')
     }
   }
 
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(e.url)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch {
+      toast('Copy didn’t work. Press and hold the link instead.', 'error')
+    }
+  }
+
   const todo: { done: boolean; label: string; to: string; icon: IconName }[] = [
     { done: c.functions.length > 0, label: 'Add your functions', to: '/page/functions', icon: 'calendar' },
-    { done: e.status === 'live', label: 'Make your page live', to: '/page', icon: 'eye' },
+    { done: live, label: 'Make your page live', to: '/page', icon: 'eye' },
     { done: Boolean(c.story?.text), label: 'Write a few lines about you', to: '/page/story', icon: 'heart' },
     {
       done: c.album.photos.length > 0 || Boolean(c.cover.photo),
@@ -62,50 +79,36 @@ export default function Home() {
     { done: (s?.invited ?? 0) > 0, label: 'Add your guest list', to: '/guests', icon: 'guests' },
     { done: (s?.replies ?? 0) > 0, label: 'Share your link', to: '/share', icon: 'share' },
   ]
-  const left = todo.filter((t) => !t.done).length
-
+  const done = todo.filter((t) => t.done).length
   const total = s ? s.coming + s.notComing + s.waiting : 0
-  const replyBar = s && total > 0 && (
-    <>
-      <div
-        className="bar"
-        role="img"
-        aria-label={`${s.coming} people coming, ${s.notComing} not coming, ${s.waiting} still to reply`}
-      >
-        {s.coming > 0 && <i className="c-coming" style={{ flex: s.coming }} />}
-        {s.notComing > 0 && <i className="c-no" style={{ flex: s.notComing }} />}
-        {s.waiting > 0 && <i className="c-waiting" style={{ flex: s.waiting }} />}
-      </div>
-      <div className="legend">
-        <span>
-          <i className="c-coming" /> {s.coming} coming
-        </span>
-        <span>
-          <i className="c-no" /> {s.notComing} can’t come
-        </span>
-        <span>
-          <i className="c-waiting" /> {s.waiting} waiting
-        </span>
-      </div>
-    </>
-  )
+  const notes = guests.data
+    ? [...guests.data.guests.map((g) => g.reply), ...guests.data.fromPage]
+        .filter((r) => r?.message)
+        .slice(0, 3)
+    : []
 
   return (
-    <div className="screen stack">
-      <header className="head">
+    <div className="screen home">
+      <header className="home-head">
         <div>
-          <h1>{names(c)}</h1>
-          <p className="muted">
-            {daysLabel(days)} · {formatDay(c.mainDate)}
-          </p>
+          <p className="muted">{first ? `Hello, ${first}` : 'Hello'}</p>
+          <h1>Your {occasionWord(c.occasion).toLowerCase()} page</h1>
         </div>
-        <span className={`pill ${e.status === 'live' ? 'pill-live' : 'pill-draft'}`}>
-          {e.status === 'live' ? 'Live' : 'Not live yet'}
-        </span>
+        <Link to="/more" className="home-avatar" aria-label="Your account">
+          {initials(myName)[0]}
+        </Link>
+        <div className="home-head-actions">
+          <a className="btn btn-white" href={e.url} target="_blank" rel="noreferrer">
+            Preview page
+          </a>
+          <Link className="btn btn-primary" to="/share">
+            Share
+          </Link>
+        </div>
       </header>
 
-      {e.status !== 'live' && (
-        <section className="card card-warn">
+      {!live && (
+        <section className="card card-warn home-alert">
           <h2>Your page isn’t live yet</h2>
           {problems.length ? (
             <>
@@ -124,10 +127,10 @@ export default function Home() {
           )}
         </section>
       )}
-      {e.status === 'live' && e.hasUnpublishedChanges && (
-        <section className="card card-mint">
+      {live && e.hasUnpublishedChanges && (
+        <section className="card card-warn home-alert">
           <div className="spread">
-            <p className="small" style={{ fontWeight: 700 }}>
+            <p className="small" style={{ fontWeight: 600 }}>
               You have changes that aren’t on your page yet.
             </p>
             <button
@@ -142,92 +145,112 @@ export default function Home() {
         </section>
       )}
 
-      <div className="grid-2">
-        <div className="stack">
-          <section className="card card-dark" aria-labelledby="link-h">
-            <p id="link-h" className="xs" style={{ color: 'var(--line-strong)', fontWeight: 700 }}>
-              Your link
-            </p>
-            <a
-              href={e.url}
-              target="_blank"
-              rel="noreferrer"
-              style={{
-                fontWeight: 800,
-                fontSize: 'var(--fs-lg)',
-                overflowWrap: 'anywhere',
-                color: 'var(--mint-accent)',
-              }}
-            >
+      <div className="home-grid">
+        <div className="home-col">
+          <section className="home-link" aria-labelledby="link-h">
+            <div className="link-top">
+              <p id="link-h" className="link-label">
+                Your link
+              </p>
+              <span className={`pill ${live ? 'pill-live' : 'pill-draft'}`}>
+                {live && <i className="live-dot" aria-hidden="true" />}
+                {live ? 'Live' : 'Not live yet'}
+              </span>
+            </div>
+            <a className="link-big" href={e.url} target="_blank" rel="noreferrer">
               {shortUrl}
             </a>
-            <div className="home-actions">
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={() => shareLink(e.url, c.title, toast)}
+            <div className="link-actions">
+              <a
+                className="btn btn-whatsapp"
+                href={whatsappUrl(inviteMessage(c, e.url))}
+                target="_blank"
+                rel="noreferrer"
               >
-                <Icon name="share" /> Share
-              </button>
-              <a className="btn btn-sm home-ghost" href={e.url} target="_blank" rel="noreferrer">
-                <Icon name="eye" /> View
+                <Icon name="chat" />
+                Share on WhatsApp
               </a>
-              <Link className="btn btn-sm home-ghost" to="/share">
-                <Icon name="qr" /> QR
-              </Link>
+              <button type="button" className="btn btn-white" onClick={copy}>
+                <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
+              </button>
             </div>
+            <Link className="link-more" to="/share">
+              QR card and other ways to share
+            </Link>
           </section>
 
-          <section className="card" aria-labelledby="replies-h">
+          <section className="card replies" aria-labelledby="replies-h">
             <div className="spread">
               <h2 id="replies-h">Replies</h2>
-              {s && (
-                <span className="small muted">
-                  {s.invited ? `${s.invited} on your list` : `${s.replies} so far`}
-                </span>
-              )}
+              <Link to="/guests" className="text-link">
+                See guests
+              </Link>
             </div>
             {guests.isLoading ? (
               <div className="skeleton" style={{ height: 60 }} />
             ) : s && (s.replies > 0 || s.invited > 0) ? (
               <>
-                <p>
-                  <strong style={{ fontSize: 34, letterSpacing: '-0.04em' }}>{s.coming}</strong>{' '}
-                  <span className="muted">{s.coming === 1 ? 'person is' : 'people are'} coming</span>
+                <p className="big-count">
+                  <strong>{s.coming}</strong> <span>{s.coming === 1 ? 'person' : 'people'} coming</span>
                 </p>
-                {replyBar}
-                {s.waiting > 0 && (
-                  <Link className="btn btn-whatsapp" to="/guests?remind=1">
-                    <Icon name="chat" /> Remind {s.waiting} on WhatsApp
-                  </Link>
+                {total > 0 && (
+                  <div
+                    className="bar"
+                    role="img"
+                    aria-label={`${s.coming} coming, ${s.waiting} waiting, ${s.notComing} not coming`}
+                  >
+                    {s.coming > 0 && <i className="c-coming" style={{ flex: s.coming }} />}
+                    {s.waiting > 0 && <i className="c-waiting" style={{ flex: s.waiting }} />}
+                    {s.notComing > 0 && <i className="c-no" style={{ flex: s.notComing }} />}
+                  </div>
                 )}
+                <ul className="reply-counts">
+                  <li className="rc-coming">
+                    <strong>{s.coming}</strong> Coming
+                  </li>
+                  <li className="rc-waiting">
+                    <strong>{s.waiting}</strong> Waiting
+                  </li>
+                  <li className="rc-no">
+                    <strong>{s.notComing}</strong> Not coming
+                  </li>
+                </ul>
               </>
             ) : (
               <p className="small muted">No replies yet. Share your link and they’ll show up here.</p>
             )}
           </section>
 
-          {s && c.functions.length > 1 && s.replies > 0 && (
-            <section className="card" aria-labelledby="fn-h">
-              <h2 id="fn-h">Coming to each function</h2>
-              <ul className="stack" style={{ gap: 10 }}>
-                {c.functions
-                  .filter((f) => f.rsvpEnabled)
-                  .map((f) => {
-                    const n = s.perFunction[f.id]?.coming ?? 0
-                    const max = Math.max(1, ...Object.values(s.perFunction).map((x) => x.coming))
-                    return (
-                      <li key={f.id} className="fn-count">
-                        <span>{f.name}</span>
-                        <span className="fn-track">
-                          <i style={{ width: `${(n / max) * 100}%` }} />
-                        </span>
-                        <strong>{n}</strong>
-                      </li>
-                    )
-                  })}
+          {c.functions.length > 0 && (
+            <section className="card fn-card-home" aria-labelledby="fn-h">
+              <div className="spread">
+                <h2 id="fn-h">Functions</h2>
+                <span className="small muted">{daysLabel(days)}</span>
+              </div>
+              <ul className="fn-list">
+                {c.functions.map((f, i) => (
+                  <li key={f.id} className="fn-row">
+                    <span
+                      className="fn-tile"
+                      style={{ background: TINTS[i % TINTS.length] }}
+                      aria-hidden="true"
+                    >
+                      {f.name.trim()[0]?.toUpperCase()}
+                    </span>
+                    <span className="grow">
+                      <strong>{f.name}</strong>
+                      <span className="fn-when">
+                        {formatWhen(f.startsAt, c.timeZone)}
+                        {f.venueName ? ` · ${f.venueName}` : ''}
+                      </span>
+                    </span>
+                    {s && f.rsvpEnabled && (
+                      <span className="fn-coming">{s.perFunction[f.id]?.coming ?? 0} coming</span>
+                    )}
+                  </li>
+                ))}
               </ul>
-              {Object.keys(s.food).length > 0 && (
+              {s && Object.keys(s.food).length > 0 && (
                 <div className="row-wrap">
                   {Object.entries(s.food).map(([food, n]) => (
                     <span key={food} className="pill pill-coming">
@@ -240,21 +263,38 @@ export default function Home() {
           )}
         </div>
 
-        <div className="stack">
-          <section className="card" aria-labelledby="todo-h">
+        <div className="home-col">
+          {s && s.waiting > 0 && (
+            <section className="card card-lilac remind-card" aria-labelledby="remind-h">
+              <h2 id="remind-h">
+                {s.waiting} {s.waiting === 1 ? 'person hasn’t' : 'people haven’t'} replied
+              </h2>
+              <p>Send each one a friendly reminder on WhatsApp. One tap per person.</p>
+              <Link className="btn btn-dark btn-block" to="/guests?remind=1">
+                Remind them
+              </Link>
+            </section>
+          )}
+
+          <section className="card todo-card" aria-labelledby="todo-h">
             <div className="spread">
-              <h2 id="todo-h">To do</h2>
-              <span className="small muted">{left ? `${left} left` : 'All done'}</span>
+              <h2 id="todo-h">Finish your page</h2>
+              <span className="small muted">
+                {done} of {todo.length} done
+              </span>
+            </div>
+            <div className="progress" aria-hidden="true">
+              <i style={{ width: `${(done / todo.length) * 100}%` }} />
             </div>
             <ul className="list">
               {todo.map((t) => (
                 <li key={t.label}>
                   <Link to={t.to} className="list-row todo" data-done={t.done || undefined}>
                     <span className="todo-mark" aria-hidden="true">
-                      {t.done && <Icon name="check" size={16} />}
+                      {t.done && <Icon name="check" size={14} />}
                     </span>
                     <span className="grow">{t.label}</span>
-                    {!t.done && <Icon name="right" size={20} />}
+                    <Icon name="right" size={18} />
                     <span className="sr-only">{t.done ? '(done)' : ''}</span>
                   </Link>
                 </li>
@@ -262,19 +302,16 @@ export default function Home() {
             </ul>
           </section>
 
-          {guests.data && guests.data.guests.some((g) => g.reply?.message) && (
-            <section className="card" aria-labelledby="notes-h">
+          {notes.length > 0 && (
+            <section className="card notes-card" aria-labelledby="notes-h">
               <h2 id="notes-h">Notes from guests</h2>
               <ul className="stack" style={{ gap: 12 }}>
-                {[...guests.data.guests.map((g) => g.reply), ...guests.data.fromPage]
-                  .filter((r) => r?.message)
-                  .slice(0, 3)
-                  .map((r) => (
-                    <li key={r!.id}>
-                      <p>“{r!.message}”</p>
-                      <p className="xs muted">{r!.name}</p>
-                    </li>
-                  ))}
+                {notes.map((r) => (
+                  <li key={r!.id}>
+                    <p>“{r!.message}”</p>
+                    <p className="xs muted">{r!.name}</p>
+                  </li>
+                ))}
               </ul>
             </section>
           )}

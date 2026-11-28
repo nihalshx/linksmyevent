@@ -1,5 +1,17 @@
 import type { EventContent } from '@linksmyevent/content'
 
+/** One word for the kind of celebration, as people say it: "Wedding", "Baby shower", "Celebration". */
+export function occasionWord(occasion: EventContent['occasion']): string {
+  const words: Partial<Record<EventContent['occasion'], string>> = {
+    wedding: 'Wedding',
+    engagement: 'Engagement',
+    birthday: 'Birthday',
+    baby_shower: 'Baby shower',
+    anniversary: 'Anniversary',
+  }
+  return words[occasion] ?? 'Celebration'
+}
+
 export const names = (c: Pick<EventContent, 'people'>) =>
   c.people.secondary ? `${c.people.primary} & ${c.people.secondary}` : c.people.primary
 

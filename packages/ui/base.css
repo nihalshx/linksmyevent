@@ -206,6 +206,10 @@ h3 {
   background: var(--mint);
   border-color: transparent;
 }
+.card-lilac {
+  background: var(--lilac);
+  border-color: transparent;
+}
 .card-dark {
   background: var(--ink);
   color: var(--white);
@@ -281,6 +285,13 @@ h3 {
 }
 .btn-dark:hover:not(:disabled) {
   background: #3a2a24;
+}
+.btn-white {
+  background: var(--white);
+  color: var(--ink);
+}
+.btn-white:hover:not(:disabled) {
+  background: var(--surface-2);
 }
 .btn-ghost {
   background: transparent;
