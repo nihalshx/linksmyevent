@@ -22,7 +22,7 @@ Work through this in order: staging first, then production. Each step says where
 ### Still to do (owner)
 
 1. **Google sign-in** (optional for the beta; the email code works without it): Google Cloud → OAuth client (web), redirect URI `https://api.linksmyevent.com/v1/auth/callback/google` (and the staging one). Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` as Secrets on the API workers.
-2. **Cloudflare Access** for `admin.linksmyevent.com` (and `admin.staging.…`), team emails only. Its AUD tag and team domain go into `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in `workers/api/wrangler.toml` (Claude can do this once it exists).
+2. **Cloudflare Access** for `admin.linksmyevent.com` (and `admin.staging.…`), team emails only. Its AUD tag and team domain go into `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in `workers/api/wrangler.toml`. **Done 28 Nov 2026** (staging sites included); see `docs/security-edge.md`.
 3. **Outside uptime monitor**: the domain is live, so Claude can add a Sentry uptime monitor for `https://status.linksmyevent.com/__health?deep=1` (every 5 minutes, alerts by email). UptimeRobot or Better Stack (free) work too.
 4. **Plan (decide)**: Workers Free fits the first couples. A busy wedding page can pass the free KV limit (100,000 reads a day); Workers Paid ($5 a month) removes that worry. Decide before the first big wedding.
 
