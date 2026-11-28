@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>First birthday invitation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&amp;family=Cormorant+Garamond:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0;font-family:'Inter Tight',system-ui,sans-serif}
+button,input{font-family:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.g{width:390px;background:var(--bg);color:var(--fg);position:relative;overflow:hidden}
+.sec{padding:56px 22px 8px;position:relative}
+.eyebrow{font-size:13px;color:var(--muted);text-align:center}
+.title{margin:6px 0 0;font-family:var(--hfont);font-size:34px;line-height:1.08;font-weight:var(--hw);letter-spacing:var(--hls);text-align:center}
+.cardg{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 18px;border-radius:999px;border:0;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;box-sizing:border-box;transition:transform .2s ease,filter .2s ease}
+.gbtn:active{transform:scale(.98)}
+.gbtn:hover{filter:brightness(.95)}
+.gp{background:var(--btn);color:var(--btnfg)}
+.gs{background:var(--soft);color:var(--fg)}
+.gfield{width:100%;box-sizing:border-box;min-height:52px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:16px;color:var(--fg)}
+.gfield:focus{outline:none;border-color:var(--acc)}
+@keyframes gIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.gin{animation:gIn .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes gFall{0%{transform:translateY(-30px) rotate(0deg);opacity:0}10%{opacity:1}100%{transform:translateY(760px) rotate(360deg);opacity:0}}
+.fall{position:absolute;top:0;animation:gFall 9s linear infinite;pointer-events:none}
+@keyframes gSpin{to{transform:rotate(360deg)}}
+.spin{animation:gSpin 60s linear infinite}
+@keyframes gSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.sway{transform-origin:50% 0;animation:gSway 5s ease-in-out infinite}
+@keyframes gRise{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.rise{animation:gRise 6s ease-in-out infinite}
+@keyframes gShine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.shine{background:linear-gradient(90deg,var(--acc) 0%,var(--acc) 40%,#FFF4D6 50%,var(--acc) 60%,var(--acc) 100%);background-size:200% 100%;animation:gShine 4s linear infinite}
+@media (prefers-reduced-motion: reduce){.gin,.fall,.spin,.sway,.rise,.shine{animation:none}.fall{display:none}.gbtn{transition:none}}
+</style>
+</helmet>
+<div class="g" style="--bg: #FFF7FB; --fg: #2E1A2A; --muted: #6E5468; --acc: #E0569B; --btn: #B83280; --btnfg: #FFFFFF; --soft: #FCE4F1; --card: #FFFFFF; --line: #F6D3E6; --hfont: 'Inter Tight', system-ui, sans-serif; --hw: 700; --hls: -0.04em">
+<div class="rise" aria-hidden="true" style="position: absolute; left: 18px; top: 40px; animation-delay: 0s"><div style="width: 64px; height: 76px; border-radius: 50% 50% 48% 48%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.6) 0 12%, transparent 13%), #F7A6C4"></div><div style="width: 1px; height: 70px; background: #C9A9BE; margin: 0 auto"></div></div><div class="rise" aria-hidden="true" style="position: absolute; left: 76px; top: 40px; animation-delay: -2s"><div style="width: 48px; height: 57px; border-radius: 50% 50% 48% 48%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.6) 0 12%, transparent 13%), #9ED8F0"></div><div style="width: 1px; height: 70px; background: #C9A9BE; margin: 0 auto"></div></div><div class="rise" aria-hidden="true" style="position: absolute; right: 24px; top: 40px; animation-delay: -1s"><div style="width: 60px; height: 72px; border-radius: 50% 50% 48% 48%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.6) 0 12%, transparent 13%), #FFD36B"></div><div style="width: 1px; height: 70px; background: #C9A9BE; margin: 0 auto"></div></div><div class="rise" aria-hidden="true" style="position: absolute; right: 84px; top: 40px; animation-delay: -3s"><div style="width: 44px; height: 52px; border-radius: 50% 50% 48% 48%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.6) 0 12%, transparent 13%), #B9A6F2"></div><div style="width: 1px; height: 70px; background: #C9A9BE; margin: 0 auto"></div></div><div aria-hidden="true" style="position: absolute; inset: 0 0 auto; height: 760px; overflow: hidden"><span class="fall" style="left: 12%; animation-delay: 0s; animation-duration: 10s"><span style="display: block; width: 10px; height: 10px; border-radius: 50%; background: #F7A6C4"></span></span><span class="fall" style="left: 35%; animation-delay: 3s; animation-duration: 12s"><span style="display: block; width: 8px; height: 8px; border-radius: 50%; background: #9ED8F0"></span></span><span class="fall" style="left: 58%; animation-delay: 1.5s; animation-duration: 11s"><span style="display: block; width: 10px; height: 10px; border-radius: 50%; background: #FFD36B"></span></span><span class="fall" style="left: 80%; animation-delay: 5s; animation-duration: 13s"><span style="display: block; width: 8px; height: 8px; border-radius: 50%; background: #B9A6F2"></span></span></div>
+<header style="position: relative; padding: 230px 26px 30px; text-align: center">
+<p class="gin" style="margin: 0; font-size: 16px; font-weight: 600; color: #B83280">You’re invited!</p>
+<h1 class="gin" style="animation-delay: .15s; margin: 8px 0 0; font-size: 72px; line-height: .92; font-weight: 700; letter-spacing: -0.055em">Ira<br>turns 1</h1>
+<p class="gin" style="animation-delay: .3s; margin: 14px 0 0; font-size: 17px">Cake, games and lots of giggles.</p>
+<div class="gin" style="animation-delay: .4s; display: inline-flex; flex-direction: column; margin-top: 18px; padding: 12px 20px; border-radius: 22px; background: #FFFFFF; box-shadow: 0 10px 24px rgba(184,50,128,.1)"><span style="font-size: 17px; font-weight: 700">Sunday, 17 January, 4 pm</span><span style="font-size: 14px; color: var(--muted)">Play Club, Indiranagar, Bengaluru</span></div>
+</header>
+
+<section class="sec" aria-label="Countdown" style="padding-top: 30px">
+<div class="eyebrow">Party starts in</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px">
+<div class="cardg" style="padding: 14px 4px; text-align: center"><div style="font-size: 30px; font-weight: 600; letter-spacing: -0.03em">{{d}}</div><div style="font-size: 12px; color: var(--muted)">days</div></div>
+<div class="cardg" style="padding: 14px 4px; text-align: center"><div style="font-size: 30px; font-weight: 600; letter-spacing: -0.03em">{{h}}</div><div style="font-size: 12px; color: var(--muted)">hours</div></div>
+<div class="cardg" style="padding: 14px 4px; text-align: center"><div style="font-size: 30px; font-weight: 600; letter-spacing: -0.03em">{{m}}</div><div style="font-size: 12px; color: var(--muted)">mins</div></div>
+<div class="cardg" style="padding: 14px 4px; text-align: center"><div style="font-size: 30px; font-weight: 600; letter-spacing: -0.03em">{{s}}</div><div style="font-size: 12px; color: var(--muted)">secs</div></div>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="fn-bd">
+<div class="eyebrow">One afternoon</div>
+<h2 id="fn-bd" class="title">The party</h2>
+<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 20px">
+<sc-for list="{{fns}}" as="f" hint-placeholder-count="1">
+<article class="cardg" style="border-top: 4px solid var(--acc)">
+<h3 style="margin: 0; font-family: var(--hfont); font-size: 26px; font-weight: var(--hw); letter-spacing: var(--hls)">{{f.name}}</h3>
+<div style="font-size: 15px; font-weight: 600; margin-top: 6px">{{f.when}}</div>
+<div style="font-size: 15px; color: var(--muted); margin-top: 2px">{{f.where}}</div>
+<div style="font-size: 14px; margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: var(--soft)">{{f.note}}</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px"><a href="#" class="gbtn gp"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="1.9"></path><circle cx="12" cy="10" r="2.3" fill="none" stroke="currentColor" stroke-width="1.9"></circle></svg>Directions</a><a href="#" class="gbtn gs"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"></rect><path d="M8 3.5v4M16 3.5v4M4 10h16" stroke="currentColor" stroke-width="1.9"></path></svg>Calendar</a></div>
+</article>
+</sc-for>
+</div>
+</section>
+
+
+<section class="sec" aria-labelledby="rs-bd">
+<div class="cardg" style="padding: 22px 18px">
+<sc-if value="{{form}}" hint-placeholder-val="{{true}}">
+<h2 id="rs-bd" class="title" style="font-size: 30px">Coming to the party?</h2>
+<p style="margin: 8px 0 0; font-size: 15px; color: var(--muted); text-align: center">Tell us how many little ones too.</p>
+<label for="rn-bd" style="display: block; font-size: 14px; font-weight: 600; margin-top: 18px">Your name</label>
+<input id="rn-bd" class="gfield" style="margin-top: 8px" placeholder="Name on the invitation">
+<sc-for list="{{rs}}" as="r" hint-placeholder-count="1">
+<div role="group" aria-label="{{r.name}}" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px"><span style="font-size: 16px; font-weight: 600">{{r.name}}</span><span style="display: flex; gap: 6px"><button type="button" aria-pressed="{{r.yes.on}}" onClick="{{r.yes.pick}}" class="gbtn" style="min-height: 44px; padding: 0 14px; font-size: 14px; background: {{r.yes.bg}}; color: {{r.yes.fg}}">{{r.yes.label}}</button><button type="button" aria-pressed="{{r.no.on}}" onClick="{{r.no.pick}}" class="gbtn" style="min-height: 44px; padding: 0 14px; font-size: 14px; background: {{r.no.bg}}; color: {{r.no.fg}}">{{r.no.label}}</button></span></div>
+</sc-for>
+<div style="display: flex; align-items: center; justify-content: space-between; margin-top: 16px"><span style="font-size: 16px; font-weight: 600">How many people?</span><span style="display: flex; align-items: center; gap: 6px"><button type="button" aria-label="One less" onClick="{{less}}" class="gbtn gs" style="width: 44px; min-height: 44px; padding: 0; font-size: 20px">−</button><span aria-live="polite" style="min-width: 26px; text-align: center; font-size: 19px; font-weight: 600">{{people}}</span><button type="button" aria-label="One more" onClick="{{more}}" class="gbtn gs" style="width: 44px; min-height: 44px; padding: 0; font-size: 20px">+</button></span></div>
+<button type="button" onClick="{{send}}" class="gbtn gp" style="width: 100%; min-height: 54px; margin-top: 18px; font-size: 16px">Send my reply</button>
+</sc-if>
+<sc-if value="{{sent}}" hint-placeholder-val="{{false}}">
+<div class="gin" style="text-align: center; padding: 10px 0"><div aria-hidden="true" style="width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; background: var(--soft); display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></div><h2 class="title" style="font-size: 30px; margin-top: 14px">Yay! See you there</h2><p style="margin: 8px 0 0; font-size: 15px; color: var(--muted)">You can change your reply any time from this page.</p><button type="button" onClick="{{again}}" class="gbtn gs" style="margin: 16px auto 0">Change my reply</button></div>
+</sc-if>
+</div>
+</section>
+
+<section class="sec" aria-label="Contact" style="padding-bottom: 20px">
+<div class="eyebrow">Questions? We’re happy to help</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px"><a href="#" class="gbtn gp">Call the family</a><a href="#" class="gbtn gs">WhatsApp us</a></div>
+</section>
+<footer style="padding: 26px 22px 34px; text-align: center"><div style="font-size: 22px; font-weight: 700; letter-spacing: -0.04em">Love, Ira’s mum and dad</div><div><a href="SaasHome2Mobile.dc.html" style="display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 12px; color: var(--muted); text-decoration: none">Made with Linksmyevent</a></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1789}}'>
+class Component extends DCLogic {
+  componentDidMount() { var self = this; this.iv = setInterval(function () { self.setState({ now: Date.now() }); }, 1000); }
+  componentWillUnmount() { clearInterval(this.iv); }
+  renderVals() {
+    var self = this;
+    var st = this.state || {};
+    var target = Date.parse('2027-01-17T10:30:00Z');
+    var left = Math.max(0, target - (st.now || Date.now()));
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var fns = [{"name": "Birthday party", "when": "Sunday 17 Jan, 4 pm to 7 pm", "where": "Play Club, Indiranagar", "note": "Comfy clothes. Kids will get messy!"}];
+    var reply = st.reply || {};
+    var people = st.people || 2;
+    var accent = '#E0569B', soft = '#FCE4F1', fg = '#2E1A2A';
+    return {
+      d: Math.floor(left / 864e5), h: pad(Math.floor(left / 36e5) % 24), m: pad(Math.floor(left / 6e4) % 60), s: pad(Math.floor(left / 1e3) % 60),
+      fns: fns.map(function (f) { return f; }),
+      rs: fns.map(function (f) {
+        var r = reply[f.name];
+        var mk = function (v, label) { var on = r === v; return { label: label, on: on, bg: on ? accent : soft, fg: on ? '#FFFFFF' : fg, pick: function () { var o = Object.assign({}, reply); o[f.name] = v; self.setState({ reply: o }); } }; };
+        return { name: f.name, yes: mk('yes', 'Coming'), no: mk('no', 'Can’t come') };
+      }),
+      people: people,
+      less: function () { self.setState({ people: Math.max(1, people - 1) }); },
+      more: function () { self.setState({ people: Math.min(20, people + 1) }); },
+      sent: !!st.sent, form: !st.sent,
+      send: function () { self.setState({ sent: true }); },
+      again: function () { self.setState({ sent: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
