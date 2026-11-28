@@ -16,7 +16,7 @@ for (const query of ['', '?design=marigold', '?plan=plus']) {
   await page.waitForURL(/\/signin/, { timeout: 5000 }).catch(() => {})
   const url = new URL(page.url())
   const crashed = await page.getByText('Something went wrong').count()
-  const form = await page.locator('input[type=email]').count()
+  const form = await page.getByRole('button', { name: 'Continue with email' }).count()
   const ok = url.pathname === '/signin' && url.search === query && !crashed && form === 1
   console.log(`${ok ? '✓' : '✗'} /signup${query} -> ${url.pathname}${url.search}`)
   if (!ok) failed = true

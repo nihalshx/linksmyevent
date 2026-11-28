@@ -44,6 +44,10 @@ writeFileSync(
   Cache-Control: public, max-age=31536000, immutable
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+/signin/*
+  Cache-Control: public, max-age=604800
+/brand/*
+  Cache-Control: public, max-age=604800
 `,
 )
 console.log(`dist/_headers written for ${target}`)

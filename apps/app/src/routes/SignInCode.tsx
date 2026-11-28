@@ -1,8 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { Logo, useToast } from '@linksmyevent/ui'
+import { Icon, useToast } from '@linksmyevent/ui'
+import { SignInFrame } from '../components/SignInArt'
 import { api, ApiError } from '../lib/api'
+import { carried } from './SignIn'
 
 export default function SignInCode() {
   const [params] = useSearchParams()
@@ -55,35 +57,52 @@ export default function SignInCode() {
     }
   }
 
+  const back = new URLSearchParams(carried(params))
+  back.set('step', 'email')
+  back.set('email', email)
+
   return (
-    <main className="auth screen">
-      <div className="auth-card">
-        <Logo />
-        <div className="stack" style={{ gap: 8 }}>
-          <h1>Check your email</h1>
-          <p className="muted">
-            We sent a 6-digit code to <strong style={{ color: 'var(--ink)' }}>{email}</strong>. It works for
-            10 minutes.
-          </p>
-        </div>
-        <form className="stack" onSubmit={submit} noValidate>
+    <SignInFrame>
+      <div className="signin-step">
+        <Link to={`/signin?${back}`} className="signin-back">
+          <Icon name="back" />
+          Use a different email
+        </Link>
+        <h1>Check your email</h1>
+        <p className="signin-sub">
+          Type the 6-digit code we sent to <strong>{email}</strong>. It works for 10 minutes.
+        </p>
+        <form className="signin-email" onSubmit={submit} noValidate>
           <label className="field">
-            <span>Code</span>
-            <input
-              className="code-input"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]*"
-              maxLength={6}
-              value={code}
-              autoFocus
-              onChange={(e) => {
-                const v = e.target.value.replace(/\D/g, '').slice(0, 6)
-                setCode(v)
-                if (v.length === 6) void submit(undefined, v)
-              }}
-              aria-describedby="code-help"
-            />
+            <span className="sr-only">6-digit code</span>
+            <span className="code-boxes">
+              {/* One real box (paste and phone autofill work); six drawn boxes show the digits. */}
+              <input
+                className="code-real"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]*"
+                maxLength={6}
+                value={code}
+                autoFocus
+                onChange={(e) => {
+                  const v = e.target.value.replace(/\D/g, '').slice(0, 6)
+                  setCode(v)
+                  if (v.length === 6) void submit(undefined, v)
+                }}
+                aria-describedby="code-help"
+              />
+              {Array.from({ length: 6 }, (_, i) => (
+                <span
+                  key={i}
+                  className="code-box"
+                  data-on={i === Math.min(code.length, 5) || undefined}
+                  aria-hidden="true"
+                >
+                  {code[i] ?? ''}
+                </span>
+              ))}
+            </span>
           </label>
           <p id="code-help" className="hint">
             Can’t find it? Look in Spam or Promotions.
@@ -97,15 +116,13 @@ export default function SignInCode() {
             {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
-        <div className="spread small">
-          <Link to={`/signin?next=${encodeURIComponent(next)}`} className="link-btn">
-            Use a different email
-          </Link>
+        <p className="signin-note">
+          Didn’t get it?{' '}
           <button type="button" className="link-btn" onClick={resend} disabled={wait > 0}>
             {wait > 0 ? `New code in ${wait}s` : 'Send a new code'}
           </button>
-        </div>
+        </p>
       </div>
-    </main>
+    </SignInFrame>
   )
 }

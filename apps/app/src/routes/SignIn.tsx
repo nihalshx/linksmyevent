@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { Logo } from '@linksmyevent/ui'
+import { Icon } from '@linksmyevent/ui'
+import { SignInFrame } from '../components/SignInArt'
 import { api, ApiError } from '../lib/api'
 import { loadTurnstile, TURNSTILE_FAILED, TURNSTILE_SITE_KEY, turnstileErrors } from '../lib/turnstile'
 
 function GoogleMark() {
   return (
-    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
       <path
         fill="#FFC107"
         d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"
@@ -27,11 +28,22 @@ function GoogleMark() {
   )
 }
 
+/** Query values that travel through sign-in: where to go after, and a design or plan picked on the website. */
+export function carried(params: URLSearchParams): string {
+  const keep = new URLSearchParams()
+  for (const key of ['next', 'design', 'plan']) {
+    const value = params.get(key)
+    if (value) keep.set(key, value)
+  }
+  return keep.toString()
+}
+
 export default function SignIn() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const next = params.get('next') ?? '/'
-  const [email, setEmail] = useState('')
+  const [step, setStep] = useState<'start' | 'email'>(params.get('step') === 'email' ? 'email' : 'start')
+  const [email, setEmail] = useState(params.get('email') ?? '')
   const [busy, setBusy] = useState<'google' | 'email' | null>(null)
   const [error, setError] = useState<string | null>(
     params.get('error') ? 'That sign-in didn’t work. Please try again.' : null,
@@ -39,13 +51,15 @@ export default function SignIn() {
   const [token, setToken] = useState('')
   const box = useRef<HTMLDivElement>(null)
 
+  // The spam check lives on the email step, so it loads only for people who choose email.
   useEffect(() => {
-    if (!TURNSTILE_SITE_KEY || !box.current) return
+    if (step !== 'email' || !TURNSTILE_SITE_KEY || !box.current) return
     const el = box.current
+    let id: string | undefined
     loadTurnstile()
       .then(() => {
         const errors = turnstileErrors(() => setError(TURNSTILE_FAILED))
-        window.turnstile?.render(el, {
+        id = window.turnstile?.render(el, {
           sitekey: TURNSTILE_SITE_KEY,
           callback: (t) => {
             errors.passed()
@@ -57,7 +71,10 @@ export default function SignIn() {
         })
       })
       .catch(() => setError('We couldn’t load the spam check. Please check your connection.'))
-  }, [])
+    return () => {
+      if (id) window.turnstile?.remove(id)
+    }
+  }, [step])
 
   async function google() {
     setBusy('google')
@@ -95,7 +112,8 @@ export default function SignIn() {
         json: { email: clean, type: 'sign-in' },
         headers: token ? { 'X-Captcha-Response': token } : {},
       })
-      navigate(`/signin/code?email=${encodeURIComponent(clean)}&next=${encodeURIComponent(next)}`)
+      const rest = carried(params)
+      navigate(`/signin/code?email=${encodeURIComponent(clean)}${rest ? `&${rest}` : ''}`)
     } catch (err) {
       setBusy(null)
       setError(err instanceof ApiError ? err.message : 'We couldn’t send the code. Please try again.')
@@ -103,57 +121,104 @@ export default function SignIn() {
     }
   }
 
-  return (
-    <main className="auth screen">
-      <div className="auth-card">
-        <Logo />
-        <div className="stack" style={{ gap: 8 }}>
-          <h1>
-            Let’s make <span className="accent">your page</span>
-          </h1>
-          <p className="muted">Sign in to make or change your page. New here? This makes your account too.</p>
-        </div>
-        <button
-          type="button"
-          className="btn btn-secondary btn-lg btn-block google"
-          onClick={google}
-          disabled={busy !== null}
-        >
-          <GoogleMark />
-          {busy === 'google' ? 'Opening Google…' : 'Continue with Google'}
-        </button>
-        <div className="or" role="separator">
-          <span>or use your email</span>
-        </div>
-        <form className="stack" onSubmit={sendCode} noValidate>
-          <label className="field">
-            <span>Email</span>
-            <input
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </label>
-          <div ref={box} />
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-          <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy !== null}>
-            {busy === 'email' ? 'Sending…' : 'Email me a code'}
+  if (step === 'email')
+    return (
+      <SignInFrame>
+        <div className="signin-step">
+          <button
+            type="button"
+            className="signin-back"
+            onClick={() => {
+              setError(null)
+              setStep('start')
+            }}
+          >
+            <Icon name="back" />
+            Back
           </button>
-          <p className="xs muted" style={{ textAlign: 'center' }}>
-            We’ll email you a 6-digit code. No password needed. By continuing you agree to our{' '}
-            <a href="https://linksmyevent.com/terms">terms</a> and{' '}
-            <a href="https://linksmyevent.com/privacy">privacy policy</a>.
+          <h1>What’s your email?</h1>
+          <p className="signin-sub">We’ll send you a 6-digit code. No password needed.</p>
+          <form className="signin-email" onSubmit={sendCode} noValidate>
+            <label className="field">
+              <span>Email</span>
+              <input
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoFocus
+                required
+              />
+            </label>
+            <div ref={box} />
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+            <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy !== null}>
+              {busy === 'email' ? 'Sending…' : 'Send me a code'}
+            </button>
+          </form>
+          <p className="signin-note">
+            New here? The same code creates your account. Nothing to fill in twice.
           </p>
-        </form>
+        </div>
+      </SignInFrame>
+    )
+
+  return (
+    <SignInFrame>
+      <div className="signin-step">
+        <h1>
+          Every celebration, <br />
+          one beautiful link
+        </h1>
+        <p className="signin-sub">
+          Sign in, or create your page for free. <br />
+          No password to remember.
+        </p>
+        <div className="signin-buttons">
+          <button
+            type="button"
+            className="btn btn-dark btn-lg btn-block"
+            onClick={google}
+            disabled={busy !== null}
+          >
+            <span className="g-mark">
+              <GoogleMark />
+            </span>
+            {busy === 'google' ? 'Opening Google…' : 'Continue with Google'}
+          </button>
+          <div className="or" aria-hidden="true">
+            <span>or</span>
+          </div>
+          <button
+            type="button"
+            className="btn btn-secondary btn-lg btn-block"
+            onClick={() => {
+              setError(null)
+              setStep('email')
+            }}
+            disabled={busy !== null}
+          >
+            <Icon name="mail" />
+            Continue with email
+          </button>
+        </div>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <p className="signin-terms">
+          By continuing, you agree to our <br />
+          <a href="https://linksmyevent.com/terms">Terms</a> and{' '}
+          <a href="https://linksmyevent.com/privacy">Privacy Policy</a>.
+        </p>
       </div>
-    </main>
+    </SignInFrame>
   )
 }

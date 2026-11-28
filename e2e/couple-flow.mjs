@@ -7,7 +7,7 @@
 import { readFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
-import { checkContrast, checkLook } from './lib/look.mjs'
+import { checkContrast, checkLook, checkStill } from './lib/look.mjs'
 
 const APP = process.env.APP_URL ?? 'http://localhost:5173'
 const LOG = process.env.API_LOG
@@ -61,15 +61,52 @@ page.on(
     m.type() === 'error' && !/fonts\.g|favicon|401 \(Unauthorized\)/.test(m.text()) && errors.push(m.text()),
 )
 
+// Sign-in look on its own pages: phones never download the computer-only phone art (slow networks),
+// computers show both pictures, and nothing moves when reduced motion is asked for.
+async function signInLook() {
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  const asked = []
+  phone.on('request', (r) => asked.push(r.url()))
+  await phone.goto(`${APP}/signin`, { waitUntil: 'networkidle' })
+  if (asked.some((u) => u.endsWith('/signin/phones.webp'))) fail('sign-in: phone downloaded the phone art')
+  for (const p of await checkStill(phone, 'sign-in (phone)')) fail(p)
+  await phone.close()
+  const computer = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
+  await computer.goto(`${APP}/signin`, { waitUntil: 'networkidle' })
+  const art = await computer.evaluate(() =>
+    [...document.querySelectorAll('.signin-art img')].map((i) => ({
+      src: i.currentSrc,
+      ok: i.complete && i.naturalWidth > 1 && i.getBoundingClientRect().width > 0,
+    })),
+  )
+  if (!art.some((a) => a.ok && a.src.endsWith('/signin/phones.webp'))) fail('sign-in: phone art not shown')
+  if (!art.some((a) => a.ok && a.src.endsWith('/signin/hand-dots.svg'))) fail('sign-in: hand art not shown')
+  for (const p of await checkStill(computer, 'sign-in (computer)')) fail(p)
+  for (const p of await checkLook(computer, 'sign-in (computer)')) fail(p)
+  await computer.close()
+}
+
 try {
   // ---- 1.11 sign in with an email code ----
+  await signInLook()
   await page.goto(APP)
   await page.waitForURL(/\/signin/)
   await shot(page, '01-signin')
   await look(page, 'sign-in', { contrast: true })
+  if (!(await page.getByRole('heading', { name: 'Every celebration, one beautiful link' }).isVisible()))
+    fail('sign-in: heading "Every celebration, one beautiful link" is missing')
+  await page.keyboard.press('Tab') // first stop: the logo link, then "Continue with Google"
+  await page.keyboard.press('Tab')
+  const focused = await page.evaluate(() => ({
+    text: document.activeElement.textContent.trim(),
+    ring: getComputedStyle(document.activeElement).outlineStyle,
+  }))
+  if (!focused.text.includes('Continue with Google')) fail(`sign-in: Tab reached "${focused.text}"`)
+  if (focused.ring === 'none') fail('sign-in: no focus ring on "Continue with Google"')
   const logStart = readFileSync(LOG, 'utf8').length
+  await page.click('text=Continue with email')
   await page.fill('input[type=email]', email)
-  await page.click('text=Email me a code')
+  await page.click('text=Send me a code')
   await page.waitForURL(/\/signin\/code/)
   await shot(page, '02-code')
   await look(page, 'code')
