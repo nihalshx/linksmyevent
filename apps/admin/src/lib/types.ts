@@ -37,7 +37,7 @@ export interface Stats {
   newFeedback: number
 }
 
-/** A note from a couple during the beta (task 1.25). */
+/** A note from a couple (task 1.25). */
 export interface FeedbackRow {
   id: string
   rating: number | null

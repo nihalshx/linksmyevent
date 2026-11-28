@@ -12,6 +12,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
+import { checkContrast, checkLook } from './lib/look.mjs'
 
 const ADMIN = process.env.ADMIN_URL ?? 'http://localhost:5174'
 const PAGE = 'http://priya-rahul.localhost:8788/'
@@ -32,6 +33,10 @@ const shot = async (page, name, fullPage = true) => {
   if (!SHOTS) return
   await page.waitForTimeout(700)
   await page.screenshot({ path: join(SHOTS, `${name}.png`), fullPage })
+}
+// New-look checks on each admin screen (Phase B): font, colours, touch targets, contrast.
+const look = async (page, where) => {
+  for (const p of [...(await checkLook(page, where)), ...(await checkContrast(page, where))]) fail(p)
 }
 
 /** RFC 6238 code, like the staff member's authenticator app. */
@@ -165,6 +170,7 @@ try {
   await page.goto(ADMIN)
   await page.waitForURL(/\/signin/)
   await shot(page, 'a03-signin')
+  await look(page, 'a03-signin')
   const logStart = readFileSync(LOG, 'utf8').length
   await page.fill('input[type=email]', 'admin@linksmyevent.com')
   await page.click('text=Email me a code')
@@ -192,6 +198,9 @@ try {
   if (!(openReports >= 2))
     fail(`overview shows ${openReports} open reports, expected the guest's and the automatic one`)
   await shot(page, 'a06-overview')
+  await look(page, 'a06-overview')
+  if (!(await page.locator('.sidebar svg path[fill^="url("]').count()))
+    fail('admin: the sidebar has no "me" logo')
 
   // ---- moderation: the guest's report and the automatic check; take the page down ----
   await page.click('.side-link:has-text("Reports")')
@@ -199,6 +208,7 @@ try {
   const auto = await page.textContent('.report:has-text("Automatic check")')
   if (!auto.includes('KYC (Story)')) fail(`the automatic check card doesn't list the word: ${auto}`)
   await shot(page, 'a07-reports')
+  await look(page, 'a07-reports')
   await page.click('.report:has-text("Automatic check") button:has-text("Take down")')
   await page.waitForSelector('dialog[open] .choices')
   await page.fill('dialog[open] textarea', 'Automatic check: asks guests for KYC (team note).')
@@ -290,6 +300,7 @@ try {
   if (!(await page.textContent('.note:has-text("calendar on iPhone")')).includes('Email them'))
     fail('no Email button for an opted-in note')
   await shot(page, 'a12b-feedback')
+  await look(page, 'a12b-feedback')
   await page.click('.note:has-text("calendar on iPhone") button:has-text("Done")')
   await page.waitForSelector('.toast:has-text("Marked as done")')
   step(`read the couple's note (${noteId}) and marked it done`)
@@ -310,6 +321,7 @@ try {
     if (!log.includes(a)) fail(`audit log is missing “${a}”`)
   }
   await shot(page, 'a13-audit')
+  await look(page, 'a13-audit')
   step('every action is in the audit log')
 
   // ---- the same panel on a phone ----
@@ -326,9 +338,11 @@ try {
   const overflow = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth)
   if (overflow > 0) fail(`phone overview scrolls sideways by ${overflow}px`)
   await shot(p, 'a14-phone-overview')
+  await look(p, 'a14-phone-overview')
   await p.goto(`${ADMIN}/people`)
   await p.waitForSelector('.table')
   await shot(p, 'a15-phone-people')
+  await look(p, 'a15-phone-people')
   await p.click('.row-open >> nth=0')
   await p.waitForSelector('dialog.drawer[open] .facts')
   const wide = await p.evaluate(() => {

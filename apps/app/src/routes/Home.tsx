@@ -6,23 +6,6 @@ import { useCurrentEventId, useEvent, useGuests, useMe, usePublish } from '../li
 import { daysLabel, daysUntil, formatWhen } from '../lib/time'
 import { initials, inviteMessage, occasionWord, whatsappUrl } from '../lib/words'
 
-export async function shareLink(url: string, title: string, toast: (m: string, k?: 'ok' | 'error') => void) {
-  if (navigator.share) {
-    try {
-      await navigator.share({ title, url })
-      return
-    } catch {
-      /* cancelled: fall through to copy */
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(url)
-    toast('Link copied. Paste it in WhatsApp.')
-  } catch {
-    toast('Copy didn’t work. Press and hold the link instead.', 'error')
-  }
-}
-
 /** Soft tints for the function letters, in order (board AppHome). */
 const TINTS = ['#FFF1B8', '#E3F1DF', '#E7E0FA', '#FCE6CC', '#D7ECF0']
 

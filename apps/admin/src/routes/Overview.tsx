@@ -61,7 +61,7 @@ export default function Overview() {
         <div>
           <p className="eyebrow">{today}</p>
           <h1>
-            {greeting()}, <span className="accent">{first}</span>
+            {greeting()}, {first}
           </h1>
         </div>
       </header>

@@ -106,24 +106,27 @@ export default function Photos() {
 
   return (
     <div className="screen stack">
-      <header className="head">
+      <header className="head photos-head">
         <div>
           <h1>Photos</h1>
-          <p className="muted">
-            {photos.length ? `${photos.length} in your album` : 'Only you can add photos to your page.'}
-          </p>
+          <p className="muted">Only you can add photos. Guests can look, not upload.</p>
         </div>
-        <label className="btn btn-primary btn-sm upload-btn">
-          <Icon name="upload" /> Add photos
-          <input
-            type="file"
-            accept="image/*,.heic,.heif"
-            multiple
-            className="sr-only"
-            onChange={(e) => void add(e.target.files).then(() => (e.target.value = ''))}
-          />
-        </label>
       </header>
+      <label className="btn btn-primary btn-lg btn-block upload-btn">
+        <Icon name="plus" /> Add photos
+        <input
+          type="file"
+          accept="image/*,.heic,.heif"
+          multiple
+          className="sr-only"
+          onChange={(e) => void add(e.target.files).then(() => (e.target.value = ''))}
+        />
+      </label>
+      {photos.length > 0 && (
+        <p className="small muted">
+          {photos.length === 1 ? '1 photo in your album' : `${photos.length} photos in your album`}
+        </p>
+      )}
 
       {jobs.length > 0 && (
         <ul className="card" aria-live="polite" style={{ gap: 10 }}>

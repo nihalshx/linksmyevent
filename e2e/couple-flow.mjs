@@ -303,6 +303,14 @@ try {
   await page.waitForSelector('.photo-badge:has-text("Cover")')
   await shot(page, '11-photos')
   await look(page, 'photos')
+  const photoLook = await page.evaluate(() => {
+    const p = document.querySelector('.photo')
+    return {
+      radius: p ? parseFloat(getComputedStyle(p).borderTopLeftRadius) : 0,
+      note: document.body.innerText.includes('Guests can look, not upload.'),
+    }
+  })
+  if (photoLook.radius < 18 || !photoLook.note) fail(`photos: ${JSON.stringify(photoLook)}`)
   step('photo resized, uploaded and set as cover')
 
   // ---- 1.15 My page: toggle a section, preview, publish ----
@@ -366,11 +374,22 @@ try {
   // ---- 1.18 Share & QR ----
   await page.goto(`${APP}/share`)
   await page.waitForSelector('svg.qr')
-  const [pdf] = await Promise.all([page.waitForEvent('download'), page.click('text=A6 card (PDF)')])
+  const [pdf] = await Promise.all([page.waitForEvent('download'), page.click('text=Download PDF')])
   const bytes = readFileSync(await pdf.path())
   if (!bytes.subarray(0, 8).toString().startsWith('%PDF-1.4')) fail('PDF download is not a PDF')
   await shot(page, '14-share')
   await look(page, 'share')
+  if (!(await page.getByRole('button', { name: 'Download image' }).count()))
+    fail('share: "Download image" is missing')
+
+  // ---- More ----
+  await page.goto(`${APP}/more`)
+  const signOut = page.getByRole('button', { name: 'Sign out' })
+  await signOut.waitFor()
+  await shot(page, '15-more')
+  await look(page, 'more', { contrast: true })
+  const signOutRadius = await signOut.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius))
+  if (signOutRadius < 22) fail(`more: "Sign out" is not a pill (${signOutRadius} px)`)
   step('QR shown, A6 card PDF downloaded')
 
   // ---- desktop layout ----

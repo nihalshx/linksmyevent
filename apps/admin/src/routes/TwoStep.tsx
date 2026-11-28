@@ -23,7 +23,7 @@ function Qr({ text }: { text: string }) {
       shapeRendering="crispEdges"
     >
       <rect width={n} height={n} fill="#fff" />
-      <path d={d} fill="#0B0F0D" />
+      <path d={d} fill="#231815" />
     </svg>
   )
 }

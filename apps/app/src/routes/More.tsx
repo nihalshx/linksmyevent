@@ -8,35 +8,32 @@ import { useCurrentEventId, useEvent, useMe } from '../lib/queries'
 
 function Row({
   icon,
+  tint,
   label,
   hint,
   to,
   href,
   onClick,
-  danger,
 }: {
   icon: IconName
+  /** Soft colour behind the icon (board AppMore). */
+  tint: string
   label: string
   hint?: string
   to?: string
   href?: string
   onClick?: () => void
-  danger?: boolean
 }) {
   const body = (
     <>
-      <span
-        className="avatar"
-        style={danger ? { background: 'var(--no-bg)', color: 'var(--no-ink)' } : undefined}
-        aria-hidden="true"
-      >
+      <span className="more-icon" style={{ background: tint }} aria-hidden="true">
         <Icon name={icon} size={20} />
       </span>
       <span className="grow">
-        <strong style={{ display: 'block', color: danger ? 'var(--no-ink)' : undefined }}>{label}</strong>
+        <strong>{label}</strong>
         {hint && <span className="xs muted">{hint}</span>}
       </span>
-      <Icon name="right" size={20} />
+      <Icon name="right" size={18} />
     </>
   )
   if (to)
@@ -89,19 +86,40 @@ export default function More() {
     navigate('/signin', { replace: true })
   }
 
+  const user = me.data?.user
+  const who = user?.name && !user.name.includes('@') ? user.name : (user?.email ?? '')
+
   return (
-    <div className="screen stack">
+    <div className="screen stack more">
       <header className="head">
         <h1>More</h1>
       </header>
-      <section className="card" style={{ padding: '4px 16px' }}>
+      {user && (
+        <section className="card account-card" aria-label="Your account">
+          <span className="home-avatar" aria-hidden="true">
+            {(who.trim()[0] ?? '?').toUpperCase()}
+          </span>
+          <span className="grow">
+            <strong>{who}</strong>
+            {who !== user.email && <span className="small muted">{user.email}</span>}
+          </span>
+        </section>
+      )}
+      <section className="card more-group">
         <ul className="list">
           <li>
-            <Row icon="qr" label="Share and QR code" hint="WhatsApp message, printable card" to="/share" />
+            <Row
+              icon="qr"
+              tint="#EAE2FA"
+              label="Share and QR code"
+              hint="WhatsApp message, printable card"
+              to="/share"
+            />
           </li>
           <li>
             <Row
               icon="edit"
+              tint="#D7ECF0"
               label="Change my link name"
               hint={event.data ? event.data.url.replace(/^https?:\/\//, '') : undefined}
               to={`/setup/link?e=${id}`}
@@ -110,6 +128,7 @@ export default function More() {
           <li>
             <Row
               icon="plus"
+              tint="#FFF1B8"
               label="Make another page"
               hint="Engagement, reception, a birthday…"
               to="/setup"
@@ -117,11 +136,12 @@ export default function More() {
           </li>
         </ul>
       </section>
-      <section className="card" style={{ padding: '4px 16px' }}>
+      <section className="card more-group">
         <ul className="list">
           <li>
             <Row
               icon="star"
+              tint="#DDF0E3"
               label="Tell us what to improve"
               hint="Two minutes. Our team reads every note."
               onClick={() => setFeedbackOpen(true)}
@@ -130,38 +150,41 @@ export default function More() {
           <li>
             <Row
               icon="chat"
+              tint="#FCE6CC"
               label="Help"
               hint="Write to us. Real people answer."
               href="mailto:hello@linksmyevent.com?subject=Help%20with%20my%20page"
             />
           </li>
           <li>
-            <Row icon="eye" label="Privacy" href="https://linksmyevent.com/privacy" />
+            <Row
+              icon="shield"
+              tint="#F4EEE9"
+              label="Privacy"
+              hint="How we keep your guests’ details safe"
+              href="https://linksmyevent.com/privacy"
+            />
           </li>
           <li>
-            <Row icon="page" label="Terms" href="https://linksmyevent.com/terms" />
+            <Row
+              icon="page"
+              tint="#F4EEE9"
+              label="Terms"
+              hint="The rules for using Linksmyevent"
+              href="https://linksmyevent.com/terms"
+            />
           </li>
         </ul>
       </section>
       <FeedbackSheet open={feedbackOpen} onClose={() => setFeedbackOpen(false)} eventId={id} />
-      <section className="card" style={{ padding: '4px 16px' }}>
-        <ul className="list">
-          {event.data?.status === 'live' && event.data.role === 'owner' && (
-            <li>
-              <Row
-                icon="close"
-                label="Take my page offline"
-                hint="Nothing is deleted"
-                onClick={unpublish}
-                danger
-              />
-            </li>
-          )}
-          <li>
-            <Row icon="logout" label="Sign out" hint={me.data?.user.email} onClick={signOut} />
-          </li>
-        </ul>
-      </section>
+      <button type="button" className="btn btn-secondary btn-lg btn-block" onClick={signOut}>
+        Sign out
+      </button>
+      {event.data?.status === 'live' && event.data.role === 'owner' && (
+        <button type="button" className="danger-link" onClick={unpublish}>
+          Take my page offline (nothing is deleted)
+        </button>
+      )}
     </div>
   )
 }

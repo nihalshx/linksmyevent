@@ -118,7 +118,7 @@ function Note({ note, me }: { note: FeedbackRow; me: Me }) {
   )
 }
 
-/** Notes from couples during the beta (task 1.25). Read them all; fix the top few each week. */
+/** Notes from couples (task 1.25). Read them all; fix the top few each week. */
 export default function Feedback() {
   const me = useOutletContext<Me>()
   const [params, setParams] = useSearchParams()
@@ -130,8 +130,8 @@ export default function Feedback() {
         <div>
           <h1>Feedback</h1>
           <p className="muted">
-            What couples tell us during the beta: a one-tap rating right after their page goes live, and notes
-            from “Tell us what to improve”. Mark a note done once it’s fixed or answered.
+            What couples tell us: a one-tap rating right after their page goes live, and notes from “Tell us
+            what to improve”. Mark a note done once it’s fixed or answered.
           </p>
         </div>
       </header>
