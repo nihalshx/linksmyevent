@@ -22,6 +22,8 @@ import {
   useToast,
 } from '@linksmyevent/ui'
 import { FunctionSheet } from '../components/FunctionSheet'
+import { Preview } from '../components/Preview'
+import { SectionNav, useWide } from '../components/SectionList'
 import { mediaUrl } from '../lib/api'
 import { useCurrentEventId, useEvent, useSaveContent } from '../lib/queries'
 import { formatWhen } from '../lib/time'
@@ -486,6 +488,7 @@ export default function EditSection() {
   const navigate = useNavigate()
   const [draft, setDraft] = useState<EventContent | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const wide = useWide()
 
   useEffect(() => {
     if (event.data && !draft) setDraft(structuredClone(event.data.content))
@@ -519,35 +522,45 @@ export default function EditSection() {
   }
 
   return (
-    <div className="screen stack" style={{ maxWidth: 620 }}>
-      <header className="row">
-        <Link to="/page" className="icon-btn" aria-label="Back to My page">
-          <Icon name="back" />
-        </Link>
-        <div>
-          <h1>{SECTION_LABELS[type].name}</h1>
-          <p className="small muted">{SECTION_LABELS[type].hint}</p>
-        </div>
-      </header>
-      <section className="card">
-        <SectionForm type={type} draft={draft} set={set} eventId={id!} />
-      </section>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      {type !== 'footer' && (
-        <div className="save-bar">
-          <button
-            type="button"
-            className="btn btn-primary btn-lg btn-block"
-            onClick={submit}
-            disabled={save.isPending}
-          >
-            {save.isPending ? 'Saving…' : 'Save'}
-          </button>
-        </div>
+    <div className="screen edit-layout">
+      <SectionNav sections={draft.sections} current={type} />
+      <div className="edit-form stack">
+        <header className="row edit-head">
+          <Link to="/page" className="icon-btn" aria-label="Back to My page">
+            <Icon name="back" />
+          </Link>
+          <div>
+            <p className="xs muted edit-kicker">Editing</p>
+            <h1>{SECTION_LABELS[type].name}</h1>
+            <p className="small muted">{SECTION_LABELS[type].hint}</p>
+          </div>
+        </header>
+        <section className="card">
+          <SectionForm type={type} draft={draft} set={set} eventId={id!} />
+        </section>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        {type !== 'footer' && (
+          <div className="save-bar">
+            <button
+              type="button"
+              className="btn btn-primary btn-lg btn-block"
+              onClick={submit}
+              disabled={save.isPending}
+            >
+              {save.isPending ? 'Saving…' : 'Save'}
+            </button>
+          </div>
+        )}
+      </div>
+      {wide && (
+        <aside className="edit-preview" aria-label="Live preview">
+          <p className="small muted">Live preview</p>
+          <Preview eventId={id!} content={draft} />
+        </aside>
       )}
     </div>
   )

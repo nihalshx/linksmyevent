@@ -315,7 +315,7 @@ try {
   await page.fill('label:has-text("Answer") textarea', 'Yes, at the temple.')
   await page.click('button:has-text("Save")')
   await page.waitForURL(/\/page$/)
-  await page.click('text=Preview my page')
+  await page.click('.preview-btn')
   await page.waitForSelector('dialog[open] iframe[title="Preview of your page"]')
   await page.waitForTimeout(800)
   await shot(page, '12-preview')
@@ -324,6 +324,31 @@ try {
   await page.waitForSelector('text=Published. Everyone sees the changes within a minute.')
   await shot(page, '13-mypage')
   await look(page, 'my page', { contrast: true })
+  if (
+    !(await page
+      .getByText('Turn a section off to hide it. Drag to change the order.')
+      .waitFor({ timeout: 5000 })
+      .then(
+        () => true,
+        () => false,
+      ))
+  )
+    fail('my page: the sections hint is missing')
+  const switches = await page
+    .locator('.section-row input.toggle')
+    .evaluateAll((els) =>
+      els.map((el) => ({ role: el.getAttribute('role'), h: Math.round(el.getBoundingClientRect().height) })),
+    )
+  if (!switches.length || switches.some((t) => t.role !== 'switch' || t.h < 44))
+    fail(`my page: switches ${JSON.stringify(switches)}`)
+  await page.locator('.section-link').first().focus()
+  await page.keyboard.press('Tab')
+  const onSwitch = await page.evaluate(() => ({
+    role: document.activeElement.getAttribute('role'),
+    ring: getComputedStyle(document.activeElement).outlineStyle,
+  }))
+  if (onSwitch.role !== 'switch' || onSwitch.ring === 'none')
+    fail(`my page: Tab after a section name lands on ${JSON.stringify(onSwitch)}`)
   // Chromium resolves *.localhost; Node's HTTP client doesn't, so read the live page in a tab.
   // Pages are cached at the edge; a publish reaches everyone within about a minute (KV read cache).
   const check = await context.newPage()
@@ -353,12 +378,28 @@ try {
   for (const [path, name] of [
     ['/', '20-home-desktop'],
     ['/page', '21-mypage-desktop'],
+    ['/page/cover', '23-editor-desktop'],
     ['/guests', '22-guests-desktop'],
   ]) {
     await page.goto(APP + path)
     await page.waitForTimeout(1200)
     await shot(page, name)
     await look(page, name, { contrast: true })
+    if (path === '/page/cover') {
+      const cols = await page.evaluate(() =>
+        ['.edit-sections', '.edit-form', '.edit-preview'].map((sel) => {
+          const r = document.querySelector(sel)?.getBoundingClientRect()
+          return r && r.width > 0 ? { left: r.left, right: r.right, top: r.top } : null
+        }),
+      )
+      const [list, form, preview] = cols
+      const side =
+        list && form && preview && list.right <= form.left && form.right <= preview.left
+          ? Math.max(list.top, form.top, preview.top) - Math.min(list.top, form.top, preview.top) < 120
+          : false
+      if (!side)
+        fail(`editor (computer): sections, form and preview not side by side ${JSON.stringify(cols)}`)
+    }
     if (path === '/') {
       const computerShell = await page.evaluate(() => {
         const side = document.querySelector('aside.sidebar')

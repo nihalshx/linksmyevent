@@ -313,6 +313,7 @@
   gap: 14px;
   height: 100%;
   min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
 }
 
@@ -881,7 +882,7 @@
   text-align: center;
 }
 
-/* ---------- my page ---------- */
+/* ---------- my page and the editor (boards AppMyPage, AppEditorDesktop) ---------- */
 .editor {
   display: grid;
   gap: 24px;
@@ -904,15 +905,83 @@
     display: none !important;
   }
 }
-.design-row {
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
+.publish-card {
+  gap: 10px;
 }
-.design-swatch {
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  border: 3px solid;
+.design-card-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+}
+.mini-phone {
+  flex: none;
+  width: 104px;
+  height: 196px;
+  padding: 6px;
+  border-radius: 24px;
+  background: var(--ink);
+  box-shadow: 0 10px 24px rgba(35, 24, 21, 0.16);
+}
+.mini-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 100%;
+  padding: 10px 8px;
+  border-radius: 18px;
+  background: var(--surface);
+  text-align: center;
+}
+.mini-kicker {
+  font-size: 6px;
+  opacity: 0.8;
+}
+.mini-names {
+  font-family: var(--font-accent);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.mini-line {
+  width: 24px;
+  height: 1px;
+  margin: 4px 0;
+}
+.mini-date {
+  font-size: 7px;
+}
+.design-text {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+}
+.design-name {
+  font-size: 1.75rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.design-text .btn {
+  margin-top: 12px;
+}
+.sections-block {
+  display: grid;
+  gap: 4px;
+}
+.sections-block h2 {
+  font-size: 1.375rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.sections-card {
+  margin-top: 12px;
+  padding: 4px 12px 4px 6px;
 }
 .sections {
   display: grid;
@@ -921,33 +990,29 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 64px;
-  padding: 4px 2px;
-  border-radius: 14px;
+  gap: 2px;
+  min-height: 66px;
   background: var(--white);
 }
 .section-row + .section-row {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid #f3ece6;
 }
 .section-row[data-dragging] {
   z-index: 2;
-  box-shadow: var(--shadow-float);
+  border-radius: 14px;
   border-top-color: transparent;
-}
-.section-row[data-off] .section-link strong {
-  color: var(--muted);
+  box-shadow: var(--shadow-float);
 }
 .drag {
   display: grid;
   place-items: center;
-  width: 44px;
+  width: 36px;
   height: 48px;
   flex: none;
   border: 0;
   border-radius: 10px;
   background: none;
-  color: var(--muted);
+  color: #b4a79f;
   cursor: grab;
   touch-action: none;
 }
@@ -955,16 +1020,123 @@
   cursor: grabbing;
 }
 .section-link {
-  display: grid;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   flex: 1;
   min-width: 0;
   padding: 8px 4px;
+  color: inherit;
   text-decoration: none;
 }
-.section-link .xs {
+.section-tile {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.section-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+.section-text strong {
+  font-weight: 600;
+}
+.section-text span {
   overflow: hidden;
+  color: var(--muted);
+  font-size: 0.8125rem;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.section-row[data-off] .section-text strong {
+  color: var(--muted);
+}
+.section-row[data-off] .section-tile {
+  opacity: 0.55;
+}
+.pill-off {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+/* the editor: one column on phones; on computers the sections, the form and a live preview */
+.edit-layout {
+  display: grid;
+  gap: 20px;
+  max-width: 640px;
+}
+.edit-sections,
+.edit-preview {
+  display: none;
+}
+@media (min-width: 1180px) {
+  .edit-layout {
+    max-width: none;
+    grid-template-columns: 250px minmax(0, 1fr) 360px;
+    align-items: start;
+    gap: 28px;
+  }
+  .edit-sections {
+    position: sticky;
+    top: 24px;
+    display: grid;
+    gap: 4px;
+  }
+  .edit-sections h2 {
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  .edit-sections ul {
+    display: grid;
+    gap: 6px;
+    margin: 12px 0 14px;
+  }
+  .edit-section-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 12px 0 16px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .edit-section-link:hover {
+    background: var(--white);
+  }
+  .edit-section-link[aria-current='page'] {
+    border-color: #f6c7a8;
+    background: var(--section);
+  }
+  .edit-head .icon-btn {
+    display: none;
+  }
+  .edit-preview {
+    position: sticky;
+    top: 24px;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 10px;
+    height: calc(100dvh - 48px);
+    padding: 16px;
+    border-radius: 24px;
+    background: var(--surface-2);
+    text-align: center;
+  }
+  .edit-preview > * {
+    min-width: 0;
+  }
 }
 
 /* ---------- section forms ---------- */

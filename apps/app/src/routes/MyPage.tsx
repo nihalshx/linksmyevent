@@ -1,79 +1,20 @@
-import {
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  TouchSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from '@dnd-kit/core'
-import {
-  SortableContext,
-  arrayMove,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
-import { SECTION_LABELS, publishProblems, type EventContent, type Section } from '@linksmyevent/content'
-import { useEffect, useState, useSyncExternalStore } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { publishProblems, type EventContent, type Section, type SectionType } from '@linksmyevent/content'
+import { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
 import { DesignCard, PaletteDots, sortForOccasion } from '../components/DesignPicker'
 import { errorMessage, ErrorState, Icon, Loading, Sheet, useToast } from '@linksmyevent/ui'
 import { Preview } from '../components/Preview'
+import { SectionList, useWide } from '../components/SectionList'
 import { useCurrentEventId, useEvent, usePublish, useSaveContent, useTemplates } from '../lib/queries'
+import { names } from '../lib/words'
 
-/** True on screens wide enough to show the preview beside the list (matches .editor-preview CSS). */
-function useWide() {
-  const query = '(min-width: 1180px)'
-  return useSyncExternalStore(
-    (cb) => {
-      const m = matchMedia(query)
-      m.addEventListener('change', cb)
-      return () => m.removeEventListener('change', cb)
-    },
-    () => matchMedia(query).matches,
-  )
-}
-
-function SectionRow({ section, onToggle }: { section: Section; onToggle: (on: boolean) => void }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: section.type,
-  })
-  const label = SECTION_LABELS[section.type]
-  return (
-    <li
-      ref={setNodeRef}
-      className="section-row"
-      data-dragging={isDragging || undefined}
-      data-off={!section.enabled || undefined}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-    >
-      <button
-        type="button"
-        className="drag"
-        aria-label={`Move ${label.name}. Use arrow keys after pressing space.`}
-        {...attributes}
-        {...listeners}
-      >
-        <Icon name="drag" />
-      </button>
-      <Link to={`/page/${section.type}`} className="section-link">
-        <strong>{label.name}</strong>
-        <span className="xs muted">{label.hint}</span>
-      </Link>
-      <input
-        type="checkbox"
-        role="switch"
-        className="toggle"
-        aria-label={`Show ${label.name} on my page`}
-        checked={section.enabled}
-        onChange={(e) => onToggle(e.target.checked)}
-      />
-    </li>
-  )
-}
+const shortDate = (date: string) =>
+  new Intl.DateTimeFormat('en-IN', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${date}T12:00:00Z`))
 
 export default function MyPage() {
   const { id } = useCurrentEventId()
@@ -83,15 +24,12 @@ export default function MyPage() {
   const publish = usePublish(id)
   const toast = useToast()
   const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
   const [sections, setSections] = useState<Section[]>([])
-  const [designOpen, setDesignOpen] = useState(false)
+  const designOpen = params.has('design')
+  const setDesignOpen = (open: boolean) => setParams(open ? { design: '1' } : {}, { replace: true })
   const [previewOpen, setPreviewOpen] = useState(false)
   const wide = useWide()
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  )
 
   useEffect(() => {
     if (event.data) setSections(event.data.content.sections)
@@ -112,16 +50,12 @@ export default function MyPage() {
     }
   }
 
-  function onDragEnd({ active, over }: DragEndEvent) {
-    if (!over || active.id === over.id) return
-    const from = sections.findIndex((s) => s.type === active.id)
-    const to = sections.findIndex((s) => s.type === over.id)
-    const next = arrayMove(sections, from, to)
+  function reorder(next: Section[]) {
     setSections(next)
     void store({ ...content, sections: next })
   }
 
-  function toggle(type: Section['type'], enabled: boolean) {
+  function toggle(type: SectionType, enabled: boolean) {
     const next = sections.map((s) => (s.type === type ? { ...s, enabled } : s))
     setSections(next)
     void store({ ...content, sections: next })
@@ -149,9 +83,11 @@ export default function MyPage() {
   const needsPublish = e.status !== 'live' || e.hasUnpublishedChanges
   const current = { ...content, sections }
 
+  const v = palette?.vars ?? {}
+
   return (
     <div className="screen editor">
-      <div className="stack">
+      <div className="stack mypage">
         <header className="head">
           <div>
             <h1>My page</h1>
@@ -163,58 +99,56 @@ export default function MyPage() {
                 : 'Not live yet'}
             </p>
           </div>
-          {needsPublish && (
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={goLive}
-              disabled={publish.isPending}
-            >
-              {publish.isPending ? 'Publishing…' : e.status === 'live' ? 'Publish changes' : 'Make it live'}
-            </button>
-          )}
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm preview-btn"
+            onClick={() => setPreviewOpen(true)}
+          >
+            <Icon name="eye" /> Preview
+          </button>
         </header>
 
-        <section className="card design-row" aria-labelledby="design-h">
-          {template && palette && (
-            <span
-              className="design-swatch"
-              style={{ background: palette.vars['--bg'], borderColor: palette.vars['--accent'] }}
-              aria-hidden="true"
-            />
-          )}
-          <div className="grow">
-            <h2 id="design-h">Design</h2>
-            <p className="small muted">
-              {template
-                ? `${template.name}${palette ? `, ${palette.name.toLowerCase()}` : ''}`
-                : content.look.templateId}
+        {needsPublish && (
+          <section className="card card-warn publish-card">
+            <p className="small">
+              {e.status === 'live'
+                ? 'You have changes that aren’t on your page yet.'
+                : 'Your page isn’t live yet. Guests can’t open your link.'}
             </p>
+            <button type="button" className="btn btn-primary" onClick={goLive} disabled={publish.isPending}>
+              {publish.isPending ? 'Publishing…' : e.status === 'live' ? 'Publish changes' : 'Make it live'}
+            </button>
+          </section>
+        )}
+
+        <section className="card design-card-row" aria-labelledby="design-h">
+          <span className="mini-phone" aria-hidden="true">
+            <span className="mini-screen" style={{ background: v['--bg'], color: v['--ink'] }}>
+              <span className="mini-kicker">Together with our families</span>
+              <span className="mini-names">{names(content)}</span>
+              <span className="mini-line" style={{ background: v['--accent'] }} />
+              <span className="mini-date">{shortDate(content.mainDate)}</span>
+            </span>
+          </span>
+          <div className="design-text">
+            <p id="design-h" className="xs muted">
+              Design
+            </p>
+            <p className="design-name">{template?.name ?? content.look.templateId}</p>
+            {palette && <p className="small muted">{palette.name}</p>}
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setDesignOpen(true)}>
+              Change design
+            </button>
           </div>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={() => setDesignOpen(true)}>
-            Change design
-          </button>
         </section>
 
-        <section className="card" style={{ padding: '8px 12px' }} aria-labelledby="sections-h">
-          <div className="spread" style={{ padding: '8px 4px 4px' }}>
-            <h2 id="sections-h">Sections</h2>
-            <span className="xs muted">Drag to reorder · tap to change</span>
+        <section aria-labelledby="sections-h" className="sections-block">
+          <h2 id="sections-h">Sections</h2>
+          <p className="small muted">Turn a section off to hide it. Drag to change the order.</p>
+          <div className="card sections-card">
+            <SectionList sections={sections} content={current} onToggle={toggle} onReorder={reorder} />
           </div>
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-            <SortableContext items={sections.map((s) => s.type)} strategy={verticalListSortingStrategy}>
-              <ul className="sections">
-                {sections.map((s) => (
-                  <SectionRow key={s.type} section={s} onToggle={(on) => toggle(s.type, on)} />
-                ))}
-              </ul>
-            </SortableContext>
-          </DndContext>
         </section>
-
-        <button type="button" className="btn btn-dark preview-btn" onClick={() => setPreviewOpen(true)}>
-          <Icon name="eye" /> Preview my page
-        </button>
       </div>
 
       {wide && (
