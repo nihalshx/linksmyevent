@@ -13,7 +13,7 @@ const FACES = [
 type Source = 'ready' | 'more'
 
 /**
- * Beta feedback (task 1.25). On the "ready" screen one tap sends the rating at once (most people
+ * Feedback after the page goes live (task 1.25). On the "ready" screen one tap sends the rating at once (most people
  * stop there), then we ask for words. In More, it's a short form. Contacting them is opt-in.
  */
 export function FeedbackForm({

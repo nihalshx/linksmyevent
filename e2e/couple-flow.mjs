@@ -117,7 +117,15 @@ try {
   // ---- 1.12 setup ----
   await shot(page, '03-occasion')
   await look(page, 'setup start')
-  await page.click('text=Wedding')
+  if (!(await page.getByText('1 of 5', { exact: true }).isVisible())) fail('setup: "1 of 5" is missing')
+  await page.click('button:has-text("Wedding")')
+  const picked = await page.locator('button:has-text("Wedding")').evaluate((el) => ({
+    pressed: el.getAttribute('aria-pressed'),
+    border: getComputedStyle(el).borderTopColor,
+  }))
+  if (picked.pressed !== 'true' || picked.border !== 'rgb(194, 65, 12)')
+    fail(`setup: picked Wedding card looks wrong ${JSON.stringify(picked)}`)
+  await page.click('button:has-text("Next")')
   await page.fill('label:has-text("Bride’s name") input', 'Anjali')
   await page.fill('label:has-text("Groom’s name") input', 'Vishnu')
   await page.fill('label:has-text("The main day") input', '2027-05-07')
@@ -164,6 +172,16 @@ try {
   const url = await page.locator('.link-url').getAttribute('href')
   await shot(page, '08-ready')
   await look(page, 'ready')
+  const ready = await page.evaluate(() => {
+    const h = [...document.querySelectorAll('h1')].find((x) => x.textContent.includes('Your page is ready'))
+    const serif = h
+      ? [h, ...h.querySelectorAll('*')].some((el) => /Cormorant/.test(getComputedStyle(el).fontFamily))
+      : null
+    const logo = document.querySelector('img[src*="draw-once"]')
+    return { heading: Boolean(h), serif, logo: logo && logo.getAttribute('loading') }
+  })
+  if (!ready.heading || ready.serif || ready.logo !== 'lazy')
+    fail(`ready screen looks wrong ${JSON.stringify(ready)}`)
   step(`page live at ${url} (target: under 5 minutes)`)
 
   // ---- 1.25 beta feedback: one tap, then a few words ----

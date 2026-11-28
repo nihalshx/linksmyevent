@@ -12,7 +12,7 @@ import { Navigate, Route, Routes, useNavigate, useSearchParams } from 'react-rou
 import { Confetti } from '../../components/Confetti'
 import { FeedbackForm } from '../../components/Feedback'
 import { DesignCard, PaletteDots, sortForOccasion } from '../../components/DesignPicker'
-import { errorMessage, ErrorState, Icon, Loading, Logo, Sheet, TextField, useToast } from '@linksmyevent/ui'
+import { errorMessage, ErrorState, Icon, Loading, Sheet, TextField, useToast } from '@linksmyevent/ui'
 import { FunctionSheet } from '../../components/FunctionSheet'
 import { Preview } from '../../components/Preview'
 import { api, ApiError } from '../../lib/api'
@@ -21,16 +21,24 @@ import { formatWhen } from '../../lib/time'
 import type { EventView } from '../../lib/types'
 import { inviteMessage, names, whatsappUrl } from '../../lib/words'
 
-const STEPS = ['', 'names', 'functions', 'link', 'design', 'ready'] as const
+/** Steps before the page is ready: what, names, functions, link, design. */
+const STEP_COUNT = 5
 
-const TILES: Record<Occasion, { emoji: string; hint: string }> = {
-  wedding: { emoji: '💍', hint: 'Haldi to reception' },
-  engagement: { emoji: '💐', hint: 'Roka, ring ceremony' },
-  birthday: { emoji: '🎂', hint: 'Any age' },
-  baby_shower: { emoji: '🍼', hint: 'Godh bharai, valakappu' },
-  anniversary: { emoji: '🥂', hint: 'Years together' },
-  festive: { emoji: '🪔', hint: 'Diwali, Onam, Christmas, Eid' },
-  other: { emoji: '✨', hint: 'Anything else' },
+/** Tinted tile and line drawing for each occasion (board AppSetup). */
+const TILES: Record<Occasion, { tint: string; d: string }> = {
+  wedding: {
+    tint: '#FCE6CC',
+    d: 'M9 15a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM15 18a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9z',
+  },
+  engagement: { tint: '#EAE2FA', d: 'M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM9.5 4h5l1.5 3-4 2-4-2z' },
+  birthday: {
+    tint: '#FFF1B8',
+    d: 'M5 21h14v-8H5zM5 16c2 1.2 3.5 1.2 5 0s3.5-1.2 5 0 3 1.2 4 0M12 13V9M12 6.5c-1-1 0-2.5 0-2.5s1 1.5 0 2.5z',
+  },
+  baby_shower: { tint: '#D7ECF0', d: 'M8 10a4 4 0 1 1 8 0v6a4 4 0 0 1-8 0zM12 3v3M9 13h6' },
+  anniversary: { tint: '#F8D5DF', d: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z' },
+  festive: { tint: '#DDF0E3', d: 'M12 3c1.5 2 3 3.5 3 5.5a3 3 0 0 1-6 0C9 6.5 10.5 5 12 3zM5 15h14l-2 5H7z' },
+  other: { tint: '#F4EEE9', d: 'M12 4l1.8 4.6L18.5 10l-4.7 1.4L12 16l-1.8-4.6L5.5 10l4.7-1.4z' },
 }
 
 function Frame({
@@ -55,13 +63,16 @@ function Frame({
             <Icon name="back" />
           </button>
         ) : (
-          <Logo />
+          <span className="setup-top-gap" aria-hidden="true" />
         )}
-        <div className="dots" aria-label={`Step ${step + 1} of ${STEPS.length}`} role="img">
-          {STEPS.map((s, i) => (
-            <i key={s} data-on={i <= step ? '' : undefined} data-current={i === step ? '' : undefined} />
+        <div className="dots" aria-hidden="true">
+          {Array.from({ length: STEP_COUNT }, (_, i) => (
+            <i key={i} data-on={i <= step ? '' : undefined} data-current={i === step ? '' : undefined} />
           ))}
         </div>
+        <span className="setup-count">
+          {step + 1} of {STEP_COUNT}
+        </span>
       </header>
       <main className="setup-main screen" key={step}>
         <div className="stack" style={{ gap: 8 }}>
@@ -77,6 +88,12 @@ function Frame({
 /** 1. What are you celebrating? */
 function OccasionStep() {
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const start = params.get('o')
+  // Weddings are most of our couples, so Wedding starts picked; one tap changes it.
+  const [picked, setPicked] = useState<Occasion>(
+    OCCASIONS.includes(start as Occasion) ? (start as Occasion) : 'wedding',
+  )
   return (
     <Frame
       step={0}
@@ -85,14 +102,30 @@ function OccasionStep() {
     >
       <div className="tiles">
         {OCCASIONS.map((o) => (
-          <button key={o} type="button" className="tile" onClick={() => navigate(`/setup/names?o=${o}`)}>
-            <span className="tile-emoji" aria-hidden="true">
-              {TILES[o].emoji}
+          <button
+            key={o}
+            type="button"
+            className="tile"
+            aria-pressed={picked === o}
+            onClick={() => setPicked(o)}
+          >
+            <span className="tile-icon" style={{ background: TILES[o].tint }} aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24">
+                <path d={TILES[o].d} />
+              </svg>
             </span>
             <strong>{OCCASION_LABELS[o]}</strong>
-            <span className="xs muted">{TILES[o].hint}</span>
           </button>
         ))}
+      </div>
+      <div className="setup-cta">
+        <button
+          type="button"
+          className="btn btn-primary btn-lg btn-block"
+          onClick={() => navigate(`/setup/names?o=${picked}`)}
+        >
+          Next
+        </button>
       </div>
     </Frame>
   )
@@ -583,22 +616,22 @@ function ReadyStep() {
     <div className="setup">
       <Confetti />
       <main className="setup-main screen ready">
-        <div className="ready-mark" aria-hidden="true">
-          <Icon name="check" size={40} />
-        </div>
+        <picture className="ready-logo">
+          {/* The logo draws itself once; with reduced motion it is simply there. */}
+          <source media="(prefers-reduced-motion: reduce)" srcSet="/brand/me-logo.svg" />
+          <img src="/brand/me-logo-toplight-draw-once.svg" alt="" width="120" height="69" loading="lazy" />
+        </picture>
         <div className="stack" style={{ gap: 8, textAlign: 'center' }}>
-          <h1>
-            Your page is <span className="accent">ready</span>
-          </h1>
+          <h1>Your page is ready</h1>
           <p className="muted">{names(content)}, share this link with your family and friends.</p>
         </div>
-        <div className="card link-card">
+        <div className="link-card ready-link">
           <a href={url} target="_blank" rel="noreferrer" className="link-url">
             {url.replace(/^https?:\/\//, '').replace(/\/$/, '')}
           </a>
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="btn btn-white btn-sm"
             onClick={() =>
               navigator.clipboard?.writeText(url).then(
                 () => toast('Link copied'),
