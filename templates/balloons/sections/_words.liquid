@@ -1,0 +1,18 @@
+{%- assign party = "party" -%}
+{%- if content.occasion == "baby_shower" %}{% assign party = "baby shower" %}{% endif -%}
+{%- case key -%}
+{%- when "countdown_kicker" -%}The {{ party }} starts in
+{%- when "countdown_today" -%}It’s {{ party }} day!
+{%- when "countdown_after" -%}Thank you for coming!
+{%- when "functions_kicker" -%}When and where
+{%- when "functions_heading" -%}The {{ party }}
+{%- when "story_kicker" -%}A little story
+{%- when "story_heading" -%}About {{ content.people.primary }}
+{%- when "album_heading" -%}Photos
+{%- when "rsvp_heading" -%}Coming to the {{ party }}?
+{%- when "rsvp_sub" -%}{% if content.occasion == "birthday" %}Tell us how many little ones too.{% else %}Tell us how many are coming.{% endif %}
+{%- when "faq_heading" -%}Good to know
+{%- when "live_heading" -%}Watching from far away?
+{%- when "footer_title" -%}Love, {{ content.people.primary }}{% if content.people.secondary %} and {{ content.people.secondary }}{% endif %}
+{%- when "footer_line" -%}{% if content.people.hosts %}{{ content.people.hosts }}{% else %}See you at the {{ party }}!{% endif %}
+{%- endcase -%}

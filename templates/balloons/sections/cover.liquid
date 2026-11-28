@@ -1,0 +1,23 @@
+{%- assign people = content.people -%}
+{%- assign fn = content.functions.first -%}
+<header class="cover" id="cover">
+  <div class="confetti" data-anim="falling-petals" data-anim-strength="gentle" aria-hidden="true"></div>
+  <span class="balloon b1" data-anim="float" aria-hidden="true"><span class="ball"></span><span class="string"></span></span>
+  <span class="balloon b2" data-anim="float" data-anim-delay="1.5" aria-hidden="true"><span class="ball"></span><span class="string"></span></span>
+  <span class="balloon b3" data-anim="float" data-anim-delay="0.8" aria-hidden="true"><span class="ball"></span><span class="string"></span></span>
+  <span class="balloon b4" data-anim="float" data-anim-delay="2.2" aria-hidden="true"><span class="ball"></span><span class="string"></span></span>
+  <p class="cover-kicker">You’re invited!</p>
+  <h1 class="cover-title" data-anim="rise-by-word" data-anim-delay="0.15">{{ content.title }}</h1>
+  {% if content.cover.tagline %}<p class="cover-tagline">{{ content.cover.tagline }}</p>{% endif %}
+  <p class="cover-pill">
+    <span class="pill-when">{{ content.mainDate | date_local }}{% if content.functions.size == 1 and fn.startsAt %}, {{ fn.startsAt | time_local }}{% endif %}</span>
+    {%- if content.functions.size == 1 and fn.venueName %}
+      <span class="pill-where">{{ fn.venueName }}{% if content.city %}, {{ content.city }}{% endif %}</span>
+    {%- elsif content.city %}
+      <span class="pill-where">{{ content.city }}</span>
+    {%- endif %}
+  </p>
+  {% if content.cover.photo %}
+    <img class="cover-photo" src="{{ content.cover.photo | img: 800 }}" srcset="{{ content.cover.photo | img_srcset }}" sizes="(min-width: 560px) 300px, 80vw" alt="{{ content.cover.photo.alt }}" width="{{ content.cover.photo.w }}" height="{{ content.cover.photo.h }}" fetchpriority="high">
+  {% endif %}
+</header>
