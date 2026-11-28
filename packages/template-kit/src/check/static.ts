@@ -41,6 +41,12 @@ export function checkPackage(dir: string): { check: CheckResult; bundle: Templat
       problems.push('template.json is not valid JSON')
     }
   }
+  // Free pages carry the badge (docs/03-template-spec.md); every footer must be able to show it.
+  const footer = join(dir, 'sections', 'footer.liquid')
+  if (existsSync(footer) && !readFileSync(footer, 'utf8').includes('runtime.showBadge'))
+    problems.push(
+      'sections/footer.liquid must show the “Made with Linksmyevent” badge when runtime.showBadge is true',
+    )
   let bundle: TemplateBundle | null = null
   if (!problems.length) {
     try {

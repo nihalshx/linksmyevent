@@ -45,4 +45,17 @@ describe('template checker (static checks)', () => {
     expect(messages(report, 5)).toContain('"spin-wildly" is not a motion preset')
     expect(messages(report, 8)).toContain('Faint: text --ink on --bg is 1.92:1 (needs 4.5:1)')
   })
+
+  it('fails a design whose footer never shows the Linksmyevent badge', async () => {
+    const { cpSync, mkdtempSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const dir = mkdtempSync(join(tmpdir(), 'lme-badge-'))
+    cpSync(join(root, 'templates/royal'), dir, { recursive: true })
+    writeFileSync(join(dir, 'sections', 'footer.liquid'), '<footer id="footer"><p>Thank you</p></footer>')
+    const report = await checkTemplate(dir, { browser: false })
+    expect(report.passed).toBe(false)
+    expect(messages(report, 1)).toContain(
+      'sections/footer.liquid must show the “Made with Linksmyevent” badge',
+    )
+  })
 })

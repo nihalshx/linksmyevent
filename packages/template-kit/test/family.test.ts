@@ -1,0 +1,59 @@
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { FAMILY_MEMBERS, FAMILY_SECTIONS, familyDrift, syncFamily } from '../src/family'
+
+const repo = join(import.meta.dirname, '..', '..', '..')
+
+/** A throwaway repo root with the family sources and two member designs. */
+function scratch() {
+  const root = mkdtempSync(join(tmpdir(), 'lme-family-'))
+  cpSync(join(repo, 'packages/template-kit/family'), join(root, 'packages/template-kit/family'), {
+    recursive: true,
+  })
+  for (const id of ['ivory', 'noel']) mkdirSync(join(root, 'templates', id, 'sections'), { recursive: true })
+  return root
+}
+
+describe('the shared section family', () => {
+  it('covers every section except the cover', () => {
+    expect([...FAMILY_SECTIONS].sort()).toEqual(
+      [
+        '_divider',
+        'album',
+        'countdown',
+        'faq',
+        'footer',
+        'functions',
+        'links',
+        'livestream',
+        'rsvp',
+        'story',
+      ].sort(),
+    )
+    expect(FAMILY_MEMBERS).toEqual(['ivory', 'marigold', 'mehendi', 'kasavu', 'noel', 'balloons'])
+  })
+
+  it('copies every family section into each design that exists', () => {
+    const root = scratch()
+    const written = syncFamily(root)
+    expect(written).toHaveLength(2 * FAMILY_SECTIONS.length)
+    for (const name of FAMILY_SECTIONS)
+      expect(readFileSync(join(root, 'templates/noel/sections', `${name}.liquid`), 'utf8')).toBe(
+        readFileSync(join(root, 'packages/template-kit/family/sections', `${name}.liquid`), 'utf8'),
+      )
+    expect(existsSync(join(root, 'templates/marigold'))).toBe(false)
+  })
+
+  it('reports a copy that someone edited by hand', () => {
+    const root = scratch()
+    syncFamily(root)
+    writeFileSync(join(root, 'templates/ivory/sections/rsvp.liquid'), '<section>changed</section>')
+    expect(familyDrift(root)).toEqual(['templates/ivory/sections/rsvp.liquid'])
+  })
+
+  it('has no drift in this repository', () => {
+    expect(familyDrift(repo)).toEqual([])
+  })
+})

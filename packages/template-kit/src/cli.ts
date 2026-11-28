@@ -5,6 +5,7 @@
  *   lme-template bundle [dir]   write <id>@<version>.json (what goes into KV)
  *   lme-template upload [dir] --env staging|production
  *                               check, upload the files, and put the design up for review in admin
+ *   lme-template family         copy the shared sections into the six new designs
  */
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -27,6 +28,10 @@ if (command === 'dev') {
   printReport(report)
   writeFileSync(resolve(dir, 'check-report.json'), JSON.stringify(report, null, 2))
   process.exitCode = report.passed ? 0 : 1
+} else if (command === 'family') {
+  const { syncFamily } = await import('./family')
+  const root = resolve(import.meta.dirname, '..', '..', '..')
+  console.log(`Copied ${syncFamily(root).length} shared section files into the designs.`)
 } else if (command === 'upload') {
   const { upload } = await import('./upload')
   try {
@@ -36,6 +41,6 @@ if (command === 'dev') {
     process.exitCode = 1
   }
 } else {
-  console.error(`Unknown command "${command}". Use dev, check, bundle or upload.`)
+  console.error(`Unknown command "${command}". Use dev, check, bundle, family or upload.`)
   process.exitCode = 1
 }
