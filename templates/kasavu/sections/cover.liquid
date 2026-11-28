@@ -1,0 +1,18 @@
+{%- assign people = content.people -%}
+<header class="cover" id="cover">
+  <span class="band band-top" aria-hidden="true"></span>
+  <div class="pookalam">
+    <span class="pk-petals" data-anim="spin-slow" aria-hidden="true"><span class="pk-inner"></span></span>
+    {% if content.cover.photo %}
+      <img class="pk-photo" src="{{ content.cover.photo | img: 400 }}" srcset="{{ content.cover.photo | img_srcset }}" sizes="150px" alt="{{ content.cover.photo.alt }}" width="{{ content.cover.photo.w }}" height="{{ content.cover.photo.h }}" fetchpriority="high">
+    {% else %}
+      <span class="pk-core" aria-hidden="true"></span>
+    {% endif %}
+  </div>
+  <p class="cover-kicker">{% if people.hosts %}{{ people.hosts }}{% else %}{{ people.primary }}{% if people.secondary %} and {{ people.secondary }}{% endif %} {% if people.secondary %}invite{% else %}invites{% endif %} you to{% endif %}</p>
+  <h1 class="cover-title" data-anim="rise-by-word" data-anim-delay="0.2">{{ content.title }}</h1>
+  {% if content.cover.tagline %}<p class="cover-tagline">{{ content.cover.tagline }}</p>{% endif %}
+  <p class="cover-date">{{ content.mainDate | date_local }}</p>
+  {% if content.city %}<p class="cover-place">{{ content.city }}</p>{% endif %}
+  <span class="band band-bottom" aria-hidden="true"></span>
+</header>

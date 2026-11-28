@@ -19,12 +19,13 @@ const samples = readdirSync(samplesDir)
   .map((f) => [f, JSON.parse(readFileSync(join(samplesDir, f), 'utf8'))] as const)
 
 describe('sample data', () => {
-  it('has the five sample files the template checker needs', () => {
+  it('has the sample files the template checker needs', () => {
     expect(samples.map(([f]) => f).sort()).toEqual([
       'birthday.json',
       'long-names.json',
       'malayalam.json',
       'no-photos.json',
+      'onam.json',
       'wedding-5-functions.json',
     ])
   })

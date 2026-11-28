@@ -1,0 +1,59 @@
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+{%- assign asking = content.functions | where: "rsvpEnabled", true -%}
+<section class="rsvp wrap" id="rsvp">
+  <div class="rsvp-card" data-anim="fade-on-scroll">
+    <h2 class="h">{% render 'sections/_words', key: 'rsvp_heading', content: content %}</h2>
+    <p class="rsvp-sub">{% if content.rsvp.deadline %}Please reply by {{ content.rsvp.deadline | date_local: "day" }}.{% else %}{% render 'sections/_words', key: 'rsvp_sub', content: content %}{% endif %}</p>
+    <form class="form" data-rsvp action="{{ runtime.rsvpUrl }}" method="post" novalidate>
+      <label class="field"><span>Your name</span><input name="name" required maxlength="80" autocomplete="name" placeholder="Name on the invitation"></label>
+      <label class="field"><span>Phone number <span class="opt">(optional)</span></span><input name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel"></label>
+      {% if asking.size > 0 %}
+        <fieldset class="answers">
+          <legend class="sr-only">Are you coming?</legend>
+          {% for fn in asking %}
+            <div class="answer" role="radiogroup" aria-labelledby="ans-{{ fn.id }}">
+              <span class="answer-name" id="ans-{{ fn.id }}">{{ fn.name }}</span>
+              <span class="answer-pick">
+                <label class="pill"><input type="radio" name="fn-{{ fn.id }}" value="coming" data-fn="{{ fn.id }}"><span>Coming</span></label>
+                <label class="pill"><input type="radio" name="fn-{{ fn.id }}" value="no" data-fn="{{ fn.id }}"><span>Can’t come</span></label>
+              </span>
+            </div>
+          {% endfor %}
+        </fieldset>
+      {% else %}
+        <fieldset class="answers">
+          <div class="answer" role="radiogroup" aria-labelledby="ans-all">
+            <span class="answer-name" id="ans-all">Are you coming?</span>
+            <span class="answer-pick">
+              <label class="pill"><input type="radio" name="attending" value="yes" checked><span>Coming</span></label>
+              <label class="pill"><input type="radio" name="attending" value="no"><span>Can’t come</span></label>
+            </span>
+          </div>
+        </fieldset>
+      {% endif %}
+      {% if content.rsvp.askGuestCount %}
+        <div class="people" data-when-coming>
+          <span id="people-label">How many people?</span>
+          <div class="stepper" data-stepper>
+            <button type="button" data-step="-1" aria-label="One less">−</button>
+            <input name="guestCount" type="number" inputmode="numeric" min="1" max="{{ content.rsvp.maxGuestsPerReply }}" value="1" aria-labelledby="people-label">
+            <button type="button" data-step="1" aria-label="One more">+</button>
+          </div>
+        </div>
+      {% endif %}
+      {% if content.rsvp.askFood and content.rsvp.foodOptions.size > 0 %}
+        <label class="field" data-when-coming><span>Food</span>
+          <select name="food">{% for f in content.rsvp.foodOptions %}<option>{{ f }}</option>{% endfor %}</select>
+        </label>
+      {% endif %}
+      {% if content.rsvp.askMessage %}
+        <label class="field"><span>A note for {{ who }} <span class="opt">(optional)</span></span><textarea name="message" rows="3" maxlength="500"></textarea></label>
+      {% endif %}
+      <div class="turnstile" data-turnstile></div>
+      <p class="consent">Your reply is shared only with {{ who }}. <a href="https://linksmyevent.com/privacy">Privacy</a></p>
+      <button class="btn btn-main btn-block" type="submit">Send my reply</button>
+      <p class="status" data-rsvp-status role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>

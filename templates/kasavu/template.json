@@ -1,0 +1,61 @@
+{
+  "id": "kasavu",
+  "name": "Kasavu",
+  "version": "1.0.0",
+  "occasions": ["festive", "other"],
+  "tier": "free",
+  "tags": ["onam", "kerala", "gold", "pookalam", "festival"],
+  "palettes": [
+    {
+      "id": "kasavu",
+      "name": "Kasavu gold",
+      "vars": {
+        "--bg": "#FFFDF7",
+        "--ink": "#2B1C12",
+        "--muted": "#6B5A44",
+        "--accent": "#6E5108",
+        "--on-accent": "#FFFFFF",
+        "--soft": "#F7EEDA",
+        "--card": "#FFFFFF",
+        "--card-ink": "#2B1C12",
+        "--card-muted": "#6B5A44",
+        "--line": "#EADDBE",
+        "--ornament": "#C9A13A",
+        "--band": "#C9A13A",
+        "--pk-ring": "#6E8B4E",
+        "--pk-a": "#E8891C",
+        "--pk-b": "#FFC93D",
+        "--pk-c": "#F5B400",
+        "--pk-d": "#C2410C"
+      }
+    },
+    {
+      "id": "jasmine",
+      "name": "Jasmine",
+      "vars": {
+        "--bg": "#FAFBF5",
+        "--ink": "#1F2A1A",
+        "--muted": "#4E5A45",
+        "--accent": "#3D5E2A",
+        "--on-accent": "#FFFFFF",
+        "--soft": "#EBF1E1",
+        "--card": "#FFFFFF",
+        "--card-ink": "#1F2A1A",
+        "--card-muted": "#4E5A45",
+        "--line": "#DCE5CF",
+        "--ornament": "#B8962E",
+        "--band": "#B8962E",
+        "--pk-ring": "#B8962E",
+        "--pk-a": "#7FA35B",
+        "--pk-b": "#F3F6EA",
+        "--pk-c": "#F5B400",
+        "--pk-d": "#4F7A35"
+      }
+    }
+  ],
+  "fonts": ["Cormorant Garamond", "Inter Tight"],
+  "fontQuery": "family=Cormorant+Garamond:wght@700&family=Inter+Tight:wght@400;600;700",
+  "animations": ["envelope-open", "curtain-reveal", "spin-slow", "rise-by-word", "fade-on-scroll"],
+  "introAnimations": ["envelope-open", "curtain-reveal", "none"],
+  "editable": { "palette": true, "introAnimation": true }
+}
