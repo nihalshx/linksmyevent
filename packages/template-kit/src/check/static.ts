@@ -89,11 +89,20 @@ export function checkTemplateVariables(bundle: TemplateBundle): CheckResult {
       .map(([f, body]) => [f.replace(/\.liquid$/, ''), body]),
   )
   const engine = new Liquid({ templates })
+  // Values a file passes to a partial ({% render 'sections/_words', key: 'x' %}) are readable there.
+  const passed = new Map<string, Set<string>>()
+  for (const source of Object.values(bundle.files)) {
+    for (const m of source.matchAll(/\{%-?\s*render\s+['"]([^'"]+)['"]\s*,([^%]*)%\}/g)) {
+      const names = passed.get(`${m[1]}.liquid`) ?? new Set<string>()
+      for (const p of m[2]!.matchAll(/(\w+)\s*:/g)) names.add(p[1]!)
+      passed.set(`${m[1]}.liquid`, names)
+    }
+  }
   const problems: string[] = []
   for (const [file, source] of Object.entries(bundle.files)) {
     if (!file.endsWith('.liquid')) continue
     try {
-      problems.push(...checkVariables(engine, file, source))
+      problems.push(...checkVariables(engine, file, source, passed.get(file)))
     } catch (err) {
       problems.push(`${file}: could not be parsed (${err instanceof Error ? err.message : String(err)})`)
     }

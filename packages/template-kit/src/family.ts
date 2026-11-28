@@ -4,7 +4,7 @@
  * copies them into each design, because a design package must be complete on its own (it is
  * uploaded and stored as one bundle). familyDrift() is the test's guard against hand edits.
  */
-import { copyFileSync, existsSync, readFileSync } from 'node:fs'
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 export const FAMILY_MEMBERS = ['ivory', 'marigold', 'mehendi', 'kasavu', 'noel', 'balloons'] as const
@@ -22,6 +22,19 @@ export const FAMILY_SECTIONS = [
   '_divider',
 ] as const
 
+export const FAMILY_CSS_START =
+  '/* ==== family base: copied by `pnpm template:family` from packages/template-kit/family/base.css. Edit it there. ==== */'
+export const FAMILY_CSS_END = '/* ==== end of family base: this design’s own styles follow ==== */'
+
+const baseCss = (root: string) => readFileSync(join(root, 'packages/template-kit/family/base.css'), 'utf8')
+const block = (root: string) => `${FAMILY_CSS_START}\n${baseCss(root)}${FAMILY_CSS_END}\n`
+
+/** The design's own CSS (everything after the family block, or the whole file if there is none). */
+function ownCss(css: string): string {
+  const end = css.indexOf(FAMILY_CSS_END)
+  return end === -1 ? css : css.slice(end + FAMILY_CSS_END.length).replace(/^\n/, '')
+}
+
 const source = (root: string, name: string) =>
   join(root, 'packages/template-kit/family/sections', `${name}.liquid`)
 const target = (root: string, id: string, name: string) =>
@@ -36,6 +49,10 @@ export function syncFamily(root: string, members: readonly string[] = FAMILY_MEM
       copyFileSync(source(root, name), target(root, id, name))
       written.push(`templates/${id}/sections/${name}.liquid`)
     }
+    const styles = join(root, 'templates', id, 'styles.css')
+    const own = existsSync(styles) ? ownCss(readFileSync(styles, 'utf8')) : ''
+    writeFileSync(styles, block(root) + own)
+    written.push(`templates/${id}/styles.css`)
   }
   return written
 }
@@ -50,6 +67,9 @@ export function familyDrift(root: string, members: readonly string[] = FAMILY_ME
       if (!existsSync(file) || readFileSync(file, 'utf8') !== readFileSync(source(root, name), 'utf8'))
         drift.push(`templates/${id}/sections/${name}.liquid`)
     }
+    const styles = join(root, 'templates', id, 'styles.css')
+    if (!existsSync(styles) || !readFileSync(styles, 'utf8').startsWith(block(root)))
+      drift.push(`templates/${id}/styles.css`)
   }
   return drift
 }

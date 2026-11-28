@@ -58,4 +58,25 @@ describe('template checker (static checks)', () => {
       'sections/footer.liquid must show the “Made with Linksmyevent” badge',
     )
   })
+
+  it('lets a partial read the values its caller passes in, and nothing else', async () => {
+    const { cpSync, mkdtempSync, readFileSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const dir = mkdtempSync(join(tmpdir(), 'lme-render-'))
+    cpSync(join(root, 'templates/royal'), dir, { recursive: true })
+    writeFileSync(
+      join(dir, 'sections', '_words.liquid'),
+      '{% if key == "hi" %}Hello {{ content.people.primary }}{% endif %}{{ stray }}',
+    )
+    const footer = join(dir, 'sections', 'footer.liquid')
+    writeFileSync(
+      footer,
+      readFileSync(footer, 'utf8') + "{% render 'sections/_words', key: 'hi', content: content %}",
+    )
+    const report = await checkTemplate(dir, { browser: false })
+    expect(messages(report, 3)).not.toContain('"key"')
+    expect(messages(report, 3)).toContain(
+      'sections/_words.liquid: "stray" is not something templates can read',
+    )
+  })
 })

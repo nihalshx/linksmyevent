@@ -96,7 +96,12 @@ function checkRoot(path: (string | number)[]): string | null {
  * Check 3: every variable a file reads must exist. Loop and assign aliases that point into the
  * content (e.g. `{% for fn in content.functions %}`) are followed, so `fn.venueNmae` is caught too.
  */
-export function checkVariables(engine: Liquid, file: string, source: string): string[] {
+export function checkVariables(
+  engine: Liquid,
+  file: string,
+  source: string,
+  params: ReadonlySet<string> = new Set(),
+): string[] {
   const problems: string[] = []
   const tpl = engine.parse(source)
 
@@ -110,6 +115,8 @@ export function checkVariables(engine: Liquid, file: string, source: string): st
 
   for (const segs of engine.globalVariableSegmentsSync(tpl)) {
     const path = segs.map((s) => (typeof s === 'number' ? s : String(s)))
+    // A value the caller passed in (other than content, which is checked as usual).
+    if (path[0] !== 'content' && params.has(String(path[0]))) continue
     const problem = checkRoot(path)
     if (problem) problems.push(`${file}: ${problem}`)
   }

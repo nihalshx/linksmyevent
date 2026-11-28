@@ -1,0 +1,19 @@
+{%- assign what = "wedding" -%}
+{%- if content.occasion == "engagement" %}{% assign what = "engagement" %}{% elsif content.occasion == "anniversary" %}{% assign what = "anniversary" %}{% endif -%}
+{%- assign n = content.functions.size -%}
+{%- case key -%}
+{%- when "countdown_kicker" -%}Counting down to the {{ what }}
+{%- when "countdown_today" -%}Today is the day
+{%- when "countdown_after" -%}Thank you for celebrating with us
+{%- when "functions_kicker" -%}{% if n == 1 %}One celebration{% else %}{% assign d = content.functions | day_count %}{{ d | number_words | capitalize }} {% if d == 1 %}day{% else %}days{% endif %}, {{ n | number_words }} functions{% endif %}
+{%- when "functions_heading" -%}{% if n == 1 %}When and where{% else %}The celebrations{% endif %}
+{%- when "story_kicker" -%}How it started
+{%- when "story_heading" -%}Our story
+{%- when "album_heading" -%}Photos
+{%- when "rsvp_heading" -%}Will you join us?
+{%- when "rsvp_sub" -%}Tap for each function. It takes a minute.
+{%- when "faq_heading" -%}Good to know
+{%- when "live_heading" -%}Watching from far away?
+{%- when "footer_title" -%}{{ content.people.primary }}{% if content.people.secondary %} &amp; {{ content.people.secondary }}{% endif %}
+{%- when "footer_line" -%}With love and blessings
+{%- endcase -%}
