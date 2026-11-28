@@ -93,7 +93,15 @@ try {
   await page.waitForURL(/\/signin/)
   await shot(page, '01-signin')
   await look(page, 'sign-in', { contrast: true })
-  if (!(await page.getByRole('heading', { name: 'Every celebration, one beautiful link' }).isVisible()))
+  if (
+    !(await page
+      .getByRole('heading', { name: 'Every celebration, one beautiful link' })
+      .waitFor({ timeout: 5000 })
+      .then(
+        () => true,
+        () => false,
+      ))
+  )
     fail('sign-in: heading "Every celebration, one beautiful link" is missing')
   await page.keyboard.press('Tab') // first stop: the logo link, then "Continue with Google"
   await page.keyboard.press('Tab')
@@ -117,7 +125,16 @@ try {
   // ---- 1.12 setup ----
   await shot(page, '03-occasion')
   await look(page, 'setup start')
-  if (!(await page.getByText('1 of 5', { exact: true }).isVisible())) fail('setup: "1 of 5" is missing')
+  if (
+    !(await page
+      .getByText('1 of 5', { exact: true })
+      .waitFor({ timeout: 5000 })
+      .then(
+        () => true,
+        () => false,
+      ))
+  )
+    fail('setup: "1 of 5" is missing')
   await page.click('button:has-text("Wedding")')
   const picked = await page.locator('button:has-text("Wedding")').evaluate((el) => ({
     pressed: el.getAttribute('aria-pressed'),
@@ -220,7 +237,15 @@ try {
     .evaluate((el) => getComputedStyle(el).backgroundColor)
     .catch(() => 'missing')
   if (waButton !== 'rgb(16, 124, 65)') fail(`home: WhatsApp button is ${waButton}`)
-  if (!(await page.getByRole('heading', { name: 'Your wedding page' }).isVisible()))
+  if (
+    !(await page
+      .getByRole('heading', { name: 'Your wedding page' })
+      .waitFor({ timeout: 5000 })
+      .then(
+        () => true,
+        () => false,
+      ))
+  )
     fail('home: heading "Your wedding page" is missing')
   const phoneShell = await page.evaluate(() => {
     const tabs = document.querySelector('nav.tabbar')
