@@ -25,7 +25,7 @@ import { faqPage, organization, softwareApplication, website } from '../lib/sche
 >
   <Hero />
   <Ticker />
-  <Showcase />
+  {site.showcase.tabs.some((tab) => tab.templateIds.length > 0) && <Showcase />}
   <Functions />
   <Numbers />
   <Statement />

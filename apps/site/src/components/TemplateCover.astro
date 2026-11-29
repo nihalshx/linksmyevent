@@ -5,34 +5,12 @@
  * and never for visitors who asked for reduced motion.
  */
 import type { CoverId } from '../content/templates'
-import ivory from './covers/ivory.html?raw'
-import marigold from './covers/marigold.html?raw'
-import mehendi from './covers/mehendi.html?raw'
-import royal from './covers/royal.html?raw'
-import chapel from './covers/chapel.html?raw'
-import kasavu from './covers/kasavu.html?raw'
-import noel from './covers/noel.html?raw'
-import balloons from './covers/balloons.html?raw'
-import ring from './covers/ring.html?raw'
-import little_star from './covers/little-star.html?raw'
-import forever from './covers/forever.html?raw'
 
 interface Props {
   id: CoverId
 }
-const covers: Record<CoverId, string> = {
-  ivory,
-  marigold,
-  mehendi,
-  royal,
-  chapel,
-  kasavu,
-  noel,
-  balloons,
-  ring,
-  'little-star': little_star,
-  forever,
-}
+/** Each new design adds its cover here: import cover from './covers/<id>.html?raw'. */
+const covers: Record<CoverId, string> = {}
 ---
 
 <div class="cover" data-cover set:html={covers[Astro.props.id]} />

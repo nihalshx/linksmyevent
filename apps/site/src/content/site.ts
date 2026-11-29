@@ -48,10 +48,44 @@ export const site = {
     sub: 'Pick a beautiful design, add every function from haldi to reception, and share one link on WhatsApp. Ready in five minutes.',
     primary: 'Create your page, free',
     secondary: 'See a live example',
+    /** Sample pages in the website's own colours, until the new designs are built (owner, 29 Nov 2026). */
     phones: [
-      { kind: 'tilt-left', template: 'ivory' },
-      { kind: 'front', template: 'marigold' },
-      { kind: 'tilt-right', template: 'mehendi' },
+      {
+        kind: 'tilt-left',
+        sample: {
+          label: 'Sample birthday page',
+          kicker: 'You’re invited!',
+          names: 'Aarav turns 5',
+          date: 'Saturday, 20 March 2027',
+          place: 'Bengaluru',
+          fn: 'Birthday party · 4:00 pm',
+          button: 'Will you come?',
+        },
+      },
+      {
+        kind: 'front',
+        sample: {
+          label: 'Sample wedding page',
+          kicker: 'Together with our families',
+          names: 'Anu & Rahul',
+          date: 'Sunday, 14 February 2027',
+          place: 'Kochi',
+          fn: 'Haldi · Fri 13 Feb, 10:00 am',
+          button: 'Will you come?',
+        },
+      },
+      {
+        kind: 'tilt-right',
+        sample: {
+          label: 'Sample festival page',
+          kicker: 'The Nair family invites you to',
+          names: 'Onam Sadhya',
+          date: 'Sunday, 12 September 2027',
+          place: 'Kottayam',
+          fn: 'Lunch · 12:30 pm',
+          button: 'Will you come?',
+        },
+      },
     ],
   },
 
@@ -69,15 +103,12 @@ export const site = {
     label: 'Made by our own design team',
     heading: ['Beautiful designs,', 'ready in minutes'],
     sub: 'Pick a design, type your names and it’s ready to share. Switch any time; your words and photos stay.',
+    // Filled with the new designs as they are built; the section stays hidden while every tab is empty.
     tabs: [
-      { id: 'weddings', label: 'Weddings', templateIds: ['ivory', 'marigold', 'mehendi', 'royal'] },
-      {
-        id: 'celebrations',
-        label: 'Every celebration',
-        templateIds: ['kasavu', 'noel', 'balloons', 'little-star'],
-      },
+      { id: 'weddings', label: 'Weddings', templateIds: [] },
+      { id: 'celebrations', label: 'Every celebration', templateIds: [] },
     ],
-    allLink: 'See all 11 designs',
+    allLink: 'See all designs',
     preview: 'Preview',
     use: 'Use it',
     premium: 'Plus',
@@ -425,6 +456,12 @@ export const site = {
     sub: 'Each design works with your own words and photos. Try one, switch any time, nothing gets lost.',
     count: '{n} designs',
     countOne: '1 design',
+    /** Shown while there are no designs yet. */
+    empty: {
+      heading: 'New designs are on the way',
+      sub: 'Our design team is making a fresh set of designs. Start your page today with a simple design and switch when the new ones arrive. Your words and photos stay.',
+      cta: 'Start your page, free',
+    },
   },
 
   notFound: {

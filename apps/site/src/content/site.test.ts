@@ -25,37 +25,32 @@ describe('site content', () => {
   })
 })
 
-describe('designs', () => {
-  it('has the 11 launch designs with unique ids', () => {
-    const ids = templates.map((t) => t.id)
-    expect(new Set(ids).size).toBe(11)
-    expect(ids).toEqual([
-      'ivory',
-      'marigold',
-      'mehendi',
-      'royal',
-      'chapel',
-      'kasavu',
-      'noel',
-      'balloons',
-      'ring',
-      'little-star',
-      'forever',
-    ])
+describe('designs (fresh start: the new designs are added as they are built)', () => {
+  it('has no designs until the new ones are added', () => {
+    expect(templates).toEqual([])
+    expect(site.showcase.tabs.every((tab) => tab.templateIds.length === 0)).toBe(true)
   })
 
-  it('finds a design by id and refuses unknown ids', () => {
-    expect(templateById('kasavu').name).toBe('Kasavu')
+  it('refuses unknown design ids', () => {
     expect(() => templateById('nope')).toThrow()
   })
 
-  it('marks Mehendi, Royal, Ring and Forever as premium', () => {
-    expect(templates.filter((t) => t.tier === 'premium').map((t) => t.id)).toEqual([
-      'mehendi',
-      'royal',
-      'ring',
-      'forever',
-    ])
+  it('shows sample pages in the hero phones, not designs', () => {
+    expect(site.hero.phones).toHaveLength(3)
+    for (const phone of site.hero.phones) {
+      expect(phone.sample.kicker).toBeTruthy()
+      expect(phone.sample.names).toBeTruthy()
+      expect(phone.sample.date).toBeTruthy()
+      expect(phone.sample.button).toBe('Will you come?')
+      expect(phone).not.toHaveProperty('template')
+    }
+  })
+
+  it('has words for the gallery while there are no designs yet', () => {
+    const empty = site.templatesPage.empty
+    expect(empty.heading).toBe('New designs are on the way')
+    expect(empty.sub).toBeTruthy()
+    expect(empty.cta).toBeTruthy()
   })
 })
 

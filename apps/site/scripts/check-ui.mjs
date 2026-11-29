@@ -88,15 +88,13 @@ check('no-sideways-scroll', async () => {
   await page.close()
 })
 
-check('home-tabs', async () => {
+check('home-hero', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await page.goto(BASE + '/', { waitUntil: 'load' })
-  const showcase = page.locator('#designs')
-  await showcase.getByText('Every celebration', { exact: true }).click()
-  if (!(await showcase.locator('[data-design="kasavu"]').isVisible()))
-    fail('home-tabs', 'Kasavu not shown after picking Every celebration')
-  if (await showcase.locator('[data-design="ivory"]').isVisible())
-    fail('home-tabs', 'Ivory still shown after picking Every celebration')
+  const samples = await page.locator('[data-hero-phone] .sample').count()
+  if (samples !== 3) fail('home-hero', `expected 3 sample pages in the hero phones, saw ${samples}`)
+  // The design showcase comes back when new designs are added (site.showcase.tabs).
+  if (await page.locator('#designs').count()) fail('home-hero', 'the design showcase shows with no designs')
   await page.close()
 })
 
@@ -157,40 +155,22 @@ check('keyboard', async () => {
     seen.add(info.tag)
     if (!info.ring) noRing++
   }
-  for (const want of ['showcase-tab', 'design-card', 'envelope', 'billing', 'faq'])
+  for (const want of ['envelope', 'billing', 'faq'])
     if (!seen.has(want)) fail('keyboard', `never reached ${want} with Tab`)
   if (noRing) fail('keyboard', `${noRing} focused elements had no visible focus ring`)
   await page.close()
 })
 
-check('gallery-filter', async () => {
+check('gallery-empty', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await page.goto(BASE + '/templates', { waitUntil: 'load' })
-  const visible = () => page.locator('.gallery .design-card:visible').count()
-  const all = await visible()
-  if (all !== 11) fail('gallery-filter', `expected 11 designs, saw ${all}`)
-  await page.locator('label', { hasText: 'Festivals' }).click()
-  const festive = await visible()
-  if (festive !== 2) fail('gallery-filter', `Festivals should leave 2 designs, saw ${festive}`)
-  const count = await page.locator('[data-count]').textContent()
-  if (!/2 designs/.test(count ?? '')) fail('gallery-filter', `count says "${count}" for Festivals`)
-  await page.close()
-})
-
-check('gallery-preview', async () => {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
-  await page.goto(BASE + '/templates', { waitUntil: 'load' })
-  await page.locator('[data-design="kasavu"] [data-preview]').click()
-  const dialog = page.locator('dialog[open]')
-  try {
-    await dialog.waitFor({ state: 'visible', timeout: 2000 })
-    if (!(await dialog.getByText('Kasavu').first().isVisible()))
-      fail('gallery-preview', 'preview does not name Kasavu')
-    await page.keyboard.press('Escape')
-    await dialog.waitFor({ state: 'hidden', timeout: 2000 })
-  } catch (e) {
-    fail('gallery-preview', e.message.split('\n')[0])
-  }
+  if (!(await page.getByRole('heading', { name: 'New designs are on the way' }).isVisible()))
+    fail('gallery-empty', 'no "New designs are on the way" message')
+  const start = page.getByRole('link', { name: 'Start your page, free' })
+  if (!(await start.isVisible()) || !(await start.getAttribute('href'))?.endsWith('/signup'))
+    fail('gallery-empty', 'no "Start your page, free" link to sign up')
+  if (await page.locator('[data-filter], .gallery').count())
+    fail('gallery-empty', 'filters shown with no designs')
   await page.close()
 })
 

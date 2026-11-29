@@ -23,6 +23,14 @@ The owner and the design team (super admin, designer) pick Free or Premium on ea
 the change is audited. Uploading a new version and re-running the seed keep the choice. A design's
 `template.json` `tier` is only the starting value for a new design.
 
+### Website while there are no designs
+
+The home page's three phones show sample pages in the website's own colours (`site.hero.phones`), the design
+showcase is hidden while `site.showcase.tabs` lists no designs, and /templates says "New designs are on the
+way". As each new design is built: add it to `apps/site/src/content/templates.ts` with a cover in
+`apps/site/src/components/covers/<id>.html` (registered in `TemplateCover.astro`) and list it in the showcase
+tabs; switch the hero phones back to designs when the owner wants.
+
 ## Next, in this order (after the owner says the templates are finished)
 
 Phase C, remaining steps:

@@ -1,8 +1,7 @@
 ---
 import { site } from '../../content/site'
-import { templateById } from '../../content/templates'
 import RealPhone from '../RealPhone.astro'
-import TemplateCover from '../TemplateCover.astro'
+import SampleCover from '../SampleCover.astro'
 
 const h = site.hero
 let wi = 0
@@ -97,23 +96,20 @@ const words = (line: string) => line.split(' ').map((w) => ({ w, i: wi++ }))
     </div>
   </div>
   <div class="stage" data-hero-stage>
-    {h.phones.map((p, i) => {
-      const t = templateById(p.template)
-      return (
-        <div class:list={['spot', `spot-${p.kind}`]} data-hero-phone data-live-phone>
-          <RealPhone
-            kind={p.kind}
-            width={p.kind === 'front' ? 300 : p.kind === 'tilt-left' ? 330 : 352}
-            label={`${t.name} design`}
-            bg={t.look.bg}
-            fg={t.look.ink}
-            priority={i === 1}
-          >
-            <TemplateCover id={t.cover} />
-          </RealPhone>
-        </div>
-      )
-    })}
+    {h.phones.map((p, i) => (
+      <div class:list={['spot', `spot-${p.kind}`]} data-hero-phone>
+        <RealPhone
+          kind={p.kind}
+          width={p.kind === 'front' ? 300 : p.kind === 'tilt-left' ? 330 : 352}
+          label={p.sample.label}
+          bg="#FFF1E6"
+          fg="#231815"
+          priority={i === 1}
+        >
+          <SampleCover {...p.sample} />
+        </RealPhone>
+      </div>
+    ))}
   </div>
 </section>
 
