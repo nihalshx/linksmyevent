@@ -19,6 +19,14 @@ Do not start the other phases below until the owner says the templates are finis
 
 Built so far: **Céleste** (29 Nov 2026, premium; notes in `docs/design/templates/celeste.md`).
 
+Agreed with the owner after their reference video (29 Nov 2026), one at a time, in this order:
+1. Céleste: the reply card comes out of the mailbox; Add to calendar offers Google, Apple, Outlook (done).
+2. Dress-code colours: couples pick a few colours per function; guests see swatches.
+3. Where to stay (hotel cards) and getting there (shuttle or travel times): new sections for every design.
+4. More reply questions: each guest's name, food needs per guest, "Do you need the shuttle?"; couples choose.
+Each of 2–4 changes the content schema first, then the app, then the designs. Gifts: words only (no payments).
+Music (phase 3, 3.11) and the guest language switch (phase 4, 4.2) stay in their phases.
+
 Premium designs may weigh up to 2 MB, free designs 1 MB (owner, 29 Nov 2026), and a design may bring its
 own animation code in `script.js` if the checker passes it. Owners' packages often arrive with large images:
 re-encode them to the size phones draw them (see the Céleste notes) rather than changing the look.
