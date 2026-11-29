@@ -26,8 +26,14 @@ describe('site content', () => {
 })
 
 describe('designs (fresh start: the new designs are added as they are built)', () => {
-  it('has no designs until the new ones are added', () => {
-    expect(templates).toEqual([])
+  it('lists the designs that are built', () => {
+    expect(templates.map((t) => t.id)).toEqual(['celeste'])
+    const celeste = templateById('celeste')
+    expect(celeste.tier).toBe('premium')
+    expect(celeste.occasions).toEqual(['wedding', 'engagement', 'anniversary'])
+  })
+
+  it('keeps the home showcase hidden until there are more designs', () => {
     expect(site.showcase.tabs.every((tab) => tab.templateIds.length === 0)).toBe(true)
   })
 

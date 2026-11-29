@@ -161,16 +161,40 @@ check('keyboard', async () => {
   await page.close()
 })
 
-check('gallery-empty', async () => {
+check('gallery', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await page.goto(BASE + '/templates', { waitUntil: 'load' })
-  if (!(await page.getByRole('heading', { name: 'New designs are on the way' }).isVisible()))
-    fail('gallery-empty', 'no "New designs are on the way" message')
-  const start = page.getByRole('link', { name: 'Start your page, free' })
-  if (!(await start.isVisible()) || !(await start.getAttribute('href'))?.endsWith('/signup'))
-    fail('gallery-empty', 'no "Start your page, free" link to sign up')
-  if (await page.locator('[data-filter], .gallery').count())
-    fail('gallery-empty', 'filters shown with no designs')
+  const card = page.locator('.gallery [data-design="celeste"]')
+  if (!(await card.isVisible())) fail('gallery', 'Céleste is not in the gallery')
+  if (!(await card.getByText('Plus', { exact: true }).isVisible())) fail('gallery', 'Céleste has no Plus label')
+  await card.scrollIntoViewIfNeeded()
+  const drawn = await card
+    .locator('[data-cover] img')
+    .evaluate((img) => img.decode().then(() => img.naturalWidth), null)
+    .catch(() => 0)
+  if (!drawn) fail('gallery', 'the Céleste cover picture did not load')
+  const use = await card.getByRole('link', { name: 'Use it: Céleste design' }).getAttribute('href')
+  if (!use?.endsWith('/signup?design=celeste')) fail('gallery', `"Use it" goes to ${use}`)
+  // Only occasions that have a design get a filter, so nobody picks one and finds nothing.
+  const chips = await page.locator('.chips label').allTextContents()
+  const names = chips.map((c) => c.replace(/\d+/g, '').trim())
+  if (names.join(',') !== 'All,Weddings,Engagement,Anniversaries')
+    fail('gallery', `filters are ${names.join(', ')}`)
+  await page.locator('label', { hasText: 'Weddings' }).click()
+  const shown = await page.locator('.gallery .design-card:visible').count()
+  const count = await page.locator('[data-count]').textContent()
+  if (shown !== 1 || !/1 design\b/.test(count ?? ''))
+    fail('gallery', `Weddings shows ${shown} designs, count says "${count}"`)
+  await card.locator('[data-preview]').click()
+  const dialog = page.locator('dialog[open]')
+  try {
+    await dialog.waitFor({ state: 'visible', timeout: 2000 })
+    if (!(await dialog.getByText('Céleste').first().isVisible())) fail('gallery', 'preview does not name Céleste')
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'hidden', timeout: 2000 })
+  } catch (e) {
+    fail('gallery', e.message.split('\n')[0])
+  }
   await page.close()
 })
 

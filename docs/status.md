@@ -29,13 +29,16 @@ The owner and the design team (super admin, designer) pick Free or Premium on ea
 the change is audited. Uploading a new version and re-running the seed keep the choice. A design's
 `template.json` `tier` is only the starting value for a new design.
 
-### Website while there are no designs
+### Website while the new designs arrive
 
-The home page's three phones show sample pages in the website's own colours (`site.hero.phones`), the design
-showcase is hidden while `site.showcase.tabs` lists no designs, and /templates says "New designs are on the
-way". As each new design is built: add it to `apps/site/src/content/templates.ts` with a cover in
-`apps/site/src/components/covers/<id>.html` (registered in `TemplateCover.astro`) and list it in the showcase
-tabs; switch the hero phones back to designs when the owner wants.
+The home page's three phones show sample pages in the website's own colours (`site.hero.phones`) and the
+design showcase is hidden while `site.showcase.tabs` lists no designs. /templates lists the built designs
+(only occasions that have a design get a filter) and says "New designs are on the way" when there are none.
+As each new design is built: add it to `apps/site/src/content/templates.ts`, save a picture of its cover
+(393×852 screen, 600 px wide WebP) as `apps/site/public/designs/<id>.webp`, show it from
+`apps/site/src/components/covers/<id>.html` (registered in `TemplateCover.astro`), and update the `gallery`
+check in `apps/site/scripts/check-ui.mjs`. List designs in the showcase tabs and switch the hero phones back
+to designs when there are enough (ask the owner).
 
 ## Next, in this order (after the owner says the templates are finished)
 

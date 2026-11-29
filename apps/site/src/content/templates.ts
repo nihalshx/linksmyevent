@@ -1,9 +1,9 @@
 import type { Occasion } from '@linksmyevent/content'
 
 /**
- * The designs shown on the website. Empty since the fresh start on 29 Nov 2026: the owner's new designs
- * are added here as each one is built (with its cover in components/covers/<id>.html). In phase 2 this
- * comes from the `templates` table and the admin chooses the order and the featured ones per occasion.
+ * The designs shown on the website. Since the fresh start on 29 Nov 2026 the owner's new designs are added
+ * here as each one is built (with its cover in components/covers/<id>.html). In phase 2 this comes from
+ * the `templates` table and the admin chooses the order and the featured ones per occasion.
  */
 export type Ornament =
   'arch' | 'line' | 'toran' | 'kasavu' | 'leaves' | 'stars' | 'flowers' | 'rings' | 'lights' | 'none'
@@ -30,7 +30,21 @@ export interface TemplateCard {
   sample: { names: string; line: string }
 }
 
-export const templates: readonly TemplateCard[] = []
+export const templates: readonly TemplateCard[] = [
+  {
+    id: 'celeste',
+    name: 'Céleste',
+    tag: 'Wedding',
+    blurb: 'A sealed envelope, blue silk curtains, lace frames and swans.',
+    occasions: ['wedding', 'engagement', 'anniversary'],
+    tier: 'premium',
+    ornament: 'none',
+    cover: 'celeste',
+    tint: '#D6E4F2',
+    look: { bg: '#F6EEE2', ink: '#24324D', accent: '#3F5A80', soft: '#D6E4F2', display: 'serif' },
+    sample: { names: 'Priya & Rahul', line: 'Sunday, 14 February 2027, Kochi' },
+  },
+]
 
 /** Look up a design by id; unknown ids fail the build instead of drawing an empty phone. */
 export function templateById(id: string): TemplateCard {

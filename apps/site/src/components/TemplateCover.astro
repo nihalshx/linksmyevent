@@ -1,16 +1,18 @@
 ---
 /**
- * The first screen of each design, as it looks on a guest's phone. Drawn from the approved canvas covers.
+ * The first screen of each design, as it looks on a guest's phone: a picture of the real design (cover after
+ * the intro) in public/designs/<id>.webp, 600 px wide.
  * Animations play only while the phone is on screen (class "is-live", set by scripts/live-covers.ts)
  * and never for visitors who asked for reduced motion.
  */
 import type { CoverId } from '../content/templates'
+import celeste from './covers/celeste.html?raw'
 
 interface Props {
   id: CoverId
 }
 /** Each new design adds its cover here: import cover from './covers/<id>.html?raw'. */
-const covers: Record<CoverId, string> = {}
+const covers: Record<CoverId, string> = { celeste }
 ---
 
 <div class="cover" data-cover set:html={covers[Astro.props.id]} />
