@@ -170,6 +170,20 @@ if (!reduce) {
   }
 }
 
+// ---------------------------------------------------------------- add to calendar: one list open at a time
+const cals = $$('details.cal')
+const closeCals = (keep) => {
+  for (const d of cals) if (d !== keep && d.open) d.open = false
+}
+for (const d of cals) d.addEventListener('toggle', () => d.open && closeCals(d))
+// A tap closes every other list at once (a tap outside closes them all).
+document.addEventListener('click', (e) => {
+  closeCals(e.target instanceof Element ? e.target.closest('details.cal') : null)
+})
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeCals()
+})
+
 // ---------------------------------------------------------------- birds
 // Three poses from one sprite. Each bird flaps while it climbs, glides on level wings while it
 // descends, banks into its path and blends between poses, so the flight reads as smooth.

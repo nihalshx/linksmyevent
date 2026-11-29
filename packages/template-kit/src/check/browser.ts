@@ -5,9 +5,10 @@ import { result, type CheckResult } from './types'
 
 import type { Browser } from 'playwright-core'
 
-async function launch(port: number): Promise<Browser | null> {
+/** Chromium for the browser checks and template tests, or null when none is installed. */
+export async function launchBrowser(port?: number): Promise<Browser | null> {
   const { chromium } = await import('playwright-core')
-  const args = ['--no-sandbox', `--remote-debugging-port=${port}`]
+  const args = ['--no-sandbox', ...(port ? [`--remote-debugging-port=${port}`] : [])]
   const candidates = [
     process.env.CHROME_PATH,
     '/opt/pw-browsers/chromium/chrome-linux/chrome',
@@ -50,7 +51,7 @@ export function sidewaysProblems(
 /** 7 (Lighthouse), 9 (reduced motion) and 10 (phone width) need a real browser. */
 export async function browserChecks(dir: string, options: { lighthouse: boolean }): Promise<CheckResult[]> {
   const debugPort = 9300 + Math.floor(Math.random() * 500)
-  const browser = await launch(debugPort)
+  const browser = await launchBrowser(debugPort)
   if (!browser) {
     const msg = ['No Chrome or Chromium found. Set CHROME_PATH to run this check.']
     return [

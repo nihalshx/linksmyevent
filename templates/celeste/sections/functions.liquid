@@ -22,10 +22,11 @@
               {% if fn.notes %}<p class="tl-notes">{{ fn.notes }}</p>{% endif %}
               {% assign embed = fn | maps_embed %}
               {% if embed != "" %}<iframe class="tl-map" src="{{ embed }}" title="Map to {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{% endif %}
-              <p class="tl-actions">
+              <div class="tl-actions">
                 <a class="btn btn-main btn-sm" href="{{ fn | maps_directions }}" target="_blank" rel="noopener">Directions</a>
-                <a class="btn btn-soft btn-sm" href="{{ fn | ics_url }}" download>Calendar</a>
-              </p>
+                {% assign gcal = fn | gcal_url %}{% assign ics = fn | ics_url %}
+                {% render 'sections/_calendar', gcal: gcal, ics: ics, label: 'Calendar', small: true %}
+              </div>
             </div>
           </li>
         {% endfor %}

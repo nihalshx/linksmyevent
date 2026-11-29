@@ -1,0 +1,85 @@
+import { join } from 'node:path'
+import type { Server } from 'node:http'
+import type { Browser, BrowserContextOptions, Page } from 'playwright-core'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { buildBundle } from '../src/bundle'
+import { launchBrowser } from '../src/check/browser'
+import { renderLocal } from '../src/local-render'
+import { startPreview } from '../src/preview'
+import { loadSample } from '../src/samples'
+
+const dir = join(import.meta.dirname, '..', '..', '..', 'templates', 'celeste')
+const SAMPLE = 'wedding-5-functions.json'
+
+describe('Céleste: Add to calendar (markup)', () => {
+  it('offers Google, Apple and Outlook for the date and every function', () => {
+    const content = loadSample(SAMPLE)
+    const html = renderLocal(buildBundle(dir), content, { origin: 'http://localhost' })
+    const lists = html.match(/<details class="cal"[\s\S]*?<\/details>/g) ?? []
+    const fns = content.functions
+    expect(lists).toHaveLength(1 + fns.length)
+    lists.forEach((list, i) => {
+      const fn = i === 0 ? fns[0]! : fns[i - 1]!
+      const links = [...list.matchAll(/<a\b[^>]*\shref="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => ({
+        href: m[1]!.replace(/&amp;/g, '&'),
+        name: m[2]!.trim(),
+      }))
+      expect(links.map((l) => l.name)).toEqual(['Google Calendar', 'Apple Calendar', 'Outlook'])
+      expect(links[0]!.href.startsWith('https://calendar.google.com/calendar/render?')).toBe(true)
+      expect(links[1]!.href).toBe(`/_ics/evt_preview/${fn.id}.ics`)
+      expect(links[2]!.href).toBe(`/_ics/evt_preview/${fn.id}.ics`)
+    })
+  })
+})
+
+// ---- in a real browser (skipped when no Chromium is installed) ----
+
+let browser: Browser | null = null
+let server: Server | undefined
+let base = ''
+
+beforeAll(async () => {
+  browser = await launchBrowser()
+  if (!browser) return
+  const preview = await startPreview(dir, 0, { quiet: true })
+  server = preview.server
+  base = `http://localhost:${preview.port}/render?sample=${SAMPLE}`
+}, 60_000)
+
+afterAll(async () => {
+  await browser?.close()
+  server?.close()
+})
+
+/** A guest's phone on the sample page, past the envelope (finished at once) when it shows. */
+async function guest(options: BrowserContextOptions = {}, hash = ''): Promise<Page> {
+  const context = await browser!.newContext({ viewport: { width: 390, height: 844 }, ...options })
+  const page = await context.newPage()
+  await page.goto(base + hash, { waitUntil: 'load' })
+  const seal = page.getByRole('button', { name: 'Open the invitation' })
+  if (await seal.isVisible()) {
+    await seal.click()
+    await page.evaluate(() =>
+      document.getAnimations().forEach((a) => a.effect?.getTiming().iterations !== Infinity && a.finish()),
+    )
+    await page.waitForSelector('#cel-intro.is-gone', { state: 'attached', timeout: 10_000 })
+  }
+  return page
+}
+
+describe('Céleste in a browser', () => {
+  it('opens one calendar list at a time', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const page = await guest({ viewport: { width: 360, height: 780 } })
+    const open = () => page.locator('details.cal[open]').count()
+    await page.locator('#countdown summary', { hasText: 'Add to calendar' }).click()
+    expect(await page.locator('#countdown details.cal').getAttribute('open')).not.toBeNull()
+    await page.locator('#functions summary', { hasText: 'Calendar' }).first().click()
+    expect(await page.locator('#countdown details.cal').getAttribute('open')).toBeNull()
+    expect(await open()).toBe(1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+    await page.keyboard.press('Escape')
+    expect(await open()).toBe(0)
+    await page.context().close()
+  }, 60_000)
+})

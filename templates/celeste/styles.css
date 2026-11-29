@@ -433,6 +433,62 @@ textarea {
   clip-path: inset(0 0 0 0);
 }
 
+/* ---------- add to calendar: Google, Apple, Outlook ---------- */
+.cal {
+  display: inline-block;
+  vertical-align: top;
+}
+.cal > summary {
+  gap: 10px;
+  list-style: none;
+}
+.cal > summary::-webkit-details-marker {
+  display: none;
+}
+.cal > summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.25s;
+}
+.cal[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+.cal-list {
+  min-width: 220px;
+  margin: 10px 0 0;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  list-style: none;
+  text-align: center;
+}
+.cal-list li + li {
+  border-top: 1px solid var(--line);
+}
+.cal-list a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.cal-list a:hover {
+  text-decoration: underline;
+}
+.tl-actions .cal[open] {
+  flex-basis: 100%;
+}
+
 /* ---------- countdown ---------- */
 .countdown,
 .story {
