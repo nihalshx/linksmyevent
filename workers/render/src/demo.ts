@@ -6,30 +6,55 @@ import { EventContentSchema, type EventContent } from '@linksmyevent/content'
 import anniversary from '@linksmyevent/content/samples/anniversary.json'
 import babyShower from '@linksmyevent/content/samples/baby-shower.json'
 import birthday from '@linksmyevent/content/samples/birthday.json'
+import christmas from '@linksmyevent/content/samples/christmas.json'
 import engagement from '@linksmyevent/content/samples/engagement.json'
+import longNames from '@linksmyevent/content/samples/long-names.json'
+import malayalam from '@linksmyevent/content/samples/malayalam.json'
+import noPhotos from '@linksmyevent/content/samples/no-photos.json'
 import onam from '@linksmyevent/content/samples/onam.json'
 import wedding from '@linksmyevent/content/samples/wedding-5-functions.json'
 
-const RAW: Record<string, unknown> = {
-  wedding,
-  engagement,
-  anniversary,
-  birthday,
-  baby_shower: babyShower,
-  festive: onam,
-  other: birthday,
+/** Every sample file by name (admin's review screen can ask for any of them). */
+const FILES: Record<string, unknown> = {
+  'anniversary.json': anniversary,
+  'baby-shower.json': babyShower,
+  'birthday.json': birthday,
+  'christmas.json': christmas,
+  'engagement.json': engagement,
+  'long-names.json': longNames,
+  'malayalam.json': malayalam,
+  'no-photos.json': noPhotos,
+  'onam.json': onam,
+  'wedding-5-functions.json': wedding,
+}
+
+/** The sample used for a design made for this occasion. */
+const BY_OCCASION: Record<string, string> = {
+  wedding: 'wedding-5-functions.json',
+  engagement: 'engagement.json',
+  anniversary: 'anniversary.json',
+  birthday: 'birthday.json',
+  baby_shower: 'baby-shower.json',
+  festive: 'onam.json',
+  other: 'birthday.json',
 }
 const parsed = new Map<string, EventContent>()
 
-/** The sample for a design's first occasion that has one (weddings when none fits). */
-export function sampleFor(occasions: readonly string[]): EventContent {
-  const occasion = occasions.find((o) => o in RAW) ?? 'wedding'
-  let content = parsed.get(occasion)
+/** A sample file by name, or null when there is no such sample. */
+export function sampleNamed(name: string): EventContent | null {
+  if (!(name in FILES)) return null
+  let content = parsed.get(name)
   if (!content) {
-    content = EventContentSchema.parse(RAW[occasion])
-    parsed.set(occasion, content)
+    content = EventContentSchema.parse(FILES[name])
+    parsed.set(name, content)
   }
   return structuredClone(content)
+}
+
+/** The sample for a design's first occasion that has one (weddings when none fits). */
+export function sampleFor(occasions: readonly string[]): EventContent {
+  const occasion = occasions.find((o) => o in BY_OCCASION) ?? 'wedding'
+  return sampleNamed(BY_OCCASION[occasion]!)!
 }
 
 const DAY = 86_400_000

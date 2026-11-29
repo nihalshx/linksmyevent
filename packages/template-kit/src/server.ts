@@ -19,6 +19,7 @@ import { checkFiles } from './check/core'
 
 export { bundleFromFiles, ignoredPath, textOf, type DesignFiles } from './bundle-core'
 export type { CheckReport, CheckResult } from './check/types'
+export { uploadProblem, type Existing } from './upload-rules'
 
 const RAW: Record<string, unknown> = {
   'anniversary.json': anniversary,

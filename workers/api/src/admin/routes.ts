@@ -1,4 +1,4 @@
-import { isPageRule, PAGE_RULES, type EventContent } from '@linksmyevent/content'
+import { isPageRule, OCCASIONS, PAGE_RULES, type EventContent } from '@linksmyevent/content'
 import {
   REPORT_REASONS,
   closeReports,
@@ -36,13 +36,19 @@ import {
   userEvents,
   writeAudit,
   type DB,
+  saveDesignVersion,
+  updateTemplateDetails,
 } from '@linksmyevent/db'
 import { kvKeys, removeSnapshot, writeSnapshot, type PublishedSnapshot } from '@linksmyevent/renderer'
+import { checkUpload, uploadProblem } from '@linksmyevent/template-kit/server'
 import type { Context, Hono } from 'hono'
 import type { AppEnv, StaffContext } from '../app'
 import type { Env } from '../env'
 import { apiError } from '../errors'
+import { signPreview } from '../signed'
 import { verifyAccessJwt } from './access'
+import { mergeDesignerReport, type MergedCheck } from './designer-report'
+import { LIMITS as UPLOAD_LIMITS, unzipDesign } from './unzip'
 import { open, seal } from './secrets'
 import { newTotpSecret, otpauthUri, verifyTotp } from './totp'
 
@@ -530,6 +536,101 @@ export function registerAdminRoutes(
     if (!template) return apiError(c, 404, 'not_found', 'No such design.')
     await setTemplateStatus(db, template.slug, 'retired')
     await audit(c, 'template.retire', 'template', template.slug)
+    return c.json({ ok: true })
+  })
+
+  // ---------------------------------------------------------------- design uploads (the studio)
+  // Spec 2026-11-29-studio-upload: the server runs checks 1-6 and 8; 7, 9 and 10 come from the designer's
+  // own pnpm check (check-report.json in the zip). Nothing is saved unless all ten pass.
+  app.post('/v1/admin/designs/upload', async (c) => {
+    const denied = guard('templates.publish')(c)
+    if (denied) return denied
+    const form = await c.req.formData().catch(() => null)
+    const file = form?.get('file')
+    if (!(file instanceof File)) return apiError(c, 400, 'bad_zip', 'Choose the design’s zip file.')
+    if (file.size > UPLOAD_LIMITS.zipBytes)
+      return apiError(c, 400, 'bad_zip', 'The zip is over 10 MB. Make the pictures smaller.')
+    const unzipped = unzipDesign(new Uint8Array(await file.arrayBuffer()))
+    if ('problem' in unzipped) return apiError(c, 400, 'bad_zip', unzipped.problem)
+    const server = await checkUpload(unzipped.files)
+    const manifest = server.bundle?.manifest
+    const merged = manifest
+      ? mergeDesignerReport(server.checks, unzipped.files['check-report.json'], manifest)
+      : { checks: server.checks as MergedCheck[], passed: false }
+    if ('problem' in merged) return apiError(c, 422, merged.problem.code, merged.problem.message)
+    const report = {
+      passed: merged.passed,
+      generatedAt: new Date().toISOString(),
+      ...(server.weightKb !== undefined ? { weightKb: server.weightKb } : {}),
+      checks: merged.checks.map((ch) => ({ ...ch, messages: ch.messages.slice(0, 10) })),
+    }
+    if (!server.bundle || !manifest || !merged.passed) {
+      return c.json(
+        {
+          error: {
+            code: 'checks_failed',
+            message: 'Some checks didn’t pass. Fix them, run pnpm check, then upload again.',
+          },
+          report,
+        },
+        422,
+      )
+    }
+    const db = createDb(c.env.DB)
+    const existing = await getTemplateBySlug(db, manifest.id)
+    const problem = uploadProblem(
+      server.bundle,
+      existing
+        ? { status: existing.status, current_version: existing.currentVersion, tier: existing.tier }
+        : undefined,
+      report,
+    )
+    if (problem) return c.json({ error: { code: 'cannot_upload', message: problem }, report }, 409)
+    await c.env.KV.put(kvKeys.template(manifest.id, manifest.version), JSON.stringify(server.bundle))
+    const saved = await saveDesignVersion(db, manifest, report, { by: c.get('staff').id })
+    await audit(c, 'template.upload', 'template', manifest.id, { version: manifest.version })
+    return c.json({ design: { id: manifest.id, version: manifest.version, status: saved.status }, report })
+  })
+
+  // A private link to see any uploaded version on the page server, valid for an hour.
+  app.post('/v1/admin/designs/:slug/preview-link', async (c) => {
+    const denied = guard('templates.read')(c)
+    if (denied) return denied
+    const slug = c.req.param('slug')
+    const version = String((await body(c)).version ?? '')
+    const template = await getTemplateBySlug(createDb(c.env.DB), slug)
+    if (!template || !version || !(await c.env.KV.get(kvKeys.template(slug, version))))
+      return apiError(c, 404, 'not_found', 'That version isn’t uploaded.')
+    const exp = Math.floor(Date.now() / 1000) + 3600
+    const sig = await signPreview(c.env.BETTER_AUTH_SECRET, slug, version, exp)
+    const query = new URLSearchParams({ version, exp: String(exp), sig })
+    return c.json({ url: `${c.env.RENDER_ORIGIN}/_demo/${slug}?${query}` })
+  })
+
+  app.patch('/v1/admin/templates/:slug', async (c) => {
+    const denied = guard('templates.publish')(c)
+    if (denied) return denied
+    const { name, occasions } = await body<{ name?: unknown; occasions?: unknown }>(c)
+    const db = createDb(c.env.DB)
+    const template = await getTemplateBySlug(db, c.req.param('slug'))
+    if (!template) return apiError(c, 404, 'not_found', 'No such design.')
+    const details: { name?: string; occasions?: string[] } = {}
+    if (name !== undefined) {
+      if (typeof name !== 'string' || !name.trim() || name.trim().length > 40)
+        return apiError(c, 400, 'invalid', 'Give the design a name of up to 40 letters.')
+      details.name = name.trim()
+    }
+    if (occasions !== undefined) {
+      if (
+        !Array.isArray(occasions) ||
+        !occasions.length ||
+        !occasions.every((o) => (OCCASIONS as readonly unknown[]).includes(o))
+      )
+        return apiError(c, 400, 'invalid', 'Pick at least one occasion.')
+      details.occasions = occasions as string[]
+    }
+    await updateTemplateDetails(db, template.slug, details)
+    await audit(c, 'template.details', 'template', template.slug, details)
     return c.json({ ok: true })
   })
 

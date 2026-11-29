@@ -11,30 +11,9 @@ import { newId } from '@linksmyevent/content'
 import { sqlValue } from '@linksmyevent/db/cli'
 import type { CheckReport } from './check/types'
 
-export interface Existing {
-  status: string
-  current_version: string | null
-  /** Free or premium, as chosen in admin (uploads keep that choice). */
-  tier?: string
-}
-
-/** Why this upload can't go ahead, or null. */
-export function uploadProblem(
-  bundle: TemplateBundle,
-  existing: Existing | undefined,
-  report: CheckReport,
-): string | null {
-  const { id, version } = bundle.manifest
-  if (!report.passed) return `${id} ${version} didn't pass the checker. Fix what it says, then upload again.`
-  if (existing?.status === 'published' && existing.current_version === version) {
-    return `${id} ${version} is live on couples' pages and can't be replaced. Change "version" in template.json (for example to the next number) and upload again.`
-  }
-  // The checker uses template.json's tier; admin's choice is what couples get, so check that too.
-  if (existing?.tier === 'free' && report.weightKb !== undefined && report.weightKb > 1024) {
-    return `${id} ${version} weighs about ${(report.weightKb / 1024).toFixed(1)} MB, but ${id} is Free in admin and free designs must stay under 1 MB. Make the pictures smaller, or make it Premium in admin first.`
-  }
-  return null
-}
+export { uploadProblem, type Existing } from './upload-rules'
+import type { Existing } from './upload-rules'
+import { uploadProblem } from './upload-rules'
 
 /** The rows for one upload: the design (new, or back to review unless it's live) and this version. */
 export function uploadSql(bundle: TemplateBundle, report: CheckReport, now = new Date()): string {

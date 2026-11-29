@@ -33,7 +33,7 @@ export function mimeFor(path: string) {
 export const ignoredPath = (path: string) =>
   path.split('/').some((part) => part.startsWith('.') || part === 'node_modules' || part === '__MACOSX')
 
-const utf8 = new TextDecoder('utf-8', { ignoreBOM: true })
+const utf8 = new TextDecoder('utf-8', { fatal: false, ignoreBOM: true })
 export const textOf = (bytes: Uint8Array) => utf8.decode(bytes)
 
 export function toBase64(bytes: Uint8Array): string {

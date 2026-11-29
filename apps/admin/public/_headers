@@ -1,6 +1,7 @@
-# Staff-only panel: never framed, never indexed, no third-party scripts except Turnstile.
+# Staff-only panel: never framed, never indexed, no third-party scripts except Turnstile. It may frame the
+# page server's sample pages, to review an uploaded design (spec 2026-11-29-studio-upload).
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com https://linksmyevent.com https://staging.linksmyevent.com http://localhost:8788; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: same-origin

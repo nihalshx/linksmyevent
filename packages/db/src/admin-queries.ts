@@ -454,3 +454,83 @@ export async function setFeedbackStatus(db: DB, id: string, status: 'new' | 'don
   const res = await db.update(schema.feedback).set({ status }).where(eq(schema.feedback.id, id)).run()
   return (res.meta?.changes ?? 0) > 0
 }
+
+/**
+ * A checked design version from admin (design uploads), the same rows `pnpm template:upload` writes: a new
+ * design waits in review; a live design keeps its live version until someone publishes the new one. Free
+ * or premium is only set for a new design (admin's choice is kept).
+ */
+export async function saveDesignVersion(
+  db: DB,
+  manifest: {
+    id: string
+    name: string
+    version: string
+    occasions: string[]
+    tags?: string[]
+    tier?: 'free' | 'premium'
+  },
+  report: unknown,
+  { by, now = new Date() }: { by?: string; now?: Date } = {},
+) {
+  await db
+    .insert(schema.templates)
+    .values({
+      id: `tpl_${manifest.id.replace(/-/g, '')}`.slice(0, 24),
+      slug: manifest.id,
+      name: manifest.name,
+      occasions: manifest.occasions,
+      tags: manifest.tags ?? [],
+      tier: manifest.tier ?? 'free',
+      status: 'in_review',
+      currentVersion: manifest.version,
+      createdBy: by ?? null,
+      createdAt: now,
+    })
+    .onConflictDoUpdate({
+      target: schema.templates.slug,
+      set: {
+        name: manifest.name,
+        occasions: manifest.occasions,
+        tags: manifest.tags ?? [],
+        status: sql`case when ${schema.templates.status} = 'published' then 'published' else 'in_review' end`,
+        currentVersion: sql`case when ${schema.templates.status} = 'published' then ${schema.templates.currentVersion} else ${manifest.version} end`,
+      },
+    })
+  const template = await getTemplateBySlug(db, manifest.id)
+  await db
+    .insert(schema.templateVersions)
+    .values({
+      id: newId('tpv'),
+      templateId: template!.id,
+      version: manifest.version,
+      r2Key: `kv:tpl:${manifest.id}@${manifest.version}`,
+      manifest: manifest as never,
+      checkReport: report as never,
+      submittedBy: by ?? null,
+      createdAt: now,
+    })
+    .onConflictDoUpdate({
+      target: [schema.templateVersions.templateId, schema.templateVersions.version],
+      set: {
+        manifest: manifest as never,
+        checkReport: report as never,
+        submittedBy: by ?? null,
+        createdAt: now,
+      },
+    })
+  return (await getTemplateBySlug(db, manifest.id))!
+}
+
+/** Correct a design's name or occasions from admin's review screen. */
+export async function updateTemplateDetails(
+  db: DB,
+  slug: string,
+  details: { name?: string; occasions?: string[] },
+) {
+  const set: Partial<typeof schema.templates.$inferInsert> = {}
+  if (details.name !== undefined) set.name = details.name
+  if (details.occasions !== undefined) set.occasions = details.occasions
+  if (Object.keys(set).length)
+    await db.update(schema.templates).set(set).where(eq(schema.templates.slug, slug))
+}

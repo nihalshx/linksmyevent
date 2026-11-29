@@ -38,3 +38,34 @@ export async function verifyMedia(
 
 /** Expiry rounded up to the next hour + 1, so the same preview gets the same links (cacheable). */
 export const previewExpiry = (now = Date.now()) => (Math.floor(now / 3_600_000) + 2) * 3600
+
+/**
+ * Private preview links for a design version in review (admin → Designs → Review). The page server shows
+ * the version only when the API confirms the link (spec 2026-11-29-studio-upload); a separate key from media.
+ */
+async function previewKey(secret: string) {
+  return crypto.subtle.importKey(
+    'raw',
+    enc.encode(`design-preview:${secret}`),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify'],
+  )
+}
+
+export async function signPreview(secret: string, slug: string, version: string, exp: number) {
+  return toHex(
+    await crypto.subtle.sign('HMAC', await previewKey(secret), enc.encode(`${slug}@${version}/${exp}`)),
+  )
+}
+
+export async function verifyPreview(secret: string, slug: string, version: string, exp: number, sig: string) {
+  if (!Number.isFinite(exp) || exp < Date.now() / 1000 || !/^[0-9a-f]{64}$/.test(sig)) return false
+  const bytes = new Uint8Array(sig.match(/../g)!.map((h) => parseInt(h, 16)))
+  return crypto.subtle.verify(
+    'HMAC',
+    await previewKey(secret),
+    bytes,
+    enc.encode(`${slug}@${version}/${exp}`),
+  )
+}

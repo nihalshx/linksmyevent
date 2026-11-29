@@ -11,7 +11,7 @@ import { scrubText } from '@linksmyevent/monitoring'
 import * as Sentry from '@sentry/cloudflare'
 import { Hono, type Context } from 'hono'
 import type { Env } from './env'
-import { sampleFor, shiftDates } from './demo'
+import { sampleFor, sampleNamed, shiftDates } from './demo'
 import { checkPages } from './health'
 import {
   errorHtml,
@@ -110,28 +110,43 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
   // linksmyevent.com/_demo/<design> (the site's Worker hands /_demo here). The published version of the
   // design, with a sample couple whose dates run about two months ahead; replies are never sent.
   type Design = { id: string; name: string; version: string; occasions: string[] }
-  async function publishedDesign(env: Env, id: string): Promise<Design | null> {
+  // With admin's private link (?version&exp&sig), the API confirms it and names a version in review.
+  async function publishedDesign(env: Env, id: string, link?: URLSearchParams): Promise<Design | null> {
     if (!/^[a-z0-9-]{1,40}$/.test(id) || !env.API) return null
-    const res = await env.API.fetch(`https://api.internal/v1/public/designs/${id}`)
+    const query = new URLSearchParams()
+    for (const k of ['version', 'exp', 'sig']) {
+      const v = link?.get(k)
+      if (v) query.set(k, v)
+    }
+    const res = await env.API.fetch(
+      `https://api.internal/v1/public/designs/${id}${query.size ? `?${query}` : ''}`,
+    )
     if (!res.ok) return null
     return ((await res.json()) as { design: Design }).design
   }
-  function demoContent(design: Design, bundle: TemplateBundle, palette: string | undefined, now: Date) {
-    const content = shiftDates(sampleFor(design.occasions), now)
+  function demoContent(
+    design: Design,
+    bundle: TemplateBundle,
+    palette: string | undefined,
+    now: Date,
+    sample?: string,
+  ) {
+    const content = shiftDates((sample && sampleNamed(sample)) || sampleFor(design.occasions), now)
     const palettes = bundle.manifest.palettes.map((p) => p.id)
     const pick = palette && palettes.includes(palette) ? palette : palettes[0]!
     return { ...content, look: { ...content.look, templateId: design.id, palette: pick } }
   }
 
   app.get('/_demo/:id', async (c) => {
-    const design = await publishedDesign(c.env, c.req.param('id'))
+    const link = new URL(c.req.url).searchParams
+    const design = await publishedDesign(c.env, c.req.param('id'), link)
     const bundle = design && (await loadBundle(c.env, design.id, design.version))
     if (!design || !bundle) return html(notFoundHtml, 404, { 'Cache-Control': 'public, max-age=60' })
     const now = new Date()
     const origin = new URL(c.req.url).origin
     const body = renderEventPage({
       bundle,
-      content: demoContent(design, bundle, c.req.query('palette'), now),
+      content: demoContent(design, bundle, c.req.query('palette'), now, c.req.query('sample')),
       runtime: {
         eventId: 'evt_sample',
         pageUrl: `${origin}/_demo/${design.id}`,
@@ -146,7 +161,9 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
         demo: true,
       },
     })
-    return new Response(body, { headers: { ...eventPageHeaders(), 'Cache-Control': 'public, max-age=3600' } })
+    // A version in review (admin's private link) is never kept in any cache.
+    const cache = link.has('version') ? 'no-store' : 'public, max-age=3600'
+    return new Response(body, { headers: { ...eventPageHeaders(), 'Cache-Control': cache } })
   })
 
   app.get('/_demo/:id/ics/:file', async (c) => {

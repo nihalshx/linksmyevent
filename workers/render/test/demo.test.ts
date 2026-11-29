@@ -4,7 +4,7 @@ import { kvKeys } from '@linksmyevent/renderer'
 import { buildBundle } from '@linksmyevent/template-kit'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createApp } from '../src/app'
-import { sampleFor, shiftDates } from '../src/demo'
+import { sampleFor, sampleNamed, shiftDates } from '../src/demo'
 import type { Env } from '../src/env'
 
 const root = join(import.meta.dirname, '..', '..', '..')
@@ -15,10 +15,11 @@ const asked: string[] = []
 
 beforeAll(async () => {
   t = await createTestD1()
-  await t.kv.put(
-    kvKeys.template('starter', '1.0.0'),
-    JSON.stringify(buildBundle(join(root, 'packages/template-kit/template'))),
-  )
+  for (const version of ['1.0.0', '0.2.0'])
+    await t.kv.put(
+      kvKeys.template('starter', version),
+      JSON.stringify(buildBundle(join(root, 'packages/template-kit/template'))),
+    )
   env = {
     ENVIRONMENT: 'production',
     ROOT_DOMAIN: 'linksmyevent.com',
@@ -29,6 +30,18 @@ beforeAll(async () => {
       fetch: async (input: RequestInfo | URL) => {
         const url = new URL(new Request(input).url)
         asked.push(url.pathname)
+        if (url.pathname === '/v1/public/designs/starter' && url.searchParams.get('sig') === 'good')
+          return Response.json({
+            design: {
+              id: 'starter',
+              name: 'Simple',
+              version: '0.2.0',
+              tier: 'free',
+              occasions: ['birthday'],
+            },
+          })
+        if (url.pathname === '/v1/public/designs/starter' && url.searchParams.has('version'))
+          return Response.json({ error: { code: 'not_found' } }, { status: 404 })
         if (url.pathname === '/v1/public/designs/starter')
           return Response.json({
             design: {
@@ -58,6 +71,28 @@ describe('sample pages for the website (Try it live)', () => {
     expect(res.headers.get('Cache-Control')).toBe('public, max-age=3600')
     expect(html).toContain('src="/_demo/m/med_sample0001/')
     expect(asked).toContain('/v1/public/designs/starter')
+  })
+
+  it('shows a version in review through a private link from admin, never cached', async () => {
+    const res = await app.request(
+      'https://linksmyevent.com/_demo/starter?version=0.2.0&exp=1&sig=good',
+      {},
+      env,
+    )
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
+    // The link's version is the one described (its occasions pick the birthday sample).
+    expect(await res.text()).toContain('Aarav turns 5!')
+    expect(
+      (await app.request('https://linksmyevent.com/_demo/starter?version=0.2.0&exp=1&sig=bad', {}, env))
+        .status,
+    ).toBe(404)
+  })
+
+  it('shows the sample couple asked for', async () => {
+    const res = await app.request('https://linksmyevent.com/_demo/starter?sample=long-names.json', {}, env)
+    expect(await res.text()).toContain(sampleNamed('long-names.json')!.people.primary)
+    expect(sampleNamed('nope.json')).toBeNull()
   })
 
   it('refuses a design that is not published', async () => {
