@@ -1,0 +1,66 @@
+{
+  "id": "little-star",
+  "name": "Little star",
+  "version": "1.0.0",
+  "occasions": ["baby_shower"],
+  "tier": "free",
+  "tags": ["baby shower", "stars", "moon", "sky"],
+  "palettes": [
+    {
+      "id": "sky",
+      "name": "Sky",
+      "vars": {
+        "--bg": "#F3FAFD",
+        "--ink": "#16303A",
+        "--muted": "#4A6470",
+        "--accent": "#2B7393",
+        "--on-accent": "#FFFFFF",
+        "--soft": "#DCEEF5",
+        "--card": "#FFFFFF",
+        "--card-ink": "#16303A",
+        "--card-muted": "#4A6470",
+        "--line": "#D2E7EF",
+        "--ornament": "#3E8FB0",
+        "--sky-a": "#DCEFF7",
+        "--star": "#E8B94A",
+        "--moon": "#F4D78A",
+        "--string": "#C9A24A",
+        "--cloud": "#FFFFFF",
+        "--photo-a": "#CFE7F1",
+        "--photo-b": "#9CCBDF"
+      }
+    },
+    {
+      "id": "mint",
+      "name": "Mint",
+      "vars": {
+        "--bg": "#F3FBF7",
+        "--ink": "#163A2C",
+        "--muted": "#4A6A5C",
+        "--accent": "#2D7656",
+        "--on-accent": "#FFFFFF",
+        "--soft": "#DDF0E6",
+        "--card": "#FFFFFF",
+        "--card-ink": "#163A2C",
+        "--card-muted": "#4A6A5C",
+        "--line": "#CFE8DB",
+        "--ornament": "#4BA37A",
+        "--sky-a": "#DDF2E8",
+        "--star": "#E8B94A",
+        "--moon": "#F4D78A",
+        "--string": "#C9A24A",
+        "--cloud": "#FFFFFF",
+        "--photo-a": "#D3EEDF",
+        "--photo-b": "#9FD2B6"
+      }
+    }
+  ],
+  "fonts": ["Inter Tight"],
+  "fontQuery": "family=Inter+Tight:wght@400;600;700",
+  "animations": ["envelope-open", "twinkle", "sway", "float", "fade-on-scroll"],
+  "introAnimations": ["envelope-open", "none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": true
+  }
+}

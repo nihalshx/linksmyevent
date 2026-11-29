@@ -12,7 +12,7 @@ export const DEFAULT_LOOK: Record<Occasion, { templateId: string; palette: strin
   wedding: { templateId: 'royal', palette: 'maroon' },
   engagement: { templateId: 'royal', palette: 'maroon' },
   birthday: { templateId: 'balloons', palette: 'bubblegum' },
-  baby_shower: { templateId: 'balloons', palette: 'sky' },
+  baby_shower: { templateId: 'little-star', palette: 'sky' },
   anniversary: { templateId: 'ivory', palette: 'cream' },
   festive: { templateId: 'kasavu', palette: 'kasavu' },
   other: { templateId: 'kasavu', palette: 'jasmine' },
