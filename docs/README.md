@@ -7,6 +7,7 @@ These files tell Claude Code exactly what to build, in what order.
 | File | What it is |
 | --- | --- |
 | `CLAUDE.md` | Rules Claude Code reads every session: stack, decisions, conventions, design tokens |
+| `docs/status.md` | Where we are now, the owner's current rules, and the order of the next phases |
 | `docs/01-architecture.md` | How the system fits together: domains, workers, caching, rendering |
 | `docs/02-data-model.md` | Database tables and the shared content schema |
 | `docs/03-template-spec.md` | How templates are made: format, starter kit, animation presets, the checker |

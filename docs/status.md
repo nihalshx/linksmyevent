@@ -1,0 +1,61 @@
+# Where we are (read this after CLAUDE.md)
+
+Updated 29 Nov 2026. The owner sets the order of work; this page records it so no session forgets it.
+
+## Now: adding the owner's designs (until the owner says "templates are over")
+
+The owner designs the guest-page templates in another chat and sends them here (claude.ai links,
+HTML files or screenshots), together with changes to existing ones. For each one:
+
+1. Build it in `templates/<id>/` the same way as the eleven so far (shared section family in
+   `packages/template-kit/family/`, own cover, words and two palettes; see
+   `docs/superpowers/plans/2026-11-28-six-designs.md` and `2026-11-29-four-designs.md`).
+2. It must pass all ten checks: `CHROME_PATH=/opt/pw-browsers/chromium pnpm template:check templates/<id>`.
+3. Compare with the owner's design at 390 px and 1280 px; tell the owner about anything it needs that does
+   not exist yet (a new animation, a new question for couples) before building it.
+4. Copy the owner's design into `docs/design/canvas/` and add it to `docs/04-design-system.md`.
+
+Do not start the other phases below until the owner says the templates are finished.
+
+### Owner's rule: free or premium is chosen in admin
+
+The owner and the design team choose which designs are free and which are premium, in the admin panel. A
+design's `template.json` `tier` is only the starting value. To build (with the templates work):
+
+- Admin, Designs screen: a Free / Premium switch per design for `super_admin` and the design team
+  (designer role), written to `templates.tier`, recorded in the audit log.
+- Keep that choice: `packages/template-kit/src/upload.ts` and `packages/db/scripts/seed-sql.ts` currently
+  overwrite `tier` from `template.json` when a design row already exists. They must leave it alone.
+- The website gallery (`apps/site/src/content/templates.ts`) and the couple app's design picker show the tier
+  from the database, not from code.
+
+## Next, in this order (after the owner says the templates are finished)
+
+Phase C, remaining steps:
+
+1. Premium lock: the server refuses to publish a premium design on the free plan, and the app shows the
+   lock. Choose a free starting design for weddings (new wedding pages start on Royal, which is premium).
+   Also "Use it" on the website pre-selects that design in setup.
+2. A page per design on the website.
+3. Studio uploads for the design team.
+
+Then `docs/phase-2-launch.md` (billing with Razorpay, guests, page features, sharing and team, studio and
+admin, SEO pages, account deletion), then `docs/phase-3-grow.md` and `docs/phase-4-scale.md`.
+
+## Waiting on the owner
+
+- Real plan prices (the website shows samples; a check stops sample prices reaching production).
+- Licence for the phone photos used on the website.
+- Razorpay KYC and GSTIN; lawyer review of the legal pages.
+- The sign-up hand pattern choice (canvas board "Sign-up hand: pick a pattern").
+- A staff account in admin for nihalshx@gmail.com.
+- Merge to staging and production: the owner merges, after the whole product is complete.
+- Upload the new designs to staging and production (deploys do not do it) and approve them in admin.
+
+## Known small issues (left on purpose)
+
+- The couple app's design picker draws every design's names in a serif font except the starter.
+- After the event day, a cached page may say "Today is the day" for up to a day before "Thank you".
+- Without JavaScript the countdown shows the days and 00 for hours, minutes and seconds.
+- In the cover editor a half-typed year blocks Save until all four digits are in.
+- The full couple-flow e2e takes about 13 minutes (it publishes the page in every design).

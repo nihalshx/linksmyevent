@@ -1,6 +1,6 @@
 # Linksmyevent — rules for Claude Code
 
-Read this file first in every session. Then read the phase file you were asked to work on in `docs/`.
+Read this file first in every session. Then read `docs/status.md` (what we are doing now and the order of what comes next), then the phase file you were asked to work on in `docs/`.
 
 ## What we are building
 
