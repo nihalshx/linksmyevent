@@ -26,6 +26,20 @@ const { kicker, names, date, place, fn, button } = Astro.props
     <span class="fn-text">{fn}</span>
   </div>
   <span class="cta">{button}</span>
+  <p class="count-label">Counting down</p>
+  <div class="count">
+    {[
+      ['76', 'days'],
+      ['21', 'hours'],
+      ['40', 'mins'],
+      ['12', 'secs'],
+    ].map(([n, unit]) => (
+      <span class="count-box">
+        <strong>{n}</strong>
+        {unit}
+      </span>
+    ))}
+  </div>
 </div>
 
 <style>
@@ -118,5 +132,32 @@ const { kicker, names, date, place, fn, button } = Astro.props
     color: #ffffff;
     font-size: 17px;
     font-weight: 600;
+  }
+  .count-label {
+    margin: 30px 0 0;
+    color: #5f534d;
+    font-size: 14px;
+  }
+  .count {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    margin-top: 10px;
+  }
+  .count-box {
+    display: grid;
+    padding: 12px 4px;
+    border: 1px solid #f0e6df;
+    border-radius: 20px;
+    background: #ffffff;
+    color: #5f534d;
+    font-size: 12px;
+  }
+  .count-box strong {
+    color: #231815;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
   }
 </style>

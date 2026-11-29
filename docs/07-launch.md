@@ -32,10 +32,7 @@ Always pick type **Secret**, not Text, when adding values in the dashboard: our 
 
 1. ✅ `pnpm preflight staging` until it says "Ready to deploy to staging".
 2. ✅ Merge to `main`. The Deploy workflow checks again, applies database migrations, then deploys the API, event pages, couple app, admin and site.
-3. ✅ Upload the designs (the checker runs first; Lighthouse needs a few minutes). Done 27 Nov 2026 through the Cloudflare connection, with the same checker, KV key and rows as:
-   ```bash
-   pnpm template:upload templates/royal --env staging
-   ```
+3. ✅ Upload the designs (the checker runs first; Lighthouse needs a few minutes). Done 27 Nov 2026 through the Cloudflare connection (Royal then; since 29 Nov the built-in Simple design until the owner's new designs, each uploaded the same way with `pnpm template:upload templates/<id> --env staging`), with the same checker, KV key and rows as:
    ```bash
    pnpm template:upload packages/template-kit/template --env staging
    ```

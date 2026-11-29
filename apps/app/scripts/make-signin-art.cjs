@@ -1,6 +1,7 @@
 /**
  * Makes the sign-in screen's phone picture (docs/design/canvas/SignIn.dc.html):
- *   public/signin/phones.webp — the Ivory and Marigold designs in the owner's tilted phone photos (computers only)
+ *   public/signin/phones.webp — two sample pages (the website's hero samples, in its own colours) in the owner's
+ *   tilted phone photos (computers only). The earlier designs were removed on 29 Nov 2026 for the new ones.
  * The dotted hand is served as its own SVG (public/signin/hand-dots.svg): 32 KB compressed and sharp at
  * every size, where a WebP of its 6,700 dots is 55 KB or more.
  * Run from apps/app:  node scripts/make-signin-art.cjs   (needs Playwright + Chromium)
@@ -39,8 +40,51 @@ function frame(kind) {
   }
 }
 
-/** One design in one phone photo, `width` px wide, placed at (x, y). */
-function phone(kind, cover, width, x, y) {
+/** A sample page, as SampleCover.astro on the website draws it (same words as site.ts hero samples). */
+const sample = (t) => `<div class="sample"><span class="glow"></span><p class="kicker">${t.kicker}</p>
+  <p class="names">${t.names}</p><span class="rule"></span><p class="date">${t.date}</p><p class="place">${t.place}</p>
+  <div class="fn"><span class="fn-icon"></span><span class="fn-text">${t.fn}</span></div><span class="cta">Will you come?</span>
+  <p class="count-label">Counting down</p><div class="count">${[
+    ['76', 'days'],
+    ['21', 'hours'],
+    ['40', 'mins'],
+    ['12', 'secs'],
+  ]
+    .map(([n, u]) => `<span class="count-box"><strong>${n}</strong>${u}</span>`)
+    .join('')}</div></div>`
+const WEDDING = {
+  kicker: 'Together with our families',
+  names: 'Anu &amp; Rahul',
+  date: 'Sunday, 14 February 2027',
+  place: 'Kochi',
+  fn: 'Haldi · Fri 13 Feb, 10:00 am',
+}
+const BIRTHDAY = {
+  kicker: 'You’re invited!',
+  names: 'Aarav turns 5',
+  date: 'Saturday, 20 March 2027',
+  place: 'Bengaluru',
+  fn: 'Birthday party · 4:00 pm',
+}
+const SAMPLE_CSS = `
+.sample{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:128px 30px 0;overflow:hidden;background:#fff1e6;color:#231815;font-family:'Inter Tight';text-align:center}
+.glow{position:absolute;top:-90px;right:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,#fce6cc 0%,rgba(252,230,204,0) 70%)}
+.kicker{position:relative;color:#5f534d;font-size:16px}
+.names{position:relative;margin-top:14px;font-size:54px;font-weight:600;line-height:.98;letter-spacing:-.045em}
+.rule{width:44px;height:4px;margin:22px 0;border-radius:999px;background:linear-gradient(90deg,#ff9a2e,#ff6600,#e04500)}
+.date{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.place{margin-top:4px;color:#5f534d;font-size:16px}
+.fn{display:flex;align-items:center;gap:12px;width:100%;margin-top:34px;padding:16px;border:1px solid #f0e6df;border-radius:24px;background:#fff;text-align:left}
+.fn-icon{width:40px;height:40px;flex:none;border-radius:14px;background:#fce6cc}
+.fn-text{font-size:16px;font-weight:600}
+.cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:14px;border-radius:999px;background:#c2410c;color:#fff;font-size:17px;font-weight:600}
+.count-label{margin-top:30px;color:#5f534d;font-size:14px}
+.count{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin-top:10px}
+.count-box{display:grid;padding:12px 4px;border:1px solid #f0e6df;border-radius:20px;background:#fff;color:#5f534d;font-size:12px}
+.count-box strong{color:#231815;font-size:26px;font-weight:600;letter-spacing:-.03em}`
+
+/** One sample page in one phone photo, `width` px wide, placed at (x, y). */
+function phone(kind, page, width, x, y) {
   const f = frame(kind)
   const k = width / f.w
   return `<div style="position:absolute;left:${x}px;top:${y}px;width:${width}px;height:${Math.round(f.h * k)}px">
@@ -48,7 +92,7 @@ function phone(kind, cover, width, x, y) {
     <div style="position:absolute;left:${-f.dx}px;top:${-f.dy}px;width:393px;height:852px;transform-origin:0 0;transform:matrix3d(${f.m})">
       <div style="position:absolute;inset:-6px;border-radius:61px;overflow:hidden;background:#FFFFFF">
         <div style="position:absolute;left:6px;top:6px;width:393px;height:852px;overflow:hidden">
-          <div class="cover">${read(path.join(site, `src/components/covers/${cover}.html`))}</div>
+          <div class="cover">${sample(page)}</div>
           <span style="position:absolute;z-index:6;left:50%;top:11px;width:126px;height:37px;margin-left:-63px;border-radius:20px;background:#000"></span>
         </div>
       </div>
@@ -63,8 +107,8 @@ const PHONES = { w: 615, h: 596 }
 const phonesPage = `<!doctype html><html><head><meta charset="utf-8"><style>${fonts}
 *{box-sizing:border-box;margin:0}html,body{background:transparent}
 #art{position:relative;width:${PHONES.w}px;height:${PHONES.h}px}
-.cover{position:absolute;inset:0;font-family:'Inter Tight'}.cover .cv-fall{display:none}
-</style></head><body><div id="art">${phone('tilt-left', 'ivory', 310, 0, 0)}${phone('tilt-right', 'marigold', 290, 325, 122)}</div></body></html>`
+.cover{position:absolute;inset:0;font-family:'Inter Tight'}${SAMPLE_CSS}
+</style></head><body><div id="art">${phone('tilt-left', WEDDING, 310, 0, 0)}${phone('tilt-right', BIRTHDAY, 290, 325, 122)}</div></body></html>`
 
 /** Screenshot #art with a transparent background and encode it as WebP in the page. */
 async function webp(page, html, file, quality) {
