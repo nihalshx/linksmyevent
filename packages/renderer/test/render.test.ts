@@ -15,6 +15,8 @@ import {
   formatTime,
   icsFile,
   numberWords,
+  ordinal,
+  yearsTogether,
   renderEventPage,
   type RenderRuntime,
   type TemplateBundle,
@@ -255,6 +257,37 @@ describe('security headers', () => {
     expect(EVENT_PAGE_CSP).toMatch(/script-src 'self' 'sha256-[^']+' https:\/\/challenges\.cloudflare\.com/)
     expect(EVENT_PAGE_CSP).toContain("default-src 'none'")
     expect(EVENT_PAGE_CSP).not.toContain('unsafe-eval')
+  })
+})
+
+describe('years together (Forever)', () => {
+  const content = (marriedYear?: number) => ({
+    mainDate: '2027-05-01',
+    people: { primary: 'Joseph', marriedYear },
+  })
+  it('counts the years since the couple married', () => {
+    expect(yearsTogether(content(2002))).toBe(25)
+  })
+  it('is 0 when the year is unknown or not before the celebration', () => {
+    expect(yearsTogether(content())).toBe(0)
+    expect(yearsTogether(content(2027))).toBe(0)
+  })
+  it('writes 1st, 2nd, 3rd and the teens correctly', () => {
+    const cases: [number, string][] = [
+      [1, '1st'],
+      [2, '2nd'],
+      [3, '3rd'],
+      [4, '4th'],
+      [11, '11th'],
+      [12, '12th'],
+      [13, '13th'],
+      [21, '21st'],
+      [22, '22nd'],
+      [25, '25th'],
+      [101, '101st'],
+      [111, '111th'],
+    ]
+    for (const [n, word] of cases) expect(ordinal(n)).toBe(word)
   })
 })
 

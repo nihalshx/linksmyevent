@@ -51,6 +51,32 @@ describe('creating a page (setup steps 1-2)', () => {
     expect(event.content.title).toBe('Priya & Rahul’s wedding')
   })
 
+  it('keeps the year an anniversary couple married', async () => {
+    const joseph = await api.signIn('joseph@example.com')
+    const res = await joseph.post('/v1/events', {
+      occasion: 'anniversary',
+      primary: 'Joseph',
+      secondary: 'Mary',
+      mainDate: '2027-05-01',
+      marriedYear: 2002,
+    })
+    expect(res.status).toBe(201)
+    expect((await json(res)).event.content.people.marriedYear).toBe(2002)
+  })
+
+  it('explains a year married after the celebration', async () => {
+    const joseph = await api.signIn('joseph@example.com')
+    const res = await joseph.post('/v1/events', {
+      occasion: 'anniversary',
+      primary: 'Joseph',
+      secondary: 'Mary',
+      mainDate: '2027-05-01',
+      marriedYear: 2030,
+    })
+    expect(res.status).toBe(400)
+    expect((await json(res)).error.message).toBe('The year you married can’t be after the celebration.')
+  })
+
   it('gives the next couple with the same names a different link', async () => {
     const res = await priya.post('/v1/events', {
       occasion: 'wedding',

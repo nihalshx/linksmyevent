@@ -16,6 +16,8 @@ import {
   formatDate,
   formatTime,
   numberWords,
+  ordinal,
+  yearsTogether,
 } from './dates'
 import type { Palette, TemplateBundle } from './manifest'
 import { IMPORT_MAP } from './security'
@@ -137,6 +139,9 @@ function registerFilters(engine: Liquid) {
     return functions ? dayCount(functions, content.timeZone) : 0
   })
   engine.registerFilter('number_words', (n: number) => numberWords(Number(n)))
+  // Forever (anniversaries): "25 years", "25th anniversary".
+  engine.registerFilter('years_together', (content: EventContent) => (content ? yearsTogether(content) : 0))
+  engine.registerFilter('ordinal', (n: number) => ordinal(Number(n)))
   engine.registerFilter('img', function (ref: MediaRef | undefined, width = 800) {
     if (!ref?.id) return ''
     const w = IMAGE_WIDTHS.find((x) => x >= Number(width)) ?? 1600

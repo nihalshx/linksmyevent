@@ -104,3 +104,20 @@ const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
 export function numberWords(n: number): string {
   return Number.isInteger(n) && n >= 0 && n <= 10 ? WORDS[n]! : String(n)
 }
+
+/** Forever: whole years from the wedding year to the celebration; 0 when unknown or not before it. */
+export function yearsTogether(content: {
+  mainDate: string
+  people: { marriedYear?: number | undefined }
+}): number {
+  const married = content.people.marriedYear
+  if (married === undefined) return 0
+  return Math.max(0, Number(content.mainDate.slice(0, 4)) - married)
+}
+
+/** 1 → "1st", 2 → "2nd", 11 → "11th", 22 → "22nd". */
+export function ordinal(n: number): string {
+  const teen = n % 100 >= 11 && n % 100 <= 13
+  const suffix = teen ? 'th' : (({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th')
+  return `${n}${suffix}`
+}

@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "occasion": "anniversary",
+  "title": "Joseph & Mary’s 25th anniversary",
+  "people": {
+    "primary": "Joseph",
+    "secondary": "Mary",
+    "marriedYear": 2002
+  },
+  "mainDate": "2027-05-01",
+  "timeZone": "Asia/Kolkata",
+  "city": "Kochi",
+  "cover": {
+    "photo": {
+      "id": "med_sample0002",
+      "w": 1600,
+      "h": 2000,
+      "alt": "Joseph and Mary on their wedding day"
+    },
+    "tagline": "Twenty-five years, and still dancing."
+  },
+  "functions": [
+    {
+      "id": "fn_mass000001",
+      "name": "Thanksgiving Mass",
+      "startsAt": "2027-05-01T10:00:00+05:30",
+      "endsAt": "2027-05-01T11:30:00+05:30",
+      "venueName": "St. Francis Church",
+      "address": "Fort Kochi, Kerala 682001",
+      "mapsUrl": "https://maps.google.com/?q=9.9654,76.2421",
+      "mapPlace": {
+        "lat": 9.9654,
+        "lng": 76.2421
+      },
+      "notes": "Seats are open, come early",
+      "rsvpEnabled": true
+    },
+    {
+      "id": "fn_lunch00001",
+      "name": "Family lunch",
+      "startsAt": "2027-05-01T12:30:00+05:30",
+      "endsAt": "2027-05-01T15:00:00+05:30",
+      "venueName": "Old Harbour Hotel",
+      "address": "Tower Road, Fort Kochi, Kerala 682001",
+      "mapsUrl": "https://maps.google.com/?q=9.9667,76.2425",
+      "dressCode": "Wear anything you like",
+      "rsvpEnabled": true
+    }
+  ],
+  "rsvp": {
+    "enabled": true,
+    "deadline": "2027-04-20",
+    "askGuestCount": true,
+    "maxGuestsPerReply": 6,
+    "askFood": true,
+    "foodOptions": ["Vegetarian", "Non-vegetarian"],
+    "askMessage": true,
+    "extraQuestions": []
+  },
+  "album": {
+    "photos": [],
+    "allowDownload": false,
+    "watermark": false
+  },
+  "links": [
+    {
+      "id": "lnk_whatsapp",
+      "label": "WhatsApp us",
+      "url": "https://wa.me/919876543210",
+      "kind": "whatsapp"
+    }
+  ],
+  "sections": [
+    {
+      "type": "cover",
+      "enabled": true
+    },
+    {
+      "type": "countdown",
+      "enabled": true
+    },
+    {
+      "type": "story",
+      "enabled": true
+    },
+    {
+      "type": "functions",
+      "enabled": true
+    },
+    {
+      "type": "rsvp",
+      "enabled": true
+    },
+    {
+      "type": "links",
+      "enabled": true
+    },
+    {
+      "type": "album",
+      "enabled": false
+    },
+    {
+      "type": "livestream",
+      "enabled": false
+    },
+    {
+      "type": "faq",
+      "enabled": false
+    },
+    {
+      "type": "footer",
+      "enabled": true
+    }
+  ],
+  "look": {
+    "templateId": "forever",
+    "palette": "gold",
+    "introAnimation": "none"
+  },
+  "settings": {
+    "showCountdown": true,
+    "easyMode": false
+  },
+  "story": {
+    "heading": "How it started",
+    "text": "We met at a church choir practice in 1999 and married three years later. Thank you for walking with us all these years."
+  }
+}

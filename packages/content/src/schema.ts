@@ -166,6 +166,8 @@ export const SectionSchema = z.object({
 })
 export type Section = z.infer<typeof SectionSchema>
 
+const MARRIED_YEAR_MESSAGE = 'Please check the year you married.'
+
 // ---------- the whole page ----------
 
 export const EventContentSchema = z
@@ -177,6 +179,13 @@ export const EventContentSchema = z
       primary: text('a name', 80),
       secondary: optionalText('the second name', 80),
       hosts: optionalText('the hosts line', 200),
+      /** Anniversary pages: the year the couple married ("Which year did you marry?"). */
+      marriedYear: z
+        .number()
+        .int(MARRIED_YEAR_MESSAGE)
+        .min(1900, MARRIED_YEAR_MESSAGE)
+        .max(2100, MARRIED_YEAR_MESSAGE)
+        .optional(),
     }),
     mainDate: isoDate,
     timeZone: TimeZoneSchema.default('Asia/Kolkata'),
@@ -221,6 +230,14 @@ export const EventContentSchema = z
     }),
   })
   .superRefine((content, ctx) => {
+    const married = content.people.marriedYear
+    if (married !== undefined && married > Number(content.mainDate.slice(0, 4))) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['people', 'marriedYear'],
+        message: 'The year you married can’t be after the celebration.',
+      })
+    }
     // Every section type appears exactly once. This is what makes switching templates lossless.
     const seen = new Set<string>()
     content.sections.forEach((s, i) => {

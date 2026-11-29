@@ -63,6 +63,8 @@ export interface NewPageInput {
   primary: string
   secondary?: string | undefined
   hosts?: string | undefined
+  /** Anniversary pages: the year the couple married. */
+  marriedYear?: number | undefined
   /** YYYY-MM-DD */
   mainDate: string
   city?: string | undefined
@@ -80,6 +82,7 @@ export function defaultContent(occasion: Occasion, input: NewPageInput): EventCo
       primary: input.primary.trim(),
       ...(input.secondary?.trim() ? { secondary: input.secondary.trim() } : {}),
       ...(input.hosts?.trim() ? { hosts: input.hosts.trim() } : {}),
+      ...(input.marriedYear !== undefined ? { marriedYear: input.marriedYear } : {}),
     },
     mainDate: input.mainDate,
     timeZone: input.timeZone ?? 'Asia/Kolkata',

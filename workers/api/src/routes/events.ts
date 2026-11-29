@@ -97,6 +97,7 @@ const NewEventSchema = z.object({
   primary: z.string().trim().min(1, 'Please add a name.').max(80),
   secondary: z.string().trim().max(80).optional(),
   hosts: z.string().trim().max(200).optional(),
+  marriedYear: z.number({ error: 'Please check the year you married.' }).int().optional(),
   mainDate: z.iso.date({ error: 'Please pick the date.' }),
   city: z.string().trim().max(80).optional(),
 })

@@ -21,8 +21,11 @@ const samples = readdirSync(samplesDir)
 describe('sample data', () => {
   it('has the sample files the template checker needs', () => {
     expect(samples.map(([f]) => f).sort()).toEqual([
+      'anniversary.json',
+      'baby-shower.json',
       'birthday.json',
       'christmas.json',
+      'engagement.json',
       'long-names.json',
       'malayalam.json',
       'no-photos.json',
@@ -36,6 +39,45 @@ describe('sample data', () => {
     if (!result.success) console.error(friendlyIssues(result.error))
     expect(result.success).toBe(true)
     expect(publishProblems(EventContentSchema.parse(data))).toEqual([])
+  })
+})
+
+describe('the year a couple married (anniversary pages)', () => {
+  const page = (marriedYear: number) => ({
+    ...defaultContent('anniversary', { primary: 'Joseph', secondary: 'Mary', mainDate: '2027-05-01' }),
+    people: { primary: 'Joseph', secondary: 'Mary', marriedYear },
+  })
+  const firstIssue = (marriedYear: number) => {
+    const result = EventContentSchema.safeParse(page(marriedYear))
+    return result.success ? null : friendlyIssues(result.error)[0]
+  }
+
+  it('accepts the year a couple married', () => {
+    const result = EventContentSchema.safeParse(page(2002))
+    expect(result.success).toBe(true)
+    expect(result.data?.people.marriedYear).toBe(2002)
+  })
+
+  it('rejects a year after the celebration', () => {
+    expect(firstIssue(2028)).toMatchObject({
+      path: 'people.marriedYear',
+      message: 'The year you married can’t be after the celebration.',
+    })
+  })
+
+  it('rejects a year that is not real', () => {
+    for (const year of [1800, 20021])
+      expect(firstIssue(year)?.message).toBe('Please check the year you married.')
+  })
+
+  it('a new anniversary page keeps the year from setup', () => {
+    const c = defaultContent('anniversary', {
+      primary: 'Joseph',
+      secondary: 'Mary',
+      mainDate: '2027-05-01',
+      marriedYear: 2002,
+    })
+    expect(c.people.marriedYear).toBe(2002)
   })
 })
 
