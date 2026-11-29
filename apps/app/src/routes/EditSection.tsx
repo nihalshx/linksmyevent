@@ -202,6 +202,22 @@ function SectionForm({
               maxLength={80}
             />
           )}
+          {draft.occasion === 'anniversary' && (
+            <TextField
+              label="Which year did you marry? (optional)"
+              hint="Your page will say how many years you have been together."
+              placeholder="2002"
+              inputMode="numeric"
+              maxLength={4}
+              value={draft.people.marriedYear ? String(draft.people.marriedYear) : ''}
+              onChange={(e) =>
+                set((c) => {
+                  const digits = e.target.value.replace(/\D/g, '')
+                  c.people.marriedYear = digits ? Number(digits) : undefined
+                })
+              }
+            />
+          )}
           <TextField
             label="Blessings or hosts line (optional)"
             {...text(

@@ -142,6 +142,15 @@ const ASK: Record<Occasion, { title: string; primary: string; secondary?: string
 }
 
 /** 2. Names and the main date. The page is created here, so nothing is lost if they leave. */
+/** The same rules as the content schema (people.marriedYear), shown before saving. */
+function marriedYearProblem(year: number | undefined, mainDate: string): string | null {
+  if (year === undefined) return null
+  if (!Number.isInteger(year) || year < 1900 || year > 2100) return 'Please check the year you married.'
+  if (mainDate && year > Number(mainDate.slice(0, 4)))
+    return 'The year you married can’t be after the celebration.'
+  return null
+}
+
 function NamesStep() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
@@ -151,7 +160,14 @@ function NamesStep() {
   const occasion = (existing.data?.content.occasion ?? params.get('o') ?? 'wedding') as Occasion
   const ask = ASK[occasion] ?? ASK.other
   const save = useSaveContent(eventId)
-  const [form, setForm] = useState({ primary: '', secondary: '', hosts: '', mainDate: '', city: '' })
+  const [form, setForm] = useState({
+    primary: '',
+    secondary: '',
+    hosts: '',
+    marriedYear: '',
+    mainDate: '',
+    city: '',
+  })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
 
@@ -162,6 +178,7 @@ function NamesStep() {
         primary: c.people.primary,
         secondary: c.people.secondary ?? '',
         hosts: c.people.hosts ?? '',
+        marriedYear: c.people.marriedYear ? String(c.people.marriedYear) : '',
         mainDate: c.mainDate,
         city: c.city ?? '',
       })
@@ -177,6 +194,10 @@ function NamesStep() {
     if (!form.primary.trim()) next.primary = 'Please add a name.'
     if (ask.secondary && !form.secondary.trim()) next.secondary = 'Please add the second name.'
     if (!form.mainDate) next.mainDate = 'Please pick the date. You can change it later.'
+    const marriedYear =
+      occasion === 'anniversary' && form.marriedYear.trim() ? Number(form.marriedYear) : undefined
+    const yearProblem = marriedYearProblem(marriedYear, form.mainDate)
+    if (yearProblem) next.marriedYear = yearProblem
     setErrors(next)
     if (Object.keys(next).length) return
     setBusy(true)
@@ -188,6 +209,7 @@ function NamesStep() {
           primary: form.primary.trim(),
           ...(form.secondary.trim() ? { secondary: form.secondary.trim() } : {}),
           ...(form.hosts.trim() ? { hosts: form.hosts.trim() } : {}),
+          ...(marriedYear !== undefined ? { marriedYear } : {}),
         }
         c.mainDate = form.mainDate
         c.city = form.city.trim() || undefined
@@ -200,6 +222,7 @@ function NamesStep() {
             primary: form.primary,
             secondary: form.secondary || undefined,
             hosts: form.hosts || undefined,
+            marriedYear,
             mainDate: form.mainDate,
             city: form.city || undefined,
           },
@@ -241,6 +264,18 @@ function NamesStep() {
             error={errors.secondary}
             autoComplete="off"
             maxLength={80}
+          />
+        )}
+        {occasion === 'anniversary' && (
+          <TextField
+            label="Which year did you marry? (optional)"
+            hint="Your page will say how many years you have been together."
+            placeholder="2002"
+            inputMode="numeric"
+            maxLength={4}
+            value={form.marriedYear}
+            onChange={set('marriedYear')}
+            error={errors.marriedYear}
           />
         )}
         {(occasion === 'wedding' || occasion === 'engagement') && (
