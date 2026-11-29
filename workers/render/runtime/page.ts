@@ -4,6 +4,7 @@
  */
 
 import { clockParts } from './clock'
+import { replyBlocked } from './reply-mode'
 import { rsvpAnswers, type FunctionChoice } from './rsvp-answers'
 
 interface Runtime {
@@ -12,6 +13,8 @@ interface Runtime {
   turnstileSiteKey: string | null
   pageUrl: string
   preview: boolean
+  /** The website's "Try it live" sample: nothing is sent or reported. */
+  demo?: boolean
 }
 
 const runtime: Runtime = JSON.parse(document.getElementById('lme-runtime')?.textContent ?? '{}')
@@ -21,7 +24,7 @@ const runtime: Runtime = JSON.parse(document.getElementById('lme-runtime')?.text
 // The worker blanks out emails and phone numbers before anything goes to Sentry.
 let reported = 0
 function report(error: unknown, file = '') {
-  if (runtime.preview || reported >= 3) return
+  if (runtime.preview || runtime.demo || reported >= 3) return
   const e = error instanceof Error ? error : new Error(String(error))
   const stack = e.stack ?? ''
   if (!/\/_(lme|t)\//.test(`${file} ${stack}`)) return
@@ -185,7 +188,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => 
 
   // Turnstile loads only once a guest starts filling in the form.
   const startTurnstile = () => {
-    if (!runtime.turnstileSiteKey || !box || widget !== undefined || runtime.preview) return
+    if (!runtime.turnstileSiteKey || !box || widget !== undefined || runtime.preview || runtime.demo) return
     // Without an error-callback, every failed check throws an uncaught error. Turnstile retries by
     // itself: stay quiet for two failures, then tell the guest once (same rule as @linksmyevent/ui).
     let failures = 0
@@ -213,7 +216,8 @@ document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => 
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
-    if (runtime.preview) return say('This is a preview. Replies work on your live page.')
+    const blocked = replyBlocked(runtime)
+    if (blocked) return say(blocked)
     const data = new FormData(form)
     const name = String(data.get('name') ?? '').trim()
     if (!name) {

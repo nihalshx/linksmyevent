@@ -489,3 +489,22 @@ describe('Plus designs (premium lock)', () => {
     await betaSwitch(true)
   })
 })
+
+describe('public design info (for the website’s sample pages)', () => {
+  it('describes a published design for the sample page, with no personal data', async () => {
+    const ask = (slug: string) =>
+      api.app.request(`http://localhost:8787/v1/public/designs/${slug}`, {}, api.env)
+    const res = await ask('deluxe')
+    expect(res.status).toBe(200)
+    expect(await json(res)).toEqual({
+      design: {
+        id: 'deluxe',
+        name: 'Deluxe',
+        version: '1.0.0',
+        tier: 'premium',
+        occasions: ['wedding', 'engagement'],
+      },
+    })
+    expect((await ask('nope')).status).toBe(404)
+  })
+})

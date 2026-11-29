@@ -11,6 +11,7 @@ import { scrubText } from '@linksmyevent/monitoring'
 import * as Sentry from '@sentry/cloudflare'
 import { Hono, type Context } from 'hono'
 import type { Env } from './env'
+import { sampleFor, shiftDates } from './demo'
 import { checkPages } from './health'
 import {
   errorHtml,
@@ -103,6 +104,64 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
       return c.json({ ok: true, service: 'render', env: c.env.ENVIRONMENT })
     const check = await checkPages(c.env, (key) => bundleByKey(c.env, key))
     return c.json({ service: 'render', ...check }, check.ok ? 200 : 503, { 'Cache-Control': 'no-store' })
+  })
+
+  // ---- The website's "Try it live" sample pages (spec 2026-11-29-design-pages) ----
+  // linksmyevent.com/_demo/<design> (the site's Worker hands /_demo here). The published version of the
+  // design, with a sample couple whose dates run about two months ahead; replies are never sent.
+  type Design = { id: string; name: string; version: string; occasions: string[] }
+  async function publishedDesign(env: Env, id: string): Promise<Design | null> {
+    if (!/^[a-z0-9-]{1,40}$/.test(id) || !env.API) return null
+    const res = await env.API.fetch(`https://api.internal/v1/public/designs/${id}`)
+    if (!res.ok) return null
+    return ((await res.json()) as { design: Design }).design
+  }
+  function demoContent(design: Design, bundle: TemplateBundle, palette: string | undefined, now: Date) {
+    const content = shiftDates(sampleFor(design.occasions), now)
+    const palettes = bundle.manifest.palettes.map((p) => p.id)
+    const pick = palette && palettes.includes(palette) ? palette : palettes[0]!
+    return { ...content, look: { ...content.look, templateId: design.id, palette: pick } }
+  }
+
+  app.get('/_demo/:id', async (c) => {
+    const design = await publishedDesign(c.env, c.req.param('id'))
+    const bundle = design && (await loadBundle(c.env, design.id, design.version))
+    if (!design || !bundle) return html(notFoundHtml, 404, { 'Cache-Control': 'public, max-age=60' })
+    const now = new Date()
+    const origin = new URL(c.req.url).origin
+    const body = renderEventPage({
+      bundle,
+      content: demoContent(design, bundle, c.req.query('palette'), now),
+      runtime: {
+        eventId: 'evt_sample',
+        pageUrl: `${origin}/_demo/${design.id}`,
+        rsvpUrl: '#',
+        showBadge: true,
+        now,
+        assetBase: `/_t/${design.id}@${design.version}`,
+        runtimeBase: '/_lme',
+        icsBase: `/_demo/${design.id}/ics`,
+        reportUrl: '#',
+        mediaUrl: (ref: MediaRef, w: number) => `/_demo/m/${ref.id}/${w}.webp`,
+        demo: true,
+      },
+    })
+    return new Response(body, { headers: { ...eventPageHeaders(), 'Cache-Control': 'public, max-age=3600' } })
+  })
+
+  app.get('/_demo/:id/ics/:file', async (c) => {
+    const design = await publishedDesign(c.env, c.req.param('id'))
+    const bundle = design && (await loadBundle(c.env, design.id, design.version))
+    if (!design || !bundle) return c.notFound()
+    const content = demoContent(design, bundle, undefined, new Date())
+    const fn = content.functions.find((f) => `${f.id}.ics` === c.req.param('file'))
+    if (!fn) return c.notFound()
+    const name = fn.name.replace(/[^\w-]+/g, '-').toLowerCase() || 'event'
+    return c.body(icsFile(content, fn, `${new URL(c.req.url).origin}/_demo/${design.id}`), 200, {
+      'Content-Type': 'text/calendar; charset=utf-8',
+      'Content-Disposition': `attachment; filename="${name}.ics"`,
+      'Cache-Control': 'public, max-age=3600',
+    })
   })
 
   // Errors from guests' phones (page.js sends at most 3 per page view). Text is scrubbed of emails

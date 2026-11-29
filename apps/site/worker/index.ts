@@ -7,7 +7,18 @@ import { checkSlug } from '@linksmyevent/content'
  * This Worker only runs when no static file matched.
  */
 // __health: the event page Worker's health check, so staging (pages by path) can be watched too.
-const EVENT_PAGE_PATHS = new Set(['_lme', '_t', '_m', '_ics', '_rsvp', '_report', '_err', '__health'])
+// _demo: the design pages' "Try it live" samples (spec 2026-11-29-design-pages).
+const EVENT_PAGE_PATHS = new Set([
+  '_lme',
+  '_t',
+  '_m',
+  '_ics',
+  '_rsvp',
+  '_report',
+  '_err',
+  '_demo',
+  '__health',
+])
 
 interface Env {
   ASSETS: Fetcher

@@ -14,6 +14,7 @@ import { registerEventRoutes } from './routes/events'
 import { registerFeedbackRoutes } from './routes/feedback'
 import { registerGuestRoutes } from './routes/guests'
 import { registerMediaRoutes } from './routes/media'
+import { registerPublicDesigns } from './routes/public-designs'
 import { registerPublicReport } from './routes/public-report'
 import { registerPublicRsvp } from './routes/public-rsvp'
 import { verifyTurnstile, type VerifyTurnstile } from './turnstile'
@@ -92,6 +93,7 @@ export function createApp(deps: AppDeps = {}) {
   registerErrorTunnel(app)
   registerPublicRsvp(app, deps.verifyTurnstile ?? verifyTurnstile)
   registerPublicReport(app, deps.verifyTurnstile ?? verifyTurnstile)
+  registerPublicDesigns(app)
 
   app.get('/v1/health', (c) => c.json({ ok: true, service: 'api', env: c.env.ENVIRONMENT }))
 

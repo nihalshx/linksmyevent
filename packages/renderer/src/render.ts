@@ -45,6 +45,8 @@ export interface RenderRuntime {
   ogImageUrl?: string | undefined
   /** Editor preview: no animations that cover the page, links open nothing. */
   preview?: boolean | undefined
+  /** The website's "Try it live" sample: the page as guests see it, but replies are never sent. */
+  demo?: boolean | undefined
 }
 
 export interface RenderInput {
@@ -200,6 +202,7 @@ function headHtml(
     turnstileSiteKey: runtime.turnstileSiteKey ?? null,
     pageUrl: runtime.pageUrl,
     preview: Boolean(runtime.preview),
+    ...(runtime.demo ? { demo: true } : {}),
   }).replace(/</g, '\\u003c')
   const og = runtime.ogImageUrl
     ? `<meta property="og:image" content="${escapeHtml(runtime.ogImageUrl)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { clockParts } from '../runtime/clock'
 import { rsvpAnswers } from '../runtime/rsvp-answers'
+import { replyBlocked } from '../runtime/reply-mode'
 
 describe('rsvpAnswers (Coming / Can’t come for each function)', () => {
   it('sends the functions a guest is coming to', () => {
@@ -53,5 +54,13 @@ describe('clockParts (live countdown)', () => {
       secs: 0,
       done: true,
     })
+  })
+})
+
+describe('replyBlocked (pages where replies are never sent)', () => {
+  it('stops replies on the website’s sample pages and in the editor preview', () => {
+    expect(replyBlocked({ demo: true })).toBe('This is a sample page. Replies work on your own page.')
+    expect(replyBlocked({ preview: true })).toBe('This is a preview. Replies work on your live page.')
+    expect(replyBlocked({})).toBeNull()
   })
 })

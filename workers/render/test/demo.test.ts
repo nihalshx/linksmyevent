@@ -1,0 +1,92 @@
+import { join } from 'node:path'
+import { createTestD1 } from '@linksmyevent/db/testing'
+import { kvKeys } from '@linksmyevent/renderer'
+import { buildBundle } from '@linksmyevent/template-kit'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { createApp } from '../src/app'
+import { sampleFor, shiftDates } from '../src/demo'
+import type { Env } from '../src/env'
+
+const root = join(import.meta.dirname, '..', '..', '..')
+const app = createApp({ capture: () => {} })
+let t: Awaited<ReturnType<typeof createTestD1>>
+let env: Env
+const asked: string[] = []
+
+beforeAll(async () => {
+  t = await createTestD1()
+  await t.kv.put(
+    kvKeys.template('starter', '1.0.0'),
+    JSON.stringify(buildBundle(join(root, 'packages/template-kit/template'))),
+  )
+  env = {
+    ENVIRONMENT: 'production',
+    ROOT_DOMAIN: 'linksmyevent.com',
+    KV: t.kv,
+    MEDIA: t.r2,
+    // The API knows which designs are published (and at which version).
+    API: {
+      fetch: async (input: RequestInfo | URL) => {
+        const url = new URL(new Request(input).url)
+        asked.push(url.pathname)
+        if (url.pathname === '/v1/public/designs/starter')
+          return Response.json({
+            design: {
+              id: 'starter',
+              name: 'Simple',
+              version: '1.0.0',
+              tier: 'free',
+              occasions: ['wedding', 'birthday', 'other'],
+            },
+          })
+        return Response.json({ error: { code: 'not_found', message: 'No such design.' } }, { status: 404 })
+      },
+    } as unknown as Fetcher,
+  }
+})
+afterAll(() => t.dispose())
+
+describe('sample pages for the website (Try it live)', () => {
+  it('shows the real design with a sample couple, and never sends replies', async () => {
+    const res = await app.request('https://linksmyevent.com/_demo/starter', {}, env)
+    expect(res.status).toBe(200)
+    const html = await res.text()
+    expect(html).toContain('Priya')
+    expect(html).toContain('"demo":true')
+    expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow')
+    expect(res.headers.get('Content-Security-Policy')).toContain("frame-ancestors 'self'")
+    expect(res.headers.get('Cache-Control')).toBe('public, max-age=3600')
+    expect(html).toContain('src="/_demo/m/med_sample0001/')
+    expect(asked).toContain('/v1/public/designs/starter')
+  })
+
+  it('refuses a design that is not published', async () => {
+    expect((await app.request('https://linksmyevent.com/_demo/nope', {}, env)).status).toBe(404)
+    expect((await app.request('https://linksmyevent.com/_demo/..%2Fsecret', {}, env)).status).toBe(404)
+  })
+
+  it('offers the sample’s calendar file', async () => {
+    const fn = sampleFor(['wedding']).functions[0]!
+    const res = await app.request(`https://linksmyevent.com/_demo/starter/ics/${fn.id}.ics`, {}, env)
+    expect(res.status).toBe(200)
+    expect(res.headers.get('Content-Type')).toContain('text/calendar')
+    expect(await res.text()).toContain('BEGIN:VEVENT')
+  })
+
+  it('moves the sample’s dates about two months ahead, keeping their order', () => {
+    const sample = sampleFor(['wedding'])
+    const moved = shiftDates(sample, new Date('2027-06-01T00:00:00Z'))
+    expect(moved.mainDate >= '2027-07-15' && moved.mainDate <= '2027-08-15').toBe(true)
+    const starts = moved.functions.map((f) => Date.parse(f.startsAt))
+    expect(starts).toEqual([...starts].sort((a, b) => a - b))
+    const gap = (c: typeof sample) =>
+      Date.parse(c.functions.at(-1)!.startsAt) - Date.parse(c.functions[0]!.startsAt)
+    expect(gap(moved)).toBe(gap(sample))
+  })
+
+  it('picks a sample for the design’s first occasion', () => {
+    expect(sampleFor(['birthday']).occasion).toBe('birthday')
+    expect(sampleFor(['wedding', 'engagement']).occasion).toBe('wedding')
+    expect(sampleFor(['festive']).occasion).toBe('festive')
+  })
+})
