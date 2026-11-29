@@ -132,6 +132,24 @@ describe('Céleste in a browser', () => {
     await page.context().close()
   }, 60_000)
 
+  it('shows the card open in the couple’s preview in the app', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
+    // The app's preview is the same page rendered with <html data-preview="true">.
+    await context.route('**/render?*', async (route) => {
+      const response = await route.fetch()
+      const body = (await response.text()).replace('<html ', '<html data-preview="true" ')
+      await route.fulfill({ response, body })
+    })
+    const page = await context.newPage()
+    await page.goto(base, { waitUntil: 'load' })
+    const seal = page.getByRole('button', { name: 'Open the invitation' })
+    if (await seal.isVisible()) await seal.click()
+    await expect.poll(() => card(page).isVisible()).toBe(true)
+    expect(await replyNow(page).isVisible()).toBe(false)
+    await context.close()
+  }, 60_000)
+
   for (const [name, options] of [
     ['with reduced motion', { reducedMotion: 'reduce' }],
     ['without JavaScript', { javaScriptEnabled: false }],

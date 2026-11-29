@@ -227,7 +227,8 @@ function openFromLink() {
   if (location.hash === '#rsvp') for (const post of posts) openPost(post, true)
 }
 for (const post of posts) {
-  if (reduce) openPost(post, false)
+  // Open at once with reduced motion, and in the couple's preview in the app (they edit the questions).
+  if (reduce || root.dataset.preview === 'true') openPost(post, false)
   for (const b of $$('.mailbox-hit, .post-open', post))
     b.addEventListener('click', () => openPost(post, true))
 }
