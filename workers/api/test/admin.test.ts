@@ -323,6 +323,24 @@ describe('admin panel', () => {
     )
   })
 
+  it('keeps a design over 1 MB premium', async () => {
+    await api.db.insert(schema.templateVersions).values({
+      id: 'tpv_deluxe100',
+      templateId: 'tpl_deluxe',
+      version: '1.0.0',
+      r2Key: 'kv:tpl:deluxe@1.0.0',
+      manifest: {},
+      checkReport: { passed: true, weightKb: 1500 },
+    })
+    const res = await admin.post('/v1/admin/templates/deluxe/tier', { tier: 'free' })
+    expect(res.status).toBe(409)
+    expect((await json(res)).error.message).toBe(
+      'This design weighs about 1.5 MB. Free designs must stay under 1 MB, so it stays Premium.',
+    )
+    const list = await json(await admin.get('/v1/admin/templates'))
+    expect(list.templates.find((t: { slug: string }) => t.slug === 'deluxe').tier).toBe('premium')
+  })
+
   it('explains an unknown choice or design', async () => {
     const bad = await admin.post('/v1/admin/templates/starter/tier', { tier: 'gold' })
     expect(bad.status).toBe(400)
