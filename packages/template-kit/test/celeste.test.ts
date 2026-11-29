@@ -82,4 +82,67 @@ describe('Céleste in a browser', () => {
     expect(await open()).toBe(0)
     await page.context().close()
   }, 60_000)
+
+  const card = (page: Page) => page.locator('#rsvp-card')
+  const tapHint = (page: Page) => page.getByText('Tap to open', { exact: true })
+  const replyNow = (page: Page) => page.getByRole('button', { name: 'Reply now' })
+  const mailbox = (page: Page) => page.locator('.mailbox-hit')
+
+  it('keeps the card in the mailbox until the guest taps it', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const page = await guest()
+    expect(await card(page).isVisible()).toBe(false)
+    expect(await tapHint(page).isVisible()).toBe(true)
+    expect(await replyNow(page).isVisible()).toBe(true)
+    expect(await mailbox(page).getAttribute('aria-expanded')).toBe('false')
+    expect(await page.getByRole('button', { name: 'Open the reply card' }).isVisible()).toBe(true)
+    await page.context().close()
+  }, 60_000)
+
+  it('opens the card from the mailbox, and the reply still sends', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const page = await guest()
+    await page.getByRole('button', { name: 'Open the reply card' }).click()
+    await expect.poll(() => card(page).isVisible()).toBe(true)
+    expect(await mailbox(page).getAttribute('aria-expanded')).toBe('true')
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest('#rsvp-card')))).toBe(true)
+    expect(await tapHint(page).isVisible()).toBe(false)
+    expect(await replyNow(page).isVisible()).toBe(false)
+    await card(page).getByLabel('Your name').fill('Test guest')
+    for (const pill of await card(page).locator('label.pill', { hasText: 'Joyfully coming' }).all())
+      await pill.click()
+    await card(page).getByRole('button', { name: 'Send my reply' }).click()
+    await expect.poll(() => card(page).locator('[data-rsvp-status]').textContent()).not.toBe('')
+    await page.context().close()
+  }, 60_000)
+
+  it('opens the card with Reply now', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const page = await guest()
+    await replyNow(page).click()
+    await expect.poll(() => card(page).isVisible()).toBe(true)
+    await page.context().close()
+  }, 60_000)
+
+  it('opens the card when the link ends in #rsvp', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const page = await guest({}, '#rsvp')
+    await expect.poll(() => card(page).isVisible()).toBe(true)
+    expect(await mailbox(page).getAttribute('aria-expanded')).toBe('true')
+    await page.context().close()
+  }, 60_000)
+
+  for (const [name, options] of [
+    ['with reduced motion', { reducedMotion: 'reduce' }],
+    ['without JavaScript', { javaScriptEnabled: false }],
+  ] as const) {
+    it(`shows the card open ${name}`, async (ctx) => {
+      if (!browser) return ctx.skip()
+      const page = await guest(options)
+      expect(await card(page).isVisible()).toBe(true)
+      expect(await tapHint(page).isVisible()).toBe(false)
+      expect(await replyNow(page).isVisible()).toBe(false)
+      await page.context().close()
+    }, 60_000)
+  }
 })

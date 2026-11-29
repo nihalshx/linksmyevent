@@ -19,5 +19,5 @@
   {% else %}
     <p class="note">{% render 'sections/_words', key: 'countdown_after', content: content %}</p>
   {% endif %}
-  {% if first and days >= 0 %}{% assign gcal = first | gcal_url %}{% assign ics = first | ics_url %}<div class="btns">{% render 'sections/_calendar', gcal: gcal, ics: ics, label: 'Add to calendar' %}</div>{% endif %}
+  {% if first and days >= 0 %}{% assign gcal = first | gcal_url %}{% assign ics = first | ics_url %}<div class="btns">{% render 'sections/_calendar', gcal: gcal, ics: ics, label: 'Add to calendar', small: false %}</div>{% endif %}
 </section>

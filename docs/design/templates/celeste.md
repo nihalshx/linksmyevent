@@ -51,3 +51,20 @@ owner then allowed premium designs up to 2 MB. To pass, without changing how it 
 
 Result: all ten checks pass; heaviest page about 1.1 MB of 2 MB; Lighthouse mobile performance 87–88,
 accessibility 100.
+
+## Added after the owner's reference video (29 Nov 2026)
+
+The owner sent a screen recording of a paid design by another company as a guide. Only features and motion
+are taken from it, never its art, words or layout. Part 1 of 4 (spec
+`docs/superpowers/specs/2026-11-29-celeste-mailbox-calendar-design.md`):
+
+- **The reply card comes out of the mailbox.** Under "RSVP" the mailbox says "Tap to open", with a
+  "Reply now" button below. Tapping either shakes the mailbox and the lace card grows out of it; focus moves
+  to the card. A link ending in `#rsvp` opens it after the envelope. Without JavaScript or with reduced motion
+  the card is simply open.
+- **Add to calendar** (countdown) and **Calendar** (each function) open a short list in place: Google Calendar,
+  Apple Calendar, Outlook. One list at a time; a tap elsewhere or Escape closes it. Works without JavaScript
+  (`sections/_calendar.liquid`).
+
+Tests: `packages/template-kit/test/celeste.test.ts` (markup, and a real browser when Chromium is installed).
+Still to come: dress-code colours, where to stay and getting there, more reply questions.

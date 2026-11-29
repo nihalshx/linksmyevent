@@ -5,8 +5,14 @@
   <h2 class="h" data-anim="rise-by-word">{% render 'sections/_words', key: 'rsvp_heading', content: content %}</h2>
   <p class="sub">{% render 'sections/_words', key: 'rsvp_sub', content: content %}</p>
   {% if content.rsvp.deadline %}<p class="note">Please reply by {{ content.rsvp.deadline | date_local: "day" }}</p>{% endif %}
-  <img class="mailbox" src="{{ 'assets/mailbox.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy" width="440" height="1120" data-anim="fade-on-scroll">
-  <div class="lace" data-anim="fade-on-scroll">
+  <div class="post" data-celeste="post">
+  <div class="mailbox-wrap">
+    <img class="mailbox" src="{{ 'assets/mailbox.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy" width="440" height="1120" data-anim="fade-on-scroll">
+    <button class="mailbox-hit" type="button" aria-expanded="false" aria-controls="rsvp-card"><span class="sr-only">Open the reply card</span></button>
+  </div>
+  <p class="mailbox-tap" aria-hidden="true">Tap to open</p>
+  <p class="post-reply"><button class="btn btn-main post-open" type="button" aria-controls="rsvp-card">Reply now</button></p>
+  <div class="lace" id="rsvp-card" tabindex="-1">
     <div class="lace-in">
       <form class="form" data-rsvp action="{{ runtime.rsvpUrl }}" method="post" novalidate>
         <label class="field"><span>Your name</span><input name="name" required maxlength="80" autocomplete="name" placeholder="Name on the invitation"></label>
@@ -59,5 +65,6 @@
         <p class="status" data-rsvp-status role="status" aria-live="polite"></p>
       </form>
     </div>
+  </div>
   </div>
 </section>

@@ -752,9 +752,58 @@ textarea {
 .rsvp {
   padding: 54px 22px 50px;
 }
-.mailbox {
+/* The reply card waits in the mailbox until the guest taps it (script.js). Without JavaScript or with
+   reduced motion it is simply open, and the tap controls never show. */
+.mailbox-wrap {
+  position: relative;
   width: 116px;
   margin: 18px auto -4px;
+  transform-origin: 50% 100%;
+}
+.mailbox {
+  width: 100%;
+}
+.mailbox-hit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  cursor: pointer;
+}
+.mailbox-hit,
+.mailbox-tap,
+.post-reply {
+  display: none;
+}
+.mailbox-tap {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.post-reply {
+  margin: 14px 0 6px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.cel-js:not([data-reduced-motion='true']) .post:not(.is-open) .lace {
+    display: none;
+  }
+  html.cel-js:not([data-reduced-motion='true'])
+    .post:not(.is-open)
+    :is(.mailbox-hit, .mailbox-tap, .post-reply) {
+    display: block;
+  }
+}
+.lace:focus {
+  outline: none;
+}
+.post .lace {
+  transform-origin: 50% 0;
 }
 .lace {
   max-width: 380px;

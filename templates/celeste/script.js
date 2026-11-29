@@ -24,6 +24,7 @@ if (intro) {
     const finish = () => {
       intro.classList.add('is-gone')
       root.classList.remove('cel-locked')
+      openFromLink()
     }
     const revealCover = () => {
       animate('.cover-names', 'rise-by-word', { delay: 0.15 })
@@ -183,6 +184,55 @@ document.addEventListener('click', (e) => {
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeCals()
 })
+
+// ---------------------------------------------------------------- the reply card comes out of the mailbox
+const posts = $$('[data-celeste="post"]')
+const openPost = (post, byGuest) => {
+  if (post.classList.contains('is-open')) return
+  const card = $('.lace', post)
+  const hit = $('.mailbox-hit', post)
+  post.classList.add('is-open')
+  if (hit) {
+    hit.setAttribute('aria-expanded', 'true')
+    hit.hidden = true
+  }
+  if (!byGuest) return
+  if (!reduce) {
+    play(
+      $('.mailbox-wrap', post),
+      [
+        { transform: 'rotate(0)' },
+        { transform: 'rotate(-6deg)', offset: 0.2 },
+        { transform: 'rotate(5deg)', offset: 0.45 },
+        { transform: 'rotate(-3deg)', offset: 0.7 },
+        { transform: 'rotate(0)' },
+      ],
+      { duration: 560, easing: 'ease-in-out' },
+    )
+    play(
+      card,
+      [
+        { opacity: 0, transform: 'translateY(-56px) scale(0.4)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 900, delay: 200, easing: EASE, fill: 'backwards' },
+    )
+  }
+  // Focus the card itself, not a field, so the phone keyboard does not pop up.
+  card?.focus({ preventScroll: true })
+  post.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+}
+// A reminder link that ends in #rsvp opens the card (after the envelope, when there is one).
+function openFromLink() {
+  if (location.hash === '#rsvp') for (const post of posts) openPost(post, true)
+}
+for (const post of posts) {
+  if (reduce) openPost(post, false)
+  for (const b of $$('.mailbox-hit, .post-open', post))
+    b.addEventListener('click', () => openPost(post, true))
+}
+if (!intro || reduce) openFromLink()
+addEventListener('hashchange', openFromLink)
 
 // ---------------------------------------------------------------- birds
 // Three poses from one sprite. Each bird flaps while it climbs, glides on level wings while it
