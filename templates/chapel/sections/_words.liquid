@@ -1,0 +1,17 @@
+{%- assign d = content.functions | day_count -%}
+{%- case key -%}
+{%- when "countdown_kicker" -%}{% if content.occasion == "engagement" %}Until our engagement{% elsif content.occasion == "anniversary" %}Until our anniversary{% else %}Until we say I do{% endif %}
+{%- when "countdown_today" -%}Today is the day
+{%- when "countdown_after" -%}Thank you for being with us
+{%- when "functions_kicker" -%}{% if d <= 1 %}The day{% else %}{{ d | number_words | capitalize }} days{% endif %}
+{%- when "functions_heading" -%}Order of the day
+{%- when "story_kicker" -%}How it started
+{%- when "story_heading" -%}Our story
+{%- when "album_heading" -%}Photos
+{%- when "rsvp_heading" -%}Will you join us?
+{%- when "rsvp_sub" -%}It would mean a lot to have you there.
+{%- when "faq_heading" -%}Good to know
+{%- when "live_heading" -%}Watching from far away?
+{%- when "footer_title" -%}{{ content.people.primary }}{% if content.people.secondary %} &amp; {{ content.people.secondary }}{% endif %}
+{%- when "footer_line" -%}With love and gratitude
+{%- endcase -%}

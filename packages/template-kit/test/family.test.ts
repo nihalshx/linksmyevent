@@ -39,7 +39,18 @@ describe('the shared section family', () => {
         'story',
       ].sort(),
     )
-    expect(FAMILY_MEMBERS).toEqual(['ivory', 'marigold', 'mehendi', 'kasavu', 'noel', 'balloons'])
+    expect(FAMILY_MEMBERS).toEqual([
+      'ivory',
+      'marigold',
+      'mehendi',
+      'kasavu',
+      'noel',
+      'balloons',
+      'chapel',
+      'ring',
+      'little-star',
+      'forever',
+    ])
   })
 
   it('copies every family section into each design that exists', () => {

@@ -1,0 +1,55 @@
+{
+  "id": "chapel",
+  "name": "Chapel",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "free",
+  "tags": ["church", "christian", "minimal", "white"],
+  "palettes": [
+    {
+      "id": "dove",
+      "name": "Dove grey",
+      "vars": {
+        "--bg": "#FFFFFF",
+        "--ink": "#1F2430",
+        "--muted": "#586172",
+        "--accent": "#3D4659",
+        "--on-accent": "#FFFFFF",
+        "--soft": "#EEF2F7",
+        "--card": "#F7F9FC",
+        "--card-ink": "#1F2430",
+        "--card-muted": "#586172",
+        "--line": "#E2E7EE",
+        "--ornament": "#5B6578",
+        "--flourish": "#5B6578",
+        "--photo-a": "#E9EEF5",
+        "--photo-b": "#A9B6C8"
+      }
+    },
+    {
+      "id": "blush",
+      "name": "Blush",
+      "vars": {
+        "--bg": "#FFFBFA",
+        "--ink": "#2A1E22",
+        "--muted": "#6B5A60",
+        "--accent": "#8A4A5A",
+        "--on-accent": "#FFFFFF",
+        "--soft": "#F6E8EC",
+        "--card": "#FFFFFF",
+        "--card-ink": "#2A1E22",
+        "--card-muted": "#6B5A60",
+        "--line": "#F0DDE2",
+        "--ornament": "#A86A7A",
+        "--flourish": "#8A4A5A",
+        "--photo-a": "#F8E8EC",
+        "--photo-b": "#D9AEB9"
+      }
+    }
+  ],
+  "fonts": ["Cormorant Garamond", "Inter Tight"],
+  "fontQuery": "family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter+Tight:wght@400;600;700",
+  "animations": ["envelope-open", "curtain-reveal", "soft-zoom", "fade-on-scroll"],
+  "introAnimations": ["envelope-open", "curtain-reveal", "none"],
+  "editable": { "palette": true, "introAnimation": true }
+}

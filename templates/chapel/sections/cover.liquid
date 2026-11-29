@@ -1,0 +1,29 @@
+{%- assign people = content.people -%}
+<header class="cover" id="cover">
+  <div class="window">
+    <div class="window-glass">
+      {% if content.cover.photo %}
+        <img class="window-photo" data-anim="soft-zoom" src="{{ content.cover.photo | img: 800 }}" srcset="{{ content.cover.photo | img_srcset }}" sizes="260px" alt="{{ content.cover.photo.alt }}" width="{{ content.cover.photo.w }}" height="{{ content.cover.photo.h }}" fetchpriority="high">
+      {% else %}
+        <span class="window-photo window-empty" data-anim="soft-zoom" aria-hidden="true"></span>
+      {% endif %}
+    </div>
+    <svg class="window-frame" viewBox="0 0 260 364" aria-hidden="true">
+      <g class="tracery">
+        <path d="M91 352 V222 M169 352 V222"/>
+        <path d="M14 222 A60 60 0 0 1 52.5 176 A60 60 0 0 1 91 222 A60 60 0 0 1 130 176 A60 60 0 0 1 169 222 A60 60 0 0 1 207.5 176 A60 60 0 0 1 246 222"/>
+        <circle cx="130" cy="104" r="36"/>
+        <circle cx="130" cy="89" r="14"/><circle cx="130" cy="119" r="14"/><circle cx="115" cy="104" r="14"/><circle cx="145" cy="104" r="14"/>
+      </g>
+      <path class="arch" d="M14 352 L14 160 A196 196 0 0 1 130 14 A196 196 0 0 1 246 160 L246 352 Z"/>
+      <path class="outline" d="M2 362 L2 156 A206 206 0 0 1 130 0 A206 206 0 0 1 258 156 L258 362"/>
+    </svg>
+  </div>
+  <p class="cover-kicker">{{ people.hosts | default: "Together with their families" }}</p>
+  <h1 class="cover-names">{{ people.primary }}{% if people.secondary %} <span class="amp">&amp;</span> {{ people.secondary }}{% endif %}</h1>
+  <span class="cover-rule" aria-hidden="true"></span>
+  <p class="cover-invite">invite you to celebrate their {% if content.occasion == "engagement" %}engagement{% elsif content.occasion == "anniversary" %}anniversary{% else %}wedding{% endif %}</p>
+  <p class="cover-date">{{ content.mainDate | date_local }}</p>
+  {% if content.city %}<p class="cover-place">{{ content.city }}</p>{% endif %}
+  {% if content.cover.tagline %}<p class="cover-place">{{ content.cover.tagline }}</p>{% endif %}
+</header>

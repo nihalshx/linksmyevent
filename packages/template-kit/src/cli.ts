@@ -5,7 +5,7 @@
  *   lme-template bundle [dir]   write <id>@<version>.json (what goes into KV)
  *   lme-template upload [dir] --env staging|production
  *                               check, upload the files, and put the design up for review in admin
- *   lme-template family         copy the shared sections into the six new designs
+ *   lme-template family         copy the shared sections into the family designs
  */
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
