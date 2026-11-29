@@ -88,3 +88,37 @@ describe('template checker (phone width)', () => {
     ])
   })
 })
+
+describe('template checker (page weight follows free or premium)', () => {
+  /** The starter with one 1.3 MB image on the cover, marked free or premium. */
+  async function heavy(tier: 'free' | 'premium') {
+    const { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const dir = mkdtempSync(join(tmpdir(), 'lme-heavy-'))
+    cpSync(join(root, 'packages/template-kit/template'), dir, { recursive: true })
+    mkdirSync(join(dir, 'assets'), { recursive: true })
+    writeFileSync(join(dir, 'assets/big.webp'), Buffer.alloc(1300 * 1024, 7))
+    const cover = join(dir, 'sections/cover.liquid')
+    writeFileSync(
+      cover,
+      readFileSync(cover, 'utf8') +
+        `<img src="{{ 'assets/big.webp' | asset_url }}" alt="" width="10" height="10">`,
+    )
+    const manifest = JSON.parse(readFileSync(join(dir, 'template.json'), 'utf8'))
+    writeFileSync(join(dir, 'template.json'), JSON.stringify({ ...manifest, tier }))
+    return checkTemplate(dir, { browser: false })
+  }
+
+  it('lets a premium design weigh up to 2 MB, and keeps free designs under 1 MB', async () => {
+    const premium = await heavy('premium')
+    expect(premium.checks.find((c) => c.id === 6)?.status).not.toBe('fail')
+    const free = await heavy('free')
+    expect(free.checks.find((c) => c.id === 6)?.status).toBe('fail')
+    expect(messages(free, 6)).toContain('limit 1024 KB for free designs')
+  })
+
+  it('records the heaviest page in the report', async () => {
+    const premium = await heavy('premium')
+    expect(premium.weightKb).toBeGreaterThan(1300)
+  })
+})

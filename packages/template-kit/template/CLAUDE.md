@@ -10,7 +10,7 @@ You are helping our design team build an event page template. Read this whole fi
   rsvp, album, livestream, links, faq, footer. **Every file must exist.** The couple chooses which
   appear and in what order; your section decides only how it looks.
 - `styles.css`: all styles. Palette colours arrive as CSS variables (`var(--bg)` etc.).
-- `script.js` (optional): may only `import { animate } from '@linksmyevent/motion'` presets.
+- `script.js` (optional): may add the design's own animation moments (allowed by the owner, 29 Nov 2026). Import only from `@linksmyevent/motion` (`animate`, `prefersReducedMotion`), make no network calls, and do nothing when the guest prefers reduced motion; the checker tests both (checks 4 and 9).
 - `assets/`: SVG ornaments, small images. Reference with `{{ 'assets/x.svg' | asset_url }}`.
 
 ## Rules (the checker enforces them)
@@ -23,7 +23,7 @@ You are helping our design team build an event page template. Read this whole fi
    `prefers-reduced-motion`. Check all sample files in the preview.
 6. Phone first (360 to 390 px), and good at 768 and 1280 px. Touch targets at least 44 px.
 7. Text contrast at least 4.5:1 in every palette.
-8. Page under 1 MB with sample photos.
+8. Page under 1 MB with sample photos (premium designs: under 2 MB). Images WebP, at most 780 px wide where they span the phone.
 
 ## Filters
 `date_local` (`"long"`, `"short"`, `"day"`), `time_local`, `countdown` (days), `countdown_label`

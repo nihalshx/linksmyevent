@@ -20,6 +20,7 @@ export async function checkTemplate(
   options: { lighthouse?: boolean; browser?: boolean } = {},
 ): Promise<CheckReport> {
   const checks: CheckResult[] = []
+  let weightKb: number | undefined
   const { check, bundle } = checkPackage(dir)
   checks.push(check)
   if (bundle) {
@@ -29,9 +30,13 @@ export async function checkTemplate(
     checks.push(checkSafety(bundle, renders.pages))
     checks.push(checkAnimations(bundle))
     const scripts = await pageScript()
-    checks.push(
-      checkWeight(bundle, renders.pages, gzipSync(scripts.page).length + gzipSync(scripts.motion).length),
+    const weight = checkWeight(
+      bundle,
+      renders.pages,
+      gzipSync(scripts.page).length + gzipSync(scripts.motion).length,
     )
+    checks.push(weight.check)
+    weightKb = weight.weightKb
     checks.push(checkContrast(bundle))
     if (options.browser !== false && renders.check.status !== 'fail') {
       checks.push(...(await browserChecks(dir, { lighthouse: options.lighthouse !== false })))
@@ -43,6 +48,7 @@ export async function checkTemplate(
     passed: checks.every((c) => c.status !== 'fail') && checks.length >= 7,
     checks,
     generatedAt: new Date().toISOString(),
+    ...(weightKb !== undefined ? { weightKb } : {}),
   }
 }
 

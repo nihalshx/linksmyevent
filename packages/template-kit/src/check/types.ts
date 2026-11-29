@@ -12,6 +12,8 @@ export interface CheckReport {
   passed: boolean
   checks: CheckResult[]
   generatedAt: string
+  /** The heaviest page with the sample files, in KB (check 6); admin keeps designs over 1 MB premium. */
+  weightKb?: number
 }
 
 export const result = (

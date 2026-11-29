@@ -37,6 +37,7 @@ export function uploadSql(bundle: TemplateBundle, report: CheckReport, now = new
   const summary = {
     passed: report.passed,
     generatedAt: report.generatedAt,
+    ...(report.weightKb !== undefined ? { weightKb: report.weightKb } : {}),
     checks: report.checks.map((c) => ({
       id: c.id,
       name: c.name,

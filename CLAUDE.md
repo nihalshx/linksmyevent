@@ -65,7 +65,7 @@ docs/          These documents
 2. **Templates only decide how things look.** They read content; they never store their own content. Switching template must never lose data.
 3. **Limits are enforced on the server.** The browser only shows locks.
 4. **Phone first.** Design every screen at 375–390 px wide first. Touch targets at least 44 px.
-5. **Speed and SEO are requirements, not extras.** Read `docs/06-seo-performance.md`. Marketing pages: Lighthouse mobile 95+ performance and 100 SEO; the build must fail if a page gets slower. **Fast event pages.** Guest pages are cached at the edge. Target: under 1 MB total, Largest Contentful Paint under 2.5 s on a mid-range Android over 4G. Images WebP, lazy-loaded below the fold.
+5. **Speed and SEO are requirements, not extras.** Read `docs/06-seo-performance.md`. Marketing pages: Lighthouse mobile 95+ performance and 100 SEO; the build must fail if a page gets slower. **Fast event pages.** Guest pages are cached at the edge. Target: under 1 MB total (premium designs up to 2 MB, owner 29 Nov 2026), Largest Contentful Paint under 2.5 s on a mid-range Android over 4G. Images WebP, lazy-loaded below the fold.
 6. **Accessibility.** Real `<button>`, `<a>`, `<label>`. Text contrast 4.5:1. Respect `prefers-reduced-motion` (turn animations off).
 7. **Privacy.** Guest names and phone numbers are personal data (India DPDP Act). Never log them. Never expose one event's guests to another account.
 8. **Plain words in the UI.** "Change my page", not "Builder". "Functions", not "Sub-events".

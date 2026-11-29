@@ -203,13 +203,22 @@ export function checkAnimations(bundle: TemplateBundle): CheckResult {
 }
 
 /** 6. Page weight under 1 MB with sample photos (warning at 800 KB). */
+/** Page weight limits (docs/03-template-spec.md): premium designs may be richer than free ones. */
+export const WEIGHT_LIMITS = {
+  free: { limit: 1024, warn: 800 },
+  premium: { limit: 2048, warn: 1640 },
+} as const
+
 export function checkWeight(
   bundle: TemplateBundle,
   pages: Map<string, string>,
   runtimeGzip: number,
-): CheckResult {
+): { check: CheckResult; weightKb: number } {
   const problems: string[] = []
   const warnings: string[] = []
+  const tier = bundle.manifest.tier === 'premium' ? 'premium' : 'free'
+  const { limit, warn } = WEIGHT_LIMITS[tier]
+  let heaviest = 0
   const FONT_ESTIMATE = 40 * 1024
   for (const [name, html] of pages) {
     let bytes = gzipSync(html).length + runtimeGzip + bundle.manifest.fonts.length * FONT_ESTIMATE
@@ -227,16 +236,21 @@ export function checkWeight(
       if (a && !html.includes(`src="/_t/`)) bytes += Math.ceil((a.base64.length * 3) / 4)
     }
     const kb = Math.round(bytes / 1024)
-    if (bytes > 1024 * 1024) problems.push(`${name}: about ${kb} KB (limit 1024 KB)`)
-    else if (bytes > 800 * 1024) warnings.push(`${name}: about ${kb} KB (warning above 800 KB)`)
+    heaviest = Math.max(heaviest, kb)
+    if (kb > limit) problems.push(`${name}: about ${kb} KB (limit ${limit} KB for ${tier} designs)`)
+    else if (kb > warn)
+      warnings.push(`${name}: about ${kb} KB (warning above ${warn} KB for ${tier} designs)`)
   }
   const largest = Math.max(...[...pages.values()].map((h) => gzipSync(h).length))
-  return result(
-    6,
-    `Page weight (largest HTML ${Math.round(largest / 1024)} KB gzip, fonts estimated)`,
-    problems,
-    warnings,
-  )
+  return {
+    check: result(
+      6,
+      `Page weight (heaviest page about ${heaviest} KB of ${limit} KB for ${tier} designs; largest HTML ${Math.round(largest / 1024)} KB gzip, fonts estimated)`,
+      problems,
+      warnings,
+    ),
+    weightKb: heaviest,
+  }
 }
 
 /** 8. Text contrast at least 4.5:1 (3:1 for large accent headings) in every palette. */

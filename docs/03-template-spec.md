@@ -24,7 +24,7 @@ my-template/
     faq.liquid
     footer.liquid      (shows the "Made with Linksmyevent" badge when runtime.showBadge)
   styles.css
-  script.js            optional; may only use the presets from @linksmyevent/motion
+  script.js            optional; may add the design's own animation (imports only @linksmyevent/motion, no network, nothing under reduced motion)
   assets/              images, SVG ornaments, fonts (licensed for web use)
 ```
 
@@ -67,7 +67,7 @@ Rules for templates:
 - No external `<script>` or tracking. No `fetch` except the RSVP form post.
 - Fonts from Google Fonts or files in `assets/` with a web licence.
 - Every section must look right with: 1 to 8 functions, very long names, no photos, Malayalam/Hindi text, `prefers-reduced-motion`.
-- Total page weight under 1 MB with sample photos.
+- Total page weight with sample photos: under 1 MB for free designs, under 2 MB for premium designs (owner, 29 Nov 2026).
 - Mobile first. Must also look good at 768 px and 1280 px.
 
 ## Animation presets (`packages/motion`)
@@ -124,7 +124,7 @@ Fails the template if any of these fail:
 3. Only uses variables that exist in the content schema (parse Liquid, compare names).
 4. No external scripts, iframes other than Google Maps embed and YouTube, or `eval`.
 5. Animations only through `@linksmyevent/motion` preset ids that exist.
-6. Page weight under 1 MB with sample photos (warning at 800 KB).
+6. Page weight with sample photos: free designs under 1 MB (warning at 800 KB), premium designs under 2 MB (warning at 1.6 MB). The heaviest page is saved in the report (`weightKb`); admin keeps a design over 1 MB premium.
 7. Lighthouse mobile performance ≥ 85 and accessibility ≥ 90 (run headless).
 8. Text contrast passes 4.5:1 for each palette.
 9. Works with `prefers-reduced-motion` (no animation errors).
