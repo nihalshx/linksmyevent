@@ -83,9 +83,9 @@ Designed = on the canvas now. To design = Claude Code builds from these rules an
 
 ### Event page templates (`templates/`)
 The launch set: every design in `templates/` is published by the seed and passes all ten checker checks.
-Ivory, Marigold, Mehendi, Kasavu, Noel and Balloons share their sections (countdown, functions, reply,
-photos, footer…) from `packages/template-kit/family/`; each has its own cover, words and colours.
-Edit shared sections there and run `pnpm template:family`.
+Ten designs share their sections (countdown, functions, reply, photos, footer…) from
+`packages/template-kit/family/`; each has its own cover, words and colours. Edit shared sections there and
+run `pnpm template:family`. Royal has its own sections.
 
 | Template | Made for | Tier | Colours | Status |
 | --- | --- | --- | --- | --- |
@@ -93,13 +93,18 @@ Edit shared sections there and run `pnpm template:family`.
 | Ivory (arch, Cormorant names) | wedding, engagement, anniversary | free | cream, blush | Built (board `GuestIvory`) |
 | Marigold (garlands, falling petals) | wedding, engagement | free | marigold, rose | Built (board `GuestMarigold`) |
 | Mehendi (vines and berries) | wedding, engagement | premium | sage, henna | Built (board `GuestMehendi`) |
+| Chapel (church window) | wedding, engagement, anniversary | free | dove, blush | Built (board `GuestChapel`) |
+| Ring (photo inside a gold ring) | engagement | premium | lilac, rose | Built (board `GuestRing`) |
+| Forever (big gold number of years) | anniversary | premium | gold, pearl | Built (board `GuestForever`) |
+| Little star (moon, stars, clouds) | baby shower | free | sky, mint | Built (board `GuestLittleStar`) |
+| Balloons (birthday) | birthday, baby shower | free | bubblegum, sky | Built (board `GuestBirthday`) |
 | Kasavu (Onam, pookalam) | festive, other | free | kasavu, jasmine | Built (board `GuestOnam`) |
 | Noel (Christmas wreath) | festive, other | free | holly, snow | Built (board `GuestChristmas`) |
-| Balloons (birthday) | birthday, baby shower | free | bubblegum, sky | Built (board `GuestBirthday`) |
-| Chapel, Ring, Little star, Forever | — | — | — | Next: design on the canvas for approval |
 
-A new page starts on Royal (wedding, engagement), Ivory (anniversary), Balloons (birthday, baby shower) or
-Kasavu (festive, other); the couple picks another design in setup step 5.
+A new page starts on Royal (wedding, engagement), Ivory (anniversary), Balloons (birthday), Little star
+(baby shower) or Kasavu (festive, other); the couple picks another design in setup step 5. Forever's number
+comes from the anniversary question "Which year did you marry?" (setup step 2 and the cover editor); without
+it Forever shows a gold ∞.
 
 ### Studio (`apps/studio`)
 | Screen | Status |

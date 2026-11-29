@@ -30,7 +30,8 @@ You are helping our design team build an event page template. Read this whole fi
 ("In 80 days"), `img: 400|800|1600`, `img_srcset`, `maps_embed`, `maps_directions`, `gcal_url`,
 `ics_url`, `wa_share`, `asset_url`, `countdown_target` (`content | countdown_target`: the moment a
 live countdown counts to), `day_count` (`content.functions | day_count`: how many different days),
-`number_words` (`3 | number_words` → "three", up to ten).
+`number_words` (`3 | number_words` → "three", up to ten), `years_together` (`content | years_together`:
+years from `content.people.marriedYear` to the main day, 0 when unknown), `ordinal` (`25 | ordinal` → "25th").
 
 ## Live countdown
 `<div data-countdown-clock="{{ content | countdown_target }}">` with four boxes inside, each holding

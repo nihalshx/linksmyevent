@@ -17,9 +17,10 @@ sheet, the sign-in email and code steps) work.
 | `AppPhotos.dc.html`, `AppShare.dc.html`, `AppMore.dc.html` | Photos, Share and QR, More |
 | `GuestIvory`, `GuestMarigold`, `GuestMehendi` `.dc.html` | Wedding designs: Ivory, Marigold, Mehendi (built in `templates/`) |
 | `GuestOnam`, `GuestChristmas`, `GuestBirthday` `.dc.html` | Kasavu (Onam), Noel (Christmas), Balloons (birthday) (built in `templates/`) |
+| `GuestChapel`, `GuestRing`, `GuestLittleStar`, `GuestForever` `.dc.html` | Chapel (church wedding), Ring (engagement), Little star (baby shower), Forever (anniversary); approved 29 Nov 2026, built in `templates/` |
 
 The guest boards are built as the designs in `templates/` (Phase C). Board words that only fit the sample
-("Nikah and Walima", "how many leaves to set", "Happy Onam") became words that fit any page of that kind;
+("Nikah and Walima", "how many leaves to set", "Happy Onam", "One evening") became words that fit any page of that kind;
 see each design's `sections/_words.liquid`.
 
 Sample names, counts and later-phase pieces on these boards (plan card, co-editors, own domain, page password,

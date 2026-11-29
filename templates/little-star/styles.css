@@ -536,7 +536,7 @@ textarea {
   text-align: center;
 }
 .sky {
-  height: 250px;
+  aspect-ratio: 390 / 250;
   margin: 0 -26px;
   background: linear-gradient(var(--sky-a), var(--bg));
 }
@@ -614,4 +614,11 @@ textarea {
   border-radius: 50%;
   box-shadow: 0 16px 34px rgba(30, 90, 120, 0.14);
   object-fit: cover;
+}
+@media (min-width: 600px) {
+  /* On computers the page is a column: fade the sky's sides instead of ending in a hard edge. */
+  .sky {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  }
 }

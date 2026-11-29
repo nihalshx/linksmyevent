@@ -4,7 +4,7 @@
  *   API (8787, logs to $API_LOG), render (8788), app (5173), with `pnpm dev:data` done.
  *   API_LOG=/path/to/api.log SHOTS=/tmp/shots node e2e/couple-flow.mjs
  */
-import { readFileSync, mkdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { checkContrast, checkLook, checkStill } from './lib/look.mjs'
@@ -481,10 +481,14 @@ try {
       },
       { url: API + path, method, body },
     )
-  const designs = ['royal', 'ivory', 'marigold', 'mehendi', 'kasavu', 'noel', 'balloons'].map((id) => {
-    const m = JSON.parse(readFileSync(new URL(`../templates/${id}/template.json`, import.meta.url), 'utf8'))
-    return { id, palette: m.palettes[0].id }
-  })
+  // Every design in templates/ (the launch set the seed publishes).
+  const designs = readdirSync(new URL('../templates/', import.meta.url))
+    .filter((id) => existsSync(new URL(`../templates/${id}/template.json`, import.meta.url)))
+    .sort()
+    .map((id) => {
+      const m = JSON.parse(readFileSync(new URL(`../templates/${id}/template.json`, import.meta.url), 'utf8'))
+      return { id, palette: m.palettes[0].id }
+    })
   const listed = await call('/v1/events')
   const ours = listed.json?.events?.[0]
   if (!ours) throw new Error('switch: the couple has no page')

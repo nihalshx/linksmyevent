@@ -15,6 +15,7 @@ EventContent = {
     primary: string,                   // "Priya"
     secondary?: string,                // "Rahul" (weddings, anniversaries)
     hosts?: string,                    // "With the blessings of the Menon and Nair families"
+    marriedYear?: number,              // anniversaries: "Which year did you marry?" (1900..the main day's year)
   },
   mainDate: string,                    // ISO date of the main day
   timeZone: string,                    // "Asia/Kolkata"
