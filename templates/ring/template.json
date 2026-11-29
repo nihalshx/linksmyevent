@@ -1,0 +1,74 @@
+{
+  "id": "ring",
+  "name": "Ring",
+  "version": "1.0.0",
+  "occasions": ["engagement"],
+  "tier": "premium",
+  "tags": ["engagement", "ring", "lilac", "sparkle"],
+  "palettes": [
+    {
+      "id": "lilac",
+      "name": "Lilac",
+      "vars": {
+        "--bg": "#F7F5FF",
+        "--ink": "#241A3A",
+        "--muted": "#5A4F73",
+        "--accent": "#5E48B3",
+        "--on-accent": "#FFFFFF",
+        "--soft": "#EAE2FA",
+        "--card": "#FFFFFF",
+        "--card-ink": "#241A3A",
+        "--card-muted": "#5A4F73",
+        "--line": "#E4DCF6",
+        "--ornament": "#7A63C9",
+        "--flourish": "#7A63C9",
+        "--glow": "#B9A6F273",
+        "--photo-a": "#E9E0FB",
+        "--photo-b": "#A992E2",
+        "--gem-a": "#EDE6FF",
+        "--gem-b": "#D9CCFA",
+        "--gem-c": "#E4DAFD",
+        "--gem-d": "#CDBDF7",
+        "--gem-line": "#8C79D6",
+        "--spark-a": "#B9A6F2",
+        "--spark-b": "#E3C26A"
+      }
+    },
+    {
+      "id": "rose",
+      "name": "Rose",
+      "vars": {
+        "--bg": "#FFF6F8",
+        "--ink": "#3A1A24",
+        "--muted": "#6E4B57",
+        "--accent": "#A3345B",
+        "--on-accent": "#FFFFFF",
+        "--soft": "#FBE3EA",
+        "--card": "#FFFFFF",
+        "--card-ink": "#3A1A24",
+        "--card-muted": "#6E4B57",
+        "--line": "#F3D3DD",
+        "--ornament": "#C9577F",
+        "--flourish": "#C9577F",
+        "--glow": "#F2A6BD66",
+        "--photo-a": "#FBE3EA",
+        "--photo-b": "#E59AB2",
+        "--gem-a": "#FFE9EF",
+        "--gem-b": "#F9CFDB",
+        "--gem-c": "#FDDDE6",
+        "--gem-d": "#F2B8C9",
+        "--gem-line": "#C9577F",
+        "--spark-a": "#F2A6BD",
+        "--spark-b": "#E3C26A"
+      }
+    }
+  ],
+  "fonts": ["Cormorant Garamond", "Inter Tight"],
+  "fontQuery": "family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter+Tight:wght@400;600;700",
+  "animations": ["envelope-open", "curtain-reveal", "twinkle", "fade-on-scroll"],
+  "introAnimations": ["envelope-open", "curtain-reveal", "none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": true
+  }
+}
