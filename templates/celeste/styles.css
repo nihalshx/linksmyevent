@@ -16,7 +16,13 @@ html {
 body {
   margin: 0;
   color: var(--ink);
-  font: 18px/1.6 'Cormorant Garamond', 'Noto Serif', 'Noto Serif Malayalam', 'Noto Serif Devanagari', Georgia, serif;
+  font:
+    18px/1.6 'Cormorant Garamond',
+    'Noto Serif',
+    'Noto Serif Malayalam',
+    'Noto Serif Devanagari',
+    Georgia,
+    serif;
   overflow-x: clip;
 }
 html.cel-locked body {
@@ -58,7 +64,9 @@ textarea {
   margin: 0 auto;
   overflow: hidden;
   background: var(--bg) var(--paper) 0 0 / 300px;
-  box-shadow: 0 0 0 1px rgba(36, 50, 77, 0.06), 0 30px 80px rgba(36, 50, 77, 0.16);
+  box-shadow:
+    0 0 0 1px rgba(36, 50, 77, 0.06),
+    0 30px 80px rgba(36, 50, 77, 0.16);
   font-variant-numeric: tabular-nums;
 }
 .page > section,
@@ -139,7 +147,10 @@ textarea {
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.25s, color 0.25s, transform 0.2s;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    transform 0.2s;
 }
 .btn:active {
   transform: scale(0.97);
@@ -275,13 +286,44 @@ textarea {
   height: 100%;
   fill: currentColor;
 }
-.s1 { left: 18%; top: 24%; }
-.s2 { left: 80%; top: 20%; width: 9px; height: 9px; }
-.s3 { left: 11%; top: 62%; width: 15px; height: 15px; }
-.s4 { left: 85%; top: 58%; }
-.s5 { left: 50%; top: 8%; width: 16px; height: 16px; }
-.s6 { left: 30%; top: 86%; width: 9px; height: 9px; }
-.s7 { left: 72%; top: 85%; width: 14px; height: 14px; }
+.s1 {
+  left: 18%;
+  top: 24%;
+}
+.s2 {
+  left: 80%;
+  top: 20%;
+  width: 9px;
+  height: 9px;
+}
+.s3 {
+  left: 11%;
+  top: 62%;
+  width: 15px;
+  height: 15px;
+}
+.s4 {
+  left: 85%;
+  top: 58%;
+}
+.s5 {
+  left: 50%;
+  top: 8%;
+  width: 16px;
+  height: 16px;
+}
+.s6 {
+  left: 30%;
+  top: 86%;
+  width: 9px;
+  height: 9px;
+}
+.s7 {
+  left: 72%;
+  top: 85%;
+  width: 14px;
+  height: 14px;
+}
 .petal-host {
   position: absolute;
   inset: 0;
@@ -483,7 +525,10 @@ textarea {
   padding: 64px 20px 34px;
   border-radius: 200px 200px 18px 18px;
   background: var(--bg) var(--paper) 0 0 / 300px;
-  box-shadow: 0 0 0 6px rgba(246, 238, 226, 0.6), 0 0 0 7px var(--line), 0 20px 40px rgba(36, 50, 77, 0.18);
+  box-shadow:
+    0 0 0 6px rgba(246, 238, 226, 0.6),
+    0 0 0 7px var(--line),
+    0 20px 40px rgba(36, 50, 77, 0.18);
 }
 .panel .crest {
   width: 66%;
@@ -641,7 +686,10 @@ textarea {
   aspect-ratio: 4 / 5;
   object-fit: cover;
   border-radius: 999px 999px 14px 14px;
-  box-shadow: 0 0 0 4px #fff, 0 0 0 5px var(--line), 0 10px 22px rgba(36, 50, 77, 0.14);
+  box-shadow:
+    0 0 0 4px #fff,
+    0 0 0 5px var(--line),
+    0 10px 22px rgba(36, 50, 77, 0.14);
 }
 
 /* ---------- rsvp ---------- */
@@ -657,7 +705,13 @@ textarea {
   margin: 0 auto;
   padding: 9px;
   border-radius: 16px;
-  background: radial-gradient(circle, #fdfaf4 6.5px, rgba(201, 214, 230, 0.9) 7px, transparent 7.6px) -8px -8px / 16px 16px;
+  background: radial-gradient(
+      circle,
+      #fdfaf4 6.5px,
+      rgba(201, 214, 230, 0.9) 7px,
+      transparent 7.6px
+    ) -8px -8px /
+    16px 16px;
   filter: drop-shadow(0 10px 16px rgba(36, 50, 77, 0.16));
 }
 .lace-in {
@@ -665,7 +719,10 @@ textarea {
   border-radius: 9px;
   background: var(--card);
   color: var(--card-ink);
-  box-shadow: 0 0 0 2px #fdfaf4, inset 0 0 0 7px var(--card), inset 0 0 0 8px var(--line);
+  box-shadow:
+    0 0 0 2px #fdfaf4,
+    inset 0 0 0 7px var(--card),
+    inset 0 0 0 8px var(--line);
   text-align: left;
 }
 .form {
@@ -750,7 +807,10 @@ textarea {
   line-height: 1.2;
   text-align: center;
   cursor: pointer;
-  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
 }
 .pill input:checked + span {
   border-color: var(--accent);
@@ -829,16 +889,36 @@ textarea {
   width: 11px;
   height: 11px;
 }
-.m1 { left: 6%; top: 18%; }
-.m2 { left: 88%; top: 12%; width: 14px !important; height: 14px !important; }
-.m3 { left: 16%; top: 46%; }
-.m4 { left: 84%; top: 42%; width: 9px !important; height: 9px !important; }
-.m5 { left: 50%; top: 0; }
+.m1 {
+  left: 6%;
+  top: 18%;
+}
+.m2 {
+  left: 88%;
+  top: 12%;
+  width: 14px !important;
+  height: 14px !important;
+}
+.m3 {
+  left: 16%;
+  top: 46%;
+}
+.m4 {
+  left: 84%;
+  top: 42%;
+  width: 9px !important;
+  height: 9px !important;
+}
+.m5 {
+  left: 50%;
+  top: 0;
+}
 .glint {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.85) 50%, transparent 58%) 100% 0 / 300% 100% no-repeat;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.85) 50%, transparent 58%) 100%
+    0 / 300% 100% no-repeat;
   -webkit-mask: var(--musicbox) center / 100% 100% no-repeat;
   mask: var(--musicbox) center / 100% 100% no-repeat;
   mix-blend-mode: soft-light;
@@ -851,7 +931,10 @@ textarea {
   border-radius: 190px 190px 16px 16px;
   background: var(--card) var(--paper) 0 0 / 300px;
   color: var(--card-ink);
-  box-shadow: 0 0 0 6px rgba(253, 250, 244, 0.7), 0 0 0 7px var(--line), 0 18px 36px rgba(36, 50, 77, 0.16);
+  box-shadow:
+    0 0 0 6px rgba(253, 250, 244, 0.7),
+    0 0 0 7px var(--line),
+    0 18px 36px rgba(36, 50, 77, 0.16);
   text-align: left;
 }
 .lantern {
@@ -1123,8 +1206,12 @@ textarea {
   align-items: center;
   justify-content: center;
   color: #9c8160;
-  font: italic 500 clamp(18px, 6.2vh, 46px) / 1 'Cormorant Garamond', serif;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7), 0 -1px 0 rgba(120, 90, 50, 0.25);
+  font:
+    italic 500 clamp(18px, 6.2vh, 46px) / 1 'Cormorant Garamond',
+    serif;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7),
+    0 -1px 0 rgba(120, 90, 50, 0.25);
 }
 .cel-mono i {
   position: relative;

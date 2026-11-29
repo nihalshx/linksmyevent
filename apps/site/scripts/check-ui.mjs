@@ -166,7 +166,8 @@ check('gallery', async () => {
   await page.goto(BASE + '/templates', { waitUntil: 'load' })
   const card = page.locator('.gallery [data-design="celeste"]')
   if (!(await card.isVisible())) fail('gallery', 'Céleste is not in the gallery')
-  if (!(await card.getByText('Plus', { exact: true }).isVisible())) fail('gallery', 'Céleste has no Plus label')
+  if (!(await card.getByText('Plus', { exact: true }).isVisible()))
+    fail('gallery', 'Céleste has no Plus label')
   await card.scrollIntoViewIfNeeded()
   const drawn = await card
     .locator('[data-cover] img')
@@ -189,7 +190,8 @@ check('gallery', async () => {
   const dialog = page.locator('dialog[open]')
   try {
     await dialog.waitFor({ state: 'visible', timeout: 2000 })
-    if (!(await dialog.getByText('Céleste').first().isVisible())) fail('gallery', 'preview does not name Céleste')
+    if (!(await dialog.getByText('Céleste').first().isVisible()))
+      fail('gallery', 'preview does not name Céleste')
     await page.keyboard.press('Escape')
     await dialog.waitFor({ state: 'hidden', timeout: 2000 })
   } catch (e) {

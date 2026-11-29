@@ -376,7 +376,9 @@ try {
   if (errors.length) fail(`browser errors:\n  ${errors.join('\n  ')}`)
 } catch (e) {
   fail(e.stack ?? String(e))
-  await page.screenshot({ path: join(SHOTS ?? '.wrangler', 'admin-failure.png'), fullPage: true }).catch(() => {})
+  await page
+    .screenshot({ path: join(SHOTS ?? '.wrangler', 'admin-failure.png'), fullPage: true })
+    .catch(() => {})
 } finally {
   await browser.close()
   // Put the sample page back as it was (local dev data).

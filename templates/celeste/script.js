@@ -42,45 +42,67 @@ if (intro) {
       play($('.cel-hint', intro), [{ opacity: 1 }, { opacity: 0 }], fadeOut)
       play($('.cel-env-names', intro), [{ opacity: 1 }, { opacity: 0 }], { ...fadeOut, delay: 200 })
       // 1. the seal is pressed
-      play(seal, [
-        { transform: 'translate(-50%,-50%) scale(1)' },
-        { transform: 'translate(-50%,-50%) scale(.92)', offset: 0.4 },
-        { transform: 'translate(-50%,-50%) scale(1)' },
-      ], { duration: 420, easing: 'ease-out' })
+      play(
+        seal,
+        [
+          { transform: 'translate(-50%,-50%) scale(1)' },
+          { transform: 'translate(-50%,-50%) scale(.92)', offset: 0.4 },
+          { transform: 'translate(-50%,-50%) scale(1)' },
+        ],
+        { duration: 420, easing: 'ease-out' },
+      )
       // 2. flap, seal and tassel lift away together while the view eases closer
-      play(grp, [
-        { transform: 'translateY(0) rotateX(0)' },
-        { transform: 'translateY(-3%) rotateX(4deg)', offset: 0.22 },
-        { transform: 'translateY(-118%) rotateX(38deg)' },
-      ], { duration: 1700, delay: 380, easing: EASE, fill: 'forwards' })
-      play(tassel, [
-        { transform: 'rotate(0)' },
-        { transform: 'rotate(-4deg)', offset: 0.18 },
-        { transform: 'rotate(16deg)', offset: 0.45 },
-        { transform: 'rotate(-9deg)', offset: 0.7 },
-        { transform: 'rotate(5deg)' },
-      ], { duration: 1700, delay: 380, easing: 'ease-in-out', fill: 'forwards' })
-      play(env, [
-        { transform: 'translateX(-50%) scale(1)' },
-        { transform: 'translateX(-50%) scale(1.07)' },
-      ], { duration: 2200, delay: 300, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' })
+      play(
+        grp,
+        [
+          { transform: 'translateY(0) rotateX(0)' },
+          { transform: 'translateY(-3%) rotateX(4deg)', offset: 0.22 },
+          { transform: 'translateY(-118%) rotateX(38deg)' },
+        ],
+        { duration: 1700, delay: 380, easing: EASE, fill: 'forwards' },
+      )
+      play(
+        tassel,
+        [
+          { transform: 'rotate(0)' },
+          { transform: 'rotate(-4deg)', offset: 0.18 },
+          { transform: 'rotate(16deg)', offset: 0.45 },
+          { transform: 'rotate(-9deg)', offset: 0.7 },
+          { transform: 'rotate(5deg)' },
+        ],
+        { duration: 1700, delay: 380, easing: 'ease-in-out', fill: 'forwards' },
+      )
+      play(env, [{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.07)' }], {
+        duration: 2200,
+        delay: 300,
+        easing: 'cubic-bezier(.4,0,.2,1)',
+        fill: 'forwards',
+      })
       // 3. the envelope melts away to the closed curtains
       play($('.cel-env-wrap', intro), [{ opacity: 1 }, { opacity: 0, filter: 'blur(4px)' }], {
-        duration: 900, delay: 1750, easing: 'ease-in-out', fill: 'forwards',
+        duration: 900,
+        delay: 1750,
+        easing: 'ease-in-out',
+        fill: 'forwards',
       })
       // 4. the curtains part and gather to the sides, the valance lifts
       const part = (el, dir) =>
-        play(el, [
-          { transform: 'none' },
-          { transform: 'scaleX(.34)', offset: 0.62 },
-          { transform: `translateX(${dir * 105}%) scaleX(.3)` },
-        ], { duration: 2600, delay: 2450, easing: EASE_CURTAIN, fill: 'forwards' })
+        play(
+          el,
+          [
+            { transform: 'none' },
+            { transform: 'scaleX(.34)', offset: 0.62 },
+            { transform: `translateX(${dir * 105}%) scaleX(.3)` },
+          ],
+          { duration: 2600, delay: 2450, easing: EASE_CURTAIN, fill: 'forwards' },
+        )
       part($('.cel-l', intro), -1)
       const last = part($('.cel-r', intro), 1)
-      play($('.cel-valance', intro), [
-        { transform: 'translateX(-50%)' },
-        { transform: 'translateX(-50%) translateY(-110%)' },
-      ], { duration: 1400, delay: 3550, easing: EASE_CURTAIN, fill: 'forwards' })
+      play(
+        $('.cel-valance', intro),
+        [{ transform: 'translateX(-50%)' }, { transform: 'translateX(-50%) translateY(-110%)' }],
+        { duration: 1400, delay: 3550, easing: EASE_CURTAIN, fill: 'forwards' },
+      )
       setTimeout(revealCover, 3050)
       if (last && last.finished) last.finished.then(finish, finish)
       else setTimeout(finish, 5100)
@@ -136,11 +158,15 @@ for (const box of $$('[data-celeste="slides"]')) {
 // ---------------------------------------------------------------- music box glint
 if (!reduce) {
   for (const g of $$('[data-celeste="glint"]')) {
-    play(g, [
-      { backgroundPosition: '100% 0' },
-      { backgroundPosition: '0% 0', offset: 0.55 },
-      { backgroundPosition: '0% 0' },
-    ], { duration: 5200, iterations: Infinity, easing: 'ease-in-out' })
+    play(
+      g,
+      [
+        { backgroundPosition: '100% 0' },
+        { backgroundPosition: '0% 0', offset: 0.55 },
+        { backgroundPosition: '0% 0' },
+      ],
+      { duration: 5200, iterations: Infinity, easing: 'ease-in-out' },
+    )
   }
 }
 
