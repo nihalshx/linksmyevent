@@ -211,6 +211,11 @@ export async function setTemplateStatus(
     .where(eq(schema.templates.slug, slug))
 }
 
+/** Free or premium: the owner and the design team choose it in admin (not the design's own file). */
+export async function setTemplateTier(db: DB, slug: string, tier: 'free' | 'premium') {
+  await db.update(schema.templates).set({ tier }).where(eq(schema.templates.slug, slug))
+}
+
 export async function getTemplateBySlug(db: DB, slug: string) {
   return db.select().from(schema.templates).where(eq(schema.templates.slug, slug)).get()
 }

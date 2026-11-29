@@ -308,6 +308,41 @@ describe('admin panel', () => {
     expect((await admin.post('/v1/admin/templates/starter/publish', { version: '1.0.0' })).status).toBe(200)
   })
 
+  it('lets the design team choose free or premium for each design', async () => {
+    expect((await admin.post('/v1/admin/templates/starter/tier', { tier: 'premium' })).status).toBe(200)
+    const list = await json(await admin.get('/v1/admin/templates'))
+    expect(list.templates.find((t: { slug: string }) => t.slug === 'starter').tier).toBe('premium')
+    expect((await admin.post('/v1/admin/templates/starter/tier', { tier: 'free' })).status).toBe(200)
+    const { entries } = await json(await admin.get('/v1/admin/audit'))
+    const changes = entries.filter((e: { action: string }) => e.action === 'template.tier')
+    expect(changes.map((e: { details: unknown }) => e.details)).toEqual(
+      expect.arrayContaining([
+        { from: 'free', to: 'premium' },
+        { from: 'premium', to: 'free' },
+      ]),
+    )
+  })
+
+  it('explains an unknown choice or design', async () => {
+    const bad = await admin.post('/v1/admin/templates/starter/tier', { tier: 'gold' })
+    expect(bad.status).toBe(400)
+    expect((await json(bad)).error.message).toBe('Choose Free or Premium.')
+    expect((await admin.post('/v1/admin/templates/nope/tier', { tier: 'free' })).status).toBe(404)
+  })
+
+  it('lets only super admins and designers choose free or premium', async () => {
+    const mod = await api.signIn('moderator@example.com', ADMIN)
+    const user = (await api.db.select().from(schema.users).all()).find(
+      (u) => u.email === 'moderator@example.com',
+    )!
+    await api.db.insert(schema.staff).values({ id: 'stf_moderator01', userId: user.id, role: 'moderator' })
+    const setup = await json(await mod.post('/v1/admin/2fa/setup'))
+    await mod.post('/v1/admin/2fa/enable', { code: await totpCode(setup.secret, stepAt()) })
+    const res = await mod.post('/v1/admin/templates/starter/tier', { tier: 'premium' })
+    expect(res.status).toBe(403)
+    expect((await json(res)).error.code).toBe('not_allowed')
+  })
+
   it('limits each role to its own actions', async () => {
     const support = await api.signIn('support@example.com', ADMIN)
     const supportUser = (await api.db.select().from(schema.users).all()).find(
@@ -343,6 +378,7 @@ describe('admin panel', () => {
       'event.transfer',
       'template.retire',
       'template.publish',
+      'template.tier',
     ]) {
       expect(actions).toContain(a)
     }

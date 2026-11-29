@@ -305,6 +305,25 @@ try {
   await page.waitForSelector('.toast:has-text("Marked as done")')
   step(`read the couple's note (${noteId}) and marked it done`)
 
+  // ---- designs: the team chooses free or premium ----
+  await page.click('.side-link:has-text("Designs")')
+  await page.waitForSelector('h1:has-text("Designs")')
+  // Take the first design that is Free now, and find it again by its slug (its card changes when switched).
+  const freeNow = page
+    .locator('.design')
+    .filter({ has: page.getByRole('radio', { name: 'Free', checked: true }) })
+  const slug = (await freeNow.first().locator('code').textContent()).trim()
+  const simple = page.locator('.design', { has: page.locator('code', { hasText: new RegExp(`^${slug}$`) }) })
+  await simple.getByRole('radio', { name: 'Premium' }).check()
+  await page.waitForSelector('.toast:has-text("is now Premium")')
+  if (!(await simple.getByRole('radio', { name: 'Premium' }).isChecked()))
+    fail('the design did not switch to Premium')
+  await shot(page, 'a12c-designs')
+  await look(page, 'a12c-designs')
+  await simple.getByRole('radio', { name: 'Free' }).check()
+  await page.waitForSelector('.toast:has-text("is now Free")')
+  step('switched a design to Premium and back to Free')
+
   // ---- audit log: every action is there ----
   await page.click('.side-link:has-text("Audit log")')
   await page.waitForSelector('h1:has-text("Audit log")')
@@ -317,6 +336,7 @@ try {
     'Looked at what a person sees',
     'Suspended a person',
     'Restored a person',
+    'Changed a design to Free or Premium',
   ]) {
     if (!log.includes(a)) fail(`audit log is missing “${a}”`)
   }

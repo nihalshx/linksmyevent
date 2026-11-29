@@ -27,7 +27,7 @@ const upsertTemplate = (row: Record<string, string | number | boolean | null>) =
     .replace('INSERT OR IGNORE', 'INSERT')
     .replace(
       /;$/,
-      ' ON CONFLICT(slug) DO UPDATE SET name = excluded.name, occasions = excluded.occasions, tags = excluded.tags, tier = excluded.tier, status = excluded.status, current_version = excluded.current_version;',
+      ' ON CONFLICT(slug) DO UPDATE SET name = excluded.name, occasions = excluded.occasions, tags = excluded.tags, status = excluded.status, current_version = excluded.current_version;',
     )
 
 /** The launch set: every design in templates/ (each passes the template checker before it is committed). */

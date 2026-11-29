@@ -19,6 +19,9 @@ export default function Designs() {
   const { data, error, refetch, isPending } = useTemplates()
   const action = useAction()
   const [ask, setAsk] = useState<{ t: TemplateRow; to: 'publish' | 'retire'; version?: string } | null>(null)
+  // The choice shows straight away while it saves (the list refreshes when the server answers).
+  const [tierSaving, setTierSaving] = useState<{ slug: string; tier: TemplateRow['tier'] } | null>(null)
+  const [tierError, setTierError] = useState<{ slug: string; message: string } | null>(null)
 
   return (
     <div className="screen stack-lg">
@@ -47,9 +50,11 @@ export default function Designs() {
               <li key={t.id} className="card design">
                 <div className="spread">
                   <Pill tone={tone}>{label}</Pill>
-                  <Pill tone={t.tier === 'premium' ? 'staff' : 'off'}>
-                    {t.tier === 'premium' ? 'Premium' : 'Free'}
-                  </Pill>
+                  {!me.can['templates.publish'] && (
+                    <Pill tone={t.tier === 'premium' ? 'staff' : 'off'}>
+                      {t.tier === 'premium' ? 'Premium' : 'Free'}
+                    </Pill>
+                  )}
                 </div>
                 <div>
                   <h3>{t.name}</h3>
@@ -66,6 +71,33 @@ export default function Designs() {
                   <p className="small pending">
                     <Icon name="upload" size={18} />
                     Version {t.pendingVersion} uploaded, waiting for review
+                  </p>
+                )}
+                {me.can['templates.publish'] && (
+                  <TierSwitch
+                    name={t.name}
+                    tier={tierSaving?.slug === t.slug ? tierSaving.tier : t.tier}
+                    busy={tierSaving?.slug === t.slug}
+                    onPick={async (tier) => {
+                      setTierSaving({ slug: t.slug, tier })
+                      setTierError(null)
+                      try {
+                        await action.mutateAsync({
+                          path: `/v1/admin/templates/${t.slug}/tier`,
+                          body: { tier },
+                          done: `${t.name} is now ${tier === 'premium' ? 'Premium' : 'Free'}.`,
+                        })
+                      } catch (e) {
+                        setTierError({ slug: t.slug, message: e instanceof Error ? e.message : String(e) })
+                      } finally {
+                        setTierSaving(null)
+                      }
+                    }}
+                  />
+                )}
+                {tierError?.slug === t.slug && (
+                  <p className="error small" role="alert">
+                    {tierError.message}
                   </p>
                 )}
                 {me.can['templates.publish'] && (
@@ -138,5 +170,36 @@ export default function Designs() {
         New couples can’t pick it. Pages already using it keep working and keep their look.
       </Confirm>
     </div>
+  )
+}
+
+/** Free or Premium: the owner and the design team choose it here (premium designs need a paid plan). */
+function TierSwitch({
+  name,
+  tier,
+  busy,
+  onPick,
+}: {
+  name: string
+  tier: TemplateRow['tier']
+  busy: boolean
+  onPick: (tier: TemplateRow['tier']) => void
+}) {
+  return (
+    <fieldset className="tier-switch" disabled={busy}>
+      <legend className="sr-only">Who can use {name}</legend>
+      {(['free', 'premium'] as const).map((value) => (
+        <label key={value}>
+          <input
+            type="radio"
+            name={`tier-${name}`}
+            value={value}
+            checked={tier === value}
+            onChange={() => onPick(value)}
+          />
+          <span>{value === 'premium' ? 'Premium' : 'Free'}</span>
+        </label>
+      ))}
+    </fieldset>
   )
 }

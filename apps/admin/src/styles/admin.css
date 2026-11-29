@@ -836,6 +836,55 @@ q {
   accent-color: var(--primary);
 }
 
+/* ---------- Free / Premium switch on a design card ---------- */
+.tier-switch {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  justify-self: start;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.tier-switch label {
+  position: relative;
+  display: flex;
+}
+.tier-switch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.tier-switch span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 96px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.tier-switch input:checked + span {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(35, 24, 21, 0.12);
+}
+.tier-switch input:focus-visible + span {
+  outline: 3px solid var(--mint-accent);
+  outline-offset: 2px;
+}
+.tier-switch:disabled {
+  opacity: 0.6;
+}
+
 /* ---------- reports, designs, view-as ---------- */
 .auto-words {
   display: flex;

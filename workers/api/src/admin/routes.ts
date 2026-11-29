@@ -31,6 +31,7 @@ import {
   setStaffTotp,
   setSuspended,
   setTemplateStatus,
+  setTemplateTier,
   userEvents,
   writeAudit,
   type DB,
@@ -528,6 +529,21 @@ export function registerAdminRoutes(
     if (!template) return apiError(c, 404, 'not_found', 'No such design.')
     await setTemplateStatus(db, template.slug, 'retired')
     await audit(c, 'template.retire', 'template', template.slug)
+    return c.json({ ok: true })
+  })
+
+  app.post('/v1/admin/templates/:slug/tier', async (c) => {
+    const denied = guard('templates.publish')(c)
+    if (denied) return denied
+    const { tier } = await body<{ tier: unknown }>(c)
+    if (tier !== 'free' && tier !== 'premium') return apiError(c, 400, 'invalid', 'Choose Free or Premium.')
+    const db = createDb(c.env.DB)
+    const template = await getTemplateBySlug(db, c.req.param('slug'))
+    if (!template) return apiError(c, 404, 'not_found', 'No such design.')
+    if (template.tier !== tier) {
+      await setTemplateTier(db, template.slug, tier)
+      await audit(c, 'template.tier', 'template', template.slug, { from: template.tier, to: tier })
+    }
     return c.json({ ok: true })
   })
 

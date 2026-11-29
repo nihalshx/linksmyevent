@@ -36,6 +36,7 @@ const ACTIONS: Record<string, string> = {
   'event.transfer': 'Moved a page to another person',
   'template.publish': 'Published a design',
   'template.retire': 'Retired a design',
+  'template.tier': 'Changed a design to Free or Premium',
   'report.dismiss': 'Dismissed a report',
 }
 export const actionLabel = (action: string) => ACTIONS[action] ?? action

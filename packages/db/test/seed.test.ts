@@ -45,4 +45,23 @@ describe('seed', () => {
       await t.dispose()
     }
   })
+  it('keeps the free or premium choice made in admin', async () => {
+    const t = await createTestD1()
+    try {
+      const sql = seedSql({ adminEmail: 'admin@example.com', now: '2026-11-29T00:00:00Z' }).filter(
+        (x) => !x.startsWith('--'),
+      )
+      for (const s of sql) await t.d1.prepare(s).run()
+      const slug = designs[0]!.id
+      await t.d1.prepare("UPDATE templates SET tier = 'premium' WHERE slug = ?").bind(slug).run()
+      for (const s of sql) await t.d1.prepare(s).run()
+      const row = await t.d1
+        .prepare('SELECT tier FROM templates WHERE slug = ?')
+        .bind(slug)
+        .first<{ tier: string }>()
+      expect(row?.tier).toBe('premium')
+    } finally {
+      await t.dispose()
+    }
+  })
 })

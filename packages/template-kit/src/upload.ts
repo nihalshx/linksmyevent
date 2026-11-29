@@ -48,7 +48,7 @@ export function uploadSql(bundle: TemplateBundle, report: CheckReport, now = new
     `INSERT INTO templates (id, slug, name, occasions, tags, tier, status, current_version, created_at)
 VALUES (${sqlValue(`tpl_${m.id.replace(/-/g, '')}`.slice(0, 24))}, ${sqlValue(m.id)}, ${sqlValue(m.name)}, ${sqlValue(JSON.stringify(m.occasions))}, ${sqlValue(JSON.stringify(m.tags ?? []))}, ${sqlValue(m.tier ?? 'free')}, 'in_review', ${sqlValue(m.version)}, ${at})
 ON CONFLICT(slug) DO UPDATE SET
-  name = excluded.name, occasions = excluded.occasions, tags = excluded.tags, tier = excluded.tier,
+  name = excluded.name, occasions = excluded.occasions, tags = excluded.tags,
   status = CASE WHEN templates.status = 'published' THEN 'published' ELSE 'in_review' END,
   current_version = CASE WHEN templates.status = 'published' THEN templates.current_version ELSE excluded.current_version END;`,
     `INSERT INTO template_versions (id, template_id, version, r2_key, manifest, check_report, created_at)

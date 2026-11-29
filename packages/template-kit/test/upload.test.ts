@@ -79,6 +79,13 @@ describe('design upload (task 1.25)', () => {
     ).toBe(true)
   })
 
+  it('keeps the free or premium choice made in admin when a new version is uploaded', async () => {
+    await t.d1.prepare("UPDATE templates SET tier = 'premium' WHERE slug = 'garden'").run()
+    await run(uploadSql(as('garden', '0.2.0'), passed)) // the starter's template.json says free
+    const garden = (await t.db.select().from(schema.templates).all()).find((r) => r.slug === 'garden')!
+    expect(garden.tier).toBe('premium')
+  })
+
   it('writes names with quotes safely', async () => {
     const tricky = {
       ...as('kasavu', '1.0.0'),
