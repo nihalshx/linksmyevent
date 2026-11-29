@@ -1,0 +1,25 @@
+{%- assign people = content.people -%}
+{%- assign years = content | years_together -%}
+{%- assign unit = "years" -%}{%- if years == 1 %}{% assign unit = "year" %}{% endif -%}
+<header class="cover" id="cover">
+  {% if years > 0 %}
+    <p class="cover-kicker">Together since {{ people.marriedYear }}</p>
+    <p class="big"><span data-anim="count-up" aria-hidden="true">{{ years }}</span><span class="sr-only">{{ years }} {{ unit }}</span></p>
+    <p class="big-unit" aria-hidden="true">{{ unit }}</p>
+  {% else %}
+    {% if people.hosts %}<p class="cover-kicker">{{ people.hosts }}</p>{% endif %}
+    <p class="big big-infinity" aria-hidden="true">∞</p>
+  {% endif %}
+  <h1 class="cover-names">{{ people.primary }}{% if people.secondary %} <span class="amp">&amp;</span> {{ people.secondary }}{% endif %}</h1>
+  <p class="cover-invite">invite you to celebrate their {% if content.occasion == "anniversary" %}{% if years > 0 %}{{ years | ordinal }} {% endif %}anniversary{% elsif content.occasion == "wedding" %}wedding{% else %}celebration{% endif %}</p>
+  <p class="cover-date">{{ content.mainDate | date_local }}</p>
+  {% if content.city %}<p class="cover-place">{{ content.city }}</p>{% endif %}
+  {% if content.cover.tagline %}<p class="cover-place">{{ content.cover.tagline }}</p>{% endif %}
+  <div class="frame">
+    {% if content.cover.photo %}
+      <img src="{{ content.cover.photo | img: 800 }}" srcset="{{ content.cover.photo | img_srcset }}" sizes="220px" alt="{{ content.cover.photo.alt }}" width="{{ content.cover.photo.w }}" height="{{ content.cover.photo.h }}">
+    {% else %}
+      <span class="frame-empty" aria-hidden="true"></span>
+    {% endif %}
+  </div>
+</header>

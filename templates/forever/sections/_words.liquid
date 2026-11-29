@@ -1,0 +1,18 @@
+{%- assign d = content.functions | day_count -%}
+{%- assign years = content | years_together -%}
+{%- case key -%}
+{%- when "countdown_kicker" -%}Counting down to our day
+{%- when "countdown_today" -%}Today is the day
+{%- when "countdown_after" -%}Thank you for celebrating with us
+{%- when "functions_kicker" -%}{% if d <= 1 %}The day{% else %}{{ d | number_words | capitalize }} days{% endif %}
+{%- when "functions_heading" -%}Join us
+{%- when "story_kicker" -%}How it started
+{%- when "story_heading" -%}Our story
+{%- when "album_heading" -%}Photos
+{%- when "rsvp_heading" -%}Will you join us?
+{%- when "rsvp_sub" -%}It would mean a lot to have you there.
+{%- when "faq_heading" -%}Good to know
+{%- when "live_heading" -%}Watching from far away?
+{%- when "footer_title" -%}{{ content.people.primary }}{% if content.people.secondary %} &amp; {{ content.people.secondary }}{% endif %}
+{%- when "footer_line" -%}{% if years > 1 %}{{ years }} years and counting{% elsif years == 1 %}One year and counting{% else %}With love{% endif %}
+{%- endcase -%}

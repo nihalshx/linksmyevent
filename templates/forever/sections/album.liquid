@@ -1,0 +1,8 @@
+<section class="album wrap" id="album">
+  <h2 class="h" data-anim="fade-on-scroll">{% render 'sections/_words', key: 'album_heading', content: content %}</h2>
+  <ul class="album-grid">
+    {% for photo in content.album.photos %}
+      <li class="album-item"><img src="{{ photo | img: 400 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 700px) 320px, 45vw" alt="{{ photo.alt }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async"></li>
+    {% endfor %}
+  </ul>
+</section>
