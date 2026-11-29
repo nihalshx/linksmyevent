@@ -1,7 +1,14 @@
 import { publishProblems, type EventContent, type Section, type SectionType } from '@linksmyevent/content'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { DesignCard, PaletteDots, sortForOccasion } from '../components/DesignPicker'
+import {
+  DesignCard,
+  firstFreeDesign,
+  isLocked,
+  PaletteDots,
+  PlusNotice,
+  sortForOccasion,
+} from '../components/DesignPicker'
 import { errorMessage, ErrorState, Icon, Loading, Sheet, useToast } from '@linksmyevent/ui'
 import { Preview } from '../components/Preview'
 import { SectionList, useWide } from '../components/SectionList'
@@ -62,6 +69,15 @@ export default function MyPage() {
   }
 
   async function goLive() {
+    // The server refuses it too; say why here instead of trying (the design sheet offers a free one).
+    if (template && isLocked(template, e)) {
+      toast(
+        `${template.name} is a Plus design. Pick a free design to go live now, or upgrade to Plus to use it.`,
+        'error',
+      )
+      setDesignOpen(true)
+      return
+    }
     const problems = publishProblems(content)
     if (problems.length) {
       toast(problems[0]!.message, 'error')
@@ -171,6 +187,7 @@ export default function MyPage() {
               content={content}
               palette={t.id === content.look.templateId ? content.look.palette : t.palettes[0]!.id}
               selected={t.id === content.look.templateId}
+              locked={isLocked(t, e)}
               onSelect={() =>
                 void store(
                   { ...current, look: { ...content.look, templateId: t.id, palette: t.palettes[0]!.id } },
@@ -180,6 +197,22 @@ export default function MyPage() {
             />
           ))}
         </div>
+        {template && isLocked(template, e) && (
+          <PlusNotice
+            name={template.name}
+            onUseFree={() => {
+              const free = firstFreeDesign(templates.data ?? [], content.occasion)
+              if (free)
+                void store(
+                  {
+                    ...current,
+                    look: { ...content.look, templateId: free.id, palette: free.palettes[0]!.id },
+                  },
+                  `Design changed to ${free.name}`,
+                )
+            }}
+          />
+        )}
         {template && (
           <div className="stack" style={{ gap: 8 }}>
             <p className="label">Colours</p>

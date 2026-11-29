@@ -11,11 +11,19 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 're
 import { Navigate, Route, Routes, useNavigate, useSearchParams } from 'react-router'
 import { Confetti } from '../../components/Confetti'
 import { FeedbackForm } from '../../components/Feedback'
-import { DesignCard, PaletteDots, sortForOccasion } from '../../components/DesignPicker'
+import {
+  firstFreeDesign,
+  isLocked,
+  PlusNotice,
+  DesignCard,
+  PaletteDots,
+  sortForOccasion,
+} from '../../components/DesignPicker'
 import { errorMessage, ErrorState, Icon, Loading, Sheet, TextField, useToast } from '@linksmyevent/ui'
 import { FunctionSheet } from '../../components/FunctionSheet'
 import { Preview } from '../../components/Preview'
 import { api, ApiError } from '../../lib/api'
+import { forgetPickedDesign, pickedDesign } from '../../lib/picked-design'
 import { rememberEvent, useEvent, usePublish, useSaveContent, useTemplates } from '../../lib/queries'
 import { formatWhen } from '../../lib/time'
 import type { EventView } from '../../lib/types'
@@ -550,6 +558,8 @@ function DesignStep() {
   const toast = useToast()
   const [choice, setChoice] = useState<{ templateId: string; palette: string } | null>(null)
   const [previewing, setPreviewing] = useState(false)
+  // The design picked with "Use it" on the website comes first, when it still exists.
+  const [picked] = useState(pickedDesign)
   const sorted = useMemo(
     () => (templates.data && event.data ? sortForOccasion(templates.data, event.data.content.occasion) : []),
     [templates.data, event.data],
@@ -558,13 +568,16 @@ function DesignStep() {
   useEffect(() => {
     if (!event.data || !templates.data || choice) return
     const look = event.data.content.look
-    const t = templates.data.find((x) => x.id === look.templateId) ?? templates.data[0]
+    const t =
+      templates.data.find((x) => x.id === picked) ??
+      templates.data.find((x) => x.id === look.templateId) ??
+      templates.data[0]
     if (t)
       setChoice({
         templateId: t.id,
         palette: t.palettes.find((p) => p.id === look.palette)?.id ?? t.palettes[0]!.id,
       })
-  }, [event.data, templates.data, choice])
+  }, [event.data, templates.data, choice, picked])
 
   if (!id) return <Navigate to="/setup" replace />
   if (event.isLoading || templates.isLoading) return <Loading />
@@ -572,12 +585,19 @@ function DesignStep() {
   const content = event.data.content
   const current = templates.data.find((t) => t.id === choice?.templateId)
   const withChoice: EventContent = choice ? { ...content, look: { ...content.look, ...choice } } : content
+  const locked = current ? isLocked(current, event.data) : false
+
+  function useFreeDesign() {
+    const free = firstFreeDesign(templates.data ?? [], content.occasion)
+    if (free) setChoice({ templateId: free.id, palette: free.palettes[0]!.id })
+  }
 
   async function finish() {
     if (!choice) return
     try {
       await save.mutateAsync(withChoice)
       await publish.mutateAsync()
+      forgetPickedDesign()
       navigate(`/setup/ready?e=${id}`)
     } catch (e) {
       toast(e instanceof ApiError ? e.message : errorMessage(e), 'error')
@@ -599,10 +619,12 @@ function DesignStep() {
             content={content}
             palette={choice?.templateId === t.id ? choice.palette : t.palettes[0]!.id}
             selected={choice?.templateId === t.id}
+            locked={isLocked(t, event.data!)}
             onSelect={() => setChoice({ templateId: t.id, palette: t.palettes[0]!.id })}
           />
         ))}
       </div>
+      {current && locked && <PlusNotice name={current.name} onUseFree={useFreeDesign} />}
       {current && choice && (
         <div className="stack" style={{ gap: 8 }}>
           <p className="label">Colours</p>
@@ -626,7 +648,7 @@ function DesignStep() {
           type="button"
           className="btn btn-primary btn-lg btn-block"
           onClick={finish}
-          disabled={!choice || save.isPending || publish.isPending}
+          disabled={!choice || locked || save.isPending || publish.isPending}
         >
           {save.isPending || publish.isPending ? 'Making your page…' : 'Make my page live'}
         </button>

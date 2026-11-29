@@ -264,6 +264,29 @@
   gap: 8px;
   padding: 0 4px;
 }
+.design-meta .lock {
+  display: inline-flex;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+/* A locked Plus design is picked: say why, offer plans or a free design. */
+.plus-notice {
+  display: grid;
+  gap: 6px;
+}
+.plus-notice-title {
+  margin: 0;
+  font-weight: 600;
+}
+.plus-notice .small {
+  margin: 0;
+}
+.plus-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
 .design-tick {
   display: grid;
   place-items: center;

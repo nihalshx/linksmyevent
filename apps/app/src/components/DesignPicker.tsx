@@ -1,7 +1,39 @@
 import type { EventContent } from '@linksmyevent/content'
-import type { TemplateInfo } from '../lib/types'
+import type { EventView, TemplateInfo } from '../lib/types'
+import { SITE_URL } from '../lib/site'
 import { names } from '../lib/words'
 import { Icon } from '@linksmyevent/ui'
+
+/** A Plus design this page can't go live with: Plus is locked, and the live page isn't already on it. */
+export function isLocked(template: TemplateInfo, event: Pick<EventView, 'plusOpen' | 'liveTemplateId'>) {
+  return template.tier === 'premium' && !event.plusOpen && template.id !== event.liveTemplateId
+}
+
+/** The first free design, best for the occasion first. */
+export function firstFreeDesign(templates: TemplateInfo[], occasion: string) {
+  return sortForOccasion(
+    templates.filter((t) => t.tier !== 'premium'),
+    occasion,
+  )[0]
+}
+
+/** Shown under the designs when a locked Plus design is picked. */
+export function PlusNotice({ name, onUseFree }: { name: string; onUseFree: () => void }) {
+  return (
+    <div className="card card-lilac plus-notice" role="status">
+      <p className="plus-notice-title">{name} is a Plus design</p>
+      <p className="small muted">Pick a free design to go live now, or upgrade to Plus to use it.</p>
+      <div className="plus-notice-actions">
+        <a className="btn btn-secondary btn-sm" href={`${SITE_URL}/pricing`} target="_blank" rel="noreferrer">
+          See plans
+        </a>
+        <button type="button" className="btn btn-primary btn-sm" onClick={onUseFree}>
+          Use a free design
+        </button>
+      </div>
+    </div>
+  )
+}
 
 /** A small drawing of a design's cover in its own colours, with the couple's names on it. */
 export function DesignCard({
@@ -9,12 +41,15 @@ export function DesignCard({
   palette,
   content,
   selected,
+  locked = false,
   onSelect,
 }: {
   template: TemplateInfo
   palette: string
   content: EventContent
   selected: boolean
+  /** A Plus design this page can't go live with yet (see isLocked). */
+  locked?: boolean
   onSelect: () => void
 }) {
   const p = template.palettes.find((x) => x.id === palette) ?? template.palettes[0]!
@@ -44,7 +79,13 @@ export function DesignCard({
           <strong>{template.name}</strong>
           {template.tier === 'premium' && (
             <span className="pill pill-draft" style={{ marginLeft: 8 }}>
-              Premium
+              {locked && (
+                <span className="lock" aria-hidden="true">
+                  <Icon name="lock" size={12} />
+                </span>
+              )}
+              Plus
+              {locked && <span className="sr-only"> (locked)</span>}
             </span>
           )}
         </span>

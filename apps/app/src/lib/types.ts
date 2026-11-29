@@ -30,6 +30,10 @@ export interface EventView {
   url: string
   hasUnpublishedChanges: boolean
   content: EventContent
+  /** Plus (premium) designs are open: a paid plan, or the beta switch is on (the server decides). */
+  plusOpen: boolean
+  /** The design the live page shows now; it stays usable even when Plus is locked. */
+  liveTemplateId: string | null
 }
 
 export interface TemplateInfo {

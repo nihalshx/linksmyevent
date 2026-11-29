@@ -55,9 +55,12 @@ to designs when there are enough (ask the owner).
 
 Phase C, remaining steps:
 
-1. Premium lock: the server refuses to publish a premium design on the free plan, and the app shows the
-   lock. Every occasion starts on Simple for now; pick starting designs from the new ones.
-   Also "Use it" on the website pre-selects that design in setup.
+1. ~~Premium lock~~ (done 29 Nov 2026, `docs/superpowers/specs/2026-11-29-plus-lock-design.md`): the server
+   refuses a Plus (premium) design on the Free plan unless the `beta_unlimited` switch is on (it is on until
+   payments go live; Phase D turns it off with `pnpm flag set beta_unlimited off --env production`). A live
+   page keeps its design. The app shows "Plus" with a lock and offers "See plans" or "Use a free design".
+   "Use it" on the website starts setup on that design. Every occasion still starts on Simple (the only new
+   design, Céleste, is Plus). Test: `pnpm e2e:plus`.
 2. A page per design on the website.
 3. Studio uploads for the design team.
 

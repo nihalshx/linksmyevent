@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { Icon } from '@linksmyevent/ui'
 import { SignInFrame } from '../components/SignInArt'
 import { api, ApiError } from '../lib/api'
+import { rememberDesign } from '../lib/picked-design'
 import { loadTurnstile, TURNSTILE_FAILED, TURNSTILE_SITE_KEY, turnstileErrors } from '../lib/turnstile'
 
 function GoogleMark() {
@@ -50,6 +51,9 @@ export default function SignIn() {
   )
   const [token, setToken] = useState('')
   const box = useRef<HTMLDivElement>(null)
+
+  // "Use it" on the website: keep the design for setup's design step (it survives Google's round trip).
+  useEffect(() => rememberDesign(params.get('design')), [params])
 
   // The spam check lives on the email step, so it loads only for people who choose email.
   useEffect(() => {
