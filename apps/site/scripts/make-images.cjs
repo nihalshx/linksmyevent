@@ -2,6 +2,8 @@
  * Regenerates the Open Graph images (public/og/*.png, 1200x630) and app icons in the new look:
  * the hand-drawn "me" mark, Inter Tight, and a design shown in the owner's real phone photo.
  * Run from apps/site:  node scripts/make-images.cjs   (needs Playwright + Chromium installed)
+ * Then keep each picture under the site's 200 KB image budget (check-site), e.g. with Pillow:
+ *   python3 -c "import glob;from PIL import Image;[Image.open(f).convert('RGB').quantize(256).save(f,optimize=True) for f in glob.glob('public/og/*.png')+glob.glob('public/og/designs/*.png')]"
  */
 const { chromium } = require('playwright')
 const fs = require('fs')
@@ -35,9 +37,15 @@ const F = {
   m: front.match(/matrix3d:\s*'([^']+)'/)[1],
 }
 const frame = dataUri(path.join(root, 'public/phones/phone-front.webp'), 'image/webp')
+// A cover's own pictures (public/designs/*.webp) are inlined, as the page is set from a string.
+const coverHtml = (cover) =>
+  read(`src/components/covers/${cover}.html`).replace(
+    /src="\/([^"]+\.webp)"/g,
+    (_, p) => `src="${dataUri(path.join(root, 'public', p), 'image/webp')}"`,
+  )
 const phone = (cover, width) => {
   const k = width / F.w
-  return `<div style="position:relative;width:${width}px;height:${Math.round(F.h * k)}px"><div style="position:absolute;left:0;top:0;width:${F.w}px;height:${F.h}px;transform:scale(${k});transform-origin:0 0"><div style="position:absolute;left:${-F.dx}px;top:${-F.dy}px;width:393px;height:852px;transform-origin:0 0;transform:matrix3d(${F.m})"><div style="position:absolute;inset:-6px;border-radius:61px;overflow:hidden"><div style="position:absolute;left:6px;top:6px;width:393px;height:852px;overflow:hidden"><div class="cover">${read(`src/components/covers/${cover}.html`)}</div><span style="position:absolute;z-index:6;left:50%;top:11px;width:126px;height:37px;margin-left:-63px;border-radius:20px;background:#000"></span></div></div></div><img src="${frame}" style="position:absolute;inset:0;width:100%;height:100%"></div></div>`
+  return `<div style="position:relative;width:${width}px;height:${Math.round(F.h * k)}px"><div style="position:absolute;left:0;top:0;width:${F.w}px;height:${F.h}px;transform:scale(${k});transform-origin:0 0"><div style="position:absolute;left:${-F.dx}px;top:${-F.dy}px;width:393px;height:852px;transform-origin:0 0;transform:matrix3d(${F.m})"><div style="position:absolute;inset:-6px;border-radius:61px;overflow:hidden"><div style="position:absolute;left:6px;top:6px;width:393px;height:852px;overflow:hidden"><div class="cover">${coverHtml(cover)}</div><span style="position:absolute;z-index:6;left:50%;top:11px;width:126px;height:37px;margin-left:-63px;border-radius:20px;background:#000"></span></div></div></div><img src="${frame}" style="position:absolute;inset:0;width:100%;height:100%"></div></div>`
 }
 
 const card = (title, sub, cover, tint) => `<!doctype html><html><head><meta charset="utf-8"><style>${fonts}
@@ -50,26 +58,36 @@ p{font-size:27px;color:#5F534D;line-height:1.4;max-width:15em}
 .cover{position:absolute;inset:0}.cover .cv-fall{position:absolute;top:0}
 </style></head><body><div class="l">${mark(64)}<h1>${title}</h1><p>${sub}</p></div><div class="r">${phone(cover, 300)}</div></body></html>`
 
+// The site's designs (src/content/templates.ts), read without a TypeScript loader.
+const designs = [
+  ...read('src/content/templates.ts').matchAll(
+    /slug: '([^']+)',\s+name: '([^']+)',[\s\S]*?description:\s+'([^']+)'[\s\S]*?cover: '([^']+)',\s+tint: '([^']+)'/g,
+  ),
+].map(([, slug, name, description, cover, tint]) => ({ slug, name, description, cover, tint }))
+const first = designs[0]
+
 const pages = {
   home: card(
     'One beautiful link for your wedding and all its functions',
     'Pick a design, add every function, share on WhatsApp.',
-    'marigold',
-    '#FFE3BD',
+    first.cover,
+    first.tint,
   ),
   templates: card(
     'Designs for every celebration',
-    'Weddings, engagements, birthdays, Onam, Christmas and more.',
-    'ivory',
-    '#F8EBDA',
+    'Try each design live with a sample couple, then make it yours.',
+    first.cover,
+    first.tint,
   ),
   pricing: card(
     'Start free. Upgrade when you need more.',
     'Every design, unlimited replies and your own domain on paid plans.',
-    'kasavu',
-    '#F4EAD2',
+    first.cover,
+    first.tint,
   ),
 }
+// Each design's page (/templates/<slug>) shares its own picture.
+for (const d of designs) pages[`designs/${d.slug}`] = card(d.name, d.description, d.cover, d.tint)
 
 const icon = (size, pad) =>
   `<!doctype html><html><body style="margin:0;width:${size}px;height:${size}px;background:#FFF1E6;display:grid;place-items:center">${mark(Math.round(size * (1 - pad * 2) * (704 / 1233)))}</body></html>`
@@ -77,7 +95,7 @@ const icon = (size, pad) =>
 ;(async () => {
   const b = await chromium.launch()
   const p = await b.newPage({ viewport: { width: 1200, height: 630 } })
-  fs.mkdirSync(path.join(root, 'public/og'), { recursive: true })
+  fs.mkdirSync(path.join(root, 'public/og/designs'), { recursive: true })
   for (const [name, html] of Object.entries(pages)) {
     await p.setContent(html, { waitUntil: 'load' })
     await p.evaluate(() => document.fonts.ready)

@@ -1,0 +1,335 @@
+---
+/**
+ * A design's own page (spec docs/superpowers/specs/2026-11-29-design-pages-design.md): the phone with the
+ * cover, "Try it live" (the real design with a sample couple, loaded only on tap), what's inside, questions,
+ * more designs. The words live in content/site.ts (designPage) and content/templates.ts.
+ */
+import DesignCard from '../../components/DesignCard.astro'
+import Faq from '../../components/Faq.astro'
+import RealPhone from '../../components/RealPhone.astro'
+import TemplateCover from '../../components/TemplateCover.astro'
+import { site } from '../../content/site'
+import { designPath, relatedDesigns, templates, useItUrl, type TemplateCard } from '../../content/templates'
+import Base from '../../layouts/Base.astro'
+import { breadcrumbs, faqPage, organization } from '../../lib/schema-org'
+
+export function getStaticPaths() {
+  return templates.map((t) => ({ params: { slug: t.slug }, props: { t } }))
+}
+
+interface Props {
+  t: TemplateCard
+}
+const { t } = Astro.props
+const w = site.designPage
+const name = (s: string) => s.replaceAll('{name}', t.name)
+const plus = t.tier === 'premium'
+const everything = t.occasions.length >= 6
+const words = t.occasions.map((o) => w.occasionWords[o])
+const list = words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at(-1)}` : (words[0] ?? '')
+const madeFor = w.madeFor.replace('{occasions}', everything ? w.everyOccasion : list)
+const kind = everything ? 'celebration' : t.tag.toLowerCase()
+const demo = `/_demo/${t.id}`
+const faq = [...w.faq, { q: name(w.priceQuestion), a: name(plus ? w.price.plus : w.price.free) }]
+const crumbs = [
+  { name: w.crumbs.home, path: '/' },
+  { name: w.crumbs.designs, path: '/templates' },
+  { name: t.name, path: designPath(t) },
+]
+---
+
+<Base
+  title={name(w.seoTitle).replace('{kind}', kind)}
+  description={t.description}
+  ogImage={`/og/designs/${t.slug}.png`}
+  jsonLd={[organization(), breadcrumbs(crumbs), faqPage(faq)]}
+>
+  <nav class="container crumbs" aria-label="Breadcrumb">
+    <ol>
+      {crumbs.map((c, i) =>
+        i < crumbs.length - 1 ? (
+          <li>
+            <a href={c.path}>{c.name}</a>
+          </li>
+        ) : (
+          <li aria-current="page">{c.name}</li>
+        ),
+      )}
+    </ol>
+  </nav>
+
+  <section class="container hero">
+    <div class="stage" style={`--tint:${t.tint}`}>
+      <div class="shot" data-live-phone>
+        <RealPhone kind="front" width={300} bg={t.look.bg} fg={t.look.ink} interactive priority>
+          <div class="screen" data-live-screen>
+            <TemplateCover id={t.cover} />
+          </div>
+        </RealPhone>
+      </div>
+      <div class="live-actions">
+        <button
+          type="button"
+          class="btn btn-dark"
+          data-try-live
+          data-src={demo}
+          data-title={name(w.liveTitle)}
+          data-playing={w.trying}
+        >
+          {w.tryLive}
+        </button>
+        <a class="btn btn-secondary" href={demo} target="_blank" rel="noopener">
+          {w.fullScreen}
+        </a>
+      </div>
+      <p class="live-note">{w.liveNote}</p>
+    </div>
+
+    <div class="about">
+      <p class="badges">
+        <span class:list={['tier', plus ? 'tier-plus' : 'tier-free']}>
+          {plus ? site.showcase.premium : w.free}
+        </span>
+        <span class="made-for">{madeFor}</span>
+      </p>
+      <h1>{t.name}</h1>
+      <p class="lead">{t.description}</p>
+      <div class="colours">
+        <h2 class="small-h">{w.colours}</h2>
+        <ul>
+          {t.colours.map((c) => (
+            <li>
+              <span class="swatch" style={`background:${c.bg};--dot:${c.accent}`} aria-hidden="true" />
+              {c.name}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="cta">
+        <a class="btn btn-primary btn-lg" href={useItUrl(t)}>
+          {w.use}
+        </a>
+        <a class="btn btn-ghost btn-lg" href="/templates">
+          {w.allDesigns}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="container inside" aria-labelledby="inside-h">
+    <h2 id="inside-h">{w.inside}</h2>
+    <ul>
+      {t.features.map((f) => (
+        <li>{f}</li>
+      ))}
+    </ul>
+  </section>
+
+  <Faq id="design-questions" heading={name(w.questions)} items={faq} />
+
+  {relatedDesigns(t).length > 0 && (
+    <section class="container related" aria-labelledby="related-h">
+      <h2 id="related-h">{w.related}</h2>
+      <div class="gallery">
+        {relatedDesigns(t).map((r) => (
+          <DesignCard template={r} />
+        ))}
+      </div>
+    </section>
+  )}
+</Base>
+
+<script>
+  import { initTryLive } from '../../scripts/try-live'
+  initTryLive()
+</script>
+
+<style>
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 18px 0 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+  .crumbs li + li::before {
+    content: '›';
+    margin-right: 6px;
+  }
+  .crumbs a {
+    color: inherit;
+  }
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(28px, 5vw, 64px);
+    align-items: flex-start;
+    padding-block: 24px clamp(40px, 6vw, 72px);
+  }
+  .stage {
+    flex: 0 1 380px;
+    min-width: 0;
+    margin-inline: auto;
+    padding: 28px 16px 22px;
+    border-radius: 32px;
+    background: radial-gradient(70% 60% at 50% 60%, var(--white) 0%, var(--tint) 75%);
+    text-align: center;
+  }
+  .shot {
+    --phone-w: 300;
+    display: flex;
+    justify-content: center;
+  }
+  .screen {
+    position: absolute;
+    inset: 0;
+  }
+  .screen :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: var(--white);
+  }
+  .live-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .live-note {
+    max-width: 30ch;
+    margin: 12px auto 0;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+  .about {
+    flex: 1 1 340px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--muted);
+  }
+  .tier {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .tier-plus {
+    background: var(--peach);
+    color: #8a3208;
+  }
+  .tier-free {
+    background: var(--mint);
+    color: #1f5a37;
+  }
+  h1 {
+    font-size: clamp(2.75rem, 2rem + 3vw, 4.5rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .lead {
+    max-width: 36ch;
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.1875rem;
+  }
+  .small-h {
+    margin: 0 0 8px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .colours ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .colours li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .swatch {
+    position: relative;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+  }
+  .swatch::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background: var(--dot);
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .inside {
+    padding-block: clamp(40px, 6vw, 64px) 8px;
+  }
+  .inside h2,
+  .related h2 {
+    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  .inside ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 12px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .inside li {
+    position: relative;
+    padding: 16px 18px 16px 46px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--white);
+  }
+  .inside li::before {
+    content: '';
+    position: absolute;
+    top: 21px;
+    left: 18px;
+    width: 14px;
+    height: 8px;
+    border-bottom: 2px solid var(--primary);
+    border-left: 2px solid var(--primary);
+    transform: rotate(-45deg);
+  }
+  .related {
+    padding-block: 16px clamp(56px, 8vw, 88px);
+  }
+  .related .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+</style>

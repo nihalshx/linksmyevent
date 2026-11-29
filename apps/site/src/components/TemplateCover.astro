@@ -7,12 +7,13 @@
  */
 import type { CoverId } from '../content/templates'
 import celeste from './covers/celeste.html?raw'
+import simple from './covers/simple.html?raw'
 
 interface Props {
   id: CoverId
 }
 /** Each new design adds its cover here: import cover from './covers/<id>.html?raw'. */
-const covers: Record<CoverId, string> = { celeste }
+const covers: Record<CoverId, string> = { celeste, simple }
 ---
 
 <div class="cover" data-cover set:html={covers[Astro.props.id]} />

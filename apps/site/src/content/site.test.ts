@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { assertPricesFinal, formatPrice } from '../lib/prices'
 import { site } from './site'
-import { templateById, templates } from './templates'
+import { designPath, relatedDesigns, templateById, templates, useItUrl } from './templates'
 
 describe('site content', () => {
   it('never says beta', () => {
@@ -27,10 +27,42 @@ describe('site content', () => {
 
 describe('designs (fresh start: the new designs are added as they are built)', () => {
   it('lists the designs that are built', () => {
-    expect(templates.map((t) => t.id)).toEqual(['celeste'])
+    expect(templates.map((t) => t.id)).toEqual(['celeste', 'starter'])
     const celeste = templateById('celeste')
     expect(celeste.tier).toBe('premium')
     expect(celeste.occasions).toEqual(['wedding', 'engagement', 'anniversary'])
+    expect(templateById('starter')).toMatchObject({ name: 'Simple', tier: 'free' })
+  })
+
+  it('gives every design a page: unique link, words for Google, what is inside, its colours', () => {
+    expect(new Set(templates.map((t) => t.slug)).size).toBe(templates.length)
+    for (const t of templates) {
+      expect(t.slug).toMatch(/^[a-z0-9-]+$/)
+      expect(t.description.length).toBeGreaterThan(60)
+      expect(t.description.length).toBeLessThanOrEqual(155)
+      expect(t.features.length).toBeGreaterThanOrEqual(4)
+      expect(t.colours.length).toBeGreaterThanOrEqual(1)
+    }
+    expect(designPath(templateById('starter'))).toBe('/templates/simple')
+  })
+
+  it('starts setup on a design’s real id (Simple is starter)', () => {
+    expect(useItUrl(templateById('starter'))).toBe('https://app.linksmyevent.com/signup?design=starter')
+    expect(useItUrl(templateById('celeste'))).toBe('https://app.linksmyevent.com/signup?design=celeste')
+  })
+
+  it('suggests other designs, never the same one', () => {
+    const related = relatedDesigns(templateById('celeste'))
+    expect(related.map((t) => t.id)).toEqual(['starter'])
+    expect(relatedDesigns(templateById('starter')).map((t) => t.id)).not.toContain('starter')
+  })
+
+  it('has the words for a design page', () => {
+    const w = site.designPage
+    expect(w.tryLive).toBe('Try it live')
+    expect(w.faq.length).toBe(3)
+    expect(w.price.free).toContain('{name}')
+    expect(w.price.plus).toContain('{name}')
   })
 
   it('keeps the home showcase hidden until there are more designs', () => {

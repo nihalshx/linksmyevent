@@ -58,6 +58,7 @@ Designed = on the canvas now. To design = Claude Code builds from these rules an
 | --- | --- |
 | Homepage (hero with live phone, floating RSVP cards, template marquee, 3 steps, features, "Run it from your phone", FAQ, CTA) | Designed |
 | Template gallery (filters, cards, preview, use this) | Designed |
+| A design's page (`/templates/<slug>`: phone with "Try it live", what's inside, questions, more designs) | Built (29 Nov 2026) |
 | Pricing (monthly/yearly toggle, 4 plans, add-ons, billing FAQ) | Designed |
 | Legal pages, contact, 404 | To design (plain text pages) |
 

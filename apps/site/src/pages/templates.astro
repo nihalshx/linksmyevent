@@ -1,6 +1,5 @@
 ---
 import DesignCard from '../components/DesignCard.astro'
-import RealPhone from '../components/RealPhone.astro'
 import { site } from '../content/site'
 import { occasionFilters, templates } from '../content/templates'
 import Base from '../layouts/Base.astro'
@@ -69,26 +68,6 @@ const filters = occasionFilters.filter((f) => f.id === 'all' || count(f.id) > 0)
           ))}
         </div>
       </div>
-
-      <dialog class="preview" data-preview-dialog aria-labelledby="pv-name">
-        <div class="pv-inner">
-          <div class="pv-phone" data-live-phone>
-            <RealPhone kind="front" width={300} interactive>
-              <div class="pv-screen" data-preview-screen></div>
-            </RealPhone>
-          </div>
-          <div class="pv-text">
-            <h2 id="pv-name" data-preview-name></h2>
-            <p data-preview-tag></p>
-            <a class="btn btn-primary btn-lg" href={site.brand.appUrl + '/signup'} data-preview-use>
-              {site.showcase.use}
-            </a>
-            <form method="dialog">
-              <button class="btn btn-secondary btn-lg">Close</button>
-            </form>
-          </div>
-        </div>
-      </dialog>
     </>
   )}
 </Base>
@@ -231,60 +210,5 @@ const filters = occasionFilters.filter((f) => f.id === 'all' || count(f.id) > 0)
   #f-baby_shower:checked ~ .gallery :global(.design-card:not([data-occasions~='baby_shower'])),
   #f-anniversary:checked ~ .gallery :global(.design-card:not([data-occasions~='anniversary'])) {
     display: none;
-  }
-  /* preview */
-  .preview {
-    width: min(760px, calc(100vw - 24px));
-    max-height: calc(100dvh - 24px);
-    padding: 0;
-    border: 0;
-    border-radius: 32px;
-    background: var(--white);
-    color: var(--ink);
-    box-shadow: 0 40px 100px rgba(35, 24, 21, 0.25);
-  }
-  .preview::backdrop {
-    background: rgba(35, 24, 21, 0.45);
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
-  }
-  .pv-inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 32px;
-    padding: 28px;
-  }
-  .pv-phone {
-    flex: 0 0 auto;
-    margin-inline: auto;
-  }
-  .pv-screen {
-    position: absolute;
-    inset: 0;
-  }
-  .pv-text {
-    flex: 1 1 260px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .pv-text h2 {
-    font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
-  }
-  .pv-text p {
-    color: var(--muted);
-  }
-  .pv-text form .btn {
-    width: 100%;
-  }
-  @media (max-width: 559px) {
-    .pv-phone {
-      --phone-w: 230;
-    }
-    .pv-inner {
-      padding: 18px;
-      gap: 18px;
-    }
   }
 </style>

@@ -45,7 +45,9 @@ the change is audited. Uploading a new version and re-running the seed keep the 
 The home page's three phones show sample pages in the website's own colours (`site.hero.phones`) and the
 design showcase is hidden while `site.showcase.tabs` lists no designs. /templates lists the built designs
 (only occasions that have a design get a filter) and says "New designs are on the way" when there are none.
-As each new design is built: add it to `apps/site/src/content/templates.ts`, save a picture of its cover
+As each new design is built: add it to `apps/site/src/content/templates.ts` (with its page's `slug`,
+`description`, `features` and `colours`), regenerate the sharing pictures (`node scripts/make-images.cjs` in
+`apps/site`, then shrink them as its header says), save a picture of its cover
 (393×852 screen, 600 px wide WebP) as `apps/site/public/designs/<id>.webp`, show it from
 `apps/site/src/components/covers/<id>.html` (registered in `TemplateCover.astro`), and update the `gallery`
 check in `apps/site/scripts/check-ui.mjs`. List designs in the showcase tabs and switch the hero phones back
@@ -61,7 +63,10 @@ Phase C, remaining steps:
    page keeps its design. The app shows "Plus" with a lock and offers "See plans" or "Use a free design".
    "Use it" on the website starts setup on that design. Every occasion still starts on Simple (the only new
    design, Céleste, is Plus). Test: `pnpm e2e:plus`.
-2. A page per design on the website.
+2. ~~A page per design on the website~~ (done 29 Nov 2026, `docs/superpowers/specs/2026-11-29-design-pages-design.md`):
+   `/templates/<slug>` for each design in `apps/site/src/content/templates.ts` (Céleste, Simple), with "Try it
+   live": the real design with a sample couple, served by the page server at `/_demo/<id>` (the site's Worker
+   forwards it). Upload a design to an environment and its sample works there; nothing else to deploy.
 3. Studio uploads for the design team.
 
 Then `docs/phase-2-launch.md` (billing with Razorpay, guests, page features, sharing and team, studio and

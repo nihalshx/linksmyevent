@@ -464,6 +464,54 @@ export const site = {
     },
   },
 
+  /** A design's own page, /templates/<slug> (spec 2026-11-29-design-pages). {name} is the design's name. */
+  designPage: {
+    seoTitle: '{name}: a {kind} website design | Linksmyevent',
+    crumbs: { home: 'Home', designs: 'Designs' },
+    free: 'Free',
+    madeFor: 'Made for {occasions}',
+    everyOccasion: 'every celebration',
+    occasionWords: {
+      wedding: 'weddings',
+      engagement: 'engagements',
+      birthday: 'birthdays',
+      baby_shower: 'baby showers',
+      anniversary: 'anniversaries',
+      festive: 'festivals',
+      other: 'other celebrations',
+    },
+    colours: 'Colours',
+    use: 'Use it',
+    allDesigns: 'See all designs',
+    tryLive: 'Try it live',
+    trying: 'Playing live',
+    fullScreen: 'Open full screen',
+    liveNote: 'A sample couple, with your names it looks just as good. Replies on the sample are not sent.',
+    liveTitle: '{name}, a live sample',
+    inside: 'What’s inside',
+    questions: 'Questions about {name}',
+    faq: [
+      {
+        q: 'Can I change the design later?',
+        a: 'Yes. Switch to another design from your phone at any time. Your names, functions, photos and replies stay exactly as they are.',
+      },
+      {
+        q: 'Can I use my own words and photos?',
+        a: 'Yes. The sample shows example names and pictures. Your page shows your own words, functions and photos.',
+      },
+      {
+        q: 'Will it work on my guests’ phones?',
+        a: 'Yes. Every design is made for phones first, loads quickly even on slow connections and opens in any phone browser. Guests don’t need an app.',
+      },
+    ],
+    priceQuestion: 'Is {name} free?',
+    price: {
+      free: 'Yes. {name} is free on every plan, including the Free plan.',
+      plus: '{name} is a Plus design. Try it with your own names for free; to make your page live with it you need a paid plan (Plus, Pro or Business).',
+    },
+    related: 'More designs',
+  },
+
   notFound: {
     seo: {
       title: 'Page not found | Linksmyevent',

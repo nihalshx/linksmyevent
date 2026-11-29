@@ -4,7 +4,12 @@ module.exports = {
     collect: {
       startServerCommand: 'pnpm exec astro preview --port 4321',
       startServerReadyPattern: 'localhost:4321',
-      url: ['http://localhost:4321/', 'http://localhost:4321/templates', 'http://localhost:4321/pricing'],
+      url: [
+        'http://localhost:4321/',
+        'http://localhost:4321/templates',
+        'http://localhost:4321/templates/celeste',
+        'http://localhost:4321/pricing',
+      ],
       numberOfRuns: 3,
       settings: { chromeFlags: '--headless=new --no-sandbox' },
     },

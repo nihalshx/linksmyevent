@@ -1,6 +1,6 @@
 ---
 import { site } from '../content/site'
-import type { TemplateCard } from '../content/templates'
+import { designPath, useItUrl, type TemplateCard } from '../content/templates'
 import RealPhone from './RealPhone.astro'
 import TemplateCover from './TemplateCover.astro'
 
@@ -10,8 +10,8 @@ interface Props {
 }
 const { template: t, heading = 'h3' } = Astro.props
 const Heading = heading
-const preview = `/templates#${t.id}`
-const use = `${site.brand.appUrl}/signup?design=${t.id}`
+const preview = designPath(t)
+const use = useItUrl(t)
 ---
 
 <article

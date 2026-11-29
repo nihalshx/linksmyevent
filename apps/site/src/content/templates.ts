@@ -1,4 +1,5 @@
 import type { Occasion } from '@linksmyevent/content'
+import { site } from './site'
 
 /**
  * The designs shown on the website. Since the fresh start on 29 Nov 2026 the owner's new designs are added
@@ -12,8 +13,17 @@ export type Ornament =
 export type CoverId = string
 
 export interface TemplateCard {
+  /** The design's id in the app (setup's ?design=), e.g. "starter" for Simple. */
   id: CoverId
+  /** Its page on the website: /templates/<slug>. */
+  slug: string
   name: string
+  /** For its page and for Google: what it is, in one or two sentences (at most 155 characters). */
+  description: string
+  /** "What's inside": what the design does, one line each. */
+  features: readonly string[]
+  /** Its colour choices, as couples see them in the app. */
+  colours: readonly { name: string; bg: string; accent: string }[]
   /** Short label under the name on cards, e.g. "Wedding", "Onam". */
   tag: string
   blurb: string
@@ -33,7 +43,21 @@ export interface TemplateCard {
 export const templates: readonly TemplateCard[] = [
   {
     id: 'celeste',
+    slug: 'celeste',
     name: 'Céleste',
+    description:
+      'A French-romantic wedding invitation: a sealed envelope opens, blue silk curtains part, and lace frames, swans and birds carry your day.',
+    features: [
+      'A sealed envelope with a wax seal and tassel that opens with a tap',
+      'Blue silk curtains that part to show your names in a lace frame with swans',
+      'Every function on a painted band, with directions and Add to calendar',
+      'Your photo behind sheer curtains, and an album that fades through your photos',
+      'The reply card comes out of a mailbox; guests answer for each function',
+    ],
+    colours: [
+      { name: 'Powder blue', bg: '#F6EEE2', accent: '#3F5A80' },
+      { name: 'Blush and ivory', bg: '#F8EFEA', accent: '#8A4A5A' },
+    ],
     tag: 'Wedding',
     blurb: 'A sealed envelope, blue silk curtains, lace frames and swans.',
     occasions: ['wedding', 'engagement', 'anniversary'],
@@ -44,7 +68,48 @@ export const templates: readonly TemplateCard[] = [
     look: { bg: '#F6EEE2', ink: '#24324D', accent: '#3F5A80', soft: '#D6E4F2', display: 'serif' },
     sample: { names: 'Priya & Rahul', line: 'Sunday, 14 February 2027, Kochi' },
   },
+  {
+    id: 'starter',
+    slug: 'simple',
+    name: 'Simple',
+    tag: 'Every occasion',
+    blurb: 'Big names, a live countdown and every function, quick to load on any phone.',
+    description:
+      'A clean page for any celebration: big names, a live countdown, every function with a map, replies and photos. Free on every plan.',
+    features: [
+      'Your names and the date, big and clear on the first screen',
+      'A live countdown to the day',
+      'Every function with its time, venue, map and Add to calendar',
+      'Replies for each function, with how many people are coming',
+      'An album for your photos',
+      'Loads quickly even on a slow phone connection',
+    ],
+    colours: [
+      { name: 'Light', bg: '#FFFFFF', accent: '#0E7A55' },
+      { name: 'Night', bg: '#111814', accent: '#7FD9B0' },
+    ],
+    occasions: ['wedding', 'engagement', 'birthday', 'baby_shower', 'anniversary', 'festive', 'other'],
+    tier: 'free',
+    ornament: 'none',
+    cover: 'simple',
+    tint: '#E5F2EC',
+    look: { bg: '#FFFFFF', ink: '#111814', accent: '#0E7A55', soft: '#E5F2EC', display: 'sans' },
+    sample: { names: 'Priya & Rahul', line: 'Sunday, 14 February 2027, Kochi' },
+  },
 ]
+
+/** A design's page on the website. */
+export const designPath = (t: TemplateCard) => `/templates/${t.slug}`
+
+/** "Use it": sign up, and setup starts on this design (by its real id). */
+export const useItUrl = (t: TemplateCard) => `${site.brand.appUrl}/signup?design=${t.id}`
+
+/** Up to three other designs, those for the same occasions first. */
+export function relatedDesigns(t: TemplateCard): TemplateCard[] {
+  const others = templates.filter((x) => x.id !== t.id)
+  const shared = (x: TemplateCard) => x.occasions.filter((o) => t.occasions.includes(o)).length
+  return [...others].sort((a, b) => shared(b) - shared(a)).slice(0, 3)
+}
 
 /** Look up a design by id; unknown ids fail the build instead of drawing an empty phone. */
 export function templateById(id: string): TemplateCard {
