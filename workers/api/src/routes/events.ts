@@ -75,8 +75,9 @@ async function loadBundle(env: Env, id: string, version: string) {
 }
 
 /** The design a new page starts with: the occasion's default if it is published, else the first that fits. */
-async function startingLook(db: DB, occasion: (typeof OCCASIONS)[number]) {
-  const published = await listPublishedTemplates(db)
+async function startingLook(db: DB, occasion: (typeof OCCASIONS)[number], plusOpen: boolean) {
+  // While Plus is locked, a new page never starts on a Plus design it could not publish.
+  const published = (await listPublishedTemplates(db)).filter((t) => plusOpen || t.tier !== 'premium')
   const preferred = DEFAULT_LOOK[occasion]
   if (published.some((t) => t.id === preferred.templateId)) return preferred
   const fits = published.find((t) => t.occasions.includes(occasion)) ?? published[0]
@@ -124,9 +125,24 @@ async function body<T>(
   }
 }
 
-function eventView(env: Env, row: NonNullable<Awaited<ReturnType<typeof getEventForUser>>>) {
+/** Plus (premium) designs are open on a paid plan, or to everyone while the beta switch is on. */
+async function plusOpenFor(db: DB, workspaceId: string) {
+  const workspace = await getWorkspace(db, workspaceId)
+  return (workspace?.planId ?? 'free') !== 'free' || (await isFlagOn(db, 'beta_unlimited'))
+}
+
+/** The design the live page shows now (from its published snapshot), or null when it is not published. */
+async function liveTemplateId(env: Env, eventId: string) {
+  const snap = await env.KV.get<PublishedSnapshot>(kvKeys.published(eventId), 'json')
+  return snap?.templateId ?? null
+}
+
+/** A page as the app sees it, with whether Plus designs are open to it and which design is live. */
+async function eventView(env: Env, db: DB, row: NonNullable<Awaited<ReturnType<typeof getEventForUser>>>) {
   const e = row.event
   return {
+    plusOpen: await plusOpenFor(db, e.workspaceId),
+    liveTemplateId: await liveTemplateId(env, e.id),
     id: e.id,
     slug: e.slug,
     title: e.title,
@@ -173,21 +189,24 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     const user = c.get('user')
     const workspaceId = await ensurePersonalWorkspace(db, { id: user.id, name: user.name })
     const content = defaultContent(input.occasion, input)
-    content.look = { ...content.look, ...(await startingLook(db, input.occasion)) }
+    content.look = {
+      ...content.look,
+      ...(await startingLook(db, input.occasion, await plusOpenFor(db, workspaceId))),
+    }
     const slug = await firstFreeSlug(db, input.primary, input.secondary, Number(input.mainDate.slice(0, 4)))
     try {
       const event = await createEvent(db, { workspaceId, slug, content })
       const row = await getEventForUser(db, event.id, user.id)
-      return c.json({ event: eventView(c.env, row!) }, 201)
+      return c.json({ event: await eventView(c.env, db, row!) }, 201)
     } catch (err) {
       return dbErrorResponse(c, err)
     }
   })
 
   app.get('/v1/events/:id', async (c) => {
-    const { row } = await eventFor(c)
+    const { db, row } = await eventFor(c)
     if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
-    return c.json({ event: eventView(c.env, row) })
+    return c.json({ event: await eventView(c.env, db, row) })
   })
 
   app.put('/v1/events/:id/content', async (c) => {
@@ -201,7 +220,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       return dbErrorResponse(c, err)
     }
     const fresh = await getEventForUser(db, row.event.id, c.get('user').id)
-    return c.json({ event: eventView(c.env, fresh!) })
+    return c.json({ event: await eventView(c.env, db, fresh!) })
   })
 
   // "Choose your link name": live availability check with suggestions.
@@ -263,7 +282,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       }
     }
     const fresh = await getEventForUser(db, row.event.id, c.get('user').id)
-    return c.json({ event: eventView(c.env, fresh!) })
+    return c.json({ event: await eventView(c.env, db, fresh!) })
   })
 
   app.post('/v1/events/:id/publish', async (c) => {
@@ -296,6 +315,19 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       }
     }
     const template = await getPublishedTemplate(db, content.look.templateId)
+    // Plus designs need a paid plan (or the beta switch). A live page keeps the design it already has.
+    if (
+      template?.tier === 'premium' &&
+      (await liveTemplateId(c.env, row.event.id)) !== template.id &&
+      !(await plusOpenFor(db, row.event.workspaceId))
+    ) {
+      return apiError(
+        c,
+        403,
+        'premium_design',
+        `${template.name} is a Plus design. Pick a free design to go live now, or upgrade to Plus to use it.`,
+      )
+    }
     if (!template?.version || !(await loadBundle(c.env, template.id, template.version))) {
       return apiError(
         c,
@@ -335,7 +367,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       }
     }
     const fresh = await getEventForUser(db, row.event.id, c.get('user').id)
-    return c.json({ event: eventView(c.env, fresh!) })
+    return c.json({ event: await eventView(c.env, db, fresh!) })
   })
 
   app.post('/v1/events/:id/unpublish', async (c) => {
@@ -344,7 +376,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     await removeSnapshot(c.env.KV, row.event.id, row.event.slug)
     await setEventStatus(db, row.event.id, 'unpublished')
     const fresh = await getEventForUser(db, row.event.id, c.get('user').id)
-    return c.json({ event: eventView(c.env, fresh!) })
+    return c.json({ event: await eventView(c.env, db, fresh!) })
   })
 
   // Live preview in the editor: the real renderer with the couple's unsaved changes.

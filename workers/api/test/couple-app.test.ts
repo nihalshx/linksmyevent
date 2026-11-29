@@ -1,5 +1,5 @@
 import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { testApi } from './helpers'
 
 type Api = Awaited<ReturnType<typeof testApi>>
@@ -375,5 +375,117 @@ describe('photos in the editor preview', () => {
     expect(tampered.status).toBe(404)
     const expired = await api.app.request(src!.replace(/exp=\d+/, 'exp=1000'), {}, api.env)
     expect(expired.status).toBe(404)
+  })
+})
+
+describe('Plus designs (premium lock)', () => {
+  let plus: Api
+  let meera: Client
+  const LOCKED = 'Deluxe is a Plus design. Pick a free design to go live now, or upgrade to Plus to use it.'
+  const betaSwitch = (on: boolean) =>
+    plus.d1
+      .prepare('UPDATE feature_flags SET enabled = ? WHERE key = ?')
+      .bind(on ? 1 : 0, 'beta_unlimited')
+      .run()
+
+  /** A page that is ready to go live, on the given design. */
+  async function readyPage(templateId: string, primary = 'Meera') {
+    const { event } = await json(
+      await meera.post('/v1/events', {
+        occasion: 'wedding',
+        primary,
+        secondary: 'Arjun',
+        mainDate: '2027-03-10',
+      }),
+    )
+    return design(event, templateId, {
+      functions: [
+        {
+          id: 'fn_wedding0001',
+          name: 'Wedding',
+          startsAt: '2027-03-10T10:30:00+05:30',
+          venueName: 'Hall',
+          rsvpEnabled: true,
+        },
+      ],
+    })
+  }
+  async function design(event: EventView, templateId: string, extra: Record<string, unknown> = {}) {
+    const content = { ...structuredClone(event.content), ...extra }
+    content.look = { ...content.look, templateId, palette: 'light' }
+    return (await json(await meera.put(`/v1/events/${event.id}/content`, { content }))).event as EventView
+  }
+
+  beforeAll(async () => {
+    plus = await testApi()
+    meera = await plus.signIn('meera@example.com')
+  })
+  afterAll(() => plus.dispose())
+  // Each test starts as the seed leaves things: beta switch on, Free plan, Simple published.
+  afterEach(async () => {
+    await betaSwitch(true)
+    await plus.d1.prepare("UPDATE workspaces SET plan_id = 'free'").run()
+    await plus.d1.prepare("UPDATE templates SET status = 'published' WHERE slug = 'starter'").run()
+  })
+
+  it('refuses a Plus design on Free while the beta switch is off', async () => {
+    await betaSwitch(false)
+    const page = await readyPage('deluxe')
+    const res = await meera.post(`/v1/events/${page.id}/publish`)
+    expect(res.status).toBe(403)
+    expect(await json(res)).toMatchObject({ error: { code: 'premium_design', message: LOCKED } })
+    await betaSwitch(true)
+  })
+
+  it('lets everyone use Plus designs while the beta switch is on', async () => {
+    const page = await readyPage('deluxe', 'Anu')
+    expect((await meera.post(`/v1/events/${page.id}/publish`)).status).toBe(200)
+  })
+
+  it('lets a paid plan use Plus designs', async () => {
+    await betaSwitch(false)
+    const page = await readyPage('deluxe', 'Lakshmi')
+    await plus.d1.prepare("UPDATE workspaces SET plan_id = 'plus'").run()
+    expect((await meera.post(`/v1/events/${page.id}/publish`)).status).toBe(200)
+    await plus.d1.prepare("UPDATE workspaces SET plan_id = 'free'").run()
+    await betaSwitch(true)
+  })
+
+  it('keeps a live page on its Plus design', async () => {
+    let page = await readyPage('deluxe', 'Diya')
+    expect((await meera.post(`/v1/events/${page.id}/publish`)).status).toBe(200)
+    await betaSwitch(false)
+    page = await design(page, 'deluxe', { title: 'Diya & Arjun, at last' })
+    expect((await meera.post(`/v1/events/${page.id}/publish`)).status).toBe(200)
+    page = await design(page, 'starter')
+    expect((await meera.post(`/v1/events/${page.id}/publish`)).status).toBe(200)
+    page = await design(page, 'deluxe')
+    const res = await meera.post(`/v1/events/${page.id}/publish`)
+    expect(res.status).toBe(403)
+    expect((await json(res)).error.code).toBe('premium_design')
+    await betaSwitch(true)
+  })
+
+  it('tells the app whether Plus is open and which design is live', async () => {
+    const page = await readyPage('deluxe', 'Kavya')
+    let view = (await json(await meera.get(`/v1/events/${page.id}`))).event
+    expect(view).toMatchObject({ plusOpen: true, liveTemplateId: null })
+    view = (await json(await meera.post(`/v1/events/${page.id}/publish`))).event
+    expect(view.liveTemplateId).toBe('deluxe')
+    await betaSwitch(false)
+    view = (await json(await meera.get(`/v1/events/${page.id}`))).event
+    expect(view).toMatchObject({ plusOpen: false, liveTemplateId: 'deluxe' })
+    await betaSwitch(true)
+  })
+
+  it('starts new pages on a free design while Plus is locked', async () => {
+    await betaSwitch(false)
+    await plus.d1.prepare("UPDATE templates SET status = 'draft' WHERE slug = 'starter'").run()
+    const { event } = await json(
+      await meera.post('/v1/events', { occasion: 'engagement', primary: 'Riya', mainDate: '2027-04-01' }),
+    )
+    expect(event.content.look.templateId).not.toBe('deluxe')
+    await plus.d1.prepare("UPDATE templates SET status = 'published' WHERE slug = 'starter'").run()
+    await betaSwitch(true)
   })
 })

@@ -91,6 +91,7 @@ export async function getPublishedTemplate(db: DB, slug: string) {
   return db
     .select({
       id: schema.templates.slug,
+      name: schema.templates.name,
       version: schema.templates.currentVersion,
       tier: schema.templates.tier,
     })
