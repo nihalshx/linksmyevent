@@ -1,8 +1,12 @@
 # Where we are (read this after CLAUDE.md)
 
-Updated 29 Nov 2026 (fresh start: the eleven earlier designs are removed; couples get Simple until the new ones arrive). The owner sets the order of work; this page records it so no session forgets it.
+Updated 29 Nov 2026. The owner sets the order of work; this page records it so no session forgets it.
 
-## Now: adding the owner's designs (until the owner says "templates are over")
+**Templates are stopped** (owner, 29 Nov 2026: "Let's stop the templates right now. Can we build the remaining
+section of our project"). Work moves on to "Next, in this order" below. The designs built so far stay
+(Simple and Céleste); parts 2–4 of the Céleste list below are parked, not dropped.
+
+## Templates (stopped 29 Nov 2026; this is how to add one when they restart)
 
 The owner designs the guest-page templates in another chat and sends them here (claude.ai links,
 HTML files or screenshots), together with changes to existing ones. For each one:
@@ -15,11 +19,10 @@ HTML files or screenshots), together with changes to existing ones. For each one
    not exist yet (a new animation, a new question for couples) before building it.
 4. Copy the owner's design into `docs/design/canvas/` and add it to `docs/04-design-system.md`.
 
-Do not start the other phases below until the owner says the templates are finished.
-
 Built so far: **Céleste** (29 Nov 2026, premium; notes in `docs/design/templates/celeste.md`).
 
-Agreed with the owner after their reference video (29 Nov 2026), one at a time, in this order:
+Agreed with the owner after their reference video (29 Nov 2026), one at a time, in this order (2–4 parked
+when the owner stopped templates the same day):
 1. Céleste: the reply card comes out of the mailbox; Add to calendar offers Google, Apple, Outlook (done).
 2. Dress-code colours: couples pick a few colours per function; guests see swatches.
 3. Where to stay (hotel cards) and getting there (shuttle or travel times): new sections for every design.
@@ -48,7 +51,7 @@ As each new design is built: add it to `apps/site/src/content/templates.ts`, sav
 check in `apps/site/scripts/check-ui.mjs`. List designs in the showcase tabs and switch the hero phones back
 to designs when there are enough (ask the owner).
 
-## Next, in this order (after the owner says the templates are finished)
+## Now, in this order (the owner finished templates on 29 Nov 2026)
 
 Phase C, remaining steps:
 
