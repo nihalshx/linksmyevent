@@ -1,8 +1,0 @@
-<section class="story wrap" id="story">
-  {% unless content.story.heading %}<p class="kicker">{% render 'sections/_words', key: 'story_kicker', content: content %}</p>{% endunless %}
-  <h2 class="h" data-anim="fade-on-scroll">{% if content.story.heading %}{{ content.story.heading }}{% else %}{% render 'sections/_words', key: 'story_heading', content: content %}{% endif %}</h2>
-  {% if content.story.photo %}
-    <img class="story-photo" src="{{ content.story.photo | img: 800 }}" srcset="{{ content.story.photo | img_srcset }}" sizes="(min-width: 700px) 420px, 80vw" alt="{{ content.story.photo.alt }}" width="{{ content.story.photo.w }}" height="{{ content.story.photo.h }}" loading="lazy">
-  {% endif %}
-  <p class="story-text" data-anim="fade-on-scroll">{{ content.story.text | escape | newline_to_br | raw }}</p>
-</section>

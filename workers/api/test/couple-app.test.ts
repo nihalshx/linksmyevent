@@ -47,7 +47,7 @@ describe('creating a page (setup steps 1-2)', () => {
       status: 'draft',
       url: 'http://priya-rahul.localhost:8788/',
     })
-    expect(event.content.look.templateId).toBe('royal')
+    expect(event.content.look.templateId).toBe('starter')
     expect(event.content.title).toBe('Priya & Rahul’s wedding')
   })
 
@@ -178,7 +178,7 @@ describe('publishing', () => {
     const snap = await api.kv.get<PublishedSnapshot>(kvKeys.published(event.id), 'json')
     expect(snap).toMatchObject({
       slug: 'priya-rahul',
-      templateId: 'royal',
+      templateId: 'starter',
       templateVersion: '1.0.0',
       plan: 'free',
       status: 'live',
@@ -210,8 +210,8 @@ describe('publishing', () => {
 
   it('lists the designs couples can pick, with their colours', async () => {
     const { templates } = await json(await priya.get('/v1/templates'))
-    expect(templates.map((t: { id: string }) => t.id)).toEqual(['royal', 'starter'])
-    expect(templates[0].palettes[0]).toMatchObject({ id: 'maroon', vars: { '--bg': '#5A1830' } })
+    expect(templates.map((t: { id: string }) => t.id)).toEqual(['deluxe', 'starter'])
+    expect(templates[0].palettes[0]).toMatchObject({ id: 'light', vars: { '--bg': '#FFFFFF' } })
   })
 })
 

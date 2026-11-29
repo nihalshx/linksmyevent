@@ -30,22 +30,35 @@ const upsertTemplate = (row: Record<string, string | number | boolean | null>) =
       ' ON CONFLICT(slug) DO UPDATE SET name = excluded.name, occasions = excluded.occasions, tags = excluded.tags, status = excluded.status, current_version = excluded.current_version;',
     )
 
-/** The launch set: every design in templates/ (each passes the template checker before it is committed). */
-const templatesDir = join(import.meta.dirname, '..', '..', '..', 'templates')
-const launchSet = readdirSync(templatesDir)
-  .filter((d) => existsSync(join(templatesDir, d, 'template.json')))
-  .sort()
-  .map(
-    (d) =>
-      JSON.parse(readFileSync(join(templatesDir, d, 'template.json'), 'utf8')) as {
-        id: string
-        name: string
-        version: string
-        occasions: string[]
-        tier: 'free' | 'premium'
-        tags: string[]
-      },
-  )
+type Manifest = {
+  id: string
+  name: string
+  version: string
+  occasions: string[]
+  tier: 'free' | 'premium'
+  tags: string[]
+}
+const repo = join(import.meta.dirname, '..', '..', '..')
+const templatesDir = join(repo, 'templates')
+const manifest = (dir: string) => JSON.parse(readFileSync(join(dir, 'template.json'), 'utf8')) as Manifest
+/** The launch set: the built-in Simple design and every design in templates/ (each passes the checker). */
+const launchSet: Manifest[] = [
+  manifest(join(repo, 'packages/template-kit/template')),
+  ...(existsSync(templatesDir)
+    ? readdirSync(templatesDir)
+        .filter((d) => existsSync(join(templatesDir, d, 'template.json')))
+        .sort()
+        .map((d) => manifest(join(templatesDir, d)))
+    : []),
+]
+
+/** The sample wedding, in its own design if that is in the launch set, else in Simple. */
+function sampleCouplePage() {
+  const content = JSON.parse(wedding)
+  if (!launchSet.some((d) => d.id === content.look.templateId))
+    content.look = { ...content.look, templateId: 'starter', palette: 'light' }
+  return content
+}
 
 /** Every seed statement, in order. */
 export function seedSql({ adminEmail, now }: { adminEmail: string; now: string }): string[] {
@@ -111,7 +124,7 @@ export function seedSql({ adminEmail, now }: { adminEmail: string; now: string }
       occasion: 'wedding',
       title: JSON.parse(wedding).title,
       status: 'live',
-      draft_content: JSON.stringify(JSON.parse(wedding)),
+      draft_content: JSON.stringify(sampleCouplePage()),
       published_at: now,
       main_date: JSON.parse(wedding).mainDate,
       created_at: now,

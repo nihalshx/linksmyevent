@@ -12,6 +12,8 @@ import {
 } from '../src/family'
 
 const repo = join(import.meta.dirname, '..', '..', '..')
+/** Two made-up member designs for the copy tests. */
+const SCRATCH = ['ivory', 'noel']
 
 /** A throwaway repo root with the family sources and two member designs. */
 function scratch() {
@@ -19,7 +21,7 @@ function scratch() {
   cpSync(join(repo, 'packages/template-kit/family'), join(root, 'packages/template-kit/family'), {
     recursive: true,
   })
-  for (const id of ['ivory', 'noel']) mkdirSync(join(root, 'templates', id, 'sections'), { recursive: true })
+  for (const id of SCRATCH) mkdirSync(join(root, 'templates', id, 'sections'), { recursive: true })
   return root
 }
 
@@ -39,23 +41,12 @@ describe('the shared section family', () => {
         'story',
       ].sort(),
     )
-    expect(FAMILY_MEMBERS).toEqual([
-      'ivory',
-      'marigold',
-      'mehendi',
-      'kasavu',
-      'noel',
-      'balloons',
-      'chapel',
-      'ring',
-      'little-star',
-      'forever',
-    ])
+    expect(FAMILY_MEMBERS).toEqual([])
   })
 
   it('copies every family section into each design that exists', () => {
     const root = scratch()
-    const written = syncFamily(root)
+    const written = syncFamily(root, SCRATCH)
     expect(written).toHaveLength(2 * (FAMILY_SECTIONS.length + 1))
     for (const name of FAMILY_SECTIONS)
       expect(readFileSync(join(root, 'templates/noel/sections', `${name}.liquid`), 'utf8')).toBe(
@@ -66,27 +57,27 @@ describe('the shared section family', () => {
 
   it('reports a copy that someone edited by hand', () => {
     const root = scratch()
-    syncFamily(root)
+    syncFamily(root, SCRATCH)
     writeFileSync(join(root, 'templates/ivory/sections/rsvp.liquid'), '<section>changed</section>')
-    expect(familyDrift(root)).toEqual(['templates/ivory/sections/rsvp.liquid'])
+    expect(familyDrift(root, SCRATCH)).toEqual(['templates/ivory/sections/rsvp.liquid'])
   })
 
   it('puts the shared base CSS at the top of each design’s styles.css and keeps the design’s own CSS', () => {
     const root = scratch()
     writeFileSync(join(root, 'templates/noel/styles.css'), '.cover { color: red; }\n')
-    syncFamily(root)
+    syncFamily(root, SCRATCH)
     const css = readFileSync(join(root, 'templates/noel/styles.css'), 'utf8')
     const base = readFileSync(join(root, 'packages/template-kit/family/base.css'), 'utf8')
     expect(css.startsWith(`${FAMILY_CSS_START}\n${base}`)).toBe(true)
     expect(css).toContain(FAMILY_CSS_END)
     expect(css.trimEnd().endsWith('.cover { color: red; }')).toBe(true)
-    syncFamily(root)
+    syncFamily(root, SCRATCH)
     expect(readFileSync(join(root, 'templates/noel/styles.css'), 'utf8')).toBe(css)
     writeFileSync(
       join(root, 'templates/noel/styles.css'),
       css.replace(FAMILY_CSS_END, '.x{}\n' + FAMILY_CSS_END),
     )
-    expect(familyDrift(root)).toContain('templates/noel/styles.css')
+    expect(familyDrift(root, SCRATCH)).toContain('templates/noel/styles.css')
   })
 
   it('has no drift in this repository', () => {

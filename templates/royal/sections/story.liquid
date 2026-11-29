@@ -1,8 +1,0 @@
-<section class="story wrap" id="story">
-  <h2 class="h" data-anim="fade-on-scroll">{{ content.story.heading | default: "Our story" }}</h2>
-  {% render 'sections/_divider' %}
-  {% if content.story.photo %}
-    <img class="story-photo" src="{{ content.story.photo | img: 800 }}" srcset="{{ content.story.photo | img_srcset }}" sizes="(min-width: 700px) 400px, 70vw" alt="{{ content.story.photo.alt }}" width="{{ content.story.photo.w }}" height="{{ content.story.photo.h }}" loading="lazy" data-anim="fade-on-scroll">
-  {% endif %}
-  <p class="story-text" data-anim="fade-on-scroll">{{ content.story.text | escape | newline_to_br | raw }}</p>
-</section>

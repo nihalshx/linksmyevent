@@ -9,13 +9,14 @@ import {
 
 /** Which design a new page starts with. The couple changes it in step 5 of setup. */
 export const DEFAULT_LOOK: Record<Occasion, { templateId: string; palette: string }> = {
-  wedding: { templateId: 'royal', palette: 'maroon' },
-  engagement: { templateId: 'royal', palette: 'maroon' },
-  birthday: { templateId: 'balloons', palette: 'bubblegum' },
-  baby_shower: { templateId: 'little-star', palette: 'sky' },
-  anniversary: { templateId: 'ivory', palette: 'cream' },
-  festive: { templateId: 'kasavu', palette: 'kasavu' },
-  other: { templateId: 'kasavu', palette: 'jasmine' },
+  // The built-in Simple design until the owner's new designs arrive (docs/status.md).
+  wedding: { templateId: 'starter', palette: 'light' },
+  engagement: { templateId: 'starter', palette: 'light' },
+  birthday: { templateId: 'starter', palette: 'light' },
+  baby_shower: { templateId: 'starter', palette: 'light' },
+  anniversary: { templateId: 'starter', palette: 'light' },
+  festive: { templateId: 'starter', palette: 'light' },
+  other: { templateId: 'starter', palette: 'light' },
 }
 
 /** Sections switched on for a new page, in order. Everything else is listed after, switched off. */

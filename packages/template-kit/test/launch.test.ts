@@ -7,7 +7,8 @@ const repo = join(import.meta.dirname, '..', '..', '..')
 
 function manifest(id: string): { occasions: string[]; palettes: { id: string }[] } | null {
   try {
-    return JSON.parse(readFileSync(join(repo, 'templates', id, 'template.json'), 'utf8'))
+    const dir = id === 'starter' ? join(repo, 'packages/template-kit/template') : join(repo, 'templates', id)
+    return JSON.parse(readFileSync(join(dir, 'template.json'), 'utf8'))
   } catch {
     return null
   }
@@ -19,7 +20,7 @@ describe('the launch set', () => {
     (occasion) => {
       const look = DEFAULT_LOOK[occasion]
       const m = manifest(look.templateId)
-      expect(m, `templates/${look.templateId} does not exist`).not.toBeNull()
+      expect(m, `the design ${look.templateId} does not exist`).not.toBeNull()
       expect(m!.occasions).toContain(occasion)
       expect(m!.palettes.map((p) => p.id)).toContain(look.palette)
     },

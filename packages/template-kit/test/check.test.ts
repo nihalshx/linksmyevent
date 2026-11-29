@@ -8,12 +8,6 @@ const messages = (report: Awaited<ReturnType<typeof checkTemplate>>, id: number)
   report.checks.find((c) => c.id === id)?.messages.join('\n') ?? ''
 
 describe('template checker (static checks)', () => {
-  it('passes Royal', async () => {
-    const report = await checkTemplate(join(root, 'templates/royal'), { browser: false })
-    expect(report.checks.filter((c) => c.status === 'fail')).toEqual([])
-    expect(report.checks.map((c) => c.id)).toEqual([1, 2, 3, 4, 5, 6, 8])
-  })
-
   it('passes the starter template', async () => {
     const report = await checkTemplate(join(import.meta.dirname, '..', 'template'), { browser: false })
     expect(report.checks.filter((c) => c.status === 'fail')).toEqual([])
@@ -51,7 +45,7 @@ describe('template checker (static checks)', () => {
     const { cpSync, mkdtempSync, writeFileSync } = await import('node:fs')
     const { tmpdir } = await import('node:os')
     const dir = mkdtempSync(join(tmpdir(), 'lme-badge-'))
-    cpSync(join(root, 'templates/royal'), dir, { recursive: true })
+    cpSync(join(root, 'packages/template-kit/template'), dir, { recursive: true })
     writeFileSync(join(dir, 'sections', 'footer.liquid'), '<footer id="footer"><p>Thank you</p></footer>')
     const report = await checkTemplate(dir, { browser: false })
     expect(report.passed).toBe(false)
@@ -64,7 +58,7 @@ describe('template checker (static checks)', () => {
     const { cpSync, mkdtempSync, readFileSync, writeFileSync } = await import('node:fs')
     const { tmpdir } = await import('node:os')
     const dir = mkdtempSync(join(tmpdir(), 'lme-render-'))
-    cpSync(join(root, 'templates/royal'), dir, { recursive: true })
+    cpSync(join(root, 'packages/template-kit/template'), dir, { recursive: true })
     writeFileSync(
       join(dir, 'sections', '_words.liquid'),
       '{% if key == "hi" %}Hello {{ content.people.primary }}{% endif %}{{ stray }}',

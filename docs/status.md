@@ -1,15 +1,15 @@
 # Where we are (read this after CLAUDE.md)
 
-Updated 29 Nov 2026. The owner sets the order of work; this page records it so no session forgets it.
+Updated 29 Nov 2026 (fresh start: the eleven earlier designs are removed; couples get Simple until the new ones arrive). The owner sets the order of work; this page records it so no session forgets it.
 
 ## Now: adding the owner's designs (until the owner says "templates are over")
 
 The owner designs the guest-page templates in another chat and sends them here (claude.ai links,
 HTML files or screenshots), together with changes to existing ones. For each one:
 
-1. Build it in `templates/<id>/` the same way as the eleven so far (shared section family in
-   `packages/template-kit/family/`, own cover, words and two palettes; see
-   `docs/superpowers/plans/2026-11-28-six-designs.md` and `2026-11-29-four-designs.md`).
+1. Build it in `templates/<id>/` (the shared section family in `packages/template-kit/family/` can be reused:
+   own cover, words and palettes; add the id to `FAMILY_MEMBERS`; see the earlier plans
+   `docs/superpowers/plans/2026-11-28-six-designs.md` and `2026-11-29-four-designs.md` for the method).
 2. It must pass all ten checks: `CHROME_PATH=/opt/pw-browsers/chromium pnpm template:check templates/<id>`.
 3. Compare with the owner's design at 390 px and 1280 px; tell the owner about anything it needs that does
    not exist yet (a new animation, a new question for couples) before building it.
@@ -17,24 +17,18 @@ HTML files or screenshots), together with changes to existing ones. For each one
 
 Do not start the other phases below until the owner says the templates are finished.
 
-### Owner's rule: free or premium is chosen in admin
+### Owner's rule: free or premium is chosen in admin (done)
 
-The owner and the design team choose which designs are free and which are premium, in the admin panel. A
-design's `template.json` `tier` is only the starting value. To build (with the templates work):
-
-- Admin, Designs screen: a Free / Premium switch per design for `super_admin` and the design team
-  (designer role), written to `templates.tier`, recorded in the audit log.
-- Keep that choice: `packages/template-kit/src/upload.ts` and `packages/db/scripts/seed-sql.ts` currently
-  overwrite `tier` from `template.json` when a design row already exists. They must leave it alone.
-- The website gallery (`apps/site/src/content/templates.ts`) and the couple app's design picker show the tier
-  from the database, not from code.
+The owner and the design team (super admin, designer) pick Free or Premium on each design card in admin;
+the change is audited. Uploading a new version and re-running the seed keep the choice. A design's
+`template.json` `tier` is only the starting value for a new design.
 
 ## Next, in this order (after the owner says the templates are finished)
 
 Phase C, remaining steps:
 
 1. Premium lock: the server refuses to publish a premium design on the free plan, and the app shows the
-   lock. Choose a free starting design for weddings (new wedding pages start on Royal, which is premium).
+   lock. Every occasion starts on Simple for now; pick starting designs from the new ones.
    Also "Use it" on the website pre-selects that design in setup.
 2. A page per design on the website.
 3. Studio uploads for the design team.

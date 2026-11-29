@@ -82,29 +82,15 @@ Designed = on the canvas now. To design = Claude Code builds from these rules an
 | Settings, plan & billing, co-editors, domain, stats | To design (phase 2) |
 
 ### Event page templates (`templates/`)
-The launch set: every design in `templates/` is published by the seed and passes all ten checker checks.
-Ten designs share their sections (countdown, functions, reply, photos, footer…) from
-`packages/template-kit/family/`; each has its own cover, words and colours. Edit shared sections there and
-run `pnpm template:family`. Royal has its own sections.
+No designs yet: on 29 Nov 2026 the owner removed the eleven earlier designs to start fresh with their own
+(the old ones are in git history, before commit "chore(templates): remove the eleven designs"). Until the
+new designs are built, every page uses the built-in **Simple** design (`packages/template-kit/template`, id
+`starter`). New designs go in `templates/<id>/`; the shared sections in `packages/template-kit/family/` are
+there to reuse (`pnpm template:family`). Free or premium is chosen in admin (Designs), not in code.
 
-| Template | Made for | Tier | Colours | Status |
-| --- | --- | --- | --- | --- |
-| Royal (Indian wedding, petals) | wedding, engagement | premium | maroon, ivory, emerald | Built |
-| Ivory (arch, Cormorant names) | wedding, engagement, anniversary | free | cream, blush | Built (board `GuestIvory`) |
-| Marigold (garlands, falling petals) | wedding, engagement | free | marigold, rose | Built (board `GuestMarigold`) |
-| Mehendi (vines and berries) | wedding, engagement | premium | sage, henna | Built (board `GuestMehendi`) |
-| Chapel (church window) | wedding, engagement, anniversary | free | dove, blush | Built (board `GuestChapel`) |
-| Ring (photo inside a gold ring) | engagement | premium | lilac, rose | Built (board `GuestRing`) |
-| Forever (big gold number of years) | anniversary | premium | gold, pearl | Built (board `GuestForever`) |
-| Little star (moon, stars, clouds) | baby shower | free | sky, mint | Built (board `GuestLittleStar`) |
-| Balloons (birthday) | birthday, baby shower | free | bubblegum, sky | Built (board `GuestBirthday`) |
-| Kasavu (Onam, pookalam) | festive, other | free | kasavu, jasmine | Built (board `GuestOnam`) |
-| Noel (Christmas wreath) | festive, other | free | holly, snow | Built (board `GuestChristmas`) |
-
-A new page starts on Royal (wedding, engagement), Ivory (anniversary), Balloons (birthday), Little star
-(baby shower) or Kasavu (festive, other); the couple picks another design in setup step 5. Forever's number
-comes from the anniversary question "Which year did you marry?" (setup step 2 and the cover editor); without
-it Forever shows a gold ∞.
+| Template | Made for | Tier | Status |
+| --- | --- | --- | --- |
+| Simple (built in) | every occasion | free | Built |
 
 ### Studio (`apps/studio`)
 | Screen | Status |

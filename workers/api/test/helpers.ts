@@ -11,7 +11,7 @@ export const APP = 'http://localhost:5173'
 export const ADMIN = 'http://localhost:5174'
 const root = join(import.meta.dirname, '..', '..', '..')
 
-/** A full API against in-memory D1, KV and R2, with Royal and Simple published. */
+/** A full API against in-memory D1, KV and R2, with Simple and a premium test design (Deluxe) published. */
 export async function testApi({ failEmail, ...deps }: AppDeps & { failEmail?: (m: Email) => boolean } = {}) {
   const t = await createTestD1()
   const outbox: Email[] = []
@@ -22,17 +22,22 @@ export async function testApi({ failEmail, ...deps }: AppDeps & { failEmail?: (m
     },
     ...deps,
   })
-  for (const [id, dir, name] of [
-    ['royal', 'templates/royal', 'Royal'],
-    ['starter', 'packages/template-kit/template', 'Simple'],
+  // Deluxe is test-only: the starter files under another id, so premium rules have a design to work on.
+  const starter = buildBundle(join(root, 'packages/template-kit/template'))
+  for (const [id, name] of [
+    ['deluxe', 'Deluxe'],
+    ['starter', 'Simple'],
   ] as const) {
-    await t.kv.put(kvKeys.template(id, '1.0.0'), JSON.stringify(buildBundle(join(root, dir))))
+    await t.kv.put(
+      kvKeys.template(id, '1.0.0'),
+      JSON.stringify({ ...starter, manifest: { ...starter.manifest, id, name } }),
+    )
     await t.db.insert(schema.templates).values({
       id: `tpl_${id}`,
       slug: id,
       name,
-      occasions: id === 'royal' ? ['wedding', 'engagement'] : ['wedding', 'birthday', 'other'],
-      tier: id === 'royal' ? 'premium' : 'free',
+      occasions: id === 'deluxe' ? ['wedding', 'engagement'] : ['wedding', 'birthday', 'other'],
+      tier: id === 'deluxe' ? 'premium' : 'free',
       status: 'published',
       currentVersion: '1.0.0',
     })

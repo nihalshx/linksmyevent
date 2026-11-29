@@ -481,14 +481,15 @@ try {
       },
       { url: API + path, method, body },
     )
-  // Every design in templates/ (the launch set the seed publishes).
-  const designs = readdirSync(new URL('../templates/', import.meta.url))
-    .filter((id) => existsSync(new URL(`../templates/${id}/template.json`, import.meta.url)))
-    .sort()
-    .map((id) => {
-      const m = JSON.parse(readFileSync(new URL(`../templates/${id}/template.json`, import.meta.url), 'utf8'))
-      return { id, palette: m.palettes[0].id }
-    })
+  // The launch set the seed publishes: the built-in Simple design and every design in templates/.
+  const manifestAt = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
+  const designs = [
+    manifestAt('../packages/template-kit/template/template.json'),
+    ...readdirSync(new URL('../templates/', import.meta.url))
+      .filter((id) => existsSync(new URL(`../templates/${id}/template.json`, import.meta.url)))
+      .sort()
+      .map((id) => manifestAt(`../templates/${id}/template.json`)),
+  ].map((m) => ({ id: m.id, palette: m.palettes[0].id }))
   const listed = await call('/v1/events')
   const ours = listed.json?.events?.[0]
   if (!ours) throw new Error('switch: the couple has no page')
@@ -537,7 +538,9 @@ try {
   }
   await guestView.close()
   if (!switchFailures)
-    step(`published in all ${designs.length} designs; names, functions, story and photo kept every time`)
+    step(
+      `${designs.length === 1 ? 'published in the one design' : `published in all ${designs.length} designs`}; names, functions, story and photo kept every time`,
+    )
 } catch (e) {
   fail(e.message)
   await shot(page, 'zz-failure')

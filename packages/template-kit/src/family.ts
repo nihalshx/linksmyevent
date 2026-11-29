@@ -1,24 +1,13 @@
 /**
- * The family designs (Ivory, Marigold, Mehendi, Kasavu, Noel, Balloons, Chapel, Ring, Little star,
- * Forever) share every section except the cover. The shared copies live in packages/template-kit/family/sections; `pnpm template:family`
+ * Family designs share every section except the cover. The shared copies live in packages/template-kit/family/sections; `pnpm template:family`
  * copies them into each design, because a design package must be complete on its own (it is
  * uploaded and stored as one bundle). familyDrift() is the test's guard against hand edits.
  */
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-export const FAMILY_MEMBERS = [
-  'ivory',
-  'marigold',
-  'mehendi',
-  'kasavu',
-  'noel',
-  'balloons',
-  'chapel',
-  'ring',
-  'little-star',
-  'forever',
-] as const
+/** Designs that use the shared sections. Empty until the owner's new designs join (docs/status.md). */
+export const FAMILY_MEMBERS: readonly string[] = []
 
 export const FAMILY_SECTIONS = [
   'countdown',

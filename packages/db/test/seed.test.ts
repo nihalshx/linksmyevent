@@ -1,22 +1,26 @@
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { seedSql } from '../scripts/seed-sql'
 import { createTestD1 } from '../src/testing'
 
-const templatesDir = join(import.meta.dirname, '..', '..', '..', 'templates')
-const designs = readdirSync(templatesDir)
-  .sort()
-  .map(
-    (d) =>
-      JSON.parse(readFileSync(join(templatesDir, d, 'template.json'), 'utf8')) as {
-        id: string
-        version: string
-      },
-  )
+const repo = join(import.meta.dirname, '..', '..', '..')
+const templatesDir = join(repo, 'templates')
+const manifest = (dir: string) =>
+  JSON.parse(readFileSync(join(dir, 'template.json'), 'utf8')) as { id: string; version: string }
+/** The built-in Simple design (the starter kit) and every design in templates/. */
+const designs = [
+  manifest(join(repo, 'packages/template-kit/template')),
+  ...(existsSync(templatesDir)
+    ? readdirSync(templatesDir)
+        .filter((d) => existsSync(join(templatesDir, d, 'template.json')))
+        .sort()
+        .map((d) => manifest(join(templatesDir, d)))
+    : []),
+]
 
 describe('seed', () => {
-  it('publishes every design in templates/, also over an older draft row with the same name', async () => {
+  it('publishes Simple and every design in templates/, also over an older draft row with the same name', async () => {
     const t = await createTestD1()
     try {
       // A database seeded before the design was built: Chapel was listed as a draft with no version.
@@ -60,6 +64,22 @@ describe('seed', () => {
         .bind(slug)
         .first<{ tier: string }>()
       expect(row?.tier).toBe('premium')
+    } finally {
+      await t.dispose()
+    }
+  })
+  it('gives the sample couple a page in a design that exists', async () => {
+    const t = await createTestD1()
+    try {
+      for (const s of seedSql({ adminEmail: 'admin@example.com', now: '2026-11-29T00:00:00Z' }).filter(
+        (x) => !x.startsWith('--'),
+      ))
+        await t.d1.prepare(s).run()
+      const row = await t.d1
+        .prepare("SELECT draft_content FROM events WHERE slug = 'priya-rahul'")
+        .first<{ draft_content: string }>()
+      const look = JSON.parse(row!.draft_content).look
+      expect(designs.map((d) => d.id)).toContain(look.templateId)
     } finally {
       await t.dispose()
     }

@@ -304,7 +304,7 @@ describe('admin panel', () => {
     expect((await admin.post('/v1/admin/templates/starter/retire')).status).toBe(200)
     expect(
       (await json(await couple.get('/v1/templates'))).templates.map((t: { id: string }) => t.id),
-    ).toEqual(['royal'])
+    ).toEqual(['deluxe'])
     expect((await admin.post('/v1/admin/templates/starter/publish', { version: '1.0.0' })).status).toBe(200)
   })
 

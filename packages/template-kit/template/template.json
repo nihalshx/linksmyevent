@@ -1,6 +1,6 @@
 {
   "id": "starter",
-  "name": "Starter",
+  "name": "Simple",
   "version": "1.0.0",
   "occasions": ["wedding", "engagement", "birthday", "baby_shower", "anniversary", "festive", "other"],
   "tier": "free",

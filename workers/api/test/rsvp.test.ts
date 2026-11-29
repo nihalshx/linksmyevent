@@ -35,7 +35,7 @@ beforeAll(async () => {
     slug: 'priya-rahul',
     status: 'live',
     content: wedding,
-    templateId: 'royal',
+    templateId: 'deluxe',
     templateVersion: '1.0.0',
     plan: 'free',
     publishedAt: new Date().toISOString(),
