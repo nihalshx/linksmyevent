@@ -17,6 +17,12 @@ HTML files or screenshots), together with changes to existing ones. For each one
 
 Do not start the other phases below until the owner says the templates are finished.
 
+Built so far: **Céleste** (29 Nov 2026, premium; notes in `docs/design/templates/celeste.md`).
+
+Premium designs may weigh up to 2 MB, free designs 1 MB (owner, 29 Nov 2026), and a design may bring its
+own animation code in `script.js` if the checker passes it. Owners' packages often arrive with large images:
+re-encode them to the size phones draw them (see the Céleste notes) rather than changing the look.
+
 ### Owner's rule: free or premium is chosen in admin (done)
 
 The owner and the design team (super admin, designer) pick Free or Premium on each design card in admin;

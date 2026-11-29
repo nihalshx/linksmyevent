@@ -1,0 +1,48 @@
+{%- assign many_days = content.functions | day_count -%}
+{%- assign dressed = content.functions | where: "dressCode" -%}
+<section class="functions" id="functions">
+  <div class="fn-head">
+    <h2 class="h" data-anim="rise-by-word">{% render 'sections/_words', key: 'functions_heading', content: content %}</h2>
+    <p class="sub">{% render 'sections/_words', key: 'functions_kicker', content: content %}</p>
+    <img class="venue-art" src="{{ 'assets/venue.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy" width="1100" height="665" data-anim="fade-on-scroll">
+  </div>
+  <div class="rib" data-celeste="ribbon" aria-hidden="true"><img src="{{ 'assets/ribbon.webp' | asset_url }}" alt="" loading="lazy"></div>
+  <div class="band band-harlequin">
+    <div class="panel">
+      <img class="crest" src="{{ 'assets/crest.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy">
+      <ol class="tl">
+        {% for fn in content.functions %}
+          <li class="tl-item" id="{{ fn.id }}" data-anim="fade-on-scroll">
+            <p class="tl-time">{{ fn.startsAt | time_local }}</p>
+            <div class="tl-body">
+              {% if many_days > 1 %}<p class="tl-day">{{ fn.startsAt | date_local: "short" }}</p>{% endif %}
+              <h3 class="tl-name">{{ fn.name }}</h3>
+              <p class="tl-where"><span class="sr-only">Where: </span>{{ fn.venueName }}{% if fn.address %}, {{ fn.address }}{% endif %}</p>
+              {% if fn.endsAt %}<p class="tl-until">until {{ fn.endsAt | time_local }}</p>{% endif %}
+              {% if fn.notes %}<p class="tl-notes">{{ fn.notes }}</p>{% endif %}
+              {% assign embed = fn | maps_embed %}
+              {% if embed != "" %}<iframe class="tl-map" src="{{ embed }}" title="Map to {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{% endif %}
+              <p class="tl-actions">
+                <a class="btn btn-main btn-sm" href="{{ fn | maps_directions }}" target="_blank" rel="noopener">Directions</a>
+                <a class="btn btn-soft btn-sm" href="{{ fn | ics_url }}" download>Calendar</a>
+              </p>
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="rib" data-celeste="ribbon" aria-hidden="true"><img src="{{ 'assets/ribbon.webp' | asset_url }}" alt="" loading="lazy"></div>
+  <div class="flock" data-celeste="birds" aria-hidden="true"></div>
+  {% if dressed.size > 0 %}
+    <div class="dress">
+      <h2 class="h" data-anim="rise-by-word">{% render 'sections/_words', key: 'dress_heading', content: content %}</h2>
+      <img class="couple-art" src="{{ 'assets/couple.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy" width="760" height="1163" data-anim="fade-on-scroll">
+      <ul class="dress-list">
+        {% for fn in dressed %}
+          <li data-anim="fade-on-scroll">{% if dressed.size > 1 %}<span class="dress-fn">{{ fn.name }}</span>{% endif %}<span class="dress-code">{{ fn.dressCode }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</section>

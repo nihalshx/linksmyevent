@@ -1,0 +1,13 @@
+<section class="story" id="story">
+  <img class="crest" src="{{ 'assets/crest.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy" data-anim="fade-on-scroll">
+  {% unless content.story.heading %}<p class="kicker">{% render 'sections/_words', key: 'story_kicker', content: content %}</p>{% endunless %}
+  <h2 class="h h-script" data-anim="rise-by-word">{% if content.story.heading %}{{ content.story.heading }}{% else %}{% render 'sections/_words', key: 'story_heading', content: content %}{% endif %}</h2>
+  {% if content.story.photo %}
+    <div class="oval story-oval" data-anim="fade-on-scroll">
+      <div class="oval-photo"><img src="{{ content.story.photo | img: 800 }}" srcset="{{ content.story.photo | img_srcset }}" sizes="300px" alt="{{ content.story.photo.alt }}" width="{{ content.story.photo.w }}" height="{{ content.story.photo.h }}" loading="lazy"></div>
+      <img class="oval-frame" src="{{ 'assets/photo-frame.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy">
+    </div>
+  {% endif %}
+  <p class="story-text" data-anim="fade-on-scroll">{{ content.story.text | escape | newline_to_br | raw }}</p>
+  <img class="divider" src="{{ 'assets/divider.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy">
+</section>

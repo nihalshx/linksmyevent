@@ -1,0 +1,42 @@
+<!doctype html>
+<html {{ page.html_attrs | raw }} style="--paper:url({{ 'assets/paper.webp' | asset_url }});--stripes:url({{ 'assets/stripes.webp' | asset_url }});--harlequin:url({{ 'assets/harlequin.webp' | asset_url }});--birds:url({{ 'assets/birds.webp' | asset_url }});--musicbox:url({{ 'assets/musicbox.webp' | asset_url }})">
+  <head>
+    {{ page.head | raw }}
+    {%- unless runtime.preview %}
+    <link rel="preload" as="image" href="{{ 'assets/curtain.webp' | asset_url }}" fetchpriority="high">
+    <link rel="preload" as="image" href="{{ 'assets/envelope.webp' | asset_url }}" fetchpriority="high">
+    <link rel="preload" as="image" href="{{ 'assets/flap.webp' | asset_url }}">
+    <link rel="preload" as="image" href="{{ 'assets/seal.webp' | asset_url }}">
+    {%- endunless %}
+    <noscript><style>.cel-intro{display:none!important}.page{visibility:visible!important}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- assign i1 = content.people.primary | slice: 0 | upcase -%}
+    {%- assign i2 = content.people.secondary | slice: 0 | upcase -%}
+    <div class="cel-intro" id="cel-intro">
+      <div class="cel-curtain cel-l" aria-hidden="true"><img src="{{ 'assets/curtain.webp' | asset_url }}" alt="" fetchpriority="high"></div>
+      <div class="cel-curtain cel-r" aria-hidden="true"><img src="{{ 'assets/curtain.webp' | asset_url }}" alt="" fetchpriority="high"></div>
+      <img class="cel-valance" src="{{ 'assets/valance.webp' | asset_url }}" alt="" aria-hidden="true">
+      <div class="cel-env-wrap">
+        <div class="cel-env">
+          <img class="cel-env-body" src="{{ 'assets/envelope.webp' | asset_url }}" alt="" fetchpriority="high">
+          <div class="cel-flapgrp">
+            <img class="cel-flap" src="{{ 'assets/flap.webp' | asset_url }}" alt="" fetchpriority="high">
+            <div class="cel-tassel"><img src="{{ 'assets/tassel.webp' | asset_url }}" alt="" data-anim="sway" data-anim-strength="gentle"></div>
+            <button class="cel-seal" type="button">
+              <img src="{{ 'assets/seal.webp' | asset_url }}" alt="" fetchpriority="high">
+              <span class="cel-mono">{{ i1 }}{% if i2 != "" %}<i>&amp;</i>{{ i2 }}{% endif %}</span>
+              <span class="sr-only">Open the invitation</span>
+            </button>
+          </div>
+          <p class="cel-hint"><span class="cel-hint-script">You are invited</span><span class="cel-hint-tap">Tap the seal to open</span></p>
+          <p class="cel-env-names">{{ content.people.primary }}{% if content.people.secondary %} &amp; {{ content.people.secondary }}{% endif %}<span aria-hidden="true"> · </span>{{ content.mainDate | date_local: "short" }}</p>
+        </div>
+      </div>
+    </div>
+    {%- endunless -%}
+    <main class="page">{{ page.sections | raw }}</main>
+    {{ page.scripts | raw }}
+  </body>
+</html>

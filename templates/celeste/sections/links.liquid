@@ -1,0 +1,7 @@
+<section class="links" id="links">
+  <img class="divider" src="{{ 'assets/divider.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy">
+  <ul class="link-pills">
+    {%- for link in content.links -%}{% if link.kind == "whatsapp" %}<li><a class="btn btn-main" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a></li>{% endif %}{%- endfor -%}
+    {%- for link in content.links -%}{% if link.kind != "whatsapp" %}<li><a class="btn btn-soft" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a></li>{% endif %}{%- endfor -%}
+  </ul>
+</section>

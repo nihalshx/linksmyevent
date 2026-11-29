@@ -1,0 +1,23 @@
+{%- assign days = content.mainDate | countdown -%}
+{%- assign first = content.functions.first -%}
+<section class="countdown" id="countdown" aria-label="Countdown">
+  <img class="crest" src="{{ 'assets/crest.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy" data-anim="fade-on-scroll">
+  <h2 class="h" data-anim="rise-by-word">{% render 'sections/_words', key: 'countdown_heading', content: content %}</h2>
+  <p class="sub">{{ content.mainDate | date_local }}</p>
+  {% if days >= 0 %}
+    <div class="cart" data-anim="fade-on-scroll">
+      <img class="cart-art" src="{{ 'assets/cartouche.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy" width="1100" height="370">
+      <div class="cart-in" data-countdown-clock="{{ content | countdown_target }}">
+        <p class="clock-box"><span class="clock-n" data-unit="days">{{ days }}</span><span class="clock-l">days</span></p>
+        <p class="clock-box"><span class="clock-n" data-unit="hours">00</span><span class="clock-l">hours</span></p>
+        <p class="clock-box"><span class="clock-n" data-unit="mins">00</span><span class="clock-l">mins</span></p>
+        <p class="clock-box"><span class="clock-n" data-unit="secs">00</span><span class="clock-l">secs</span></p>
+      </div>
+    </div>
+    <p class="clock-today">{% render 'sections/_words', key: 'countdown_today', content: content %}</p>
+    <p class="note" data-anim="fade-on-scroll">{% render 'sections/_words', key: 'countdown_kicker', content: content %}</p>
+  {% else %}
+    <p class="note">{% render 'sections/_words', key: 'countdown_after', content: content %}</p>
+  {% endif %}
+  {% if first and days >= 0 %}<p class="btns"><a class="btn btn-soft" href="{{ first | ics_url }}" download>Add to calendar</a></p>{% endif %}
+</section>

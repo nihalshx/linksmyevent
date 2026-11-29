@@ -1,0 +1,55 @@
+{
+  "id": "celeste",
+  "name": "Céleste",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": ["french", "rococo", "pastel", "blue", "lace", "swans", "watercolour", "luxury"],
+  "palettes": [
+    {
+      "id": "powder-blue",
+      "name": "Powder blue",
+      "vars": {
+        "--bg": "#F6EEE2",
+        "--ink": "#24324D",
+        "--muted": "#55627A",
+        "--accent": "#3F5A80",
+        "--on-accent": "#FFFFFF",
+        "--soft": "#D6E4F2",
+        "--card": "#FBF6EE",
+        "--card-ink": "#24324D",
+        "--card-muted": "#55627A",
+        "--line": "#C9D6E6",
+        "--gold": "#9C8160",
+        "--petal": "#E8C9C3",
+        "--curtain": "#A9C4E0",
+        "--envelope-bg": "#F6EEE2"
+      }
+    },
+    {
+      "id": "blush",
+      "name": "Blush and ivory",
+      "vars": {
+        "--bg": "#F8EFEA",
+        "--ink": "#3A2A30",
+        "--muted": "#6B5560",
+        "--accent": "#8A4A5A",
+        "--on-accent": "#FFFFFF",
+        "--soft": "#F3DCD6",
+        "--card": "#FFF8F4",
+        "--card-ink": "#3A2A30",
+        "--card-muted": "#6B5560",
+        "--line": "#EAD3CF",
+        "--gold": "#9C7660",
+        "--petal": "#E8C9C3",
+        "--curtain": "#E8C9C3",
+        "--envelope-bg": "#F8EFEA"
+      }
+    }
+  ],
+  "fonts": ["Cormorant Garamond", "Pinyon Script"],
+  "fontQuery": "family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script",
+  "animations": ["fade-on-scroll", "rise-by-word", "twinkle", "sway", "float", "soft-zoom", "falling-petals"],
+  "introAnimations": ["none"],
+  "editable": { "palette": true, "introAnimation": false }
+}

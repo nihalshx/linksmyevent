@@ -1,0 +1,23 @@
+<section class="faq" id="faq">
+  <div class="faq-head">
+    <div class="musicbox" data-anim="float" data-anim-strength="gentle">
+      <img src="{{ 'assets/musicbox.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy" width="560" height="717">
+      <span class="glint" data-celeste="glint" aria-hidden="true"></span>
+      <span class="sparkles" data-anim="twinkle" aria-hidden="true">{% for i in (1..5) %}<i data-star class="m{{ i }}"><svg viewBox="0 0 20 20"><path d="M10 0C11 7 13 9 20 10 13 11 11 13 10 20 9 13 7 11 0 10 7 9 9 7 10 0Z"/></svg></i>{% endfor %}</span>
+    </div>
+    <h2 class="h" data-anim="rise-by-word">{% render 'sections/_words', key: 'faq_heading', content: content %}</h2>
+    <p class="sub">{% render 'sections/_words', key: 'faq_sub', content: content %}</p>
+  </div>
+  <div class="rib" data-celeste="ribbon" aria-hidden="true"><img src="{{ 'assets/ribbon.webp' | asset_url }}" alt="" loading="lazy"></div>
+  <div class="band band-stripes">
+    <div class="faq-card">
+      <img class="lantern" src="{{ 'assets/lantern.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy" width="280" height="685" data-anim="sway">
+      <div class="qa">
+        {% for item in content.faq %}
+          <details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="rib" data-celeste="ribbon" aria-hidden="true"><img src="{{ 'assets/ribbon.webp' | asset_url }}" alt="" loading="lazy"></div>
+</section>

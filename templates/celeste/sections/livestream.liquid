@@ -1,0 +1,10 @@
+<section class="livestream" id="livestream">
+  <div class="gift" data-anim="fade-on-scroll">
+    <img class="gift-art" src="{{ 'assets/gift-frame.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy" width="860" height="1322">
+    <div class="gift-in">
+      <h2 class="h-script">{% render 'sections/_words', key: 'live_heading', content: content %}</h2>
+      <p>Join us live from wherever you are.</p>
+      <a class="btn btn-main" href="{{ content.livestream.url }}" target="_blank" rel="noopener">{{ content.livestream.label | default: "Watch live" }}</a>
+    </div>
+  </div>
+</section>

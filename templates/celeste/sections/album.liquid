@@ -1,0 +1,23 @@
+<section class="album" id="album">
+  <img class="album-valance" src="{{ 'assets/valance.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy">
+  <h2 class="h h-script" data-anim="rise-by-word">{% render 'sections/_words', key: 'album_heading', content: content %}</h2>
+  <div class="sheer-stage" data-celeste="sheer">
+    <div class="oval">
+      <div class="oval-photo" data-celeste="slides">
+        {% for photo in content.album.photos limit: 6 %}
+          <img class="slide{% if forloop.first %} is-on{% endif %}" src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="320px" alt="{{ photo.alt }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async">
+        {% endfor %}
+      </div>
+      <img class="oval-frame" src="{{ 'assets/photo-frame.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy">
+    </div>
+    <div class="sheer sheer-l" aria-hidden="true"><img src="{{ 'assets/sheer.webp' | asset_url }}" alt="" loading="lazy"></div>
+    <div class="sheer sheer-r" aria-hidden="true"><img src="{{ 'assets/sheer.webp' | asset_url }}" alt="" loading="lazy"></div>
+  </div>
+  {% if content.album.photos.size > 1 %}
+    <ul class="album-grid">
+      {% for photo in content.album.photos %}
+        <li class="album-item" data-anim="fade-on-scroll"><img src="{{ photo | img: 400 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 500px) 200px, 45vw" alt="{{ photo.alt }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async"></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</section>

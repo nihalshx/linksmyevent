@@ -1,0 +1,29 @@
+{%- assign people = content.people -%}
+{%- assign name_len = people.primary.size | plus: people.secondary.size -%}
+<header class="cover" id="cover">
+  <img class="cover-valance" src="{{ 'assets/valance.webp' | asset_url }}" alt="" aria-hidden="true">
+  <span class="petal-host" data-anim="falling-petals" data-anim-strength="gentle" data-anim-delay="3" aria-hidden="true"></span>
+  <div class="cover-frame">
+    <img class="cover-art" src="{{ 'assets/cover-frame.webp' | asset_url }}" alt="" width="1000" height="1488" fetchpriority="low">
+    <span class="sparkles" data-anim="twinkle" aria-hidden="true">{% for i in (1..7) %}<i data-star class="s{{ i }}"><svg viewBox="0 0 20 20"><path d="M10 0C11 7 13 9 20 10 13 11 11 13 10 20 9 13 7 11 0 10 7 9 9 7 10 0Z"/></svg></i>{% endfor %}</span>
+    <div class="cover-in">
+      <p class="cover-kicker">{% render 'sections/_words', key: 'cover_kicker', content: content %}</p>
+      <h1 class="cover-names{% if name_len > 18 %} is-long{% endif %}{% if name_len > 30 %} is-longer{% endif %}" data-anim="rise-by-word" data-anim-delay="0.4">{{ people.primary }}{% if people.secondary %} <span class="amp">&amp;</span> {{ people.secondary }}{% endif %}</h1>
+      <p class="cover-date">{{ content.mainDate | date_local }}</p>
+      {% if content.city %}<p class="cover-place">{{ content.city }}</p>{% endif %}
+    </div>
+  </div>
+  {% if people.hosts %}<p class="cover-hosts" data-anim="fade-on-scroll">{{ people.hosts }}</p>{% endif %}
+  {% if content.cover.tagline %}<p class="cover-tagline" data-anim="fade-on-scroll">{{ content.cover.tagline }}</p>{% endif %}
+  {% if content.cover.photo %}
+    <div class="sheer-stage" data-celeste="sheer">
+      <div class="oval">
+        <div class="oval-photo"><img src="{{ content.cover.photo | img: 800 }}" srcset="{{ content.cover.photo | img_srcset }}" sizes="320px" alt="{{ content.cover.photo.alt }}" width="{{ content.cover.photo.w }}" height="{{ content.cover.photo.h }}" data-anim="soft-zoom" data-anim-strength="gentle"></div>
+        <img class="oval-frame" src="{{ 'assets/photo-frame.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy" fetchpriority="low">
+      </div>
+      <div class="sheer sheer-l" aria-hidden="true"><img src="{{ 'assets/sheer.webp' | asset_url }}" alt="" loading="lazy" fetchpriority="low"></div>
+      <div class="sheer sheer-r" aria-hidden="true"><img src="{{ 'assets/sheer.webp' | asset_url }}" alt="" loading="lazy" fetchpriority="low"></div>
+    </div>
+  {% endif %}
+  <span class="scroll-cue" aria-hidden="true">Scroll<span></span></span>
+</header>

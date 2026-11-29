@@ -82,15 +82,18 @@ Designed = on the canvas now. To design = Claude Code builds from these rules an
 | Settings, plan & billing, co-editors, domain, stats | To design (phase 2) |
 
 ### Event page templates (`templates/`)
-No designs yet: on 29 Nov 2026 the owner removed the eleven earlier designs to start fresh with their own
-(the old ones are in git history, before commit "chore(templates): remove the eleven designs"). Until the
-new designs are built, every page uses the built-in **Simple** design (`packages/template-kit/template`, id
-`starter`). New designs go in `templates/<id>/`; the shared sections in `packages/template-kit/family/` are
-there to reuse (`pnpm template:family`). Free or premium is chosen in admin (Designs), not in code.
+On 29 Nov 2026 the owner removed the eleven earlier designs to start fresh with their own (the old ones are
+in git history, before commit "chore(templates): remove the eleven designs"). New pages start on the built-in
+**Simple** design (`packages/template-kit/template`, id `starter`) until starting designs are picked from the
+new ones. New designs go in `templates/<id>/`; the shared sections in `packages/template-kit/family/` are
+there to reuse (`pnpm template:family`). Free or premium is chosen in admin (Designs), not in code. Free
+designs must weigh under 1 MB, premium designs under 2 MB. The owner's notes for each design and what was
+changed to build it: `docs/design/templates/<id>.md`.
 
 | Template | Made for | Tier | Status |
 | --- | --- | --- | --- |
 | Simple (built in) | every occasion | free | Built |
+| Céleste (`celeste`): envelope and silk curtains, lace frames, swans; Powder blue, Blush and ivory | wedding, engagement, anniversary | premium | Built (owner's design, 29 Nov 2026) |
 
 ### Studio (`apps/studio`)
 | Screen | Status |

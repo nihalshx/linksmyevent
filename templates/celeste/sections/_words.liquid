@@ -1,0 +1,21 @@
+{%- assign d = content.functions | day_count -%}
+{%- case key -%}
+{%- when "cover_kicker" -%}{% if content.occasion == "engagement" %}We are getting engaged{% elsif content.occasion == "anniversary" %}We are celebrating{% else %}We are getting married{% endif %}
+{%- when "countdown_heading" -%}Save the date
+{%- when "countdown_kicker" -%}{% if content.occasion == "engagement" %}The countdown to our engagement has begun.{% elsif content.occasion == "anniversary" %}The countdown to our anniversary has begun.{% else %}The countdown to our favourite day has begun.{% endif %}
+{%- when "countdown_today" -%}Today is the day
+{%- when "countdown_after" -%}Thank you for celebrating with us
+{%- when "functions_kicker" -%}{% if d <= 1 %}the order of the day{% else %}{{ d | number_words }} days of celebration{% endif %}
+{%- when "functions_heading" -%}{% if d <= 1 %}Our wedding day{% else %}The celebrations{% endif %}
+{%- when "dress_heading" -%}Dress code
+{%- when "story_kicker" -%}Our big day
+{%- when "story_heading" -%}Our story
+{%- when "album_heading" -%}Moments
+{%- when "rsvp_heading" -%}RSVP
+{%- when "rsvp_sub" -%}we can’t wait to celebrate with you
+{%- when "faq_heading" -%}Good to know
+{%- when "faq_sub" -%}a few little details
+{%- when "live_heading" -%}Watching from far away?
+{%- when "footer_title" -%}{{ content.people.primary }}{% if content.people.secondary %} &amp; {{ content.people.secondary }}{% endif %}
+{%- when "footer_line" -%}with love,
+{%- endcase -%}
