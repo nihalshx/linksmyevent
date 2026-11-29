@@ -223,17 +223,21 @@ export function checkWeight(
   for (const [name, html] of pages) {
     let bytes = gzipSync(html).length + runtimeGzip + bundle.manifest.fonts.length * FONT_ESTIMATE
     if (bundle.files['script.js']) bytes += gzipSync(bundle.files['script.js']).length
+    // Each file counts once, however often the page uses it: the phone downloads it once.
+    const counted = new Set<string>()
     for (const m of html.matchAll(/<img\b[^>]*\ssrc="([^"]+)"/g)) {
       const photo = m[1]!.match(/\/_m\/[^/]+\/(med_[\w-]+)\/(\d+)\.webp/)
-      const asset = m[1]!.match(/\/_t\/[^/]+\/(assets\/[^"?]+)/)
-      if (photo && existsSync(join(PHOTOS_DIR, photo[1]!, `${photo[2]}.webp`)))
-        bytes += readFileSync(join(PHOTOS_DIR, photo[1]!, `${photo[2]}.webp`)).length
-      else if (asset && bundle.assets[asset[1]!])
-        bytes += Math.ceil((bundle.assets[asset[1]!]!.base64.length * 3) / 4)
+      if (!photo || counted.has(`${photo[1]}/${photo[2]}`)) continue
+      counted.add(`${photo[1]}/${photo[2]}`)
+      const file = join(PHOTOS_DIR, photo[1]!, `${photo[2]}.webp`)
+      if (existsSync(file)) bytes += readFileSync(file).length
     }
-    for (const m of html.matchAll(/\/_t\/[^/"]+\/(assets\/[^"')\s]+)/g)) {
+    // The design's own images: <img>, CSS backgrounds and preloads.
+    for (const m of html.matchAll(/\/_t\/[^/"]+\/(assets\/[^"')\s?]+)/g)) {
       const a = bundle.assets[m[1]!]
-      if (a && !html.includes(`src="/_t/`)) bytes += Math.ceil((a.base64.length * 3) / 4)
+      if (!a || counted.has(m[1]!)) continue
+      counted.add(m[1]!)
+      bytes += Math.ceil((a.base64.length * 3) / 4)
     }
     const kb = Math.round(bytes / 1024)
     heaviest = Math.max(heaviest, kb)

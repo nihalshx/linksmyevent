@@ -90,19 +90,19 @@ describe('template checker (phone width)', () => {
 })
 
 describe('template checker (page weight follows free or premium)', () => {
-  /** The starter with one 1.3 MB image on the cover, marked free or premium. */
-  async function heavy(tier: 'free' | 'premium') {
+  /** The starter with one big image on the cover (`times` times), marked free or premium. */
+  async function heavy(tier: 'free' | 'premium', kb = 1300, times = 1) {
     const { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } = await import('node:fs')
     const { tmpdir } = await import('node:os')
     const dir = mkdtempSync(join(tmpdir(), 'lme-heavy-'))
     cpSync(join(root, 'packages/template-kit/template'), dir, { recursive: true })
     mkdirSync(join(dir, 'assets'), { recursive: true })
-    writeFileSync(join(dir, 'assets/big.webp'), Buffer.alloc(1300 * 1024, 7))
+    writeFileSync(join(dir, 'assets/big.webp'), Buffer.alloc(kb * 1024, 7))
     const cover = join(dir, 'sections/cover.liquid')
     writeFileSync(
       cover,
       readFileSync(cover, 'utf8') +
-        `<img src="{{ 'assets/big.webp' | asset_url }}" alt="" width="10" height="10">`,
+        `<img src="{{ 'assets/big.webp' | asset_url }}" alt="" width="10" height="10">`.repeat(times),
     )
     const manifest = JSON.parse(readFileSync(join(dir, 'template.json'), 'utf8'))
     writeFileSync(join(dir, 'template.json'), JSON.stringify({ ...manifest, tier }))
@@ -115,6 +115,12 @@ describe('template checker (page weight follows free or premium)', () => {
     const free = await heavy('free')
     expect(free.checks.find((c) => c.id === 6)?.status).toBe('fail')
     expect(messages(free, 6)).toContain('limit 1024 KB for free designs')
+  })
+
+  it('counts an image used twice once, as the phone downloads it once', async () => {
+    const free = await heavy('free', 600, 2)
+    expect(free.checks.find((c) => c.id === 6)?.status).not.toBe('fail')
+    expect(free.weightKb).toBeLessThan(1000)
   })
 
   it('records the heaviest page in the report', async () => {
