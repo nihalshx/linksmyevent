@@ -4,7 +4,8 @@
   "type": "module",
   "description": "Starter kit for the design team: base template, bundler, preview server and the template checker.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts"
   },
   "bin": {
     "lme-template": "./src/cli.ts"

@@ -1,6 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { gzipSync } from 'node:zlib'
+import type { EventContent } from '@linksmyevent/content'
 import { PRESET_IDS } from '@linksmyevent/motion/ids'
 import {
   REQUIRED_FILES,
@@ -9,9 +7,8 @@ import {
   type TemplateBundle,
 } from '@linksmyevent/renderer'
 import { Liquid } from 'liquidjs'
-import { buildBundle } from '../bundle'
+import { bundleFromFiles, textOf, type DesignFiles } from '../bundle-core'
 import { renderLocal } from '../local-render'
-import { PHOTOS_DIR, loadSample, sampleNames } from '../samples'
 import { TEXT_PAIRS, contrast } from './contrast'
 import { result, type CheckResult } from './types'
 import { checkVariables } from './variables'
@@ -25,14 +22,13 @@ const ALLOWED_IFRAME = [
 const ALLOWED_STYLESHEET = /^https:\/\/fonts\.googleapis\.com\//
 
 /** 1. template.json is valid and every required file exists. Returns the bundle when it can be built. */
-export function checkPackage(dir: string): { check: CheckResult; bundle: TemplateBundle | null } {
+export function checkPackage(files: DesignFiles): { check: CheckResult; bundle: TemplateBundle | null } {
   const problems: string[] = []
-  for (const f of REQUIRED_FILES) if (!existsSync(join(dir, f))) problems.push(`Missing ${f}`)
-  if (existsSync(join(dir, 'template.json'))) {
+  for (const f of REQUIRED_FILES) if (!files[f]) problems.push(`Missing ${f}`)
+  const manifest = files['template.json']
+  if (manifest) {
     try {
-      const parsed = TemplateManifestSchema.safeParse(
-        JSON.parse(readFileSync(join(dir, 'template.json'), 'utf8')),
-      )
+      const parsed = TemplateManifestSchema.safeParse(JSON.parse(textOf(manifest)))
       if (!parsed.success) {
         for (const issue of parsed.error.issues)
           problems.push(`template.json ${issue.path.join('.') || '(root)'}: ${issue.message}`)
@@ -42,15 +38,15 @@ export function checkPackage(dir: string): { check: CheckResult; bundle: Templat
     }
   }
   // Free pages carry the badge (docs/03-template-spec.md); every footer must be able to show it.
-  const footer = join(dir, 'sections', 'footer.liquid')
-  if (existsSync(footer) && !readFileSync(footer, 'utf8').includes('runtime.showBadge'))
+  const footer = files['sections/footer.liquid']
+  if (footer && !textOf(footer).includes('runtime.showBadge'))
     problems.push(
       'sections/footer.liquid must show the “Made with Linksmyevent” badge when runtime.showBadge is true',
     )
   let bundle: TemplateBundle | null = null
   if (!problems.length) {
     try {
-      bundle = buildBundle(dir)
+      bundle = bundleFromFiles(files)
     } catch (err) {
       problems.push(`Could not read the template: ${err instanceof Error ? err.message : String(err)}`)
     }
@@ -59,13 +55,16 @@ export function checkPackage(dir: string): { check: CheckResult; bundle: Templat
 }
 
 /** 2. Renders without errors against every sample file (with and without a Maps key). */
-export function checkRenders(bundle: TemplateBundle): { check: CheckResult; pages: Map<string, string> } {
+export function checkRenders(
+  bundle: TemplateBundle,
+  samples: Record<string, EventContent>,
+): { check: CheckResult; pages: Map<string, string> } {
   const problems: string[] = []
   const pages = new Map<string, string>()
   clearTemplateCache()
-  for (const name of sampleNames()) {
+  for (const name of Object.keys(samples).sort()) {
     try {
-      const content = loadSample(name)
+      const content = samples[name]!
       const html = renderLocal(bundle, content, { origin: 'http://localhost', intro: true })
       if (!html.includes('</html>')) problems.push(`${name}: the page does not end with </html>`)
       for (const section of content.sections.filter((s) => s.enabled)) {
@@ -209,11 +208,18 @@ export const WEIGHT_LIMITS = {
   premium: { limit: 2048, warn: 1640 },
 } as const
 
-export function checkWeight(
+/** Bytes after gzip, the way the page is sent (CompressionStream: Node and Workers both have it). */
+export async function gzipSize(text: string): Promise<number> {
+  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))
+  return (await new Response(stream).arrayBuffer()).byteLength
+}
+
+export async function checkWeight(
   bundle: TemplateBundle,
   pages: Map<string, string>,
   runtimeGzip: number,
-): { check: CheckResult; weightKb: number } {
+  photoBytes: (id: string, width: number) => number,
+): Promise<{ check: CheckResult; weightKb: number }> {
   const problems: string[] = []
   const warnings: string[] = []
   const tier = bundle.manifest.tier === 'premium' ? 'premium' : 'free'
@@ -221,16 +227,15 @@ export function checkWeight(
   let heaviest = 0
   const FONT_ESTIMATE = 40 * 1024
   for (const [name, html] of pages) {
-    let bytes = gzipSync(html).length + runtimeGzip + bundle.manifest.fonts.length * FONT_ESTIMATE
-    if (bundle.files['script.js']) bytes += gzipSync(bundle.files['script.js']).length
+    let bytes = (await gzipSize(html)) + runtimeGzip + bundle.manifest.fonts.length * FONT_ESTIMATE
+    if (bundle.files['script.js']) bytes += await gzipSize(bundle.files['script.js'])
     // Each file counts once, however often the page uses it: the phone downloads it once.
     const counted = new Set<string>()
     for (const m of html.matchAll(/<img\b[^>]*\ssrc="([^"]+)"/g)) {
       const photo = m[1]!.match(/\/_m\/[^/]+\/(med_[\w-]+)\/(\d+)\.webp/)
       if (!photo || counted.has(`${photo[1]}/${photo[2]}`)) continue
       counted.add(`${photo[1]}/${photo[2]}`)
-      const file = join(PHOTOS_DIR, photo[1]!, `${photo[2]}.webp`)
-      if (existsSync(file)) bytes += readFileSync(file).length
+      bytes += photoBytes(photo[1]!, Number(photo[2]))
     }
     // The design's own images: <img>, CSS backgrounds and preloads.
     for (const m of html.matchAll(/\/_t\/[^/"]+\/(assets\/[^"')\s?]+)/g)) {
@@ -245,7 +250,7 @@ export function checkWeight(
     else if (kb > warn)
       warnings.push(`${name}: about ${kb} KB (warning above ${warn} KB for ${tier} designs)`)
   }
-  const largest = Math.max(...[...pages.values()].map((h) => gzipSync(h).length))
+  const largest = Math.max(...(await Promise.all([...pages.values()].map(gzipSize))))
   return {
     check: result(
       6,

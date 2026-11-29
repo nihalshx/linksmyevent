@@ -1,15 +1,11 @@
+import { existsSync, statSync } from 'node:fs'
+import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
+import { readDirFiles } from '../bundle'
 import { pageScript } from '../preview'
+import { PHOTOS_DIR, loadSample, sampleNames } from '../samples'
 import { browserChecks } from './browser'
-import {
-  checkAnimations,
-  checkContrast,
-  checkPackage,
-  checkRenders,
-  checkSafety,
-  checkTemplateVariables,
-  checkWeight,
-} from './static'
+import { checkFiles } from './core'
 import type { CheckReport, CheckResult } from './types'
 
 export type { CheckReport, CheckResult } from './types'
@@ -19,28 +15,18 @@ export async function checkTemplate(
   dir: string,
   options: { lighthouse?: boolean; browser?: boolean } = {},
 ): Promise<CheckReport> {
-  const checks: CheckResult[] = []
-  let weightKb: number | undefined
-  const { check, bundle } = checkPackage(dir)
-  checks.push(check)
-  if (bundle) {
-    const renders = checkRenders(bundle)
-    checks.push(renders.check)
-    checks.push(checkTemplateVariables(bundle))
-    checks.push(checkSafety(bundle, renders.pages))
-    checks.push(checkAnimations(bundle))
-    const scripts = await pageScript()
-    const weight = checkWeight(
-      bundle,
-      renders.pages,
-      gzipSync(scripts.page).length + gzipSync(scripts.motion).length,
-    )
-    checks.push(weight.check)
-    weightKb = weight.weightKb
-    checks.push(checkContrast(bundle))
-    if (options.browser !== false && renders.check.status !== 'fail') {
-      checks.push(...(await browserChecks(dir, { lighthouse: options.lighthouse !== false })))
-    }
+  const scripts = await pageScript()
+  const samples = Object.fromEntries(sampleNames().map((name) => [name, loadSample(name)]))
+  const photoBytes = (id: string, width: number) => {
+    const file = join(PHOTOS_DIR, id, `${width}.webp`)
+    return existsSync(file) ? statSync(file).size : 0
+  }
+  const runtimeGzip = gzipSync(scripts.page).length + gzipSync(scripts.motion).length
+  const core = await checkFiles(readDirFiles(dir), { samples, photoBytes, runtimeGzip })
+  const checks: CheckResult[] = [...core.checks]
+  const { bundle, weightKb } = core
+  if (bundle && options.browser !== false && core.rendersOk) {
+    checks.push(...(await browserChecks(dir, { lighthouse: options.lighthouse !== false })))
   }
   checks.sort((a, b) => a.id - b.id)
   return {
