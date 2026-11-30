@@ -5,8 +5,11 @@
  * A couple makes a page live, adds two guests in two groups, filters and reminds by group, adds the
  * messy 300-row Excel file, and downloads the guest list and the caterer's headcount.
  */
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { chromium } from 'playwright'
+import { checkLook } from './lib/look.mjs'
 
 const APP = process.env.APP_URL ?? 'http://localhost:5173'
 const LOG = process.env.API_LOG
@@ -106,9 +109,51 @@ try {
   await page.keyboard.press('Escape')
   step('groups: chips with counts, the list and reminders follow the group, the field suggests groups')
 
-  // (Task 5 adds "Add many"; Task 6 adds "Download".)
-  void fixture
-  void expected
+  // ---- add many: from the messy Excel file ----
+  const counts = expected.counts
+  // Lakshmi and Ravi above share the file's first and third numbers.
+  const adds = counts.uniqueAdds - 2
+  const onList = counts.inFileRepeats + 2
+  await page.goto(`${APP}/guests`)
+  await page.getByRole('link', { name: 'Add many' }).click()
+  await page.waitForURL(/\/guests\/add/)
+  if (await page.getByRole('button', { name: 'From my phone’s contacts' }).count())
+    fail('the contacts choice shows where the browser cannot pick contacts')
+  const dir = mkdtempSync(join(tmpdir(), 'lme-import-'))
+  writeFileSync(join(dir, 'old.xls'), Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0, 0, 0]))
+  await page.getByLabel('Excel or CSV file').setInputFiles(join(dir, 'old.xls'))
+  await page
+    .getByText('This is an old Excel file. Save it as .xlsx or CSV and try again.')
+    .waitFor({ timeout: 5000 })
+    .catch(() => fail('an .xls file is not explained'))
+  await page.getByLabel('Excel or CSV file').setInputFiles(fixture)
+  await page.getByRole('heading', { name: 'Which column is which?' }).waitFor()
+  const picked = async (label) =>
+    page.getByLabel(label, { exact: true }).evaluate((s) => s.options[s.selectedIndex].text)
+  for (const [label, column] of [
+    ['Name', 'Guest Name'],
+    ['Phone', 'Mobile No.'],
+    ['How many people', 'No. of guests'],
+    ['Group', 'Side'],
+  ])
+    if ((await picked(label)) !== column) fail(`${label} is set to "${await picked(label)}", not "${column}"`)
+  for (const p of await checkLook(page, 'add many: columns')) fail(p)
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByText(`${adds} guests to add`).waitFor({ timeout: 15000 })
+  for (const words of [`${onList} already on your list`, `${counts.unreadablePhones} numbers we couldn’t read`])
+    if (!(await page.getByText(words, { exact: false }).count())) fail(`the check screen does not say "${words}"`)
+  for (const p of await checkLook(page, 'add many: check')) fail(p)
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/add-many-check.png`, fullPage: true })
+  await page.getByRole('button', { name: `Add ${adds} guests` }).click()
+  await page.waitForURL(/\/guests$/)
+  await page.getByText(`${adds} guests added`).waitFor({ timeout: 15000 })
+  await page
+    .getByText(`in ${adds + 2} families`)
+    .waitFor({ timeout: 5000 })
+    .catch(() => fail('the guest count is wrong after adding many'))
+  step(`added ${adds} guests from the messy Excel file; ${onList} already on the list skipped`)
+
+  // (Task 6 adds "Download".)
 } catch (err) {
   fail(err instanceof Error ? err.message : String(err))
   await page.screenshot({ path: `${root}.wrangler/guest-import-failure.png`, fullPage: true }).catch(() => {})

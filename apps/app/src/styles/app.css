@@ -1926,3 +1926,28 @@
     font-size: 1.875rem;
   }
 }
+
+/* Add many guests (task 2.7) */
+.add-many .back-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.add-many .file-btn {
+  cursor: pointer;
+}
+.add-many .file-btn:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.add-many .check-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 22px;
+}
+.add-many .check-list li span {
+  display: block;
+  margin-top: 2px;
+}

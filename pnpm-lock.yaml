@@ -123,6 +123,9 @@ importers:
       '@linksmyevent/monitoring':
         specifier: workspace:*
         version: link:../../packages/monitoring
+      '@linksmyevent/sheets':
+        specifier: workspace:*
+        version: link:../../packages/sheets
       '@linksmyevent/ui':
         specifier: workspace:*
         version: link:../../packages/ui

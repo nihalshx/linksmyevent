@@ -15,6 +15,7 @@ import './styles/app.css'
 // Screens load when first opened, so the first screen stays small.
 const Setup = lazy(() => import('./routes/setup/Setup'))
 const Guests = lazy(() => import('./routes/Guests'))
+const AddGuests = lazy(() => import('./routes/AddGuests'))
 const MyPage = lazy(() => import('./routes/MyPage'))
 const EditSection = lazy(() => import('./routes/EditSection'))
 const Photos = lazy(() => import('./routes/Photos'))
@@ -47,6 +48,7 @@ const router = createBrowserRouter([
             children: [
               { index: true, element: <Home /> },
               { path: '/guests', element: page(<Guests />) },
+              { path: '/guests/add', element: page(<AddGuests />) },
               { path: '/page', element: page(<MyPage />) },
               { path: '/page/:section', element: page(<EditSection />) },
               { path: '/photos', element: page(<Photos />) },

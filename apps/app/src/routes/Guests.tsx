@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import {
   Empty,
   errorMessage,
@@ -295,10 +295,15 @@ export default function Guests() {
               : `${people} ${people === 1 ? 'person' : 'people'} in ${guests.length} ${guests.length === 1 ? 'family' : 'families'}`}
           </p>
         </div>
-        <button type="button" className="btn btn-primary add-guest" onClick={() => setEditing({})}>
-          <Icon name="plus" />
-          Add guest
-        </button>
+        <div className="row head-actions">
+          <Link className="btn btn-secondary" to="/guests/add">
+            <Icon name="upload" /> Add many
+          </Link>
+          <button type="button" className="btn btn-primary add-guest" onClick={() => setEditing({})}>
+            <Icon name="plus" />
+            Add guest
+          </button>
+        </div>
       </header>
 
       {reminding && waitingWithPhone.length > 0 && (

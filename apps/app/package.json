@@ -17,6 +17,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@linksmyevent/content": "workspace:*",
     "@linksmyevent/monitoring": "workspace:*",
+    "@linksmyevent/sheets": "workspace:*",
     "@linksmyevent/ui": "workspace:*",
     "@sentry/react": "11.19.0",
     "@tanstack/react-query": "^5.108.4",
