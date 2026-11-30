@@ -54,7 +54,7 @@ export function Blocked({ error }: { error: unknown }) {
           <h1>{code === 'not_staff' ? 'This is for our team' : 'You can’t open this yet'}</h1>
           <p className="muted">
             {code === 'not_staff'
-              ? 'This account isn’t on the Linksmyevent team. Making a page? Use app.linksmyevent.com.'
+              ? 'This account isn’t on the Linksmyevent team. Making a page? Use linksmyevent.com/account.'
               : error instanceof ApiError
                 ? error.message
                 : 'Something went wrong. Please try again.'}

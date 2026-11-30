@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { testApi } from './helpers'
+import { APP, testApi } from './helpers'
 
 const json = async (res: Response) => (await res.json()) as any
 
@@ -42,6 +42,8 @@ describe('“Your page is live” email (task 1.24)', () => {
     expect(mail.html).toContain(`href="${live.url}"`)
     expect(mail.html).toContain('https://wa.me/?text=')
     expect(mail.html).toContain('Priya &amp; Rahul') // the title is escaped in the HTML
+    // Replies are seen in the account, which lives on the website at /account (build roadmap Part 1).
+    expect(mail.html).toContain(`href="${APP}/account"`)
 
     await couple.post(`/v1/events/${event.id}/publish`)
     expect(api.outbox).toHaveLength(before + 1) // publishing again: no second email

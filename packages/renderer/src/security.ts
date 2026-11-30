@@ -19,8 +19,9 @@ export const EVENT_PAGE_CSP = [
   "base-uri 'none'",
   "form-action 'self'",
   "object-src 'none'",
-  // The couple app's preview, and admin's review of an uploaded design (spec 2026-11-29-studio-upload).
-  "frame-ancestors 'self' https://app.linksmyevent.com https://app.staging.linksmyevent.com http://localhost:5173 https://admin.linksmyevent.com https://admin.staging.linksmyevent.com http://localhost:5174",
+  // The account's preview (on the website, build roadmap Part 1), and admin's review of an uploaded
+  // design (spec 2026-11-29-studio-upload).
+  "frame-ancestors 'self' https://linksmyevent.com https://staging.linksmyevent.com http://localhost:5173 https://admin.linksmyevent.com https://admin.staging.linksmyevent.com http://localhost:5174",
 ].join('; ')
 
 export function eventPageHeaders(): Record<string, string> {

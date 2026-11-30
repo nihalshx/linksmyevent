@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { createApp } from '../src/app'
 
@@ -32,5 +33,34 @@ describe('api', () => {
       env,
     )
     expect(res.status).not.toBe(403) // not blocked by the origin check (the body is empty, so 400)
+  })
+
+  // The account lives on the website (build roadmap Part 1): its origin is the website's.
+  describe('the account on the website', () => {
+    const site = { ENVIRONMENT: 'dev', APP_ORIGIN: 'https://linksmyevent.com' } as never
+    it('accepts signed-in writes from the website', async () => {
+      const res = await createApp().request(
+        '/v1/events',
+        { method: 'POST', headers: { origin: 'https://linksmyevent.com' } },
+        site,
+      )
+      expect(res.status).not.toBe(403) // past the origin check (no session, so 401)
+    })
+    it('refuses them from the old app address', async () => {
+      const res = await createApp().request(
+        '/v1/events',
+        { method: 'POST', headers: { origin: 'https://app.linksmyevent.com' } },
+        site,
+      )
+      expect(res.status).toBe(403)
+      expect(((await res.json()) as { error: { code: string } }).error.code).toBe('bad_origin')
+    })
+    it('is configured for staging and production', () => {
+      const toml = readFileSync(new URL('../wrangler.toml', import.meta.url), 'utf8')
+      const origin = (env: string) =>
+        toml.split(`[env.${env}.vars]`)[1]!.match(/^APP_ORIGIN = "([^"]+)"/m)![1]
+      expect(origin('staging')).toBe('https://staging.linksmyevent.com')
+      expect(origin('production')).toBe('https://linksmyevent.com')
+    })
   })
 })

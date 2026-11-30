@@ -41,7 +41,7 @@ import {
 } from '@linksmyevent/renderer'
 import * as Sentry from '@sentry/cloudflare'
 import type { Context, Hono } from 'hono'
-import { pageLiveEmail, type SendEmail } from '../email'
+import { accountLink, pageLiveEmail, type SendEmail } from '../email'
 import { z } from 'zod'
 import type { AppEnv } from '../app'
 import type { Env } from '../env'
@@ -355,7 +355,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       const url = eventUrl(c.env, row.event.slug)
       const mail = sendEmail(
         c.env,
-        pageLiveEmail(c.get('user').email, content.title, url, c.env.APP_ORIGIN),
+        pageLiveEmail(c.get('user').email, content.title, url, accountLink(c.env)),
       ).catch((error: unknown) => {
         Sentry.captureException(error)
         console.error('page_live_email_failed', row.event.id)

@@ -258,6 +258,19 @@ describe('security headers', () => {
     expect(EVENT_PAGE_CSP).toContain("default-src 'none'")
     expect(EVENT_PAGE_CSP).not.toContain('unsafe-eval')
   })
+  // The account shares linksmyevent.com with event pages by path (build roadmap Part 1), so a page must
+  // never run inline or eval'd script.
+  it('never lets a page run inline or eval-ed script', () => {
+    const scriptSrc = EVENT_PAGE_CSP.split(';').find((d) => d.trim().startsWith('script-src'))!
+    expect(scriptSrc).not.toContain("'unsafe-inline'")
+    expect(scriptSrc).not.toContain("'unsafe-eval'")
+  })
+  it('lets the account on the website frame a page for its preview', () => {
+    const ancestors = EVENT_PAGE_CSP.split(';').find((d) => d.trim().startsWith('frame-ancestors'))!
+    expect(ancestors).toContain(' https://linksmyevent.com')
+    expect(ancestors).toContain(' https://staging.linksmyevent.com')
+    expect(ancestors).not.toContain('app.')
+  })
 })
 
 describe('years together (Forever)', () => {

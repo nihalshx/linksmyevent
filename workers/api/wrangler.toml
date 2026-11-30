@@ -66,7 +66,7 @@ routes = [{ pattern = "api.staging.linksmyevent.com", custom_domain = true }]
 
 [env.staging.vars]
 ENVIRONMENT = "staging"
-APP_ORIGIN = "https://app.staging.linksmyevent.com"
+APP_ORIGIN = "https://staging.linksmyevent.com"
 ADMIN_ORIGIN = "https://admin.staging.linksmyevent.com"
 ACCESS_TEAM_DOMAIN = "dark-flower-9309.cloudflareaccess.com"
 ACCESS_AUD = "8de84d868f470298a4998ad17ad357147b08580c8c990aaaf9241b9767224abe" # Access application "Linksmyevent staging"
@@ -114,7 +114,7 @@ routes = [{ pattern = "api.linksmyevent.com", custom_domain = true }]
 
 [env.production.vars]
 ENVIRONMENT = "production"
-APP_ORIGIN = "https://app.linksmyevent.com"
+APP_ORIGIN = "https://linksmyevent.com"
 ADMIN_ORIGIN = "https://admin.linksmyevent.com"
 ACCESS_TEAM_DOMAIN = "dark-flower-9309.cloudflareaccess.com"
 ACCESS_AUD = "c99891d5eae110cb73a581b779323555d4e2d10dd0fe3f09b164849a388e0641" # Access application "Linksmyevent admin"

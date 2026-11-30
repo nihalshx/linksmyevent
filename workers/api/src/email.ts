@@ -109,6 +109,9 @@ export function pageRestoredEmail(to: string, title: string, live: boolean): Ema
 }
 
 /** The first time a page goes live (task 1.24): the link, one tap to share it, where replies show up. */
+/** A link into the couple's account, which lives on the website at /account (build roadmap Part 1). */
+export const accountLink = (env: { APP_ORIGIN: string }, path = '') => `${env.APP_ORIGIN}/account${path}`
+
 export function pageLiveEmail(to: string, title: string, url: string, appUrl: string): Email {
   const share = `https://wa.me/?text=${encodeURIComponent(`${title}\n${url}`)}`
   return noteEmail(
