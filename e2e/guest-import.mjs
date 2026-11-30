@@ -228,7 +228,7 @@ try {
       .locator(sel)
       .first()
       .evaluate((el) => getComputedStyle(el).display !== 'none')
-  if (await shown('.tabbar')) fail('the tab bar prints')
+  if ((await shown('.site-header')) || (await shown('.account-bar'))) fail('the header or tabs print')
   if (await shown('.headcount-actions')) fail('the buttons print')
   if ((await page.locator('.toasts').count()) && (await shown('.toasts'))) fail('messages print')
   if (process.env.SHOTS)

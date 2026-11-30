@@ -4,7 +4,7 @@ import { errorMessage, ErrorState, Icon, type IconName, Loading, useToast } from
 import { useState } from 'react'
 import { useCurrentEventId, useEvent, useGuests, useMe, usePublish } from '../lib/queries'
 import { daysLabel, daysUntil, formatWhen } from '../lib/time'
-import { initials, inviteMessage, occasionWord, whatsappUrl } from '../lib/words'
+import { inviteMessage, occasionWord, whatsappUrl } from '../lib/words'
 
 /** Soft tints for the function letters, in order (board AppHome). */
 const TINTS = ['#FFF1B8', '#E3F1DF', '#E7E0FA', '#FCE6CC', '#D7ECF0']
@@ -77,9 +77,6 @@ export default function Home() {
           <p className="muted">{first ? `Hello, ${first}` : 'Hello'}</p>
           <h1>Your {occasionWord(c.occasion).toLowerCase()} page</h1>
         </div>
-        <Link to="/more" className="home-avatar" aria-label="Your account">
-          {initials(myName)[0]}
-        </Link>
         <div className="home-head-actions">
           <a className="btn btn-white" href={e.url} target="_blank" rel="noreferrer">
             Preview page

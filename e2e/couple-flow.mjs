@@ -247,27 +247,22 @@ try {
       ))
   )
     fail('home: heading "Your wedding page" is missing')
+  // The account wears the website (plan 2026-11-30-one-website): header and six tabs, no old bars.
   const phoneShell = await page.evaluate(() => {
-    const tabs = document.querySelector('nav.tabbar')
-    const side = document.querySelector('aside.sidebar')
+    const tabs = document.querySelector('nav[aria-label="Your account"]')
     return {
-      position: tabs && getComputedStyle(tabs).position,
+      header: Boolean(document.querySelector('header.site-header')),
       links: tabs ? tabs.querySelectorAll('a').length : 0,
       tabsShown: Boolean(tabs && tabs.getBoundingClientRect().height > 0),
-      sideShown: Boolean(side && side.getBoundingClientRect().width > 0),
+      oldBars: document.querySelectorAll('nav.tabbar, aside.sidebar').length,
     }
   })
-  if (
-    phoneShell.position !== 'fixed' ||
-    phoneShell.links !== 5 ||
-    !phoneShell.tabsShown ||
-    phoneShell.sideShown
-  )
-    fail(`home (phone): tab bar/sidebar wrong ${JSON.stringify(phoneShell)}`)
+  if (!phoneShell.header || phoneShell.links !== 6 || !phoneShell.tabsShown || phoneShell.oldBars)
+    fail(`home (phone): header/tabs wrong ${JSON.stringify(phoneShell)}`)
   step('home shows the reply')
 
   // ---- 1.17 Guests: add, match reply, remind ----
-  await page.click('.tab:has-text("Guests")')
+  await page.getByRole('navigation', { name: 'Your account' }).getByRole('link', { name: 'Guests' }).click()
   await page.waitForSelector('text=New from the page')
   await page.click('button:has-text("Add to my list")')
   await page.waitForSelector('.list-row:has-text("Meera Menon") .pill-coming')
@@ -297,7 +292,7 @@ try {
   step('guest list, reply linked, reminder ready')
 
   // ---- 1.16 Photos ----
-  await page.click('.tab:has-text("Photos")')
+  await page.getByRole('navigation', { name: 'Your account' }).getByRole('link', { name: 'Photos' }).click()
   await page.setInputFiles('input[type=file]', PHOTO)
   await page.waitForSelector('.photo img')
   await page.waitForSelector('.photo-badge:has-text("Cover")')
@@ -314,7 +309,7 @@ try {
   step('photo resized, uploaded and set as cover')
 
   // ---- 1.15 My page: toggle a section, preview, publish ----
-  await page.click('.tab:has-text("My page")')
+  await page.getByRole('navigation', { name: 'Your account' }).getByRole('link', { name: 'My page' }).click()
   await page.waitForSelector('.section-row')
   await page.click('[aria-label="Show Questions on my page"]')
   await page.click('.section-link:has-text("Questions")')
@@ -421,21 +416,21 @@ try {
     }
     if (path === '/') {
       const computerShell = await page.evaluate(() => {
-        const side = document.querySelector('aside.sidebar')
-        const tabs = document.querySelector('nav.tabbar')
+        const site = document.querySelector('nav[aria-label="Website"]')
+        const tabs = document.querySelector('nav[aria-label="Your account"]')
         return {
-          sideShown: Boolean(side && side.getBoundingClientRect().width > 0),
-          links: side ? [...side.querySelectorAll('a')].map((a) => a.textContent.trim()) : [],
-          tabsShown: Boolean(tabs && tabs.getBoundingClientRect().height > 0),
+          siteShown: Boolean(site && site.getBoundingClientRect().width > 0),
+          tabs: tabs ? [...tabs.querySelectorAll('a')].map((a) => a.textContent.trim()) : [],
+          sidebar: Boolean(document.querySelector('aside.sidebar')),
         }
       })
       if (
-        !computerShell.sideShown ||
-        computerShell.tabsShown ||
-        !computerShell.links.includes('Share') ||
-        !computerShell.links.includes('Settings')
+        !computerShell.siteShown ||
+        computerShell.sidebar ||
+        !computerShell.tabs.includes('Share') ||
+        !computerShell.tabs.includes('More')
       )
-        fail(`home (computer): sidebar wrong ${JSON.stringify(computerShell)}`)
+        fail(`home (computer): header/tabs wrong ${JSON.stringify(computerShell)}`)
     }
   }
 

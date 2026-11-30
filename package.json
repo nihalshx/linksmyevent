@@ -33,7 +33,8 @@
     "template:family": "pnpm --filter @linksmyevent/template-kit exec tsx src/cli.ts family",
     "preflight": "node scripts/preflight.mjs",
     "secrets": "node scripts/secrets.mjs",
-    "wordmark": "node scripts/make-wordmark.mjs"
+    "wordmark": "node scripts/make-wordmark.mjs",
+    "e2e:account": "node e2e/with-stack.mjs node e2e/account-shell.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

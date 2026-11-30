@@ -677,7 +677,13 @@ function ReadyStep() {
         <picture className="ready-logo">
           {/* The logo draws itself once; with reduced motion it is simply there. */}
           <source media="(prefers-reduced-motion: reduce)" srcSet={asset('brand/me-logo.svg')} />
-          <img src={asset('brand/me-logo-toplight-draw-once.svg')} alt="" width="120" height="69" loading="lazy" />
+          <img
+            src={asset('brand/me-logo-toplight-draw-once.svg')}
+            alt=""
+            width="120"
+            height="69"
+            loading="lazy"
+          />
         </picture>
         <div className="stack" style={{ gap: 8, textAlign: 'center' }}>
           <h1>Your page is ready</h1>

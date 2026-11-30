@@ -3,11 +3,11 @@
  *   node e2e/with-stack.mjs node e2e/page-switcher.mjs
  *
  * A couple with one page sees no switcher. They make an engagement page too, add a guest to it, switch to
- * the wedding (the guest is not there) and back (it is), on a phone and from the computer's sidebar.
+ * the wedding (the guest is not there) and back (it is), on a phone and from the computer's event bar.
  */
-import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { checkLook } from './lib/look.mjs'
+import { makePage as makeCouplePage, signIn } from './lib/couple.mjs'
 import { APP } from './lib/urls.mjs'
 
 const LOG = process.env.API_LOG
@@ -21,45 +21,11 @@ const fail = (msg) => {
   console.error(`FAIL: ${msg}`)
   process.exitCode = 1
 }
-async function latestCode(after) {
-  for (let i = 0; i < 40; i++) {
-    const m = [
-      ...readFileSync(LOG, 'utf8')
-        .slice(after)
-        .matchAll(/sign-in code is (\d{3}) (\d{3})/g),
-    ].at(-1)
-    if (m) return m[1] + m[2]
-    await new Promise((r) => setTimeout(r, 250))
-  }
-  throw new Error('no sign-in code in the API log')
-}
-
 const browser = await chromium.launch()
 const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
 const page = await context.newPage()
 
-/** Setup from "What are you celebrating?" to "Your page is ready". */
-async function makePage(occasion, [first, second], date, fn) {
-  await page.click(`button:has-text("${occasion}")`)
-  await page.click('button:has-text("Next")')
-  const [a, b] = occasion === 'Wedding' ? ['Bride’s name', 'Groom’s name'] : ['First name', 'Second name']
-  await page.fill(`label:has-text("${a}") input`, first)
-  await page.fill(`label:has-text("${b}") input`, second)
-  await page.fill('label:has-text("The main day") input', date)
-  await page.click('button:has-text("Continue")')
-  await page.waitForURL(/\/setup\/functions/)
-  await page.click(`.chip-add:has-text("${fn}")`)
-  await page.fill('label:has-text("Starts") input', '18:00')
-  await page.fill('label:has-text("Venue name") input', 'Temple Hall')
-  await page.click('button:has-text("Add function")')
-  await page.waitForSelector(`.fn-card:has-text("${fn}")`)
-  await page.click('button:has-text("Continue")')
-  await page.waitForURL(/\/setup\/link/)
-  await page.click('text=Use this link')
-  await page.waitForURL(/\/setup\/design/)
-  await page.getByRole('button', { name: 'Make my page live' }).click()
-  await page.waitForURL(/\/setup\/ready/)
-}
+const makePage = (...args) => makeCouplePage(page, ...args)
 
 const pill = () => page.locator('.page-pill')
 async function switchTo(title) {
@@ -71,14 +37,7 @@ async function switchTo(title) {
 }
 
 try {
-  await page.goto(APP)
-  await page.waitForURL(/\/signin/)
-  const logStart = readFileSync(LOG, 'utf8').length
-  await page.click('text=Continue with email')
-  await page.fill('input[type=email]', email)
-  await page.click('text=Send me a code')
-  await page.waitForURL(/\/signin\/code/)
-  await page.fill('input[autocomplete="one-time-code"]', await latestCode(logStart))
+  await signIn(page, email, LOG)
   await page.waitForURL(/\/setup/)
   await makePage('Wedding', ['Meera', 'Arjun'], '2027-03-10', 'Wedding')
   await page.goto(APP)
@@ -138,14 +97,14 @@ try {
     .catch(() => fail('a stale remembered page left the app blank'))
   step('a stale remembered page falls back to the newest')
 
-  // ---- the computer's sidebar ----
+  // ---- the computer's event bar ----
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto(APP)
   if (await pill().isVisible()) fail('the pill shows on a computer')
   await page.getByRole('button', { name: /Switch page/ }).click()
   await page.locator('dialog[open]').getByRole('heading', { name: 'Your pages' }).waitFor()
   await page.keyboard.press('Escape')
-  step('on a computer the sidebar badge opens "Your pages"')
+  step('on a computer the event bar opens "Your pages"')
 } catch (err) {
   fail(err instanceof Error ? err.message : String(err))
   await page

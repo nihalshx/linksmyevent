@@ -1,10 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { errorMessage, Icon, type IconName, useToast } from '@linksmyevent/ui'
 import { FeedbackSheet } from '../components/Feedback'
 import { PagesSheet, useManyPages } from '../components/PageSwitcher'
 import { api } from '../lib/api'
+import { useSignOut } from '../lib/auth'
 import { useCurrentEventId, useEvent, useMe } from '../lib/queries'
 
 function Row({
@@ -63,7 +64,6 @@ export default function More() {
   const { id } = useCurrentEventId()
   const event = useEvent(id)
   const qc = useQueryClient()
-  const navigate = useNavigate()
   const toast = useToast()
   const [feedbackOpen, setFeedbackOpen] = useState(false)
 
@@ -83,11 +83,7 @@ export default function More() {
     }
   }
 
-  async function signOut() {
-    await api('/v1/auth/sign-out', { method: 'POST', json: {} }).catch(() => {})
-    qc.clear()
-    navigate('/signin', { replace: true })
-  }
+  const signOut = useSignOut()
 
   const user = me.data?.user
   const who = user?.name && !user.name.includes('@') ? user.name : (user?.email ?? '')

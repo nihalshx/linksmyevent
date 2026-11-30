@@ -2,117 +2,218 @@
 
 /* Couple app (docs/04-design-system.md). Phone first: 375-390 px, touch targets 44 px+. */
 
-/* ---------- shell: bottom tabs on phones, sidebar on computers (boards AppHome, AppHomeDesktop) ---------- */
+/* ---------- shell: the account wears the website (build roadmap Part 1; boards AppHome, AppHomeDesk,
+   AccountMenu): the website's header, the account bar (six tabs; on computers also the page's badge and
+   "View my page"), the screen, the website's footer. ---------- */
 .shell {
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
 }
 .main {
+  flex: 1;
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: 12px 18px calc(108px + env(safe-area-inset-bottom));
+  padding: 12px 18px 40px;
 }
-.tabbar {
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 40;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-  background: rgba(255, 255, 255, 0.95);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid #efe7e1;
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding: 10px 12px 0;
 }
-.tab {
+.site-bar {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid #f1e7e0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 28px rgba(35, 24, 21, 0.08);
+}
+.site-home {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+  text-decoration: none;
+}
+.site-nav {
+  display: none;
+}
+.site-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.site-avatar,
+.site-menu-btn {
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  min-height: 48px;
-  border-radius: 14px;
-  color: #6e625b;
-  font-size: 11px;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.site-avatar {
+  background: var(--peach);
+  color: #8a3208;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.site-menu-btn {
+  border: 0;
+  background: var(--ink);
+  color: var(--white);
+  cursor: pointer;
+}
+.account-bar {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.event-bar,
+.event-view {
+  display: none;
+}
+.account-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 12px 12px 4px;
+}
+.account-tabs::-webkit-scrollbar {
+  display: none;
+}
+.account-tab {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid #e6ddd6;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 15px;
   font-weight: 600;
   text-decoration: none;
 }
-.tab svg {
-  width: 22px;
-  height: 22px;
+.account-tab[aria-current='page'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--white);
 }
-.tab[aria-current='page'] {
-  color: var(--primary);
+.menu-page {
+  margin: -6px 0 6px;
 }
-.tab-ic {
+.menu-list {
   display: grid;
-  place-items: center;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
 }
-.sidebar {
-  display: none;
+.menu-list a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+.menu-group {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.site-footer {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px 18px calc(28px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+}
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+.site-footer p {
+  margin: 0;
 }
 @media (min-width: 1024px) {
-  .shell {
-    display: grid;
-    grid-template-columns: 248px minmax(0, 1fr);
+  .site-header {
+    padding: 14px 24px 0;
   }
-  .tabbar {
-    display: none;
+  .site-bar {
+    padding: 8px 8px 8px 20px;
   }
-  .sidebar {
-    position: sticky;
-    top: 0;
-    height: 100dvh;
+  .site-nav {
     display: flex;
-    flex-direction: column;
-    gap: 20px;
-    padding: 22px 16px;
-    background: var(--white);
-    border-right: 1px solid var(--line);
-  }
-  .brand-link {
-    display: inline-flex;
-    align-self: flex-start;
-    min-height: 44px;
-    align-items: center;
-    padding: 0 10px;
-    text-decoration: none;
-  }
-  .side-nav {
-    display: grid;
     gap: 4px;
   }
-  .side-link {
-    display: flex;
+  .site-nav a {
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
-    min-height: 46px;
+    min-height: 44px;
     padding: 0 14px;
-    border-radius: 14px;
+    border-radius: 999px;
     color: var(--ink);
-    font-size: var(--fs-md);
+    font-size: 15px;
     font-weight: 500;
     text-decoration: none;
   }
-  .side-link svg {
-    width: 20px;
-    height: 20px;
-    color: var(--muted);
-  }
-  .side-link:hover {
+  .site-nav a:hover {
     background: var(--surface);
   }
-  .side-link[aria-current='page'] {
-    background: var(--section);
-    color: var(--primary);
-    font-weight: 600;
+  .site-menu-btn {
+    display: none;
   }
-  .side-link[aria-current='page'] svg {
-    color: var(--primary);
+  .account-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 18px 36px 0;
+  }
+  .event-bar,
+  .event-view {
+    display: flex;
+  }
+  .event-view {
+    justify-content: flex-end;
+  }
+  .account-tabs {
+    padding: 0;
+    overflow: visible;
   }
   .main {
     max-width: 1180px;
-    padding: 32px 36px 56px;
+    padding: 28px 36px 56px;
   }
 }
 .event-badge {
@@ -867,11 +968,11 @@
   background: var(--white);
   white-space: pre-line;
 }
-/* "Add guest" floats above the tabs on phones; on computers it sits in the header. */
+/* "Add guest" floats near the bottom on phones; on computers it sits in the header. */
 .add-guest {
   position: fixed;
   right: 18px;
-  bottom: calc(100px + env(safe-area-inset-bottom));
+  bottom: calc(20px + env(safe-area-inset-bottom));
   z-index: 30;
   box-shadow: var(--shadow-cta);
 }
@@ -1169,7 +1270,7 @@
 }
 .save-bar {
   position: sticky;
-  bottom: calc(80px + env(safe-area-inset-bottom));
+  bottom: calc(12px + env(safe-area-inset-bottom));
   padding-top: 8px;
 }
 @media (min-width: 1024px) {
@@ -1978,8 +2079,6 @@
   margin: 0;
 }
 @media print {
-  .tabbar,
-  .sidebar,
   .no-print,
   .headcount-actions,
   [role='status'],
@@ -1999,7 +2098,7 @@
   }
 }
 
-/* Many pages in one account (task 2.13): the pill above every screen on phones, the sidebar badge on computers. */
+/* Many pages in one account (task 2.13): the pill above every screen on phones, the badge in the account bar on computers. */
 .page-pill-row {
   padding: 12px 20px 0;
 }
