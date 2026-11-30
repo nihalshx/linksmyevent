@@ -1,27 +1,15 @@
 # Phase 3 · Grow — about 2–3 months
 
-**Goal:** win wedding planners (Business plan), let the design team edit templates visually (visual editor step 1), and add the extras couples ask for.
+**Goal:** let the design team edit templates visually (visual editor step 1), and add the extras couples ask for.
+The Business plan for wedding planners (section A) was dropped by the owner on 30 Nov 2026.
 
 Start only when phase 2 is live and stable.
 
 ---
 
-## A. Business plan
-
-### 3.1 Business workspaces
-- Workspace `kind = business`: planner's logo, brand name, own subdomain `<planner>.linksmyevent.com` (lists their public events, optional).
-- White label: planner logo instead of the Linksmyevent badge on their events.
-
-### 3.2 Planner dashboard
-- All client events in one list: status, date, replies coming/waiting, quick actions. Filters by month and status.
-- Client reports PDF (RSVPs and headcounts per function).
-
-### 3.3 Team seats
-- Planner invites staff as editors/viewers across all events in the business workspace.
-- **Check:** automated permission tests across two businesses (no data leak).
-
-### 3.4 Hand over to client
-- Invite the couple as editor (reuses co-editors), or transfer ownership of an event to the couple's own workspace.
+## ~~A. Business plan~~ (dropped by the owner, 30 Nov 2026: "I really dropped the all functionality of the business plan")
+- Not built: no planner workspaces, planner dashboard or client reports, team seats, white label, planner
+  subdomains or hand-over to a client. Plans are Free, Plus and Pro. Co-editors (2.11) stay.
 
 ## B. Visual editor, step 1 (studio)
 
@@ -67,6 +55,5 @@ Start only when phase 2 is live and stable.
 ---
 
 ## Phase done when
-- [ ] At least 5 planners use the Business plan for real clients.
 - [ ] Designers change a template's look in the visual editor and publish it without code.
 - [ ] Extras shipped with no drop in event page speed.

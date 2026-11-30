@@ -9,7 +9,8 @@ Start only when phase 1's "Phase done when" list is complete.
 ## A. Billing
 
 ### 2.1 Plans and entitlements
-- `plans` table seeded (Free, Plus, Pro, Business) with limits from `02-data-model.md`.
+- `plans` table seeded (Free, Plus, Pro) with limits from `02-data-model.md`. The Business plan was dropped by the
+  owner on 30 Nov 2026: remove it from the website's pricing, the live-page limits and the plan types.
 - `entitlements.ts`: one function `can(workspace, action)` used by every API route that creates events, functions, RSVPs (counts), uploads (storage), premium templates, domains, passwords, co-editors.
 - Remove `beta_unlimited` for new sign-ups; existing beta users keep Plus free for 1 year (flag).
 - **Check:** each limit blocks on the server with a friendly "Upgrade" message; the app shows lock icons.

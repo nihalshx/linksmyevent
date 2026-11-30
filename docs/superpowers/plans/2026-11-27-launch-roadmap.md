@@ -13,7 +13,7 @@ Not yet built: the new look, the new designs, plans and payments, and the rest o
 ## The premium designs rule (owner's requirement)
 
 - **Free plan:** the free designs only. Premium designs show a "Plus" lock and an upgrade button.
-- **Paid plans (Plus, Pro and Business):** every design, including all premium ones.
+- **Paid plans (Plus and Pro; Business dropped 30 Nov 2026):** every design, including all premium ones.
 - Enforced on the server (golden rule 3): publishing or switching to a premium design on the Free plan is refused with a friendly "Upgrade to use this design" message. The browser only shows the lock.
 - If a paid plan ends, the page keeps its premium design as a read-only memory page (nothing breaks for guests); changing to another premium design needs a paid plan again.
 
@@ -81,7 +81,7 @@ Release on production, announce, watch errors and payments closely for the first
 
 ## After launch (not needed to launch)
 
-From `docs/phase-3-grow.md`: Business workspaces for wedding planners, visual template editor for the design team, memory page, venue slideshow, guestbook wishes, background music, coupons and offers, blog and more city pages.
+From `docs/phase-3-grow.md`: visual template editor for the design team, memory page, guestbook wishes, background music, coupons and offers, blog and more city pages.
 
 ## How each phase is built and checked
 
