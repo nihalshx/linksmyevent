@@ -19,6 +19,9 @@ Not yet built: the new look, the new designs, plans and payments, and the rest o
 
 ## Phases
 
+Order changed by the owner on 30 Nov 2026 ("Can we payment last phase"): A, B, C, then **E, F, G, D, H**.
+Payments are the last building phase; until then every limit stays open with the beta switch.
+
 ### Phase A · New look: website (plan: `2026-11-27-site-rebuild.md`)
 New home page with real phones and the design showcase, designs gallery, pricing with plans and comparison, "page not found", contact and legal pages, smooth GSAP motion. No "beta" anywhere.
 **Done when:** every page matches the canvas on phone and computer; speed and Google checks pass; smoothness check passes on a slowed-down computer; reduced motion and no-JavaScript visitors see everything.

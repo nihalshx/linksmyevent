@@ -1,6 +1,6 @@
 # Where we are (read this after CLAUDE.md)
 
-Updated 29 Nov 2026. The owner sets the order of work; this page records it so no session forgets it.
+Updated 30 Nov 2026. The owner sets the order of work; this page records it so no session forgets it.
 
 **Templates are stopped** (owner, 29 Nov 2026: "Let's stop the templates right now. Can we build the remaining
 section of our project"). Work moves on to "Next, in this order" below. The designs built so far stay
@@ -72,8 +72,21 @@ Phase C, remaining steps:
    seven checks; speed, reduced motion and phone width come from the designer's own `pnpm check` (owner's
    choice). Test: `pnpm e2e:studio`. Phase C is complete.
 
-Then `docs/phase-2-launch.md` (billing with Razorpay, guests, page features, sharing and team, studio and
-admin, SEO pages, account deletion), then `docs/phase-3-grow.md` and `docs/phase-4-scale.md`.
+Then the rest of `docs/phase-2-launch.md`, with **payments last** (owner, 30 Nov 2026: "Can we payment last
+phase"). Phases are those of `docs/superpowers/plans/2026-11-27-launch-roadmap.md`:
+
+1. Phase E · Guests and page features (2.6 personal guest links, 2.7 groups, import and export, 2.8 colours,
+   fonts and opening animation, 2.9 album options, password page and easy mode, 2.12 page stats, 2.13 many
+   events per account).
+2. Phase F · Sharing and team (2.10 own domain, 2.11 co-editors).
+3. Phase G · Admin and website control (2.15, 2.16, 2.17 occasion and city pages, 2.18 data export and
+   account deletion).
+4. Phase D · Plans and payments (2.1–2.5), the last building phase. Until then the `beta_unlimited` switch
+   keeps everything open. Features built before it (own domain, password page, co-editors, more live pages)
+   are built without plan limits; Phase D adds every limit on the server in one place.
+5. Phase H · Launch readiness (security review, legal, load test, full runs on staging, including paying).
+
+Then `docs/phase-3-grow.md` and `docs/phase-4-scale.md`.
 
 ## Waiting on the owner
 
