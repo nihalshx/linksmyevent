@@ -120,7 +120,7 @@ guest's own link always lands on that guest, with no phone-number matching and n
   styling are the design's. The name is the guest's name as the couple typed it ("Anjali Nair",
   "Sharma family"), never cut to a first name.
 - Simple: a line above the names on the cover. Céleste: a line above the cover kicker inside the frame, in
-  the cover's own type (builder's call on size; it must not push the cover out of the frame with long names).
+  the cover's own type, on one line (a very long name ends in "…"; two lines pushed the date into the lace).
 - Starter kit (`packages/template-kit/template`) is Simple, so new designs start with the spot. (The section
   family in `packages/template-kit/family/` has no cover: each design brings its own, so nothing changes there.)
 - Checker check 1 also fails a design without a greeting spot (an element with `data-lme-guest` containing

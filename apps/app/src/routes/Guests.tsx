@@ -15,7 +15,7 @@ import {
 import { api } from '../lib/api'
 import { useCurrentEventId, useEvent, useGuests } from '../lib/queries'
 import type { Guest, GuestStatus, Reply } from '../lib/types'
-import { initials, reminderMessage, whatsappUrl } from '../lib/words'
+import { guestInviteMessage, initials, reminderMessage, whatsappUrl } from '../lib/words'
 
 const STATUS: Record<GuestStatus, string> = {
   coming: 'Coming',
@@ -91,6 +91,7 @@ function GuestSheet({
     setForm((f) => ({ ...f, [k]: e.target.value }))
   return (
     <Sheet open={open} onClose={onClose} title={guest?.id ? 'Change guest' : 'Add a guest'}>
+      {guest?.id && <GuestLink eventId={eventId} guest={guest as Guest} />}
       <form className="stack" onSubmit={submit} noValidate>
         <TextField label="Name" value={form.name} onChange={set('name')} maxLength={80} autoComplete="off" />
         <TextField
@@ -159,6 +160,76 @@ function GuestSheet({
   )
 }
 
+/**
+ * "Their own link" (task 2.6): the link greets the guest by name and keeps their reply. Send it on
+ * WhatsApp, copy it, or make a new one (the old link stops working) when it may have been forwarded.
+ */
+function GuestLink({ eventId, guest }: { eventId: string; guest: Guest }) {
+  const event = useEvent(eventId)
+  const qc = useQueryClient()
+  const toast = useToast()
+  const [link, setLink] = useState(guest.link)
+  const [forwarded, setForwarded] = useState(guest.forwarded)
+  useEffect(() => {
+    setLink(guest.link)
+    setForwarded(guest.forwarded)
+  }, [guest.link, guest.forwarded])
+  const renew = useMutation({
+    mutationFn: () =>
+      api<{ link: string }>(`/v1/events/${eventId}/guests/${guest.id}/new-link`, { method: 'POST' }),
+    onSuccess: (res) => {
+      setLink(res.link)
+      setForwarded(false)
+      toast('New link ready')
+      void qc.invalidateQueries({ queryKey: ['guests', eventId] })
+    },
+    onError: (e) => toast(errorMessage(e), 'error'),
+  })
+  if (!link || !event.data) return null
+  return (
+    <section className="guest-link stack" aria-labelledby="guest-link-h">
+      <h3 id="guest-link-h">Their own link</h3>
+      <p className="guest-link-url">{link}</p>
+      {forwarded && (
+        <p className="card card-warn small">
+          This link was opened on {guest.linkPhones} phones. It may have been forwarded. Make a new link if
+          that’s not right.
+        </p>
+      )}
+      <a
+        className="btn btn-whatsapp btn-block"
+        href={whatsappUrl(guestInviteMessage(event.data.content, link, guest.name), guest.phone)}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <Icon name="chat" /> Send invite on WhatsApp
+      </a>
+      <button
+        type="button"
+        className="btn btn-secondary btn-block"
+        onClick={() =>
+          navigator.clipboard?.writeText(link).then(
+            () => toast('Link copied'),
+            () => toast('Copy didn’t work. Press and hold the link instead.', 'error'),
+          )
+        }
+      >
+        <Icon name="copy" /> Copy link
+      </button>
+      <button
+        type="button"
+        className="link-btn"
+        disabled={renew.isPending}
+        onClick={() => {
+          if (confirm('The old link will stop working. Send them the new one.')) renew.mutate()
+        }}
+      >
+        Make a new link
+      </button>
+    </section>
+  )
+}
+
 /** One guest at a time: open WhatsApp with the message ready, then move to the next. */
 function RemindRun({ eventId, list, onDone }: { eventId: string; list: Guest[]; onDone: () => void }) {
   const event = useEvent(eventId)
@@ -167,7 +238,7 @@ function RemindRun({ eventId, list, onDone }: { eventId: string; list: Guest[]; 
   const [sent, setSent] = useState<Set<string>>(new Set())
   const guest = list[index]
   if (!event.data || !guest) return null
-  const message = reminderMessage(event.data.content, event.data.url, guest.name)
+  const message = reminderMessage(event.data.content, guest.link ?? event.data.url, guest.name)
   const next = () => (index + 1 < list.length ? setIndex(index + 1) : onDone())
   return (
     <section className="card card-lilac remind" aria-labelledby="remind-h" aria-live="polite">
@@ -401,6 +472,7 @@ export default function Guests() {
                           {g.reply?.attending === 'yes'
                             ? `${g.reply.guestCount} coming${g.reply.food ? ` · ${g.reply.food}` : ''}`
                             : `${g.partySize} ${g.partySize === 1 ? 'person' : 'people'}${g.phone ? ` · ${g.phone}` : ''}`}
+                          {g.forwarded ? ' · Link may have been forwarded' : ''}
                         </span>
                       </span>
                       <span className={`pill pill-${g.status}`}>{STATUS[g.status]}</span>

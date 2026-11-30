@@ -38,6 +38,12 @@ export function reminderMessage(c: EventContent, url: string, guestName: string)
   return `Hi ${first}, a gentle reminder from ${names(c)}. Could you let us know if you can come? It takes a minute:\n${url}`
 }
 
+/** "Send invite on WhatsApp": the guest's own link, which greets them and keeps their reply. */
+export function guestInviteMessage(c: EventContent, link: string, guestName: string) {
+  const first = guestName.trim().split(/\s+/)[0] ?? ''
+  return `Hi ${first}, ${names(c)} would love to have you with us. Here is your invitation, with all the details and a place to reply:\n${link}`
+}
+
 /** wa.me link for one person (phone in E.164) or for the share picker (no phone). */
 export function whatsappUrl(text: string, phone?: string | null) {
   const to = phone ? phone.replace(/\D/g, '') : ''

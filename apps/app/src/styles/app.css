@@ -1926,3 +1926,16 @@
     font-size: 1.875rem;
   }
 }
+
+/* Guest sheet: the guest's own link (task 2.6). */
+.guest-link {
+  padding-bottom: 18px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.guest-link-url {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}

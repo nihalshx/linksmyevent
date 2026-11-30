@@ -66,8 +66,8 @@ are taken from it, never its art, words or layout. Part 1 of 4 (spec
   Apple Calendar, Outlook. One list at a time; a tap elsewhere or Escape closes it. Works without JavaScript
   (`sections/_calendar.liquid`).
 
-- Personal links (30 Nov 2026): "Dear <guest>," in italic above the cover kicker, two lines at most
-  (`.cover-greeting`).
+- Personal links (30 Nov 2026): "Dear <guest>," in italic above the cover kicker, on one line (a very
+  long name ends in "…", so the frame's layout never moves; `.cover-greeting`).
 
 Tests: `packages/template-kit/test/celeste.test.ts` (markup, and a real browser when Chromium is installed).
 Still to come: dress-code colours, where to stay and getting there, more reply questions.
