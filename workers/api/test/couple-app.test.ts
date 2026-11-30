@@ -281,6 +281,46 @@ describe('guests and replies', () => {
     expect((await priya.del(`/v1/events/${event.id}/guests/${lakshmi}`)).status).toBe(200)
     expect((await priya.del(`/v1/events/${event.id}/guests/${lakshmi}`)).status).toBe(404)
   })
+
+  const guestRow = async (id: string) =>
+    (await json(await priya.get(`/v1/events/${event.id}/guests`))).guests.find(
+      (g: { id: string }) => g.id === id,
+    )
+
+  it('gives each guest their own link, and a new one on request', async () => {
+    const { guest } = await json(await priya.post(`/v1/events/${event.id}/guests`, { name: 'Anjali Nair' }))
+    const anjali = await guestRow(guest.id)
+    expect(anjali.link).toMatch(/^http:\/\/[a-z0-9-]+\.localhost:8788\/\?g=[0-9a-z]{12}$/)
+    expect(anjali).not.toHaveProperty('token')
+    expect(anjali).toMatchObject({ forwarded: false, linkPhones: 0 })
+    const renewed = await priya.post(`/v1/events/${event.id}/guests/${guest.id}/new-link`)
+    expect(renewed.status).toBe(200)
+    const { link } = await json(renewed)
+    expect(link).toMatch(/\?g=[0-9a-z]{12}$/)
+    expect(link).not.toBe(anjali.link)
+    expect((await guestRow(guest.id)).link).toBe(link)
+    expect((await stranger.post(`/v1/events/${event.id}/guests/${guest.id}/new-link`)).status).toBe(404)
+  })
+
+  it('marks a link opened on four phones', async () => {
+    const { guest } = await json(await priya.post(`/v1/events/${event.id}/guests`, { name: 'Forwarded Fan' }))
+    const token = (await guestRow(guest.id)).link.split('?g=')[1]
+    const open = (device: string) =>
+      api.app.request(
+        `http://api/v1/public/events/${event.id}/guest`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ token, device }),
+        },
+        api.env,
+      )
+    for (const d of ['phone-one-1', 'phone-two-2', 'phone-three-3', 'phone-three-3'])
+      expect((await open(d)).status).toBe(200)
+    expect(await guestRow(guest.id)).toMatchObject({ forwarded: false, linkPhones: 3 })
+    await open('phone-four-4')
+    expect(await guestRow(guest.id)).toMatchObject({ forwarded: true, linkPhones: 4 })
+  })
 })
 
 describe('photos', () => {
