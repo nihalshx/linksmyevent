@@ -60,14 +60,14 @@ try {
   step('headline changed, Numbers hidden, Questions moved up')
 
   // ---- preview link (the draft, before publishing) ----
-  const [popup] = await Promise.all([
-    page.waitForEvent('popup'),
+  // The website isn't part of the local stack, so only the address the new tab goes to is checked.
+  // Listen before the click: the tab may ask for it at once.
+  const [asked] = await Promise.all([
+    page.context().waitForEvent('request', { predicate: (r) => /\?preview=/.test(r.url()), timeout: 10_000 }),
     page.getByRole('button', { name: 'Open a preview link' }).click(),
   ])
-  // The website isn't part of the local stack, so only the address the tab goes to is checked.
-  const asked = await popup.waitForRequest((r) => /\?preview=/.test(r.url()), { timeout: 8000 })
   if (!/\?preview=[A-Za-z0-9]{24}$/.test(asked.url())) fail(`preview link is ${asked.url()}`)
-  await popup.close()
+  await asked.frame().page().close()
   step('preview link made')
 
   // ---- publish ----
@@ -94,6 +94,50 @@ try {
   s = await publicSite()
   if (hero(s) !== FIRST) fail(`after going back the headline is "${hero(s)}"`)
   step('went back to the earlier version')
+
+  // ---- Photos and videos: a sticker, used in the hero, can't be deleted ----
+  const stickerName = `Test sticker ${Date.now()}`
+  await page.goto(`${ADMIN}/media`)
+  await page.getByRole('heading', { name: 'Photos, videos and stickers' }).waitFor()
+  await page.getByLabel('Name for the next upload').fill(stickerName)
+  await page
+    .locator('input[type=file][aria-label="Add a sticker"]')
+    .setInputFiles(new URL('./fixtures/sticker.png', import.meta.url).pathname)
+  await page.getByText(`${stickerName} added.`).waitFor()
+  await page.goto(`${ADMIN}/website`)
+  await sections()
+    .getByRole('button', { name: /^Top of the page/ })
+    .click()
+  await page.getByRole('button', { name: stickerName }).click()
+  await saved()
+  await publish()
+  await page.goto(`${ADMIN}/media`)
+  await page.getByRole('button', { name: `Delete ${stickerName}` }).click()
+  await page.locator('dialog[open]').getByRole('button', { name: 'Delete' }).click()
+  await page.getByText(/still used in: hero/).waitFor()
+  step('sticker uploaded, used in the hero, delete refused')
+
+  // ---- Offers: live with the right price, then ended ----
+  const offerName = `Test offer ${Date.now()}`
+  await page.goto(`${ADMIN}/offers`)
+  await page.getByRole('heading', { name: 'Offers', level: 1 }).waitFor()
+  await page.getByRole('button', { name: 'New offer' }).click()
+  await page.getByLabel('Name', { exact: true }).fill(offerName)
+  await page.getByLabel('Line in the top bar').fill('30% off Plus and Pro for a year')
+  await page.getByLabel('Pop-up title').fill(offerName)
+  await page.getByLabel('Plus, % off').fill('30')
+  await page.getByLabel('Pro, % off').fill('30')
+  if (!(await page.getByText('₹2,093').first().isVisible())) fail('the editor does not show ₹2,093 for Plus')
+  await page.getByRole('button', { name: 'Publish changes' }).click()
+  await page.getByText('Offer saved.').waitFor()
+  let offers = await (await fetch(`${API}/v1/public/offers`)).json()
+  if (offers.live?.name !== offerName) fail(`live offer is ${offers.live?.name}`)
+  await page.getByRole('button', { name: 'End now' }).click()
+  await page.locator('dialog[open]').getByRole('button', { name: 'End now' }).click()
+  await page.getByText('Offer ended.').waitFor()
+  offers = await (await fetch(`${API}/v1/public/offers`)).json()
+  if (offers.live !== null) fail('the offer is still live after End now')
+  step('offer live at ₹2,093 for Plus, then ended')
 } catch (err) {
   fail(err instanceof Error ? err.message : String(err))
   await page

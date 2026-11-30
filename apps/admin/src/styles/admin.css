@@ -1365,3 +1365,42 @@ q {
   outline: 2px solid var(--ink);
   outline-offset: 4px;
 }
+.media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.media-grid img,
+.media-video {
+  width: 100%;
+  height: 120px;
+  border-radius: 14px;
+  background: var(--surface);
+  object-fit: contain;
+}
+.media-video {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.file-btn {
+  position: relative;
+  align-self: flex-end;
+  cursor: pointer;
+}
+.file-btn input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.file-btn:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.offer-preview {
+  background: var(--section);
+}

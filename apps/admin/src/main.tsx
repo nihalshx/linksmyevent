@@ -20,6 +20,8 @@ const DesignUpload = lazy(() => import('./routes/DesignUpload'))
 const DesignReview = lazy(() => import('./routes/DesignReview'))
 const Audit = lazy(() => import('./routes/Audit'))
 const Website = lazy(() => import('./routes/Website'))
+const Media = lazy(() => import('./routes/Media'))
+const Offers = lazy(() => import('./routes/Offers'))
 const Feedback = lazy(() => import('./routes/Feedback'))
 
 const page = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>
@@ -44,6 +46,8 @@ const router = createBrowserRouter([
           { path: '/feedback', element: page(<Feedback />) },
           { path: '/audit', element: page(<Audit />) },
           { path: '/website', element: page(<Website />) },
+          { path: '/media', element: page(<Media />) },
+          { path: '/offers', element: page(<Offers />) },
           { path: '*', element: <Overview /> },
         ],
       },

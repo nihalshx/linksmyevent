@@ -13,7 +13,9 @@ const NAV: { to: string; label: string; icon: IconName; perm: Permission }[] = [
   { to: '/reports', label: 'Reports', icon: 'flag', perm: 'reports.read' },
   { to: '/designs', label: 'Designs', icon: 'designs', perm: 'templates.read' },
   { to: '/feedback', label: 'Feedback', icon: 'star', perm: 'feedback.read' },
+  { to: '/offers', label: 'Offers', icon: 'star', perm: 'site.edit' },
   { to: '/website', label: 'Website', icon: 'page', perm: 'site.edit' },
+  { to: '/media', label: 'Photos and videos', icon: 'photos', perm: 'site.edit' },
   { to: '/audit', label: 'Audit log', icon: 'log', perm: 'audit.read' },
 ]
 
