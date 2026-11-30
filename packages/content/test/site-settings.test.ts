@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  countdown,
   defaultSiteSettings,
+  SECTIONS_WITH_LIVE_WORDS,
   liveOffer,
   OfferSchema,
   offerPricePaise,
@@ -139,5 +141,25 @@ describe('offers', () => {
     expect(OfferSchema.safeParse(offer({ plusPct: 95 })).success).toBe(false)
     expect(OfferSchema.safeParse(offer({ endsAt: '2026-12-01T09:00:00.000Z' })).success).toBe(false)
     expect(OfferSchema.safeParse(offer()).success).toBe(true)
+  })
+})
+
+describe('the new website (build roadmap Part 3)', () => {
+  it('keeps the couples number empty until admin enters a real one', () => {
+    expect(resolveSiteSettings(null).stats).toEqual({ couples: null })
+    expect(resolveSiteSettings({ stats: { couples: 2400 } }).stats).toEqual({ couples: 2400 })
+    expect(resolveSiteSettings({ stats: { couples: -3 } }).stats).toEqual({ couples: null })
+  })
+
+  it('draws every section’s words', () => {
+    expect([...SECTIONS_WITH_LIVE_WORDS].sort()).toEqual([...SECTION_IDS].sort())
+  })
+
+  it('counts down to the end, and stops at it', () => {
+    const end = '2026-12-03T18:30:00.000Z'
+    const before = new Date(Date.parse(end) - ((3 * 24 + 14) * 3600 + 22 * 60 + 9) * 1000)
+    expect(countdown(end, before)).toEqual({ days: 3, hours: 14, minutes: 22, seconds: 9 })
+    expect(countdown(end, new Date(end))).toBeNull()
+    expect(countdown(end, new Date(Date.parse(end) + 1000))).toBeNull()
   })
 })

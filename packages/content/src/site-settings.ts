@@ -44,8 +44,8 @@ export const SECTION_WORDS: Record<SectionId, readonly string[]> = Object.fromEn
   ]),
 ) as unknown as Record<SectionId, readonly string[]>
 
-/** Sections whose words the website already draws; Part 3 draws the rest (new home page). */
-export const SECTIONS_WITH_LIVE_WORDS: readonly SectionId[] = ['hero']
+/** Sections whose words the website draws: all of them since the new home page (build roadmap Part 3). */
+export const SECTIONS_WITH_LIVE_WORDS: readonly SectionId[] = SECTION_IDS
 
 /** Brand colours admin may pick; each keeps white button text at 4.5:1 or better. */
 export const BRAND_COLOURS = ['#C2410C', '#B4235A', '#1F6F5C', '#3B4FB8', '#6B3FA0'] as const
@@ -119,6 +119,8 @@ export const SiteSettingsSchema = z.object({
   couples: z.array(CoupleSchema).max(12),
   faq: z.array(z.object({ q: z.string().min(1).max(200), a: z.string().min(1).max(600) })).max(12),
   seo: z.object({ home: Seo, pricing: Seo, templates: Seo }),
+  /** Real numbers admin enters; each stays hidden while null (build roadmap Part 3). */
+  stats: z.object({ couples: z.number().int().min(0).nullable() }),
 })
 export type SiteSettings = z.infer<typeof SiteSettingsSchema>
 
@@ -173,6 +175,7 @@ export function resolveSiteSettings(stored: unknown): SiteSettings {
     return p.success ? p.data : d.seo[k]
   }
   const colour = obj(s.brand).colour
+  const couples = obj(s.stats).couples
   return {
     brand: {
       colour: (BRAND_COLOURS as readonly unknown[]).includes(colour)
@@ -187,6 +190,7 @@ export function resolveSiteSettings(stored: unknown): SiteSettings {
       12,
     ),
     seo: { home: pickSeo('home'), pricing: pickSeo('pricing'), templates: pickSeo('templates') },
+    stats: { couples: Number.isInteger(couples) && (couples as number) >= 0 ? (couples as number) : null },
   }
 }
 
@@ -242,3 +246,18 @@ export function liveOffer(offers: Offer[], now: Date): Offer | null {
 /** The offer price in paise, rounded to whole rupees: offerPricePaise(299000, 30) → 209300 (₹2,093). */
 export const offerPricePaise = (paise: number, pct: number) =>
   Math.round((paise * (100 - pct)) / 100 / 100) * 100
+
+/** Days, hours, minutes and seconds left until `endIso`; null once it has passed (the offer countdown). */
+export function countdown(
+  endIso: string,
+  now: Date,
+): { days: number; hours: number; minutes: number; seconds: number } | null {
+  const left = Math.floor((Date.parse(endIso) - now.getTime()) / 1000)
+  if (!(left > 0)) return null
+  return {
+    days: Math.floor(left / 86_400),
+    hours: Math.floor((left % 86_400) / 3600),
+    minutes: Math.floor((left % 3600) / 60),
+    seconds: left % 60,
+  }
+}

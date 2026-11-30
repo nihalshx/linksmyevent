@@ -75,6 +75,24 @@ export function SectionEditor({
         </p>
       )}
 
+      {section.id === 'numbers' && (
+        <TextField
+          label="Couples who made a page"
+          type="number"
+          min={0}
+          hint="A real number. The website hides it while this is empty."
+          value={settings.stats.couples ?? ''}
+          onChange={(e) =>
+            onChange({
+              ...settings,
+              stats: {
+                couples: e.target.value === '' ? null : Math.max(0, Math.floor(Number(e.target.value))),
+              },
+            })
+          }
+        />
+      )}
+
       {STICKER_SECTIONS.includes(section.id) && (
         <fieldset className="stack-sm">
           <legend>Stickers</legend>

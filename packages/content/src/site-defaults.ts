@@ -1,37 +1,56 @@
 import type { SectionId, SiteSettings } from './site-settings'
 
 /**
- * The website as designed (canvas boards SaasHome2 and SaasHome2Mobile, and today's words on the site), used
- * until staff publish settings, and to fill anything a saved version lacks. Hero words match the site today.
+ * The website as designed (canvas boards SaasHome2 and SaasHome2Mobile), used until staff publish settings, and
+ * to fill anything a saved version lacks.
  */
 const WORDS: Record<SectionId, Record<string, string>> = {
   hero: {
-    label: 'Wedding websites',
+    label: '',
     headline: 'One beautiful link for your wedding and all its functions',
     sub: 'Pick a beautiful design, add every function from haldi to reception, and share one link on WhatsApp. Ready in five minutes.',
-    button: 'Create your page, free',
-    line: 'Free plan, no card needed. Guests don’t need an app.',
+    button: 'Make your page, free',
+    line: 'Free to start',
   },
-  strip: { title: 'Every design is made by our own team', sub: '' },
-  designs: { title: 'Pick your design', sub: 'Try any design with your own names before you sign in.' },
-  how: { title: 'How it works', sub: 'Three steps, all on your phone.' },
-  includes: { title: 'Everything your guests need, on one page', sub: '' },
-  numbers: { title: 'Made with Linksmyevent', sub: '' },
+  strip: { title: 'Every design, drawn by our own team.', sub: 'Every design works on every phone' },
+  designs: {
+    title: 'Beautiful designs, ready in minutes',
+    sub: 'Pick a design, type your names and it’s ready to share. Switch any time; your words and photos stay.',
+  },
+  how: { title: 'Your page in three steps', sub: 'Three steps, about five minutes' },
+  includes: {
+    title: 'Everything your guests need, on one page',
+    sub: 'Pick a part. The phone scrolls the real page to it.',
+  },
+  numbers: { title: 'What if no one had to call to ask “which venue?” again', sub: '' },
   quote: {
-    line1: 'The memory of your wedding',
-    line2: 'starts the moment',
-    line3: 'your guests open the link.',
+    line1: 'Made for families.',
+    line2: 'Simple enough for parents to set up, private for every guest, and beautiful on every phone.',
+    line3:
+      'One link that does the work of printed cards, a hundred phone calls and a spreadsheet of replies.',
   },
   photos: { title: 'From haldi to reception', sub: '' },
-  demo: { title: 'Try a design live', sub: 'Point at a name and the phone changes.' },
-  team: { title: 'Made by our own design team', sub: '' },
-  reviews: { title: 'What couples say', sub: '' },
-  couples: { title: 'Real couples', sub: '' },
-  celebrations: { title: 'For every celebration', sub: '' },
+  demo: {
+    title: 'Open any design, the way your guests will',
+    sub: 'Pick a design. This is exactly what guests see from WhatsApp: the opening, the countdown, every function and the reply button.',
+  },
+  team: { title: 'Every design is drawn by people who love weddings', sub: 'Made by our own design team' },
+  reviews: {
+    title: 'What couples and families say',
+    sub: 'From the first message to the last function, the link does the asking, the directions and the counting.',
+  },
+  couples: { title: 'Real couples, real pages', sub: 'Shared with their permission' },
+  celebrations: { title: 'Not a wedding? Every celebration is welcome.', sub: '' },
   promise: { title: 'Free to start. Cancel any time.', sub: 'Your page stays as a memory.' },
-  pricing: { title: 'Simple plans', sub: 'Start free. Upgrade only when you need more.' },
-  faq: { title: 'Questions', sub: '' },
-  seo: { title: 'A wedding website your family can make on a phone', sub: '' },
+  pricing: {
+    title: 'Start free. Upgrade when you need more.',
+    sub: 'Every plan includes the invitation, functions, maps, countdown and replies. No card needed to start.',
+  },
+  faq: {
+    title: 'Questions families ask',
+    sub: 'Still unsure? Write to us at hello@linksmyevent.com and a real person will reply.',
+  },
+  seo: { title: 'Wedding websites and invitations for Indian celebrations', sub: '' },
 }
 
 const ORDER: SectionId[] = [
@@ -68,6 +87,7 @@ export function defaultSiteSettings(): SiteSettings {
       })),
     },
     reviews: [],
+    stats: { couples: null },
     couples: [],
     faq: [
       {
