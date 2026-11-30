@@ -46,7 +46,7 @@ Users are often not technical (parents, first-time users). **Simple beats clever
 ```
 apps/
   site/        Astro marketing site (linksmyevent.com)
-  app/         React app for couples (app.linksmyevent.com)
+  app/         React account for couples (linksmyevent.com/account, through the site's Worker)
   admin/       React admin panel (admin.linksmyevent.com, behind Cloudflare Access)
   studio/      React template studio for the design team (studio.linksmyevent.com)
 workers/
@@ -98,7 +98,7 @@ The new look (approved 27 Nov 2026, spec `docs/superpowers/specs/2026-11-27-new-
 - Shape: buttons and chips are pills (999 px), 46–58 px tall, weight 600; cards 22–30 px radius.
 - Headings: weight 500, letter-spacing −0.04 to −0.045 em.
 - Templates are shown in the owner's real phone photos (screen cut out, live content inside).
-- Couple app on phone: bottom tab bar (Home, Guests, My page, Photos, More). On desktop: left sidebar.
+- The couple's account wears the website (owner, 30 Nov 2026): the website's header, the tabs Home, Guests, My page, Photos, Share, More under it on phones and computers, and the website's footer. No sidebar, no bottom tab bar.
 - Approved design canvas: https://claude.ai/artifact/2tLsBzg7rcX4juNqbLnheP (pages Website, Couple app, Guest pages).
 
 See `docs/04-design-system.md` for components and every screen.

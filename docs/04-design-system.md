@@ -45,7 +45,7 @@ All values come from `packages/ui/tokens.css` (one source for the site, the coup
 
 Button — pills: primary (orange), dark (ink), secondary (warm grey), white, WhatsApp green, ghost, danger; 52 px tall, `btn-sm` 44 px, `btn-lg` 56 px · Input, Select, Textarea with the label above (52 px, 18 px corners) · Switch (52 × 32 track inside a 44 px tap area, green when on) · Chip / filter pill (44 px, ink when picked) · Card (white, 24 px corners; `card-warn` amber, `card-lilac`, `card-mint`) · Status pill (Coming, Waiting, Not coming, Maybe, Live, Draft) · Progress dots (setup) · Empty state · Toast (ink pill) · Sheet (bottom sheet with a grab handle on phones, dialog on computers) · Logo (the hand-drawn "me" mark plus the Fraunces wordmark as one SVG, `Logo({ size, label })`).
 
-App-only pieces (`apps/app`): bottom tab bar (phone) and sidebar with the event badge (computer) · Sign-in frame with the dotted hand and two real phones (computers only download the phone picture) · Home link card, reply tiles, reminder card, function rows, "Finish your page" list · Guest rows with soft initials and the floating "Add guest" · Section rows (drag, tinted tile with a count, status, switch) · Three-column editor on computers (sections, form, live preview).
+App-only pieces (`apps/app`, the account at `/account`): the website's header (logo with the drawn name, the website's links on computers, the account's initial, a menu on phones), the account bar (six tab pills; on computers also the page's badge and "View my page") and the website's footer · Sign-in frame with the dotted hand and two real phones (computers only download the phone picture) · Home link card, reply tiles, reminder card, function rows, "Finish your page" list · Guest rows with soft initials and the floating "Add guest" · Section rows (drag, tinted tile with a count, status, switch) · Three-column editor on computers (sections, form, live preview).
 
 Motion in the app UI (not templates): fade-and-rise on screen load, the hand and phones floating on sign-in, the logo drawing itself on "Your page is ready", confetti. Always off with reduced motion.
 
@@ -79,7 +79,7 @@ Designed = on the canvas now. To design = Claude Code builds from these rules an
 | Add / edit guest | Built (sheet, with a group) |
 | Add many (from a file or contacts: choose, which column is which, check and add) | Built (30 Nov 2026) |
 | Headcount for the caterer (per function and food; WhatsApp or Save as PDF) | Built (30 Nov 2026) |
-| Your pages (switch between pages: pill on phones, sidebar badge on computers; only with 2+ pages) | Built (30 Nov 2026) |
+| Your pages (switch between pages: pill on phones, the badge in the account bar on computers; only with 2+ pages) | Built (30 Nov 2026) |
 | My page (sections list, toggles, design) | Built (phone + three-column computer editor) |
 | Edit a section (form per section type) | Designed for Cover; others follow the same pattern |
 | Functions list + add/edit function | Partly designed (in setup) |

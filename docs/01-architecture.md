@@ -7,10 +7,11 @@ One shared platform serves every event. Nothing is built or deployed per custome
 | Address | Served by | Purpose |
 | --- | --- | --- |
 | `linksmyevent.com` | `apps/site` (Astro, static assets) | Marketing site |
+| `linksmyevent.com/account` | `apps/app` (static, the `lme-app` Worker) through the site's Worker (`APP` binding) | The couple's account (build roadmap Part 1, 30 Nov 2026) |
 | `linksmyevent.com/<slug>` | `workers/render` | Event page by path (Linktree style) |
 | `<slug>.linksmyevent.com` | `workers/render` (wildcard DNS `*`) | Event page by subdomain |
 | couple's own domain, e.g. `priyawedsrahul.com` | `workers/render` via Cloudflare for SaaS | Event page on a custom domain (phase 2) |
-| `app.linksmyevent.com` | `apps/app` (static) + `workers/api` | Couple app |
+| `app.linksmyevent.com` | `apps/site` Worker | Old address: redirects every path to the same screen under `/account` |
 | `api.linksmyevent.com` | `workers/api` | JSON API |
 | `admin.linksmyevent.com` | `apps/admin` behind Cloudflare Access | Admin panel |
 | `studio.linksmyevent.com` | `apps/studio` behind Cloudflare Access | Template studio |
@@ -40,10 +41,20 @@ Publishing (API) writes the new snapshot to KV and purges the cached URLs for th
 - Insert into `rsvps` + `rsvp_function_answers`. The same phone number updates the earlier reply; the couple's guest list matches replies to guests by phone.
 - Return a thank-you message the template shows.
 
-## Couple app
+## The couple's account (linksmyevent.com/account)
 
-- React SPA served as static assets. Talks only to `workers/api` with the Better Auth session cookie (`Domain=.linksmyevent.com`, `SameSite=Lax`, `Secure`, `HttpOnly`).
-- Phone first: bottom tab bar; desktop: sidebar. Same routes.
+- One responsive website (owner, 30 Nov 2026): the React SPA is built for `/account/` and served by its own
+  assets-only Worker (`lme-app`), which has no public address; the site's Worker forwards `/account/*` to it
+  through the `APP` binding, sends `/signin` and `/signup` to `/account/signin` and `/account/signup`, and
+  answers `app.linksmyevent.com` with redirects. Talks only to `workers/api` with the Better Auth session
+  cookie (`Domain=.linksmyevent.com`, `SameSite=Lax`, `Secure`, `HttpOnly`); the API's `APP_ORIGIN` is the
+  website.
+- It wears the website: the website's header, the tabs Home, Guests, My page, Photos, Share, More (phones and
+  computers), and the website's footer.
+- **Shared origin.** Event pages by path (`linksmyevent.com/<slug>`) now share the account's origin, so a
+  script on an event page could call the API as a signed-in couple. Event pages only run our own design code,
+  and their CSP forbids inline and eval'd script (a renderer test pins it). Reviewed again before launch
+  (build roadmap Part 10).
 - Live preview: the editor calls `POST /v1/events/:id/preview` which renders the draft with the real renderer code (shared package) and returns HTML shown in an iframe sized like a phone.
 
 ## Workspaces (do this from day one)

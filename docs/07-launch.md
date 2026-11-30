@@ -49,7 +49,7 @@ Always pick type **Secret**, not Text, when adding values in the dashboard: our 
    ```bash
    pnpm flag set beta_unlimited on --env staging
    ```
-7. **Try it like a couple, on a phone**: make a page at `app.staging.linksmyevent.com`, share it on WhatsApp, reply from a second phone, check the "Your page is live" email, add a photo, print the QR card. Then as staff: report the page from the footer, take it down, check the email, restore it. The next morning, admin Overview should say "Backed up … ago".
+7. **Try it like a couple, on a phone**: make a page at `staging.linksmyevent.com/account`, share it on WhatsApp, reply from a second phone, check the "Your page is live" email, add a photo, print the QR card. Then as staff: report the page from the footer, take it down, check the email, restore it. The next morning, admin Overview should say "Backed up … ago".
 
 ## C. Production
 
@@ -66,3 +66,18 @@ Always pick type **Secret**, not Text, when adding values in the dashboard: our 
 - **Every day**: admin Feedback (new notes), Reports, and Sentry.
 - **Every week**: pick the top 3 issues: what most couples hit, and anything that stops a guest replying. Fix them, ship, mark the notes done, and email the couples who said "You can email me".
 - **Phase 1 is done when** (docs/phase-1-mvp.md): a non-technical person makes and shares a page on their phone without help, and at least 3 real events used it end to end.
+
+## E. The first deploy after the account moved to the website (build roadmap Part 1)
+
+1. The app deploys before the site (already the order in `deploy.yml`): the site's Worker binds to it (`APP`).
+2. The site's Worker now owns `app.linksmyevent.com` and `app.staging.linksmyevent.com`. If the site's deploy
+   says the domain is still attached to `lme-app`, detach it in the Cloudflare dashboard (Workers → lme-app →
+   Domains), then re-run the deploy.
+3. Before that deploy, list live pages whose link name is now reserved for the website:
+   ```bash
+   wrangler d1 execute <db> --env production --remote --command "SELECT slug FROM events WHERE slug IN ('make','try','reviews','our-story','story','invitation-guide','guide','ideas','celebrations','designs','compare','offer','offers','menu')"
+   ```
+   Expected: no rows. Any row is a decision for the owner (that page keeps working until the website uses the
+   path).
+4. After it: `app.linksmyevent.com/guests` opens `linksmyevent.com/account/guests`, and signing in with Google
+   comes back to `/account`.
