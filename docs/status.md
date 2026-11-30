@@ -78,8 +78,12 @@ Phase E's 2.7 (groups, import and export) and 2.13 (many pages per account) were
 every design on the canvas and asked to build everything that is left, payments last ("let's build this ...
 the payment section make last"). Ten parts, in order:
 
-1. One website: the account moves to `linksmyevent.com/account` (step plan `2026-11-30-one-website.md`). **Next.**
-2. Admin controls the website: settings, media library, offer.
+1. ~~One website~~ (done 30 Nov 2026, `2026-11-30-one-website.md`): the account is at `linksmyevent.com/account`,
+   served through the site's Worker; `app.linksmyevent.com` and `/signin`, `/signup` redirect there. It wears the
+   website's header (with the drawn Fraunces name), the tabs Home, Guests, My page, Photos, Share, More, and the
+   footer. The Business plan's leftovers are gone. Test: `pnpm e2e:account`. Before the first deploy, read
+   `docs/07-launch.md` section E.
+2. Admin controls the website: settings, media library, offer. **Next** (write its step plan first).
 3. The new website: home page, header and menus, offer bar and pop-up, pricing, designs.
 4. Try first, sign in only to go live.
 5. Page features: page settings (album, password, bigger text, Google), save-the-date, look, stats.
