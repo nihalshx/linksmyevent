@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { GUEST_TOKEN } from './ids'
 
 /**
  * Indian numbers are the common case: "98765 43210", "098765-43210", "+91 98765 43210" all become
@@ -48,5 +49,7 @@ export const RsvpSubmissionSchema = z.object({
   food: z.string().trim().max(40).optional(),
   message: z.string().trim().max(500, 'Please keep the note under 500 letters.').optional(),
   turnstileToken: z.string().max(4096).optional(),
+  /** From a guest's own link: the reply lands on that guest and updates their reply. */
+  guestToken: z.string().regex(GUEST_TOKEN).optional(),
 })
 export type RsvpSubmission = z.output<typeof RsvpSubmissionSchema>

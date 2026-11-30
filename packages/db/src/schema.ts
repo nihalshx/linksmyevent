@@ -199,8 +199,12 @@ export const guests = sqliteTable(
     tags: json<string[]>()('tags')
       .notNull()
       .$defaultFn(() => []),
-    /** Phase 2: personal guest link token. */
+    /** The guest's own link: `<page>?g=<token>` (task 2.6). A new link replaces it. */
     token: text('token').unique(),
+    /** Short hashes of the phones that opened the guest's link (at most 10; never who). */
+    linkDevices: json<string[]>()('link_devices')
+      .notNull()
+      .default(sql`'[]'`),
     notes: text('notes'),
     createdAt: createdAt(),
   },

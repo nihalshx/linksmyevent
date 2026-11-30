@@ -203,6 +203,11 @@ export interface RsvpInput {
   functions: { functionId: string; attending: boolean; count: number }[]
   ipHash?: string | undefined
   guestId?: string | undefined
+  /**
+   * Update exactly this reply: the guest's own, found from their link. An empty phone or message then
+   * keeps the reply's earlier one (the guest's page never sends them back).
+   */
+  replyId?: string | undefined
 }
 
 const DUPLICATE_WINDOW_MS = 10 * 60 * 1000
@@ -214,7 +219,16 @@ const DUPLICATE_WINDOW_MS = 10 * 60 * 1000
  */
 export async function saveRsvp(db: DB, input: RsvpInput, now = new Date()) {
   const r = schema.rsvps
-  const existing = input.phone
+  const own = input.replyId
+    ? await db
+        .select({ id: r.id, phone: r.phone, message: r.message })
+        .from(r)
+        .where(and(eq(r.eventId, input.eventId), eq(r.id, input.replyId)))
+        .get()
+    : undefined
+  const existing = own
+    ? own
+    : input.phone
     ? await db
         .select({ id: r.id })
         .from(r)
@@ -236,11 +250,11 @@ export async function saveRsvp(db: DB, input: RsvpInput, now = new Date()) {
 
   const values = {
     name: input.name.trim(),
-    phone: input.phone ?? null,
+    phone: input.phone ?? own?.phone ?? null,
     attending: input.attending,
     guestCount: input.attending === 'no' ? 0 : input.guestCount,
     food: input.food ?? null,
-    message: input.message ?? null,
+    message: input.message ?? own?.message ?? null,
     answers: input.answers ?? {},
     ipHash: input.ipHash ?? null,
     guestId: input.guestId ?? null,
