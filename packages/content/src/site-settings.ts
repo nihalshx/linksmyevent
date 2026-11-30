@@ -1,0 +1,244 @@
+import { z } from 'zod'
+import { defaultSiteSettings } from './site-defaults'
+
+/**
+ * The website's settings (build roadmap Part 2; golden rule 10): the words, order, pictures, video and stickers
+ * of each home page section, the reviews, real couples, questions and search titles. Staff edit them in admin;
+ * the site draws them. Layout, CSS and animation stay in code, so nothing here can break a page.
+ */
+
+/** Home page sections, in their designed order (canvas boards SaasHome2 and SaasHome2Mobile). */
+export const SECTION_IDS = [
+  'hero',
+  'strip',
+  'designs',
+  'how',
+  'includes',
+  'numbers',
+  'quote',
+  'photos',
+  'demo',
+  'team',
+  'reviews',
+  'couples',
+  'celebrations',
+  'promise',
+  'pricing',
+  'faq',
+  'seo',
+] as const
+export type SectionId = (typeof SECTION_IDS)[number]
+
+/** Stickers only around the hero phone, in the promise and in celebrations (owner, 30 Nov 2026). */
+export const STICKER_SECTIONS: readonly SectionId[] = ['hero', 'promise', 'celebrations']
+
+/** The words each section has. */
+export const SECTION_WORDS: Record<SectionId, readonly string[]> = Object.fromEntries(
+  SECTION_IDS.map((id) => [
+    id,
+    id === 'hero'
+      ? ['label', 'headline', 'sub', 'button', 'line']
+      : id === 'quote'
+        ? ['line1', 'line2', 'line3']
+        : ['title', 'sub'],
+  ]),
+) as unknown as Record<SectionId, readonly string[]>
+
+/** Sections whose words the website already draws; Part 3 draws the rest (new home page). */
+export const SECTIONS_WITH_LIVE_WORDS: readonly SectionId[] = ['hero']
+
+/** Brand colours admin may pick; each keeps white button text at 4.5:1 or better. */
+export const BRAND_COLOURS = ['#C2410C', '#B4235A', '#1F6F5C', '#3B4FB8', '#6B3FA0'] as const
+
+const WORD_MAX = 300
+const id = z.string().min(1).max(40)
+const mediaId = z.string().regex(/^med_[A-Za-z0-9_-]{1,40}$/)
+const url = z.string().url().max(300)
+
+const SectionSchema = z
+  .object({
+    id: z.enum(SECTION_IDS),
+    shown: z.boolean(),
+    words: z.record(z.string(), z.string().max(WORD_MAX)),
+    photos: z.array(mediaId).max(12),
+    video: mediaId.nullable(),
+    stickers: z.array(mediaId).max(12),
+  })
+  .superRefine((s, ctx) => {
+    const allowed = SECTION_WORDS[s.id]
+    for (const key of Object.keys(s.words)) {
+      if (!allowed.includes(key))
+        ctx.addIssue({ code: 'custom', path: ['words', key], message: 'Unknown word' })
+    }
+    if (s.stickers.length && !STICKER_SECTIONS.includes(s.id)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['stickers'],
+        message: 'Stickers go only in the hero, promise and celebrations.',
+      })
+    }
+  })
+export type HomeSection = z.infer<typeof SectionSchema>
+
+export const ReviewSchema = z.object({
+  id,
+  names: z.string().min(1).max(80),
+  stars: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
+  quote: z.string().min(1).max(400),
+  pageUrl: url.nullable(),
+  verified: z.boolean(),
+})
+export type Review = z.infer<typeof ReviewSchema>
+
+export const CoupleSchema = z.object({
+  id,
+  names: z.string().min(1).max(80),
+  city: z.string().max(60),
+  kind: z.enum(['video', 'page']),
+  mediaId: mediaId.nullable(),
+  pageUrl: url.nullable(),
+  permission: z.boolean(),
+})
+export type Couple = z.infer<typeof CoupleSchema>
+
+const Seo = z.object({ title: z.string().min(1).max(70), description: z.string().min(1).max(160) })
+
+export const SiteSettingsSchema = z.object({
+  brand: z.object({ colour: z.enum(BRAND_COLOURS) }),
+  home: z.object({
+    sections: z
+      .array(SectionSchema)
+      .refine(
+        (list) => new Set(list.map((s) => s.id)).size === list.length && list.length === SECTION_IDS.length,
+        {
+          message: 'Every section once',
+        },
+      ),
+  }),
+  reviews: z.array(ReviewSchema).max(12),
+  couples: z.array(CoupleSchema).max(12),
+  faq: z.array(z.object({ q: z.string().min(1).max(200), a: z.string().min(1).max(600) })).max(12),
+  seo: z.object({ home: Seo, pricing: Seo, templates: Seo }),
+})
+export type SiteSettings = z.infer<typeof SiteSettingsSchema>
+
+const obj = (v: unknown): Record<string, unknown> =>
+  v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {}
+
+/**
+ * Settings as stored (any shape, maybe from an older version) → settings the site can always draw.
+ * Never throws: unknown sections are dropped, missing ones added in the designed order, missing or invalid
+ * words and fields come from the defaults.
+ */
+export function resolveSiteSettings(stored: unknown): SiteSettings {
+  const d = defaultSiteSettings()
+  const s = obj(stored)
+  const defaults = new Map(d.home.sections.map((sec) => [sec.id, sec]))
+  const seen = new Set<SectionId>()
+  const sections: HomeSection[] = []
+  const raw = Array.isArray(obj(s.home).sections) ? (obj(s.home).sections as unknown[]) : []
+  for (const item of raw) {
+    const r = obj(item)
+    const sid = r.id as SectionId
+    if (!defaults.has(sid) || seen.has(sid)) continue
+    seen.add(sid)
+    const base = defaults.get(sid)!
+    const words: Record<string, string> = { ...base.words }
+    for (const [k, v] of Object.entries(obj(r.words))) {
+      if (SECTION_WORDS[sid].includes(k) && typeof v === 'string' && v.length <= WORD_MAX) words[k] = v
+    }
+    const ids = (v: unknown) =>
+      Array.isArray(v) ? v.filter((x) => mediaId.safeParse(x).success).slice(0, 12) : []
+    sections.push({
+      id: sid,
+      shown: typeof r.shown === 'boolean' ? r.shown : base.shown,
+      words,
+      photos: 'photos' in r ? ids(r.photos) : base.photos,
+      video: mediaId.safeParse(r.video).success ? (r.video as string) : 'video' in r ? null : base.video,
+      stickers: STICKER_SECTIONS.includes(sid) ? ('stickers' in r ? ids(r.stickers) : base.stickers) : [],
+    })
+  }
+  for (const sec of d.home.sections) if (!seen.has(sec.id)) sections.push(sec)
+
+  const list = <T>(v: unknown, schema: z.ZodType<T>, fallback: T[]) => {
+    if (!Array.isArray(v)) return fallback
+    return v.flatMap((x) => {
+      const p = schema.safeParse(x)
+      return p.success ? [p.data] : []
+    })
+  }
+  const seo = obj(s.seo)
+  const pickSeo = (k: 'home' | 'pricing' | 'templates') => {
+    const p = Seo.safeParse(seo[k])
+    return p.success ? p.data : d.seo[k]
+  }
+  const colour = obj(s.brand).colour
+  return {
+    brand: {
+      colour: (BRAND_COLOURS as readonly unknown[]).includes(colour)
+        ? (colour as SiteSettings['brand']['colour'])
+        : d.brand.colour,
+    },
+    home: { sections },
+    reviews: list(s.reviews, ReviewSchema, d.reviews).slice(0, 12),
+    couples: list(s.couples, CoupleSchema, d.couples).slice(0, 12),
+    faq: list(s.faq, z.object({ q: z.string().min(1).max(200), a: z.string().min(1).max(600) }), d.faq).slice(
+      0,
+      12,
+    ),
+    seo: { home: pickSeo('home'), pricing: pickSeo('pricing'), templates: pickSeo('templates') },
+  }
+}
+
+/** "4.9 from 128 reviews", worked out from verified reviews only; null when there are none (real numbers only). */
+export function ratingLine(reviews: Review[]): { average: number; count: number } | null {
+  const real = reviews.filter((r) => r.verified)
+  if (!real.length) return null
+  const average = Math.round((real.reduce((n, r) => n + r.stars, 0) / real.length) * 10) / 10
+  return { average, count: real.length }
+}
+
+/** Real couples who gave permission; the section stays hidden until at least three can show. */
+export function shownCouples(couples: Couple[]): Couple[] {
+  const ok = couples.filter((c) => c.permission)
+  return ok.length >= 3 ? ok : []
+}
+
+// ---------------------------------------------------------------- offers
+
+/** One offer drives the top bar, the pop-up and the plans (board AdminOffer). Times are UTC ISO strings. */
+export const OfferSchema = z
+  .object({
+    id: z.string().regex(/^ofr_[A-Za-z0-9_-]{1,40}$/),
+    name: z.string().min(1).max(60),
+    barLine: z.string().min(1).max(90),
+    popupTitle: z.string().min(1).max(60),
+    popupWords: z.string().max(200),
+    popupMediaId: mediaId.nullable(),
+    plusPct: z.number().int().min(1).max(90),
+    proPct: z.number().int().min(1).max(90),
+    startsAt: z.string().datetime(),
+    endsAt: z.string().datetime(),
+    endedAt: z.string().datetime().nullable(),
+    show: z.object({ bar: z.boolean(), popup: z.boolean(), plans: z.boolean() }),
+  })
+  .refine((o) => Date.parse(o.endsAt) > Date.parse(o.startsAt), {
+    message: 'The end must be after the start.',
+    path: ['endsAt'],
+  })
+export type Offer = z.infer<typeof OfferSchema>
+
+/** When an offer stops showing: ended early, or its end time. */
+export const offerEnd = (o: Offer) => Date.parse(o.endedAt ?? o.endsAt)
+
+/** The offer showing now: started and not yet ended; of several, the one that started last. */
+export function liveOffer(offers: Offer[], now: Date): Offer | null {
+  const t = now.getTime()
+  const live = offers.filter((o) => Date.parse(o.startsAt) <= t && t < offerEnd(o))
+  live.sort((a, b) => Date.parse(b.startsAt) - Date.parse(a.startsAt))
+  return live[0] ?? null
+}
+
+/** The offer price in paise, rounded to whole rupees: offerPricePaise(299000, 30) → 209300 (₹2,093). */
+export const offerPricePaise = (paise: number, pct: number) =>
+  Math.round((paise * (100 - pct)) / 100 / 100) * 100

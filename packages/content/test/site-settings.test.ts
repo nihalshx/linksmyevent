@@ -1,0 +1,143 @@
+import { describe, expect, it } from 'vitest'
+import {
+  defaultSiteSettings,
+  liveOffer,
+  OfferSchema,
+  offerPricePaise,
+  ratingLine,
+  resolveSiteSettings,
+  SECTION_IDS,
+  shownCouples,
+  SiteSettingsSchema,
+  type Couple,
+  type Offer,
+  type Review,
+} from '../src'
+
+const review = (stars: 1 | 2 | 3 | 4 | 5, verified = true): Review => ({
+  id: `r${stars}${verified}`,
+  names: 'A & B',
+  stars,
+  quote: 'Lovely.',
+  pageUrl: null,
+  verified,
+})
+const couple = (id: string, permission: boolean): Couple => ({
+  id,
+  names: 'A & B',
+  city: 'Kochi',
+  kind: 'video',
+  mediaId: 'med_x',
+  pageUrl: null,
+  permission,
+})
+const offer = (over: Partial<Offer> = {}): Offer => ({
+  id: 'ofr_1',
+  name: 'Wedding season offer',
+  barLine: '30% off Plus and Pro for a year',
+  popupTitle: 'Wedding season offer',
+  popupWords: 'Every design, every function.',
+  popupMediaId: null,
+  plusPct: 30,
+  proPct: 30,
+  startsAt: '2026-12-01T10:00:00.000Z',
+  endsAt: '2026-12-01T12:00:00.000Z',
+  endedAt: null,
+  show: { bar: true, popup: true, plans: true },
+  ...over,
+})
+
+describe('website settings (build roadmap Part 2)', () => {
+  it('has valid defaults with every section once, in order', () => {
+    const d = defaultSiteSettings()
+    expect(SiteSettingsSchema.safeParse(d).success).toBe(true)
+    expect(d.home.sections.map((s) => s.id)).toEqual([...SECTION_IDS])
+  })
+
+  it('reads nothing as the defaults', () => {
+    expect(resolveSiteSettings(null)).toEqual(defaultSiteSettings())
+    expect(resolveSiteSettings('not json')).toEqual(defaultSiteSettings())
+  })
+
+  it('keeps a stored order, drops unknown sections and fills the rest from the defaults', () => {
+    const r = resolveSiteSettings({ home: { sections: [{ id: 'faq', shown: false }, { id: 'nope' }] } })
+    const ids = r.home.sections.map((s) => s.id)
+    expect(ids[0]).toBe('faq')
+    expect(r.home.sections[0]!.shown).toBe(false)
+    expect(ids).not.toContain('nope')
+    expect(ids).toHaveLength(SECTION_IDS.length)
+    expect(ids.slice(1)).toEqual(SECTION_IDS.filter((id) => id !== 'faq'))
+    const hero = r.home.sections.find((s) => s.id === 'hero')!
+    expect(hero.words.headline).toBe(defaultSiteSettings().home.sections[0]!.words.headline)
+  })
+
+  it('falls back for a word that is too long and drops stickers where they are not allowed', () => {
+    const r = resolveSiteSettings({
+      home: {
+        sections: [
+          {
+            id: 'hero',
+            shown: true,
+            words: { headline: 'x'.repeat(400) },
+            photos: [],
+            video: null,
+            stickers: [],
+          },
+          { id: 'faq', shown: true, words: {}, photos: [], video: null, stickers: ['med_rose'] },
+        ],
+      },
+    })
+    const hero = r.home.sections.find((s) => s.id === 'hero')!
+    expect(hero.words.headline).toBe(defaultSiteSettings().home.sections[0]!.words.headline)
+    expect(r.home.sections.find((s) => s.id === 'faq')!.stickers).toEqual([])
+  })
+
+  it('refuses stickers outside the hero, the promise and celebrations when saving', () => {
+    const d = defaultSiteSettings()
+    d.home.sections.find((s) => s.id === 'faq')!.stickers = ['med_rose']
+    expect(SiteSettingsSchema.safeParse(d).success).toBe(false)
+  })
+
+  it('works the rating line out from verified reviews only', () => {
+    expect(ratingLine([])).toBeNull()
+    expect(ratingLine([review(5), review(4), review(1, false)])).toEqual({ average: 4.5, count: 2 })
+  })
+
+  it('shows real couples only with permission, and only three or more', () => {
+    expect(shownCouples([couple('a', true), couple('b', true)])).toEqual([])
+    const three = shownCouples([couple('a', true), couple('b', true), couple('c', true), couple('d', false)])
+    expect(three.map((c) => c.id)).toEqual(['a', 'b', 'c'])
+  })
+})
+
+describe('offers', () => {
+  it('is live from its start up to (not including) its end', () => {
+    const o = offer()
+    expect(liveOffer([o], new Date('2026-12-01T09:59:59.000Z'))).toBeNull()
+    expect(liveOffer([o], new Date('2026-12-01T10:00:00.000Z'))).toEqual(o)
+    expect(liveOffer([o], new Date('2026-12-01T12:00:00.000Z'))).toBeNull()
+  })
+
+  it('stops at once when ended early', () => {
+    const o = offer({ endedAt: '2026-12-01T11:00:00.000Z' })
+    expect(liveOffer([o], new Date('2026-12-01T11:00:00.000Z'))).toBeNull()
+  })
+
+  it('picks the latest start when two are live', () => {
+    const a = offer({ id: 'ofr_a' })
+    const b = offer({ id: 'ofr_b', startsAt: '2026-12-01T10:30:00.000Z' })
+    expect(liveOffer([a, b], new Date('2026-12-01T11:00:00.000Z'))?.id).toBe('ofr_b')
+  })
+
+  it('works the offer price out to whole rupees', () => {
+    expect(offerPricePaise(299000, 30)).toBe(209300)
+    expect(offerPricePaise(699000, 30)).toBe(489300)
+  })
+
+  it('refuses a percent outside 1–90 and an end before the start', () => {
+    expect(OfferSchema.safeParse(offer({ plusPct: 0 })).success).toBe(false)
+    expect(OfferSchema.safeParse(offer({ plusPct: 95 })).success).toBe(false)
+    expect(OfferSchema.safeParse(offer({ endsAt: '2026-12-01T09:00:00.000Z' })).success).toBe(false)
+    expect(OfferSchema.safeParse(offer()).success).toBe(true)
+  })
+})
