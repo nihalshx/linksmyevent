@@ -5,6 +5,7 @@
  * A couple makes a page live, adds two guests in two groups, filters and reminds by group, adds the
  * messy 300-row Excel file, and downloads the guest list and the caterer's headcount.
  */
+import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -76,6 +77,7 @@ try {
   await page.waitForURL(/\/setup\/design/)
   await page.getByRole('button', { name: 'Make my page live' }).click()
   await page.waitForURL(/\/setup\/ready/)
+  const pageUrl = await page.locator('.link-url').getAttribute('href')
   step('signed up and made a page live with two functions')
 
   // ---- groups ----
@@ -153,7 +155,63 @@ try {
     .catch(() => fail('the guest count is wrong after adding many'))
   step(`added ${adds} guests from the messy Excel file; ${onList} already on the list skipped`)
 
-  // (Task 6 adds "Download".)
+  // ---- a guest replies on the page: 3 people, vegetarian, both functions ----
+  const guest = await context.newPage()
+  await guest.goto(pageUrl)
+  await guest.fill('input[name=name]', 'Meera Guest')
+  await guest.fill('input[name=phone]', '98950 77777')
+  await guest.selectOption('select[name=guestCount]', '3')
+  await guest.click('button:has-text("Send my reply")')
+  await guest.waitForSelector('text=can’t wait to see you')
+  await guest.close()
+
+  // ---- download: the Excel guest list ----
+  await page.goto(`${APP}/guests`)
+  await page.getByRole('button', { name: 'Download' }).click()
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Guest list (Excel)' }).click(),
+  ])
+  if (!/^[a-z0-9-]+-guests\.xlsx$/.test(download.suggestedFilename()))
+    fail(`the download is called ${download.suggestedFilename()}`)
+  const saved = join(dir, 'guests.xlsx')
+  await download.saveAs(saved)
+  const firstRow = execFileSync(
+    'python3',
+    ['-I', '-c', 'import sys, openpyxl; ws = openpyxl.load_workbook(sys.argv[1]).worksheets[0]; print(ws.max_row, ws["A1"].value)', saved],
+    { encoding: 'utf8' },
+  ).trim()
+  if (firstRow !== `${adds + 2 + 2} Name`) fail(`the Excel file reads "${firstRow}"`)
+  step('downloaded the guest list as an Excel file')
+
+  // ---- the caterer's headcount ----
+  await page.getByRole('link', { name: 'Headcount for the caterer' }).click()
+  await page.waitForURL(/\/guests\/headcount/)
+  // The app keeps the last screen up while the next one loads.
+  await page.getByRole('heading', { name: 'Headcount for the caterer', level: 1 }).waitFor()
+  for (const fn of ['Haldi', 'Wedding']) {
+    const card = page.locator('.headcount-fn', { hasText: fn })
+    if (!(await card.getByText('3 coming').count())) fail(`${fn} does not say 3 coming`)
+    if (!(await card.getByText('Vegetarian 3').count())) fail(`${fn} does not split the food`)
+  }
+  const text = await page.locator('main').innerText()
+  for (const secret of ['Meera Guest', 'Lakshmi', '98950', '98765'])
+    if (text.includes(secret)) fail(`the headcount shows "${secret}"`)
+  const wa = (await page.getByRole('link', { name: 'Send on WhatsApp' }).getAttribute('href')) ?? ''
+  const message = decodeURIComponent(wa.replace('https://wa.me/?text=', ''))
+  if (!wa.startsWith('https://wa.me/?text=') || !message.includes('Haldi') || !message.includes('3 coming'))
+    fail(`the WhatsApp message is "${message}"`)
+  if (message.includes('Meera Guest')) fail('the WhatsApp message carries a name')
+  for (const p of await checkLook(page, 'headcount')) fail(p)
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/headcount.png`, fullPage: true })
+  await page.emulateMedia({ media: 'print' })
+  const shown = async (sel) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).display !== 'none')
+  if (await shown('.tabbar')) fail('the tab bar prints')
+  if (await shown('.headcount-actions')) fail('the buttons print')
+  if ((await page.locator('.toasts').count()) && (await shown('.toasts'))) fail('messages print')
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/headcount-print.png`, fullPage: true })
+  await page.emulateMedia({ media: 'screen' })
+  step('headcount: per function and food, no names, WhatsApp text, prints clean')
 } catch (err) {
   fail(err instanceof Error ? err.message : String(err))
   await page.screenshot({ path: `${root}.wrangler/guest-import-failure.png`, fullPage: true }).catch(() => {})

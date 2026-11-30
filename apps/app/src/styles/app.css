@@ -1951,3 +1951,50 @@
   display: block;
   margin-top: 2px;
 }
+
+/* Headcount for the caterer (task 2.7): read on the phone, sent on WhatsApp or printed as PDF. */
+.headcount-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.headcount-fn h2 {
+  margin: 0;
+}
+.headcount-num {
+  margin: 6px 0 0;
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.headcount-food {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.headcount-total {
+  margin: 0;
+}
+@media print {
+  .tabbar,
+  .sidebar,
+  .no-print,
+  .headcount-actions,
+  [role='status'],
+  .toast,
+  .toasts {
+    display: none !important;
+  }
+  body,
+  .main {
+    background: #fff !important;
+    padding: 0 !important;
+  }
+  .headcount .card {
+    box-shadow: none;
+    border: 1px solid #ccc;
+    break-inside: avoid;
+  }
+}

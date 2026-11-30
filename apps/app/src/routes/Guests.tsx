@@ -12,7 +12,8 @@ import {
   TextField,
   useToast,
 } from '@linksmyevent/ui'
-import { api } from '../lib/api'
+import { API_URL, api } from '../lib/api'
+import { downloadFile } from '../lib/download'
 import { useCurrentEventId, useEvent, useGuests } from '../lib/queries'
 import type { Guest, GuestStatus, Reply } from '../lib/types'
 import { initials, reminderMessage, whatsappUrl } from '../lib/words'
@@ -249,6 +250,8 @@ export default function Guests() {
   const inGroup = (g: Guest) => group === 'all' || g.group === group
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<Partial<Guest> | null>(null)
+  const [downloading, setDownloading] = useState(false)
+  const [saving, setSaving] = useState(false)
   const reminding = params.has('remind')
 
   const link = useMutation({
@@ -296,6 +299,9 @@ export default function Guests() {
           </p>
         </div>
         <div className="row head-actions">
+          <button type="button" className="btn btn-secondary" onClick={() => setDownloading(true)}>
+            <Icon name="download" /> Download
+          </button>
           <Link className="btn btn-secondary" to="/guests/add">
             <Icon name="upload" /> Add many
           </Link>
@@ -498,6 +504,40 @@ export default function Guests() {
         </section>
       </div>
 
+      <Sheet open={downloading} onClose={() => setDownloading(false)} title="Download">
+        <div className="stack">
+          <button
+            type="button"
+            className="btn btn-secondary btn-lg btn-block"
+            disabled={saving}
+            onClick={async () => {
+              setSaving(true)
+              try {
+                await downloadFile(
+                  `${API_URL}/v1/events/${id}/guests/export.xlsx`,
+                  `${event.data?.slug ?? 'my'}-guests.xlsx`,
+                )
+                toast('Guest list saved')
+              } catch (e) {
+                toast(errorMessage(e), 'error')
+              } finally {
+                setSaving(false)
+              }
+            }}
+          >
+            <Icon name="download" /> Guest list (Excel)
+          </button>
+          <p className="small muted">
+            Every guest with their phone, group, reply and food, for you and your family.
+          </p>
+          <Link className="btn btn-secondary btn-lg btn-block" to="/guests/headcount">
+            <Icon name="guests" /> Headcount for the caterer
+          </Link>
+          <p className="small muted">
+            How many are coming to each function, and the food. No names or numbers.
+          </p>
+        </div>
+      </Sheet>
       <GuestSheet
         eventId={id}
         guest={editing}

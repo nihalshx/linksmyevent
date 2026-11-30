@@ -39,10 +39,10 @@ Start only when phase 1's "Phase done when" list is complete.
 - One page link for everyone. Guests reply with their name (and phone, which lets them change their reply);
   the couple's guest list matches replies by phone. Built once and removed the same day at the owner's request.
 
-### 2.7 Groups, import, export
-- Groups and tags (no invites per function: every guest sees every function).
+### ~~2.7 Groups, import, export~~ (done 30 Nov 2026; one group per guest, no tags, owner's choice)
+- Groups (no invites per function: every guest sees every function).
 - Import from CSV/Excel (map columns screen, phone number cleaning to E.164 with +91 default) and from phone contacts where the browser supports it (Android Chrome).
-- Export guest list and headcounts to Excel and PDF (for caterers).
+- Export the guest list to Excel, and the caterer's headcount as WhatsApp text or a printable page (Save as PDF).
 - **Check:** import a messy 300-row Excel file correctly.
 
 ## C. Page features

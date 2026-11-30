@@ -79,6 +79,12 @@ phase"). Phases are those of `docs/superpowers/plans/2026-11-27-launch-roadmap.m
    fonts and opening animation, 2.9 album options, password page and easy mode, 2.12 page stats, 2.13 many
    events per account). One page link for everyone: personal guest links (2.6) were built and then removed
    at the owner's request on 30 Nov 2026 ("just a normal link can share everyone").
+   - ~~2.7 Groups, import and export~~ (done 30 Nov 2026, `docs/superpowers/specs/2026-11-30-guest-groups-import-export-design.md`):
+     one group per guest (filter and remind by group); "Add many" from an Excel/CSV file or the phone's
+     contacts (Android Chrome), read on the phone by `packages/sheets`, numbers cleaned to +91, nobody added
+     twice; "Download": the guest list as Excel, and a headcount for the caterer (no names or numbers) sent on
+     WhatsApp or saved as PDF from the print menu. Test: `pnpm e2e:import` (the messy 300-row file).
+   - Next: 2.13 many events per account.
 2. Phase F · Sharing and team (2.10 own domain, 2.11 co-editors).
 3. Phase G · Admin and website control (2.15, 2.16, 2.17 occasion and city pages, 2.18 data export and
    account deletion).

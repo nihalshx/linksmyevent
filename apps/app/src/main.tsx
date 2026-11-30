@@ -16,6 +16,7 @@ import './styles/app.css'
 const Setup = lazy(() => import('./routes/setup/Setup'))
 const Guests = lazy(() => import('./routes/Guests'))
 const AddGuests = lazy(() => import('./routes/AddGuests'))
+const Headcount = lazy(() => import('./routes/Headcount'))
 const MyPage = lazy(() => import('./routes/MyPage'))
 const EditSection = lazy(() => import('./routes/EditSection'))
 const Photos = lazy(() => import('./routes/Photos'))
@@ -49,6 +50,7 @@ const router = createBrowserRouter([
               { index: true, element: <Home /> },
               { path: '/guests', element: page(<Guests />) },
               { path: '/guests/add', element: page(<AddGuests />) },
+              { path: '/guests/headcount', element: page(<Headcount />) },
               { path: '/page', element: page(<MyPage />) },
               { path: '/page/:section', element: page(<EditSection />) },
               { path: '/photos', element: page(<Photos />) },
