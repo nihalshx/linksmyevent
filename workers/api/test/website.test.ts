@@ -1,25 +1,11 @@
 import { defaultSiteSettings, type SiteSettings } from '@linksmyevent/content'
 import { schema } from '@linksmyevent/db'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { ADMIN, testApi } from './helpers'
+import { staffClient, testApi } from './helpers'
 
 const json = async (res: Response) => (await res.json()) as any
 type Api = Awaited<ReturnType<typeof testApi>>
 type Client = Awaited<ReturnType<Api['signIn']>>
-
-/** A signed-in staff member who has passed 2-step login (build roadmap Part 2 tests). */
-export async function staffClient(api: Api, email: string, role: 'super_admin' | 'support'): Promise<Client> {
-  const client = await api.signIn(email, ADMIN)
-  const user = (await api.db.select().from(schema.users).all()).find((u) => u.email === email)!
-  await api.db
-    .insert(schema.staff)
-    .values({ id: `stf_${role.replace('_', '')}0001`, userId: user.id, role, twoFactorEnabled: true })
-  const session = (await api.db.select().from(schema.sessions).all())
-    .filter((s) => s.userId === user.id)
-    .at(-1)!
-  await api.kv.put(`staff2fa:${session.id}`, '1')
-  return client
-}
 
 const withHeadline = (headline: string): SiteSettings => {
   const s = defaultSiteSettings()
