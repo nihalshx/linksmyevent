@@ -164,6 +164,8 @@ export interface GuestView {
   status: GuestStatus
   reply: ReplyView | null
   lastRemindedAt: Date | null
+  /** The guest's group ("Bride's side"), one per guest; null when none. */
+  group: string | null
 }
 
 /**
@@ -175,7 +177,7 @@ export async function guestsWithReplies(
   db: DB,
   eventId: string,
 ): Promise<{ guests: GuestView[]; fromPage: ReplyView[] }> {
-  const [guests, reminders] = await db.batch([
+  const [guests, reminders, groups] = await db.batch([
     db
       .select()
       .from(schema.guests)
@@ -189,7 +191,12 @@ export async function guestsWithReplies(
       .from(schema.remindersLog)
       .where(eq(schema.remindersLog.eventId, eventId))
       .groupBy(schema.remindersLog.guestId),
+    db
+      .select({ id: schema.guestGroups.id, name: schema.guestGroups.name })
+      .from(schema.guestGroups)
+      .where(eq(schema.guestGroups.eventId, eventId)),
   ])
+  const groupName = new Map(groups.map((g) => [g.id, g.name]))
   const replies = await listReplies(db, eventId)
   const used = new Set<string>()
   const lastReminder = new Map(reminders.map((r) => [r.guestId, r.at ? new Date(r.at) : null]))
@@ -216,15 +223,48 @@ export async function guestsWithReplies(
       status,
       reply,
       lastRemindedAt: lastReminder.get(g.id) ?? null,
+      group: g.groupId ? (groupName.get(g.groupId) ?? null) : null,
     }
   })
   return { guests: views, fromPage: replies.filter((r) => !used.has(r.id)) }
 }
 
+const groupKey = (name: string) => name.replace(/\s+/g, ' ').trim()
+
+/** The event's group with this name (any case, any spacing), made when there is none; null for no name. */
+export async function groupIdFor(
+  db: DB,
+  eventId: string,
+  name: string | null | undefined,
+): Promise<string | null> {
+  const clean = groupKey(name ?? '')
+  if (!clean) return null
+  const found = await db
+    .select({ id: schema.guestGroups.id })
+    .from(schema.guestGroups)
+    .where(
+      and(
+        eq(schema.guestGroups.eventId, eventId),
+        sql`lower(${schema.guestGroups.name}) = ${clean.toLowerCase()}`,
+      ),
+    )
+    .get()
+  if (found) return found.id
+  const id = newId('grp')
+  await db.insert(schema.guestGroups).values({ id, eventId, name: clean })
+  return id
+}
+
 export async function addGuest(
   db: DB,
   eventId: string,
-  input: { name: string; phone?: string | null; partySize?: number; notes?: string | null },
+  input: {
+    name: string
+    phone?: string | null
+    partySize?: number
+    notes?: string | null
+    group?: string | null
+  },
 ) {
   const row = {
     id: newId('gst'),
@@ -233,6 +273,7 @@ export async function addGuest(
     phone: input.phone ?? null,
     partySize: input.partySize ?? 1,
     notes: input.notes ?? null,
+    groupId: await groupIdFor(db, eventId, input.group),
   }
   await db.insert(schema.guests).values(row)
   return row
@@ -242,11 +283,20 @@ export async function updateGuest(
   db: DB,
   eventId: string,
   guestId: string,
-  input: { name?: string; phone?: string | null; partySize?: number; notes?: string | null },
+  input: {
+    name?: string
+    phone?: string | null
+    partySize?: number
+    notes?: string | null
+    group?: string | null
+  },
 ) {
+  const { group, ...rest } = input
+  const set = group === undefined ? rest : { ...rest, groupId: await groupIdFor(db, eventId, group) }
+  if (Object.keys(set).length === 0) return true
   const res = await db
     .update(schema.guests)
-    .set(input)
+    .set(set)
     .where(and(eq(schema.guests.id, guestId), eq(schema.guests.eventId, eventId)))
     .returning({ id: schema.guests.id })
   return res.length > 0
@@ -258,6 +308,71 @@ export async function deleteGuest(db: DB, eventId: string, guestId: string) {
     .where(and(eq(schema.guests.id, guestId), eq(schema.guests.eventId, eventId)))
     .returning({ id: schema.guests.id })
   return res.length > 0
+}
+
+// ---------------------------------------------------------------- adding many guests (task 2.7)
+
+/** One row of an import, phone already cleaned (E.164) or null. */
+export interface CleanGuest {
+  name: string
+  phone: string | null
+  partySize: number
+  group: string | null
+  notes: string | null
+}
+
+const nameKey = (name: string) => name.replace(/\s+/g, ' ').trim().toLowerCase()
+
+/**
+ * Add many guests at once. A row is already on the list when its phone number is (on the list or
+ * earlier in the rows) or, with no phone, when its name is. A dry run only counts, for the check screen.
+ */
+export async function importGuests(
+  db: DB,
+  eventId: string,
+  rows: CleanGuest[],
+  opts: { dryRun: boolean },
+): Promise<{ added: number; alreadyOnList: number; names: string[] }> {
+  const existing = await db
+    .select({ name: schema.guests.name, phone: schema.guests.phone })
+    .from(schema.guests)
+    .where(eq(schema.guests.eventId, eventId))
+  const phones = new Set(existing.map((g) => g.phone).filter(Boolean))
+  const names = new Set(existing.map((g) => nameKey(g.name)))
+  const fresh: CleanGuest[] = []
+  for (const row of rows) {
+    const seen = row.phone ? phones.has(row.phone) : names.has(nameKey(row.name))
+    if (row.phone) phones.add(row.phone)
+    names.add(nameKey(row.name))
+    if (!seen) fresh.push(row)
+  }
+  const result = {
+    added: fresh.length,
+    alreadyOnList: rows.length - fresh.length,
+    names: fresh.slice(0, 5).map((g) => g.name),
+  }
+  if (opts.dryRun || fresh.length === 0) return result
+
+  const groupIds = new Map<string, string | null>()
+  for (const row of fresh) {
+    const key = row.group ? groupKey(row.group).toLowerCase() : ''
+    if (key && !groupIds.has(key)) groupIds.set(key, await groupIdFor(db, eventId, row.group))
+  }
+  const values = fresh.map((row) => ({
+    id: newId('gst'),
+    eventId,
+    name: row.name,
+    phone: row.phone,
+    partySize: row.partySize,
+    notes: row.notes,
+    groupId: row.group ? (groupIds.get(groupKey(row.group).toLowerCase()) ?? null) : null,
+  }))
+  // D1 takes at most 100 values per statement: 5 guests (about 55 values) a statement, one batch.
+  const inserts = []
+  for (let i = 0; i < values.length; i += 5)
+    inserts.push(db.insert(schema.guests).values(values.slice(i, i + 5)))
+  await db.batch(inserts as [(typeof inserts)[number], ...typeof inserts])
+  return result
 }
 
 /** "New from the page": attach a reply to an existing guest, or make a new guest from it. */

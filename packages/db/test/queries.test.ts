@@ -5,6 +5,10 @@ import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   DbError,
+  addGuest,
+  groupIdFor,
+  guestsWithReplies,
+  importGuests,
   createEvent,
   ensurePersonalWorkspace,
   getEventForUser,
@@ -195,6 +199,10 @@ describe('RSVP', () => {
       maybe: 0,
       perFunction: { fn_sangeet001: { coming: 4, notComing: 2 }, fn_wedding001: { coming: 6, notComing: 1 } },
       food: { Vegetarian: 4, 'Non-vegetarian': 2 },
+      foodPerFunction: {
+        fn_sangeet001: { Vegetarian: 4 },
+        fn_wedding001: { Vegetarian: 4, 'Non-vegetarian': 2 },
+      },
     })
   })
 
@@ -254,5 +262,80 @@ describe('admin helpers', () => {
     expect(await isFlagOn(db, 'beta_unlimited')).toBe(false)
     await db.insert(schema.featureFlags).values({ key: 'beta_unlimited', enabled: true })
     expect(await isFlagOn(db, 'beta_unlimited')).toBe(true)
+  })
+})
+
+describe('groups, importing and food per function', () => {
+  let eventId: string
+  beforeAll(async () => {
+    const userId = await addUser('usr_groups0001')
+    const workspaceId = await ensurePersonalWorkspace(db, { id: userId })
+    eventId = (await createEvent(db, { workspaceId, slug: 'groups-test', content: wedding })).id
+  })
+
+  it('foodPerFunction counts people per function and food', async () => {
+    await saveRsvp(db, {
+      eventId,
+      name: 'Lakshmi',
+      phone: '+919800000101',
+      attending: 'yes',
+      guestCount: 4,
+      food: 'Vegetarian',
+      functions: [
+        { functionId: 'fn_sangeet001', attending: true, count: 4 },
+        { functionId: 'fn_wedding001', attending: true, count: 4 },
+      ],
+    })
+    await saveRsvp(db, {
+      eventId,
+      name: 'Ravi',
+      phone: '+919800000102',
+      attending: 'yes',
+      guestCount: 2,
+      food: 'Non-vegetarian',
+      functions: [
+        { functionId: 'fn_sangeet001', attending: false, count: 0 },
+        { functionId: 'fn_wedding001', attending: true, count: 2 },
+      ],
+    })
+    const { foodPerFunction } = await rsvpSummary(db, eventId)
+    expect(foodPerFunction).toEqual({
+      fn_sangeet001: { Vegetarian: 4 },
+      fn_wedding001: { Vegetarian: 4, 'Non-vegetarian': 2 },
+    })
+  })
+
+  it('groupIdFor matches groups whatever the case and spaces', async () => {
+    const a = await groupIdFor(db, eventId, "bride's side")
+    const b = await groupIdFor(db, eventId, "  Bride's   Side ")
+    expect(a).toMatch(/^grp_/)
+    expect(b).toBe(a)
+    expect(await groupIdFor(db, eventId, '   ')).toBeNull()
+    expect(await groupIdFor(db, eventId, null)).toBeNull()
+    await addGuest(db, eventId, { name: 'Meena', group: "BRIDE'S SIDE" })
+    const { guests } = await guestsWithReplies(db, eventId)
+    expect(guests.find((g) => g.name === 'Meena')?.group).toBe("bride's side")
+  })
+
+  it('importGuests skips phones already on the list and repeats in the rows, and saves nothing on a dry run', async () => {
+    await addGuest(db, eventId, { name: 'Already Here', phone: '+919800000201' })
+    const rows = [
+      { name: 'Already Here Again', phone: '+919800000201', partySize: 1, group: null, notes: null },
+      { name: 'New One', phone: '+919800000202', partySize: 2, group: 'Office', notes: null },
+      { name: 'New One Twice', phone: '+919800000202', partySize: 1, group: null, notes: null },
+      { name: 'No Phone', phone: null, partySize: 1, group: 'office', notes: 'veg' },
+      { name: 'no phone', phone: null, partySize: 1, group: null, notes: null },
+      { name: 'Meena', phone: null, partySize: 1, group: null, notes: null },
+    ]
+    const before = (await guestsWithReplies(db, eventId)).guests.length
+    const dry = await importGuests(db, eventId, rows, { dryRun: true })
+    expect(dry).toEqual({ added: 2, alreadyOnList: 4, names: ['New One', 'No Phone'] })
+    expect((await guestsWithReplies(db, eventId)).guests.length).toBe(before)
+    const real = await importGuests(db, eventId, rows, { dryRun: false })
+    expect(real).toEqual(dry)
+    const { guests } = await guestsWithReplies(db, eventId)
+    expect(guests.length).toBe(before + 2)
+    expect(guests.find((g) => g.name === 'New One')).toMatchObject({ partySize: 2, group: 'Office' })
+    expect(guests.find((g) => g.name === 'No Phone')).toMatchObject({ group: 'Office', notes: 'veg' })
   })
 })

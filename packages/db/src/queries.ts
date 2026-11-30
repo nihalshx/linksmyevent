@@ -5,7 +5,7 @@ import {
   type EventContent,
   type EventContentInput,
 } from '@linksmyevent/content'
-import { and, desc, eq, gte, sql } from 'drizzle-orm'
+import { and, desc, eq, gte, isNotNull, sql } from 'drizzle-orm'
 import type { DrizzleD1Database } from 'drizzle-orm/d1'
 import * as schema from './schema'
 import type { Attending, Role, StaffRole } from './schema'
@@ -273,13 +273,15 @@ export interface RsvpSummary {
   maybe: number
   perFunction: Record<string, { coming: number; notComing: number }>
   food: Record<string, number>
+  /** People coming to each function, by food choice (for the caterer). */
+  foodPerFunction: Record<string, Record<string, number>>
 }
 
 /** The numbers on the couple's Home screen. */
 export async function rsvpSummary(db: DB, eventId: string): Promise<RsvpSummary> {
   const r = schema.rsvps
   const a = schema.rsvpFunctionAnswers
-  const [totals, byFood, byFunction] = await db.batch([
+  const [totals, byFood, byFunction, byFunctionFood] = await db.batch([
     db
       .select({
         attending: r.attending,
@@ -304,8 +306,22 @@ export async function rsvpSummary(db: DB, eventId: string): Promise<RsvpSummary>
       .innerJoin(r, eq(r.id, a.rsvpId))
       .where(eq(r.eventId, eventId))
       .groupBy(a.functionId),
+    db
+      .select({ functionId: a.functionId, food: r.food, people: sql<number>`sum(${a.count})` })
+      .from(a)
+      .innerJoin(r, eq(r.id, a.rsvpId))
+      .where(and(eq(r.eventId, eventId), eq(a.attending, true), isNotNull(r.food)))
+      .groupBy(a.functionId, r.food),
   ])
-  const summary: RsvpSummary = { replies: 0, coming: 0, notComing: 0, maybe: 0, perFunction: {}, food: {} }
+  const summary: RsvpSummary = {
+    replies: 0,
+    coming: 0,
+    notComing: 0,
+    maybe: 0,
+    perFunction: {},
+    food: {},
+    foodPerFunction: {},
+  }
   for (const t of totals) {
     summary.replies += Number(t.replies)
     if (t.attending === 'yes') summary.coming = Number(t.people ?? 0)
@@ -315,6 +331,10 @@ export async function rsvpSummary(db: DB, eventId: string): Promise<RsvpSummary>
   for (const f of byFood) if (f.food) summary.food[f.food] = Number(f.people ?? 0)
   for (const f of byFunction) {
     summary.perFunction[f.functionId] = { coming: Number(f.coming ?? 0), notComing: Number(f.notComing ?? 0) }
+  }
+  for (const f of byFunctionFood) {
+    if (!f.food || !Number(f.people)) continue
+    ;(summary.foodPerFunction[f.functionId] ??= {})[f.food] = Number(f.people)
   }
   return summary
 }

@@ -5,15 +5,18 @@ import {
   deleteGuest,
   getEventForUser,
   guestsWithReplies,
+  importGuests,
   linkReply,
   logReminder,
   rsvpSummary,
   updateGuest,
 } from '@linksmyevent/db'
+import { MAX_IMPORT, writeXlsx } from '@linksmyevent/sheets'
 import type { Context, Hono } from 'hono'
 import { z } from 'zod'
 import type { AppEnv } from '../app'
 import { apiError } from '../errors'
+import { guestWorkbook } from '../guest-export'
 
 type C = Context<AppEnv>
 
@@ -41,7 +44,33 @@ const GuestSchema = z.object({
   phone: phoneField,
   partySize: z.coerce.number().int().min(1).max(20).default(1),
   notes: z.string().trim().max(300).optional().nullable(),
+  group: z.string().trim().max(40, 'Please keep the group name under 40 letters.').optional().nullable(),
 })
+
+/** One row of "Add many": the app reads the file on the phone and sends the chosen columns. */
+const ImportSchema = z.object({
+  guests: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1, 'Every guest needs a name.').max(80, 'That name is too long.'),
+        phone: z.string().trim().max(60).optional(),
+        partySize: z.coerce.number().int().min(1).max(20).default(1),
+        group: z.string().trim().max(40).optional(),
+        notes: z.string().trim().max(300).optional(),
+      }),
+    )
+    .min(1, 'There are no guests to add.'),
+  dryRun: z.boolean().optional(),
+})
+
+/** The first readable number in a cell ("98765 43210 / 91234 56789" holds two). */
+function firstPhone(raw: string | undefined): string | null {
+  for (const piece of (raw ?? '').split(/[/,;|]|\bor\b/i)) {
+    const phone = normalizePhone(piece)
+    if (phone) return phone
+  }
+  return null
+}
 
 async function parse<T>(c: C, schema: z.ZodType<T>) {
   const raw = await c.req.json().catch(() => null)
@@ -72,7 +101,50 @@ export function registerGuestRoutes(app: Hono<AppEnv>) {
       rsvpSummary(db, row.event.id),
     ])
     const waiting = guests.filter((g) => g.status === 'waiting').length
-    return c.json({ guests, fromPage, summary: { ...summary, invited: guests.length, waiting } })
+    const groups = [...new Set(guests.map((g) => g.group).filter((g): g is string => Boolean(g)))].sort(
+      (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }),
+    )
+    return c.json({ guests, fromPage, groups, summary: { ...summary, invited: guests.length, waiting } })
+  })
+
+  // "Add many": rows from an Excel or CSV file, or the phone's contacts. A dry run only counts.
+  app.post('/v1/events/:id/guests/import', async (c) => {
+    const { db, row } = await load(c, 'editor')
+    if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
+    const raw = (await c.req.json().catch(() => null)) as { guests?: unknown } | null
+    if (Array.isArray(raw?.guests) && raw.guests.length > MAX_IMPORT)
+      return apiError(c, 400, 'too_many', 'That’s more than 2000 guests. Split the file and add it in parts.')
+    const parsed = ImportSchema.safeParse(raw)
+    if (!parsed.success) {
+      const issue = friendlyIssues(parsed.error)[0]
+      return apiError(c, 400, 'invalid', issue?.message ?? 'Please check the guests.')
+    }
+    let unreadablePhones = 0
+    const rows = parsed.data.guests.map((g) => {
+      const phone = firstPhone(g.phone)
+      if (g.phone && !phone) unreadablePhones++
+      return { name: g.name, phone, partySize: g.partySize, group: g.group || null, notes: g.notes || null }
+    })
+    const result = await importGuests(db, row.event.id, rows, { dryRun: parsed.data.dryRun ?? false })
+    return c.json({ ...result, unreadablePhones })
+  })
+
+  // "Download → Guest list (Excel)": every guest and the headcount, for the couple.
+  app.get('/v1/events/:id/guests/export.xlsx', async (c) => {
+    const { db, row } = await load(c, 'viewer')
+    if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
+    const [{ guests, fromPage }, summary] = await Promise.all([
+      guestsWithReplies(db, row.event.id),
+      rsvpSummary(db, row.event.id),
+    ])
+    const file = writeXlsx(guestWorkbook(row.event.draftContent, { guests, fromPage, summary }))
+    return new Response(file, {
+      headers: {
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Content-Disposition': `attachment; filename="${row.event.slug}-guests.xlsx"`,
+        'Cache-Control': 'no-store',
+      },
+    })
   })
 
   app.post('/v1/events/:id/guests', async (c) => {

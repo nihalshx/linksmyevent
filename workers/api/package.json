@@ -14,6 +14,7 @@
     "@linksmyevent/db": "workspace:*",
     "@linksmyevent/monitoring": "workspace:*",
     "@linksmyevent/renderer": "workspace:*",
+    "@linksmyevent/sheets": "workspace:*",
     "@sentry/cloudflare": "11.19.0",
     "better-auth": "^1.7.28",
     "fflate": "0.8.2",
