@@ -1243,3 +1243,125 @@ q {
   width: 20px;
   height: 20px;
 }
+
+/* ---------- Website (build roadmap Part 2; board AdminWebsite) ---------- */
+.site-editor {
+  display: grid;
+  gap: 18px;
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .site-editor {
+    grid-template-columns: minmax(260px, 320px) minmax(0, 1fr) minmax(220px, 280px);
+  }
+}
+.site-sections {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-section-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 4px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+}
+.site-section-row[data-picked] {
+  border-color: var(--primary);
+  background: var(--section);
+}
+.site-section-row[data-dragging] {
+  box-shadow: 0 12px 28px rgba(35, 24, 21, 0.14);
+}
+.site-section-row .drag {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: grab;
+}
+.site-section-pick {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.site-section-moves {
+  display: flex;
+}
+.site-section-moves .icon-btn {
+  width: 32px;
+  height: 44px;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  cursor: pointer;
+}
+.site-section-moves .icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+.sticker-pick {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 8px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  font: inherit;
+  cursor: pointer;
+}
+.sticker-pick[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--section);
+}
+.sticker-pick img {
+  object-fit: contain;
+}
+.colour-pick {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  cursor: pointer;
+}
+.colour-pick input {
+  position: absolute;
+  opacity: 0;
+}
+.colour-pick span[aria-hidden] {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid var(--white);
+  box-shadow: 0 0 0 1.5px var(--line);
+}
+.colour-pick input:checked + span[aria-hidden] {
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.colour-pick input:focus-visible + span[aria-hidden] {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}

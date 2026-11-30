@@ -34,7 +34,8 @@
     "preflight": "node scripts/preflight.mjs",
     "secrets": "node scripts/secrets.mjs",
     "wordmark": "node scripts/make-wordmark.mjs",
-    "e2e:account": "node e2e/with-stack.mjs node e2e/account-shell.mjs"
+    "e2e:account": "node e2e/with-stack.mjs node e2e/account-shell.mjs",
+    "e2e:website": "node e2e/with-stack.mjs node e2e/admin-website.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

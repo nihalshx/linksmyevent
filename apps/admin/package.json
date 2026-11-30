@@ -12,6 +12,9 @@
     "deploy:production": "VITE_TURNSTILE_SITE_KEY=0x4AAAAAAGVTTbqKEpvFOiPJ VITE_SENTRY_DSN=https://87dad53a5b4f4fe0e5e4558010b55b87@o4512502315876352.ingest.de.sentry.io/4512502331932752 vite build --mode production && wrangler deploy --env production"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@linksmyevent/content": "workspace:*",
     "@linksmyevent/monitoring": "workspace:*",
     "@linksmyevent/ui": "workspace:*",

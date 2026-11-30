@@ -1,0 +1,278 @@
+import { BRAND_COLOURS, type SectionId, type SiteSettings } from '@linksmyevent/content'
+import { ErrorState, Loading, TextArea, TextField, useToast } from '@linksmyevent/ui'
+import { useState } from 'react'
+import { Confirm } from '../components/Confirm'
+import { SectionEditor } from '../components/website/SectionEditor'
+import { SectionList } from '../components/website/SectionList'
+import { ApiError } from '../lib/api'
+import {
+  useSite,
+  useSiteAction,
+  useSiteDraft,
+  useSiteMedia,
+  useSiteVersions,
+  type SaveState,
+  type SiteVersion,
+} from '../lib/website'
+
+type Tab = 'home' | 'colour' | 'pages' | 'google'
+const TABS: [Tab, string][] = [
+  ['home', 'Home page'],
+  ['colour', 'Logo and colour'],
+  ['pages', 'Other pages'],
+  ['google', 'Google'],
+]
+const SAVE_WORDS: Record<SaveState, string> = {
+  idle: '',
+  saving: 'Saving…',
+  saved: 'Saved',
+  stale: '',
+  error: 'Couldn’t save. Check your connection.',
+}
+
+/** Website: the home page's words, order, pictures, video, stickers, reviews and couples (board AdminWebsite). */
+export default function Website() {
+  const site = useSite()
+  const media = useSiteMedia()
+  const versions = useSiteVersions()
+  const draft = useSiteDraft(site.data)
+  const action = useSiteAction()
+  const toast = useToast()
+  const [tab, setTab] = useState<Tab>('home')
+  const [current, setCurrent] = useState<SectionId>('hero')
+  const [confirm, setConfirm] = useState<null | { kind: 'publish' } | { kind: 'back'; number: number }>(null)
+
+  if (site.error) return <ErrorState error={site.error} retry={() => void site.refetch()} />
+  if (site.isPending || !draft.settings) return <Loading />
+  const s = draft.settings
+  const live = versions.data?.find((v) => v.status === 'published')
+  const section = s.home.sections.find((x) => x.id === current) ?? s.home.sections[0]!
+
+  async function run(path: string, done: (r: { number?: number; url?: string }) => void) {
+    try {
+      done(await action.mutateAsync({ path }))
+    } catch (e) {
+      toast(e instanceof ApiError ? e.message : 'That didn’t work. Please try again.', 'error')
+    }
+  }
+
+  async function openPreview() {
+    // Open the tab first (browsers allow it only straight after the click), then point it at the link.
+    const tabWindow = window.open('', '_blank')
+    await run('/v1/admin/site/preview', (r) => {
+      if (tabWindow && r.url) tabWindow.location.href = r.url
+      else if (r.url) window.location.assign(r.url)
+    })
+  }
+
+  const seo = (page: keyof SiteSettings['seo'], label: string) => (
+    <div className="panel stack" key={page}>
+      <h2>{label}</h2>
+      <TextField
+        label="Title in Google"
+        maxLength={70}
+        hint={`${s.seo[page].title.length} of 60 letters shown`}
+        value={s.seo[page].title}
+        onChange={(e) =>
+          draft.change({ ...s, seo: { ...s.seo, [page]: { ...s.seo[page], title: e.target.value } } })
+        }
+      />
+      <TextArea
+        label="Description in Google"
+        rows={3}
+        maxLength={160}
+        hint={`${s.seo[page].description.length} of 155 letters shown`}
+        value={s.seo[page].description}
+        onChange={(e) =>
+          draft.change({ ...s, seo: { ...s.seo, [page]: { ...s.seo[page], description: e.target.value } } })
+        }
+      />
+    </div>
+  )
+
+  return (
+    <div className="screen stack-lg">
+      <header className="page-head">
+        <div>
+          <h1>Website: home page</h1>
+          <p className="muted">
+            Everything on the home page: words, order, pictures, videos, stickers, reviews and real couples.
+            Layout and animations stay in code, so nothing here can break the page or slow it down.
+          </p>
+        </div>
+        <div className="row">
+          <span className="muted small" role="status">
+            {SAVE_WORDS[draft.state]}
+          </span>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={openPreview}
+            disabled={action.isPending}
+          >
+            Open a preview link
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setConfirm({ kind: 'publish' })}
+            disabled={draft.state === 'saving' || action.isPending}
+          >
+            Publish
+          </button>
+        </div>
+      </header>
+
+      {draft.state === 'stale' && (
+        <div className="card card-warn row" role="alert">
+          <span>Someone else changed the website. Reload to see their changes.</span>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => void draft.reset()}>
+            Reload
+          </button>
+        </div>
+      )}
+
+      <div className="tabs" role="tablist" aria-label="Website parts">
+        {TABS.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            className="tab-btn"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'home' && (
+        <div className="site-editor">
+          <section className="panel stack-sm" aria-labelledby="order-h">
+            <h2 id="order-h">Sections, in order</h2>
+            <SectionList
+              sections={s.home.sections}
+              current={section.id}
+              onPick={setCurrent}
+              onChange={(sections) => draft.change({ ...s, home: { sections } })}
+            />
+          </section>
+          <SectionEditor settings={s} section={section} media={media.data ?? []} onChange={draft.change} />
+          <Versions
+            list={versions.data ?? []}
+            liveNumber={live?.number}
+            onBack={(number) => setConfirm({ kind: 'back', number })}
+          />
+        </div>
+      )}
+
+      {tab === 'colour' && (
+        <section className="panel stack" aria-labelledby="colour-h">
+          <h2 id="colour-h">Brand colour</h2>
+          <p className="muted small">Each colour keeps white button text easy to read.</p>
+          <div className="row" role="radiogroup" aria-label="Brand colour">
+            {BRAND_COLOURS.map((c) => (
+              <label key={c} className="colour-pick">
+                <input
+                  type="radio"
+                  name="brand-colour"
+                  checked={s.brand.colour === c}
+                  onChange={() => draft.change({ ...s, brand: { colour: c } })}
+                />
+                <span style={{ background: c }} aria-hidden="true" />
+                <span className="sr-only">{c}</span>
+              </label>
+            ))}
+          </div>
+        </section>
+      )}
+      {tab === 'pages' && [seo('pricing', 'Pricing page'), seo('templates', 'Designs page')]}
+      {tab === 'google' && seo('home', 'Home page in Google')}
+
+      <Confirm
+        open={confirm?.kind === 'publish'}
+        title="Publish the website?"
+        action="Publish"
+        tone="primary"
+        onClose={() => setConfirm(null)}
+        onConfirm={() =>
+          run('/v1/admin/site/publish', () => {
+            toast('Published. The website shows it within a minute.')
+            void draft.reset()
+          })
+        }
+      >
+        <p>
+          Everyone sees these changes on linksmyevent.com within a minute. You can go back to any version.
+        </p>
+      </Confirm>
+      <Confirm
+        open={confirm?.kind === 'back'}
+        title={`Go back to version ${confirm?.kind === 'back' ? confirm.number : ''}?`}
+        action="Go back"
+        tone="primary"
+        onClose={() => setConfirm(null)}
+        onConfirm={() => {
+          const number = confirm?.kind === 'back' ? confirm.number : 0
+          return run(`/v1/admin/site/versions/${number}/republish`, () => {
+            toast(`Back to version ${number}.`)
+            void draft.reset()
+          })
+        }}
+      >
+        <p>The website shows that version again within a minute. Unpublished changes are dropped.</p>
+      </Confirm>
+    </div>
+  )
+}
+
+function Versions({
+  list,
+  liveNumber,
+  onBack,
+}: {
+  list: SiteVersion[]
+  liveNumber: number | undefined
+  onBack: (n: number) => void
+}) {
+  const when = (iso: string | null) =>
+    iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : ''
+  return (
+    <section className="panel stack-sm" aria-labelledby="versions-h">
+      <h2 id="versions-h">Versions</h2>
+      {liveNumber !== undefined && (
+        <p className="small">
+          Live: version <span data-testid="live-version">{liveNumber}</span>
+        </p>
+      )}
+      <ul className="stack-sm">
+        {list.map((v) => (
+          <li key={v.number} className="spread">
+            <span>
+              {v.status === 'draft' ? 'Draft, not published' : `Version ${v.number}`}
+              <span className="muted small">
+                {' '}
+                {v.status === 'published'
+                  ? `· live since ${when(v.publishedAt)}`
+                  : v.status === 'old'
+                    ? `· ${when(v.publishedAt ?? v.createdAt)}`
+                    : ''}
+              </span>
+            </span>
+            {v.status === 'old' && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                aria-label={`Go back to version ${v.number}`}
+                onClick={() => onBack(v.number)}
+              >
+                Go back
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
