@@ -14,7 +14,8 @@ export default defineConfig({
   compressHTML: true,
   // The home and pricing pages render on request from the website settings in KV (build roadmap Part 2);
   // every other page is still built ahead of time. Prerendering runs in Node (our build scripts use it).
-  adapter: cloudflare({ prerenderEnvironment: 'node' }),
+  // Images are pre-made WebP files; no image service (and no Cloudflare Images binding) is needed.
+  adapter: cloudflare({ prerenderEnvironment: 'node', imageService: 'passthrough' }),
   // No Astro sessions: they would add a KV store we don't use.
   session: false,
   integrations: [

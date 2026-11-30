@@ -127,10 +127,21 @@ export function registerWebsiteRoutes(app: Hono<AppEnv>, { guard, audit }: { gua
   })
 }
 
-/** The published settings for anyone (the site reads KV directly; this is for checks and tools). */
+/**
+ * The published settings for anyone (the site reads KV directly; this is for checks and tools). Couples without
+ * written permission and unverified reviews are personal data that never leaves admin (DPDP).
+ */
 export function registerPublicSite(app: Hono<AppEnv>) {
   app.get('/v1/public/site', async (c) => {
     const stored = await c.env.KV.get<{ version: number; settings: unknown }>(SITE_KEYS.published, 'json')
-    return c.json({ version: stored?.version ?? 0, settings: resolveSiteSettings(stored?.settings ?? null) })
+    const settings = resolveSiteSettings(stored?.settings ?? null)
+    return c.json({
+      version: stored?.version ?? 0,
+      settings: {
+        ...settings,
+        couples: settings.couples.filter((x) => x.permission),
+        reviews: settings.reviews.filter((r) => r.verified),
+      },
+    })
   })
 }

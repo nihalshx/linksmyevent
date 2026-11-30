@@ -102,4 +102,39 @@ describe('website settings (build roadmap Part 2)', () => {
     expect(body.published.number).toBe(3)
     expect(headline(body.defaults)).toBe(headline(defaultSiteSettings()))
   })
+
+  // Personal data (DPDP): couples without written permission and unverified reviews never leave admin.
+  it('keeps couples without permission and unverified reviews out of the public read', async () => {
+    const s = defaultSiteSettings()
+    s.couples = [
+      {
+        id: 'c1',
+        names: 'Anu & Rahul',
+        city: 'Kochi',
+        kind: 'page',
+        mediaId: null,
+        pageUrl: null,
+        permission: true,
+      },
+      {
+        id: 'c2',
+        names: 'Not Yet',
+        city: 'Chennai',
+        kind: 'page',
+        mediaId: null,
+        pageUrl: null,
+        permission: false,
+      },
+    ]
+    s.reviews = [
+      { id: 'r1', names: 'Real One', stars: 5, quote: 'Lovely.', pageUrl: null, verified: true },
+      { id: 'r2', names: 'Unchecked', stars: 5, quote: 'Hmm.', pageUrl: null, verified: false },
+    ]
+    const current = (await json(await admin.get('/v1/admin/site'))).draft.number
+    await admin.put('/v1/admin/site/draft', { settings: s, base: current })
+    await admin.post('/v1/admin/site/publish', {})
+    const body = await json(await api.app.request('/v1/public/site', {}, api.env))
+    expect(body.settings.couples.map((c: { names: string }) => c.names)).toEqual(['Anu & Rahul'])
+    expect(body.settings.reviews.map((r: { names: string }) => r.names)).toEqual(['Real One'])
+  })
 })
