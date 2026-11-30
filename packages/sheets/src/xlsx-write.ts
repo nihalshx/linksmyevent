@@ -11,9 +11,16 @@ const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships
 const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
 
 /** XML text: escaped, without the control characters XML cannot hold. */
+/** Characters XML can hold (tab, line breaks and everything from space up, except U+FFFE/U+FFFF). */
+const xmlSafe = (s: string) =>
+  Array.from(s)
+    .filter((ch) => {
+      const c = ch.codePointAt(0)!
+      return (c >= 0x20 || c === 0x09 || c === 0x0a || c === 0x0d) && c !== 0xfffe && c !== 0xffff
+    })
+    .join('')
 const esc = (s: string) =>
-  s
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '')
+  xmlSafe(s)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
