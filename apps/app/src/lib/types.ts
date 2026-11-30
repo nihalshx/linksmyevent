@@ -70,11 +70,15 @@ export interface Guest {
   status: GuestStatus
   reply: Reply | null
   lastRemindedAt: string | null
+  /** One group per guest ("Bride's side"), or null. */
+  group: string | null
 }
 
 export interface GuestsResponse {
   guests: Guest[]
   fromPage: Reply[]
+  /** The groups in use, A to Z. */
+  groups: string[]
   summary: {
     replies: number
     coming: number
@@ -84,6 +88,8 @@ export interface GuestsResponse {
     waiting: number
     perFunction: Record<string, { coming: number; notComing: number }>
     food: Record<string, number>
+    /** People coming to each function, by food choice. */
+    foodPerFunction: Record<string, Record<string, number>>
   }
 }
 

@@ -25,6 +25,7 @@
     "e2e:anniversary": "node e2e/with-stack.mjs node e2e/anniversary-setup.mjs",
     "e2e:plus": "node e2e/with-stack.mjs node e2e/plus-lock.mjs",
     "e2e:studio": "node e2e/with-stack.mjs node e2e/studio-upload.mjs",
+    "e2e:import": "node e2e/with-stack.mjs node e2e/guest-import.mjs",
     "staff": "pnpm --filter @linksmyevent/db --silent admin staff",
     "flag": "pnpm --filter @linksmyevent/db --silent admin flag",
     "template:upload": "pnpm --filter @linksmyevent/template-kit upload",

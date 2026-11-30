@@ -32,17 +32,19 @@ const avatarTint = (name: string) => AVATAR[(name.trim().codePointAt(0) ?? 0) % 
 function GuestSheet({
   eventId,
   guest,
+  groups,
   open,
   onClose,
 }: {
   eventId: string
   guest: Partial<Guest> | null
+  groups: string[]
   open: boolean
   onClose: () => void
 }) {
   const qc = useQueryClient()
   const toast = useToast()
-  const [form, setForm] = useState({ name: '', phone: '', partySize: '1', notes: '' })
+  const [form, setForm] = useState({ name: '', phone: '', partySize: '1', notes: '', group: '' })
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     if (open) {
@@ -51,6 +53,7 @@ function GuestSheet({
         phone: guest?.phone ?? '',
         partySize: String(guest?.partySize ?? 1),
         notes: guest?.notes ?? '',
+        group: guest?.group ?? '',
       })
       setError(null)
     }
@@ -62,6 +65,7 @@ function GuestSheet({
         phone: form.phone || null,
         partySize: Number(form.partySize),
         notes: form.notes || null,
+        group: form.group.trim() || null,
       }
       return guest?.id
         ? api(`/v1/events/${eventId}/guests/${guest.id}`, { method: 'PATCH', json })
@@ -102,6 +106,20 @@ function GuestSheet({
           value={form.phone}
           onChange={set('phone')}
         />
+        <TextField
+          label="Group (optional)"
+          hint="Like Bride’s side or Office friends."
+          list="guest-groups"
+          value={form.group}
+          onChange={set('group')}
+          maxLength={40}
+          autoComplete="off"
+        />
+        <datalist id="guest-groups">
+          {groups.map((g) => (
+            <option key={g} value={g} />
+          ))}
+        </datalist>
         <div className="stepper">
           <span id="party-label">How many people?</span>
           <span className="stepper-controls">
@@ -225,6 +243,10 @@ export default function Guests() {
   const toast = useToast()
   const [params, setParams] = useSearchParams()
   const [filter, setFilter] = useState<Filter>((params.get('filter') as Filter) ?? 'all')
+  const [pickedGroup, setGroup] = useState(params.get('group') ?? 'all')
+  // A group that no longer exists (its last guest moved) shows everyone.
+  const group = pickedGroup !== 'all' && data.data?.groups.includes(pickedGroup) ? pickedGroup : 'all'
+  const inGroup = (g: Guest) => group === 'all' || g.group === group
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<Partial<Guest> | null>(null)
   const reminding = params.has('remind')
@@ -243,18 +265,23 @@ export default function Guests() {
     const q = query.trim().toLowerCase()
     return (data.data?.guests ?? []).filter(
       (g) =>
+        inGroup(g) &&
         (filter === 'all' || g.status === filter) &&
         (!q || g.name.toLowerCase().includes(q) || (g.phone ?? '').includes(q)),
     )
-  }, [data.data, filter, query])
-  const waitingWithPhone = (data.data?.guests ?? []).filter((g) => g.status === 'waiting' && g.phone)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.data, filter, query, group])
+  const waitingWithPhone = (data.data?.guests ?? []).filter(
+    (g) => inGroup(g) && g.status === 'waiting' && g.phone,
+  )
 
   if (!id || data.isLoading || event.isLoading) return <Loading />
   if (data.error || !data.data || !event.data)
     return <ErrorState error={data.error} retry={() => data.refetch()} />
-  const { guests, fromPage, summary } = data.data
+  const { guests, fromPage, summary, groups } = data.data
   const fns = event.data.content.functions.filter((f) => f.rsvpEnabled)
-  const count = (s: Filter) => (s === 'all' ? guests.length : guests.filter((g) => g.status === s).length)
+  const here = guests.filter(inGroup)
+  const count = (s: Filter) => (s === 'all' ? here.length : here.filter((g) => g.status === s).length)
   const people = guests.reduce((n, g) => n + g.partySize, 0)
 
   return (
@@ -373,6 +400,27 @@ export default function Guests() {
               </button>
             ))}
           </div>
+          {groups.length > 0 && (
+            <div className="chips" role="group" aria-label="Group">
+              {['all', ...groups].map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  className="chip"
+                  aria-pressed={group === g}
+                  onClick={() => {
+                    setGroup(g)
+                    setParams(g === 'all' ? {} : { group: g }, { replace: true })
+                  }}
+                >
+                  {g === 'all' ? 'All groups' : g}{' '}
+                  <span className="chip-count">
+                    {g === 'all' ? guests.length : guests.filter((x) => x.group === g).length}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
           <section className="card guest-list" aria-label="Guest list">
             {guests.length === 0 ? (
               <Empty icon="guests" title="Your guest list is empty">
@@ -401,6 +449,7 @@ export default function Guests() {
                           {g.reply?.attending === 'yes'
                             ? `${g.reply.guestCount} coming${g.reply.food ? ` · ${g.reply.food}` : ''}`
                             : `${g.partySize} ${g.partySize === 1 ? 'person' : 'people'}${g.phone ? ` · ${g.phone}` : ''}`}
+                          {g.group ? ` · ${g.group}` : ''}
                         </span>
                       </span>
                       <span className={`pill pill-${g.status}`}>{STATUS[g.status]}</span>
@@ -444,7 +493,13 @@ export default function Guests() {
         </section>
       </div>
 
-      <GuestSheet eventId={id} guest={editing} open={editing !== null} onClose={() => setEditing(null)} />
+      <GuestSheet
+        eventId={id}
+        guest={editing}
+        groups={groups}
+        open={editing !== null}
+        onClose={() => setEditing(null)}
+      />
     </div>
   )
 }
