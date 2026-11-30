@@ -1,5 +1,6 @@
 ---
 import { site } from '../content/site'
+import Wordmark from './Wordmark.astro'
 
 const f = site.footer
 const year = new Date().getFullYear()
@@ -51,7 +52,9 @@ const year = new Date().getFullYear()
       loading="lazy"
       decoding="async"
     />
-    <p class="word">linksmyevent</p>
+    <p class="word" role="img" aria-label="Linksmyevent">
+      <Wordmark />
+    </p>
   </div>
   <p class="container rights">
     © {year} {site.brand.name}. {f.rights} {f.note}
@@ -146,11 +149,13 @@ const year = new Date().getFullYear()
     margin-bottom: 8px;
   }
   .word {
-    font-size: min(15vw, 14.25rem);
-    line-height: 0.85;
-    font-weight: 600;
-    letter-spacing: -0.065em;
-    white-space: nowrap;
+    margin: 0;
+    line-height: 0;
+  }
+  .word :global(.wordmark) {
+    display: block;
+    width: min(88vw, 72rem);
+    height: auto;
   }
   .rights {
     margin-top: 28px;

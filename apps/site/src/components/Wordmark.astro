@@ -1,0 +1,23 @@
+---
+/** The name "links*my*event" as drawn paths (owner, 30 Nov 2026), so no page loads the Fraunces font.
+ * Decorative: whatever holds it (the logo link, the footer) names it. */
+import { WORDMARK } from '@linksmyevent/ui/brand/wordmark'
+
+interface Props {
+  /** Height in px; the width follows the drawing. Leave out to size it with CSS. */
+  height?: number
+  /** `dark` for dark backgrounds. */
+  tone?: 'light' | 'dark'
+  class?: string
+}
+const { height, tone = 'light', class: cls } = Astro.props
+const ink = tone === 'dark' ? '#FFFFFF' : '#5A2A10'
+const my = tone === 'dark' ? '#FFC58F' : '#E04500'
+const size = height ? { height, width: Math.round(height * WORDMARK.aspect) } : {}
+---
+
+<svg class:list={['wordmark', cls]} viewBox={WORDMARK.viewBox} {...size} aria-hidden="true" focusable="false">
+  <path data-part="links" fill={ink} d={WORDMARK.links}></path>
+  <path data-part="my" fill={my} d={WORDMARK.my}></path>
+  <path data-part="event" fill={ink} d={WORDMARK.event}></path>
+</svg>

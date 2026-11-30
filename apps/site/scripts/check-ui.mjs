@@ -332,6 +332,22 @@ for (const [label, viewport] of [
   })
 }
 
+/** The name next to the logo is the drawn wordmark (owner, 30 Nov 2026): paths, never the Fraunces font. */
+check('wordmark', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  const fonts = []
+  page.on('request', (r) => {
+    if (/fraunces/i.test(r.url())) fonts.push(r.url())
+  })
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' })
+  if (!(await page.locator('header [data-part="my"]').count()))
+    fail('wordmark', 'the header has no drawn wordmark')
+  if (!(await page.locator('footer [data-part="my"]').count()))
+    fail('wordmark', 'the footer has no drawn wordmark')
+  if (fonts.length) fail('wordmark', `the page loads Fraunces: ${fonts[0]}`)
+  await page.close()
+})
+
 for (const c of checks) {
   if (ONLY && !ONLY.includes(c.name)) continue
   try {

@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { WORDMARK } from './brand/wordmark'
 
 /** The owner's hand-drawn "me" mark (same paths as the website's Logo.astro). */
 const BODY =
@@ -7,29 +8,67 @@ const SPARKS =
   'M1314 360C1309 358 1305 356 1302 350C1299 346 1299 341 1300 336C1301 333 1302 330 1305 327C1308 324 1308 324 1328 311C1334 307 1338 305 1348 298C1349 297 1352 295 1355 294C1357 292 1362 290 1365 288C1368 286 1374 282 1378 280C1388 274 1395 270 1400 269C1404 268 1415 268 1418 269C1430 272 1440 282 1443 294C1444 298 1444 308 1443 312C1440 323 1431 332 1418 336C1410 339 1341 356 1327 359C1321 360 1317 361 1314 360Z M1243 294C1232 291 1225 283 1225 271C1225 265 1225 264 1235 245C1239 236 1245 224 1248 218C1254 206 1275 164 1276 161C1277 160 1278 158 1279 156C1287 140 1294 133 1305 129C1316 125 1329 127 1338 132C1349 140 1355 151 1354 163C1354 173 1351 179 1344 189C1342 192 1339 195 1338 196C1337 198 1335 200 1334 202C1328 210 1316 224 1312 229C1310 232 1308 235 1307 236C1303 241 1292 255 1290 257C1286 261 1278 271 1273 278C1268 284 1264 288 1261 290C1254 294 1249 295 1243 294Z M1150 268C1143 267 1137 261 1134 254C1133 250 1129 227 1128 218C1127 215 1126 210 1126 205C1125 201 1124 193 1123 189C1122 184 1122 179 1122 177C1121 173 1120 160 1120 155C1120 145 1123 138 1130 130C1137 122 1149 119 1161 121C1171 122 1180 129 1184 138C1187 144 1188 150 1187 162C1187 165 1186 171 1186 175C1185 180 1185 185 1185 186C1184 188 1184 192 1184 194C1184 196 1183 201 1183 205C1182 209 1182 214 1181 218C1181 222 1180 227 1180 230C1180 234 1179 239 1179 242C1178 252 1176 257 1171 262C1166 267 1163 268 1156 268C1154 269 1152 268 1150 268Z'
 
 /** The logo mark. `size` is the height in px; the width follows the mark's 1233:704 shape.
- * Decorative unless `label` is given (then it is announced as an image with that name). */
-export function Logo({ size = 32, label }: { size?: number; label?: string }) {
+ * Decorative unless `label` is given (then it is announced as an image with that name).
+ * With `wordmark`, the name "links*my*event" (drawn paths, owner 30 Nov 2026) sits beside the mark at
+ * 0.6 × `size` high, and both are one image named `label` (default "Linksmyevent"). `tone="dark"` is
+ * for dark backgrounds. */
+export function Logo({
+  size = 32,
+  label,
+  wordmark = false,
+  tone = 'light',
+}: {
+  size?: number
+  label?: string
+  wordmark?: boolean
+  tone?: 'light' | 'dark'
+}) {
   const id = `lme-g-${useId().replace(/:/g, '')}`
+  const named = Boolean(label) && !wordmark
+  const mark = (
+    <svg
+      viewBox="250 80 1233 704"
+      width={Math.round((size * 1233) / 704)}
+      height={size}
+      role={named ? 'img' : undefined}
+      aria-label={named ? label : undefined}
+      aria-hidden={named ? undefined : true}
+      focusable="false"
+    >
+      <defs>
+        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="120" x2="0" y2="744">
+          <stop offset="0" stopColor="#FF9A2E" />
+          <stop offset=".55" stopColor="#FF6600" />
+          <stop offset="1" stopColor="#E04500" />
+        </linearGradient>
+      </defs>
+      <path fill={`url(#${id})`} d={BODY} />
+      <path fill={`url(#${id})`} d={SPARKS} />
+    </svg>
+  )
+  if (!wordmark) return <span className="brand">{mark}</span>
+
+  const height = Math.round(size * 0.6)
+  const ink = tone === 'dark' ? '#FFFFFF' : '#5A2A10'
+  const my = tone === 'dark' ? '#FFC58F' : '#E04500'
   return (
-    <span className="brand">
+    <span
+      className="brand brand-wordmark"
+      role="img"
+      aria-label={label ?? 'Linksmyevent'}
+      style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}
+    >
+      {mark}
       <svg
-        viewBox="250 80 1233 704"
-        width={Math.round((size * 1233) / 704)}
-        height={size}
-        role={label ? 'img' : undefined}
-        aria-label={label}
-        aria-hidden={label ? undefined : true}
+        viewBox={WORDMARK.viewBox}
+        width={Math.round(height * WORDMARK.aspect)}
+        height={height}
+        aria-hidden="true"
         focusable="false"
       >
-        <defs>
-          <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="120" x2="0" y2="744">
-            <stop offset="0" stopColor="#FF9A2E" />
-            <stop offset=".55" stopColor="#FF6600" />
-            <stop offset="1" stopColor="#E04500" />
-          </linearGradient>
-        </defs>
-        <path fill={`url(#${id})`} d={BODY} />
-        <path fill={`url(#${id})`} d={SPARKS} />
+        <path data-part="links" fill={ink} d={WORDMARK.links} />
+        <path data-part="my" fill={my} d={WORDMARK.my} />
+        <path data-part="event" fill={ink} d={WORDMARK.event} />
       </svg>
     </span>
   )
