@@ -31,7 +31,13 @@ const pages = files
 // The home and pricing pages render on request from the website settings (build roadmap Part 2), so they are
 // not files in dist: render them with `astro preview` (defaults, since no settings are stored locally) and
 // check them like the rest, as if they were /index.html and /pricing.html.
-const RENDERED = { '/': 'index.html', '/pricing': 'pricing.html' }
+const RENDERED = {
+  '/': 'index.html',
+  '/pricing': 'pricing.html',
+  '/templates': 'templates.html',
+  '/templates/celeste': 'templates/celeste.html',
+  '/templates/simple': 'templates/simple.html',
+}
 {
   const port = 4329
   const base = `http://localhost:${port}`

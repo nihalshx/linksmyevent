@@ -22,7 +22,10 @@ export default defineConfig({
     sitemap({
       filter: (page) => !page.endsWith('/404'),
       // Pages rendered on request are not found by the sitemap on its own.
-      customPages: ['https://linksmyevent.com/', 'https://linksmyevent.com/pricing'],
+      // Pages rendered on request: home, pricing and the designs pages (one per design in templates.ts).
+      customPages: ['/', '/pricing', '/templates', '/templates/celeste', '/templates/simple'].map(
+        (path) => `https://linksmyevent.com${path === '/' ? '/' : path}`,
+      ),
     }),
   ],
 })

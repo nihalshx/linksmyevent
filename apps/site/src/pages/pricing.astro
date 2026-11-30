@@ -21,7 +21,8 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   title={settings.seo.pricing.title}
   description={settings.seo.pricing.description}
   noindex={preview}
-  offerLine={offer?.show.bar ? offer.barLine : null}
+  offer={offer}
+  apiOrigin={env.API_ORIGIN as string | undefined}
   ogImage="/og/pricing.png"
   jsonLd={[organization(), softwareApplication(), faqPage(p.faq)]}
 >

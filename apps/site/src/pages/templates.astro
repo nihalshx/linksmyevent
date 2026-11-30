@@ -3,6 +3,14 @@ import DesignCard from '../components/DesignCard.astro'
 import { site } from '../content/site'
 import { occasionFilters, templates } from '../content/templates'
 import Base from '../layouts/Base.astro'
+import { liveOffer } from '@linksmyevent/content'
+import { env } from 'cloudflare:workers'
+import { loadSettings, type SiteKv } from '../lib/settings'
+
+// Rendered on request: its search title and the offer come from admin (build roadmap Part 3).
+export const prerender = false
+const { settings, offers, preview } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
+const offer = liveOffer(offers, new Date())
 import { organization } from '../lib/schema-org'
 
 const p = site.templatesPage
@@ -14,11 +22,14 @@ const filters = occasionFilters.filter((f) => f.id === 'all' || count(f.id) > 0)
 ---
 
 <Base
-  title={p.seo.title}
-  description={p.seo.description}
+  title={settings.seo.templates.title}
+  description={settings.seo.templates.description}
   ogImage="/og/templates.png"
   preloadAccent
+  noindex={preview}
   jsonLd={[organization()]}
+  offer={offer}
+  apiOrigin={env.API_ORIGIN as string | undefined}
 >
   <section class="intro container">
     <h1>{p.heading}</h1>

@@ -13,14 +13,18 @@ import { designPath, relatedDesigns, templates, useItUrl, type TemplateCard } fr
 import Base from '../../layouts/Base.astro'
 import { breadcrumbs, faqPage, organization } from '../../lib/schema-org'
 
-export function getStaticPaths() {
-  return templates.map((t) => ({ params: { slug: t.slug }, props: { t } }))
-}
+import { liveOffer } from '@linksmyevent/content'
+import { env } from 'cloudflare:workers'
+import { loadSettings, type SiteKv } from '../../lib/settings'
 
-interface Props {
-  t: TemplateCard
-}
-const { t } = Astro.props
+// Rendered on request: the offer bar and pop-up follow admin's offer (build roadmap Part 3).
+export const prerender = false
+
+const found = templates.find((x) => x.slug === Astro.params.slug)
+if (!found) return Astro.rewrite('/404')
+const t: TemplateCard = found
+const { offers } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
+const offer = liveOffer(offers, new Date())
 const w = site.designPage
 const name = (s: string) => s.replaceAll('{name}', t.name)
 const plus = t.tier === 'premium'
@@ -43,6 +47,8 @@ const crumbs = [
   description={t.description}
   ogImage={`/og/designs/${t.slug}.png`}
   jsonLd={[organization(), breadcrumbs(crumbs), faqPage(faq)]}
+  offer={offer}
+  apiOrigin={env.API_ORIGIN as string | undefined}
 >
   <nav class="container crumbs" aria-label="Breadcrumb">
     <ol>

@@ -1,0 +1,323 @@
+---
+/**
+ * The offer pop-up (boards OfferPopup, OfferPopupPhone): shown once on a visitor's first visit (remembered in the
+ * browser), and again only from the offer bar. A dialog on computers, a card rising from the bottom on phones.
+ */
+import { countdown, type Offer } from '@linksmyevent/content'
+import { offerEndIso, offerEndLine, offerTiles } from '../lib/offer'
+import TemplateCover from './TemplateCover.astro'
+
+interface Props {
+  offer: Offer
+  /** The API's address, for the offer's own picture (admin → Offers → Pop-up picture). */
+  apiOrigin?: string
+}
+const { offer, apiOrigin } = Astro.props
+const end = offerEndIso(offer)
+const left = countdown(end, new Date())
+const tiles = offerTiles(offer)
+const picture =
+  offer.popupMediaId && apiOrigin ? `${apiOrigin}/v1/public/site-media/${offer.popupMediaId}/800.webp` : null
+const two = (n: number) => String(n).padStart(2, '0')
+---
+
+{left && (
+  <dialog
+    class="offer-pop"
+    aria-labelledby="offer-pop-title"
+    data-offer-pop
+    data-offer-id={offer.id}
+    data-offer-end={end}
+    data-auto={offer.show.popup ? '' : undefined}
+  >
+    <div class="offer-pop-card">
+      <div class="offer-pop-pic" aria-hidden="true">
+        {picture ? (
+          <img src={picture} alt="" width="420" height="560" loading="lazy" decoding="async" />
+        ) : (
+          <div class="offer-pop-cover">
+            <TemplateCover id="celeste" />
+          </div>
+        )}
+      </div>
+      <div class="offer-pop-body">
+        <form method="dialog">
+          <button class="offer-pop-x" aria-label="Close" value="close">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+        </form>
+        <p class="offer-pop-name">{offer.name}</p>
+        <h2 id="offer-pop-title">{offer.popupTitle}</h2>
+        {offer.popupWords && <p class="offer-pop-words">{offer.popupWords}</p>}
+        <div class="offer-pop-ends">
+          <span>Offer ends in</span>
+          <div class="cd" data-countdown-boxes>
+            <span>
+              <b data-cd="days">{two(left.days)}</b>
+              <small>days</small>
+            </span>
+            <span>
+              <b data-cd="hours">{two(left.hours)}</b>
+              <small>hrs</small>
+            </span>
+            <span>
+              <b data-cd="minutes">{two(left.minutes)}</b>
+              <small>min</small>
+            </span>
+            <span>
+              <b data-cd="seconds">{two(left.seconds)}</b>
+              <small>sec</small>
+            </span>
+          </div>
+        </div>
+        <div class="offer-pop-tiles">
+          {tiles.map((t) => (
+            <div class="offer-tile">
+              <p class="offer-tile-head">
+                <span>{t.name}</span>
+                <span class="save">Save {t.save}</span>
+              </p>
+              <p class="was">{t.was}</p>
+              <p class="now">
+                <strong>{t.now}</strong> <span>/ year</span>
+              </p>
+            </div>
+          ))}
+        </div>
+        <a class="btn btn-primary offer-pop-go" href="/templates">
+          See the designs
+        </a>
+        <form method="dialog">
+          <button class="btn btn-secondary offer-pop-later" value="later">
+            Not now
+          </button>
+        </form>
+        <p class="offer-pop-end">{offerEndLine(offer)}</p>
+      </div>
+    </div>
+  </dialog>
+)}
+
+<script>
+  import { initOffer } from '../scripts/offer'
+  initOffer()
+</script>
+
+<style>
+  .offer-pop {
+    width: min(880px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 0;
+    border-radius: 28px;
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: 0 30px 90px rgba(35, 24, 21, 0.35);
+    overflow: auto;
+  }
+  .offer-pop::backdrop {
+    background: rgba(35, 24, 21, 0.55);
+  }
+  .offer-pop-card {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+  }
+  .offer-pop-pic {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 100%;
+    background:
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.55) 0 2px, transparent 2px 26px),
+      repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.55) 0 2px, transparent 2px 26px), #bfd3ea;
+  }
+  .offer-pop-pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .offer-pop-cover {
+    position: relative;
+    width: 220px;
+    aspect-ratio: 393 / 852;
+    border-radius: 16px;
+    overflow: hidden;
+    transform: rotate(-3deg);
+    box-shadow: 0 16px 30px rgba(35, 24, 21, 0.16);
+  }
+  .offer-pop-body {
+    position: relative;
+    padding: 34px 36px 28px;
+  }
+  .offer-pop-x {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .offer-pop-name {
+    margin: 0;
+    color: var(--primary);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .offer-pop h2 {
+    margin: 10px 48px 0 0;
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+  .offer-pop-words {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .offer-pop-ends {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    padding: 12px 12px 12px 18px;
+    border-radius: 18px;
+    background: #fff6ef;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .cd {
+    display: flex;
+    gap: 6px;
+  }
+  .cd > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    height: 52px;
+    border-radius: 12px;
+    background: var(--ink);
+    color: var(--white);
+    font-size: 20px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .cd small {
+    margin-top: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #e9ddd5;
+  }
+  .offer-pop-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .offer-tile {
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+  }
+  .offer-tile p {
+    margin: 0;
+  }
+  .offer-tile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .save {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #ddf0e3;
+    color: #1f5a37;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .was {
+    margin-top: 10px !important;
+    color: #6e625b;
+    font-size: 14px;
+    text-decoration: line-through;
+  }
+  .now strong {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .now span {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .offer-pop-go,
+  .offer-pop-later {
+    width: 100%;
+    margin-top: 12px;
+  }
+  .offer-pop-later {
+    margin-top: 8px;
+  }
+  .offer-pop-end {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+  }
+  @media (max-width: 760px) {
+    .offer-pop {
+      margin: auto 0 0;
+      width: 100vw;
+      max-height: 92dvh;
+      border-radius: 28px 28px 0 0;
+    }
+    .offer-pop-card {
+      grid-template-columns: 1fr;
+    }
+    .offer-pop-pic {
+      display: none;
+    }
+    .offer-pop-body {
+      padding: 26px 20px calc(20px + env(safe-area-inset-bottom));
+    }
+    .offer-pop[open] {
+      animation: rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .cd > span {
+      min-width: 42px;
+      height: 48px;
+      font-size: 18px;
+    }
+    .now strong {
+      font-size: 26px;
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .offer-pop[open] {
+      animation: none;
+    }
+  }
+</style>

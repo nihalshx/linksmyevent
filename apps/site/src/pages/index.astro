@@ -21,7 +21,8 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   ogImage="/og/home.png"
   preloadAccent
   noindex={preview}
-  offerLine={offer?.show.bar ? offer.barLine : null}
+  offer={offer}
+  apiOrigin={env.API_ORIGIN as string | undefined}
   jsonLd={[organization(), website(), softwareApplication(), faqPage(settings.faq)]}
 >
   <HomeSections settings={settings} />

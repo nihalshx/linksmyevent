@@ -3,7 +3,10 @@ import interUrl from '@fontsource-variable/inter-tight/files/inter-tight-latin-w
 import cormorantItalicUrl from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2?url'
 import cormorantUrl from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2?url'
 import cormorantBoldUrl from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-700-normal.woff2?url'
+import type { Offer } from '@linksmyevent/content'
 import Footer from '../components/Footer.astro'
+import OfferBar from '../components/OfferBar.astro'
+import OfferPopup from '../components/OfferPopup.astro'
 import Header from '../components/Header.astro'
 import { site } from '../content/site'
 import { cleanPath } from '../lib/path'
@@ -18,8 +21,10 @@ interface Props {
   noindex?: boolean
   /** Pages that use the accent serif preload it too. */
   preloadAccent?: boolean
-  /** A live offer's line for the top bar (build roadmap Part 2; Part 3 adds the countdown and pop-up). */
-  offerLine?: string | null
+  /** The live offer (build roadmap Part 3): its top bar and first-visit pop-up, each if switched on. */
+  offer?: Offer | null
+  /** The API's address, for the offer's own picture. */
+  apiOrigin?: string
 }
 
 const {
@@ -29,7 +34,8 @@ const {
   jsonLd = [],
   noindex = false,
   preloadAccent = false,
-  offerLine = null,
+  offer = null,
+  apiOrigin,
 } = Astro.props
 const path = cleanPath(Astro.url.pathname)
 const canonical = new URL(path, site.brand.url).href
@@ -90,10 +96,12 @@ const fontCss = `
     <a class="skip-link" href="#main">
       Skip to content
     </a>
-    <Header offerLine={offerLine} />
+    {offer?.show.bar && <OfferBar offer={offer} />}
+    <Header />
     <main id="main">
       <slot />
     </main>
     <Footer />
+    {offer && <OfferPopup offer={offer} apiOrigin={apiOrigin} />}
   </body>
 </html>

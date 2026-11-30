@@ -5,7 +5,7 @@
  *   pnpm --filter @linksmyevent/site build && pnpm --filter @linksmyevent/site check:ui
  *   ONLY=home-tabs,billing node scripts/check-ui.mjs   # run some checks
  */
-import { spawn, spawnSync } from 'node:child_process'
+import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { chromium } from 'playwright'
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:4321'
@@ -332,6 +332,103 @@ for (const [label, viewport] of [
       fail(`smooth-${label}`, `${r.gaps.length} frame gap(s) over 50 ms, worst ${r.worstGap.toFixed(0)} ms`)
   })
 }
+
+// ---------------------------------------------------------------- offers (build roadmap Part 3)
+// The preview reads the site's local KV (apps/site/.wrangler/state): seed an offer, or remove it.
+const siteDir = new URL('..', import.meta.url).pathname
+function seedOffers(offers) {
+  const args = offers
+    ? ['kv', 'key', 'put', '--local', '--binding', 'SITE_KV', 'site:offers', JSON.stringify(offers)]
+    : ['kv', 'key', 'delete', '--local', '--binding', 'SITE_KV', 'site:offers']
+  execFileSync('pnpm', ['exec', 'wrangler', ...args], { cwd: siteDir, stdio: 'ignore' })
+}
+const hoursFromNow = (h) => new Date(Date.now() + h * 3_600_000).toISOString()
+const testOffer = (over = {}) => ({
+  id: 'ofr_checkui',
+  name: 'Check offer',
+  barLine: '30% off Plus and Pro for a year',
+  popupTitle: '30% off Plus and Pro, for a whole year',
+  popupWords: 'Every design, every function and unlimited replies.',
+  popupMediaId: null,
+  plusPct: 30,
+  proPct: 30,
+  startsAt: hoursFromNow(-1),
+  endsAt: hoursFromNow(86),
+  endedAt: null,
+  show: { bar: true, popup: true, plans: true },
+  ...over,
+})
+
+check('offer-bar', async () => {
+  seedOffers([testOffer()])
+  try {
+    for (const path of ['/', '/pricing', '/templates']) {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+      await page.addInitScript(() => localStorage.setItem('lme-offer-seen:ofr_checkui', '1'))
+      await page.goto(BASE + path, { waitUntil: 'load' })
+      const bar = page.locator('[data-offer-bar]')
+      if (!(await bar.isVisible())) fail('offer-bar', `no offer bar on ${path}`)
+      else {
+        const first = await bar.locator('.offer-bar-time').textContent()
+        if (!/Ends in \d+d \d\d:\d\d:\d\d/.test(first ?? '')) fail('offer-bar', `countdown reads "${first}"`)
+        await page.waitForTimeout(1300)
+        if ((await bar.locator('.offer-bar-time').textContent()) === first)
+          fail('offer-bar', 'the countdown does not tick')
+      }
+      await page.close()
+    }
+  } finally {
+    seedOffers(null)
+  }
+})
+
+check('offer-popup', async () => {
+  seedOffers([testOffer()])
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+    const page = await ctx.newPage()
+    await page.goto(BASE + '/', { waitUntil: 'load' })
+    const dialog = page.getByRole('dialog', { name: '30% off Plus and Pro, for a whole year' })
+    await dialog.waitFor({ timeout: 5000 }).catch(() => fail('offer-popup', 'no pop-up on the first visit'))
+    if (!(await dialog.getByText('₹2,093').isVisible())) fail('offer-popup', 'no Plus offer price ₹2,093')
+    await dialog.getByRole('button', { name: 'Not now' }).click()
+    await page.reload({ waitUntil: 'load' })
+    await page.waitForTimeout(1500)
+    if (await dialog.isVisible()) fail('offer-popup', 'the pop-up came back after Not now')
+    await page.locator('[data-offer-bar] button[aria-haspopup="dialog"]').click()
+    if (!(await dialog.isVisible())) fail('offer-popup', 'the bar does not open the pop-up')
+    await page.keyboard.press('Escape')
+    await ctx.close()
+  } finally {
+    seedOffers(null)
+  }
+})
+
+check('offer-ended', async () => {
+  seedOffers([testOffer({ startsAt: hoursFromNow(-48), endsAt: hoursFromNow(-1) })])
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+    await page.goto(BASE + '/', { waitUntil: 'load' })
+    await page.waitForTimeout(1500)
+    if (await page.locator('[data-offer-bar]').count())
+      fail('offer-ended', 'an ended offer still shows its bar')
+    if (
+      await page
+        .getByRole('dialog')
+        .isVisible()
+        .catch(() => false)
+    )
+      fail('offer-ended', 'an ended offer opens a pop-up')
+    const top = await page
+      .locator('header')
+      .first()
+      .evaluate((h) => h.getBoundingClientRect().top)
+    if (top > 30) fail('offer-ended', `the header starts ${top}px down: an empty gap where the bar was`)
+    await page.close()
+  } finally {
+    seedOffers(null)
+  }
+})
 
 /** The name next to the logo is the drawn wordmark (owner, 30 Nov 2026): paths, never the Fraunces font. */
 check('wordmark', async () => {

@@ -1,0 +1,93 @@
+---
+/** The offer's top bar (board SaasHome2): name, line and a live countdown; tapping it opens the pop-up. */
+import { countdown, type Offer } from '@linksmyevent/content'
+import { countdownText, offerEndIso } from '../lib/offer'
+
+interface Props {
+  offer: Offer
+}
+const { offer } = Astro.props
+const end = offerEndIso(offer)
+const left = countdown(end, new Date())
+---
+
+{left && (
+  <div class="offer-bar" role="region" aria-label="Offer" data-offer-bar data-offer-end={end}>
+    <button type="button" class="offer-bar-open" aria-haspopup="dialog" data-offer-open>
+      <strong>{offer.name}</strong>
+      <span class="offer-bar-line">{offer.barLine}</span>
+      <span class="offer-bar-time">
+        Ends in <span data-countdown>{countdownText(left)}</span>
+      </span>
+    </button>
+    <button type="button" class="offer-bar-close" aria-label="Close the offer" data-offer-bar-close>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
+)}
+
+<style>
+  .offer-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 52px;
+    background: var(--ink);
+    color: var(--white);
+  }
+  .offer-bar-open {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: 14px;
+    min-height: 44px;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+  }
+  .offer-bar-open strong {
+    font-weight: 700;
+  }
+  .offer-bar-line {
+    color: #e9ddd5;
+  }
+  .offer-bar-time {
+    font-weight: 700;
+    color: #ffc58f;
+    font-variant-numeric: tabular-nums;
+  }
+  .offer-bar-close {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--white);
+    cursor: pointer;
+  }
+  @media (max-width: 640px) {
+    .offer-bar {
+      padding: 0 44px 0 12px;
+      font-size: 14px;
+    }
+    .offer-bar-line {
+      display: none;
+    }
+  }
+</style>

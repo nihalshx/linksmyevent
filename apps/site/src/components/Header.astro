@@ -4,30 +4,17 @@ import { cleanPath } from '../lib/path'
 import Icon from './Icon.astro'
 import Logo from './Logo.astro'
 
-interface Props {
-  /** A live offer's line (build roadmap Part 2); it takes the announcement bar's place. */
-  offerLine?: string | null
-}
-const { offerLine = null } = Astro.props
 const path = cleanPath(Astro.url.pathname)
 const signUp = `${site.brand.appUrl}/signup`
 const signIn = `${site.brand.appUrl}/signin`
 ---
 
-{offerLine ? (
+{site.announcement.enabled && (
   <div class="announce">
     <p class="container">
-      {offerLine} <a href="/pricing">See plans</a>
+      {site.announcement.text} <a href={site.announcement.link}>{site.announcement.linkText}</a>
     </p>
   </div>
-) : (
-  site.announcement.enabled && (
-    <div class="announce">
-      <p class="container">
-        {site.announcement.text} <a href={site.announcement.link}>{site.announcement.linkText}</a>
-      </p>
-    </div>
-  )
 )}
 <header class="header" data-header>
   <div class="bar">
