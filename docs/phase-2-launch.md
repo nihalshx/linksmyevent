@@ -36,12 +36,12 @@ Start only when phase 1's "Phase done when" list is complete.
 ## B. Guests
 
 ### 2.6 Personal guest links
-- Each guest gets a token → `…/priya-rahul?g=abc123`. Page greets them by name, shows only functions they're invited to (`guest_invites`), pre-fills RSVP, allows editing their RSVP later.
+- Each guest gets a token → `…/priya-rahul?g=abc123`. Page greets them by name, pre-fills RSVP, allows editing their RSVP later. Every guest sees every function: no invite-only functions (owner, 30 Nov 2026).
 - Shared parts of the page stay edge-cached; the personal parts load from a small JSON call.
-- **Check:** two guests invited to different functions see different events; a forwarded link still works but is marked in the dashboard if used from a second device many times.
+- **Check:** two guests see their own names and replies on the same cached page; a forwarded link still works but is marked in the dashboard if used from a second device many times.
 
-### 2.7 Groups, invites per function, import, export
-- Groups and tags; bulk "invite this group to Sangeet".
+### 2.7 Groups, import, export
+- Groups and tags (no invites per function: every guest sees every function).
 - Import from CSV/Excel (map columns screen, phone number cleaning to E.164 with +91 default) and from phone contacts where the browser supports it (Android Chrome).
 - Export guest list and headcounts to Excel and PDF (for caterers).
 - **Check:** import a messy 300-row Excel file correctly.
@@ -104,7 +104,7 @@ Start only when phase 1's "Phase done when" list is complete.
 ## Phase done when
 - [ ] Real payments work in production; invoices correct; refunds work from admin.
 - [ ] Plan limits are enforced on the server for every action.
-- [ ] Personal guest links show the right functions to the right people.
+- [ ] Personal guest links greet the right guest and keep their reply.
 - [ ] A custom domain goes live without developer help.
 - [ ] Co-editor permissions pass automated tests.
 - [ ] Designers can publish a template through the studio without a developer.

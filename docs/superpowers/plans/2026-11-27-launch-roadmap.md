@@ -44,8 +44,8 @@ Build 10 new designs beside Royal: **Ivory, Marigold, Mehendi, Chapel, Kasavu, N
 **Done when:** a real payment in production activates the plan, the invoice is correct, a refund works from admin, and every limit is refused on the server.
 
 ### Phase E · Guests and page features
-Personal guest links (greets the guest by name, shows only their functions, pre-fills their reply); groups, invite a group to a function, import from Excel or phone contacts, export headcounts for the caterer; colours and fonts each design allows; album options (download on/off, watermark), password page, easy mode for elderly guests; page stats without personal data; many events per account with a switcher.
-**Done when:** two guests invited to different functions see different pages; a messy 300-row Excel file imports correctly.
+Personal guest links (greets the guest by name, pre-fills their reply); groups, import from Excel or phone contacts, export headcounts for the caterer; colours and fonts each design allows; album options (download on/off, watermark), password page, easy mode for elderly guests; page stats without personal data; many events per account with a switcher.
+**Done when:** two guests see their own names and replies on their links (every guest sees every function, owner 30 Nov 2026); a messy 300-row Excel file imports correctly.
 
 ### Phase F · Sharing and team
 Connect a domain the couple already owns (step-by-step guide for GoDaddy, Hostinger, Namecheap; live status; email when ready). Co-editors by email as editor or viewer.

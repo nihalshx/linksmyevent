@@ -105,7 +105,6 @@ When a couple saves `mapsUrl`, the API:
 | --- | --- |
 | `guests` | id, eventId, name, phone (E.164, optional), email, partySize, groupId, tags (JSON), token (phase 2, unique), notes, createdAt |
 | `guest_groups` | id, eventId, name ("Bride's side") |
-| `guest_invites` (phase 2) | guestId, functionId — which functions a guest is invited to |
 | `rsvps` | id, eventId, guestId (nullable), name, phone, attending (`yes`/`no`/`maybe`), guestCount, food, message, answers (JSON), ipHash, createdAt, updatedAt |
 | `rsvp_function_answers` | rsvpId, functionId, attending (bool), count |
 | `reminders_log` | id, eventId, guestId, sentByUserId, channel (`whatsapp_link`), createdAt |

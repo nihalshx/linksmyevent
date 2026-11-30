@@ -75,7 +75,8 @@ Phase C, remaining steps:
 Then the rest of `docs/phase-2-launch.md`, with **payments last** (owner, 30 Nov 2026: "Can we payment last
 phase"). Phases are those of `docs/superpowers/plans/2026-11-27-launch-roadmap.md`:
 
-1. Phase E · Guests and page features (2.6 personal guest links, 2.7 groups, import and export, 2.8 colours,
+1. Phase E · Guests and page features (2.6 personal guest links (every guest sees every function: the owner
+   removed invite-only functions on 30 Nov 2026), 2.7 groups, import and export, 2.8 colours,
    fonts and opening animation, 2.9 album options, password page and easy mode, 2.12 page stats, 2.13 many
    events per account).
 2. Phase F · Sharing and team (2.10 own domain, 2.11 co-editors).
