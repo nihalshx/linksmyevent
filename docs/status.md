@@ -72,35 +72,33 @@ Phase C, remaining steps:
    seven checks; speed, reduced motion and phone width come from the designer's own `pnpm check` (owner's
    choice). Test: `pnpm e2e:studio`. Phase C is complete.
 
-Then the rest of `docs/phase-2-launch.md`, with **payments last** (owner, 30 Nov 2026: "Can we payment last
-phase"). Phases are those of `docs/superpowers/plans/2026-11-27-launch-roadmap.md`:
+Phase E's 2.7 (groups, import and export) and 2.13 (many pages per account) were done on 30 Nov 2026.
 
-1. Phase E · Guests and page features (2.7 groups, import and export, 2.8 colours,
-   fonts and opening animation, 2.9 album options, password page and easy mode, 2.12 page stats, 2.13 many
-   events per account). One page link for everyone: personal guest links (2.6) were built and then removed
-   at the owner's request on 30 Nov 2026 ("just a normal link can share everyone").
-   - ~~2.7 Groups, import and export~~ (done 30 Nov 2026, `docs/superpowers/specs/2026-11-30-guest-groups-import-export-design.md`):
-     one group per guest (filter and remind by group); "Add many" from an Excel/CSV file or the phone's
-     contacts (Android Chrome), read on the phone by `packages/sheets`, numbers cleaned to +91, nobody added
-     twice; "Download": the guest list as Excel, and a headcount for the caterer (no names or numbers) sent on
-     WhatsApp or saved as PDF from the print menu. Test: `pnpm e2e:import` (the messy 300-row file).
-   - ~~2.13 Many events per account~~ (done 30 Nov 2026, `docs/superpowers/specs/2026-11-30-page-switcher-design.md`):
-     with two or more pages, a pill above every screen on phones (the sidebar badge on computers) opens
-     "Your pages" to switch; More has "Your pages" too. Test: `pnpm e2e:pages`.
-   - Next: 2.9 album options, password page and easy mode.
-2. Phase F · Sharing and team (2.10 own domain, 2.11 co-editors).
-3. Phase G · Admin and website control (2.15, 2.16, 2.17 occasion and city pages, 2.18 data export and
-   account deletion).
-4. Phase D · Plans and payments (2.1–2.5), the last building phase. Until then the `beta_unlimited` switch
-   keeps everything open. Features built before it (own domain, password page, co-editors, more live pages)
-   are built without plan limits; Phase D adds every limit on the server in one place.
-5. Phase H · Launch readiness (security review, legal, load test, full runs on staging, including paying).
+**From 30 Nov 2026 the order is `docs/superpowers/plans/2026-11-30-build-roadmap.md`.** The owner approved
+every design on the canvas and asked to build everything that is left, payments last ("let's build this ...
+the payment section make last"). Ten parts, in order:
 
-Then `docs/phase-3-grow.md` and `docs/phase-4-scale.md`.
+1. One website: the account moves to `linksmyevent.com/account` (step plan `2026-11-30-one-website.md`). **Next.**
+2. Admin controls the website: settings, media library, offer.
+3. The new website: home page, header and menus, offer bar and pop-up, pricing, designs.
+4. Try first, sign in only to go live.
+5. Page features: page settings (album, password, bigger text, Google), save-the-date, look, stats.
+6. Sharing and team: own domain, helpers.
+7. More website pages and admin: occasion, city, comparison, blog, reviews, our story, guide, support, your data.
+8. Grow: studio visual editor, design team, thank-you page, wishes, music, reply emails, copy, history, ZIP.
+9. Plans and payments (the last building part; `beta_unlimited` keeps everything open until then).
+10. Launch readiness; then the owner merges to staging and production.
+
+Each part's step plan is written when it starts. Phase 4 (`docs/phase-4-scale.md`) comes after launch.
 
 ## Waiting on the owner
 
 - Real plan prices (the website shows samples; a check stops sample prices reaching production).
+- Videos on the home page: the plan keeps them in our own storage (MP4, up to 15 MB and 60 s, no new bill);
+  say if Cloudflare Stream (paid) is wanted instead (Part 2).
+- Real reviews, couples and numbers, entered in admin; until then those parts stay hidden (Part 3).
+- Written permission from GSAP for the animation pickers, or the switch to Motion (Parts 5 and 8).
+- The words for "Our story" (Part 7) and songs with a licence for the music picker (Part 8).
 - Licence for the phone photos used on the website.
 - Razorpay KYC and GSTIN; lawyer review of the legal pages.
 - The sign-up hand pattern choice (canvas board "Sign-up hand: pick a pattern").

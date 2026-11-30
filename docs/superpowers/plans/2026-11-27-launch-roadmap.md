@@ -1,5 +1,7 @@
 # Linksmyevent: road to the final launch
 
+> **30 Nov 2026:** phases D to H below are replaced by `2026-11-30-build-roadmap.md` (ten parts, payments last).
+
 Date: 27 November 2026. Owner's goal: **launch the complete product**, not a beta. This roadmap covers everything from today to launch day, in phases. Each phase ends with a working product and a "done when" check. Each phase gets its own detailed step-by-step plan (in `docs/superpowers/plans/`) when we start it; Phase A's plan is already written.
 
 Inputs: the approved designs on the canvas (https://claude.ai/artifact/2tLsBzg7rcX4juNqbLnheP), `docs/superpowers/specs/2026-11-27-new-look-design.md`, `docs/phase-2-launch.md`, `docs/02-data-model.md` (plan limits), `CLAUDE.md` (rules and the "do not build" list).
