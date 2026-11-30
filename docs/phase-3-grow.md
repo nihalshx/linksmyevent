@@ -43,8 +43,8 @@ Start only when phase 2 is live and stable.
 ### 3.8 Memory page
 - After the event date: one-tap switch to a thank-you + album page.
 
-### 3.9 Venue slideshow
-- `…/priya-rahul/slideshow`: full-screen slideshow of the couple's album for a TV/projector; preloads photos so it keeps working if venue Wi-Fi drops.
+### ~~3.9 Venue slideshow~~ (dropped by the owner, 30 Nov 2026: "Photos slideshow for TV. Don't want that.")
+- Not built. The album stays a normal page guests scroll on their phones.
 
 ### 3.10 Guestbook wishes
 - Guests leave a short written wish (moderated by the couple; Turnstile protected).

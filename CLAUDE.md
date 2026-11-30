@@ -18,6 +18,7 @@ Users are often not technical (parents, first-time users). **Simple beats clever
 - No bulk WhatsApp sending (WhatsApp Business API). Reminders are one-tap `wa.me` links the couple sends themselves.
 - No phone/SMS OTP login. Login is Google or email code.
 - No personal guest links, invite-only functions or per-guest function invites. One page link for everyone; every guest sees every function and replies with their name (owner, 30 Nov 2026).
+- No photo slideshow for a TV or projector at the venue (owner, 30 Nov 2026).
 
 ## Tech stack (do not swap without asking)
 
