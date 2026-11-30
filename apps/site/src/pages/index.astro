@@ -1,40 +1,30 @@
 ---
-import Faq from '../components/Faq.astro'
-import Celebrations from '../components/home/Celebrations.astro'
-import Demo from '../components/home/Demo.astro'
-import Functions from '../components/home/Functions.astro'
-import Hero from '../components/home/Hero.astro'
-import Numbers from '../components/home/Numbers.astro'
-import PhotoScenes from '../components/home/PhotoScenes.astro'
-import Plans from '../components/home/Plans.astro'
-import Reviews from '../components/home/Reviews.astro'
-import Showcase from '../components/home/Showcase.astro'
-import Statement from '../components/home/Statement.astro'
+import { liveOffer } from '@linksmyevent/content'
+import { env } from 'cloudflare:workers'
+import HomeSections from '../components/home/HomeSections.astro'
 import Ticker from '../components/home/Ticker.astro'
-import { site } from '../content/site'
 import Base from '../layouts/Base.astro'
+import { loadSettings, type SiteKv } from '../lib/settings'
 import { faqPage, organization, softwareApplication, website } from '../lib/schema-org'
+
+// Rendered on request from the website settings admin publishes (build roadmap Part 2).
+export const prerender = false
+
+const { settings, offers, preview } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
+const offer = liveOffer(offers, new Date())
+if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
 ---
 
 <Base
-  title={site.home.seo.title}
-  description={site.home.seo.description}
+  title={settings.seo.home.title}
+  description={settings.seo.home.description}
   ogImage="/og/home.png"
   preloadAccent
-  jsonLd={[organization(), website(), softwareApplication(), faqPage(site.faq)]}
+  noindex={preview}
+  offerLine={offer?.show.bar ? offer.barLine : null}
+  jsonLd={[organization(), website(), softwareApplication(), faqPage(settings.faq)]}
 >
-  <Hero />
-  <Ticker />
-  {site.showcase.tabs.some((tab) => tab.templateIds.length > 0) && <Showcase />}
-  <Functions />
-  <Numbers />
-  <Statement />
-  <PhotoScenes />
-  <Demo />
-  <Reviews />
-  <Celebrations />
-  <Plans />
-  <Faq id="questions" heading="Questions families ask" sub={site.pricing.faqSub} items={site.faq} />
+  <HomeSections settings={settings} />
   <div class="end-ticker">
     <Ticker reverse tone="peach" />
   </div>

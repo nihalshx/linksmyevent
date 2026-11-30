@@ -20,6 +20,11 @@ service = "lme-render-dev"
 binding = "APP"
 service = "lme-app-dev"
 
+# The website settings and offers admin publishes (build roadmap Part 2): the API's KV namespace.
+[[kv_namespaces]]
+binding = "SITE_KV"
+id = "00000000000000000000000000000000"
+
 [env.staging]
 name = "lme-site-staging"
 routes = [
@@ -30,6 +35,7 @@ services = [
   { binding = "RENDER", service = "lme-render-staging" },
   { binding = "APP", service = "lme-app-staging" },
 ]
+kv_namespaces = [{ binding = "SITE_KV", id = "680838ed55344c6f8880710f94474c62" }]
 
 [env.production]
 name = "lme-site"
@@ -42,3 +48,4 @@ services = [
   { binding = "RENDER", service = "lme-render" },
   { binding = "APP", service = "lme-app" },
 ]
+kv_namespaces = [{ binding = "SITE_KV", id = "99fdb7319f914a26bdceb382d2010135" }]

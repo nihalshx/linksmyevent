@@ -18,6 +18,8 @@ interface Props {
   noindex?: boolean
   /** Pages that use the accent serif preload it too. */
   preloadAccent?: boolean
+  /** A live offer's line for the top bar (build roadmap Part 2; Part 3 adds the countdown and pop-up). */
+  offerLine?: string | null
 }
 
 const {
@@ -27,6 +29,7 @@ const {
   jsonLd = [],
   noindex = false,
   preloadAccent = false,
+  offerLine = null,
 } = Astro.props
 const path = cleanPath(Astro.url.pathname)
 const canonical = new URL(path, site.brand.url).href
@@ -87,7 +90,7 @@ const fontCss = `
     <a class="skip-link" href="#main">
       Skip to content
     </a>
-    <Header />
+    <Header offerLine={offerLine} />
     <main id="main">
       <slot />
     </main>

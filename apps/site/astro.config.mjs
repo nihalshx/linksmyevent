@@ -1,3 +1,4 @@
+import cloudflare from '@astrojs/cloudflare'
 import sitemap from '@astrojs/sitemap'
 import { defineConfig } from 'astro/config'
 
@@ -11,9 +12,16 @@ export default defineConfig({
     inlineStylesheets: 'always',
   },
   compressHTML: true,
+  // The home and pricing pages render on request from the website settings in KV (build roadmap Part 2);
+  // every other page is still built ahead of time. Prerendering runs in Node (our build scripts use it).
+  adapter: cloudflare({ prerenderEnvironment: 'node' }),
+  // No Astro sessions: they would add a KV store we don't use.
+  session: false,
   integrations: [
     sitemap({
       filter: (page) => !page.endsWith('/404'),
+      // Pages rendered on request are not found by the sitemap on its own.
+      customPages: ['https://linksmyevent.com/', 'https://linksmyevent.com/pricing'],
     }),
   ],
 })

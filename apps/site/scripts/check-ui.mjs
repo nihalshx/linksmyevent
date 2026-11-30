@@ -5,7 +5,7 @@
  *   pnpm --filter @linksmyevent/site build && pnpm --filter @linksmyevent/site check:ui
  *   ONLY=home-tabs,billing node scripts/check-ui.mjs   # run some checks
  */
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { chromium } from 'playwright'
 
 const BASE = process.env.BASE_URL ?? 'http://localhost:4321'
@@ -236,7 +236,8 @@ check('pricing-page', async () => {
   if ((await page.locator('h1').count()) !== 1) fail('pricing-page', 'needs exactly one <h1>')
   if ((await page.locator('table').count()) !== 1) fail('pricing-page', 'needs one comparison table')
   const cols = await page.locator('table thead th').count()
-  if (cols !== 5) fail('pricing-page', `table should have a label column and 4 plans, has ${cols} headers`)
+  // A label column and the three plans: Free, Plus, Pro (no Business plan, owner 30 Nov 2026).
+  if (cols !== 4) fail('pricing-page', `table should have a label column and 3 plans, has ${cols} headers`)
   await page.close()
 })
 
@@ -359,7 +360,14 @@ for (const c of checks) {
   }
 }
 await browser.close()
-preview?.kill()
+// Astro 7 keeps its preview server running in the background: stop the one this run started.
+if (preview) {
+  spawnSync('pnpm', ['exec', 'astro', 'preview', 'stop'], {
+    cwd: new URL('..', import.meta.url).pathname,
+    stdio: 'ignore',
+  })
+  preview.kill()
+}
 if (failures.length) {
   console.error(`\n${failures.length} problem(s):\n  ` + failures.join('\n  '))
   process.exit(1)

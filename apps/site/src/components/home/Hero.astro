@@ -1,9 +1,21 @@
 ---
 import { site } from '../../content/site'
+import { heroLines } from '../../lib/settings'
 import RealPhone from '../RealPhone.astro'
 import SampleCover from '../SampleCover.astro'
 
-const h = site.hero
+interface Props {
+  /** The hero's words from the website settings (build roadmap Part 2): label, headline, sub, button. */
+  words?: Record<string, string>
+}
+const { words: w = {} } = Astro.props
+const h = {
+  ...site.hero,
+  tag: w.label || site.hero.tag,
+  headline: w.headline ? heroLines(w.headline) : site.hero.headline,
+  sub: w.sub || site.hero.sub,
+  primary: w.button || site.hero.primary,
+}
 let wi = 0
 const words = (line: string) => line.split(' ').map((w) => ({ w, i: wi++ }))
 ---

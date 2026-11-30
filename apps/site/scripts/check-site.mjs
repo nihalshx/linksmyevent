@@ -6,11 +6,12 @@
  *
  *   node scripts/check-site.mjs [distDir]
  */
+import { spawn, spawnSync } from 'node:child_process'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
-const dist = process.argv[2] ?? new URL('../dist', import.meta.url).pathname
+const dist = process.argv[2] ?? new URL('../dist/client', import.meta.url).pathname
 const ORIGIN = 'https://linksmyevent.com'
 const BUDGET = { firstLoadBytes: 500 * 1024, imageBytes: 200 * 1024, jsGzipPerPage: 60 * 1024 }
 
@@ -23,7 +24,49 @@ const walk = (dir) =>
     return statSync(p).isDirectory() ? walk(p) : [p]
   })
 const files = walk(dist)
-const pages = files.filter((f) => f.endsWith('.html'))
+const pages = files
+  .filter((f) => f.endsWith('.html'))
+  .map((file) => ({ file, html: readFileSync(file, 'utf8') }))
+
+// The home and pricing pages render on request from the website settings (build roadmap Part 2), so they are
+// not files in dist: render them with `astro preview` (defaults, since no settings are stored locally) and
+// check them like the rest, as if they were /index.html and /pricing.html.
+const RENDERED = { '/': 'index.html', '/pricing': 'pricing.html' }
+{
+  const port = 4329
+  const base = `http://localhost:${port}`
+  const up = async () => {
+    try {
+      return (await fetch(base + '/pricing')).ok
+    } catch {
+      return false
+    }
+  }
+  const preview = spawn('pnpm', ['exec', 'astro', 'preview', '--port', String(port)], {
+    cwd: new URL('..', import.meta.url).pathname,
+    stdio: 'ignore',
+    detached: true,
+  })
+  try {
+    for (let i = 0; i < 120 && !(await up()); i++) await new Promise((r) => setTimeout(r, 250))
+    for (const [path, name] of Object.entries(RENDERED)) {
+      const res = await fetch(base + path)
+      if (!res.ok) errors.push(`${path}: rendering on request answered ${res.status}`)
+      else pages.push({ file: join(dist, name), html: await res.text() })
+    }
+  } finally {
+    // Astro 7 keeps its preview server running in the background: stop it by name, then the process.
+    spawnSync('pnpm', ['exec', 'astro', 'preview', 'stop'], {
+      cwd: new URL('..', import.meta.url).pathname,
+      stdio: 'ignore',
+    })
+    try {
+      process.kill(-preview.pid, 'SIGTERM')
+    } catch {
+      // already gone
+    }
+  }
+}
 
 const attr = (tag, name) => tag.match(new RegExp(`${name}="([^"]*)"`))?.[1]
 const tags = (html, name) => html.match(new RegExp(`<${name}\\b[^>]*>`, 'g')) ?? []
@@ -56,9 +99,8 @@ const JSONLD_REQUIRED = {
   Article: ['headline', 'datePublished', 'author'],
 }
 
-for (const file of pages) {
+for (const { file, html } of pages) {
   const page = '/' + relative(dist, file)
-  const html = readFileSync(file, 'utf8')
   const is404 = page === '/404.html'
 
   // ---- head basics ----
@@ -163,8 +205,8 @@ const sitemap = files.find((f) => f.endsWith('sitemap-0.xml'))
 if (!sitemap) errors.push('sitemap-0.xml missing')
 else {
   const xml = readFileSync(sitemap, 'utf8')
-  for (const page of pages.filter((p) => !p.endsWith('404.html'))) {
-    const path = '/' + relative(dist, page).replace(/(index)?\.html$/, '')
+  for (const { file } of pages.filter((p) => !p.file.endsWith('404.html'))) {
+    const path = '/' + relative(dist, file).replace(/(index)?\.html$/, '')
     if (!xml.includes(`<loc>${ORIGIN}${path === '/' ? '/' : path}</loc>`))
       errors.push(`sitemap is missing ${path}`)
   }

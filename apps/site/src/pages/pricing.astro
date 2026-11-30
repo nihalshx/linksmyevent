@@ -4,13 +4,24 @@ import Plans from '../components/home/Plans.astro'
 import { site } from '../content/site'
 import Base from '../layouts/Base.astro'
 import { faqPage, organization, softwareApplication } from '../lib/schema-org'
+import { liveOffer } from '@linksmyevent/content'
+import { env } from 'cloudflare:workers'
+import { loadSettings, type SiteKv } from '../lib/settings'
+
+// Rendered on request: its search title and the offer come from the website settings (build roadmap Part 2).
+export const prerender = false
 
 const p = site.pricing
+const { settings, offers, preview } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
+const offer = liveOffer(offers, new Date())
+if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
 ---
 
 <Base
-  title={p.seo.title}
-  description={p.seo.description}
+  title={settings.seo.pricing.title}
+  description={settings.seo.pricing.description}
+  noindex={preview}
+  offerLine={offer?.show.bar ? offer.barLine : null}
   ogImage="/og/pricing.png"
   jsonLd={[organization(), softwareApplication(), faqPage(p.faq)]}
 >

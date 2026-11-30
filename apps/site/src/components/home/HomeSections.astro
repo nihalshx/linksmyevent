@@ -1,0 +1,68 @@
+---
+import type { SectionId, SiteSettings } from '@linksmyevent/content'
+import { site } from '../../content/site'
+import Faq from '../Faq.astro'
+import Celebrations from './Celebrations.astro'
+import Demo from './Demo.astro'
+import Functions from './Functions.astro'
+import Hero from './Hero.astro'
+import Numbers from './Numbers.astro'
+import PhotoScenes from './PhotoScenes.astro'
+import Plans from './Plans.astro'
+import Reviews from './Reviews.astro'
+import Showcase from './Showcase.astro'
+import Statement from './Statement.astro'
+import Ticker from './Ticker.astro'
+
+/**
+ * The home page's sections, shown or hidden and in the order the website settings say (build roadmap Part 2).
+ * Sections the new home page adds (how, team, couples, promise, seo) are drawn from Part 3; until then they
+ * are skipped. Layout and animation stay in each component.
+ */
+interface Props {
+  settings: SiteSettings
+}
+const { settings } = Astro.props
+const drawn: SectionId[] = [
+  'hero',
+  'strip',
+  'designs',
+  'includes',
+  'numbers',
+  'quote',
+  'photos',
+  'demo',
+  'reviews',
+  'celebrations',
+  'pricing',
+  'faq',
+]
+const sections = settings.home.sections.filter((s) => s.shown && drawn.includes(s.id))
+const showcase = site.showcase.tabs.some((tab) => tab.templateIds.length > 0)
+---
+
+{sections.map((s) => (
+  <div class="sec" data-section={s.id}>
+    {s.id === 'hero' && <Hero words={s.words} />}
+    {s.id === 'strip' && <Ticker />}
+    {s.id === 'designs' && showcase && <Showcase />}
+    {s.id === 'includes' && <Functions />}
+    {s.id === 'numbers' && <Numbers />}
+    {s.id === 'quote' && <Statement />}
+    {s.id === 'photos' && <PhotoScenes />}
+    {s.id === 'demo' && <Demo />}
+    {s.id === 'reviews' && <Reviews />}
+    {s.id === 'celebrations' && <Celebrations />}
+    {s.id === 'pricing' && <Plans />}
+    {s.id === 'faq' && (
+      <Faq id="questions" heading="Questions families ask" sub={site.pricing.faqSub} items={settings.faq} />
+    )}
+  </div>
+))}
+
+<style>
+  /* A wrapper for order and tests only: the sections lay out exactly as before. */
+  .sec {
+    display: contents;
+  }
+</style>
