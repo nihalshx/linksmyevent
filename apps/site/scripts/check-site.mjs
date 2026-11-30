@@ -42,6 +42,10 @@ const RENDERED = { '/': 'index.html', '/pricing': 'pricing.html' }
       return false
     }
   }
+  // Astro 7 runs one preview server per project in the background: stop any left running (Lighthouse leaves
+  // one), or ours would not start.
+  const cwd = new URL('..', import.meta.url).pathname
+  spawnSync('pnpm', ['exec', 'astro', 'preview', 'stop'], { cwd, stdio: 'ignore' })
   const preview = spawn('pnpm', ['exec', 'astro', 'preview', '--port', String(port)], {
     cwd: new URL('..', import.meta.url).pathname,
     stdio: 'ignore',
@@ -50,8 +54,9 @@ const RENDERED = { '/': 'index.html', '/pricing': 'pricing.html' }
   try {
     for (let i = 0; i < 120 && !(await up()); i++) await new Promise((r) => setTimeout(r, 250))
     for (const [path, name] of Object.entries(RENDERED)) {
-      const res = await fetch(base + path)
-      if (!res.ok) errors.push(`${path}: rendering on request answered ${res.status}`)
+      const res = await fetch(base + path).catch(() => null)
+      if (!res) errors.push(`${path}: the preview server did not answer, so the page was not checked`)
+      else if (!res.ok) errors.push(`${path}: rendering on request answered ${res.status}`)
       else pages.push({ file: join(dist, name), html: await res.text() })
     }
   } finally {
