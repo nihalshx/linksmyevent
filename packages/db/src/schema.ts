@@ -427,3 +427,49 @@ export const featureFlags = sqliteTable('feature_flags', {
     .notNull()
     .default(sql`'{}'`),
 })
+
+// ---------------------------------------------------------------- website (build roadmap Part 2)
+
+export const SITE_VERSION_STATUSES = ['draft', 'published', 'old'] as const
+
+/** Numbered versions of the website's settings: at most one draft, one published, the rest old. */
+export const siteVersions = sqliteTable(
+  'site_versions',
+  {
+    id: text('id').primaryKey(),
+    number: integer('number').notNull(),
+    status: text('status', { enum: SITE_VERSION_STATUSES }).notNull(),
+    data: json<unknown>()('data').notNull(),
+    createdBy: text('created_by').notNull(),
+    createdAt: createdAt(),
+    publishedAt: isoTime('published_at'),
+  },
+  (t) => [
+    uniqueIndex('site_versions_number_idx').on(t.number),
+    index('site_versions_status_idx').on(t.status),
+  ],
+)
+
+export const SITE_MEDIA_KINDS = ['photo', 'video', 'sticker'] as const
+
+/** The website's own photos, videos and stickers (staff only), stored in R2 under `site/<id>/`. */
+export const siteMedia = sqliteTable('site_media', {
+  id: text('id').primaryKey(),
+  kind: text('kind', { enum: SITE_MEDIA_KINDS }).notNull(),
+  name: text('name').notNull(),
+  r2Key: text('r2_key').notNull(),
+  bytes: integer('bytes').notNull(),
+  width: integer('width').notNull(),
+  height: integer('height').notNull(),
+  seconds: integer('seconds'),
+  createdBy: text('created_by').notNull(),
+  createdAt: createdAt(),
+})
+
+/** Offers for the top bar, the pop-up and the plans; `data` is an `Offer` from packages/content. */
+export const offers = sqliteTable('offers', {
+  id: text('id').primaryKey(),
+  data: json<unknown>()('data').notNull(),
+  createdBy: text('created_by').notNull(),
+  updatedAt: updatedAt(),
+})

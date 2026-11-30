@@ -139,13 +139,13 @@ picked with `CLOUDFLARE_ENV`.
     `height`, `seconds` (null for photos and stickers), `created_by`, `created_at`.
   - `offers`: `id` (`ofr_`), `data` (json, an `Offer`), `created_by`, `updated_at`.
 - Produces in `packages/db/src/site.ts`:
-  - `getDraft(db): Promise<{ number: number; data: unknown } | null>`
-  - `saveDraft(db, data: unknown, staffId: string, baseNumber: number | null): Promise<{ number: number } | 'stale'>`:
+  - `getSiteDraft(db): Promise<{ number: number; data: unknown } | null>`
+  - `saveSiteDraft(db, data: unknown, staffId: string, baseNumber: number | null): Promise<{ number: number } | 'stale'>`:
     one draft row. It is `'stale'` when `baseNumber` isn't the current draft's or published number.
-  - `publishDraft(db, staffId): Promise<{ number: number; data: unknown }>`: the draft becomes published, and the
+  - `publishSiteDraft(db, staffId): Promise<{ number: number; data: unknown }>`: the draft becomes published, and the
     previous published version becomes `old`.
-  - `listVersions(db, limit = 20)`
-  - `republish(db, number, staffId): Promise<{ number: number; data: unknown }>`: copies version `number` to a
+  - `listSiteVersions(db, limit = 20)`
+  - `republishSite(db, number, staffId): Promise<{ number: number; data: unknown }>`: copies version `number` to a
     new published version.
   - `addSiteMedia(db, row)`, `listSiteMedia(db)`, `getSiteMedia(db, id)`, `deleteSiteMedia(db, id)`
   - `listOffers(db)`, `getOffer(db, id)`, `saveOffer(db, offer: Offer, staffId)`
@@ -155,7 +155,7 @@ picked with `CLOUDFLARE_ENV`.
   - Save a draft, then publish: the result is version 1 published, and `getDraft` is null.
   - Save and publish again: version 2 is published and version 1 is `old`.
   - `saveDraft` with a base number of 1 while version 2 exists returns `'stale'`.
-  - `republish(db, 1)` creates version 3 with version 1's data.
+  - `republishSite(db, 1)` creates version 3 with version 1's data.
   - Media and offers round-trip.
 - [ ] **Step 2: Run** `pnpm --filter @linksmyevent/db test -- site`. Expected: FAIL.
 - [ ] **Step 3: Implement** the schema, generate the migration, and write the helpers. Apply it locally with
