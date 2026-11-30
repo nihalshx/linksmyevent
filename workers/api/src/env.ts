@@ -2,6 +2,8 @@ export interface Env {
   ENVIRONMENT: 'dev' | 'staging' | 'production'
   /** The origin of the couple's account, allowed to make signed-in writes: the website, e.g.
    * https://linksmyevent.com (the account lives at /account, build roadmap Part 1). */
+  /** The website, where admin's preview links open (build roadmap Part 2). Defaults to APP_ORIGIN. */
+  SITE_ORIGIN?: string
   APP_ORIGIN: string
   /** The admin panel's origin, e.g. https://admin.linksmyevent.com */
   ADMIN_ORIGIN: string

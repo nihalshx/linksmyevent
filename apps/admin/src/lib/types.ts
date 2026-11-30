@@ -18,6 +18,7 @@ export type Permission =
   | 'audit.read'
   | 'feedback.read'
   | 'feedback.action'
+  | 'site.edit'
 
 export interface Me {
   user: { id: string; email: string; name: string | null }

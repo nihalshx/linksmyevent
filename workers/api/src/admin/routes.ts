@@ -54,6 +54,7 @@ import { newTotpSecret, otpauthUri, verifyTotp } from './totp'
 
 import { pageRemovedEmail, pageRestoredEmail, type Email, type SendEmail } from '../email'
 import { OPS_KEYS } from '../ops'
+import { registerWebsiteRoutes } from './website'
 type C = Context<AppEnv>
 type Role = StaffContext['role']
 
@@ -75,6 +76,8 @@ const PERMISSIONS: Record<string, readonly Role[]> = {
   'audit.read': ['super_admin'],
   'feedback.read': ['super_admin', 'support', 'designer'],
   'feedback.action': ['super_admin', 'support'],
+  // The website, its media and offers (build roadmap Part 2)
+  'site.edit': ['super_admin'],
 }
 export type Permission = keyof typeof PERMISSIONS
 
@@ -722,4 +725,7 @@ export function registerAdminRoutes(
       }),
     })
   })
+
+  // ---------------------------------------------------------------- website (Part 2)
+  registerWebsiteRoutes(app, { guard, audit })
 }
