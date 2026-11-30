@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { errorMessage, Icon, type IconName, useToast } from '@linksmyevent/ui'
 import { FeedbackSheet } from '../components/Feedback'
+import { PagesSheet, useManyPages } from '../components/PageSwitcher'
 import { api } from '../lib/api'
 import { useCurrentEventId, useEvent, useMe } from '../lib/queries'
 
@@ -56,6 +57,8 @@ function Row({
 }
 
 export default function More() {
+  const { many, current } = useManyPages()
+  const [pagesOpen, setPagesOpen] = useState(false)
   const me = useMe()
   const { id } = useCurrentEventId()
   const event = useEvent(id)
@@ -125,6 +128,17 @@ export default function More() {
               to={`/setup/link?e=${id}`}
             />
           </li>
+          {many && (
+            <li>
+              <Row
+                icon="swap"
+                tint="#EAE2FA"
+                label="Your pages"
+                hint={current ? `Now on ${current.title}` : undefined}
+                onClick={() => setPagesOpen(true)}
+              />
+            </li>
+          )}
           <li>
             <Row
               icon="plus"
@@ -177,6 +191,7 @@ export default function More() {
         </ul>
       </section>
       <FeedbackSheet open={feedbackOpen} onClose={() => setFeedbackOpen(false)} eventId={id} />
+      <PagesSheet open={pagesOpen} onClose={() => setPagesOpen(false)} />
       <button type="button" className="btn btn-secondary btn-lg btn-block" onClick={signOut}>
         Sign out
       </button>

@@ -77,6 +77,7 @@ Designed = on the canvas now. To design = Claude Code builds from these rules an
 | Add / edit guest | Built (sheet, with a group) |
 | Add many (from a file or contacts: choose, which column is which, check and add) | Built (30 Nov 2026) |
 | Headcount for the caterer (per function and food; WhatsApp or Save as PDF) | Built (30 Nov 2026) |
+| Your pages (switch between pages: pill on phones, sidebar badge on computers; only with 2+ pages) | Built (30 Nov 2026) |
 | My page (sections list, toggles, design) | Built (phone + three-column computer editor) |
 | Edit a section (form per section type) | Designed for Cover; others follow the same pattern |
 | Functions list + add/edit function | Partly designed (in setup) |

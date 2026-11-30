@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router'
 import { ApiError } from '../lib/api'
 import { useCurrentEventId, useEvent, useMe } from '../lib/queries'
 import { Icon, type IconName, Loading, Logo } from '@linksmyevent/ui'
+import { shortDate } from '../lib/time'
 import { names, occasionWord } from '../lib/words'
 import { EventBadge } from './EventBadge'
+import { PagePill, PagesSheet, useManyPages } from './PageSwitcher'
 
 type Nav = { to: string; label: string; icon: IconName }
 
@@ -23,11 +26,6 @@ const SIDE: Nav[] = [
   { to: '/more', label: 'Settings', icon: 'settings' },
 ]
 
-const shortDate = (date: string) =>
-  new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
-    new Date(`${date}T12:00:00Z`),
-  )
-
 /** Signed-in screens. Sends signed-out people to sign in, and new couples to setup. */
 export function RequireAuth() {
   const me = useMe()
@@ -45,6 +43,8 @@ export function RequireAuth() {
 export function Shell() {
   const { id, loading } = useCurrentEventId()
   const event = useEvent(id)
+  const { many, current } = useManyPages()
+  const [pagesOpen, setPagesOpen] = useState(false)
   if (loading) return <Loading />
   if (!id) return <Navigate to="/setup" replace />
   const c = event.data?.content
@@ -54,13 +54,28 @@ export function Shell() {
         <NavLink to="/" className="brand-link" aria-label="Linksmyevent home">
           <Logo size={32} />
         </NavLink>
-        {c && (
-          <EventBadge
-            names={names(c)}
-            occasion={occasionWord(c.occasion)}
-            date={c.mainDate ? shortDate(c.mainDate) : undefined}
-          />
-        )}
+        {c &&
+          (many ? (
+            <button
+              type="button"
+              className="event-badge-btn"
+              aria-label={`Switch page: ${current?.title ?? names(c)}`}
+              onClick={() => setPagesOpen(true)}
+            >
+              <EventBadge
+                names={names(c)}
+                occasion={occasionWord(c.occasion)}
+                date={c.mainDate ? shortDate(c.mainDate) : undefined}
+              />
+              <Icon name="swap" size={18} />
+            </button>
+          ) : (
+            <EventBadge
+              names={names(c)}
+              occasion={occasionWord(c.occasion)}
+              date={c.mainDate ? shortDate(c.mainDate) : undefined}
+            />
+          ))}
         <nav className="side-nav" aria-label="Sections">
           {SIDE.map((t) => (
             <NavLink key={t.label} to={t.to} end={t.to === '/'} className="side-link">
@@ -71,8 +86,11 @@ export function Shell() {
         </nav>
       </aside>
       <main className="main" id="main">
-        <Outlet />
+        <PagePill onOpen={() => setPagesOpen(true)} />
+        {/* One frame per page: switching remounts every screen, so nothing of the last page lingers. */}
+        <Outlet key={id} />
       </main>
+      <PagesSheet open={pagesOpen} onClose={() => setPagesOpen(false)} />
       <nav className="tabbar" aria-label="Main">
         {TABS.map((t) => (
           <NavLink key={t.to} to={t.to} end={t.to === '/'} className="tab">

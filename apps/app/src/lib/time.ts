@@ -98,3 +98,9 @@ export function daysLabel(days: number) {
   if (days === 0) return 'Today is the day'
   return 'Hope it was wonderful'
 }
+
+/** "10 Mar": a page's main day (a date without a time). */
+export const shortDate = (date: string) =>
+  new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+    new Date(`${date}T12:00:00Z`),
+  )

@@ -1998,3 +1998,84 @@
     break-inside: avoid;
   }
 }
+
+/* Many pages in one account (task 2.13): the pill above every screen on phones, the sidebar badge on computers. */
+.page-pill-row {
+  padding: 12px 20px 0;
+}
+.page-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.page-pill-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (min-width: 1024px) {
+  .page-pill-row {
+    display: none;
+  }
+}
+.event-badge-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.event-badge-btn .event-badge {
+  flex: 1;
+}
+.page-row {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.page-row[aria-current='true'] {
+  background: var(--section);
+}
+.page-row .grow {
+  min-width: 0;
+}
+.page-row strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.page-row .pill {
+  flex-shrink: 0;
+}
+/* Guests: on phones, Download and Add many sit in a row under the title ("Add guest" floats). */
+.head:has(.head-actions) {
+  flex-wrap: wrap;
+}
+@media (max-width: 1023px) {
+  .head-actions {
+    width: 100%;
+  }
+  .head-actions .btn:not(.add-guest) {
+    flex: 1;
+  }
+}

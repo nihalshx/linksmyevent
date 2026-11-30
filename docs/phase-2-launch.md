@@ -70,7 +70,7 @@ Start only when phase 1's "Phase done when" list is complete.
 ### 2.12 Page stats
 - Views, unique visitors, RSVP rate, where visitors came from (WhatsApp / Instagram / direct) using Workers Analytics Engine; no personal data stored.
 
-### 2.13 Many events per account
+### ~~2.13 Many events per account~~ (done 30 Nov 2026)
 - Event switcher; plan limit on live events.
 
 ## E. Studio and admin

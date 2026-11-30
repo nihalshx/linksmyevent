@@ -1,24 +1,36 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useSyncExternalStore } from 'react'
 import type { EventContent } from '@linksmyevent/content'
 import { api } from './api'
 import type { EventSummaryRow, EventView, GuestsResponse, Me, TemplateInfo } from './types'
 
 const CURRENT = 'lme:event'
+// The page the couple works on, kept in the browser; a switch re-renders the whole app (task 2.13).
+const listeners = new Set<() => void>()
+let inMemory: string | null = null
 
 export function rememberEvent(id: string) {
+  inMemory = id
   try {
     localStorage.setItem(CURRENT, id)
   } catch {
-    /* private mode: we'll pick the latest event instead */
+    /* private mode: kept in memory for this visit */
   }
+  listeners.forEach((l) => l())
 }
 function rememberedEvent() {
   try {
-    return localStorage.getItem(CURRENT)
+    return localStorage.getItem(CURRENT) ?? inMemory
   } catch {
-    return null
+    return inMemory
   }
 }
+const subscribe = (l: () => void) => {
+  listeners.add(l)
+  return () => listeners.delete(l)
+}
+/** The remembered page id, updated the moment the couple switches. */
+export const useRememberedEvent = () => useSyncExternalStore(subscribe, rememberedEvent, () => null)
 
 export const useMe = () =>
   useQuery({ queryKey: ['me'], queryFn: () => api<Me>('/v1/me'), retry: false, staleTime: 60_000 })
@@ -32,10 +44,10 @@ export const useEvents = () =>
 /** The page the couple is working on: the one they last opened, or their most recent. */
 export function useCurrentEventId(): { id: string | null; loading: boolean } {
   const events = useEvents()
+  const remembered = useRememberedEvent()
   const list = events.data ?? []
   // An empty list from before setup may be cached; wait for the refresh rather than send them back to setup.
   if (events.isLoading || (events.isFetching && list.length === 0)) return { id: null, loading: true }
-  const remembered = rememberedEvent()
   const id = list.find((e) => e.id === remembered)?.id ?? list[0]?.id ?? null
   return { id, loading: false }
 }
