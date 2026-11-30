@@ -14,7 +14,7 @@ function separatorOf(text: string): string {
  * line breaks; a leading BOM is dropped; trailing empty rows are dropped.
  */
 export function readCsv(input: string): Table {
-  const text = input.replace(/^﻿/, '')
+  const text = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input
   const sep = separatorOf(text)
   const rows: Table = []
   let row: string[] = []
