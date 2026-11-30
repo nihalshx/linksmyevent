@@ -17,7 +17,9 @@ const LOG = process.env.API_LOG
 const root = new URL('..', import.meta.url).pathname
 const email = `import-${Date.now()}@example.com`
 const fixture = `${root}packages/sheets/test/fixtures/messy-300.xlsx`
-const expected = JSON.parse(readFileSync(`${root}packages/sheets/test/fixtures/messy-300.expected.json`, 'utf8'))
+const expected = JSON.parse(
+  readFileSync(`${root}packages/sheets/test/fixtures/messy-300.expected.json`, 'utf8'),
+)
 if (!LOG) throw new Error('Set API_LOG to the API dev server log (node e2e/with-stack.mjs runs it)')
 
 const started = Date.now()
@@ -106,8 +108,11 @@ try {
     .waitFor({ timeout: 3000 })
     .catch(() => fail('the remind button does not follow the group'))
   await page.getByRole('button', { name: 'Add guest', exact: true }).click()
-  const options = await page.locator('dialog[open] datalist option').evaluateAll((os) => os.map((o) => o.value))
-  if (options.join('|') !== 'Bride’s side|Groom’s side') fail(`the group field suggests ${options.join(', ')}`)
+  const options = await page
+    .locator('dialog[open] datalist option')
+    .evaluateAll((os) => os.map((o) => o.value))
+  if (options.join('|') !== 'Bride’s side|Groom’s side')
+    fail(`the group field suggests ${options.join(', ')}`)
   await page.keyboard.press('Escape')
   step('groups: chips with counts, the list and reminders follow the group, the field suggests groups')
 
@@ -122,7 +127,10 @@ try {
   if (await page.getByRole('button', { name: 'From my phone’s contacts' }).count())
     fail('the contacts choice shows where the browser cannot pick contacts')
   const dir = mkdtempSync(join(tmpdir(), 'lme-import-'))
-  writeFileSync(join(dir, 'old.xls'), Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0, 0, 0]))
+  writeFileSync(
+    join(dir, 'old.xls'),
+    Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0, 0, 0]),
+  )
   await page.getByLabel('Excel or CSV file').setInputFiles(join(dir, 'old.xls'))
   await page
     .getByText('This is an old Excel file. Save it as .xlsx or CSV and try again.')
@@ -142,10 +150,15 @@ try {
   for (const p of await checkLook(page, 'add many: columns')) fail(p)
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.getByText(`${adds} guests to add`).waitFor({ timeout: 15000 })
-  for (const words of [`${onList} already on your list`, `${counts.unreadablePhones} numbers we couldn’t read`])
-    if (!(await page.getByText(words, { exact: false }).count())) fail(`the check screen does not say "${words}"`)
+  for (const words of [
+    `${onList} already on your list`,
+    `${counts.unreadablePhones} numbers we couldn’t read`,
+  ])
+    if (!(await page.getByText(words, { exact: false }).count()))
+      fail(`the check screen does not say "${words}"`)
   for (const p of await checkLook(page, 'add many: check')) fail(p)
-  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/add-many-check.png`, fullPage: true })
+  if (process.env.SHOTS)
+    await page.screenshot({ path: `${process.env.SHOTS}/add-many-check.png`, fullPage: true })
   await page.getByRole('button', { name: `Add ${adds} guests` }).click()
   await page.waitForURL(/\/guests$/)
   await page.getByText(`${adds} guests added`).waitFor({ timeout: 15000 })
@@ -178,7 +191,12 @@ try {
   await download.saveAs(saved)
   const firstRow = execFileSync(
     'python3',
-    ['-I', '-c', 'import sys, openpyxl; ws = openpyxl.load_workbook(sys.argv[1]).worksheets[0]; print(ws.max_row, ws["A1"].value)', saved],
+    [
+      '-I',
+      '-c',
+      'import sys, openpyxl; ws = openpyxl.load_workbook(sys.argv[1]).worksheets[0]; print(ws.max_row, ws["A1"].value)',
+      saved,
+    ],
     { encoding: 'utf8' },
   ).trim()
   if (firstRow !== `${adds + 2 + 2} Name`) fail(`the Excel file reads "${firstRow}"`)
@@ -205,11 +223,16 @@ try {
   for (const p of await checkLook(page, 'headcount')) fail(p)
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/headcount.png`, fullPage: true })
   await page.emulateMedia({ media: 'print' })
-  const shown = async (sel) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).display !== 'none')
+  const shown = async (sel) =>
+    page
+      .locator(sel)
+      .first()
+      .evaluate((el) => getComputedStyle(el).display !== 'none')
   if (await shown('.tabbar')) fail('the tab bar prints')
   if (await shown('.headcount-actions')) fail('the buttons print')
   if ((await page.locator('.toasts').count()) && (await shown('.toasts'))) fail('messages print')
-  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/headcount-print.png`, fullPage: true })
+  if (process.env.SHOTS)
+    await page.screenshot({ path: `${process.env.SHOTS}/headcount-print.png`, fullPage: true })
   await page.emulateMedia({ media: 'screen' })
   step('headcount: per function and food, no names, WhatsApp text, prints clean')
 } catch (err) {

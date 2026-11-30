@@ -93,7 +93,8 @@ try {
   await makePage('Engagement', ['Meera', 'Arjun'], '2027-01-12', 'Engagement')
   await page.goto(APP)
   await pill().waitFor({ timeout: 5000 })
-  if (!(await pill().textContent())?.includes('engagement')) fail(`the pill reads "${await pill().textContent()}"`)
+  if (!(await pill().textContent())?.includes('engagement'))
+    fail(`the pill reads "${await pill().textContent()}"`)
   await page.goto(`${APP}/guests`)
   await page.getByRole('button', { name: 'Add guest', exact: true }).click()
   await page.getByLabel('Name', { exact: true }).fill('Ravi')
@@ -109,7 +110,8 @@ try {
   if ((await rows.count()) !== 2) fail(`"Your pages" lists ${await rows.count()} pages`)
   const current = await sheet.locator('[aria-current="true"]').textContent()
   if (!current?.includes('engagement')) fail(`the current page is marked as "${current}"`)
-  if (!(await sheet.getByRole('link', { name: /Make another page/ }).count())) fail('no "Make another page" in the list')
+  if (!(await sheet.getByRole('link', { name: /Make another page/ }).count()))
+    fail('no "Make another page" in the list')
   for (const p of await checkLook(page, 'your pages')) fail(p)
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/your-pages.png` })
   await page.keyboard.press('Escape')
@@ -146,7 +148,9 @@ try {
   step('on a computer the sidebar badge opens "Your pages"')
 } catch (err) {
   fail(err instanceof Error ? err.message : String(err))
-  await page.screenshot({ path: `${root}.wrangler/page-switcher-failure.png`, fullPage: true }).catch(() => {})
+  await page
+    .screenshot({ path: `${root}.wrangler/page-switcher-failure.png`, fullPage: true })
+    .catch(() => {})
 } finally {
   await browser.close()
 }

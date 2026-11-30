@@ -11,7 +11,8 @@ if (!existsSync(new URL('account/index.html', dist))) {
 } else {
   const html = read('account/index.html')
   // The assets server answers unknown paths with the root index.html (single-page fallback).
-  if (!existsSync(new URL('index.html', dist))) problems.push('dist/index.html is missing (the fallback copy).')
+  if (!existsSync(new URL('index.html', dist)))
+    problems.push('dist/index.html is missing (the fallback copy).')
   else if (read('index.html') !== html) problems.push('dist/index.html differs from dist/account/index.html.')
   for (const [, url] of html.matchAll(/\b(?:src|href)="(\/[^"]*)"/g)) {
     if (!url.startsWith('/account/')) problems.push(`index.html links ${url}, outside /account/.`)

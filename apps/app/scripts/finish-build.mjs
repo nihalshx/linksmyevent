@@ -52,5 +52,8 @@ writeFileSync(
   Cache-Control: public, max-age=604800
 `,
 )
-copyFileSync(new URL('../dist/account/index.html', import.meta.url), new URL('../dist/index.html', import.meta.url))
+copyFileSync(
+  new URL('../dist/account/index.html', import.meta.url),
+  new URL('../dist/index.html', import.meta.url),
+)
 console.log(`dist/_headers written for ${target}; dist/index.html copied`)

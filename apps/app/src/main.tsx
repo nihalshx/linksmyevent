@@ -35,34 +35,34 @@ function SignUp() {
 // One boundary for every screen: a crash shows a calm page and is reported (task 1.24).
 const router = createBrowserRouter(
   [
-  {
-    errorElement: <RouteCrash />,
-    children: [
-      { path: '/signup', element: <SignUp /> },
-      { path: '/signin', element: <SignIn /> },
-      { path: '/signin/code', element: <SignInCode /> },
-      {
-        element: <RequireAuth />,
-        children: [
-          { path: '/setup/*', element: page(<Setup />) },
-          {
-            element: <Shell />,
-            children: [
-              { index: true, element: <Home /> },
-              { path: '/guests', element: page(<Guests />) },
-              { path: '/guests/add', element: page(<AddGuests />) },
-              { path: '/guests/headcount', element: page(<Headcount />) },
-              { path: '/page', element: page(<MyPage />) },
-              { path: '/page/:section', element: page(<EditSection />) },
-              { path: '/photos', element: page(<Photos />) },
-              { path: '/share', element: page(<Share />) },
-              { path: '/more', element: page(<More />) },
-            ],
-          },
-        ],
-      },
-    ],
-  },
+    {
+      errorElement: <RouteCrash />,
+      children: [
+        { path: '/signup', element: <SignUp /> },
+        { path: '/signin', element: <SignIn /> },
+        { path: '/signin/code', element: <SignInCode /> },
+        {
+          element: <RequireAuth />,
+          children: [
+            { path: '/setup/*', element: page(<Setup />) },
+            {
+              element: <Shell />,
+              children: [
+                { index: true, element: <Home /> },
+                { path: '/guests', element: page(<Guests />) },
+                { path: '/guests/add', element: page(<AddGuests />) },
+                { path: '/guests/headcount', element: page(<Headcount />) },
+                { path: '/page', element: page(<MyPage />) },
+                { path: '/page/:section', element: page(<EditSection />) },
+                { path: '/photos', element: page(<Photos />) },
+                { path: '/share', element: page(<Share />) },
+                { path: '/more', element: page(<More />) },
+              ],
+            },
+          ],
+        },
+      ],
+    },
   ],
   // Every screen is under linksmyevent.com/account; links inside the app stay relative to it.
   { basename: '/account' },
