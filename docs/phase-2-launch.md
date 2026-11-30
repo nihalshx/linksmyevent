@@ -93,7 +93,7 @@ Start only when phase 1's "Phase done when" list is complete.
 ### 2.17 SEO pages that can rank
 - Template detail page for every published template (`/templates/<slug>`): live preview, occasions, features, related templates, FAQ, JSON-LD BreadcrumbList.
 - Occasion pages (`/wedding-website`, `/birthday-invitation-link`, …) and the first 10 city + occasion pages (`/wedding-website/kochi`, …) with genuinely local, useful content (see `06-seo-performance.md`; no thin copies).
-- Setting for couples: "Let Google show my page" (off by default).
+- Setting for couples: "Let Google show my page" (off by default). Personal guest links (`?g=`) stay hidden from Google even when it is on (today every event page sends `X-Robots-Tag: noindex, nofollow`).
 - **Check:** all new pages meet the speed/SEO budget; indexed in Search Console within 2 weeks.
 
 ### 2.18 Account deletion and data export

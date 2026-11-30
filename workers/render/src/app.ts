@@ -347,6 +347,32 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     )
   })
 
+  // A guest's own link (task 2.6): the page script asks who the link belongs to. Same-origin, so no
+  // CORS; the API answers only the guest's name and earlier choices. Never cached, never logged.
+  app.post('/_guest', async (c) => {
+    const noStore = { 'Cache-Control': 'no-store' }
+    const payload = (await c.req.json().catch(() => ({}))) as Record<string, unknown>
+    const eventId = typeof payload.eventId === 'string' ? payload.eventId : ''
+    if (!/^evt_[A-Za-z0-9_-]+$/.test(eventId))
+      return c.json({ error: { code: 'not_found', message: 'This link has changed.' } }, 404, noStore)
+    if (!c.env.API)
+      return c.json(
+        { error: { code: 'unavailable', message: 'This is not working right now. Please try again soon.' } },
+        503,
+        noStore,
+      )
+    const upstream = await c.env.API.fetch(`https://api.internal/v1/public/events/${eventId}/guest`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'CF-Connecting-IP': c.req.header('cf-connecting-ip') ?? '',
+      },
+      body: JSON.stringify({ token: payload.token, device: payload.device }),
+    })
+    const data = (await upstream.json().catch(() => ({}))) as Record<string, unknown>
+    return c.json(data, upstream.status as 200, noStore)
+  })
+
   // "Report this page": a plain form on the event's own host, passed to the API (task 1.23).
   const reportHeaders = { 'Cache-Control': 'no-store', 'Content-Security-Policy': REPORT_PAGE_CSP }
   const liveSnapshot = async (c: C, eventId: string | undefined) => {

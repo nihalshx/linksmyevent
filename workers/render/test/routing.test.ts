@@ -123,3 +123,37 @@ describe('staging: pages at staging.linksmyevent.com/<slug>', () => {
     expect(await res.text()).toContain('https://staging.linksmyevent.com/priya-rahul')
   })
 })
+
+describe('personal links (?g=)', () => {
+  // Every event page is hidden from Google today; when task 2.17 lets a couple show their page,
+  // personal links must stay hidden (docs/phase-2-launch.md 2.17).
+  it('serves a personal link the same cached page, hidden from Google', async () => {
+    const store = new Map<string, Response>()
+    vi.stubGlobal('caches', {
+      default: {
+        match: async (r: Request) => store.get(r.url)?.clone(),
+        put: async (r: Request, res: Response) => void store.set(r.url, res.clone()),
+      },
+    })
+    const waits: Promise<unknown>[] = []
+    const ctx = {
+      waitUntil: (p: Promise<unknown>) => void waits.push(p),
+      passThroughOnException: () => {},
+      props: {},
+    } as unknown as ExecutionContext
+    const get = async (u: string) => {
+      const res = await app.request(u, {}, base, ctx)
+      await Promise.all(waits)
+      return res
+    }
+    const first = await get('https://priya-rahul.linksmyevent.com/?g=k3f9x2ab7qmd')
+    expect(first.headers.get('x-robots-tag')).toBe('noindex, nofollow')
+    const html = await first.text()
+    const cached = await get('https://priya-rahul.linksmyevent.com/?g=zz9x2ab7qmdk')
+    expect(cached.headers.get('x-robots-tag')).toBe('noindex, nofollow')
+    expect(await cached.text()).toBe(html)
+    expect(await (await get('https://priya-rahul.linksmyevent.com/')).text()).toBe(html)
+    expect(store.size).toBe(1)
+    expect(html).not.toContain('k3f9x2ab7qmd')
+  })
+})
