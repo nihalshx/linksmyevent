@@ -15,6 +15,7 @@ import { registerFeedbackRoutes } from './routes/feedback'
 import { registerGuestRoutes } from './routes/guests'
 import { registerMediaRoutes } from './routes/media'
 import { registerPublicDesigns } from './routes/public-designs'
+import { registerPublicOffers } from './admin/offers'
 import { registerPublicSiteMedia } from './admin/site-media'
 import { registerPublicSite } from './admin/website'
 import { registerPublicReport } from './routes/public-report'
@@ -98,6 +99,7 @@ export function createApp(deps: AppDeps = {}) {
   registerPublicDesigns(app)
   registerPublicSite(app)
   registerPublicSiteMedia(app)
+  registerPublicOffers(app)
 
   app.get('/v1/health', (c) => c.json({ ok: true, service: 'api', env: c.env.ENVIRONMENT }))
 

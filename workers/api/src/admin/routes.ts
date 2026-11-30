@@ -54,6 +54,7 @@ import { newTotpSecret, otpauthUri, verifyTotp } from './totp'
 
 import { pageRemovedEmail, pageRestoredEmail, type Email, type SendEmail } from '../email'
 import { OPS_KEYS } from '../ops'
+import { registerOfferRoutes } from './offers'
 import { registerSiteMediaRoutes } from './site-media'
 import { registerWebsiteRoutes } from './website'
 type C = Context<AppEnv>
@@ -730,4 +731,5 @@ export function registerAdminRoutes(
   // ---------------------------------------------------------------- website (Part 2)
   registerWebsiteRoutes(app, { guard, audit })
   registerSiteMediaRoutes(app, { guard, audit })
+  registerOfferRoutes(app, { guard, audit })
 }
