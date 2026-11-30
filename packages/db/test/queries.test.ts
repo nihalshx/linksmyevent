@@ -327,6 +327,29 @@ describe('personal guest links', () => {
     expect(await newGuestLinkToken(db, otherEventId, g.id)).toBeNull()
   })
 
+  it('never takes over someone else’s reply with the same name from a guest link', async () => {
+    const plain = await saveRsvp(db, {
+      eventId,
+      name: 'Kavya Iyer',
+      attending: 'yes',
+      guestCount: 3,
+      functions: fns,
+    })
+    const g = await addGuest(db, eventId, { name: 'Kavya Iyer' })
+    const own = await saveRsvp(db, {
+      eventId,
+      guestId: g.id,
+      name: 'Kavya Iyer',
+      attending: 'no',
+      guestCount: 1,
+      functions: [{ functionId: 'fn_wedding001', attending: false, count: 0 }],
+    })
+    expect(own.id).not.toBe(plain.id)
+    expect(own.updated).toBe(false)
+    const first = await db.select().from(schema.rsvps).where(eq(schema.rsvps.id, plain.id)).get()
+    expect(first).toMatchObject({ attending: 'yes', guestCount: 3, guestId: null })
+  })
+
   it('updates the guest’s own reply and keeps their phone and message when left empty', async () => {
     const g = await addGuest(db, eventId, { name: 'Anjali Nair', phone: '+919895099999' })
     const first = await saveRsvp(db, {

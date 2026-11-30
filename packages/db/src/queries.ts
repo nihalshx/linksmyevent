@@ -5,7 +5,7 @@ import {
   type EventContent,
   type EventContentInput,
 } from '@linksmyevent/content'
-import { and, desc, eq, gte, sql } from 'drizzle-orm'
+import { and, desc, eq, gte, isNull, sql } from 'drizzle-orm'
 import type { DrizzleD1Database } from 'drizzle-orm/d1'
 import * as schema from './schema'
 import type { Attending, Role, StaffRole } from './schema'
@@ -226,27 +226,38 @@ export async function saveRsvp(db: DB, input: RsvpInput, now = new Date()) {
         .where(and(eq(r.eventId, input.eventId), eq(r.id, input.replyId)))
         .get()
     : undefined
+  // From a guest's own link (guestId set) the guest is known: never match someone else's reply by name,
+  // and by phone only a reply no guest has yet.
+  const fromLink = Boolean(input.guestId)
   const existing = own
     ? own
     : input.phone
-    ? await db
-        .select({ id: r.id })
-        .from(r)
-        .where(and(eq(r.eventId, input.eventId), eq(r.phone, input.phone)))
-        .orderBy(desc(r.createdAt))
-        .get()
-    : await db
-        .select({ id: r.id })
-        .from(r)
-        .where(
-          and(
-            eq(r.eventId, input.eventId),
-            sql`lower(${r.name}) = ${input.name.trim().toLowerCase()}`,
-            gte(r.createdAt, new Date(now.getTime() - DUPLICATE_WINDOW_MS)),
-          ),
-        )
-        .orderBy(desc(r.createdAt))
-        .get()
+      ? await db
+          .select({ id: r.id })
+          .from(r)
+          .where(
+            and(
+              eq(r.eventId, input.eventId),
+              eq(r.phone, input.phone),
+              fromLink ? isNull(r.guestId) : undefined,
+            ),
+          )
+          .orderBy(desc(r.createdAt))
+          .get()
+      : fromLink
+        ? undefined
+        : await db
+            .select({ id: r.id })
+            .from(r)
+            .where(
+              and(
+                eq(r.eventId, input.eventId),
+                sql`lower(${r.name}) = ${input.name.trim().toLowerCase()}`,
+                gte(r.createdAt, new Date(now.getTime() - DUPLICATE_WINDOW_MS)),
+              ),
+            )
+            .orderBy(desc(r.createdAt))
+            .get()
 
   const values = {
     name: input.name.trim(),
