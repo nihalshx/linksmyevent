@@ -26,6 +26,25 @@ describe('checkSlug', () => {
       expect(r.message.length).toBeGreaterThan(5)
     }
   })
+  // Paths the website will use (build roadmap, 30 Nov 2026); linksmyevent.com/<slug> shares the host.
+  it.each([
+    'make',
+    'try',
+    'reviews',
+    'our-story',
+    'story',
+    'invitation-guide',
+    'guide',
+    'ideas',
+    'celebrations',
+    'designs',
+    'compare',
+    'offer',
+    'offers',
+    'menu',
+  ])('reserves the website path %s', (s) => {
+    expect(checkSlug(s)).toMatchObject({ ok: false, reason: 'reserved' })
+  })
   it('blocks abusive words hidden inside a name', () => {
     expect(isReservedSlug('priya-f-u-c-k')).toBe(true)
   })
