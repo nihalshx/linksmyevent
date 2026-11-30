@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Logo } from '@linksmyevent/ui'
+import { asset } from '../lib/site'
 
 /** 1×1 transparent GIF: phones never download the computer-only phone picture. */
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
@@ -43,7 +44,7 @@ export function SignInArt() {
         <i />
       </div>
       <div className="art-hand" aria-hidden="true">
-        <img src="/signin/hand-dots.svg" alt="" width="1324" height="667" decoding="async" />
+        <img src={asset('signin/hand-dots.svg')} alt="" width="1324" height="667" decoding="async" />
       </div>
       <div className="art-head">
         <p className="art-title">
@@ -54,7 +55,7 @@ export function SignInArt() {
         <p className="art-sub">Upgrade only when you need more</p>
       </div>
       <picture className="art-phones">
-        <source media="(min-width: 1024px)" srcSet="/signin/phones.webp" />
+        <source media="(min-width: 1024px)" srcSet={asset('signin/phones.webp')} />
         <img
           src={BLANK}
           alt="The Ivory and Marigold wedding designs on two phones"

@@ -9,7 +9,8 @@ export const site = {
     name: 'Linksmyevent',
     domain: 'linksmyevent.com',
     url: 'https://linksmyevent.com',
-    appUrl: 'https://app.linksmyevent.com',
+    // The account lives on the website (build roadmap Part 1, 30 Nov 2026).
+    appUrl: '/account',
     email: 'hello@linksmyevent.com',
     tagline: 'One beautiful link for every celebration',
   },

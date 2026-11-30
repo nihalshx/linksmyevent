@@ -11,8 +11,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { checkLook } from './lib/look.mjs'
+import { APP } from './lib/urls.mjs'
 
-const APP = process.env.APP_URL ?? 'http://localhost:5173'
 const LOG = process.env.API_LOG
 const root = new URL('..', import.meta.url).pathname
 const email = `import-${Date.now()}@example.com`

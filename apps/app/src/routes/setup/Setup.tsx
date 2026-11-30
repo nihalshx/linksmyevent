@@ -25,6 +25,7 @@ import { Preview } from '../../components/Preview'
 import { api, ApiError } from '../../lib/api'
 import { forgetPickedDesign, pickedDesign } from '../../lib/picked-design'
 import { rememberEvent, useEvent, usePublish, useSaveContent, useTemplates } from '../../lib/queries'
+import { asset } from '../../lib/site'
 import { formatWhen } from '../../lib/time'
 import type { EventView } from '../../lib/types'
 import { inviteMessage, names, whatsappUrl } from '../../lib/words'
@@ -675,8 +676,8 @@ function ReadyStep() {
       <main className="setup-main screen ready">
         <picture className="ready-logo">
           {/* The logo draws itself once; with reduced motion it is simply there. */}
-          <source media="(prefers-reduced-motion: reduce)" srcSet="/brand/me-logo.svg" />
-          <img src="/brand/me-logo-toplight-draw-once.svg" alt="" width="120" height="69" loading="lazy" />
+          <source media="(prefers-reduced-motion: reduce)" srcSet={asset('brand/me-logo.svg')} />
+          <img src={asset('brand/me-logo-toplight-draw-once.svg')} alt="" width="120" height="69" loading="lazy" />
         </picture>
         <div className="stack" style={{ gap: 8, textAlign: 'center' }}>
           <h1>Your page is ready</h1>

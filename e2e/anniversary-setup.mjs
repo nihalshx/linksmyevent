@@ -5,8 +5,8 @@
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
+import { APP } from './lib/urls.mjs'
 
-const APP = process.env.APP_URL ?? 'http://localhost:5173'
 const API = process.env.API_URL ?? 'http://localhost:8787'
 const LOG = process.env.API_LOG
 const email = `anniversary-${Date.now()}@example.com`

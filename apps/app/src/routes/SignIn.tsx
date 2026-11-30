@@ -4,6 +4,7 @@ import { Icon } from '@linksmyevent/ui'
 import { SignInFrame } from '../components/SignInArt'
 import { api, ApiError } from '../lib/api'
 import { rememberDesign } from '../lib/picked-design'
+import { accountUrl } from '../lib/site'
 import { loadTurnstile, TURNSTILE_FAILED, TURNSTILE_SITE_KEY, turnstileErrors } from '../lib/turnstile'
 
 function GoogleMark() {
@@ -88,8 +89,8 @@ export default function SignIn() {
         method: 'POST',
         json: {
           provider: 'google',
-          callbackURL: `${location.origin}${next}`,
-          errorCallbackURL: `${location.origin}/signin?error=google`,
+          callbackURL: accountUrl(next),
+          errorCallbackURL: accountUrl('/signin?error=google'),
         },
       })
       location.href = res.url

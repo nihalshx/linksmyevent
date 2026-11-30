@@ -33,7 +33,8 @@ function SignUp() {
 }
 
 // One boundary for every screen: a crash shows a calm page and is reported (task 1.24).
-const router = createBrowserRouter([
+const router = createBrowserRouter(
+  [
   {
     errorElement: <RouteCrash />,
     children: [
@@ -62,7 +63,10 @@ const router = createBrowserRouter([
       },
     ],
   },
-])
+  ],
+  // Every screen is under linksmyevent.com/account; links inside the app stay relative to it.
+  { basename: '/account' },
+)
 
 // Errors the API didn't answer with are bugs on our side of the screen: report them. (The API
 // reports its own failures.)

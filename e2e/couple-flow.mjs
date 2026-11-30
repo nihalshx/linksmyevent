@@ -8,8 +8,8 @@ import { existsSync, readFileSync, readdirSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { checkContrast, checkLook, checkStill } from './lib/look.mjs'
+import { APP } from './lib/urls.mjs'
 
-const APP = process.env.APP_URL ?? 'http://localhost:5173'
 const LOG = process.env.API_LOG
 const SHOTS = process.env.SHOTS
 const PHOTO = new URL('../packages/template-kit/sample-photos/med_sample0003/1600.webp', import.meta.url)

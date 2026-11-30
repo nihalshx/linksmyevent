@@ -47,8 +47,8 @@ describe('designs (fresh start: the new designs are added as they are built)', (
   })
 
   it('starts setup on a design’s real id (Simple is starter)', () => {
-    expect(useItUrl(templateById('starter'))).toBe('https://app.linksmyevent.com/signup?design=starter')
-    expect(useItUrl(templateById('celeste'))).toBe('https://app.linksmyevent.com/signup?design=celeste')
+    expect(useItUrl(templateById('starter'))).toBe('/account/signup?design=starter')
+    expect(useItUrl(templateById('celeste'))).toBe('/account/signup?design=celeste')
   })
 
   it('suggests other designs, never the same one', () => {
