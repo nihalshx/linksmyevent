@@ -98,7 +98,7 @@ Each part's step plan is written when it starts. Phase 4 (`docs/phase-4-scale.md
 ## Waiting on the owner
 
 - Real plan prices (the website shows samples; a check stops sample prices reaching production).
-- Videos on the home page: the plan keeps them in our own storage (MP4, up to 15 MB and 60 s, no new bill);
+- Videos on the home page: the plan keeps them in our own storage (MP4, up to 20 MB and 60 s, no new bill);
   say if Cloudflare Stream (paid) is wanted instead (Part 2).
 - Real reviews, couples and numbers, entered in admin; until then those parts stay hidden (Part 3).
 - Written permission from GSAP for the animation pickers, or the switch to Motion (Parts 5 and 8).

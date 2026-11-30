@@ -79,7 +79,7 @@ paths to it, and the old app addresses redirect there. Step plan: `2026-11-30-on
 2. **Storage and API.** `site_settings` holds numbered versions (draft and published) and `site_media` holds
    photos, videos and stickers in R2. Admin can save a draft, preview it with a secret link, publish it
    (written to KV `site:published`), and undo to any earlier version. Every publish goes in the audit log.
-   Uploads: photos become WebP; stickers are WebP up to 300 KB; videos are MP4 up to 15 MB and 60 s, kept in
+   Uploads: photos become WebP; stickers are WebP up to 300 KB; videos are MP4 up to 20 MB and 60 s (board AdminMedia), kept in
    R2 with no new paid service (see "Waiting on the owner").
 3. **The site reads the settings at the edge.** Pages built from settings (home, pricing and later the
    reviews page) render in the site's Worker from KV and are cached for 60 seconds. Other pages stay static.
@@ -214,7 +214,7 @@ owner merges to staging and production.
 
 | Needed for | What |
 | --- | --- |
-| Part 2 | Videos: the plan keeps them in our own storage (MP4, up to 15 MB and 60 s), so there is no new bill. Say if you would rather pay for Cloudflare Stream. |
+| Part 2 | Videos: the plan keeps them in our own storage (MP4, up to 20 MB and 60 s), so there is no new bill. Say if you would rather pay for Cloudflare Stream. |
 | Part 3 | Real reviews, couples and numbers, entered in admin (until then those parts stay hidden). The sign-up hand pattern (canvas board "Sign-up hand"). |
 | Part 5 and 8 | Written permission from GSAP for the animation pickers, or the switch to Motion (free, MIT licence). |
 | Part 7 | The words for "Our story". |
