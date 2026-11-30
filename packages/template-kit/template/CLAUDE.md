@@ -43,7 +43,7 @@ Near the top (usually the cover), keep an element with `data-lme-guest` and `hid
 `data-lme-guest-name`: `<p class="greeting" data-lme-guest hidden>Dear <span data-lme-guest-name></span>,</p>`.
 Words and styling are yours. When a guest opens their own link, the page script puts in their full name and
 shows it, and fills in their reply. Long names must wrap inside the design. To see it, press "Open" in the
-preview and add `&g=sample` (or `replied`, `long`, `html`) to the address. The checker asks for it.
+preview and add `&g=sampleguest` (or `repliedguest`, `longguest`, `htmlguest`) to the address. The checker asks for it.
 
 ## The RSVP form
 Keep `data-rsvp` on the form, the input names (`name`, `phone`, `attending`, `functions`,

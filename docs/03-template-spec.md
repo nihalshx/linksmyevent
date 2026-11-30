@@ -69,8 +69,8 @@ Rules for templates:
   styling are the design's. When a guest opens their own link (`?g=`), the page script puts in their name as
   the couple typed it ("Anjali Nair", "Sharma family") and removes `hidden`; it also fills in the reply form.
   Keep `[data-lme-guest][hidden] { display: none; }` if the element gets its own `display`. The page HTML is
-  the same for everyone, so there is no `guest` variable in Liquid. In the preview, `?g=sample`,
-  `?g=replied`, `?g=long` and `?g=html` show sample guests.
+  the same for everyone, so there is no `guest` variable in Liquid. In the preview, `&g=sampleguest`,
+  `&g=repliedguest`, `&g=longguest` and `&g=htmlguest` show sample guests.
 - No external `<script>` or tracking. No `fetch` except the RSVP form post.
 - Fonts from Google Fonts or files in `assets/` with a web licence.
 - Every section must look right with: 1 to 8 functions, very long names, no photos, Malayalam/Hindi text, `prefers-reduced-motion`.

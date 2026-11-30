@@ -125,7 +125,7 @@ guest's own link always lands on that guest, with no phone-number matching and n
   family in `packages/template-kit/family/` has no cover: each design brings its own, so nothing changes there.)
 - Checker check 1 also fails a design without a greeting spot (an element with `data-lme-guest` containing
   one with `data-lme-guest-name`, in the layout or any section). The designer's preview (`pnpm dev` in the
-  kit) answers `/_guest` with a sample guest, so `?g=sample` shows the greeting.
+  kit) answers `/_guest` with a sample guest, so `&g=sampleguest` shows the greeting (sample tokens are 8+ letters like real ones).
 - `docs/03-template-spec.md` documents the spot and drops the `guest` Liquid variable row.
 
 ### Couple app (`apps/app`, Guests)

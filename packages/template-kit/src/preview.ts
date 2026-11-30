@@ -65,19 +65,20 @@ let v=0;setInterval(async()=>{const n=+(await (await fetch('/__version')).text()
 }
 
 /**
- * The preview's sample guests for `?g=`: `sample` (no reply yet), `replied` (coming to the first
- * function with two people), `html` (a name with markup, shown as text), `long` (a very long name).
+ * The preview's sample guests for `?g=`: `sampleguest` (no reply yet), `repliedguest` (coming to the
+ * first function with two people), `htmlguest` (a name with markup, shown as text), `longguest` (a very
+ * long name). Real tokens are 8 to 24 letters and digits, so these are too.
  * Any other token is a link that has changed.
  */
 export function sampleGuest(token: string) {
   const name = {
-    sample: 'Anjali Nair',
-    replied: 'Anjali Nair',
-    html: "<b>Ravi</b> O'Brien",
-    long: 'Anantha Padmanabhan Venkataraman and family',
+    sampleguest: 'Anjali Nair',
+    repliedguest: 'Anjali Nair',
+    htmlguest: "<b>Ravi</b> O'Brien",
+    longguest: 'Anantha Padmanabhan Venkataraman and family',
   }[token]
   if (!name) return null
-  if (token !== 'replied') return { name, reply: null }
+  if (token !== 'repliedguest') return { name, reply: null }
   const content = loadSample('wedding-5-functions.json')
   const asking = content.functions.filter((f) => f.rsvpEnabled)
   return {

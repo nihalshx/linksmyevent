@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { clockParts } from '../runtime/clock'
+import { deviceId, guestTokenFrom } from '../runtime/guest'
 import { rsvpAnswers } from '../runtime/rsvp-answers'
 import { replyBlocked } from '../runtime/reply-mode'
 
@@ -62,5 +63,36 @@ describe('replyBlocked (pages where replies are never sent)', () => {
     expect(replyBlocked({ demo: true })).toBe('This is a sample page. Replies work on your own page.')
     expect(replyBlocked({ preview: true })).toBe('This is a preview. Replies work on your live page.')
     expect(replyBlocked({})).toBeNull()
+  })
+})
+
+describe('personal links (?g=)', () => {
+  it('reads the token from the address', () => {
+    expect(guestTokenFrom('?g=k3f9x2ab7qmd&x=1')).toBe('k3f9x2ab7qmd')
+    expect(guestTokenFrom('?x=1&g=0a1b2c3d4e5f')).toBe('0a1b2c3d4e5f')
+    expect(guestTokenFrom('?g=<script>')).toBeNull()
+    expect(guestTokenFrom('?g=short')).toBeNull()
+    expect(guestTokenFrom('')).toBeNull()
+  })
+
+  it('keeps one random id per phone, and still works when storage is blocked', () => {
+    const kept = new Map<string, string>()
+    const storage = () => ({
+      getItem: (k: string) => kept.get(k) ?? null,
+      setItem: (k: string, v: string) => void kept.set(k, v),
+    })
+    expect(deviceId(storage, () => 'first-device-id')).toBe('first-device-id')
+    expect(deviceId(storage, () => 'second-device-id')).toBe('first-device-id')
+    const blocked = () => {
+      throw new Error('SecurityError')
+    }
+    expect(deviceId(blocked, () => 'fresh-device-id')).toBe('fresh-device-id')
+    const throwing = () => ({
+      getItem: () => {
+        throw new Error('denied')
+      },
+      setItem: () => {},
+    })
+    expect(deviceId(throwing, () => 'another-fresh-id')).toBe('another-fresh-id')
   })
 })
