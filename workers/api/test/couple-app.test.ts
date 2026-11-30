@@ -1,5 +1,6 @@
 import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { LIVE_EVENT_LIMIT } from '../src/routes/events'
 import { testApi } from './helpers'
 
 type Api = Awaited<ReturnType<typeof testApi>>
@@ -506,5 +507,11 @@ describe('public design info (for the website’s sample pages)', () => {
       },
     })
     expect((await ask('nope')).status).toBe(404)
+  })
+})
+
+describe('plans', () => {
+  it('limits live pages for Free, Plus and Pro only (no Business plan, owner 30 Nov 2026)', () => {
+    expect(Object.keys(LIVE_EVENT_LIMIT).sort()).toEqual(['free', 'plus', 'pro'])
   })
 })

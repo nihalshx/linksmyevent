@@ -28,7 +28,7 @@ export interface TemplateCard {
   tag: string
   blurb: string
   occasions: readonly Occasion[]
-  /** Premium designs need a paid plan (Plus, Pro or Business); the server enforces it. */
+  /** Premium designs need a paid plan (Plus or Pro); the server enforces it. */
   tier: 'free' | 'premium'
   ornament: Ornament
   /** Which cover the real-phone preview draws. */

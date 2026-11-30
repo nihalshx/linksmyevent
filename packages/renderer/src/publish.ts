@@ -12,7 +12,7 @@ export interface PublishedSnapshot {
   content: EventContent
   templateId: string
   templateVersion: string
-  plan: 'free' | 'plus' | 'pro' | 'business'
+  plan: 'free' | 'plus' | 'pro'
   publishedAt: string
 }
 

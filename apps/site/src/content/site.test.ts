@@ -12,8 +12,8 @@ describe('site content', () => {
     expect(site.reviews.enabled).toBe(false)
   })
 
-  it('has the four plans, Free at no cost and Plus marked', () => {
-    expect(site.pricing.plans.map((p) => p.id)).toEqual(['free', 'plus', 'pro', 'business'])
+  it('has the three plans, Free at no cost and Plus marked (no Business plan, owner 30 Nov 2026)', () => {
+    expect(site.pricing.plans.map((p) => p.id)).toEqual(['free', 'plus', 'pro'])
     const [free, plus] = site.pricing.plans
     expect(free.monthlyPaise).toBe(0)
     expect(plus.badge).toBeTruthy()

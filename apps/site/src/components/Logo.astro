@@ -22,7 +22,7 @@ const Tag = link ? 'a' : 'span'
 const attrs = link
   ? { href: '/', 'aria-label': 'Linksmyevent home' }
   : wordmark
-    ? { role: 'img', 'aria-label': 'Linksmyevent' }
+    ? { role: 'img' as const, 'aria-label': 'Linksmyevent' }
     : { 'aria-hidden': 'true' as const }
 ---
 

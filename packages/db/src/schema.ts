@@ -114,7 +114,7 @@ export const verifications = sqliteTable(
 export const workspaces = sqliteTable('workspaces', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
-  kind: text('kind', { enum: ['personal', 'business'] })
+  kind: text('kind', { enum: ['personal'] })
     .notNull()
     .default('personal'),
   ownerUserId: text('owner_user_id')

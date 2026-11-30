@@ -50,7 +50,8 @@ import { previewExpiry, signMedia } from '../signed'
 
 type C = Context<AppEnv>
 
-const LIVE_EVENT_LIMIT: Record<string, number> = { free: 1, plus: 3, pro: 10, business: Infinity }
+/** Live pages per plan (Free, Plus, Pro; no Business plan, owner 30 Nov 2026). Part 9 moves every limit to one place. */
+export const LIVE_EVENT_LIMIT: Record<string, number> = { free: 1, plus: 3, pro: 10 }
 
 export const eventUrl = (env: Env, slug: string) => env.EVENT_URL.replace('{slug}', slug)
 
