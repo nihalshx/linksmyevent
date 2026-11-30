@@ -41,6 +41,21 @@ describe('template checker (static checks)', () => {
     expect(messages(report, 8)).toContain('Faint: text --ink on --bg is 1.92:1 (needs 4.5:1)')
   })
 
+  it('fails a design without the greeting for personal links', async () => {
+    const { cpSync, mkdtempSync, readFileSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const dir = mkdtempSync(join(tmpdir(), 'lme-greeting-'))
+    cpSync(join(root, 'packages/template-kit/template'), dir, { recursive: true })
+    const cover = join(dir, 'sections', 'cover.liquid')
+    writeFileSync(cover, readFileSync(cover, 'utf8').replace(/<p class="greeting"[^\n]*<\/p>\n?/, ''))
+    const report = await checkTemplate(dir, { browser: false })
+    expect(report.passed).toBe(false)
+    expect(messages(report, 1)).toContain('Add the greeting for personal links')
+    expect(messages(report, 1)).toContain('docs/03-template-spec.md')
+    // the rest of the checks still run
+    expect(report.checks.find((c) => c.id === 2)?.status).toBe('pass')
+  })
+
   it('fails a design whose footer never shows the Linksmyevent badge', async () => {
     const { cpSync, mkdtempSync, writeFileSync } = await import('node:fs')
     const { tmpdir } = await import('node:os')

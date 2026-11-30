@@ -59,11 +59,18 @@ my-template/
 | `content` | the full `EventContent` (see 02-data-model.md) |
 | `sections` | `content.sections` filtered to enabled, in order |
 | `palette` | the chosen palette's CSS variables |
-| `guest` | phase 2: `{ name, functions[] }` when opened from a personal link, else null |
 | `runtime.rsvpUrl`, `runtime.turnstileSiteKey`, `runtime.showBadge`, `runtime.mapsEmbedKey`, `runtime.now` | provided by the renderer |
 | filters | `date_local`, `time_local`, `countdown`, `img` (returns sized WebP URL), `maps_embed`, `maps_directions`, `wa_share` |
 
 Rules for templates:
+- **Greeting for personal links** (task 2.6): every design has, near the top, an element with
+  `data-lme-guest` and `hidden` holding one with `data-lme-guest-name`, e.g.
+  `<p class="greeting" data-lme-guest hidden>Dear <span data-lme-guest-name></span>,</p>`. The words and the
+  styling are the design's. When a guest opens their own link (`?g=`), the page script puts in their name as
+  the couple typed it ("Anjali Nair", "Sharma family") and removes `hidden`; it also fills in the reply form.
+  Keep `[data-lme-guest][hidden] { display: none; }` if the element gets its own `display`. The page HTML is
+  the same for everyone, so there is no `guest` variable in Liquid. In the preview, `?g=sample`,
+  `?g=replied`, `?g=long` and `?g=html` show sample guests.
 - No external `<script>` or tracking. No `fetch` except the RSVP form post.
 - Fonts from Google Fonts or files in `assets/` with a web licence.
 - Every section must look right with: 1 to 8 functions, very long names, no photos, Malayalam/Hindi text, `prefers-reduced-motion`.
@@ -119,7 +126,7 @@ Designer flow: unzip → open in Claude Code → describe the look ("South India
 ## The checker (`pnpm check`, also run by the studio on upload)
 
 Fails the template if any of these fail:
-1. `template.json` is valid; every required section file exists.
+1. `template.json` is valid; every required section file exists; the greeting for personal links is there.
 2. Renders without errors against **every** sample data file.
 3. Only uses variables that exist in the content schema (parse Liquid, compare names).
 4. No external scripts, iframes other than Google Maps embed and YouTube, or `eval`.

@@ -15,7 +15,7 @@ You are helping our design team build an event page template. Read this whole fi
 
 ## Rules (the checker enforces them)
 1. Read content only from `content.*` (the shared schema), `sections`, `section`, `palette`,
-   `guest`, `runtime`. Never store anything.
+   `runtime`. Never store anything.
 2. Everything is escaped automatically. Never use `| raw` on anything a couple typed.
 3. No external `<script>`, no tracking, no `fetch`. Iframes only for Google Maps and YouTube.
 4. Animations only through `data-anim="<preset>"` with presets from the list in template.json.
@@ -37,6 +37,13 @@ years from `content.people.marriedYear` to the main day, 0 when unknown), `ordin
 `<div data-countdown-clock="{{ content | countdown_target }}">` with four boxes inside, each holding
 `[data-unit="days"]`, `"hours"`, `"mins"` or `"secs"`. The page script fills them every second and adds
 `data-done` when the moment has come (show a "Today" line with `[data-done]` styles).
+
+## Greeting for personal links
+Near the top (usually the cover), keep an element with `data-lme-guest` and `hidden` holding one with
+`data-lme-guest-name`: `<p class="greeting" data-lme-guest hidden>Dear <span data-lme-guest-name></span>,</p>`.
+Words and styling are yours. When a guest opens their own link, the page script puts in their full name and
+shows it, and fills in their reply. Long names must wrap inside the design. To see it, press "Open" in the
+preview and add `&g=sample` (or `replied`, `long`, `html`) to the address. The checker asks for it.
 
 ## The RSVP form
 Keep `data-rsvp` on the form, the input names (`name`, `phone`, `attending`, `functions`,

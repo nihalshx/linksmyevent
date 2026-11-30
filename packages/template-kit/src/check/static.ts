@@ -51,6 +51,18 @@ export function checkPackage(files: DesignFiles): { check: CheckResult; bundle: 
       problems.push(`Could not read the template: ${err instanceof Error ? err.message : String(err)}`)
     }
   }
+  // Personal guest links greet the guest by name (task 2.6). Checked after the bundle is built, so the
+  // later checks still run on a design that lacks it.
+  const markup = Object.entries(files)
+    .filter(([path]) => path === 'layout.liquid' || /^sections\/[^/]+\.liquid$/.test(path))
+    .map(([, file]) => textOf(file))
+  if (
+    !markup.some((m) => /data-lme-guest(?![-\w])/.test(m)) ||
+    !markup.some((m) => m.includes('data-lme-guest-name'))
+  )
+    problems.push(
+      'Add the greeting for personal links: an element with data-lme-guest and hidden, holding one with data-lme-guest-name (docs/03-template-spec.md)',
+    )
   return { check: result(1, 'Manifest and required files', problems), bundle }
 }
 
