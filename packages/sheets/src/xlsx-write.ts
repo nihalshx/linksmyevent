@@ -20,11 +20,7 @@ const xmlSafe = (s: string) =>
     })
     .join('')
 const esc = (s: string) =>
-  xmlSafe(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
+  xmlSafe(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 /** Excel's sheet name rules: no []:*?/\, at most 31 characters, unique. */
 function sheetNames(sheets: SheetOut[]): string[] {
