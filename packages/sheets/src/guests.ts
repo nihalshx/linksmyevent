@@ -112,7 +112,7 @@ export function rowsToGuests(table: Table, mapping: Mapping): { guests: ImportGu
     }
     const people = Number(at('people').match(/\d+/)?.[0] ?? 1)
     const guest: ImportGuest = { name, partySize: Math.min(20, Math.max(1, people)) }
-    const phone = at('phone')
+    const phone = at('phone').slice(0, 200).trim()
     const group = at('group').slice(0, 40).trim()
     const notes = at('notes').slice(0, 300).trim()
     if (phone) guest.phone = phone

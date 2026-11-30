@@ -89,14 +89,15 @@ describe('rows to guests', () => {
     })
   })
 
-  it('cuts names to 80 and groups to 40 characters', () => {
+  it('cuts names to 80, groups to 40 and phone cells to 200 characters', () => {
     const table = [
-      ['Name', 'Group'],
-      ['x'.repeat(100), 'y'.repeat(60)],
+      ['Name', 'Group', 'Phone'],
+      ['x'.repeat(100), 'y'.repeat(60), '9'.repeat(300)],
     ]
     const [g] = rowsToGuests(table, guessColumns(table).mapping).guests
     expect(g!.name).toHaveLength(80)
     expect(g!.group).toHaveLength(40)
+    expect(g!.phone).toHaveLength(200)
   })
 
   it('allows up to 2000 guests in one go', () => {

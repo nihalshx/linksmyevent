@@ -24,11 +24,32 @@ let stranger: Client
 let event: { id: string; slug: string; content: Record<string, any> }
 
 async function newEvent(client: Client, primary: string) {
-  const created = (await json(await client.post('/v1/events', { occasion: 'wedding', primary, secondary: 'Arjun', mainDate: '2027-03-07' }))).event
+  const created = (
+    await json(
+      await client.post('/v1/events', {
+        occasion: 'wedding',
+        primary,
+        secondary: 'Arjun',
+        mainDate: '2027-03-07',
+      }),
+    )
+  ).event
   const content = structuredClone(created.content)
   content.functions = [
-    { id: 'fn_haldi00001', name: 'Haldi', startsAt: '2027-03-06T10:00:00+05:30', venueName: 'Home', rsvpEnabled: true },
-    { id: 'fn_wedding001', name: 'Wedding', startsAt: '2027-03-07T10:30:00+05:30', venueName: 'Temple Hall', rsvpEnabled: true },
+    {
+      id: 'fn_haldi00001',
+      name: 'Haldi',
+      startsAt: '2027-03-06T10:00:00+05:30',
+      venueName: 'Home',
+      rsvpEnabled: true,
+    },
+    {
+      id: 'fn_wedding001',
+      name: 'Wedding',
+      startsAt: '2027-03-07T10:30:00+05:30',
+      venueName: 'Temple Hall',
+      rsvpEnabled: true,
+    },
   ]
   return (await json(await client.put(`/v1/events/${created.id}/content`, { content }))).event
 }
@@ -47,7 +68,9 @@ describe('adding many guests', () => {
     for (const g of onList) await addGuest(api.db, event.id, { name: `Old ${g.name}`, phone: g.normalised })
     const before = (await json(await priya.get(`/v1/events/${event.id}/guests`))).guests.length
 
-    const dry = await json(await priya.post(`/v1/events/${event.id}/guests/import`, { guests: rows, dryRun: true }))
+    const dry = await json(
+      await priya.post(`/v1/events/${event.id}/guests/import`, { guests: rows, dryRun: true }),
+    )
     expect(dry).toMatchObject({
       added: expected.counts.uniqueAdds - 5,
       alreadyOnList: expected.counts.inFileRepeats + 5,
@@ -82,19 +105,36 @@ describe('adding many guests', () => {
     expect(res).toMatchObject({ added: 1, alreadyOnList: 1, unreadablePhones: 0 })
   })
 
+  it('reads the first number from a long, messy phone cell', async () => {
+    const other = await newEvent(priya, 'Long')
+    const phone = `98765 12121 (home) / ${'0484 2345678 office, '.repeat(8)}`
+    const res = await priya.post(`/v1/events/${other.id}/guests/import`, {
+      guests: [{ name: 'Long Cell', phone, partySize: 1 }],
+    })
+    expect(res.status).toBe(200)
+    expect(await json(res)).toMatchObject({ added: 1, unreadablePhones: 0 })
+    const { guests } = await json(await priya.get(`/v1/events/${other.id}/guests`))
+    expect(guests[0].phone).toBe('+919876512121')
+  })
+
   it('refuses more than 2000 rows and saves nothing', async () => {
     const other = await newEvent(priya, 'Huge')
     const many = Array.from({ length: 2001 }, (_, i) => ({ name: `Guest ${i}`, partySize: 1 }))
     const res = await priya.post(`/v1/events/${other.id}/guests/import`, { guests: many })
     expect(res.status).toBe(400)
     expect(await res.json()).toEqual({
-      error: { code: 'too_many', message: 'That’s more than 2000 guests. Split the file and add it in parts.' },
+      error: {
+        code: 'too_many',
+        message: 'That’s more than 2000 guests. Split the file and add it in parts.',
+      },
     })
     expect((await json(await priya.get(`/v1/events/${other.id}/guests`))).guests).toEqual([])
   })
 
   it('lets only the couple import, and only on their own events', async () => {
-    const res = await stranger.post(`/v1/events/${event.id}/guests/import`, { guests: [{ name: 'X', partySize: 1 }] })
+    const res = await stranger.post(`/v1/events/${event.id}/guests/import`, {
+      guests: [{ name: 'X', partySize: 1 }],
+    })
     expect(res.status).toBe(404)
   })
 })
@@ -102,7 +142,11 @@ describe('adding many guests', () => {
 describe('groups', () => {
   it('keeps a group per guest and lists the groups in use', async () => {
     const other = await newEvent(priya, 'Groups')
-    const a = (await json(await priya.post(`/v1/events/${other.id}/guests`, { name: 'Lakshmi', group: "bride's side" }))).guest
+    const a = (
+      await json(
+        await priya.post(`/v1/events/${other.id}/guests`, { name: 'Lakshmi', group: "bride's side" }),
+      )
+    ).guest
     await priya.post(`/v1/events/${other.id}/guests`, { name: 'Meena', group: "Bride's Side " })
     await priya.post(`/v1/events/${other.id}/guests`, { name: 'Ravi', group: 'Office' })
     let data = await json(await priya.get(`/v1/events/${other.id}/guests`))
@@ -119,7 +163,11 @@ describe('groups', () => {
 describe('downloading the guest list', () => {
   it('downloads an Excel file with the guests and a headcount', async () => {
     const other = await newEvent(priya, 'Export')
-    await priya.post(`/v1/events/${other.id}/guests`, { name: 'Lakshmi Aunty', phone: '98765 00001', group: 'Bride' })
+    await priya.post(`/v1/events/${other.id}/guests`, {
+      name: 'Lakshmi Aunty',
+      phone: '98765 00001',
+      group: 'Bride',
+    })
     await saveRsvp(api.db, {
       eventId: other.id,
       name: 'Lakshmi',
@@ -163,8 +211,28 @@ describe('downloading the guest list', () => {
       'Notes',
       'Message',
     ])
-    expect(guests[1]).toEqual(['Lakshmi Aunty', '+919876500001', 'Bride', '1', 'Coming', '3', 'Vegetarian', 'Coming', 'Can’t come', '', 'See you!'])
-    expect(guests[2]!.slice(0, 7)).toEqual(['Fatima', '', 'Replied on the page', '', 'Coming', '2', 'Non-vegetarian'])
+    expect(guests[1]).toEqual([
+      'Lakshmi Aunty',
+      '+919876500001',
+      'Bride',
+      '1',
+      'Coming',
+      '3',
+      'Vegetarian',
+      'Coming',
+      'Can’t come',
+      '',
+      'See you!',
+    ])
+    expect(guests[2]!.slice(0, 7)).toEqual([
+      'Fatima',
+      '',
+      'Replied on the page',
+      '',
+      'Coming',
+      '2',
+      'Non-vegetarian',
+    ])
     expect(readXlsx(bytes, 1)).toEqual([
       ['Function', 'Date', 'People coming', 'Vegetarian', 'Non-vegetarian', 'Jain'],
       ['Haldi', 'Sat 6 Mar 2027, 10:00 am', '3', '3', '0', '0'],

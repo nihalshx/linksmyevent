@@ -53,7 +53,7 @@ const ImportSchema = z.object({
     .array(
       z.object({
         name: z.string().trim().min(1, 'Every guest needs a name.').max(80, 'That name is too long.'),
-        phone: z.string().trim().max(60).optional(),
+        phone: z.string().trim().max(200).optional(),
         partySize: z.coerce.number().int().min(1).max(20).default(1),
         group: z.string().trim().max(40).optional(),
         notes: z.string().trim().max(300).optional(),

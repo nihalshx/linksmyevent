@@ -358,20 +358,26 @@ export async function importGuests(
     const key = row.group ? groupKey(row.group).toLowerCase() : ''
     if (key && !groupIds.has(key)) groupIds.set(key, await groupIdFor(db, eventId, row.group))
   }
-  const values = fresh.map((row) => ({
-    id: newId('gst'),
-    eventId,
-    name: row.name,
-    phone: row.phone,
-    partySize: row.partySize,
-    notes: row.notes,
-    groupId: row.group ? (groupIds.get(groupKey(row.group).toLowerCase()) ?? null) : null,
-  }))
-  // D1 takes at most 100 values per statement: 5 guests (about 55 values) a statement, one batch.
-  const inserts = []
-  for (let i = 0; i < values.length; i += 5)
-    inserts.push(db.insert(schema.guests).values(values.slice(i, i + 5)))
-  await db.batch(inserts as [(typeof inserts)[number], ...typeof inserts])
+  const rowsJson = fresh.map((row) => [
+    newId('gst'),
+    row.name,
+    row.phone,
+    row.partySize,
+    row.notes,
+    row.group ? (groupIds.get(groupKey(row.group).toLowerCase()) ?? null) : null,
+  ])
+  // One statement per 1000 guests, the rows passed as one JSON value: Workers allow few queries per
+  // request, and D1 at most 100 bound values per statement, so a row-per-value insert would not scale.
+  const now = new Date().toISOString()
+  const insert = `insert into guests (id, event_id, name, phone, party_size, notes, group_id, tags, created_at)
+    select json_extract(value, '$[0]'), ?1, json_extract(value, '$[1]'), json_extract(value, '$[2]'),
+      json_extract(value, '$[3]'), json_extract(value, '$[4]'), json_extract(value, '$[5]'), '[]', ?2
+    from json_each(?3)`
+  const chunks = []
+  for (let i = 0; i < rowsJson.length; i += 1000) chunks.push(JSON.stringify(rowsJson.slice(i, i + 1000)))
+  // The D1 client itself: drizzle runs raw statements at once, so they can't join its own batch.
+  const d1 = (db as unknown as { $client: D1Database }).$client
+  await d1.batch(chunks.map((chunk) => d1.prepare(insert).bind(eventId, now, chunk)))
   return result
 }
 

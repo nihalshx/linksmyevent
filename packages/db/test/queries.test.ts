@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   DbError,
   addGuest,
+  createDb,
   groupIdFor,
   guestsWithReplies,
   importGuests,
@@ -37,9 +38,11 @@ async function addUser(id: string, name = 'Priya Menon') {
   return id
 }
 
+let d1: D1Database
 beforeAll(async () => {
   const t = await createTestD1()
   db = t.db
+  d1 = t.d1
   dispose = t.dispose
 })
 afterAll(() => dispose())
@@ -338,4 +341,39 @@ describe('groups, importing and food per function', () => {
     expect(guests.find((g) => g.name === 'New One')).toMatchObject({ partySize: 2, group: 'Office' })
     expect(guests.find((g) => g.name === 'No Phone')).toMatchObject({ group: 'Office', notes: 'veg' })
   })
+
+  it('adds 2000 guests in a handful of database statements', async () => {
+    // Workers on the free plan allow few queries per request: an import must not grow with its rows.
+    let prepared = 0
+    const counting = new Proxy(d1, {
+      get(target, prop) {
+        if (prop === 'prepare')
+          return (query: string) => {
+            prepared++
+            return target.prepare(query)
+          }
+        const value = Reflect.get(target, prop, target) as unknown
+        return typeof value === 'function' ? value.bind(target) : value
+      },
+    })
+    const counted = createDb(counting)
+    const userId = await addUser('usr_bigimport1')
+    const workspaceId = await ensurePersonalWorkspace(db, { id: userId })
+    const big = (await createEvent(db, { workspaceId, slug: 'big-import', content: wedding })).id
+    const rows = Array.from({ length: 2000 }, (_, i) => ({
+      name: `Guest ${i} അനു "quoted" \\ back`,
+      phone: i % 2 ? `+9198765${String(i).padStart(5, '0')}` : null,
+      partySize: (i % 5) + 1,
+      group: ['Bride', 'Groom', 'Office'][i % 3]!,
+      notes: i % 7 ? null : 'Needs a ride',
+    }))
+    prepared = 0
+    const res = await importGuests(counted, big, rows, { dryRun: false })
+    expect(res.added).toBe(2000)
+    expect(prepared).toBeLessThanOrEqual(10)
+    const { guests } = await guestsWithReplies(db, big)
+    expect(guests).toHaveLength(2000)
+    const g7 = guests.find((g) => g.name === 'Guest 7 അനു "quoted" \\ back')
+    expect(g7).toMatchObject({ phone: '+919876500007', partySize: 3, group: 'Groom', notes: 'Needs a ride' })
+  }, 60_000)
 })
