@@ -1,5 +1,6 @@
 # Marketing site (linksmyevent.com). Static files from dist/; anything else goes to worker/index.ts,
-# which sends linksmyevent.com/<slug> to the render worker.
+# which sends /account to the account's Worker (APP), linksmyevent.com/<slug> to the render worker
+# (RENDER), and answers the old app addresses (app.linksmyevent.com) with redirects to /account.
 name = "lme-site-dev"
 account_id = "049ca5c0be8332339c8d855199f81fe2"
 main = "worker/index.ts"
@@ -15,15 +16,29 @@ not_found_handling = "none"
 binding = "RENDER"
 service = "lme-render-dev"
 
+[[services]]
+binding = "APP"
+service = "lme-app-dev"
+
 [env.staging]
 name = "lme-site-staging"
-routes = [{ pattern = "staging.linksmyevent.com", custom_domain = true }]
-services = [{ binding = "RENDER", service = "lme-render-staging" }]
+routes = [
+  { pattern = "staging.linksmyevent.com", custom_domain = true },
+  { pattern = "app.staging.linksmyevent.com", custom_domain = true },
+]
+services = [
+  { binding = "RENDER", service = "lme-render-staging" },
+  { binding = "APP", service = "lme-app-staging" },
+]
 
 [env.production]
 name = "lme-site"
 routes = [
   { pattern = "linksmyevent.com", custom_domain = true },
   { pattern = "www.linksmyevent.com", custom_domain = true },
+  { pattern = "app.linksmyevent.com", custom_domain = true },
 ]
-services = [{ binding = "RENDER", service = "lme-render" }]
+services = [
+  { binding = "RENDER", service = "lme-render" },
+  { binding = "APP", service = "lme-app" },
+]
