@@ -186,8 +186,17 @@ describe('admin panel', () => {
   it('asks a new session for a fresh code, refuses a reused one, and locks after 5 wrong codes', async () => {
     const second = await api.signIn('admin@linksmyevent.com', ADMIN)
     expect((await json(await second.get('/v1/admin/overview'))).error.code).toBe('two_step_required')
-    expect((await second.post('/v1/admin/2fa/verify', { code: await code() })).status).toBe(400) // already used
-    expect((await second.post('/v1/admin/2fa/verify', { code: await code(1) })).status).toBe(200)
+    // Codes from the step that was last used, not from the clock: a 30-second window can turn over between
+    // the two tests, and then "the code just used" would be a fresh one.
+    const used = (await api.db.select().from(schema.staff).all()).find(
+      (s) => s.id === 'stf_admin00001',
+    )!.totpLastStep!
+    expect((await second.post('/v1/admin/2fa/verify', { code: await totpCode(secret, used) })).status).toBe(
+      400,
+    ) // already used
+    expect(
+      (await second.post('/v1/admin/2fa/verify', { code: await totpCode(secret, used + 1) })).status,
+    ).toBe(200)
     const third = await api.signIn('admin@linksmyevent.com', ADMIN)
     for (let i = 0; i < 4; i++) await third.post('/v1/admin/2fa/verify', { code: '000000' })
     expect((await third.post('/v1/admin/2fa/verify', { code: '000000' })).status).toBe(400)
