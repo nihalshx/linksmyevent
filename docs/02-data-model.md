@@ -135,7 +135,9 @@ When a couple saves `mapsUrl`, the API:
 | `reports` | id, eventId, reason, details, reporterIpHash, status (`open`/`actioned`/`dismissed`), handledBy, createdAt |
 | `audit_log` | id, staffId, action, targetType, targetId, details (JSON), ip, createdAt |
 | `feature_flags` (phase 2) | key, enabled, rules (JSON) |
-| `site_settings` (phase 2) | id, version, data (JSON: logo, favicon, brandColor, featuredTemplates per occasion, galleryOrder, homepageSections [{type, enabled, texts}], announcement {text, link, startsAt, endsAt}, seo per page), status (`draft`/`published`), publishedBy, createdAt |
+| `site_versions` (built 30 Nov 2026) | id (`ssv_`), number (unique), status (`draft`/`published`/`old`), data (JSON: `SiteSettings` from `packages/content/src/site-settings.ts`: brand colour, home sections [{id, shown, words, photos, video, stickers}], reviews, real couples, questions, SEO per page), created_by, created_at, published_at. One draft and one published at a time; "go back" publishes a copy on top. |
+| `site_media` (built 30 Nov 2026) | id (`med_`), kind (`photo`/`video`/`sticker`), name, r2_key, bytes, width, height, seconds, created_by, created_at |
+| `offers` (built 30 Nov 2026) | id (`ofr_`), data (JSON: `Offer`: name, bar line, pop-up title/words/picture, % off Plus and Pro, starts/ends in UTC, ended early, where it shows), created_by, updated_at |
 
 ## Plan limits (enforced in `workers/api/src/entitlements.ts`)
 

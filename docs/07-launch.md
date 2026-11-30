@@ -81,3 +81,14 @@ Always pick type **Secret**, not Text, when adding values in the dashboard: our 
    path).
 4. After it: `app.linksmyevent.com/guests` opens `linksmyevent.com/account/guests`, and signing in with Google
    comes back to `/account`.
+
+## F. The first deploy with admin-controlled website (build roadmap Part 2)
+
+1. The Deploy workflow applies migration `0004_site_settings` before deploying.
+2. The site's Worker reads the API's KV namespace through its `SITE_KV` binding (ids in `apps/site/wrangler.toml`,
+   the same as the API's `KV`); the API's `SITE_ORIGIN` points preview links at the website.
+3. The site now builds with the Cloudflare adapter: `CLOUDFLARE_ENV=<env> astro build && wrangler deploy` (the
+   deploy scripts do this). Nothing to change by hand.
+4. Until someone publishes in admin → Website, the site shows the designed defaults. Publish once on staging and
+   check the home page within a minute; then Go back to see it return.
+

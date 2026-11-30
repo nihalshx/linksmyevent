@@ -83,7 +83,7 @@ Start only when phase 1's "Phase done when" list is complete.
 ### 2.15 Admin additions
 - Support inbox (or connect Crisp/Freshdesk), settings and feature flags, domain status.
 
-### 2.16 Website settings (admin can change the marketing site)
+### ~~2.16 Website settings~~ (done 30 Nov 2026, build roadmap Part 2: `docs/superpowers/plans/2026-11-30-website-settings.md`; logo and favicon upload, featured designs order and per-page announcement dates are not built yet)
 - New admin area **Website** with: logo + favicon upload; brand colour picked from 4–6 tested choices (contrast checked automatically); featured templates and template gallery order per occasion (drag to arrange); homepage sections show/hide, reorder and edit their words (hero headline, sub-text, buttons, features, FAQ, testimonials); announcement bar / offer banner with start and end dates; SEO title and description per page.
 - Sections and their animations stay designed in code. Admin changes words, order, visibility, logo and brand colour only, never layout or CSS, so the site can't break.
 - Settings stored as one versioned JSON (`site_settings` table) with **Preview** (a secret preview link), **Publish** and **Undo** (restore any earlier version). Every publish is in the audit log.

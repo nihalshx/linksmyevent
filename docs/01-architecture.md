@@ -6,7 +6,7 @@ One shared platform serves every event. Nothing is built or deployed per custome
 
 | Address | Served by | Purpose |
 | --- | --- | --- |
-| `linksmyevent.com` | `apps/site` (Astro, static assets) | Marketing site |
+| `linksmyevent.com` | `apps/site` (Astro: static assets; `/` and `/pricing` render on request from the website settings in KV) | Marketing site |
 | `linksmyevent.com/account` | `apps/app` (static, the `lme-app` Worker) through the site's Worker (`APP` binding) | The couple's account (build roadmap Part 1, 30 Nov 2026) |
 | `linksmyevent.com/<slug>` | `workers/render` | Event page by path (Linktree style) |
 | `<slug>.linksmyevent.com` | `workers/render` (wildcard DNS `*`) | Event page by subdomain |
@@ -70,10 +70,13 @@ Roles: `owner`, `editor`, `viewer`. Admin staff roles are separate (see data mod
 | KV | `slug:<slug>` | eventId |
 | KV | `host:<hostname>` | eventId |
 | KV | `pub:<eventId>` | published snapshot JSON |
-| KV | `site:published` | published marketing-site settings (logo, colour, featured templates, homepage sections) |
+| KV | `site:published` | the published website settings `{ version, settings, publishedAt }` (build roadmap Part 2), read by the site's Worker with a 60 s edge cache |
+| KV | `site:offers` | offers that are live or scheduled (top bar, pop-up, plans) |
+| KV | `site:preview:<token>` | a draft of the website settings for a 24-hour preview link (`/?preview=<token>`) |
 | KV | `tpl:<templateId>@<version>` | compiled template bundle |
 | R2 | `media/<workspaceId>/<eventId>/<mediaId>/<size>.webp` | photos (original + 400/800/1600 widths) |
 | R2 | `templates/<templateId>/<version>.zip` | uploaded template package |
+| R2 | `site/<mediaId>/<400\|800\|1600>.webp`, `sticker.webp`, `video.mp4` | the website's own photos, stickers and videos (staff only), served by `/v1/public/site-media/…` |
 
 ## Background jobs
 

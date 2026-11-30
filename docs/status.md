@@ -83,8 +83,13 @@ the payment section make last"). Ten parts, in order:
    website's header (with the drawn Fraunces name), the tabs Home, Guests, My page, Photos, Share, More, and the
    footer. The Business plan's leftovers are gone. Test: `pnpm e2e:account`. Before the first deploy, read
    `docs/07-launch.md` section E.
-2. Admin controls the website: settings, media library, offer. **Next** (write its step plan first).
-3. The new website: home page, header and menus, offer bar and pop-up, pricing, designs.
+2. ~~Admin controls the website~~ (done 30 Nov 2026, `2026-11-30-website-settings.md`): admin → Website (sections in
+   order, show/hide, words, photos, video, stickers in the hero/promise/celebrations only, reviews, real couples,
+   questions, colour, search titles; autosaved draft, preview link, Publish, Go back), Photos and videos (library;
+   deleting something in use is refused), Offers (one offer for the bar, pop-up and plans). The site renders `/` and
+   `/pricing` on request from KV (one-minute edge cache). Test: `pnpm e2e:website`. The new home page sections
+   (how, team, couples, promise, seo) and the words of today's other sections are drawn in Part 3.
+3. **Next: Part 3, the new website** (write its step plan first).
 4. Try first, sign in only to go live.
 5. Page features: page settings (album, password, bigger text, Google), save-the-date, look, stats.
 6. Sharing and team: own domain, helpers.
