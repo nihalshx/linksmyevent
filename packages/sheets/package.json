@@ -1,0 +1,16 @@
+{
+  "name": "@linksmyevent/sheets",
+  "private": true,
+  "type": "module",
+  "description": "Read CSV and Excel (.xlsx) files and write Excel files, for guest import and export. Pure: runs in the app and in Workers.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "fflate": "0.8.2"
+  }
+}
