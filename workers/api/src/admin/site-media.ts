@@ -39,12 +39,12 @@ const FILES: Record<string, { type: string }> = {
   'video.mp4': { type: 'video/mp4' },
 }
 
-const intField = (v: FormDataEntryValue | null) => {
+const intField = (v: File | string | null) => {
   const n = Number(typeof v === 'string' ? v : NaN)
   return Number.isInteger(n) && n > 0 ? n : null
 }
 
-async function bytesOf(v: FormDataEntryValue | null) {
+async function bytesOf(v: File | string | null) {
   return v && typeof v !== 'string' ? new Uint8Array(await v.arrayBuffer()) : null
 }
 
