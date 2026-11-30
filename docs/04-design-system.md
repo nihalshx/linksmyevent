@@ -35,13 +35,15 @@ The marketing site carries these in `apps/site/src/styles/global.css`; `packages
 
 Status pills: coming `#DDF0E3`/`#1F5A37`, waiting `#FFF0D1`/`#7A4A00`, not coming `#F7E3E3`/`#8A2B2B`.
 
+Wordmark (owner, 30 Nov 2026): the name next to the logo mark is "links*my*event" in Fraunces semibold (600), letter-spacing −0.02em, cocoa `#5A2A10`, with "my" in orange italic `#E04500`; on dark backgrounds white with "my" in `#FFC58F`. It is drawn once and shipped as an SVG for the header and footer (the favicon stays the mark alone), so pages do not download Fraunces. Options compared on the canvas board "The name next to the logo".
+
 Type scale: 13 / 15 / 17 / 20 / 28 / 40 / 58 / 82 px. Headings weight 500, letter-spacing −0.04 to −0.045em. Body 15–19 px, line-height 1.55–1.6.
 
 ## Components (`packages/ui`)
 
 All values come from `packages/ui/tokens.css` (one source for the site, the couple app and admin); `packages/ui/base.css` holds the shared pieces:
 
-Button — pills: primary (orange), dark (ink), secondary (warm grey), white, WhatsApp green, ghost, danger; 52 px tall, `btn-sm` 44 px, `btn-lg` 56 px · Input, Select, Textarea with the label above (52 px, 18 px corners) · Switch (52 × 32 track inside a 44 px tap area, green when on) · Chip / filter pill (44 px, ink when picked) · Card (white, 24 px corners; `card-warn` amber, `card-lilac`, `card-mint`) · Status pill (Coming, Waiting, Not coming, Maybe, Live, Draft) · Progress dots (setup) · Empty state · Toast (ink pill) · Sheet (bottom sheet with a grab handle on phones, dialog on computers) · Logo (the hand-drawn "me" mark, `Logo({ size, label })`).
+Button — pills: primary (orange), dark (ink), secondary (warm grey), white, WhatsApp green, ghost, danger; 52 px tall, `btn-sm` 44 px, `btn-lg` 56 px · Input, Select, Textarea with the label above (52 px, 18 px corners) · Switch (52 × 32 track inside a 44 px tap area, green when on) · Chip / filter pill (44 px, ink when picked) · Card (white, 24 px corners; `card-warn` amber, `card-lilac`, `card-mint`) · Status pill (Coming, Waiting, Not coming, Maybe, Live, Draft) · Progress dots (setup) · Empty state · Toast (ink pill) · Sheet (bottom sheet with a grab handle on phones, dialog on computers) · Logo (the hand-drawn "me" mark plus the Fraunces wordmark as one SVG, `Logo({ size, label })`).
 
 App-only pieces (`apps/app`): bottom tab bar (phone) and sidebar with the event badge (computer) · Sign-in frame with the dotted hand and two real phones (computers only download the phone picture) · Home link card, reply tiles, reminder card, function rows, "Finish your page" list · Guest rows with soft initials and the floating "Add guest" · Section rows (drag, tinted tile with a count, status, switch) · Three-column editor on computers (sections, form, live preview).
 

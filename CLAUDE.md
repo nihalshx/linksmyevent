@@ -92,6 +92,7 @@ docs/          These documents
 The new look (approved 27 Nov 2026, spec `docs/superpowers/specs/2026-11-27-new-look-design.md`). Light theme only.
 
 - Fonts: **Inter Tight** (400–800) for everything. **Cormorant Garamond** (500–700, italic for a few accent words) only inside wedding templates.
+- Wordmark (the name next to the logo mark): "links*my*event" in **Fraunces** semibold, cocoa `#5A2A10`, with "my" in orange italic `#E04500` (white and `#FFC58F` on dark). It ships as a drawn SVG logo file, so the website loads no extra font for it (owner, 30 Nov 2026).
 - Colours: ink `#231815`, muted text `#5F534D`, primary (buttons) `#C2410C` with hover `#A93A0A`, accent orange `#FF8A3D`, logo gradient `#FF9A2E → #FF6600 → #E04500`. Pastels: peach `#FCE6CC`, sky `#D7ECF0`, mint `#DDF0E3`, lilac `#EAE2FA`; sections `#FFF1E6` and `#F4F9F5`. Surface `#FBF8F5` / `#F4EEE9`, lines `#F0E6DF`, white `#FFFFFF`.
 - Status: coming `#DDF0E3` on `#1F5A37`, waiting `#FFF0D1` on `#7A4A00`, not coming `#F7E3E3` on `#8A2B2B`.
 - Shape: buttons and chips are pills (999 px), 46–58 px tall, weight 600; cards 22–30 px radius.
