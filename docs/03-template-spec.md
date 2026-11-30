@@ -134,4 +134,19 @@ Output: a JSON report saved with the template version and shown in the studio.
 
 ## Publishing a template
 
-Upload → server re-runs the checker → preview with sample data in the studio → lead (staff role `super_admin` or `designer` lead) approves → `templates.status = published`, bundle copied to KV `tpl:<id>@<version>`. Existing events keep their version until the couple opts in to the update (or we push a fix version for bugs).
+Built 29 Nov 2026 in admin (spec `docs/superpowers/specs/2026-11-29-studio-upload-design.md`):
+
+1. The designer runs `pnpm check` in the design's folder (it writes `check-report.json`), then zips the folder.
+2. Admin → Designs → **Upload a design** (roles `designer` and `super_admin`, 2-step login). The server re-runs
+   checks 1–6 and 8 with the same code (`@linksmyevent/template-kit/server`); checks 7, 9 and 10 (speed score,
+   reduced motion, phone width) come from the designer's report, which must be for the same id and version and
+   must have passed. Nothing is saved unless all ten pass; a live version is never replaced; a design that is
+   Free in admin must stay under 1 MB.
+3. The version is saved in review (bundle in KV `tpl:<id>@<version>`, rows in `templates` / `template_versions`),
+   and the upload is in the audit log.
+4. **Review**: the real page server shows the version through a private link (an hour) with any sample couple,
+   colour and width; name and occasions can be corrected (also change them in `template.json`).
+5. A lead (`super_admin` or `designer`) presses **Publish**. Existing events keep their version until the couple
+   publishes again (or we push a fix version for bugs).
+
+`pnpm template:upload templates/<id> --env staging|production` still works for developers (same checks and rows).

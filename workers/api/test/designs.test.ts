@@ -90,7 +90,7 @@ describe('design uploads in admin', () => {
     const res = await upload(designer, designZip())
     expect(res.status).toBe(200)
     const body = await json(res)
-    expect(body.design).toEqual({ id: 'garden', version: '0.1.0', status: 'in_review' })
+    expect(body.design).toEqual({ id: 'garden', name: 'Garden', version: '0.1.0', status: 'in_review' })
     expect(body.report.passed).toBe(true)
     expect(body.report.checks.map((c: { id: number }) => c.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
     const fromDesigner = body.report.checks.filter((c: { from?: string }) => c.from === 'designer')
@@ -167,7 +167,12 @@ describe('design uploads in admin', () => {
     await upload(designer, designZip({ id: 'garden', version: '0.2.0' }))
     const res = await designer.post('/v1/admin/designs/garden/preview-link', { version: '0.2.0' })
     expect(res.status).toBe(200)
-    const url = new URL((await json(res)).url)
+    const link = await json(res)
+    expect(link.palettes).toEqual([
+      { id: 'light', name: 'Light' },
+      { id: 'night', name: 'Night' },
+    ])
+    const url = new URL(link.url)
     expect(url.origin + url.pathname).toBe('http://localhost:8788/_demo/garden')
     expect(url.searchParams.get('version')).toBe('0.2.0')
     const ask = (q: string) =>

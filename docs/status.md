@@ -67,7 +67,10 @@ Phase C, remaining steps:
    `/templates/<slug>` for each design in `apps/site/src/content/templates.ts` (Céleste, Simple), with "Try it
    live": the real design with a sample couple, served by the page server at `/_demo/<id>` (the site's Worker
    forwards it). Upload a design to an environment and its sample works there; nothing else to deploy.
-3. Studio uploads for the design team.
+3. ~~Studio uploads for the design team~~ (done 29–30 Nov 2026, `docs/superpowers/specs/2026-11-29-studio-upload-design.md`):
+   admin → Designs → Upload a design, review on the page server with any sample couple, publish. The server runs
+   seven checks; speed, reduced motion and phone width come from the designer's own `pnpm check` (owner's
+   choice). Test: `pnpm e2e:studio`. Phase C is complete.
 
 Then `docs/phase-2-launch.md` (billing with Razorpay, guests, page features, sharing and team, studio and
 admin, SEO pages, account deletion), then `docs/phase-3-grow.md` and `docs/phase-4-scale.md`.

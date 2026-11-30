@@ -101,7 +101,7 @@ changed to build it: `docs/design/templates/<id>.md`.
 ### Studio (`apps/studio`)
 | Screen | Status |
 | --- | --- |
-| Template upload + checks + sample-data preview + details | Designed |
+| Template upload + checks + sample-data preview + details | Built in admin → Designs (30 Nov 2026): Upload a design, Review |
 | Visual editor (layers, canvas, Design/Animate/Content) | Designed (build in phase 3 / 4) |
 | Templates list, review queue, animation library, team | To design |
 

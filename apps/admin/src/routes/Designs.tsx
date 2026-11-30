@@ -1,6 +1,6 @@
 import { Empty, ErrorState, Icon, Loading } from '@linksmyevent/ui'
 import { useState } from 'react'
-import { useOutletContext } from 'react-router'
+import { Link, useOutletContext } from 'react-router'
 import { Pill } from '../components/bits'
 import { Confirm } from '../components/Confirm'
 import { useAction, useTemplates } from '../lib/queries'
@@ -13,7 +13,7 @@ const STATUS: Record<TemplateRow['status'], [string, string]> = {
   retired: ['Retired', 'off'],
 }
 
-/** Designs couples can pick (task 1.21). Files are uploaded with the template kit; here we switch them on or off. */
+/** Designs couples can pick (task 1.21). Upload a design here (the studio), review it, publish or retire it. */
 export default function Designs() {
   const me = useOutletContext<Me>()
   const { data, error, refetch, isPending } = useTemplates()
@@ -33,6 +33,11 @@ export default function Designs() {
             working.
           </p>
         </div>
+        {me.can['templates.publish'] && (
+          <Link className="btn btn-primary" to="/designs/upload">
+            <Icon name="upload" size={18} /> Upload a design
+          </Link>
+        )}
       </header>
       {isPending ? (
         <Loading />
@@ -40,7 +45,7 @@ export default function Designs() {
         <ErrorState error={error} retry={refetch} />
       ) : data.templates.length === 0 ? (
         <Empty icon="designs" title="No designs yet">
-          <p>Upload one with the template kit (pnpm template:check).</p>
+          <p>Upload one with “Upload a design”.</p>
         </Empty>
       ) : (
         <ul className="design-grid">
@@ -73,8 +78,17 @@ export default function Designs() {
                     Version {t.pendingVersion} uploaded, waiting for review
                   </p>
                 )}
+                {(t.pendingVersion ?? (t.status !== 'published' ? t.currentVersion : null)) && (
+                  <Link
+                    className="small review-link"
+                    to={`/designs/${t.slug}/review?version=${encodeURIComponent(t.pendingVersion ?? t.currentVersion ?? '')}`}
+                  >
+                    <Icon name="eye" size={18} /> Review {t.pendingVersion ?? t.currentVersion}
+                  </Link>
+                )}
                 {me.can['templates.publish'] && (
                   <TierSwitch
+                    slug={t.slug}
                     name={t.name}
                     tier={tierSaving?.slug === t.slug ? tierSaving.tier : t.tier}
                     busy={tierSaving?.slug === t.slug}
@@ -153,7 +167,7 @@ export default function Designs() {
       >
         {ask?.version
           ? `New pages get ${ask.version} straight away. Pages already using ${ask.t.currentVersion} keep it until the couple publishes again.`
-          : 'Couples can pick it straight away. Check it with every sample file first (pnpm template:dev).'}
+          : 'Couples can pick it straight away. Look at it on its review screen first.'}
       </Confirm>
       <Confirm
         open={ask?.to === 'retire'}
@@ -175,11 +189,14 @@ export default function Designs() {
 
 /** Free or Premium: the owner and the design team choose it here (premium designs need a paid plan). */
 function TierSwitch({
+  slug,
   name,
   tier,
   busy,
   onPick,
 }: {
+  /** The design's id: two designs may share a name, never an id (one radio group each). */
+  slug: string
   name: string
   tier: TemplateRow['tier']
   busy: boolean
@@ -192,7 +209,7 @@ function TierSwitch({
         <label key={value}>
           <input
             type="radio"
-            name={`tier-${name}`}
+            name={`tier-${slug}`}
             value={value}
             checked={tier === value}
             onChange={() => onPick(value)}

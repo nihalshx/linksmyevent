@@ -1088,3 +1088,158 @@ q {
   color: var(--warn-ink);
   font-weight: 600;
 }
+
+/* ---------- design uploads (the studio, spec 2026-11-29-studio-upload) ---------- */
+.upload-form input[type='file'] {
+  min-height: 52px;
+  padding: 12px 0;
+}
+.upload-result {
+  display: grid;
+  gap: 8px;
+}
+.upload-title {
+  margin: 0;
+  font-weight: 600;
+}
+.check-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.report-row {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--white);
+}
+.check-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+.check-pass .check-icon {
+  background: #ddf0e3;
+  color: #1f5a37;
+}
+.check-warn .check-icon,
+.check-skip .check-icon {
+  background: #fff0d1;
+  color: #7a4a00;
+}
+.check-fail {
+  border-color: #e9b4b4;
+}
+.check-fail .check-icon {
+  background: #f7e3e3;
+  color: #8a2b2b;
+}
+.check-text {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+.check-name {
+  margin: 3px 0 0;
+  font-weight: 600;
+}
+.check-from {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--lilac);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+.check-messages {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.review-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 600;
+}
+.review-grid {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .review-grid {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+.review-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+}
+.review-controls .field {
+  min-width: 200px;
+}
+.review-controls .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.review-stage {
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface-2);
+}
+.review-frame {
+  display: block;
+  max-width: none;
+  height: 780px;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: 0 12px 30px rgba(35, 24, 21, 0.12);
+}
+.review-details h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.review-details fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.review-details legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 600;
+}
+.occasion-picks {
+  display: grid;
+  gap: 4px;
+}
+.occasion-picks .check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.occasion-picks input {
+  width: 20px;
+  height: 20px;
+}

@@ -189,3 +189,19 @@ export interface TemplateRow {
   pendingVersion: string | null
   pendingReady: boolean
 }
+
+/** One of the ten checks on an uploaded design; 7, 9 and 10 come from the designer's own pnpm check. */
+export interface ReportCheck {
+  id: number
+  name: string
+  status: 'pass' | 'warn' | 'fail' | 'skip'
+  messages: string[]
+  from?: 'designer'
+}
+
+export interface UploadReport {
+  passed: boolean
+  generatedAt: string
+  weightKb?: number
+  checks: ReportCheck[]
+}

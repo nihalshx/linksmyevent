@@ -16,6 +16,8 @@ const People = lazy(() => import('./routes/People'))
 const Pages = lazy(() => import('./routes/Pages'))
 const Reports = lazy(() => import('./routes/Reports'))
 const Designs = lazy(() => import('./routes/Designs'))
+const DesignUpload = lazy(() => import('./routes/DesignUpload'))
+const DesignReview = lazy(() => import('./routes/DesignReview'))
 const Audit = lazy(() => import('./routes/Audit'))
 const Feedback = lazy(() => import('./routes/Feedback'))
 
@@ -36,6 +38,8 @@ const router = createBrowserRouter([
           { path: '/pages', element: page(<Pages />) },
           { path: '/reports', element: page(<Reports />) },
           { path: '/designs', element: page(<Designs />) },
+          { path: '/designs/upload', element: page(<DesignUpload />) },
+          { path: '/designs/:slug/review', element: page(<DesignReview />) },
           { path: '/feedback', element: page(<Feedback />) },
           { path: '/audit', element: page(<Audit />) },
           { path: '*', element: <Overview /> },

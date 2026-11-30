@@ -589,7 +589,10 @@ export function registerAdminRoutes(
     await c.env.KV.put(kvKeys.template(manifest.id, manifest.version), JSON.stringify(server.bundle))
     const saved = await saveDesignVersion(db, manifest, report, { by: c.get('staff').id })
     await audit(c, 'template.upload', 'template', manifest.id, { version: manifest.version })
-    return c.json({ design: { id: manifest.id, version: manifest.version, status: saved.status }, report })
+    return c.json({
+      design: { id: manifest.id, name: saved.name, version: manifest.version, status: saved.status },
+      report,
+    })
   })
 
   // A private link to see any uploaded version on the page server, valid for an hour.
@@ -599,12 +602,21 @@ export function registerAdminRoutes(
     const slug = c.req.param('slug')
     const version = String((await body(c)).version ?? '')
     const template = await getTemplateBySlug(createDb(c.env.DB), slug)
-    if (!template || !version || !(await c.env.KV.get(kvKeys.template(slug, version))))
-      return apiError(c, 404, 'not_found', 'That version isn’t uploaded.')
+    const bundle =
+      template && version
+        ? await c.env.KV.get<{ manifest: { palettes: { id: string; name: string }[] } }>(
+            kvKeys.template(slug, version),
+            'json',
+          )
+        : null
+    if (!bundle) return apiError(c, 404, 'not_found', 'That version isn’t uploaded.')
     const exp = Math.floor(Date.now() / 1000) + 3600
     const sig = await signPreview(c.env.BETTER_AUTH_SECRET, slug, version, exp)
     const query = new URLSearchParams({ version, exp: String(exp), sig })
-    return c.json({ url: `${c.env.RENDER_ORIGIN}/_demo/${slug}?${query}` })
+    return c.json({
+      url: `${c.env.RENDER_ORIGIN}/_demo/${slug}?${query}`,
+      palettes: bundle.manifest.palettes.map(({ id, name }) => ({ id, name })),
+    })
   })
 
   app.patch('/v1/admin/templates/:slug', async (c) => {
