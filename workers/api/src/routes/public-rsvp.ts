@@ -1,5 +1,5 @@
 import { RsvpSubmissionSchema, friendlyIssues } from '@linksmyevent/content'
-import { countRsvps, createDb, guestByToken, hasRsvpFromPhone, isFlagOn, saveRsvp } from '@linksmyevent/db'
+import { countRsvps, createDb, hasRsvpFromPhone, isFlagOn, saveRsvp } from '@linksmyevent/db'
 import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
 import type { Hono } from 'hono'
 import type { AppEnv } from '../app'
@@ -95,17 +95,10 @@ export function registerPublicRsvp(app: Hono<AppEnv>, verify: VerifyTurnstile) {
       return apiError(c, 400, 'invalid', 'Please choose a food option from the list.')
 
     const db = createDb(c.env.DB)
-    // From a guest's own link: the reply lands on that guest and updates their reply. A token that no
-    // longer works (a new link was made) is ignored: the reply is saved like any other.
-    const guest = input.guestToken ? await guestByToken(db, eventId, input.guestToken) : null
     // Plan limit, on the server (golden rule 3). Everyone is unlimited during the beta.
     if (snapshot.plan === 'free' && !(await isFlagOn(db, 'beta_unlimited'))) {
       const full = (await countRsvps(db, eventId)) >= FREE_REPLY_LIMIT
-      const isUpdate = guest?.reply
-        ? true
-        : input.phone
-          ? await hasRsvpFromPhone(db, eventId, input.phone)
-          : false
+      const isUpdate = input.phone ? await hasRsvpFromPhone(db, eventId, input.phone) : false
       if (full && !isUpdate)
         return apiError(
           c,
@@ -130,8 +123,6 @@ export function registerPublicRsvp(app: Hono<AppEnv>, verify: VerifyTurnstile) {
         count: chosen.includes(f.id) ? guestCount : 0,
       })),
       ipHash: ip ? await hashIp(ip, c.env.IP_HASH_SALT ?? '') : undefined,
-      guestId: guest?.id,
-      replyId: guest?.reply?.id,
     })
 
     const first = input.name.split(/\s+/)[0]

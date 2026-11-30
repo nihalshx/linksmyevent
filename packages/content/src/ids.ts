@@ -29,12 +29,3 @@ const nano = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO
 export function newId(prefix: IdPrefix): string {
   return `${prefix}_${nano()}`
 }
-
-/** A guest's own link (`?g=<token>`). New tokens are 12 characters; older rows were backfilled with hex. */
-export const GUEST_TOKEN = /^[a-z0-9]{8,24}$/
-const guestNano = customAlphabet('0123456789abcdefghijklmnopqrstuvwxyz', 12)
-
-/** A new token for a guest's own link, e.g. "k3f9x2ab7qmd". */
-export function newGuestToken(): string {
-  return guestNano()
-}

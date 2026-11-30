@@ -75,16 +75,10 @@ Phase C, remaining steps:
 Then the rest of `docs/phase-2-launch.md`, with **payments last** (owner, 30 Nov 2026: "Can we payment last
 phase"). Phases are those of `docs/superpowers/plans/2026-11-27-launch-roadmap.md`:
 
-1. Phase E · Guests and page features (2.6 personal guest links (every guest sees every function: the owner
-   removed invite-only functions on 30 Nov 2026), 2.7 groups, import and export, 2.8 colours,
+1. Phase E · Guests and page features (2.7 groups, import and export, 2.8 colours,
    fonts and opening animation, 2.9 album options, password page and easy mode, 2.12 page stats, 2.13 many
-   events per account).
-   - ~~2.6 Personal guest links~~ (done 30 Nov 2026, `docs/superpowers/specs/2026-11-30-personal-guest-links-design.md`):
-     each guest's own link (`<page>?g=<token>`) greets them by name and fills in their reply; a reply from
-     it lands on that guest and updates it. Guests → a guest → "Their own link": Send invite on WhatsApp,
-     Copy link, Make a new link. Reminders carry the guest's link. A link opened on 4+ phones is marked
-     "may have been forwarded". Designs need a greeting spot (checker check 1). Test: `pnpm e2e:guests`.
-   - Next: 2.7 groups, import and export.
+   events per account). One page link for everyone: personal guest links (2.6) were built and then removed
+   at the owner's request on 30 Nov 2026 ("just a normal link can share everyone").
 2. Phase F · Sharing and team (2.10 own domain, 2.11 co-editors).
 3. Phase G · Admin and website control (2.15, 2.16, 2.17 occasion and city pages, 2.18 data export and
    account deletion).

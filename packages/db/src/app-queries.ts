@@ -1,5 +1,5 @@
-import { newGuestToken, newId } from '@linksmyevent/content'
-import { and, asc, desc, eq, gte, isNull, or, sql } from 'drizzle-orm'
+import { newId } from '@linksmyevent/content'
+import { and, asc, desc, eq, gte, sql } from 'drizzle-orm'
 import type { DB } from './queries'
 import * as schema from './schema'
 import type { Attending, EventStatus } from './schema'
@@ -141,11 +141,7 @@ export async function listReplies(db: DB, eventId: string): Promise<ReplyView[]>
     list.push({ functionId: a.functionId, attending: a.attending, count: a.count })
     byReply.set(a.rsvpId, list)
   }
-  return rows.map((r) => replyView(r, byReply.get(r.id) ?? []))
-}
-
-function replyView(r: typeof schema.rsvps.$inferSelect, functions: ReplyView['functions']): ReplyView {
-  return {
+  return rows.map((r) => ({
     id: r.id,
     guestId: r.guestId,
     name: r.name,
@@ -155,8 +151,8 @@ function replyView(r: typeof schema.rsvps.$inferSelect, functions: ReplyView['fu
     food: r.food,
     message: r.message,
     updatedAt: r.updatedAt,
-    functions,
-  }
+    functions: byReply.get(r.id) ?? [],
+  }))
 }
 
 export interface GuestView {
@@ -168,10 +164,6 @@ export interface GuestView {
   status: GuestStatus
   reply: ReplyView | null
   lastRemindedAt: Date | null
-  /** The guest's own link token (`?g=`); null only for rows the migration has not reached. */
-  token: string | null
-  /** How many phones opened the guest's own link (at most 10). */
-  linkPhones: number
 }
 
 /**
@@ -224,8 +216,6 @@ export async function guestsWithReplies(
       status,
       reply,
       lastRemindedAt: lastReminder.get(g.id) ?? null,
-      token: g.token,
-      linkPhones: g.linkDevices.length,
     }
   })
   return { guests: views, fromPage: replies.filter((r) => !used.has(r.id)) }
@@ -243,79 +233,9 @@ export async function addGuest(
     phone: input.phone ?? null,
     partySize: input.partySize ?? 1,
     notes: input.notes ?? null,
-    token: newGuestToken(),
   }
   await db.insert(schema.guests).values(row)
   return row
-}
-
-// ---------------------------------------------------------------- personal guest links (task 2.6)
-
-export interface GuestByToken {
-  id: string
-  name: string
-  phone: string | null
-  reply: ReplyView | null
-}
-
-/**
- * The guest whose own link this is, with their reply: the one linked to them, or (until linked) the
- * latest unlinked reply from their phone, the same rule as the guest list.
- */
-export async function guestByToken(db: DB, eventId: string, token: string): Promise<GuestByToken | null> {
-  const g = await db
-    .select({ id: schema.guests.id, name: schema.guests.name, phone: schema.guests.phone })
-    .from(schema.guests)
-    .where(and(eq(schema.guests.eventId, eventId), eq(schema.guests.token, token)))
-    .get()
-  if (!g) return null
-  const r = schema.rsvps
-  const mine = g.phone
-    ? or(eq(r.guestId, g.id), and(isNull(r.guestId), eq(r.phone, g.phone)))
-    : eq(r.guestId, g.id)
-  const row = await db
-    .select()
-    .from(r)
-    .where(and(eq(r.eventId, eventId), mine))
-    .orderBy(sql`coalesce(${r.guestId} = ${g.id}, 0) desc`, desc(r.updatedAt))
-    .get()
-  if (!row) return { ...g, reply: null }
-  const answers = await db
-    .select({
-      functionId: schema.rsvpFunctionAnswers.functionId,
-      attending: schema.rsvpFunctionAnswers.attending,
-      count: schema.rsvpFunctionAnswers.count,
-    })
-    .from(schema.rsvpFunctionAnswers)
-    .where(eq(schema.rsvpFunctionAnswers.rsvpId, row.id))
-  return { ...g, reply: replyView(row, answers) }
-}
-
-const MAX_LINK_DEVICES = 10
-
-/** Note a phone (a short hash, never who) that opened a guest's link. Returns how many phones have. */
-export async function recordLinkDevice(db: DB, guestId: string, hash: string): Promise<number> {
-  const g = await db
-    .select({ devices: schema.guests.linkDevices })
-    .from(schema.guests)
-    .where(eq(schema.guests.id, guestId))
-    .get()
-  if (!g) return 0
-  if (g.devices.includes(hash)) return g.devices.length
-  const devices = [...g.devices, hash].slice(-MAX_LINK_DEVICES)
-  await db.update(schema.guests).set({ linkDevices: devices }).where(eq(schema.guests.id, guestId))
-  return devices.length
-}
-
-/** "Make a new link": the old link stops working and the phone count starts again. */
-export async function newGuestLinkToken(db: DB, eventId: string, guestId: string): Promise<string | null> {
-  const token = newGuestToken()
-  const res = await db
-    .update(schema.guests)
-    .set({ token, linkDevices: [] })
-    .where(and(eq(schema.guests.id, guestId), eq(schema.guests.eventId, eventId)))
-    .returning({ id: schema.guests.id })
-  return res.length ? token : null
 }
 
 export async function updateGuest(

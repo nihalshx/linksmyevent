@@ -5,7 +5,7 @@ import {
   type EventContent,
   type EventContentInput,
 } from '@linksmyevent/content'
-import { and, desc, eq, gte, isNull, sql } from 'drizzle-orm'
+import { and, desc, eq, gte, sql } from 'drizzle-orm'
 import type { DrizzleD1Database } from 'drizzle-orm/d1'
 import * as schema from './schema'
 import type { Attending, Role, StaffRole } from './schema'
@@ -203,11 +203,6 @@ export interface RsvpInput {
   functions: { functionId: string; attending: boolean; count: number }[]
   ipHash?: string | undefined
   guestId?: string | undefined
-  /**
-   * Update exactly this reply: the guest's own, found from their link. An empty phone or message then
-   * keeps the reply's earlier one (the guest's page never sends them back).
-   */
-  replyId?: string | undefined
 }
 
 const DUPLICATE_WINDOW_MS = 10 * 60 * 1000
@@ -219,53 +214,33 @@ const DUPLICATE_WINDOW_MS = 10 * 60 * 1000
  */
 export async function saveRsvp(db: DB, input: RsvpInput, now = new Date()) {
   const r = schema.rsvps
-  const own = input.replyId
+  const existing = input.phone
     ? await db
-        .select({ id: r.id, phone: r.phone, message: r.message })
+        .select({ id: r.id })
         .from(r)
-        .where(and(eq(r.eventId, input.eventId), eq(r.id, input.replyId)))
+        .where(and(eq(r.eventId, input.eventId), eq(r.phone, input.phone)))
+        .orderBy(desc(r.createdAt))
         .get()
-    : undefined
-  // From a guest's own link (guestId set) the guest is known: never match someone else's reply by name,
-  // and by phone only a reply no guest has yet.
-  const fromLink = Boolean(input.guestId)
-  const existing = own
-    ? own
-    : input.phone
-      ? await db
-          .select({ id: r.id })
-          .from(r)
-          .where(
-            and(
-              eq(r.eventId, input.eventId),
-              eq(r.phone, input.phone),
-              fromLink ? isNull(r.guestId) : undefined,
-            ),
-          )
-          .orderBy(desc(r.createdAt))
-          .get()
-      : fromLink
-        ? undefined
-        : await db
-            .select({ id: r.id })
-            .from(r)
-            .where(
-              and(
-                eq(r.eventId, input.eventId),
-                sql`lower(${r.name}) = ${input.name.trim().toLowerCase()}`,
-                gte(r.createdAt, new Date(now.getTime() - DUPLICATE_WINDOW_MS)),
-              ),
-            )
-            .orderBy(desc(r.createdAt))
-            .get()
+    : await db
+        .select({ id: r.id })
+        .from(r)
+        .where(
+          and(
+            eq(r.eventId, input.eventId),
+            sql`lower(${r.name}) = ${input.name.trim().toLowerCase()}`,
+            gte(r.createdAt, new Date(now.getTime() - DUPLICATE_WINDOW_MS)),
+          ),
+        )
+        .orderBy(desc(r.createdAt))
+        .get()
 
   const values = {
     name: input.name.trim(),
-    phone: input.phone ?? own?.phone ?? null,
+    phone: input.phone ?? null,
     attending: input.attending,
     guestCount: input.attending === 'no' ? 0 : input.guestCount,
     food: input.food ?? null,
-    message: input.message ?? own?.message ?? null,
+    message: input.message ?? null,
     answers: input.answers ?? {},
     ipHash: input.ipHash ?? null,
     guestId: input.guestId ?? null,

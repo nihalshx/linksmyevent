@@ -103,7 +103,7 @@ When a couple saves `mapsUrl`, the API:
 ### Guests and RSVP
 | Table | Columns |
 | --- | --- |
-| `guests` | id, eventId, name, phone (E.164, optional), email, partySize, groupId, tags (JSON), token (phase 2, unique), notes, createdAt |
+| `guests` | id, eventId, name, phone (E.164, optional), email, partySize, groupId, tags (JSON), token (unused: personal guest links were dropped, owner 30 Nov 2026), notes, createdAt |
 | `guest_groups` | id, eventId, name ("Bride's side") |
 | `rsvps` | id, eventId, guestId (nullable), name, phone, attending (`yes`/`no`/`maybe`), guestCount, food, message, answers (JSON), ipHash, createdAt, updatedAt |
 | `rsvp_function_answers` | rsvpId, functionId, attending (bool), count |

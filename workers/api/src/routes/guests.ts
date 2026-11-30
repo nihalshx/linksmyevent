@@ -7,7 +7,6 @@ import {
   guestsWithReplies,
   linkReply,
   logReminder,
-  newGuestLinkToken,
   rsvpSummary,
   updateGuest,
 } from '@linksmyevent/db'
@@ -15,14 +14,8 @@ import type { Context, Hono } from 'hono'
 import { z } from 'zod'
 import type { AppEnv } from '../app'
 import { apiError } from '../errors'
-import { eventUrl } from './events'
 
 type C = Context<AppEnv>
-
-/** A guest's own link opened on this many phones may have been forwarded (spec 2026-11-30). */
-export const FORWARDED_AT = 4
-
-const guestLink = (c: C, slug: string, token: string) => `${eventUrl(c.env, slug)}?g=${token}`
 
 const phoneField = z
   .string()
@@ -79,15 +72,7 @@ export function registerGuestRoutes(app: Hono<AppEnv>) {
       rsvpSummary(db, row.event.id),
     ])
     const waiting = guests.filter((g) => g.status === 'waiting').length
-    return c.json({
-      guests: guests.map(({ token, ...g }) => ({
-        ...g,
-        link: token ? guestLink(c, row.event.slug, token) : null,
-        forwarded: g.linkPhones >= FORWARDED_AT,
-      })),
-      fromPage,
-      summary: { ...summary, invited: guests.length, waiting },
-    })
+    return c.json({ guests, fromPage, summary: { ...summary, invited: guests.length, waiting } })
   })
 
   app.post('/v1/events/:id/guests', async (c) => {
@@ -113,16 +98,6 @@ export function registerGuestRoutes(app: Hono<AppEnv>) {
     if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
     const ok = await deleteGuest(db, row.event.id, c.req.param('guestId'))
     return ok ? c.json({ ok: true }) : apiError(c, 404, 'not_found', 'That guest is not on this list.')
-  })
-
-  // "Make a new link": the old link stops working; the couple sends the new one.
-  app.post('/v1/events/:id/guests/:guestId/new-link', async (c) => {
-    const { db, row } = await load(c, 'editor')
-    if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
-    const token = await newGuestLinkToken(db, row.event.id, c.req.param('guestId'))
-    return token
-      ? c.json({ link: guestLink(c, row.event.slug, token) })
-      : apiError(c, 404, 'not_found', 'That guest is not on this list.')
   })
 
   // "New from the page": attach a reply to a guest, or add the guest from the reply.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GUEST_TOKEN, RsvpSubmissionSchema, friendlyIssues, newGuestToken, normalizePhone } from '../src'
+import { RsvpSubmissionSchema, friendlyIssues, normalizePhone } from '../src'
 
 describe('normalizePhone', () => {
   it.each([
@@ -38,23 +38,5 @@ describe('RsvpSubmissionSchema', () => {
       )
       expect(messages).toContain('Please say if you are coming.')
     }
-  })
-})
-
-describe('personal guest links', () => {
-  it('takes the token from a guest’s own link', () => {
-    const ok = RsvpSubmissionSchema.parse({ name: 'Anjali', attending: 'yes', guestToken: 'k3f9x2ab7qmd' })
-    expect(ok.guestToken).toBe('k3f9x2ab7qmd')
-    expect(RsvpSubmissionSchema.safeParse({ name: 'A', attending: 'yes', guestToken: '../etc' }).success).toBe(
-      false,
-    )
-  })
-
-  it('makes 12-letter tokens from lowercase letters and digits', () => {
-    const a = newGuestToken()
-    const b = newGuestToken()
-    expect(a).toMatch(/^[0-9a-z]{12}$/)
-    expect(a).not.toBe(b)
-    expect(GUEST_TOKEN.test(a)).toBe(true)
   })
 })

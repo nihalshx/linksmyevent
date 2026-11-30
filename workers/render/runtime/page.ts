@@ -4,7 +4,6 @@
  */
 
 import { clockParts } from './clock'
-import { deviceId, guestTokenFrom, type GuestAnswer } from './guest'
 import { replyBlocked } from './reply-mode'
 import { rsvpAnswers, type FunctionChoice } from './rsvp-answers'
 
@@ -117,10 +116,6 @@ document.querySelectorAll<HTMLElement>('[data-stepper]').forEach((box) => {
     }),
   )
 })
-
-// ---- a guest's own link (?g=, task 2.6): set once the page server knows the guest ----
-const linkToken = runtime.preview || runtime.demo ? null : guestTokenFrom(location.search)
-let guestToken: string | null = null
 
 // ---- RSVP form ----
 declare global {
@@ -249,7 +244,6 @@ document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => 
       food: data.get('food') ? String(data.get('food')) : undefined,
       message: String(data.get('message') ?? '').trim() || undefined,
       turnstileToken: token || undefined,
-      guestToken: guestToken ?? undefined,
     }
     if (button) button.disabled = true
     say('Sending…')
@@ -278,58 +272,6 @@ document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => 
     }
   })
 })
-
-// The guest's name in the design's greeting, and their reply filled in. Never blocks the page: if the
-// link has changed or the phone is offline, the guest simply sees the plain page.
-function fillReply(form: HTMLFormElement, guest: GuestAnswer) {
-  const name = form.querySelector<HTMLInputElement>('input[name="name"]')
-  if (name && !name.value) name.value = guest.name
-  const r = guest.reply
-  if (r) {
-    const coming = new Map(r.functions.map((f) => [f.functionId, r.attending !== 'no' && f.attending]))
-    form.querySelectorAll<HTMLInputElement>('input[name="attending"]').forEach((i) => {
-      if (i.value === r.attending) i.checked = true
-    })
-    form.querySelectorAll<HTMLInputElement>('input[name="functions"][type="checkbox"]').forEach((i) => {
-      if (coming.has(i.value)) i.checked = Boolean(coming.get(i.value))
-    })
-    form.querySelectorAll<HTMLInputElement>('input[data-fn]').forEach((i) => {
-      const fn = i.dataset.fn ?? ''
-      if (coming.has(fn)) i.checked = i.value === (coming.get(fn) ? 'coming' : 'no')
-    })
-    const count = form.querySelector<HTMLInputElement | HTMLSelectElement>('[name="guestCount"]')
-    if (count && r.guestCount > 0) count.value = String(r.guestCount)
-    const food = form.querySelector<HTMLSelectElement>('select[name="food"]')
-    if (food && r.food && Array.from(food.options).some((o) => (o.value || o.text) === r.food))
-      food.value = r.food
-    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')
-    if (button) button.textContent = 'Update my reply'
-  }
-  form.dispatchEvent(new Event('change', { bubbles: true }))
-}
-
-if (linkToken) {
-  const device = deviceId(
-    () => localStorage,
-    () => crypto.randomUUID?.() ?? `${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`,
-  )
-  fetch('/_guest', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ eventId: runtime.eventId, token: linkToken, device }),
-  })
-    .then((res) => (res.ok ? (res.json() as Promise<GuestAnswer>) : null))
-    .then((guest) => {
-      if (!guest || typeof guest.name !== 'string') return
-      guestToken = linkToken
-      document
-        .querySelectorAll<HTMLElement>('[data-lme-guest-name]')
-        .forEach((el) => (el.textContent = guest.name))
-      document.querySelectorAll<HTMLElement>('[data-lme-guest]').forEach((el) => (el.hidden = false))
-      document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => fillReply(form, guest))
-    })
-    .catch(() => {})
-}
 
 // ---- share: the phone's share sheet when there is one, WhatsApp otherwise ----
 document.querySelectorAll<HTMLAnchorElement>('[data-share]').forEach((a) => {

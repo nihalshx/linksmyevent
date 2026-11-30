@@ -74,7 +74,7 @@ Designed = on the canvas now. To design = Claude Code builds from these rules an
 | Your page is ready (confetti, share) | Built (new look) |
 | Home (link, replies, remind, to-do) | Built (phone + computer) |
 | Guests (filters, search, status) | Built (phone + computer) |
-| Add / edit guest | Built (sheet), with each guest's own link: Send invite on WhatsApp, Copy link, Make a new link (30 Nov 2026); import comes later |
+| Add / edit guest | Built (sheet); import comes later |
 | My page (sections list, toggles, design) | Built (phone + three-column computer editor) |
 | Edit a section (form per section type) | Designed for Cover; others follow the same pattern |
 | Functions list + add/edit function | Partly designed (in setup) |

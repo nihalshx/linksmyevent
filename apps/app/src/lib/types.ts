@@ -70,11 +70,6 @@ export interface Guest {
   status: GuestStatus
   reply: Reply | null
   lastRemindedAt: string | null
-  /** The guest's own link (`<page>?g=<token>`), task 2.6. */
-  link: string | null
-  /** Opened on 4 or more phones: it may have been forwarded. */
-  forwarded: boolean
-  linkPhones: number
 }
 
 export interface GuestsResponse {

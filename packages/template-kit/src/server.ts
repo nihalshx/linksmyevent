@@ -43,7 +43,7 @@ export const SERVER_SAMPLES: Record<string, EventContent> = Object.fromEntries(
  * The page script and motion presets after gzip, in bytes (what every page loads besides the design).
  * A test fails when the real scripts grow past this; then raise it.
  */
-export const RUNTIME_GZIP = 34_400
+export const RUNTIME_GZIP = 33_755
 
 const SIZES = photoSizes as Record<string, number>
 

@@ -64,34 +64,6 @@ let v=0;setInterval(async()=>{const n=+(await (await fetch('/__version')).text()
 </script></body></html>`
 }
 
-/**
- * The preview's sample guests for `?g=`: `sampleguest` (no reply yet), `repliedguest` (coming to the
- * first function with two people), `htmlguest` (a name with markup, shown as text), `longguest` (a very
- * long name). Real tokens are 8 to 24 letters and digits, so these are too.
- * Any other token is a link that has changed.
- */
-export function sampleGuest(token: string) {
-  const name = {
-    sampleguest: 'Anjali Nair',
-    repliedguest: 'Anjali Nair',
-    htmlguest: "<b>Ravi</b> O'Brien",
-    longguest: 'Anantha Padmanabhan Venkataraman and family',
-  }[token]
-  if (!name) return null
-  if (token !== 'repliedguest') return { name, reply: null }
-  const content = loadSample('wedding-5-functions.json')
-  const asking = content.functions.filter((f) => f.rsvpEnabled)
-  return {
-    name,
-    reply: {
-      attending: 'yes',
-      guestCount: 2,
-      food: content.rsvp.foodOptions[0] ?? null,
-      functions: asking.map((f, i) => ({ functionId: f.id, attending: i === 0 })),
-    },
-  }
-}
-
 /** `pnpm dev` in the starter kit: preview a template folder with every sample file, hot reload. */
 export async function startPreview(dir: string, port = 5190, options: { quiet?: boolean } = {}) {
   let script = await pageScript()
@@ -140,25 +112,6 @@ export async function startPreview(dir: string, port = 5190, options: { quiet?: 
         return fn
           ? send(200, 'text/calendar', icsFile(content, fn, `http://${req.headers.host ?? 'localhost'}/`))
           : send(404, 'text/plain', 'Not found')
-      }
-      if (url.pathname === '/_guest' && req.method === 'POST') {
-        // Sample guests for `?g=` (docs/03-template-spec.md, greeting for personal links).
-        const chunks: Buffer[] = []
-        for await (const chunk of req) chunks.push(chunk as Buffer)
-        const { token } = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}') as { token?: string }
-        const answer = sampleGuest(token ?? '')
-        return answer
-          ? send(200, 'application/json', JSON.stringify(answer))
-          : send(
-              404,
-              'application/json',
-              JSON.stringify({
-                error: {
-                  code: 'not_found',
-                  message: 'This link has changed. Ask the couple for their new link.',
-                },
-              }),
-            )
       }
       if (url.pathname === '/_rsvp' && req.method === 'POST') {
         return send(

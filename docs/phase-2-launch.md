@@ -1,6 +1,6 @@
 # Phase 2 · Paid launch — about 4–6 weeks
 
-**Goal:** start earning, and make the product complete for real weddings: personal guest links, custom domains, co-editors, and Razorpay plans.
+**Goal:** start earning, and make the product complete for real weddings: guest import and export, custom domains, co-editors, and Razorpay plans.
 
 Start only when phase 1's "Phase done when" list is complete.
 
@@ -35,10 +35,9 @@ Start only when phase 1's "Phase done when" list is complete.
 
 ## B. Guests
 
-### 2.6 Personal guest links
-- Each guest gets a token → `…/priya-rahul?g=abc123`. Page greets them by name, pre-fills RSVP, allows editing their RSVP later. Every guest sees every function: no invite-only functions (owner, 30 Nov 2026).
-- Shared parts of the page stay edge-cached; the personal parts load from a small JSON call.
-- **Check:** two guests see their own names and replies on the same cached page; a forwarded link still works but is marked in the dashboard if used from a second device many times.
+### ~~2.6 Personal guest links~~ (dropped by the owner, 30 Nov 2026)
+- One page link for everyone. Guests reply with their name (and phone, which lets them change their reply);
+  the couple's guest list matches replies by phone. Built once and removed the same day at the owner's request.
 
 ### 2.7 Groups, import, export
 - Groups and tags (no invites per function: every guest sees every function).
@@ -93,7 +92,7 @@ Start only when phase 1's "Phase done when" list is complete.
 ### 2.17 SEO pages that can rank
 - Template detail page for every published template (`/templates/<slug>`): live preview, occasions, features, related templates, FAQ, JSON-LD BreadcrumbList.
 - Occasion pages (`/wedding-website`, `/birthday-invitation-link`, …) and the first 10 city + occasion pages (`/wedding-website/kochi`, …) with genuinely local, useful content (see `06-seo-performance.md`; no thin copies).
-- Setting for couples: "Let Google show my page" (off by default). Personal guest links (`?g=`) stay hidden from Google even when it is on (today every event page sends `X-Robots-Tag: noindex, nofollow`).
+- Setting for couples: "Let Google show my page" (off by default).
 - **Check:** all new pages meet the speed/SEO budget; indexed in Search Console within 2 weeks.
 
 ### 2.18 Account deletion and data export
@@ -104,7 +103,6 @@ Start only when phase 1's "Phase done when" list is complete.
 ## Phase done when
 - [ ] Real payments work in production; invoices correct; refunds work from admin.
 - [ ] Plan limits are enforced on the server for every action.
-- [ ] Personal guest links greet the right guest and keep their reply.
 - [ ] A custom domain goes live without developer help.
 - [ ] Co-editor permissions pass automated tests.
 - [ ] Designers can publish a template through the studio without a developer.

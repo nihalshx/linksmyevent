@@ -16,7 +16,6 @@ import { registerGuestRoutes } from './routes/guests'
 import { registerMediaRoutes } from './routes/media'
 import { registerPublicDesigns } from './routes/public-designs'
 import { registerPublicReport } from './routes/public-report'
-import { registerPublicGuest } from './routes/public-guest'
 import { registerPublicRsvp } from './routes/public-rsvp'
 import { verifyTurnstile, type VerifyTurnstile } from './turnstile'
 
@@ -93,7 +92,6 @@ export function createApp(deps: AppDeps = {}) {
 
   registerErrorTunnel(app)
   registerPublicRsvp(app, deps.verifyTurnstile ?? verifyTurnstile)
-  registerPublicGuest(app)
   registerPublicReport(app, deps.verifyTurnstile ?? verifyTurnstile)
   registerPublicDesigns(app)
 

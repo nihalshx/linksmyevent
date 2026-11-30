@@ -3,7 +3,6 @@
     <img class="cover-photo" src="{{ content.cover.photo | img: 800 }}" srcset="{{ content.cover.photo | img_srcset }}" sizes="(min-width: 700px) 640px, 100vw" alt="{{ content.cover.photo.alt }}" width="{{ content.cover.photo.w }}" height="{{ content.cover.photo.h }}" fetchpriority="high">
   {% endif %}
   <div class="wrap">
-    <p class="greeting" data-lme-guest hidden>Dear <span data-lme-guest-name></span>,</p>
     {% if content.people.hosts %}<p class="hosts">{{ content.people.hosts }}</p>{% endif %}
     <h1 class="names" data-anim="rise-by-word">
       {{ content.people.primary }}{% if content.people.secondary %} <span class="amp">&amp;</span> {{ content.people.secondary }}{% endif %}

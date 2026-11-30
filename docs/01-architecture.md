@@ -27,7 +27,7 @@ Reserved slugs (never available to users): `www, app, api, admin, studio, mail, 
 3. Read `pub:<eventId>` from KV: the published snapshot `{ content, templateId, templateVersion, palette, plan, publishedAt }`.
 4. Read the template package `tpl:<templateId>@<version>` from KV (bundle stored in R2, copied to KV on publish for speed).
 5. Render HTML with LiquidJS (`content` + small runtime: RSVP endpoint URL, Turnstile site key, reduced-motion flag).
-6. Cache: `Cache-Control: public, s-maxage=86400` with cache key per event + guest token (phase 2: personal links skip the shared cache for the personalised parts, see below).
+6. Cache: `Cache-Control: public, s-maxage=86400`, one cached page per event for every guest (one link for everyone: no personal guest links, owner 30 Nov 2026).
 7. Images come from R2 through Cloudflare Images transformations (`/cdn-cgi/image/width=…,format=auto/…`) or pre-made WebP sizes.
 
 Publishing (API) writes the new snapshot to KV and purges the cached URLs for that event (all its hostnames).
@@ -37,7 +37,7 @@ Publishing (API) writes the new snapshot to KV and purges the cached URLs for th
 `POST api.linksmyevent.com/v1/public/events/:eventId/rsvp`
 - Turnstile token required. Rate limit by IP + event (Workers rate limiting binding).
 - Validate with the Zod schema from `packages/content`.
-- Insert into `rsvps` + `rsvp_function_answers`. If a personal guest token is present (phase 2), link to that guest and allow edits.
+- Insert into `rsvps` + `rsvp_function_answers`. The same phone number updates the earlier reply; the couple's guest list matches replies to guests by phone.
 - Return a thank-you message the template shows.
 
 ## Couple app

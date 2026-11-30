@@ -94,39 +94,3 @@ describe('POST /_rsvp', () => {
     expect(res.status).toBe(404)
   })
 })
-
-describe('POST /_guest', () => {
-  it('passes the token and device to the API for that event, with the guest’s IP', async () => {
-    const res = await app.request(
-      'http://priya-rahul.localhost:8788/_guest',
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'cf-connecting-ip': '198.51.100.4' },
-        body: JSON.stringify({ eventId: 'evt_priyarahul01', token: 'k3f9x2ab7qmd', device: 'device-abc-1' }),
-      },
-      env,
-    )
-    expect(res.status).toBe(200)
-    expect(res.headers.get('cache-control')).toBe('no-store')
-    expect(calls.at(-1)).toEqual({
-      url: 'https://api.internal/v1/public/events/evt_priyarahul01/guest',
-      body: { token: 'k3f9x2ab7qmd', device: 'device-abc-1' },
-      ip: '198.51.100.4',
-    })
-  })
-
-  it('turns away a made-up event id without asking the API', async () => {
-    const before = calls.length
-    const res = await app.request(
-      'http://priya-rahul.localhost:8788/_guest',
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ eventId: '../admin', token: 'k3f9x2ab7qmd' }),
-      },
-      env,
-    )
-    expect(res.status).toBe(404)
-    expect(calls.length).toBe(before)
-  })
-})

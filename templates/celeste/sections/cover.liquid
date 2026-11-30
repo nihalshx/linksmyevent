@@ -7,7 +7,6 @@
     <img class="cover-art" src="{{ 'assets/cover-frame.webp' | asset_url }}" alt="" width="1000" height="1488" fetchpriority="low">
     <span class="sparkles" data-anim="twinkle" aria-hidden="true">{% for i in (1..7) %}<i data-star class="s{{ i }}"><svg viewBox="0 0 20 20"><path d="M10 0C11 7 13 9 20 10 13 11 11 13 10 20 9 13 7 11 0 10 7 9 9 7 10 0Z"/></svg></i>{% endfor %}</span>
     <div class="cover-in">
-      <p class="cover-greeting" data-lme-guest hidden>Dear <span data-lme-guest-name></span>,</p>
       <p class="cover-kicker">{% render 'sections/_words', key: 'cover_kicker', content: content %}</p>
       <h1 class="cover-names{% if name_len > 18 %} is-long{% endif %}{% if name_len > 30 %} is-longer{% endif %}" data-anim="rise-by-word" data-anim-delay="0.4">{{ people.primary }}{% if people.secondary %} <span class="amp">&amp;</span> {{ people.secondary }}{% endif %}</h1>
       <p class="cover-date">{{ content.mainDate | date_local }}</p>

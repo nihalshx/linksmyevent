@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { addGuest, createEvent, ensurePersonalWorkspace, rsvpSummary, schema, type DB } from '@linksmyevent/db'
+import { createEvent, ensurePersonalWorkspace, rsvpSummary, schema, type DB } from '@linksmyevent/db'
 import { createTestD1 } from '@linksmyevent/db/testing'
 import { writeSnapshot, type PublishedSnapshot } from '@linksmyevent/renderer'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -182,100 +182,5 @@ describe('public RSVP', () => {
         .status,
     ).toBe(200)
     await db.update(schema.featureFlags).set({ enabled: true })
-  })
-})
-
-describe('a guest’s own link', () => {
-  let token: string
-  let guestId: string
-  let otherToken: string
-  let otherEventId: string
-  const CHANGED = 'This link has changed. Ask the couple for their new link.'
-  const lookup = (body: Record<string, unknown>, id = eventId) =>
-    app.request(
-      `http://api/v1/public/events/${id}/guest`,
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.9' },
-        body: JSON.stringify(body),
-      },
-      env,
-    )
-  beforeAll(async () => {
-    const g = await addGuest(db, eventId, { name: 'Anjali Nair', phone: '+919895012345' })
-    token = g.token
-    guestId = g.id
-    await db.insert(schema.users).values({ id: 'usr_other0001', email: 'other@example.com', name: 'Other' })
-    const ws = await ensurePersonalWorkspace(db, { id: 'usr_other0001' })
-    otherEventId = (await createEvent(db, { workspaceId: ws, slug: 'other-couple', content: wedding })).id
-    otherToken = (await addGuest(db, otherEventId, { name: 'Someone Else' })).token
-  })
-
-  it('greets the guest with only their name and earlier choices', async () => {
-    await reply({
-      name: 'Anjali',
-      phone: '98950 12345',
-      attending: 'yes',
-      functions: ['fn_wedding001'],
-      guestCount: 2,
-      message: 'Can’t wait to see you both!',
-    })
-    const res = await lookup({ token, device: 'device-abc-1' })
-    expect(res.status).toBe(200)
-    expect(res.headers.get('cache-control')).toBe('no-store')
-    const text = await res.text()
-    expect(text).not.toContain('9895012345')
-    expect(text).not.toContain('Can’t wait')
-    const body = JSON.parse(text)
-    expect(Object.keys(body).sort()).toEqual(['name', 'reply'])
-    expect(body.name).toBe('Anjali Nair')
-    expect(Object.keys(body.reply).sort()).toEqual(['attending', 'food', 'functions', 'guestCount'])
-    expect(body.reply).toMatchObject({ attending: 'yes', guestCount: 2 })
-    expect(body.reply.functions).toContainEqual({ functionId: 'fn_wedding001', attending: true })
-  })
-
-  it('turns away unknown tokens, other events’ tokens and pages that are not live', async () => {
-    for (const res of [
-      await lookup({ token: 'unknown12345' }),
-      await lookup({ token: otherToken }),
-      await lookup({ token: otherToken }, otherEventId),
-      await lookup({ token: '../../etc' }),
-    ]) {
-      expect(res.status).toBe(404)
-      expect(await res.json()).toEqual({ error: { code: 'not_found', message: CHANGED } })
-    }
-  })
-
-  it('updates the guest’s reply from their link and links it', async () => {
-    const before = (await rsvpSummary(db, eventId)).replies
-    const res = await reply({ name: 'Anjali Nair', attending: 'no', guestToken: token })
-    expect(res.status).toBe(200)
-    expect(await res.json()).toMatchObject({ updated: true })
-    expect((await rsvpSummary(db, eventId)).replies).toBe(before)
-    const row = (await db.select().from(schema.rsvps)).find((r) => r.guestId === guestId)
-    expect(row).toMatchObject({ attending: 'no', phone: '+919895012345', name: 'Anjali Nair' })
-  })
-
-  it('saves a reply with an unknown token as a plain reply', async () => {
-    const res = await reply({ name: 'Plain Paul', attending: 'no', guestToken: 'unknown12345' })
-    expect(res.status).toBe(200)
-    const row = (await db.select().from(schema.rsvps)).find((r) => r.name === 'Plain Paul')
-    expect(row?.guestId).toBeNull()
-  })
-
-  it('lets a guest change their reply from their link when the free replies are full', async () => {
-    await db.update(schema.featureFlags).set({ enabled: false })
-    try {
-      expect((await rsvpSummary(db, eventId)).replies).toBeGreaterThanOrEqual(100)
-      const res = await reply({ name: 'Anjali Nair', attending: 'yes', functions: ['fn_wedding001'], guestToken: token })
-      expect(res.status).toBe(200)
-    } finally {
-      await db.update(schema.featureFlags).set({ enabled: true })
-    }
-  })
-
-  it('rate limits guest lookups', async () => {
-    limiterAllows = false
-    expect((await lookup({ token })).status).toBe(429)
   })
 })
