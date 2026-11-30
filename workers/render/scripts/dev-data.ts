@@ -53,12 +53,16 @@ console.log(`event priya-rahul -> ${templateId}`)
 
 // Sample photos for the seeded page, at the R2 keys the render worker reads.
 const photos = join(root, 'packages/template-kit/sample-photos')
-const puts = readdirSync(photos).flatMap((id) =>
-  [400, 800, 1600].map((w) => [
-    `lme-media-dev/media/${snapshot.workspaceId}/${snapshot.eventId}/${id}/${w}.webp`,
-    join(photos, id, `${w}.webp`),
-  ]),
-)
+// One folder per photo (sizes.json beside them lists their sizes for the server's checker).
+const puts = readdirSync(photos, { withFileTypes: true })
+  .filter((d) => d.isDirectory())
+  .map((d) => d.name)
+  .flatMap((id) =>
+    [400, 800, 1600].map((w) => [
+      `lme-media-dev/media/${snapshot.workspaceId}/${snapshot.eventId}/${id}/${w}.webp`,
+      join(photos, id, `${w}.webp`),
+    ]),
+  )
 const exec = promisify(execFile)
 // Parallel puts share one local store and now and then one is refused (500); try that one again.
 const run = async (...args: Parameters<typeof exec>) => {
