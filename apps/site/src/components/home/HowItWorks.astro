@@ -1,0 +1,395 @@
+---
+/**
+ * How it works (boards SaasHome2 and SaasHome2Mobile, round 3): three steps. On computers, when motion is
+ * allowed, the step list and the picture hold still while the page scrolls past three markers, and the picture
+ * changes with each step (scripts/pinned.ts). On phones, without the script and with reduced motion, it is a
+ * plain list: each step with its picture under it. The sample couple and guests are made up.
+ */
+import type { HomeSection } from '@linksmyevent/content'
+import { site } from '../../content/site'
+import { templates } from '../../content/templates'
+import RealPhone from '../RealPhone.astro'
+import TemplateCover from '../TemplateCover.astro'
+
+interface Props {
+  section: HomeSection
+}
+const w = Astro.props.section.words
+const steps = site.how.steps
+const celeste = templates.find((t) => t.id === 'celeste') ?? templates[0]!
+const fanned = templates.slice(0, 2)
+const replies = [
+  { who: 'Priya', what: 'coming to haldi and wedding, 2 people' },
+  { who: 'Uncle Joseph', what: 'coming, 4 people' },
+  { who: 'Fathima', what: 'can’t come, sending love' },
+]
+const labels = [
+  'Two of our designs, side by side',
+  'Your names typed in, and your page showing them',
+  'A WhatsApp chat with replies coming in',
+]
+---
+
+<section id="how" class="how" aria-labelledby="how-t" data-steps>
+  <div class="container">
+    <p class="rule">
+      <span>{site.how.label}</span>
+      {w.sub && <span>{w.sub}</span>}
+    </p>
+    <h2 id="how-t">{w.title}</h2>
+  </div>
+  <div class="container scene">
+    <div class="stick" data-stick>
+      <ol class="steps" role="list">
+        {steps.map((s, i) => (
+          <li class="step" data-step={i}>
+            <div class="head">
+              <span class="num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <span>
+                <span class="t">{s.title}</span>
+                <span class="d">{s.text}</span>
+              </span>
+            </div>
+            <div class:list={['pic', `pic-${i}`]} data-step-pic role="img" aria-label={labels[i]}>
+              {i === 0 &&
+                fanned.map((t, k) => (
+                  <span class:list={['fan', `fan-${k}`]}>
+                    <RealPhone kind="front" width={190} bg={t.look.bg} fg={t.look.ink}>
+                      <TemplateCover id={t.cover} sizes="150px" />
+                    </RealPhone>
+                  </span>
+                ))}
+              {i === 1 && (
+                <>
+                  <span class="form">
+                    <span class="q">Whose wedding is it?</span>
+                    <span class="lbl">First name</span>
+                    <span class="field">Priya</span>
+                    <span class="lbl">Second name</span>
+                    <span class="field">
+                      Rahul
+                      <i class="caret" />
+                    </span>
+                  </span>
+                  <span class="fan">
+                    <RealPhone kind="front" width={190} bg={celeste.look.bg} fg={celeste.look.ink}>
+                      <TemplateCover id={celeste.cover} sizes="150px" />
+                    </RealPhone>
+                  </span>
+                </>
+              )}
+              {i === 2 && (
+                <span class="chat">
+                  <span class="chat-top">Family group</span>
+                  <span class="chat-body">
+                    <span class="bubble">
+                      <span class="preview">
+                        <span class="thumb">
+                          <TemplateCover id={celeste.cover} sizes="80px" />
+                        </span>
+                        <span class="pv-t">Priya &amp; Rahul’s wedding</span>
+                        <span class="pv-u">linksmyevent.com/priya-rahul</span>
+                      </span>
+                      Our wedding page, with every function. Please reply!
+                    </span>
+                    {replies.map((r) => (
+                      <span class="note">
+                        <strong>{r.who}</strong> replied: {r.what}
+                      </span>
+                    ))}
+                  </span>
+                </span>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+      <a class="btn btn-primary cta" href={`${site.brand.appUrl}/signup`}>
+        {site.cta.primary}
+      </a>
+    </div>
+    {steps.map((_, i) => (
+      <div class="trig" data-step-trig={i} style={`--i:${i}`} aria-hidden="true" />
+    ))}
+  </div>
+</section>
+
+<script>
+  import { initPinned } from '../../scripts/pinned'
+  initPinned()
+</script>
+
+<style>
+  .how {
+    position: relative;
+    padding: clamp(56px, 8vw, 110px) 0 40px;
+  }
+  .rule {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin: 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eadfd7;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  h2 {
+    margin: 22px 0 0;
+    font-size: clamp(2.125rem, 1.3rem + 3.4vw, 3.75rem);
+    line-height: 1.04;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+  }
+  .scene {
+    margin-top: 28px;
+  }
+  .steps {
+    margin: 0;
+    padding: 0;
+  }
+  .step + .step {
+    margin-top: 28px;
+  }
+  .head {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border-radius: 20px;
+    border: 1.5px solid #f0e6df;
+    background: var(--white);
+  }
+  .num {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+  .t {
+    display: block;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .d {
+    display: block;
+    margin-top: 2px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .pic {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 14px;
+    padding: 26px 12px;
+    border-radius: 28px;
+    background: var(--section);
+    --phone-w: 130;
+  }
+  .fan {
+    display: block;
+  }
+  .fan-0 {
+    transform: rotate(-5deg);
+  }
+  .fan-1 {
+    transform: rotate(5deg) translateY(14px);
+    margin-left: -18px;
+  }
+  .form {
+    display: flex;
+    flex-direction: column;
+    width: 170px;
+    padding: 16px;
+    border-radius: 20px;
+    background: var(--white);
+    box-shadow: 0 16px 34px rgba(35, 24, 21, 0.1);
+  }
+  .q {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .lbl {
+    margin: 12px 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .field {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1.5px solid #e6ddd6;
+    font-size: 15px;
+  }
+  .caret {
+    width: 2px;
+    height: 18px;
+    margin-left: 2px;
+    background: var(--primary);
+  }
+  .chat {
+    display: block;
+    width: min(320px, 100%);
+    border-radius: 26px;
+    overflow: hidden;
+    background: #efe7de;
+    box-shadow: 0 24px 50px rgba(35, 24, 21, 0.16);
+  }
+  .chat-top {
+    display: block;
+    padding: 14px 18px;
+    background: #075e54;
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .chat-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+  }
+  .bubble {
+    align-self: flex-end;
+    max-width: 92%;
+    padding: 6px 6px 10px;
+    border-radius: 14px 4px 14px 14px;
+    background: #dcf8c6;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .preview {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    column-gap: 8px;
+    margin-bottom: 8px;
+    padding: 6px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.7);
+  }
+  .thumb {
+    position: relative;
+    grid-row: span 2;
+    width: 44px;
+    height: 56px;
+    overflow: hidden;
+    border-radius: 6px;
+  }
+  .pv-t {
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .pv-u {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .note {
+    align-self: flex-start;
+    max-width: 92%;
+    padding: 8px 10px;
+    border-radius: 4px 14px 14px 14px;
+    background: var(--white);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .cta {
+    margin-top: 22px;
+  }
+  .trig {
+    display: none;
+  }
+
+  @media (min-width: 720px) {
+    .pic {
+      --phone-w: 170;
+    }
+    .form {
+      width: 220px;
+    }
+  }
+
+  /* Computers with motion: the list and the picture hold still while three markers scroll by. */
+  .how:global(.is-pinned) .scene {
+    position: relative;
+    height: 250vh;
+    margin-top: 36px;
+  }
+  .how:global(.is-pinned) .stick {
+    position: sticky;
+    top: 110px;
+    min-height: 560px;
+  }
+  .how:global(.is-pinned) .steps {
+    width: 380px;
+  }
+  .how:global(.is-pinned) .step + .step {
+    margin-top: 8px;
+  }
+  .how:global(.is-pinned) .head {
+    border-color: transparent;
+    background: transparent;
+    transition:
+      background-color 0.3s var(--ease-out),
+      box-shadow 0.3s var(--ease-out);
+  }
+  .how:global(.is-pinned) .step[aria-current='step'] .head {
+    border-color: #f0e6df;
+    background: var(--white);
+    box-shadow: 0 10px 26px rgba(35, 24, 21, 0.08);
+  }
+  .how:global(.is-pinned) .pic {
+    position: absolute;
+    left: 420px;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    margin: 0;
+    --phone-w: 200;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px);
+    transition:
+      opacity 0.45s var(--ease-out),
+      transform 0.45s var(--ease-out),
+      visibility 0s 0.45s;
+  }
+  .how:global(.is-pinned) .step[aria-current='step'] .pic {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.45s var(--ease-out),
+      transform 0.45s var(--ease-out);
+  }
+  .how:global(.is-pinned) .form {
+    width: 240px;
+  }
+  .how:global(.is-pinned) .chat {
+    width: 340px;
+  }
+  .how:global(.is-pinned) .trig {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--i) * 33.33%);
+    height: 33.34%;
+    pointer-events: none;
+  }
+</style>

@@ -4,8 +4,9 @@ import { site } from '../../content/site'
 import Faq from '../Faq.astro'
 import Celebrations from './Celebrations.astro'
 import Demo from './Demo.astro'
-import Functions from './Functions.astro'
 import Hero from './Hero.astro'
+import HowItWorks from './HowItWorks.astro'
+import Includes from './Includes.astro'
 import Numbers from './Numbers.astro'
 import PhotoScenes from './PhotoScenes.astro'
 import Plans from './Plans.astro'
@@ -29,6 +30,7 @@ const drawn: SectionId[] = [
   'hero',
   'strip',
   'designs',
+  'how',
   'includes',
   'numbers',
   'quote',
@@ -47,7 +49,8 @@ const sections = settings.home.sections.filter((s) => s.shown && drawn.includes(
     {s.id === 'hero' && <Hero section={s} settings={settings} apiOrigin={apiOrigin} />}
     {s.id === 'strip' && <Strip section={s} />}
     {s.id === 'designs' && <Showcase section={s} />}
-    {s.id === 'includes' && <Functions />}
+    {s.id === 'how' && <HowItWorks section={s} />}
+    {s.id === 'includes' && <Includes section={s} />}
     {s.id === 'numbers' && <Numbers section={s} settings={settings} />}
     {s.id === 'quote' && <Statement />}
     {s.id === 'photos' && <PhotoScenes />}

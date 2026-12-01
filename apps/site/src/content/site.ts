@@ -25,13 +25,6 @@ export const site = {
     linkText: 'See plans',
   },
 
-  nav: [
-    { label: 'Features', href: '/#functions' },
-    { label: 'Designs', href: '/templates' },
-    { label: 'Pricing', href: '/pricing' },
-    { label: 'Celebrations', href: '/#celebrations' },
-  ],
-
   cta: {
     primary: 'Create your page, free',
     short: 'Start free',
@@ -70,59 +63,42 @@ export const site = {
     premium: 'Plus',
   },
 
-  functions: {
-    intro: 'Made for Indian weddings, with every function on one page',
-    note: 'Each with its own time, place, dress code and replies. Tap one to see it.',
-    couple: 'Anu & Rahul’s wedding',
-    dressCode: 'Dress code',
-    coming: 'Coming',
-    maps: 'Open in Maps',
-    items: [
+  /** How it works (board SaasHome2): the title and line come from the website settings. */
+  how: {
+    label: 'How it works',
+    steps: [
+      { title: 'Pick a design', text: 'Try any design with your own names first. Free to start.' },
       {
-        name: 'Haldi',
-        when: 'Friday 13 Feb, 10 am',
-        where: 'At home, Kochi',
-        dress: 'Wear yellow',
-        coming: 64,
-        pct: 34,
-        bg: '#FFF1B8',
+        title: 'Add your names and functions',
+        text: 'Times, places and map links for each function, one question at a time.',
       },
-      {
-        name: 'Mehendi',
-        when: 'Friday 13 Feb, 3 pm',
-        where: 'The garden lawn',
-        dress: 'Bright colours',
-        coming: 88,
-        pct: 47,
-        bg: '#E3F1DF',
-      },
-      {
-        name: 'Sangeet',
-        when: 'Friday 13 Feb, 7 pm',
-        where: 'Le Méridien, Kochi',
-        dress: 'Something sparkly',
-        coming: 142,
-        pct: 76,
-        bg: '#E7E0FA',
-      },
-      {
-        name: 'Wedding',
-        when: 'Saturday 14 Feb, 11 am',
-        where: 'Bolgatty Palace',
-        dress: 'Traditional',
-        coming: 186,
-        pct: 96,
-        bg: '#FCE6CC',
-      },
-      {
-        name: 'Reception',
-        when: 'Saturday 14 Feb, 7 pm',
-        where: 'Grand Hyatt, Kochi',
-        dress: 'Formal',
-        coming: 170,
-        pct: 88,
-        bg: '#D7ECF0',
-      },
+      { title: 'Share one link', text: 'Send it on WhatsApp. Replies come to you, for every function.' },
+    ],
+  },
+
+  /** What your page includes (board SaasHome2): the parts the phone glides to, and every section a page has. */
+  includes: {
+    label: 'Inside your page',
+    shownIn: 'Shown in Céleste',
+    parts: [
+      { name: 'Countdown', text: 'Days, hours and minutes to the day' },
+      { name: 'Functions with map and calendar', text: 'Each with its time, place and one-tap directions' },
+      { name: 'Dress code', text: 'Colours for each function' },
+      { name: 'Replies', text: 'Guests answer for every function' },
+      { name: 'Photos', text: 'Your favourite moments after the day' },
+      { name: 'Wishes', text: 'Short notes from family, shown after you approve' },
+    ],
+    sectionsLabel: 'Your sections, in your order',
+    sections: [
+      'Cover',
+      'Countdown',
+      'Our story',
+      'Functions',
+      'Dress code',
+      'Replies',
+      'Photos',
+      'Wishes',
+      'Questions',
     ],
   },
 

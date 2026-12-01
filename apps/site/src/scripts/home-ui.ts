@@ -6,40 +6,10 @@ import { liveCovers } from './live-covers'
  */
 export function init(): void {
   liveCovers()
-  functionPicker()
   envelope()
 }
 
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-
-function functionPicker(): void {
-  const section = document.querySelector<HTMLElement>('[data-fn-section]')
-  if (!section) return
-  const buttons = [...section.querySelectorAll<HTMLButtonElement>('[data-fn]')]
-  const screens = [...section.querySelectorAll<HTMLElement>('.fn-screen')]
-  const show = (i: number) => {
-    section.dataset.fnIndex = String(i)
-    buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)))
-    screens.forEach((s, k) =>
-      k === i ? s.removeAttribute('aria-hidden') : s.setAttribute('aria-hidden', 'true'),
-    )
-  }
-  let picked = false
-  buttons.forEach((b, i) =>
-    b.addEventListener('click', () => {
-      picked = true
-      show(i)
-    }),
-  )
-  if (reduceMotion()) return
-  // Walk through the functions on its own until the visitor picks one, only while it's on screen.
-  let visible = false
-  new IntersectionObserver(([e]) => (visible = !!e?.isIntersecting), { threshold: 0.3 }).observe(section)
-  setInterval(() => {
-    if (picked || !visible || document.hidden) return
-    show((Number(section.dataset.fnIndex) + 1) % buttons.length)
-  }, 2800)
-}
 
 function envelope(): void {
   const box = document.querySelector<HTMLElement>('[data-envelope]')

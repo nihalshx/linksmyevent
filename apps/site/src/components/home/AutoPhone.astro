@@ -6,6 +6,7 @@
  * The sample couple and places are made up.
  */
 import RealPhone from '../RealPhone.astro'
+import SampleScreens from './SampleScreens.astro'
 
 interface Props {
   /** Default width in px; the parent can change it with --phone-w. */
@@ -13,19 +14,6 @@ interface Props {
   priority?: boolean
 }
 const { width, priority = false } = Astro.props
-const functions = [
-  { name: 'Haldi', when: 'Sat 13 Feb · 10:00 am · Anu’s home' },
-  { name: 'Wedding', when: 'Sun 14 Feb · 10:30 am · Lakeside Palace' },
-  { name: 'Reception', when: 'Sun 14 Feb · 7:00 pm · The Grand Hall' },
-]
-const photos = [
-  ['#D6E4F2', '#8FA9CC'],
-  ['#F2D9CF', '#C99A8B'],
-  ['#E8E1D3', '#B8A88A'],
-  ['#DCE7DA', '#8FAE8C'],
-  ['#F3E4C9', '#D1B07A'],
-  ['#E2DDF0', '#9F95C2'],
-]
 ---
 
 <RealPhone
@@ -38,62 +26,7 @@ const photos = [
 >
   <div class="view">
     <div class="auto" data-auto-screens>
-      {[0, 1, 2, 3, 4].map((n) => (
-        <div class="scr">
-          {(n === 0 || n === 4) && (
-            <>
-              <div class="arch" />
-              <div class="cover">
-                <p class="together">Together with their families</p>
-                <p class="name">Anu</p>
-                <p class="amp">&amp;</p>
-                <p class="name">Rahul</p>
-                <p class="date">14 · 02 · 2027</p>
-                <p class="city">KOCHI</p>
-              </div>
-            </>
-          )}
-          {n === 1 && (
-            <div class="pad">
-              <p class="title">The celebrations</p>
-              {functions.map((f) => (
-                <div class="fn">
-                  <p class="fn-name">{f.name}</p>
-                  <p class="fn-when">{f.when}</p>
-                  <div class="pills">
-                    <span class="pill on">Directions</span>
-                    <span class="pill">Calendar</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-          {n === 2 && (
-            <div class="pad reply">
-              <p class="title">Will you join us?</p>
-              <div class="form">
-                <p class="label">Your name</p>
-                <div class="field" />
-                <div class="pills">
-                  <span class="pill on big">Coming</span>
-                  <span class="pill big">Can’t come</span>
-                </div>
-                <div class="send">Send my reply</div>
-              </div>
-            </div>
-          )}
-          {n === 3 && (
-            <div class="pad">
-              <p class="title">Moments</p>
-              <div class="grid">
-                {photos.map(([a, b]) => (
-                  <span style={`background:linear-gradient(160deg,${a},${b})`} />
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      ))}
+      <SampleScreens screens={['cover', 'functions', 'reply', 'photos', 'cover']} />
     </div>
   </div>
 </RealPhone>
@@ -109,165 +42,6 @@ const photos = [
     left: 0;
     top: 0;
     width: 393px;
-  }
-  .scr {
-    position: relative;
-    width: 393px;
-    height: 852px;
-    overflow: hidden;
-    background: #f6eee2;
-    color: #24324d;
-  }
-  .scr p {
-    margin: 0;
-  }
-  .arch {
-    position: absolute;
-    inset: 96px 36px;
-    border-radius: 160px 160px 18px 18px;
-    border: 2px solid #c9d6e6;
-    box-shadow:
-      inset 0 0 0 8px #f6eee2,
-      inset 0 0 0 9px #d6e4f2;
-  }
-  .cover {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 230px;
-    text-align: center;
-    font-family: var(--font-accent);
-  }
-  .together {
-    font-size: 19px;
-    font-style: italic;
-    color: #55627a;
-  }
-  .name {
-    margin-top: 26px !important;
-    font-size: 70px;
-    line-height: 0.95;
-    font-style: italic;
-    font-weight: 500;
-  }
-  .amp + .name {
-    margin-top: 0 !important;
-  }
-  .amp {
-    margin: 6px 0 !important;
-    font-size: 28px;
-    color: #9c8160;
-  }
-  .date {
-    margin-top: 30px !important;
-    font-size: 20px;
-    letter-spacing: 0.25em;
-  }
-  .city {
-    margin-top: 10px !important;
-    font-size: 16px;
-    letter-spacing: 0.3em;
-    color: #55627a;
-  }
-  .pad {
-    position: absolute;
-    inset: 0;
-    padding: 80px 24px 0;
-    font-family: var(--font-sans);
-  }
-  .reply {
-    padding-top: 96px;
-  }
-  .title {
-    text-align: center;
-    font-family: var(--font-accent);
-    font-size: 38px;
-    font-style: italic;
-  }
-  .fn {
-    margin-top: 12px;
-    padding: 16px 18px;
-    border-radius: 18px;
-    background: #fbf6ee;
-    border: 1px solid #c9d6e6;
-  }
-  .fn-name {
-    font-family: var(--font-accent);
-    font-size: 27px;
-    font-style: italic;
-  }
-  .fn-when {
-    margin-top: 2px !important;
-    font-size: 14px;
-    color: #55627a;
-  }
-  .pills {
-    display: flex;
-    gap: 6px;
-    margin-top: 10px;
-  }
-  .pill {
-    flex: 1;
-    min-height: 38px;
-    border-radius: 999px;
-    border: 1.5px solid #3f5a80;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .pill.on {
-    background: #3f5a80;
-    color: #ffffff;
-  }
-  .pill.big {
-    min-height: 48px;
-    font-size: 16px;
-  }
-  .form {
-    margin-top: 22px;
-    padding: 22px;
-    border-radius: 20px;
-    background: #fbf6ee;
-    border: 1px solid #c9d6e6;
-  }
-  .label {
-    margin-bottom: 8px !important;
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .field {
-    height: 48px;
-    border-radius: 14px;
-    border: 1.5px solid #c9d6e6;
-    background: #ffffff;
-  }
-  .form .pills {
-    gap: 8px;
-    margin-top: 16px;
-  }
-  .send {
-    margin-top: 16px;
-    min-height: 52px;
-    border-radius: 999px;
-    background: #24324d;
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 18px;
-  }
-  .grid span {
-    display: block;
-    height: 150px;
-    border-radius: 14px;
   }
   /* Holds each screen, glides to the next, and ends on the cover again so the loop has no jump. */
   @media (prefers-reduced-motion: no-preference) {

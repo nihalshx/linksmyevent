@@ -1,0 +1,274 @@
+---
+/**
+ * What your page includes (boards SaasHome2 and SaasHome2Mobile, round 3): the parts of a page beside a phone
+ * showing a sample page. Tapping a part glides the phone's screen to it. On computers, when motion is allowed,
+ * the phone stays in place and follows the part being read as the list scrolls (scripts/pinned.ts). On phones
+ * the parts are a row of buttons above the phone. Then every section a page can have, in the couple's order.
+ */
+import type { HomeSection } from '@linksmyevent/content'
+import { site } from '../../content/site'
+import RealPhone from '../RealPhone.astro'
+import SampleScreens from './SampleScreens.astro'
+
+interface Props {
+  section: HomeSection
+}
+const w = Astro.props.section.words
+const inc = site.includes
+// The screens the phone holds: the cover, then one per part, in the parts' order.
+const screens = ['cover', 'countdown', 'functions', 'dress', 'reply', 'photos', 'wishes'] as const
+---
+
+<section id="includes" class="inc" aria-labelledby="inc-t" data-parts>
+  <div class="container inc-in">
+    <div class="copy">
+      <p class="rule">
+        <span>{inc.label}</span>
+        <span>{inc.shownIn}</span>
+      </p>
+      <h2 id="inc-t">{w.title}</h2>
+      {w.sub && <p class="lead">{w.sub}</p>}
+      <ul class="parts" role="list">
+        {inc.parts.map((p, i) => (
+          <li data-part={i}>
+            <button type="button" data-part-btn={i} aria-current={i === 0 ? 'true' : 'false'}>
+              <span class="pn">{p.name}</span>
+              <span class="pt">{p.text}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div class="more">
+        <p class="sl">{inc.sectionsLabel}</p>
+        <ul class="chips" role="list" data-sections>
+          {inc.sections.map((s) => (
+            <li>{s}</li>
+          ))}
+        </ul>
+        <a class="btn btn-primary cta" href={`${site.brand.appUrl}/signup`}>
+          {site.cta.primary}
+        </a>
+      </div>
+    </div>
+    <div class="phone-col">
+      <div class="phone-stick">
+        <RealPhone
+          kind="front"
+          width={330}
+          label="The phone shows the part you pick"
+          bg="#F6EEE2"
+          fg="#24324D"
+        >
+          <div class="view">
+            <div class="glide" data-part-screens style="transform: translateY(-852px)">
+              <SampleScreens screens={screens} />
+            </div>
+          </div>
+        </RealPhone>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initPinned } from '../../scripts/pinned'
+  initPinned()
+</script>
+
+<style>
+  .inc {
+    position: relative;
+    margin-top: -34px;
+    background: var(--section);
+    border-radius: clamp(36px, 4vw, 56px) clamp(36px, 4vw, 56px) 0 0;
+  }
+  .inc-in {
+    display: flex;
+    flex-direction: column;
+    padding-top: clamp(64px, 8vw, 110px);
+    padding-bottom: clamp(56px, 8vw, 120px);
+  }
+  /* On phones the parts sit above the phone and the sections below it. */
+  .copy {
+    display: contents;
+  }
+  .rule {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin: 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eadfd7;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  h2 {
+    margin: 22px 0 0;
+    font-size: clamp(2.125rem, 1.3rem + 3.4vw, 3.75rem);
+    line-height: 1.04;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+  }
+  .lead {
+    max-width: 560px;
+    margin: 14px 0 0;
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.1875rem);
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .parts {
+    order: 1;
+    display: flex;
+    gap: 8px;
+    margin: 18px -18px 0;
+    padding: 0 18px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .parts li {
+    flex: none;
+  }
+  .parts button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1.5px solid #e6ddd6;
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .parts button[aria-current='true'] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--white);
+  }
+  .pt {
+    display: none;
+  }
+  .phone-col {
+    order: 2;
+    display: flex;
+    justify-content: center;
+    /* Not stretched, so the phone has room to stay in place on computers. */
+    align-items: flex-start;
+    margin-top: 22px;
+    --phone-w: 250;
+  }
+  .more {
+    order: 3;
+  }
+  .sl {
+    margin: 26px 0 10px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+  }
+  .chips li {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1.5px solid #e6ddd6;
+    background: var(--white);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .cta {
+    margin-top: 22px;
+  }
+  .view {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .glide {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 393px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .glide {
+      transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+  }
+
+  /* Computers: the list beside the phone. */
+  @media (min-width: 1100px) {
+    .inc-in {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 420px;
+      gap: 60px;
+      align-items: start;
+    }
+    .copy {
+      display: block;
+    }
+    .parts {
+      display: block;
+      margin: 26px 0 0;
+      padding: 0;
+      overflow: visible;
+    }
+    .parts button {
+      display: block;
+      width: 100%;
+      min-height: 0;
+      margin-bottom: 4px;
+      padding: 14px 18px;
+      text-align: left;
+      border: 0;
+      border-left: 3px solid transparent;
+      border-radius: 0 18px 18px 0;
+      background: transparent;
+    }
+    .parts button[aria-current='true'] {
+      border-left-color: var(--primary);
+      background: var(--white);
+      color: var(--ink);
+    }
+    .pn {
+      display: block;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+    .pt {
+      display: block;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    .phone-col {
+      margin-top: 0;
+      --phone-w: 330;
+    }
+  }
+  /* With motion on computers the phone stays in place and the list spreads out to be read part by part. */
+  .inc:global(.is-pinned) .phone-stick {
+    position: sticky;
+    top: 120px;
+  }
+  .inc:global(.is-pinned) .phone-col {
+    align-self: stretch;
+  }
+  .inc:global(.is-pinned) .parts li {
+    padding-block: 7vh;
+  }
+  .inc:global(.is-pinned) .parts li:first-child {
+    padding-top: 2vh;
+  }
+</style>

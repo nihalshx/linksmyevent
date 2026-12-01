@@ -521,6 +521,94 @@ check('numbers', async () => {
   }
 })
 
+// ---------------------------------------------------------------- how it works and includes (Part 3, Task 6)
+check('how-it-works', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  const steps = page.locator('#how [data-step]')
+  if ((await steps.count()) !== 3) fail('how-it-works', `expected 3 steps, saw ${await steps.count()}`)
+  await page
+    .locator('#how [data-step-trig="1"]')
+    .evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    .catch(() => fail('how-it-works', 'no scroll marker for step 2'))
+  // The page scrolls smoothly: wait for step 2 to become current, then for its picture to fade in.
+  await page
+    .waitForFunction(
+      () => document.querySelectorAll('#how [data-step]')[1]?.getAttribute('aria-current') === 'step',
+      null,
+      {
+        timeout: 3000,
+      },
+    )
+    .catch(() => {})
+  await page.waitForTimeout(700)
+  if ((await steps.nth(1).getAttribute('aria-current')) !== 'step')
+    fail('how-it-works', 'step 2 is not current after scrolling to it')
+  if (await steps.nth(0).getAttribute('aria-current')) fail('how-it-works', 'step 1 is still current')
+  if (!(await steps.nth(1).locator('[data-step-pic]').isVisible()))
+    fail('how-it-works', 'step 2 does not show its picture')
+  if (await steps.nth(0).locator('[data-step-pic]').isVisible())
+    fail('how-it-works', 'step 1 still shows its picture')
+  const top1 = await page.locator('#how [data-stick]').evaluate((el) => el.getBoundingClientRect().top)
+  await page.mouse.wheel(0, 300)
+  await page.waitForTimeout(400)
+  const top2 = await page.locator('#how [data-stick]').evaluate((el) => el.getBoundingClientRect().top)
+  if (Math.abs(top1 - top2) > 2)
+    fail('how-it-works', 'the index and picture do not hold still while the steps scroll')
+  await page.close()
+})
+
+check('includes', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  const screens = page.locator('#includes [data-part-screens]')
+  const countdown = page.locator('#includes').getByRole('button', { name: /^Countdown/ })
+  await countdown.click().catch(() => fail('includes', 'no Countdown part to tap'))
+  await page.waitForTimeout(900)
+  const before = await screens.evaluate((el) => getComputedStyle(el).transform).catch(() => null)
+  if (before === null) fail('includes', 'no phone screen in What your page includes')
+  const replies = page.locator('#includes').getByRole('button', { name: /^Replies/ })
+  await replies.click()
+  await page.waitForTimeout(900)
+  if ((await replies.getAttribute('aria-current')) !== 'true')
+    fail('includes', 'Replies is not marked current after a tap')
+  const after = await screens.evaluate((el) => getComputedStyle(el).transform).catch(() => null)
+  if (after === before) fail('includes', 'tapping Replies does not move the phone screen')
+  for (const part of [
+    'Cover',
+    'Countdown',
+    'Our story',
+    'Functions',
+    'Dress code',
+    'Replies',
+    'Photos',
+    'Wishes',
+    'Questions',
+  ])
+    if (!(await page.locator('#includes [data-sections]').getByText(part, { exact: true }).count()))
+      fail('includes', `"${part}" is missing from the sections list`)
+  await page.close()
+})
+
+check('pinned-reduced', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
+  const page = await ctx.newPage()
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  for (const id of ['how', 'includes']) {
+    const pinned = await page
+      .locator(`#${id}`)
+      .evaluate((el) => el.classList.contains('is-pinned'))
+      .catch(() => null)
+    if (pinned === null) fail('pinned-reduced', `no #${id} section`)
+    else if (pinned) fail('pinned-reduced', `#${id} is pinned with reduced motion`)
+  }
+  const pics = page.locator('#how [data-step-pic]')
+  for (let i = 0; i < (await pics.count()); i++)
+    if (!(await pics.nth(i).isVisible()))
+      fail('pinned-reduced', `step ${i + 1}'s picture is hidden in the plain list`)
+  await ctx.close()
+})
+
 // ---------------------------------------------------------------- offers (build roadmap Part 3)
 // The preview reads the site's local KV (apps/site/.wrangler/state): seed an offer, or remove it.
 const siteDir = new URL('..', import.meta.url).pathname
