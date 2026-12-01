@@ -58,6 +58,29 @@ describe('loadSettings (build roadmap Part 2)', () => {
     expect(r.preview).toBe(true)
     expect(hero(r.settings).words.headline).toBe('Draft headline')
   })
+
+  it('reads the names of the pictures beside the settings, published or previewed (Part 3)', async () => {
+    const media = { med_haldi01: { name: 'Haldi at home', kind: 'photo', width: 1600, height: 1200 } }
+    const s = defaultSiteSettings()
+    const kv = fakeKv({
+      'site:published': JSON.stringify({ version: 1, settings: s, media }),
+      'site:preview:abc': JSON.stringify({ settings: s, media }),
+    })
+    expect((await loadSettings(kv, url())).media).toEqual(media)
+    expect((await loadSettings(kv, url('?preview=abc'))).media).toEqual(media)
+    expect((await loadSettings(undefined, url())).media).toEqual({})
+  })
+
+  it('drops media entries that are not a name and a shape', async () => {
+    const kv = fakeKv({
+      'site:published': JSON.stringify({
+        version: 1,
+        settings: defaultSiteSettings(),
+        media: { med_ok: { name: 'Fine', kind: 'photo', width: 10, height: 10 }, med_bad: { name: 5 } },
+      }),
+    })
+    expect(Object.keys((await loadSettings(kv, url())).media)).toEqual(['med_ok'])
+  })
 })
 
 describe('heroLines', () => {

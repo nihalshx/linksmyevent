@@ -63,6 +63,25 @@ export const site = {
     premium: 'Plus',
   },
 
+  /** Try it live (board SaasHome2): the title and words come from the website settings. */
+  demo: {
+    tag: 'Try it live',
+    hint: 'The live demo opens the real page with a sample couple, the way guests see it.',
+    live: 'Open the live demo',
+    use: 'Try it with your names',
+  },
+
+  /** Our design team (board SaasHome2): the title, the small label and the video come from the website settings. */
+  team: {
+    lines: [
+      'Drawn by hand, then built for phones',
+      'Tested on real phones before it goes live',
+      'New designs added through the year',
+    ],
+    play: 'Play the video',
+    pause: 'Pause the video',
+  },
+
   /** How it works (board SaasHome2): the title and line come from the website settings. */
   how: {
     label: 'How it works',
@@ -100,59 +119,6 @@ export const site = {
       'Wishes',
       'Questions',
     ],
-  },
-
-  statement:
-    'Made for families. Simple enough for parents to set up, private for every guest, and beautiful on every phone. One link that does the work of printed cards, a hundred phone calls and a spreadsheet of replies.',
-
-  photoScenes: {
-    couple: {
-      line: 'Together with our families',
-      names: 'Anu & Rahul',
-      date: '14 February 2027',
-      chip: 'Anu and Rahul, 186 coming',
-    },
-    haldi: { title: 'Haldi', sub: 'Wear yellow, bring smiles', chip: 'Haldi, Friday 10 am' },
-    guest: {
-      title: 'Anu & Rahul are getting married',
-      link: 'linksmyevent.com/anu-rahul',
-      message: 'You’re invited! All the details are here.',
-      time: '7:42 pm',
-      chip: 'Replied in one tap',
-    },
-  },
-
-  demo: {
-    tag: 'Try it',
-    heading: 'Open an invitation, the way your guests will',
-    sub: 'Tap the envelope. This is exactly what guests see when they open your link from WhatsApp: the opening moment, the countdown, every function and the reply button.',
-    points: [
-      'Opens in under two seconds on any phone',
-      'No app, no sign-up for guests',
-      'Calm version for phones set to reduce motion',
-    ],
-    invited: 'You’re invited',
-    open: 'Open the invitation',
-    again: 'See the envelope again',
-    reply: 'Reply to the invitation',
-    invitation: {
-      line: 'Together with our families',
-      names: 'Anu & Rahul',
-      invite: 'invite you to celebrate their wedding',
-      date: 'Saturday, 14 February',
-      place: 'Bolgatty Palace, Kochi',
-      seal: 'A&R',
-      countdown: [
-        { value: '78', unit: 'days' },
-        { value: '04', unit: 'hours' },
-        { value: '31', unit: 'mins' },
-      ],
-      functions: [
-        { name: 'Haldi', when: 'Fri, 10 am' },
-        { name: 'Sangeet', when: 'Fri, 7 pm' },
-        { name: 'Wedding', when: 'Sat, 11 am' },
-      ],
-    },
   },
 
   /** Sample reviews for the design. Keep `enabled: false` until real reviews from couples replace them. */

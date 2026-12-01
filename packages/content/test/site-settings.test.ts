@@ -4,6 +4,7 @@ import {
   defaultSiteSettings,
   SECTIONS_WITH_LIVE_WORDS,
   liveOffer,
+  mediaIdsIn,
   OfferSchema,
   offerPricePaise,
   ratingLine,
@@ -161,5 +162,17 @@ describe('the new website (build roadmap Part 3)', () => {
     expect(countdown(end, before)).toEqual({ days: 3, hours: 14, minutes: 22, seconds: 9 })
     expect(countdown(end, new Date(end))).toBeNull()
     expect(countdown(end, new Date(Date.parse(end) + 1000))).toBeNull()
+  })
+})
+
+describe('media the website uses (build roadmap Part 3)', () => {
+  it('lists every picture, video and sticker the settings point at, once each', () => {
+    const d = defaultSiteSettings()
+    expect(mediaIdsIn(d)).toEqual([])
+    d.home.sections.find((s) => s.id === 'photos')!.photos = ['med_a', 'med_b']
+    d.home.sections.find((s) => s.id === 'team')!.video = 'med_v'
+    d.home.sections.find((s) => s.id === 'hero')!.stickers = ['med_s', 'med_a']
+    d.couples = [couple('c1', true)]
+    expect(mediaIdsIn(d).sort()).toEqual(['med_a', 'med_b', 'med_s', 'med_v', 'med_x'])
   })
 })

@@ -1,5 +1,5 @@
 ---
-import type { SectionId, SiteSettings } from '@linksmyevent/content'
+import type { SectionId, SiteMediaMap, SiteSettings } from '@linksmyevent/content'
 import { site } from '../../content/site'
 import Faq from '../Faq.astro'
 import Celebrations from './Celebrations.astro'
@@ -14,6 +14,7 @@ import Reviews from './Reviews.astro'
 import Showcase from './Showcase.astro'
 import Statement from './Statement.astro'
 import Strip from './Strip.astro'
+import Team from './Team.astro'
 
 /**
  * The home page's sections, shown or hidden and in the order the website settings say (build roadmap Part 2).
@@ -24,8 +25,10 @@ interface Props {
   settings: SiteSettings
   /** The API that serves admin's pictures and stickers. */
   apiOrigin?: string
+  /** Names and shapes of admin's pictures, for captions and alt text. */
+  media?: SiteMediaMap
 }
-const { settings, apiOrigin } = Astro.props
+const { settings, apiOrigin, media = {} } = Astro.props
 const drawn: SectionId[] = [
   'hero',
   'strip',
@@ -36,6 +39,7 @@ const drawn: SectionId[] = [
   'quote',
   'photos',
   'demo',
+  'team',
   'reviews',
   'celebrations',
   'pricing',
@@ -52,9 +56,10 @@ const sections = settings.home.sections.filter((s) => s.shown && drawn.includes(
     {s.id === 'how' && <HowItWorks section={s} />}
     {s.id === 'includes' && <Includes section={s} />}
     {s.id === 'numbers' && <Numbers section={s} settings={settings} />}
-    {s.id === 'quote' && <Statement />}
-    {s.id === 'photos' && <PhotoScenes />}
-    {s.id === 'demo' && <Demo />}
+    {s.id === 'quote' && <Statement section={s} />}
+    {s.id === 'photos' && <PhotoScenes section={s} media={media} apiOrigin={apiOrigin} />}
+    {s.id === 'demo' && <Demo section={s} />}
+    {s.id === 'team' && <Team section={s} media={media} apiOrigin={apiOrigin} />}
     {s.id === 'reviews' && <Reviews />}
     {s.id === 'celebrations' && <Celebrations />}
     {s.id === 'pricing' && <Plans />}

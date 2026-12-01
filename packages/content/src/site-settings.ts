@@ -208,6 +208,27 @@ export function shownCouples(couples: Couple[]): Couple[] {
   return ok.length >= 3 ? ok : []
 }
 
+/** What the website knows about a picture, video or sticker admin chose (build roadmap Part 3): its name, used as
+ * the caption and the alt text, and its shape. Written beside the settings when they are published or previewed. */
+export interface SiteMediaInfo {
+  name: string
+  kind: 'photo' | 'video' | 'sticker'
+  width: number
+  height: number
+}
+export type SiteMediaMap = Record<string, SiteMediaInfo>
+
+/** Every media id the settings point at (section photos, videos and stickers, couples' videos), once each. */
+export function mediaIdsIn(s: SiteSettings): string[] {
+  const ids = new Set<string>()
+  for (const sec of s.home.sections) {
+    for (const id of [...sec.photos, ...sec.stickers]) ids.add(id)
+    if (sec.video) ids.add(sec.video)
+  }
+  for (const c of s.couples) if (c.mediaId) ids.add(c.mediaId)
+  return [...ids]
+}
+
 // ---------------------------------------------------------------- offers
 
 /** One offer drives the top bar, the pop-up and the plans (board AdminOffer). Times are UTC ISO strings. */

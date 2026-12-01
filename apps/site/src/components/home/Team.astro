@@ -1,0 +1,173 @@
+---
+/**
+ * Our design team (board SaasHome2, round 3): admin's video beside three short lines. The video is muted, loads
+ * nothing until it nears the screen, plays only while on screen and never by itself with reduced motion; a button
+ * pauses or plays it. Its poster is the first photo admin picked for this section. Hidden without a video.
+ */
+import type { HomeSection, SiteMediaMap } from '@linksmyevent/content'
+import { site } from '../../content/site'
+import { siteMediaUrl } from '../../lib/media'
+
+interface Props {
+  section: HomeSection
+  media: SiteMediaMap
+  apiOrigin?: string
+}
+const { section, media, apiOrigin } = Astro.props
+const w = section.words
+const video = apiOrigin && section.video && media[section.video]?.kind === 'video' ? section.video : null
+const posterId = section.photos.find((id) => media[id]?.kind === 'photo')
+const poster = apiOrigin && posterId ? siteMediaUrl(apiOrigin, posterId, '800.webp') : undefined
+const t = site.team
+---
+
+{video && (
+  <section id="team" class="team" aria-labelledby="team-t">
+    <div class="inner">
+      <div class="film">
+        <video
+          src={siteMediaUrl(apiOrigin!, video, 'video.mp4')}
+          poster={poster}
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-label={media[video]?.name}
+          data-team-video
+        />
+        <button type="button" class="toggle" data-video-toggle data-play={t.play} data-pause={t.pause}>
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
+            <path class="i-play" d="M8 5.5v13l11-6.5z" fill="currentColor" />
+            <path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" />
+          </svg>
+          <span class="sr-only" data-video-label>
+            {t.play}
+          </span>
+        </button>
+      </div>
+      <div class="words">
+        {w.sub && <span class="label">{w.sub}</span>}
+        <h2 id="team-t">{w.title}</h2>
+        <ul role="list">
+          {t.lines.map((l) => (
+            <li>{l}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  // Plays while on screen; with reduced motion it waits for the button. The button always pauses or plays.
+  const video = document.querySelector<HTMLVideoElement>('[data-team-video]')
+  const btn = document.querySelector<HTMLButtonElement>('[data-video-toggle]')
+  if (video && btn) {
+    const label = btn.querySelector('[data-video-label]')
+    let stopped = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const show = () => {
+      const playing = !video.paused
+      btn.classList.toggle('is-playing', playing)
+      if (label) label.textContent = (playing ? btn.dataset.pause : btn.dataset.play) ?? ''
+    }
+    video.addEventListener('play', show)
+    video.addEventListener('pause', show)
+    btn.addEventListener('click', () => {
+      if (video.paused) {
+        stopped = false
+        void video.play().catch(() => {})
+      } else {
+        stopped = true
+        video.pause()
+      }
+    })
+    new IntersectionObserver(
+      ([e]) => {
+        if (e?.isIntersecting && !stopped) void video.play().catch(() => {})
+        else if (!e?.isIntersecting) video.pause()
+      },
+      { threshold: 0.4 },
+    ).observe(video)
+  }
+</script>
+
+<style>
+  .team {
+    margin: 0 clamp(8px, 1.2vw, 16px);
+    padding: clamp(48px, 7vw, 90px) 18px;
+    border-radius: clamp(36px, 4vw, 56px);
+    background: var(--ink);
+    color: var(--white);
+  }
+  .inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: grid;
+    gap: 32px;
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .inner {
+      grid-template-columns: 1.2fr 1fr;
+      gap: 60px;
+    }
+  }
+  .film {
+    position: relative;
+    border-radius: 28px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #5b3a32, #2e1e1a);
+    aspect-ratio: 16 / 10;
+  }
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .toggle {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    width: 52px;
+    height: 52px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .i-pause {
+    display: none;
+  }
+  .toggle:global(.is-playing) .i-pause {
+    display: block;
+  }
+  .toggle:global(.is-playing) .i-play {
+    display: none;
+  }
+  .label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffc58f;
+  }
+  h2 {
+    margin: 14px 0 0;
+    font-size: clamp(2rem, 1.3rem + 2.6vw, 3.25rem);
+    line-height: 1.05;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+  }
+  ul {
+    margin: 22px 0 0;
+    padding: 0;
+  }
+  li {
+    padding: 12px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 16px;
+  }
+</style>

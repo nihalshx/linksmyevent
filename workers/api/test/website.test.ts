@@ -1,5 +1,5 @@
 import { defaultSiteSettings, type SiteSettings } from '@linksmyevent/content'
-import { schema } from '@linksmyevent/db'
+import { addSiteMedia, schema } from '@linksmyevent/db'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { staffClient, testApi } from './helpers'
 
@@ -81,8 +81,8 @@ describe('website settings (build roadmap Part 2)', () => {
     const { url } = await json(res)
     const token = new URL(url).searchParams.get('preview')!
     expect(token).toMatch(/^[A-Za-z0-9]{24}$/)
-    const draft = await api.kv.get<SiteSettings>(`site:preview:${token}`, 'json')
-    expect(headline(draft!)).toBe('Draft headline')
+    const draft = await api.kv.get<{ settings: SiteSettings }>(`site:preview:${token}`, 'json')
+    expect(headline(draft!.settings)).toBe('Draft headline')
     const listed = await api.kv.list({ prefix: 'site:preview:' })
     expect(listed.keys[0]?.expiration).toBeGreaterThan(Date.now() / 1000 + 23 * 3600)
   })
@@ -136,5 +136,40 @@ describe('website settings (build roadmap Part 2)', () => {
     const body = await json(await api.app.request('/v1/public/site', {}, api.env))
     expect(body.settings.couples.map((c: { names: string }) => c.names)).toEqual(['Anu & Rahul'])
     expect(body.settings.reviews.map((r: { names: string }) => r.names)).toEqual(['Real One'])
+  })
+
+  it('publishes and previews the names of the pictures it uses, for captions and alt text', async () => {
+    await addSiteMedia(api.db, {
+      id: 'med_haldi01',
+      kind: 'photo',
+      name: 'Haldi at home',
+      r2Key: 'site/med_haldi01',
+      bytes: 1000,
+      width: 1600,
+      height: 1200,
+      seconds: null,
+      createdBy: 'stf_test',
+    })
+    const s = withHeadline('With a photo')
+    s.home.sections.find((x) => x.id === 'photos')!.photos = ['med_haldi01']
+    const state = await json(await admin.get('/v1/admin/site'))
+    const base = state.draft?.number ?? state.published?.number ?? null
+    expect((await admin.put('/v1/admin/site/draft', { settings: s, base })).status).toBe(200)
+    const { url } = await json(await admin.post('/v1/admin/site/preview', {}))
+    const token = new URL(url).searchParams.get('preview')!
+    const preview = await api.kv.get<{ settings: SiteSettings; media: Record<string, { name: string }> }>(
+      `site:preview:${token}`,
+      'json',
+    )
+    expect(headline(preview!.settings)).toBe('With a photo')
+    expect(preview!.media.med_haldi01).toEqual({
+      name: 'Haldi at home',
+      kind: 'photo',
+      width: 1600,
+      height: 1200,
+    })
+    expect((await admin.post('/v1/admin/site/publish', {})).status).toBe(200)
+    const kv = await api.kv.get<{ media: Record<string, { name: string }> }>('site:published', 'json')
+    expect(kv!.media.med_haldi01!.name).toBe('Haldi at home')
   })
 })

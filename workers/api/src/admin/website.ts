@@ -1,4 +1,11 @@
-import { defaultSiteSettings, resolveSiteSettings, SiteSettingsSchema } from '@linksmyevent/content'
+import {
+  defaultSiteSettings,
+  mediaIdsIn,
+  resolveSiteSettings,
+  SiteSettingsSchema,
+  type SiteMediaMap,
+  type SiteSettings,
+} from '@linksmyevent/content'
 import {
   createDb,
   getSiteDraft,
@@ -7,6 +14,8 @@ import {
   publishSiteDraft,
   republishSite,
   saveSiteDraft,
+  siteMediaByIds,
+  type DB,
 } from '@linksmyevent/db'
 import type { Context, Hono } from 'hono'
 import type { AppEnv } from '../app'
@@ -43,10 +52,24 @@ function token(length = 24) {
   return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('')
 }
 
-export async function writePublished(env: Env, version: number, data: unknown) {
+/** The name and shape of every picture the settings use, so the site can caption it and give it alt text. */
+export async function mediaFor(db: DB, settings: SiteSettings): Promise<SiteMediaMap> {
+  const rows = await siteMediaByIds(db, mediaIdsIn(settings))
+  return Object.fromEntries(
+    rows.map((m) => [m.id, { name: m.name, kind: m.kind, width: m.width, height: m.height }]),
+  )
+}
+
+export async function writePublished(env: Env, db: DB, version: number, data: unknown) {
+  const settings = resolveSiteSettings(data)
   await env.KV.put(
     SITE_KEYS.published,
-    JSON.stringify({ version, settings: resolveSiteSettings(data), publishedAt: new Date().toISOString() }),
+    JSON.stringify({
+      version,
+      settings,
+      media: await mediaFor(db, settings),
+      publishedAt: new Date().toISOString(),
+    }),
   )
 }
 
@@ -90,7 +113,7 @@ export function registerWebsiteRoutes(app: Hono<AppEnv>, { guard, audit }: { gua
     const db = createDb(c.env.DB)
     if (!(await getSiteDraft(db))) return apiError(c, 409, 'no_changes', 'There are no changes to publish.')
     const v = await publishSiteDraft(db, c.get('staff').id)
-    await writePublished(c.env, v.number, v.data)
+    await writePublished(c.env, db, v.number, v.data)
     await audit(c, 'site.publish', 'site', String(v.number))
     return c.json({ number: v.number })
   })
@@ -109,7 +132,7 @@ export function registerWebsiteRoutes(app: Hono<AppEnv>, { guard, audit }: { gua
     const db = createDb(c.env.DB)
     const v = await republishSite(db, number, c.get('staff').id).catch(() => null)
     if (!v) return apiError(c, 404, 'not_found', 'No such version.')
-    await writePublished(c.env, v.number, v.data)
+    await writePublished(c.env, db, v.number, v.data)
     await audit(c, 'site.go_back', 'site', String(v.number), { from: number })
     return c.json({ number: v.number })
   })
@@ -117,12 +140,18 @@ export function registerWebsiteRoutes(app: Hono<AppEnv>, { guard, audit }: { gua
   app.post('/v1/admin/site/preview', async (c) => {
     const no = denied(c)
     if (no) return no
-    const draft = await getSiteDraft(createDb(c.env.DB))
+    const db = createDb(c.env.DB)
+    const draft = await getSiteDraft(db)
     if (!draft) return apiError(c, 409, 'no_changes', 'There is no draft to preview. Change something first.')
     const t = token()
-    await c.env.KV.put(SITE_KEYS.preview(t), JSON.stringify(resolveSiteSettings(draft.data)), {
-      expirationTtl: PREVIEW_TTL,
-    })
+    const settings = resolveSiteSettings(draft.data)
+    await c.env.KV.put(
+      SITE_KEYS.preview(t),
+      JSON.stringify({ settings, media: await mediaFor(db, settings) }),
+      {
+        expirationTtl: PREVIEW_TTL,
+      },
+    )
     return c.json({ url: `${siteOrigin(c.env)}/?preview=${t}` })
   })
 }

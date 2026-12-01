@@ -1,4 +1,10 @@
-import { resolveSiteSettings, type Offer, type SiteSettings } from '@linksmyevent/content'
+import {
+  resolveSiteSettings,
+  type Offer,
+  type SiteMediaInfo,
+  type SiteMediaMap,
+  type SiteSettings,
+} from '@linksmyevent/content'
 
 /**
  * The website settings and offers for a page rendered on request (build roadmap Part 2). Published settings
@@ -14,10 +20,10 @@ export interface SiteKv {
 export async function loadSettings(
   kv: SiteKv | undefined,
   url: URL,
-): Promise<{ settings: SiteSettings; offers: Offer[]; preview: boolean }> {
+): Promise<{ settings: SiteSettings; offers: Offer[]; media: SiteMediaMap; preview: boolean }> {
   const token = url.searchParams.get('preview')
   const preview = Boolean(token && /^[A-Za-z0-9]{1,64}$/.test(token))
-  if (!kv) return { settings: resolveSiteSettings(null), offers: [], preview }
+  if (!kv) return { settings: resolveSiteSettings(null), offers: [], media: {}, preview }
   const read = async <T>(key: string, cache: boolean): Promise<T | null> => {
     try {
       return (await kv.get<T>(key, cache ? { type: 'json', cacheTtl: 60 } : { type: 'json' })) ?? null
@@ -31,10 +37,27 @@ export async function loadSettings(
       : read<{ settings: unknown }>('site:published', true),
     read<Offer[]>('site:offers', !preview),
   ])
-  const settings = preview
-    ? resolveSiteSettings(stored)
-    : resolveSiteSettings((stored as { settings?: unknown } | null)?.settings ?? null)
-  return { settings, offers: Array.isArray(offers) ? offers : [], preview }
+  // Published: { version, settings, media }. Preview: { settings, media }, or the bare settings of older links.
+  const box = (stored ?? {}) as { settings?: unknown; media?: unknown; home?: unknown }
+  const settings = resolveSiteSettings(preview && box.home ? stored : (box.settings ?? null))
+  return { settings, offers: Array.isArray(offers) ? offers : [], media: readMedia(box.media), preview }
+}
+
+const isInfo = (v: unknown): v is SiteMediaInfo => {
+  const m = v as Partial<SiteMediaInfo> | null
+  return (
+    !!m &&
+    typeof m.name === 'string' &&
+    ['photo', 'video', 'sticker'].includes(m.kind as string) &&
+    Number.isFinite(m.width) &&
+    Number.isFinite(m.height)
+  )
+}
+
+/** The picture names and shapes beside the settings; anything malformed is left out. */
+function readMedia(v: unknown): SiteMediaMap {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {}
+  return Object.fromEntries(Object.entries(v).filter(([id, m]) => /^med_[\w-]{1,40}$/.test(id) && isInfo(m)))
 }
 
 /**

@@ -110,18 +110,6 @@ check('billing', async () => {
   await page.close()
 })
 
-check('envelope', async () => {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
-  await page.goto(BASE + '/', { waitUntil: 'load' })
-  await page.getByRole('button', { name: 'Open the invitation' }).click()
-  try {
-    await page.getByText('Reply to the invitation').waitFor({ state: 'visible', timeout: 2000 })
-  } catch {
-    fail('envelope', 'invitation did not open within 2 s')
-  }
-  await page.close()
-})
-
 check('keyboard', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await page.goto(BASE + '/', { waitUntil: 'load' })
@@ -143,8 +131,8 @@ check('keyboard', async () => {
             ? 'showcase-tab'
             : el.tagName === 'SUMMARY'
               ? 'faq'
-              : el.matches('[data-envelope] button, [data-envelope-open]')
-                ? 'envelope'
+              : el.matches('[data-demo] input[name="demo"]')
+                ? 'demo-pick'
                 : el.closest('.design-card')
                   ? 'design-card'
                   : el.tagName.toLowerCase()
@@ -154,7 +142,7 @@ check('keyboard', async () => {
     seen.add(info.tag)
     if (!info.ring) noRing++
   }
-  for (const want of ['envelope', 'billing', 'faq'])
+  for (const want of ['demo-pick', 'billing', 'faq'])
     if (!seen.has(want)) fail('keyboard', `never reached ${want} with Tab`)
   if (noRing) fail('keyboard', `${noRing} focused elements had no visible focus ring`)
   await page.close()
@@ -607,6 +595,115 @@ check('pinned-reduced', async () => {
     if (!(await pics.nth(i).isVisible()))
       fail('pinned-reduced', `step ${i + 1}'s picture is hidden in the plain list`)
   await ctx.close()
+})
+
+// ---------------------------------------------------------------- quote, photos, try it live, team (Task 7)
+const photoMedia = {
+  med_haldi01: { name: 'Haldi at home', kind: 'photo', width: 1600, height: 1200 },
+  med_team01: { name: 'Our designers at work', kind: 'photo', width: 1600, height: 1200 },
+  med_video01: { name: 'The studio', kind: 'video', width: 1280, height: 720 },
+}
+const sectionWith = (id, patch) => ({
+  id,
+  shown: true,
+  words: {},
+  photos: [],
+  video: null,
+  stickers: [],
+  ...patch,
+})
+function seedWithMedia(settings) {
+  execFileSync(
+    'pnpm',
+    [
+      'exec',
+      'wrangler',
+      'kv',
+      'key',
+      'put',
+      '--local',
+      '--binding',
+      'SITE_KV',
+      'site:published',
+      JSON.stringify({ version: 1, settings, media: photoMedia, publishedAt: new Date().toISOString() }),
+    ],
+    { cwd: siteDirHero, stdio: 'ignore' },
+  )
+}
+
+check('quote', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  if ((await page.locator('[data-quote] [data-quote-line]').count()) !== 3)
+    fail('quote', 'the quote does not have its three lines')
+  await page.close()
+})
+
+check('photos-and-team', async () => {
+  seedPublished(null)
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  if (await page.locator('#photos').count()) fail('photos-and-team', 'a Photos section shows with no photos')
+  if (await page.locator('#team').count()) fail('photos-and-team', 'a Team section shows with no video')
+  seedWithMedia({
+    home: {
+      sections: [
+        sectionWith('photos', { photos: ['med_haldi01'] }),
+        sectionWith('team', { photos: ['med_team01'], video: 'med_video01' }),
+      ],
+    },
+  })
+  try {
+    await page.reload({ waitUntil: 'load' })
+    const photos = page.locator('#photos')
+    if (!(await photos.getByText('Haldi at home').count()))
+      fail('photos-and-team', 'the photo has no caption')
+    if (!(await photos.locator('img[alt="Haldi at home"]').count()))
+      fail('photos-and-team', 'the photo has no alt text')
+    const video = page.locator('#team video')
+    if (!(await video.count())) fail('photos-and-team', 'no video in the Team section')
+    else {
+      const v = await video.evaluate((el) => ({
+        muted: el.muted,
+        poster: el.getAttribute('poster'),
+        preload: el.preload,
+        auto: el.autoplay,
+      }))
+      if (!v.muted) fail('photos-and-team', 'the team video is not muted')
+      if (!v.poster?.includes('med_team01')) fail('photos-and-team', 'the team video has no poster')
+      if (v.preload !== 'none' || v.auto)
+        fail('photos-and-team', 'the team video loads before it is on screen')
+    }
+  } finally {
+    seedPublished(null)
+    await page.close()
+  }
+})
+
+check('try-it-live', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  const demo = page.locator('#demo')
+  const phone = demo.locator('.phone[role="img"]')
+  if ((await phone.getAttribute('aria-label').catch(() => null)) !== 'Céleste design')
+    fail('try-it-live', 'the phone does not start on Céleste')
+  await demo
+    .locator('label', { hasText: 'Simple' })
+    .click()
+    .catch(() => fail('try-it-live', 'no Simple to pick'))
+  if ((await phone.getAttribute('aria-label').catch(() => null)) !== 'Simple design')
+    fail('try-it-live', 'picking Simple does not change the phone')
+  const live = await demo
+    .getByRole('link', { name: 'Open the live demo' })
+    .getAttribute('href')
+    .catch(() => null)
+  if (live !== '/_demo/starter') fail('try-it-live', `"Open the live demo" goes to ${live}`)
+  const use = await demo
+    .getByRole('link', { name: 'Try it with your names' })
+    .getAttribute('href')
+    .catch(() => null)
+  if (!use?.endsWith('/signup?design=starter')) fail('try-it-live', `"Try it with your names" goes to ${use}`)
+  await page.close()
 })
 
 // ---------------------------------------------------------------- offers (build roadmap Part 3)
