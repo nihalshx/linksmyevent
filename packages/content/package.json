@@ -8,6 +8,7 @@
     "./readiness": "./src/readiness.ts",
     "./labels": "./src/labels.ts",
     "./ids": "./src/ids.ts",
+    "./countdown": "./src/countdown.ts",
     "./samples/*": "./samples/*"
   },
   "scripts": {

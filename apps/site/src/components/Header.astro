@@ -1,12 +1,45 @@
 ---
+/**
+ * The website's header (boards SaasHome2, HeaderStates; build roadmap Part 3): the logo and name, menus for
+ * Designs, Plans and Help (full-width panels), Celebrations, Sign in and Start free. After a little scroll the name
+ * folds into the mark. On phones: the logo, Start free and a menu with everything.
+ * Links to pages that don't exist yet (ideas, reviews, our story, the invitation guide) arrive with them (Part 7).
+ */
+import { countdown, type Offer } from '@linksmyevent/content'
 import { site } from '../content/site'
-import { cleanPath } from '../lib/path'
+import { occasionFilters, templates } from '../content/templates'
+import { countdownText, offerEndIso } from '../lib/offer'
 import Icon from './Icon.astro'
 import Logo from './Logo.astro'
+import TemplateCover from './TemplateCover.astro'
 
-const path = cleanPath(Astro.url.pathname)
+interface Props {
+  /** The live offer, shown in the Plans menu. */
+  offer?: Offer | null
+}
+const { offer = null } = Astro.props
 const signUp = `${site.brand.appUrl}/signup`
 const signIn = `${site.brand.appUrl}/signin`
+const occasions = occasionFilters.filter((f) => f.id !== 'all')
+// The newest design comes first in the list.
+const newest = templates[0]
+const plans = site.pricing.plans
+const offerEnd = offer ? offerEndIso(offer) : null
+const offerLeft = offerEnd ? countdown(offerEnd, new Date()) : null
+
+const designs = {
+  occasions: occasions.map((o) => ({ label: o.label, href: `/templates?occasion=${o.id}` })),
+  collections: [
+    { label: 'Free designs', href: '/templates?tier=free' },
+    { label: 'Plus designs', href: '/templates?tier=plus' },
+  ],
+}
+const help = [
+  { label: 'How it works', href: '/#how' },
+  { label: 'Questions', href: '/#questions' },
+]
+const chevron =
+  '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 ---
 
 {site.announcement.enabled && (
@@ -20,16 +53,44 @@ const signIn = `${site.brand.appUrl}/signin`
   <div class="bar">
     <Logo link wordmark size={34} />
     <nav class="nav" aria-label="Main">
-      <ul role="list" id="site-menu" data-menu>
-        {site.nav.map((item) => (
-          <li>
-            <a href={item.href} aria-current={item.href === path ? 'page' : undefined}>
-              {item.label}
-            </a>
-          </li>
-        ))}
-        <li class="menu-signin">
-          <a href={signIn}>{site.cta.signIn}</a>
+      <ul role="list">
+        <li>
+          <button
+            type="button"
+            class="nav-btn"
+            aria-expanded="false"
+            aria-controls="menu-designs"
+            data-panel-btn
+          >
+            Designs <Fragment set:html={chevron} />
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="nav-btn"
+            aria-expanded="false"
+            aria-controls="menu-plans"
+            data-panel-btn
+          >
+            Plans <Fragment set:html={chevron} />
+          </button>
+        </li>
+        <li>
+          <a class="nav-link" href="/#celebrations">
+            Celebrations
+          </a>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="nav-btn"
+            aria-expanded="false"
+            aria-controls="menu-help"
+            data-panel-btn
+          >
+            Help <Fragment set:html={chevron} />
+          </button>
         </li>
       </ul>
     </nav>
@@ -40,42 +101,161 @@ const signIn = `${site.brand.appUrl}/signin`
       <a class="btn btn-primary btn-sm start" href={signUp}>
         {site.cta.short}
       </a>
-      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-btn>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="phone-menu" data-menu-btn>
         <span class="sr-only">Menu</span>
         <Icon name="menu" size={20} class="i-open" />
         <Icon name="close" size={20} class="i-close" />
       </button>
     </div>
   </div>
+
+  <div class="panel" id="menu-designs" hidden data-panel>
+    <div class="panel-in">
+      <div>
+        <p class="panel-label">By occasion</p>
+        <ul role="list" class="panel-links">
+          {designs.occasions.map((l) => (
+            <li>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <p class="panel-label">Collections</p>
+        <ul role="list" class="panel-links">
+          {designs.collections.map((l) => (
+            <li>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))}
+        </ul>
+        <a class="btn btn-secondary btn-sm panel-all" href="/templates">
+          See all designs
+        </a>
+      </div>
+      {newest && (
+        <a class="panel-newest" href={`/templates/${newest.slug}`}>
+          <span class="panel-cover" aria-hidden="true">
+            <TemplateCover id={newest.id} />
+          </span>
+          <span>
+            <span class="tag-new">Just added</span>
+            <strong>{newest.name}</strong>
+            <span class="muted">{newest.description}</span>
+          </span>
+        </a>
+      )}
+    </div>
+  </div>
+
+  <div class="panel" id="menu-plans" hidden data-panel>
+    <div class="panel-in plans-in">
+      <ul role="list" class="panel-plans">
+        {plans.map((p) => (
+          <li>
+            <a href="/pricing">
+              <strong>{p.name}</strong>
+              <span class="muted">{p.who}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {offer && offerLeft && (
+        <div class="panel-offer">
+          <p class="panel-label">Right now</p>
+          <strong>{offer.name}</strong>
+          <span>{offer.barLine}</span>
+          <span class="panel-offer-time">
+            Ends in <span data-countdown>{countdownText(offerLeft)}</span>
+          </span>
+        </div>
+      )}
+      <a class="btn btn-secondary btn-sm panel-all" href="/pricing">
+        Compare plans
+      </a>
+    </div>
+  </div>
+
+  <div class="panel" id="menu-help" hidden data-panel>
+    <div class="panel-in">
+      <div>
+        <p class="panel-label">Getting started</p>
+        <ul role="list" class="panel-links">
+          {help.map((l) => (
+            <li>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <p class="panel-label">Talk to us</p>
+        <ul role="list" class="panel-links">
+          <li>
+            <a href={`mailto:${site.brand.email}`}>{site.brand.email}</a>
+          </li>
+          <li>
+            <a href="/contact">Contact</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <nav class="phone-menu" id="phone-menu" aria-label="Menu" hidden data-phone-menu>
+    <p class="panel-label">Designs</p>
+    <ul role="list" class="panel-links">
+      <li>
+        <a href="/templates">All designs</a>
+      </li>
+      {designs.occasions.slice(0, 4).map((l) => (
+        <li>
+          <a href={l.href}>{l.label}</a>
+        </li>
+      ))}
+    </ul>
+    <p class="panel-label">More</p>
+    <ul role="list" class="panel-links">
+      <li>
+        <a href="/pricing">Pricing</a>
+      </li>
+      <li>
+        <a href="/#celebrations">Celebrations</a>
+      </li>
+      {help.map((l) => (
+        <li>
+          <a href={l.href}>{l.label}</a>
+        </li>
+      ))}
+      <li>
+        <a href="/contact">Contact</a>
+      </li>
+      <li>
+        <a href={signIn}>{site.cta.signIn}</a>
+      </li>
+    </ul>
+    <a class="btn btn-primary phone-start" href={signUp}>
+      {site.cta.primary}
+    </a>
+  </nav>
 </header>
 
 <script>
-  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]')
-  const header = document.querySelector<HTMLElement>('[data-header]')
-  const setOpen = (open: boolean) => {
-    btn?.setAttribute('aria-expanded', String(open))
-    header?.classList.toggle('open', open)
-  }
-  btn?.addEventListener('click', () => setOpen(btn.getAttribute('aria-expanded') !== 'true'))
-  document
-    .querySelectorAll<HTMLAnchorElement>('[data-menu] a')
-    .forEach((a) => a.addEventListener('click', () => setOpen(false)))
-  addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && header?.classList.contains('open')) {
-      setOpen(false)
-      btn?.focus()
-    }
-  })
+  import { initHeader } from '../scripts/header'
+  initHeader()
 </script>
 
 <style>
   .announce {
     background: var(--section);
     color: var(--ink);
-    font-size: var(--fs-xs);
-    line-height: 1.45;
-    padding-block: 10px;
+    font-size: var(--fs-sm);
     text-align: center;
+  }
+  .announce p {
+    margin: 0;
+    padding: 10px 20px;
   }
   .announce a {
     font-weight: 600;
@@ -88,24 +268,39 @@ const signIn = `${site.brand.appUrl}/signin`
   }
   @media (min-width: 640px) {
     .header {
-      padding: 16px 20px 0;
+      padding: 14px 20px 0;
     }
   }
   .bar {
     position: relative;
-    max-width: 1100px;
+    max-width: 1160px;
     margin-inline: auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 6px 6px 6px 14px;
+    padding: 7px 7px 7px 16px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.84);
+    background: rgba(255, 255, 255, 0.9);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
     border: 1px solid #f1e7e0;
     box-shadow: 0 12px 34px rgba(35, 24, 21, 0.07);
+    transition: padding 0.25s var(--ease-out);
+  }
+  /* After a little scroll the name folds into the mark and the bar gets smaller (board HeaderStates). */
+  .bar :global(.wordmark) {
+    max-width: 200px;
+    transition:
+      max-width 0.25s var(--ease-out),
+      opacity 0.2s var(--ease-out);
+  }
+  .is-scrolled .bar {
+    padding-block: 4px;
+  }
+  .is-scrolled .bar :global(.wordmark) {
+    max-width: 0;
+    opacity: 0;
   }
   .nav ul {
     display: flex;
@@ -113,23 +308,34 @@ const signIn = `${site.brand.appUrl}/signin`
     margin: 0;
     padding: 0;
   }
-  .nav a {
+  .nav-btn,
+  .nav-link {
     display: inline-flex;
     align-items: center;
+    gap: 4px;
     min-height: 44px;
     padding: 0 14px;
+    border: 0;
     border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
     font-size: var(--fs-sm);
     font-weight: 500;
     text-decoration: none;
+    cursor: pointer;
     transition: background-color 0.2s var(--ease-out);
   }
-  .nav a:hover,
-  .nav a[aria-current='page'] {
+  .nav-btn:hover,
+  .nav-link:hover,
+  .nav-btn[aria-expanded='true'] {
     background: var(--surface-2);
   }
-  .menu-signin {
-    display: none;
+  .nav-btn :global(svg) {
+    transition: transform 0.2s var(--ease-out);
+  }
+  .nav-btn[aria-expanded='true'] :global(svg) {
+    transform: rotate(180deg);
   }
   .actions {
     display: flex;
@@ -166,45 +372,181 @@ const signIn = `${site.brand.appUrl}/signin`
   .menu-btn :global(.i-close) {
     display: none;
   }
-  .open .menu-btn :global(.i-close) {
+  .menu-open .menu-btn :global(.i-close) {
     display: block;
   }
-  .open .menu-btn :global(.i-open) {
+  .menu-open .menu-btn :global(.i-open) {
     display: none;
   }
 
+  .panel {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    top: calc(100% + 8px);
+    max-width: 1160px;
+    margin-inline: auto;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: var(--white);
+    box-shadow: var(--shadow-float);
+    animation: panel-in 0.15s var(--ease-out);
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  .panel-in {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+    align-items: start;
+    padding: 26px 28px;
+  }
+  .panel-label {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .panel-links {
+    display: grid;
+    margin: 0;
+    padding: 0;
+  }
+  .panel-links a {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    color: var(--ink);
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .panel-links a:hover {
+    color: var(--primary);
+  }
+  .panel-newest {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 12px;
+    border-radius: 22px;
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .panel-newest > span:last-child {
+    display: grid;
+    gap: 4px;
+    font-size: var(--fs-sm);
+  }
+  .panel-cover {
+    position: relative;
+    flex: 0 0 auto;
+    width: 74px;
+    aspect-ratio: 393 / 852;
+    overflow: hidden;
+    border-radius: 12px;
+  }
+  .tag-new {
+    justify-self: start;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--peach);
+    color: #7a3a10;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .panel-all {
+    justify-self: start;
+    margin-top: 14px;
+  }
+  .plans-in {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .plans-in .panel-all {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+  .panel-plans {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+  }
+  .panel-plans a {
+    display: grid;
+    gap: 4px;
+    height: 100%;
+    padding: 16px 18px;
+    border-radius: 22px;
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .panel-plans a:hover {
+    background: var(--surface-2);
+  }
+  .panel-plans strong {
+    font-size: 19px;
+    font-weight: 600;
+  }
+  .panel-offer {
+    display: grid;
+    gap: 4px;
+    padding: 16px 18px;
+    border-radius: 22px;
+    background: #fff6ef;
+  }
+  .panel-offer-time {
+    color: var(--primary);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .phone-menu {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: calc(100% + 8px);
+    max-height: calc(100dvh - 120px);
+    overflow: auto;
+    padding: 18px 20px 20px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--white);
+    box-shadow: var(--shadow-float);
+  }
+  .phone-menu .panel-label:not(:first-child) {
+    margin-top: 14px;
+  }
+  .phone-start {
+    width: 100%;
+    margin-top: 16px;
+  }
+
   @media (max-width: 899px) {
-    .signin {
+    .signin,
+    .nav,
+    .panel {
       display: none;
     }
     .menu-btn {
       display: inline-flex;
     }
-    .nav {
-      display: none;
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: calc(100% + 8px);
-      padding: 10px;
-      border-radius: 24px;
-      background: var(--white);
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow-float);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar,
+    .bar :global(.wordmark),
+    .nav-btn :global(svg) {
+      transition: none;
     }
-    .open .nav {
-      display: block;
-    }
-    .nav ul {
-      flex-direction: column;
-    }
-    .nav a {
-      width: 100%;
-      min-height: 48px;
-      font-size: var(--fs-md);
-    }
-    .menu-signin {
-      display: block;
+    .panel {
+      animation: none;
     }
   }
 </style>

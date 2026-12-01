@@ -1,5 +1,5 @@
-import { countdown } from '@linksmyevent/content'
-import { countdownText } from '../lib/offer'
+import { countdown } from '@linksmyevent/content/countdown'
+import { countdownText } from '../lib/countdown'
 
 /**
  * The offer bar and pop-up (build roadmap Part 3): the countdowns tick each second and both remove themselves
@@ -61,8 +61,8 @@ export function initOffer() {
       clearInterval(timer)
       return
     }
-    const text = bar?.querySelector('[data-countdown]')
-    if (text) text.textContent = countdownText(left)
+    // The bar's countdown and the Plans menu's (header) read the same.
+    for (const text of document.querySelectorAll('[data-countdown]')) text.textContent = countdownText(left)
     for (const unit of ['days', 'hours', 'minutes', 'seconds'] as const) {
       const box = pop?.querySelector(`[data-cd="${unit}"]`)
       if (box) box.textContent = two(left[unit])

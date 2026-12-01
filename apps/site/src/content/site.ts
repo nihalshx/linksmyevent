@@ -510,36 +510,43 @@ export const site = {
   },
 
   footer: {
-    heading: 'We’d love to help you plan the celebration.',
+    line: 'One beautiful link for every celebration.',
     writeToUs: 'Write to us',
     columns: [
       {
-        title: 'Product',
+        title: 'Designs',
         links: [
-          { label: 'Features', href: '/#functions' },
-          { label: 'Designs', href: '/templates' },
-          { label: 'Pricing', href: '/pricing' },
+          { label: 'All designs', href: '/templates' },
+          { label: 'Weddings', href: '/templates?occasion=wedding' },
+          { label: 'Engagements', href: '/templates?occasion=engagement' },
+          { label: 'Birthdays', href: '/templates?occasion=birthday' },
+          { label: 'Festivals', href: '/templates?occasion=festive' },
         ],
       },
       {
-        title: 'Celebrations',
+        title: 'Plans',
         links: [
-          { label: 'Weddings', href: '/templates' },
-          { label: 'Engagements', href: '/templates' },
-          { label: 'Festivals', href: '/templates' },
+          { label: 'Pricing', href: '/pricing' },
+          { label: 'Paying and plans', href: '/pricing#paying' },
+        ],
+      },
+      {
+        title: 'Help',
+        links: [
+          { label: 'How it works', href: '/#how' },
+          { label: 'Questions', href: '/#questions' },
+          { label: 'Contact', href: '/contact' },
         ],
       },
       {
         title: 'Company',
         links: [
-          { label: 'Contact', href: '/contact' },
           { label: 'Privacy', href: '/privacy' },
           { label: 'Terms', href: '/terms' },
         ],
       },
     ],
-    note: 'Made in India for celebrations everywhere.',
-    rights: 'All rights reserved.',
+    note: 'Prices in Indian rupees.',
   },
 } as const
 

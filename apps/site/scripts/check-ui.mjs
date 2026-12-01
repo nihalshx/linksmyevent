@@ -197,7 +197,7 @@ check('design-page', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
   await page.goto(BASE + '/templates/celeste', { waitUntil: 'load' })
   if ((await page.locator('h1').textContent())?.trim() !== 'Céleste') fail('design-page', 'h1 is not Céleste')
-  if (!(await page.getByText('Plus', { exact: true }).first().isVisible()))
+  if (!(await page.locator('main').getByText('Plus', { exact: true }).first().isVisible()))
     fail('design-page', 'no Plus label')
   const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' })
   for (const name of ['Home', 'Designs'])
@@ -222,7 +222,7 @@ check('design-page', async () => {
   if (!(await page.locator('a[href="/templates/simple"]').count()))
     fail('design-page', 'no link to another design')
   await page.goto(BASE + '/templates/simple', { waitUntil: 'load' })
-  if (!(await page.getByText('Free', { exact: true }).first().isVisible()))
+  if (!(await page.locator('main').getByText('Free', { exact: true }).first().isVisible()))
     fail('design-page', 'Simple has no Free label')
   const useSimple = await page.getByRole('link', { name: 'Use it' }).first().getAttribute('href')
   if (!useSimple?.endsWith('/signup?design=starter'))
@@ -428,6 +428,86 @@ check('offer-ended', async () => {
   } finally {
     seedOffers(null)
   }
+})
+
+// ---------------------------------------------------------------- header and footer (build roadmap Part 3)
+check('header-menus', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  for (const [name, link] of [
+    ['Designs', 'Weddings'],
+    ['Plans', 'Compare plans'],
+    ['Help', 'How it works'],
+  ]) {
+    const btn = nav.getByRole('button', { name })
+    await btn.focus()
+    await page.keyboard.press('Enter')
+    const panel = page.locator(`#${await btn.getAttribute('aria-controls')}`)
+    if ((await btn.getAttribute('aria-expanded')) !== 'true')
+      fail('header-menus', `${name} is not marked open`)
+    if (!(await panel.getByRole('link', { name: link }).first().isVisible()))
+      fail('header-menus', `${name} has no "${link}"`)
+    await page.keyboard.press('Escape')
+    if (await panel.isVisible()) fail('header-menus', `Escape does not close ${name}`)
+    if (!(await btn.evaluate((b) => b === document.activeElement)))
+      fail('header-menus', `focus did not return to ${name}`)
+  }
+  // With a mouse: moving onto the button opens the menu, and the click that follows keeps it open.
+  const designs = nav.getByRole('button', { name: 'Designs' })
+  await designs.click()
+  await page.waitForTimeout(200)
+  if (!(await page.locator('#menu-designs').isVisible()))
+    fail('header-menus', 'a click on Designs leaves its menu closed')
+  await page.close()
+})
+
+check('header-shrink', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  const name = page.locator('header [data-part="my"]').first()
+  if (!(await name.isVisible())) fail('header-shrink', 'no name at the top')
+  await page.mouse.wheel(0, 600)
+  await page.waitForTimeout(600)
+  const width = await page
+    .locator('header .wordmark')
+    .first()
+    .evaluate((w) => w.getBoundingClientRect().width)
+  if (width > 2) fail('header-shrink', `the name is still ${width}px wide after scrolling`)
+  await page.close()
+})
+
+check('phone-menu', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  const btn = page.getByRole('button', { name: 'Menu' })
+  await btn.click()
+  const menu = page.locator(`#${await btn.getAttribute('aria-controls')}`)
+  if (!(await menu.getByRole('link', { name: 'Pricing' }).isVisible()))
+    fail('phone-menu', 'the menu has no Pricing link')
+  await page.keyboard.press('Escape')
+  if (await menu.isVisible()) fail('phone-menu', 'Escape does not close the menu')
+  if (!(await btn.evaluate((b) => b === document.activeElement)))
+    fail('phone-menu', 'focus did not return to Menu')
+  await page.close()
+})
+
+check('footer', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  const footer = page.locator('footer').last()
+  const bg = await footer.evaluate((f) => getComputedStyle(f).backgroundColor)
+  if (bg !== 'rgb(35, 24, 21)') fail('footer', `the footer is ${bg}, not ink`)
+  const fill = await footer.locator('[data-part="links"]').first().getAttribute('fill')
+  if (fill !== '#FFFFFF') fail('footer', `the name in the footer is ${fill}, not white`)
+  const hrefs = await footer
+    .locator('a[href^="/"]')
+    .evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute('href')))])
+  for (const href of hrefs) {
+    const res = await fetch(BASE + href.split('#')[0])
+    if (res.status >= 400) fail('footer', `${href} answers ${res.status}`)
+  }
+  await page.close()
 })
 
 /** The name next to the logo is the drawn wordmark (owner, 30 Nov 2026): paths, never the Fraunces font. */

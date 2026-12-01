@@ -1,6 +1,11 @@
 ---
+/**
+ * The website's footer (board SaasHome2, round 3): dark ink, the logo and name in white, one line, link columns
+ * and the email. Only links to pages that exist; ideas, reviews and our story arrive with their pages (Part 7).
+ * No social or WhatsApp links here (owner, 30 Nov 2026); Help in the header keeps the email.
+ */
 import { site } from '../content/site'
-import Wordmark from './Wordmark.astro'
+import Logo from './Logo.astro'
 
 const f = site.footer
 const year = new Date().getFullYear()
@@ -8,11 +13,12 @@ const year = new Date().getFullYear()
 
 <footer class="footer">
   <div class="container top">
-    <div class="hello">
-      <p class="heading">{f.heading}</p>
-      <div class="mail">
-        <a class="round" href={`mailto:${site.brand.email}`} aria-label={f.writeToUs}>
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+    <div class="brand">
+      <Logo link wordmark tone="dark" size={40} />
+      <p class="line">{f.line}</p>
+      <a class="email" href={`mailto:${site.brand.email}`}>
+        <span class="round" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24">
             <path
               d="M7 17L17 7M9 7h8v8"
               fill="none"
@@ -22,11 +28,12 @@ const year = new Date().getFullYear()
               stroke-linejoin="round"
             ></path>
           </svg>
-        </a>
-        <a class="email" href={`mailto:${site.brand.email}`}>
+        </span>
+        <span>
+          <span class="sr-only">{f.writeToUs}: </span>
           {site.brand.email}
-        </a>
-      </div>
+        </span>
+      </a>
     </div>
     <div class="cols">
       {f.columns.map((c) => (
@@ -43,124 +50,114 @@ const year = new Date().getFullYear()
       ))}
     </div>
   </div>
-  <div class="container sign" aria-hidden="true">
-    <img
-      src="/brand/me-logo-toplight-loop.svg"
-      alt=""
-      width="190"
-      height="110"
-      loading="lazy"
-      decoding="async"
-    />
-    <p class="word" role="img" aria-label="Linksmyevent">
-      <Wordmark />
-    </p>
-  </div>
   <p class="container rights">
-    © {year} {site.brand.name}. {f.rights} {f.note}
+    © {year} {site.brand.name} · {f.note}
   </p>
 </footer>
 
 <style>
   .footer {
-    overflow: hidden;
-    padding: 72px 0 32px;
-    background: var(--white);
+    padding: 64px 0 28px;
+    background: var(--ink);
+    color: #f4eee9;
   }
   .top {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 40px;
-    padding-bottom: 48px;
-    border-bottom: 1px solid var(--line);
+    gap: 40px 56px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   }
-  .hello {
-    flex: 1 1 360px;
+  .brand {
+    flex: 1 1 300px;
     min-width: 0;
+    display: grid;
+    gap: 18px;
+    align-content: start;
   }
-  .heading {
-    font-size: clamp(1.6rem, 1.2rem + 1.4vw, 1.875rem);
+  .brand :global(a) {
+    color: inherit;
+  }
+  .line {
+    margin: 0;
+    max-width: 16em;
+    font-size: clamp(1.4rem, 1.1rem + 1vw, 1.75rem);
     line-height: 1.2;
     font-weight: 500;
-    letter-spacing: -0.03em;
-    max-width: 14em;
+    letter-spacing: -0.035em;
+    color: var(--white);
   }
-  .mail {
-    display: flex;
+  .email {
+    justify-self: start;
+    display: inline-flex;
     align-items: center;
-    gap: 16px;
-    margin-top: 26px;
+    gap: 12px;
+    min-height: 48px;
+    color: var(--white);
+    font-weight: 500;
+    text-decoration: none;
+    overflow-wrap: anywhere;
   }
   .round {
-    width: 64px;
-    height: 64px;
+    width: 44px;
+    height: 44px;
     flex: none;
     border-radius: 50%;
-    background: var(--primary);
-    color: var(--white);
+    background: var(--accent);
+    color: var(--ink);
     display: flex;
     align-items: center;
     justify-content: center;
-    transition:
-      transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1),
-      background-color 0.2s;
+    transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
   }
-  .round:hover {
-    background: var(--primary-hover);
-    transform: rotate(-45deg) scale(1.06);
+  .email:hover .round {
+    transform: rotate(-45deg);
   }
-  .email {
-    font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
-    font-weight: 500;
-    overflow-wrap: anywhere;
+  .email:hover > span:last-child {
+    text-decoration: underline;
   }
   .cols {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 28px 56px;
   }
+  @media (min-width: 900px) {
+    .cols {
+      grid-template-columns: repeat(4, auto);
+    }
+  }
   .cols h2 {
+    margin-bottom: 6px;
+    color: #ffc58f;
     font-size: var(--fs-sm);
     font-weight: 600;
     letter-spacing: 0;
-    margin-bottom: 6px;
+  }
+  .cols ul {
+    margin: 0;
+    padding: 0;
   }
   .cols a {
     display: inline-flex;
     align-items: center;
     min-height: 40px;
+    color: #e9ddd5;
     font-size: var(--fs-sm);
-    color: var(--muted);
     text-decoration: none;
   }
   .cols a:hover {
-    color: var(--primary);
-  }
-  .sign {
-    margin-top: 40px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-  .sign img {
-    width: clamp(120px, 14vw, 190px);
-    height: auto;
-    margin-bottom: 8px;
-  }
-  .word {
-    margin: 0;
-    line-height: 0;
-  }
-  .word :global(.wordmark) {
-    display: block;
-    width: min(88vw, 72rem);
-    height: auto;
+    color: var(--white);
+    text-decoration: underline;
   }
   .rights {
-    margin-top: 28px;
-    text-align: center;
+    margin: 24px auto 0;
+    color: #cbbcb3;
     font-size: var(--fs-xs);
-    color: var(--muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .round {
+      transition: none;
+    }
   }
 </style>

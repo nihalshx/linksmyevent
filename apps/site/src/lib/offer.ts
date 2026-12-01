@@ -1,12 +1,7 @@
-import type { countdown } from '@linksmyevent/content'
 import { offerEnd, offerPricePaise, type Offer } from '@linksmyevent/content'
 import { site } from '../content/site'
 
-/** "3d 14:22:09": the offer bar's countdown (build roadmap Part 3). */
-export function countdownText(parts: NonNullable<ReturnType<typeof countdown>>) {
-  const two = (n: number) => String(n).padStart(2, '0')
-  return `${parts.days}d ${two(parts.hours)}:${two(parts.minutes)}:${two(parts.seconds)}`
-}
+export { countdownText } from './countdown'
 
 /** When the offer stops, as an ISO time (ended early, or its end). */
 export const offerEndIso = (o: Offer) => new Date(offerEnd(o)).toISOString()
