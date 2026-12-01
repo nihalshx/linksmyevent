@@ -1,0 +1,102 @@
+---
+/**
+ * Stickers around a section (board SaasHome2, round 3). Admin picks which stickers; where they sit is fixed
+ * here, so a sticker can never land on the words (owner, 30 Nov 2026). They float gently and stand still for
+ * visitors who ask for less motion. Decorative only: drawn as backgrounds, so a missing one shows nothing,
+ * and the wide-only slots load nothing on phones.
+ *
+ * Each slot has a place on the wide stage (640 × 740 around the hero phone) and, for the first four, a smaller
+ * place on the phone stage (350 × 600). Slots without a phone place hide on phones.
+ */
+import { siteMediaUrl } from '../../lib/media'
+
+interface Slot {
+  /** Wide stage: left, top and width in px, tilt in degrees. */
+  wide: [number, number, number, number]
+  /** Phone stage, or null to hide on phones. */
+  phone: [number, number, number, number] | null
+  /** Float delay in seconds (negative starts mid-float, so they don't move together). */
+  delay: number
+}
+
+const SLOTS: Record<'hero', readonly Slot[]> = {
+  hero: [
+    { wide: [30, 40, 120, -8], phone: [-12, 20, 70, -8], delay: 0 },
+    { wide: [430, 0, 200, 0], phone: [236, 0, 120, 0], delay: -4 },
+    { wide: [0, 270, 130, -10], phone: [-16, 250, 80, -10], delay: -2 },
+    { wide: [520, 230, 105, 6], phone: [292, 210, 58, 6], delay: -5 },
+    { wide: [-10, 480, 160, 0], phone: null, delay: -3 },
+    { wide: [450, 500, 190, -3], phone: null, delay: -1 },
+    { wide: [100, 640, 100, 4], phone: null, delay: -2 },
+  ],
+}
+
+interface Props {
+  place: keyof typeof SLOTS
+  /** Sticker ids in admin's order; extra ones beyond the slots are left out. */
+  ids: readonly string[]
+  apiOrigin?: string
+}
+const { place, ids, apiOrigin } = Astro.props
+const shown = apiOrigin ? ids.slice(0, SLOTS[place].length) : []
+const vars = (s: Slot) => {
+  const [x, y, w, r] = s.wide
+  const [px, py, pw, pr] = s.phone ?? [0, 0, 0, 0]
+  return `--x:${x}px;--y:${y}px;--w:${w}px;--r:${r}deg;--px:${px}px;--py:${py}px;--pw:${pw}px;--pr:${pr}deg;--d:${s.delay}s`
+}
+---
+
+{shown.map((id, i) => {
+  const slot = SLOTS[place][i]!
+  return (
+    <span
+      class:list={['st', { 'st-wide-only': !slot.phone }]}
+      style={`${vars(slot)};background-image:url(${siteMediaUrl(apiOrigin!, id, 'sticker.webp')})`}
+      data-sticker
+      aria-hidden="true"
+    />
+  )
+})}
+
+<style>
+  .st {
+    position: absolute;
+    z-index: 4;
+    left: var(--px);
+    top: var(--py);
+    width: var(--pw);
+    aspect-ratio: 1;
+    pointer-events: none;
+    background: center / contain no-repeat;
+    transform: rotate(var(--pr));
+    filter: drop-shadow(0 12px 18px rgba(35, 24, 21, 0.14));
+  }
+  .st-wide-only {
+    display: none;
+  }
+  @media (min-width: 720px) {
+    .st {
+      left: var(--x);
+      top: var(--y);
+      width: var(--w);
+      transform: rotate(var(--r));
+    }
+    .st-wide-only {
+      display: block;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .st {
+      animation: st-float 7s ease-in-out var(--d) infinite;
+    }
+    @keyframes st-float {
+      0%,
+      100% {
+        translate: 0 0;
+      }
+      50% {
+        translate: 0 -10px;
+      }
+    }
+  }
+</style>

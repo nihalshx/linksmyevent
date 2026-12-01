@@ -73,17 +73,6 @@ describe('designs (fresh start: the new designs are added as they are built)', (
     expect(() => templateById('nope')).toThrow()
   })
 
-  it('shows sample pages in the hero phones, not designs', () => {
-    expect(site.hero.phones).toHaveLength(3)
-    for (const phone of site.hero.phones) {
-      expect(phone.sample.kicker).toBeTruthy()
-      expect(phone.sample.names).toBeTruthy()
-      expect(phone.sample.date).toBeTruthy()
-      expect(phone.sample.button).toBe('Will you come?')
-      expect(phone).not.toHaveProperty('template')
-    }
-  })
-
   it('has words for the gallery while there are no designs yet', () => {
     const empty = site.templatesPage.empty
     expect(empty.heading).toBe('New designs are on the way')

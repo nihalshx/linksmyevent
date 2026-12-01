@@ -91,8 +91,9 @@ check('no-sideways-scroll', async () => {
 check('home-hero', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await page.goto(BASE + '/', { waitUntil: 'load' })
-  const samples = await page.locator('[data-hero-phone] .sample').count()
-  if (samples !== 3) fail('home-hero', `expected 3 sample pages in the hero phones, saw ${samples}`)
+  const screens = await page.locator('[data-hero-phone] [data-auto-screens] > .scr').count()
+  if (screens !== 5) fail('home-hero', `expected the hero phone to play 5 screens, saw ${screens}`)
+  if (await page.locator('[data-sticker]').count()) fail('home-hero', 'stickers show with none chosen')
   // The design showcase comes back when new designs are added (site.showcase.tabs).
   if (await page.locator('#designs').count()) fail('home-hero', 'the design showcase shows with no designs')
   await page.close()
@@ -332,6 +333,105 @@ for (const [label, viewport] of [
       fail(`smooth-${label}`, `${r.gaps.length} frame gap(s) over 50 ms, worst ${r.worstGap.toFixed(0)} ms`)
   })
 }
+
+// ---------------------------------------------------------------- hero (build roadmap Part 3, Task 4)
+const siteDirHero = new URL('..', import.meta.url).pathname
+/** Publish website settings into the preview's local KV (`site:published`), or remove them. */
+function seedPublished(settings) {
+  const args = settings
+    ? [
+        'kv',
+        'key',
+        'put',
+        '--local',
+        '--binding',
+        'SITE_KV',
+        'site:published',
+        JSON.stringify({ version: 1, settings, publishedAt: new Date().toISOString() }),
+      ]
+    : ['kv', 'key', 'delete', '--local', '--binding', 'SITE_KV', 'site:published']
+  execFileSync('pnpm', ['exec', 'wrangler', ...args], { cwd: siteDirHero, stdio: 'ignore' })
+}
+const review = (id, stars, verified = true) => ({
+  id,
+  names: 'A & B',
+  stars,
+  quote: 'Lovely.',
+  pageUrl: null,
+  verified,
+})
+const heroWith = (stickers) => ({
+  home: { sections: [{ id: 'hero', shown: true, words: {}, photos: [], video: null, stickers }] },
+})
+const overlaps = (a, b) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+
+check('hero-rating', async () => {
+  seedPublished(null)
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  if (await page.locator('[data-rating]').count()) fail('hero-rating', 'a rating line shows with no reviews')
+  seedPublished({ reviews: [review('a', 5), review('b', 4), review('c', 1, false)] })
+  try {
+    await page.reload({ waitUntil: 'load' })
+    const text =
+      (await page
+        .locator('[data-rating]')
+        .textContent()
+        .catch(() => '')) ?? ''
+    if (!text.replace(/\s+/g, ' ').includes('4.5 from 2 reviews'))
+      fail('hero-rating', `the rating line reads "${text.trim()}", not "4.5 from 2 reviews"`)
+  } finally {
+    seedPublished(null)
+    await page.close()
+  }
+})
+
+check('hero-stickers', async () => {
+  seedPublished(heroWith(['med_a', 'med_b', 'med_c', 'med_d', 'med_e', 'med_f', 'med_g']))
+  try {
+    for (const [width, want] of [
+      [1280, 7],
+      [390, 4],
+    ]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } })
+      await page.goto(BASE + '/', { waitUntil: 'load' })
+      const slots = page.locator('[data-sticker]')
+      const boxes = []
+      for (let i = 0; i < (await slots.count()); i++) {
+        if (await slots.nth(i).isVisible()) boxes.push(await slots.nth(i).boundingBox())
+      }
+      if (boxes.length !== want)
+        fail('hero-stickers', `${boxes.length} stickers show at ${width}px, not ${want}`)
+      const h1 = await page.locator('h1').boundingBox()
+      if (boxes.some((b) => b && h1 && overlaps(b, h1)))
+        fail('hero-stickers', `a sticker covers the headline at ${width}px`)
+      await page.close()
+    }
+  } finally {
+    seedPublished(null)
+  }
+})
+
+check('hero-phone-motion', async () => {
+  for (const reduced of [false, true]) {
+    const ctx = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      reducedMotion: reduced ? 'reduce' : 'no-preference',
+    })
+    const page = await ctx.newPage()
+    await page.goto(BASE + '/', { waitUntil: 'load' })
+    await page.waitForTimeout(4200)
+    const moved = await page
+      .locator('[data-auto-screens]')
+      .evaluate((el) => el.getBoundingClientRect().top !== el.parentElement.getBoundingClientRect().top)
+      .catch(() => null)
+    if (moved === null) fail('hero-phone-motion', 'no playing phone in the hero')
+    else if (reduced && moved) fail('hero-phone-motion', 'the phone screen moves with reduced motion')
+    else if (!reduced && !moved) fail('hero-phone-motion', 'the phone screen does not play')
+    await ctx.close()
+  }
+})
 
 // ---------------------------------------------------------------- offers (build roadmap Part 3)
 // The preview reads the site's local KV (apps/site/.wrangler/state): seed an offer, or remove it.

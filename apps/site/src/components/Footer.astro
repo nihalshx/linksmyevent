@@ -5,7 +5,7 @@
  * No social or WhatsApp links here (owner, 30 Nov 2026); Help in the header keeps the email.
  */
 import { site } from '../content/site'
-import Logo from './Logo.astro'
+import Wordmark from './Wordmark.astro'
 
 const f = site.footer
 const year = new Date().getFullYear()
@@ -14,7 +14,11 @@ const year = new Date().getFullYear()
 <footer class="footer">
   <div class="container top">
     <div class="brand">
-      <Logo link wordmark tone="dark" size={40} />
+      <a class="home" href="/" aria-label="Linksmyevent home">
+        <!-- The mark from the favicon the browser already has, instead of drawing it inline again. -->
+        <img src="/favicon.svg" alt="" width="70" height="40" loading="lazy" decoding="async" />
+        <Wordmark height={24} tone="dark" />
+      </a>
       <p class="line">{f.line}</p>
       <a class="email" href={`mailto:${site.brand.email}`}>
         <span class="round" aria-hidden="true">
@@ -76,8 +80,15 @@ const year = new Date().getFullYear()
     gap: 18px;
     align-content: start;
   }
-  .brand :global(a) {
-    color: inherit;
+  .home {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+  .home img {
+    object-fit: cover;
   }
   .line {
     margin: 0;

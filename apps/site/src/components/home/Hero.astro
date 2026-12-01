@@ -1,127 +1,154 @@
 ---
+/**
+ * The split hero (boards SaasHome2 and SaasHome2Mobile, round 3): the rating line (real reviews only), the
+ * headline with its pill and function icons, the words, the button and "Compare plans" on the left; on the
+ * right one phone playing a sample page, with admin's stickers in fixed slots around it. On phones: the words,
+ * then the phone, with the first four stickers, smaller.
+ * Every word comes from the website settings (golden rule 10); the rating line hides until there are verified
+ * reviews, and the couples number until admin enters a real one.
+ */
+import { ratingLine, type HomeSection, type SiteSettings } from '@linksmyevent/content'
 import { site } from '../../content/site'
 import { heroLines } from '../../lib/settings'
-import RealPhone from '../RealPhone.astro'
-import SampleCover from '../SampleCover.astro'
+import AutoPhone from './AutoPhone.astro'
+import Stickers from './Stickers.astro'
 
 interface Props {
-  /** The hero's words from the website settings (build roadmap Part 2): label, headline, sub, button. */
-  words?: Record<string, string>
+  section: HomeSection
+  settings: SiteSettings
+  apiOrigin?: string
 }
-const { words: w = {} } = Astro.props
-const h = {
-  ...site.hero,
-  tag: w.label || site.hero.tag,
-  headline: w.headline ? heroLines(w.headline) : site.hero.headline,
-  sub: w.sub || site.hero.sub,
-  primary: w.button || site.hero.primary,
-}
+const { section, settings, apiOrigin } = Astro.props
+const w = section.words
+const lines = heroLines(w.headline ?? '')
+const rating = ratingLine(settings.reviews)
+const couples = settings.stats.couples
+/** "from 2 reviews · 2,400 couples", built here so formatting can never split a word. */
+const ratingWords = rating
+  ? [
+      `from ${rating.count} review${rating.count === 1 ? '' : 's'}`,
+      couples ? `${couples.toLocaleString('en-IN')} couples` : '',
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  : ''
+const star = 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z'
 let wi = 0
-const words = (line: string) => line.split(' ').map((w) => ({ w, i: wi++ }))
+const words = (line: string) =>
+  line
+    .split(' ')
+    .filter(Boolean)
+    .map((text) => ({ text, i: wi++ }))
 ---
 
 <section class="hero" aria-labelledby="hero-h">
-  <div class="glow" aria-hidden="true"></div>
-  <div class="grid-bg" aria-hidden="true"></div>
-  <div class="container head">
-    <div class="title">
-      <span class="tag tag-a" data-hero-pop>
-        {h.tag}
-      </span>
+  <div class="hero-in">
+    <div class="copy">
+      {rating && (
+        <p class="rating rise" data-rating>
+          <span class="stars" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map(() => (
+              <svg width="16" height="16" viewBox="0 0 24 24">
+                <path d={star} fill="#E8961E" />
+              </svg>
+            ))}
+          </span>
+          <span>
+            <strong>{rating.average.toFixed(1)}</strong> {ratingWords}
+          </span>
+        </p>
+      )}
+      {w.label && <p class="label rise">{w.label}</p>}
       <h1 id="hero-h">
         <span class="line">
-          {words(h.headline[0]).map(({ w, i }) => (
+          {words(lines[0]).map(({ text, i }) => (
             <span class="w" style={`--i:${i}`}>
-              {w}
+              {text}
             </span>
           ))}
-          <span class="dots" data-hero-pop aria-hidden="true">
-            <i></i>
-            <i></i>
-            <i></i>
+          {lines[1] && (
+            <span class="dots pop" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          )}
+        </span>
+        {lines[1] && (
+          <span class="line">
+            {words(lines[1]).map(({ text, i }) => (
+              <span class="w" style={`--i:${i}`}>
+                {text}
+              </span>
+            ))}
           </span>
-        </span>
-        <span class="line">
-          {words(h.headline[1]).map(({ w, i }) => (
-            <span class="w" style={`--i:${i}`}>
-              {w}
+        )}
+        {lines[2] && (
+          <span class="line">
+            {words(lines[2]).map(({ text, i }) => (
+              <span class="w" style={`--i:${i}`}>
+                {text}
+              </span>
+            ))}
+            <span class="icons pop" aria-hidden="true">
+              <span class="ic ic-1">
+                <svg viewBox="0 0 16 16">
+                  <circle cx="6" cy="9.5" r="3.8" fill="none" stroke="#231815" stroke-width="1.6" />
+                  <circle cx="10.4" cy="9.5" r="3.8" fill="none" stroke="#231815" stroke-width="1.6" />
+                  <path d="M4.6 4.6L6 2.6l1.4 2z" fill="#231815" />
+                </svg>
+              </span>
+              <span class="ic ic-2">
+                <svg viewBox="0 0 16 16">
+                  <path
+                    d="M6 12V3.2l7-1.6v8.8"
+                    fill="none"
+                    stroke="#231815"
+                    stroke-width="1.6"
+                    stroke-linejoin="round"
+                  />
+                  <circle cx="4.4" cy="12" r="1.9" fill="#231815" />
+                  <circle cx="11.4" cy="10.4" r="1.9" fill="#231815" />
+                </svg>
+              </span>
+              <span class="ic ic-3">
+                <svg viewBox="0 0 16 16">
+                  <path
+                    d="M8 13.6S2.4 10.1 2.4 6.2a2.8 2.8 0 0 1 5.6-1.3 2.8 2.8 0 0 1 5.6 1.3c0 3.9-5.6 7.4-5.6 7.4z"
+                    fill="#231815"
+                  />
+                </svg>
+              </span>
             </span>
-          ))}
-        </span>
-        <span class="line">
-          {words(h.headline[2]).map(({ w, i }) => (
-            <span class="w" style={`--i:${i}`}>
-              {w}
-            </span>
-          ))}
-          <span class="icons" data-hero-pop aria-hidden="true">
-            <span class="ic ic-y">
-              <svg viewBox="0 0 100 100">
-                <g fill="#B26B00">
-                  <circle cx="50" cy="24" r="14"></circle>
-                  <circle cx="50" cy="24" r="14" transform="rotate(72 50 50)"></circle>
-                  <circle cx="50" cy="24" r="14" transform="rotate(144 50 50)"></circle>
-                  <circle cx="50" cy="24" r="14" transform="rotate(216 50 50)"></circle>
-                  <circle cx="50" cy="24" r="14" transform="rotate(288 50 50)"></circle>
-                </g>
-              </svg>
-            </span>
-            <span class="ic ic-g">
-              <svg viewBox="0 0 120 70">
-                <path
-                  d="M60 64C30 64 14 44 14 26 14 14 24 6 34 6c12 0 18 10 26 18 8-8 14-18 26-18 10 0 20 8 20 20 0 18-16 38-46 38z"
-                  fill="none"
-                  stroke="#2F5A26"
-                  stroke-width="7"
-                ></path>
-              </svg>
-            </span>
-            <span class="ic ic-p">
-              <svg viewBox="0 0 16 16">
-                <path d="M6 12V3l7-1.5V10" fill="none" stroke="#7A2440" stroke-width="1.8"></path>
-                <circle cx="4.5" cy="12" r="2.2" fill="#7A2440"></circle>
-                <circle cx="11.5" cy="10" r="2.2" fill="#7A2440"></circle>
-              </svg>
-            </span>
+            {words(lines[3]).map(({ text, i }) => (
+              <span class="w" style={`--i:${i}`}>
+                {text}
+              </span>
+            ))}
           </span>
-          {words(h.headline[3]).map(({ w, i }) => (
-            <span class="w" style={`--i:${i}`}>
-              {w}
-            </span>
-          ))}
-        </span>
+        )}
       </h1>
-      <span class="tag tag-b" data-hero-pop>
-        {h.tag2}
-      </span>
-    </div>
-    <p class="sub" data-hero-rise>
-      {h.sub}
-    </p>
-    <div class="ctas" data-hero-rise>
-      <a class="btn btn-primary btn-lg" href={`${site.brand.appUrl}/signup`}>
-        {h.primary}
-      </a>
-      <a class="btn btn-ghost btn-lg" href="#demo">
-        {h.secondary}
-      </a>
-    </div>
-  </div>
-  <div class="stage" data-hero-stage>
-    {h.phones.map((p, i) => (
-      <div class:list={['spot', `spot-${p.kind}`]} data-hero-phone>
-        <RealPhone
-          kind={p.kind}
-          width={p.kind === 'front' ? 300 : p.kind === 'tilt-left' ? 330 : 352}
-          label={p.sample.label}
-          bg="#FFF1E6"
-          fg="#231815"
-          priority={i === 1}
-        >
-          <SampleCover {...p.sample} />
-        </RealPhone>
+      {w.sub && <p class="sub rise">{w.sub}</p>}
+      <div class="ctas rise">
+        <a class="btn btn-primary btn-lg start" href={`${site.brand.appUrl}/signup`}>
+          {w.button || site.cta.primary}
+        </a>
+        <p class="line-small">
+          {w.line && <>{w.line} · </>}
+          <a href="/pricing">Compare plans</a>
+        </p>
       </div>
-    ))}
+    </div>
+
+    <div class="stage">
+      <div class="stage-in">
+        <div class="glow" aria-hidden="true"></div>
+        <div class="phone-spot up" data-hero-phone>
+          <AutoPhone width={320} priority />
+        </div>
+        <Stickers place="hero" ids={section.stickers} apiOrigin={apiOrigin} />
+      </div>
+    </div>
   </div>
 </section>
 
@@ -129,52 +156,67 @@ const words = (line: string) => line.split(' ').map((w) => ({ w, i: wi++ }))
   .hero {
     position: relative;
     overflow: hidden;
-    padding-top: clamp(28px, 5vw, 64px);
-    background: radial-gradient(60% 45% at 50% 0%, #ffebdb 0%, rgba(255, 235, 219, 0) 70%);
+    background: radial-gradient(90% 40% at 50% 0%, #ffebdb 0%, rgba(255, 235, 219, 0) 75%);
   }
-  .grid-bg {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(#f3e9e2 1px, transparent 1px), linear-gradient(90deg, #f3e9e2 1px, transparent 1px);
-    background-size: 88px 88px;
-    -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 30%, #000 20%, transparent 80%);
-    mask-image: radial-gradient(ellipse 70% 55% at 50% 30%, #000 20%, transparent 80%);
-  }
-  .glow {
-    position: absolute;
-    left: 50%;
-    top: 520px;
-    width: 760px;
-    height: 560px;
-    margin-left: -380px;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, #ffe2cc, rgba(255, 226, 204, 0));
-    pointer-events: none;
-  }
-  .head {
-    position: relative;
+  .hero-in {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 34px 20px 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
   }
-  .title {
+  .copy {
     position: relative;
+    z-index: 5;
     display: flex;
     flex-direction: column;
     align-items: center;
+    width: 100%;
+    min-width: 0;
+  }
+  .rating {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .rating strong {
+    color: var(--ink);
+  }
+  .stars {
+    display: inline-flex;
+  }
+  .stars svg {
+    width: 13px;
+    height: 13px;
+  }
+  .label {
+    display: inline-flex;
+    margin: 0 0 14px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--white);
+    box-shadow: 0 6px 16px rgba(35, 24, 21, 0.08);
+    font-size: 13px;
+    font-weight: 600;
   }
   h1 {
-    font-size: clamp(2rem, 1.1rem + 5.4vw, 5.125rem);
-    line-height: 1.08;
-    letter-spacing: -0.045em;
+    max-width: 100%;
+    /* 40 px at 390 px, so "for your wedding and" keeps to one line; 58 px on computers. */
+    font-size: clamp(2.125rem, 1.1rem + 5.7vw, 3.625rem);
+    line-height: 1.12;
     font-weight: 500;
+    letter-spacing: -0.045em;
+    overflow-wrap: anywhere;
   }
   .line {
     display: block;
-    white-space: nowrap;
   }
   .w {
     display: inline-block;
@@ -186,210 +228,263 @@ const words = (line: string) => line.split(' ').map((w) => ({ w, i: wi++ }))
     display: inline-flex;
     align-items: center;
     gap: 0.1em;
-    height: 0.82em;
+    height: 0.8em;
     padding: 0 0.28em;
-    margin-left: 0.18em;
+    margin-left: 0.14em;
     border-radius: 999px;
     background: var(--accent);
     vertical-align: middle;
   }
   .dots i {
-    width: 0.13em;
-    height: 0.13em;
+    width: 0.14em;
+    height: 0.14em;
     border-radius: 50%;
     background: var(--ink);
   }
   .icons {
     display: inline-flex;
     vertical-align: middle;
-    margin: 0 0.06em 0 0.2em;
+    margin: 0 0.12em 0 0.2em;
   }
   .ic {
-    width: 0.78em;
-    height: 0.78em;
+    width: 0.8em;
+    height: 0.8em;
     border-radius: 50%;
-    border: 3px solid var(--white);
+    border: 2px solid var(--white);
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
   .ic + .ic {
-    margin-left: -0.22em;
+    margin-left: -0.24em;
   }
   .ic svg {
-    width: 56%;
-    height: 56%;
+    width: 58%;
+    height: 58%;
   }
-  .ic-y {
+  .ic-1 {
     background: #ffd84d;
   }
-  .ic-g {
+  .ic-2 {
     background: #bfe3b4;
   }
-  .ic-p {
+  .ic-3 {
     background: #f7c1d3;
   }
-  .tag {
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .tag-a {
-    --r: -4deg;
-    background: var(--white);
-    box-shadow: 0 6px 16px rgba(35, 24, 21, 0.1);
-    transform: rotate(var(--r));
-    margin-bottom: 14px;
-  }
-  .tag-b {
-    --r: 4deg;
-    background: var(--peach);
-    color: #8a3208;
-    transform: rotate(var(--r));
-    margin-top: 14px;
-  }
-  @media (min-width: 900px) {
-    .tag-a {
-      position: absolute;
-      left: -34px;
-      top: -18px;
-      margin: 0;
-      --r: -6deg;
-    }
-    .tag-b {
-      position: absolute;
-      right: -40px;
-      bottom: -14px;
-      margin: 0;
-      --r: 5deg;
-    }
-  }
   .sub {
-    margin-top: clamp(20px, 3vw, 40px);
-    max-width: 34em;
-    font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem);
-    line-height: 1.6;
+    max-width: 520px;
+    margin: 18px 0 0;
+    font-size: 17px;
+    line-height: 1.55;
     color: var(--muted);
   }
   .ctas {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-    margin-top: 28px;
     width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 24px;
   }
-  @media (max-width: 559px) {
-    .ctas .btn {
-      width: 100%;
-    }
+  .start {
+    --h: 58px;
+    font-size: 17px;
+    box-shadow: 0 8px 20px rgba(194, 65, 12, 0.25);
   }
+  .line-small {
+    margin: 2px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .line-small a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  /* The phone and its stickers: a 350 × 600 stage on phones, 640 × 740 from 720 px. */
   .stage {
     position: relative;
-    max-width: 1100px;
-    height: 700px;
-    margin: 56px auto 0;
+    width: 100%;
+    height: 600px;
+    margin-top: 30px;
   }
-  .spot {
+  .stage-in {
     position: absolute;
-  }
-  .spot-tilt-left {
-    left: 2%;
-    top: 96px;
-  }
-  .spot-tilt-right {
-    right: 1%;
-    top: 72px;
-  }
-  .spot-front {
     left: 50%;
-    top: 14px;
-    margin-left: -150px;
+    top: 0;
+    width: 350px;
+    height: 600px;
+    margin-left: -175px;
+  }
+  .phone-spot {
+    --phone-w: 264;
+    position: absolute;
     z-index: 2;
+    left: 50%;
+    top: 4px;
+    margin-left: -132px;
   }
-  @media (max-width: 1099px) {
-    .stage {
-      height: 600px;
-    }
-    .spot-tilt-left {
-      --phone-w: 270;
-      left: 0;
-    }
-    .spot-tilt-right {
-      --phone-w: 290;
-      right: 0;
-    }
+  .glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 440px;
+    height: 440px;
+    margin: -220px 0 0 -220px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #ffe3c7, rgba(255, 227, 199, 0));
   }
-  @media (max-width: 799px) {
-    .stage {
-      height: 560px;
+  @media (min-width: 720px) {
+    .hero-in {
+      padding-top: 50px;
+    }
+    .rating {
+      font-size: 15px;
+    }
+    .stars svg {
+      width: 16px;
+      height: 16px;
+    }
+    .sub {
+      margin-top: 20px;
+      font-size: 19px;
+      line-height: 1.6;
+    }
+    .ctas {
+      width: auto;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
       margin-top: 30px;
     }
-    .spot-tilt-left,
-    .spot-tilt-right {
-      display: none;
+    .start {
+      --h: 60px;
+      padding: 0 34px;
+      font-size: 18px;
+      box-shadow: 0 14px 30px rgba(194, 65, 12, 0.25);
     }
-    .spot-front {
-      --phone-w: 264;
-      margin-left: -132px;
-      top: 4px;
+    .line-small {
+      margin: 0;
+      font-size: 15px;
+    }
+    .stage {
+      height: 740px;
+      margin-top: 20px;
+    }
+    .stage-in {
+      width: 640px;
+      height: 740px;
+      margin-left: -320px;
+    }
+    .phone-spot {
+      --phone-w: 320;
+      left: 160px;
+      top: 30px;
+      margin-left: 0;
+    }
+    .glow {
+      width: 560px;
+      height: 560px;
+      margin: -280px 0 0 -280px;
     }
   }
-  /* Entrance: plain CSS so it starts with the first paint (GSAP arrives later and only adds the float).
-     Words start at 1% opacity so the headline still counts as painted for Largest Contentful Paint. */
+  /* Side by side from 1100 px: the words on the left, the phone on the right. */
+  @media (min-width: 1100px) {
+    .hero-in {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 640px;
+      gap: 20px;
+      align-items: center;
+      padding: 50px 40px 30px;
+      text-align: left;
+    }
+    .copy,
+    .rating {
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+    .ctas {
+      justify-content: flex-start;
+    }
+    .stage {
+      margin-top: 0;
+    }
+    .stage-in {
+      left: 0;
+      margin-left: 0;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .w {
       animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-      animation-delay: calc(var(--i) * 55ms);
+      animation-delay: calc(var(--i) * 60ms);
     }
-    [data-hero-pop] {
+    .rise {
+      animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.45s both;
+    }
+    .rating.rise {
+      animation-delay: 0s;
+    }
+    .pop {
       animation: pop 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) 0.55s both;
     }
-    .tag-b {
-      animation-delay: 0.8s;
+    .icons {
+      animation-delay: 0.7s;
     }
-    [data-hero-rise] {
-      animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s both;
+    .ic svg {
+      animation: wig 4.5s ease-in-out infinite;
     }
-    .ctas {
-      animation-delay: 0.45s;
+    .ic-2 svg {
+      animation-delay: 0.7s;
     }
-    .spot {
-      animation: up 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both;
+    .ic-3 svg {
+      animation-delay: 1.4s;
     }
-    .spot-tilt-left {
-      animation-delay: 0.62s;
-    }
-    .spot-tilt-right {
-      animation-delay: 0.74s;
+    .up {
+      animation: up 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 0.45s both;
     }
   }
   @keyframes rise {
     from {
-      opacity: 0.01;
-      transform: translateY(40%);
+      opacity: 0;
+      transform: translateY(26px);
     }
   }
   @keyframes pop {
-    from {
+    0% {
       opacity: 0;
       transform: scale(0.4) rotate(-12deg);
     }
     70% {
       opacity: 1;
-      transform: scale(1.08) rotate(calc(var(--r, 0deg) + 3deg));
-    }
-    to {
-      opacity: 1;
-      transform: scale(1) rotate(var(--r, 0deg));
+      transform: scale(1.08) rotate(3deg);
     }
   }
   @keyframes up {
     from {
       opacity: 0;
-      transform: translateY(60px);
+      transform: translateY(60px) scale(0.98);
+    }
+  }
+  @keyframes wig {
+    0%,
+    68%,
+    100% {
+      transform: rotate(0) scale(1);
+    }
+    76% {
+      transform: rotate(-14deg) scale(1.15);
+    }
+    84% {
+      transform: rotate(12deg) scale(1.15);
+    }
+    92% {
+      transform: rotate(-6deg) scale(1.05);
     }
   }
 </style>

@@ -25,7 +25,7 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   apiOrigin={env.API_ORIGIN as string | undefined}
   jsonLd={[organization(), website(), softwareApplication(), faqPage(settings.faq)]}
 >
-  <HomeSections settings={settings} />
+  <HomeSections settings={settings} apiOrigin={env.API_ORIGIN as string | undefined} />
   <div class="end-ticker">
     <Ticker reverse tone="peach" />
   </div>

@@ -4,6 +4,7 @@
  * browser), and again only from the offer bar. A dialog on computers, a card rising from the bottom on phones.
  */
 import { countdown, type Offer } from '@linksmyevent/content'
+import { siteMediaUrl } from '../lib/media'
 import { offerEndIso, offerEndLine, offerTiles } from '../lib/offer'
 import TemplateCover from './TemplateCover.astro'
 
@@ -17,7 +18,7 @@ const end = offerEndIso(offer)
 const left = countdown(end, new Date())
 const tiles = offerTiles(offer)
 const picture =
-  offer.popupMediaId && apiOrigin ? `${apiOrigin}/v1/public/site-media/${offer.popupMediaId}/800.webp` : null
+  offer.popupMediaId && apiOrigin ? siteMediaUrl(apiOrigin, offer.popupMediaId, '800.webp') : null
 const two = (n: number) => String(n).padStart(2, '0')
 ---
 

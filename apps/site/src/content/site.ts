@@ -42,53 +42,6 @@ export const site = {
   trust: ['Free plan, no card needed', 'Guests don’t need an app', 'Hidden from Google'],
 
   /** Hero: the orange pill sits after headline[0]; the three function icons sit between headline[2] and headline[3]. */
-  hero: {
-    tag: 'Wedding websites',
-    tag2: 'RSVP for every function',
-    headline: ['One beautiful link', 'for your wedding and', 'all its', 'functions'],
-    sub: 'Pick a beautiful design, add every function from haldi to reception, and share one link on WhatsApp. Ready in five minutes.',
-    primary: 'Create your page, free',
-    secondary: 'See a live example',
-    /** Sample pages in the website's own colours, until the new designs are built (owner, 29 Nov 2026). */
-    phones: [
-      {
-        kind: 'tilt-left',
-        sample: {
-          label: 'Sample birthday page',
-          kicker: 'You’re invited!',
-          names: 'Aarav turns 5',
-          date: 'Saturday, 20 March 2027',
-          place: 'Bengaluru',
-          fn: 'Birthday party · 4:00 pm',
-          button: 'Will you come?',
-        },
-      },
-      {
-        kind: 'front',
-        sample: {
-          label: 'Sample wedding page',
-          kicker: 'Together with our families',
-          names: 'Anu & Rahul',
-          date: 'Sunday, 14 February 2027',
-          place: 'Kochi',
-          fn: 'Haldi · Fri 13 Feb, 10:00 am',
-          button: 'Will you come?',
-        },
-      },
-      {
-        kind: 'tilt-right',
-        sample: {
-          label: 'Sample festival page',
-          kicker: 'The Nair family invites you to',
-          names: 'Onam Sadhya',
-          date: 'Sunday, 12 September 2027',
-          place: 'Kottayam',
-          fn: 'Lunch · 12:30 pm',
-          button: 'Will you come?',
-        },
-      },
-    ],
-  },
 
   ticker: [
     'RSVP per function',
