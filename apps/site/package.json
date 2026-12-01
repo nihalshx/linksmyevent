@@ -17,7 +17,8 @@
     "check:lighthouse": "lhci autorun",
     "test": "vitest run",
     "check:ui": "node scripts/check-ui.mjs",
-    "check:prices": "tsx scripts/check-prices.ts"
+    "check:prices": "tsx scripts/check-prices.ts",
+    "covers": "node scripts/cover-sizes.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "14.4.9",
@@ -32,6 +33,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@cloudflare/workers-types": "^5.20261125.1",
+    "sharp": "0.35.5",
     "wrangler": "^4.168.0"
   }
 }

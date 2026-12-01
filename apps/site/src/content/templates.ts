@@ -30,6 +30,10 @@ export interface TemplateCard {
   occasions: readonly Occasion[]
   /** Premium designs need a paid plan (Plus or Pro); the server enforces it. */
   tier: 'free' | 'premium'
+  /** Shows a New badge on its card and leads "Just added" in the header (build roadmap Part 3). */
+  isNew: boolean
+  /** What the design draws, for "Shows …" on its card: the first word capitalised, in the page's order. */
+  shows: readonly string[]
   ornament: Ornament
   /** Which cover the real-phone preview draws. */
   cover: CoverId
@@ -62,6 +66,8 @@ export const templates: readonly TemplateCard[] = [
     blurb: 'A sealed envelope, blue silk curtains, lace frames and swans.',
     occasions: ['wedding', 'engagement', 'anniversary'],
     tier: 'premium',
+    isNew: true,
+    shows: ['countdown', 'functions', 'map', 'replies', 'photos'],
     ornament: 'none',
     cover: 'celeste',
     tint: '#D6E4F2',
@@ -90,6 +96,8 @@ export const templates: readonly TemplateCard[] = [
     ],
     occasions: ['wedding', 'engagement', 'birthday', 'baby_shower', 'anniversary', 'festive', 'other'],
     tier: 'free',
+    isNew: false,
+    shows: ['countdown', 'functions', 'map', 'replies', 'photos'],
     ornament: 'none',
     cover: 'simple',
     tint: '#E5F2EC',
@@ -97,6 +105,12 @@ export const templates: readonly TemplateCard[] = [
     sample: { names: 'Priya & Rahul', line: 'Sunday, 14 February 2027, Kochi' },
   },
 ]
+
+/** "Shows Countdown, functions, map, replies, photos" for a design's card. */
+export const showsLine = (t: TemplateCard) => {
+  const [first = '', ...rest] = t.shows
+  return `Shows ${[first.charAt(0).toUpperCase() + first.slice(1), ...rest].join(', ')}`
+}
 
 /** A design's page on the website. */
 export const designPath = (t: TemplateCard) => `/templates/${t.slug}`

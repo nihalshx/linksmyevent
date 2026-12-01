@@ -1,53 +1,113 @@
 ---
+/**
+ * The designs (boards SaasHome2 and SaasHome2Mobile, round 3): the real designs as neat cards. Each card has a
+ * phone with the opening screen and the flat card beside it, a New badge, a heart (remembered in this browser),
+ * the name with a quiet "Plus" tag, one line and what the design shows. Céleste's card loops its opening.
+ * Tabs: Weddings and Every celebration; then "See all designs". On phones the cards swipe sideways.
+ */
+import type { HomeSection } from '@linksmyevent/content'
 import { site } from '../../content/site'
-import { templateById } from '../../content/templates'
-import DesignCard from '../DesignCard.astro'
+import { designPath, showsLine, templates } from '../../content/templates'
+import RealPhone from '../RealPhone.astro'
+import TemplateCover from '../TemplateCover.astro'
 
+interface Props {
+  section: HomeSection
+}
+const w = Astro.props.section.words
 const s = site.showcase
+const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'
 ---
 
-<section id="designs" class="showcase" aria-labelledby="designs-h">
-  {/* Radio inputs make the tabs work without JavaScript; they must come before .head and the panels. */}
-  {s.tabs.map((tab, i) => (
-    <input class="sr-only tab-input" type="radio" name="showcase" id={`sc-${i}`} checked={i === 0} />
-  ))}
-  <div class="container head" data-reveal>
-    <div class="left">
+<section id="designs" class="designs" aria-labelledby="designs-title">
+  <div class="container head">
+    <div class="intro">
       <span class="label">{s.label}</span>
-      <h2 id="designs-h">
-        {s.heading[0]}
-        <br />
-        {s.heading[1]}
-      </h2>
+      <h2 id="designs-title">{w.title}</h2>
     </div>
-    <div class="right">
-      <p>{s.sub}</p>
-      <div class="tabs">
+    <div class="aside">
+      {w.sub && <p class="sub">{w.sub}</p>}
+      <fieldset class="tabs">
+        <legend class="sr-only">Show designs for</legend>
         {s.tabs.map((tab, i) => (
-          <label for={`sc-${i}`}>{tab.label}</label>
+          <>
+            <input
+              class="sr-only"
+              type="radio"
+              name="showcase"
+              id={`sc-${tab.id}`}
+              value={tab.id}
+              checked={i === 0}
+            />
+            <label for={`sc-${tab.id}`}>{tab.label}</label>
+          </>
         ))}
-      </div>
+      </fieldset>
     </div>
   </div>
-  {s.tabs.map((tab, i) => (
-    <div class:list={['panel', `panel-${i}`]} role="group" aria-label={tab.label}>
-      <div class="container row">
-        {tab.templateIds.map((id) => (
-          <DesignCard template={templateById(id)} />
-        ))}
-      </div>
+
+  <div class="container">
+    <div class="cards">
+      {templates.map((t) => (
+        <article
+          class:list={['card', { 'for-wedding': t.occasions.includes('wedding') }]}
+          data-design-card={t.id}
+          data-reveal
+        >
+          <button
+            type="button"
+            class="heart"
+            aria-label={`Save ${t.name}`}
+            aria-pressed="false"
+            data-heart={t.id}
+          >
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+              <path d={heart} stroke="#C2410C" stroke-width="1.8" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <a class="link" href={designPath(t)}>
+            <span class="stage" style={`--tint:${t.tint}`}>
+              {t.isNew && <span class="tag t-new">New</span>}
+              <span class="ph" data-live-phone>
+                <RealPhone kind="front" width={136} bg={t.look.bg} fg={t.look.ink}>
+                  <TemplateCover id={t.cover} loopOpening sizes="140px" />
+                </RealPhone>
+              </span>
+              <span class="flat" aria-hidden="true">
+                <span class="flat-in">
+                  <TemplateCover id={t.cover} sizes="140px" />
+                </span>
+              </span>
+            </span>
+            <span class="title">
+              <span class="name">{t.name}</span>
+              {t.tier === 'premium' && <span class="tag t-plus">{s.premium}</span>}
+            </span>
+            <span class="line">{t.blurb}</span>
+            <span class="shows" data-shows>
+              {showsLine(t)}
+            </span>
+          </a>
+        </article>
+      ))}
     </div>
-  ))}
-  <div class="all">
-    <a class="btn btn-ghost btn-lg" href="/templates">
-      {s.allLink}
-    </a>
+    <p class="all">
+      <a class="btn btn-ghost-line" href="/templates">
+        {s.allLink}
+      </a>
+    </p>
   </div>
 </section>
 
+<script>
+  import { initHearts } from '../../scripts/hearts'
+  initHearts()
+</script>
+
 <style>
-  .showcase {
-    padding: clamp(64px, 9vw, 120px) 0 clamp(48px, 8vw, 116px);
+  .designs {
+    position: relative;
+    padding: clamp(64px, 9vw, 120px) 0 clamp(40px, 9vw, 116px);
     background: linear-gradient(var(--white), #fff8f2);
   }
   .head {
@@ -55,10 +115,14 @@ const s = site.showcase
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: flex-end;
-    gap: 24px;
+    gap: 18px 24px;
   }
-  .left {
+  .intro {
     flex: 1 1 520px;
+    min-width: 0;
+  }
+  .aside {
+    flex: 0 1 400px;
     min-width: 0;
   }
   .label {
@@ -66,28 +130,29 @@ const s = site.showcase
     padding: 6px 12px;
     border-radius: 999px;
     background: var(--section);
-    font-size: var(--fs-xs);
+    font-size: 13px;
     font-weight: 600;
     color: #8a3208;
   }
   h2 {
-    margin-top: 18px;
-    font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4rem);
-    line-height: 1.02;
+    margin: 18px 0 0;
+    max-width: 10em;
+    font-size: clamp(2.25rem, 1.3rem + 3.4vw, 4rem);
+    line-height: 1.04;
+    font-weight: 500;
+    letter-spacing: -0.045em;
   }
-  .right {
-    flex: 0 1 400px;
-    min-width: 0;
-  }
-  .right p {
-    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+  .sub {
+    margin: 0;
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
     line-height: 1.6;
     color: var(--muted);
   }
   .tabs {
     display: inline-flex;
-    margin-top: 18px;
+    margin: 18px 0 0;
     padding: 5px;
+    border: 0;
     border-radius: 999px;
     background: #f6f0eb;
   }
@@ -97,70 +162,175 @@ const s = site.showcase
     min-height: 46px;
     padding: 0 20px;
     border-radius: 999px;
-    font-size: var(--fs-sm);
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
-    transition:
-      background-color 0.25s,
-      box-shadow 0.25s;
   }
-  #sc-0:checked ~ .head label[for='sc-0'],
-  #sc-1:checked ~ .head label[for='sc-1'],
-  #sc-2:checked ~ .head label[for='sc-2'] {
+  .tabs input:checked + label {
     background: var(--white);
-    box-shadow: 0 4px 12px rgba(35, 24, 21, 0.08);
+    box-shadow: 0 2px 8px rgba(35, 24, 21, 0.1);
   }
-  #sc-0:focus-visible ~ .head label[for='sc-0'],
-  #sc-1:focus-visible ~ .head label[for='sc-1'],
-  #sc-2:focus-visible ~ .head label[for='sc-2'] {
+  .tabs input:focus-visible + label {
     outline: 2px solid var(--ink);
     outline-offset: 2px;
   }
-  .panel {
+  /* Weddings shows only designs made for weddings; Every celebration shows them all. */
+  .designs:has(#sc-weddings:checked) .card:not(.for-wedding) {
     display: none;
-    margin-top: 44px;
   }
-  #sc-0:checked ~ .panel-0,
-  #sc-1:checked ~ .panel-1,
-  #sc-2:checked ~ .panel-2 {
+
+  .cards {
+    display: flex;
+    gap: 12px;
+    /* Swipes edge to edge on phones: out past the container's 18 px padding, and back in. */
+    margin: 28px -18px 0;
+    padding: 4px 18px 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 18px;
+    scrollbar-width: none;
+  }
+  .card {
+    position: relative;
+    flex: 0 0 min(300px, 82vw);
+    scroll-snap-align: start;
+  }
+  @media (min-width: 900px) {
+    .cards {
+      display: grid;
+      /* Four to a row, centred, so a few designs never leave an empty half (board: four columns). */
+      grid-template-columns: repeat(auto-fit, minmax(240px, 290px));
+      justify-content: center;
+      gap: 22px;
+      margin: 40px 0 0;
+      padding: 0;
+      overflow: visible;
+    }
+  }
+  .heart {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.94);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .heart path {
+    fill: none;
+  }
+  .heart[aria-pressed='true'] path {
+    fill: #c2410c;
+  }
+  .link {
     display: block;
+    color: var(--ink);
+    text-decoration: none;
   }
-  .row {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+  .stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: clamp(320px, 30vw, 360px);
+    border-radius: 28px;
+    background: var(--tint);
+    overflow: hidden;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .t-new {
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    z-index: 2;
+    background: var(--ink);
+    color: var(--white);
+  }
+  .t-plus {
+    background: var(--lilac);
+    color: #4b2c86;
+  }
+  .ph {
+    position: relative;
+    z-index: 1;
+    margin-right: 18px;
+  }
+  .flat {
+    display: block;
+    width: 104px;
+    padding: 8px;
+    border-radius: 10px;
+    background: var(--white);
+    box-shadow: 0 16px 30px rgba(35, 24, 21, 0.16);
+    transform: translateY(16px);
+  }
+  .flat-in {
+    position: relative;
+    display: block;
+    aspect-ratio: 393 / 852;
+    overflow: hidden;
+    border-radius: 6px;
+  }
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .name {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .line {
+    display: block;
+    margin-top: 4px;
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .shows {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    color: #6e625b;
+  }
+  .link:hover .name {
+    color: var(--primary);
   }
   .all {
-    margin-top: 34px;
+    margin: clamp(24px, 3vw, 40px) 0 0;
     text-align: center;
   }
-  @media (max-width: 1023px) {
-    .panel {
-      margin-top: 24px;
+  .btn-ghost-line {
+    --h: 54px;
+    padding: 0 26px;
+    background: var(--white);
+    border: 1.5px solid #e4d9d3;
+    font-size: 17px;
+  }
+  .btn-ghost-line:hover {
+    border-color: var(--ink);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .stage :global(.phone) {
+      transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
-    .row {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-padding-left: 18px;
-      padding-bottom: 10px;
-      scrollbar-width: none;
-    }
-    .row::-webkit-scrollbar {
-      display: none;
-    }
-    .row :global(.design-card) {
-      flex: 0 0 236px;
-      scroll-snap-align: start;
-    }
-    .row :global(.design-card .stage) {
-      --phone-w: 170;
-      height: 330px;
-    }
-    .all .btn {
-      width: calc(100% - 36px);
-      max-width: 420px;
+    .link:hover .stage :global(.phone) {
+      transform: translateY(-8px) rotate(-1.5deg);
     }
   }
 </style>

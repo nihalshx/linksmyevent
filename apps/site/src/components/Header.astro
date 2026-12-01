@@ -21,8 +21,7 @@ const { offer = null } = Astro.props
 const signUp = `${site.brand.appUrl}/signup`
 const signIn = `${site.brand.appUrl}/signin`
 const occasions = occasionFilters.filter((f) => f.id !== 'all')
-// The newest design comes first in the list.
-const newest = templates[0]
+const newest = templates.find((t) => t.isNew) ?? templates[0]
 const plans = site.pricing.plans
 const offerEnd = offer ? offerEndIso(offer) : null
 const offerLeft = offerEnd ? countdown(offerEnd, new Date()) : null
@@ -137,7 +136,7 @@ const chevron =
       {newest && (
         <a class="panel-newest" href={`/templates/${newest.slug}`}>
           <span class="panel-cover" aria-hidden="true">
-            <TemplateCover id={newest.id} />
+            <TemplateCover id={newest.id} sizes="80px" />
           </span>
           <span>
             <span class="tag-new">Just added</span>

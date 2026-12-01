@@ -1,22 +1,40 @@
 ---
 /**
  * The first screen of each design, as it looks on a guest's phone: a picture of the real design (cover after
- * the intro) in public/designs/<id>.webp, 600 px wide.
+ * the intro) in public/designs/<id>.webp, 600 px wide, with a 300 px copy for small phones (pnpm covers).
  * Animations play only while the phone is on screen (class "is-live", set by scripts/live-covers.ts)
  * and never for visitors who asked for reduced motion.
  */
 import type { CoverId } from '../content/templates'
 import celeste from './covers/celeste.html?raw'
+import celesteOpening from './covers/celeste-opening.html?raw'
 import simple from './covers/simple.html?raw'
 
 interface Props {
   id: CoverId
+  /** Loop the design's opening (its envelope) into the cover, where the design has one (home page cards). */
+  loopOpening?: boolean
+  /** How wide the cover draws, for picking the 300 or 600 px picture (default 180px). */
+  sizes?: string
 }
 /** Each new design adds its cover here: import cover from './covers/<id>.html?raw'. */
 const covers: Record<CoverId, string> = { celeste, simple }
+/** Openings drawn for the looping cards (board SaasHome2: Céleste's envelope, then its cover). */
+const openings: Partial<Record<CoverId, string>> = { celeste: celesteOpening }
+const { id, loopOpening = false, sizes } = Astro.props
+const opening = loopOpening ? openings[id] : undefined
+const html = covers[id] ?? ''
+const cover = sizes ? html.replace('sizes="180px"', `sizes="${sizes}"`) : html
 ---
 
-<div class="cover" data-cover set:html={covers[Astro.props.id]} />
+{opening ? (
+  <div class="cover cover-loop" data-cover>
+    <div class="cv-a" set:html={opening} />
+    <div class="cv-b" set:html={cover} />
+  </div>
+) : (
+  <div class="cover" data-cover set:html={cover} />
+)}
 
 <style is:global>
   .cover {
@@ -33,7 +51,22 @@ const covers: Record<CoverId, string> = { celeste, simple }
   .cover .cv-sway {
     transform-origin: 50% 0;
   }
+  .cover-loop .cv-a,
+  .cover-loop .cv-b {
+    position: absolute;
+    inset: 0;
+  }
+  /* Without motion the cover (names and date) shows; the envelope only plays in the loop. */
+  .cover-loop .cv-a {
+    opacity: 0;
+  }
   @media (prefers-reduced-motion: no-preference) {
+    .is-live .cover-loop .cv-a {
+      animation: cv-open-a 7s ease-in-out infinite;
+    }
+    .is-live .cover-loop .cv-b {
+      animation: cv-open-b 7s ease-in-out infinite;
+    }
     .is-live .cv-fall {
       animation: cv-fall 9s linear infinite;
     }
@@ -45,6 +78,32 @@ const covers: Record<CoverId, string> = { celeste, simple }
     }
     .is-live .cv-rise {
       animation: cv-rise 6s ease-in-out infinite;
+    }
+  }
+  @keyframes cv-open-a {
+    0%,
+    42% {
+      opacity: 1;
+    }
+    50%,
+    92% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes cv-open-b {
+    0%,
+    42% {
+      opacity: 0;
+    }
+    50%,
+    92% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
     }
   }
   @keyframes cv-fall {

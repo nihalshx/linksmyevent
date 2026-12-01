@@ -12,7 +12,7 @@ import Plans from './Plans.astro'
 import Reviews from './Reviews.astro'
 import Showcase from './Showcase.astro'
 import Statement from './Statement.astro'
-import Ticker from './Ticker.astro'
+import Strip from './Strip.astro'
 
 /**
  * The home page's sections, shown or hidden and in the order the website settings say (build roadmap Part 2).
@@ -40,16 +40,15 @@ const drawn: SectionId[] = [
   'faq',
 ]
 const sections = settings.home.sections.filter((s) => s.shown && drawn.includes(s.id))
-const showcase = site.showcase.tabs.some((tab) => tab.templateIds.length > 0)
 ---
 
 {sections.map((s) => (
   <div class="sec" data-section={s.id}>
     {s.id === 'hero' && <Hero section={s} settings={settings} apiOrigin={apiOrigin} />}
-    {s.id === 'strip' && <Ticker />}
-    {s.id === 'designs' && showcase && <Showcase />}
+    {s.id === 'strip' && <Strip section={s} />}
+    {s.id === 'designs' && <Showcase section={s} />}
     {s.id === 'includes' && <Functions />}
-    {s.id === 'numbers' && <Numbers />}
+    {s.id === 'numbers' && <Numbers section={s} settings={settings} />}
     {s.id === 'quote' && <Statement />}
     {s.id === 'photos' && <PhotoScenes />}
     {s.id === 'demo' && <Demo />}

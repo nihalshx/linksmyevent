@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { assertPricesFinal, formatPrice } from '../lib/prices'
 import { site } from './site'
-import { designPath, relatedDesigns, templateById, templates, useItUrl } from './templates'
+import { designPath, relatedDesigns, showsLine, templateById, templates, useItUrl } from './templates'
 
 describe('site content', () => {
   it('never says beta', () => {
@@ -17,11 +17,6 @@ describe('site content', () => {
     const [free, plus] = site.pricing.plans
     expect(free.monthlyPaise).toBe(0)
     expect(plus.badge).toBeTruthy()
-  })
-
-  it('only names designs that exist in the showcase tabs', () => {
-    const ids = new Set(templates.map((t) => t.id))
-    for (const tab of site.showcase.tabs) for (const id of tab.templateIds) expect(ids.has(id)).toBe(true)
   })
 })
 
@@ -65,8 +60,10 @@ describe('designs (fresh start: the new designs are added as they are built)', (
     expect(w.price.plus).toContain('{name}')
   })
 
-  it('keeps the home showcase hidden until there are more designs', () => {
-    expect(site.showcase.tabs.every((tab) => tab.templateIds.length === 0)).toBe(true)
+  it('marks Céleste new and says what each design shows', () => {
+    expect(templates.filter((t) => t.isNew).map((t) => t.id)).toEqual(['celeste'])
+    expect(showsLine(templateById('celeste'))).toBe('Shows Countdown, functions, map, replies, photos')
+    for (const t of templates) expect(t.shows.length).toBeGreaterThan(0)
   })
 
   it('refuses unknown design ids', () => {

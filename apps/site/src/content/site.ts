@@ -53,14 +53,16 @@ export const site = {
     'Gentle reminders',
   ],
 
+  strip: {
+    /** Small label over the strip's title (the title and line come from the website settings). */
+    label: 'The collection',
+  },
   showcase: {
     label: 'Made by our own design team',
-    heading: ['Beautiful designs,', 'ready in minutes'],
-    sub: 'Pick a design, type your names and it’s ready to share. Switch any time; your words and photos stay.',
-    // Filled with the new designs as they are built; the section stays hidden while every tab is empty.
+    // The title and words come from the website settings (designs section); the tabs filter by occasion.
     tabs: [
-      { id: 'weddings', label: 'Weddings', templateIds: [] },
-      { id: 'celebrations', label: 'Every celebration', templateIds: [] },
+      { id: 'weddings', label: 'Weddings' },
+      { id: 'all', label: 'Every celebration' },
     ],
     allLink: 'See all designs',
     preview: 'Preview',
@@ -122,22 +124,6 @@ export const site = {
         bg: '#D7ECF0',
       },
     ],
-  },
-
-  numbers: {
-    heading: 'What if no one had to call to ask “which venue?” again',
-    initials: ['LA', 'VF', 'PS'],
-    badge: 'Replies as they happen',
-    big: '5 min',
-    bigNote: 'from signing up to sharing your page on WhatsApp',
-    live: 'Live',
-    comingLabel: 'Coming to the wedding',
-    coming: 186,
-    daysLabel: 'Wedding in',
-    days: 78,
-    daysUnit: 'days',
-    waitingLabel: 'Yet to reply',
-    waiting: 23,
   },
 
   statement:

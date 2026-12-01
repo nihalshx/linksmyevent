@@ -94,8 +94,6 @@ check('home-hero', async () => {
   const screens = await page.locator('[data-hero-phone] [data-auto-screens] > .scr').count()
   if (screens !== 5) fail('home-hero', `expected the hero phone to play 5 screens, saw ${screens}`)
   if (await page.locator('[data-sticker]').count()) fail('home-hero', 'stickers show with none chosen')
-  // The design showcase comes back when new designs are added (site.showcase.tabs).
-  if (await page.locator('#designs').count()) fail('home-hero', 'the design showcase shows with no designs')
   await page.close()
 })
 
@@ -429,6 +427,96 @@ check('hero-phone-motion', async () => {
     if (moved === null) fail('hero-phone-motion', 'no playing phone in the hero')
     else if (reduced && moved) fail('hero-phone-motion', 'the phone screen moves with reduced motion')
     else if (!reduced && !moved) fail('hero-phone-motion', 'the phone screen does not play')
+    await ctx.close()
+  }
+})
+
+// ---------------------------------------------------------------- strip, cards and numbers (Part 3, Task 5)
+const REAL_DESIGNS = { celeste: 'Céleste', starter: 'Simple' }
+
+check('strip', async () => {
+  for (const reduced of [false, true]) {
+    const ctx = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      reducedMotion: reduced ? 'reduce' : 'no-preference',
+    })
+    const page = await ctx.newPage()
+    await page.goto(BASE + '/', { waitUntil: 'load' })
+    const ids = await page
+      .locator('[data-strip] [data-strip-design]')
+      .evaluateAll((els) => els.map((e) => e.dataset.stripDesign))
+    if (!ids.length) fail('strip', 'no design covers in the strip')
+    const fake = ids.filter((id) => !(id in REAL_DESIGNS))
+    if (fake.length) fail('strip', `the strip shows designs that don't exist: ${fake.join(', ')}`)
+    const anim = await page
+      .locator('[data-strip] [data-drift]')
+      .evaluate((el) => getComputedStyle(el).animationName)
+      .catch(() => '')
+    if (reduced && anim !== 'none') fail('strip', 'the strip drifts with reduced motion')
+    if (!reduced && (anim === 'none' || !anim)) fail('strip', 'the strip does not drift')
+    await ctx.close()
+  }
+})
+
+check('design-cards', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  const cards = page.locator('#designs [data-design-card]:visible')
+  const ids = await cards.evaluateAll((els) => els.map((e) => e.dataset.designCard))
+  if (ids.sort().join(',') !== Object.keys(REAL_DESIGNS).sort().join(','))
+    fail('design-cards', `the cards are ${ids.join(', ') || 'none'}, not the real designs`)
+  const celeste = page.locator('#designs [data-design-card="celeste"]')
+  for (const word of ['New', 'Plus'])
+    if (!(await celeste.getByText(word, { exact: true }).isVisible()))
+      fail('design-cards', `Céleste has no ${word} tag`)
+  if (!/^Shows /.test(((await celeste.locator('[data-shows]').textContent()) ?? '').trim()))
+    fail('design-cards', 'Céleste has no "Shows …" line')
+  if (await page.locator('#designs [data-design-card="starter"]').getByText('Plus', { exact: true }).count())
+    fail('design-cards', 'Simple (free) carries a Plus tag')
+  if (!(await page.locator('#designs').getByRole('link', { name: 'See all designs' }).count()))
+    fail('design-cards', 'no "See all designs" link')
+  // The heart is remembered in this browser.
+  const heart = celeste.getByRole('button', { name: 'Save Céleste' })
+  await heart.click()
+  await page.reload({ waitUntil: 'load' })
+  if ((await heart.getAttribute('aria-pressed')) !== 'true')
+    fail('design-cards', 'the heart is forgotten after a reload')
+  await heart.click()
+  if ((await heart.getAttribute('aria-pressed')) !== 'false')
+    fail('design-cards', 'a second tap does not unsave')
+  await page.close()
+})
+
+check('numbers', async () => {
+  seedPublished(null)
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })
+  const page = await ctx.newPage()
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  if (await page.locator('#numbers').count())
+    fail('numbers', 'the numbers show with no real couples or reviews')
+  seedPublished({ stats: { couples: 2400 } })
+  try {
+    await page.reload({ waitUntil: 'load' })
+    const text =
+      (await page
+        .locator('#numbers')
+        .textContent()
+        .catch(() => '')) ?? ''
+    if (!text.includes('2,400')) fail('numbers', 'the couples number does not read 2,400')
+    // Counting up once when seen still ends on the real number.
+    const moving = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+    await moving.goto(BASE + '/', { waitUntil: 'load' })
+    await moving.waitForTimeout(2500)
+    await moving.locator('#numbers').scrollIntoViewIfNeeded()
+    await moving.waitForTimeout(2500)
+    const counted = await moving
+      .locator('[data-num="couples"] [data-count]')
+      .textContent()
+      .catch(() => '')
+    if (counted !== '2,400') fail('numbers', `the couples number counts up to "${counted}", not 2,400`)
+    await moving.close()
+  } finally {
+    seedPublished(null)
     await ctx.close()
   }
 })

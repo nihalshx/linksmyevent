@@ -19,9 +19,7 @@ const belowFold = (el: Element) => el.getBoundingClientRect().top > innerHeight 
 
 /** Sections and cards fade up as they come into view, a few at a time. */
 function reveals(): void {
-  const items = gsap.utils
-    .toArray<HTMLElement>('[data-reveal], #designs .panel .design-card')
-    .filter(belowFold)
+  const items = gsap.utils.toArray<HTMLElement>('[data-reveal]').filter(belowFold)
   if (!items.length) return
   gsap.set(items, { opacity: 0, y: 40 })
   ScrollTrigger.batch(items, {
@@ -40,11 +38,13 @@ function reveals(): void {
   })
 }
 
-/** Switching the design tabs brings the new cards in with a short stagger. */
+/** Switching the design tabs brings the cards it shows in with a short stagger. */
 function showcaseTabs(): void {
-  document.querySelectorAll<HTMLInputElement>('#designs input[name="showcase"]').forEach((input, i) =>
+  document.querySelectorAll<HTMLInputElement>('#designs input[name="showcase"]').forEach((input) =>
     input.addEventListener('change', () => {
-      const cards = document.querySelectorAll<HTMLElement>(`#designs .panel-${i} .design-card`)
+      const cards = [...document.querySelectorAll<HTMLElement>('#designs [data-design-card]')].filter(
+        (c) => c.offsetParent !== null,
+      )
       gsap.fromTo(
         cards,
         { opacity: 0, y: 24 },
@@ -67,8 +67,12 @@ function counters(): void {
   gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
     if (!belowFold(el)) return
     const end = Number(el.dataset.count)
+    const decimals = Number(el.dataset.decimals ?? 0)
+    // Indian grouping, as the page draws it: 2,400 and 1,20,000; the rating keeps its one decimal.
+    const fmt = (v: number) =>
+      v.toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
     const state = { v: 0 }
-    el.textContent = '0'
+    el.textContent = fmt(0)
     ScrollTrigger.create({
       trigger: el,
       start: 'top 85%',
@@ -78,7 +82,8 @@ function counters(): void {
           v: end,
           duration: 1.4,
           ease: 'power3.out',
-          onUpdate: () => (el.textContent = String(Math.round(state.v))),
+          onUpdate: () => (el.textContent = fmt(decimals ? state.v : Math.round(state.v))),
+          onComplete: () => (el.textContent = fmt(end)),
         }),
     })
   })

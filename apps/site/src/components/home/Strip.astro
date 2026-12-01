@@ -1,0 +1,164 @@
+---
+/**
+ * The strip (boards SaasHome2 and SaasHome2Mobile, round 3): a label and title, then a row of the real design
+ * covers drifting slowly left, then the "every page includes" band. Only designs that exist are shown. The page
+ * carries four covers (each design at least once); when motion is allowed a script repeats them to fill the
+ * screen and drifts the row, pausing on hover. With reduced motion the four stand still, centred.
+ */
+import type { HomeSection } from '@linksmyevent/content'
+import { site } from '../../content/site'
+import { templates } from '../../content/templates'
+import RealPhone from '../RealPhone.astro'
+import TemplateCover from '../TemplateCover.astro'
+import Ticker from './Ticker.astro'
+
+interface Props {
+  section: HomeSection
+}
+const w = Astro.props.section.words
+// Four covers or one per design, phones and flat cards in turn (phone, flat, flat, phone…), at gently
+// different heights.
+const count = Math.max(4, templates.length)
+const items = Array.from({ length: count }, (_, i) => ({
+  t: templates[i % templates.length]!,
+  flat: Math.floor((i + 1) / 2) % 2 === 1,
+  dy: [0, 40, 12, 52][i % 4]!,
+}))
+const names = templates.map((t) => t.name).join(', ')
+---
+
+<section class="strip" data-strip aria-labelledby="strip-t">
+  <div class="container">
+    <p class="rule">
+      <span>{site.strip.label}</span>
+      {w.sub && <span>{w.sub}</span>}
+    </p>
+    <h2 id="strip-t">{w.title}</h2>
+  </div>
+  <div class="view" role="img" aria-label={`Our designs: ${names}`}>
+    <div class="drift" data-drift>
+      <div class="copy">
+        {items.map(({ t, flat, dy }) => (
+          <div class="it" style={`--dy:${dy}px`} data-strip-design={t.id}>
+            {flat ? (
+              <span class="flat">
+                <span class="flat-in">
+                  <TemplateCover id={t.cover} sizes="140px" />
+                </span>
+              </span>
+            ) : (
+              <RealPhone kind="front" width={170} bg={t.look.bg} fg={t.look.ink}>
+                <TemplateCover id={t.cover} sizes="140px" />
+              </RealPhone>
+            )}
+            <span class="nm">{t.name}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+  <div class="band">
+    <Ticker />
+  </div>
+</section>
+
+<script>
+  import { initDrift } from '../../scripts/drift'
+  initDrift()
+</script>
+
+<style>
+  .strip {
+    position: relative;
+    padding: clamp(64px, 8vw, 96px) 0 40px;
+    overflow: hidden;
+  }
+  .rule {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin: 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eadfd7;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  h2 {
+    margin: 26px auto 0;
+    max-width: 14em;
+    text-align: center;
+    font-size: clamp(2.25rem, 1.4rem + 3.6vw, 3.75rem);
+    line-height: 1.04;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+  }
+  .view {
+    margin-top: clamp(32px, 4vw, 50px);
+    padding-bottom: clamp(50px, 6vw, 70px);
+    --phone-w: 130;
+  }
+  .drift {
+    display: flex;
+    width: max-content;
+  }
+  .drift:not(.is-drifting) {
+    margin-inline: auto;
+  }
+  .copy {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(28px, 4vw, 56px);
+    padding-left: clamp(28px, 4vw, 56px);
+  }
+  .it {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translateY(var(--dy));
+  }
+  .flat {
+    display: block;
+    width: calc(var(--phone-w) * 0.88px);
+    padding: calc(var(--phone-w) * 0.07px);
+    border-radius: 10px;
+    background: var(--white);
+    box-shadow: 0 16px 30px rgba(35, 24, 21, 0.16);
+  }
+  .flat-in {
+    position: relative;
+    display: block;
+    aspect-ratio: 393 / 852;
+    overflow: hidden;
+    border-radius: 6px;
+  }
+  .nm {
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .band {
+    margin-top: 0;
+  }
+  @media (min-width: 720px) {
+    .view {
+      --phone-w: 170;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .drift.is-drifting {
+      animation: drift var(--drift-time, 70s) linear infinite;
+    }
+    .view:hover .drift {
+      animation-play-state: paused;
+    }
+  }
+  /* One copy's width per loop (set by scripts/drift.ts), so the repeats line up. */
+  @keyframes drift {
+    to {
+      transform: translateX(var(--drift-shift, -50%));
+    }
+  }
+</style>
