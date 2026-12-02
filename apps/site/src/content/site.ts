@@ -426,6 +426,16 @@ export const site = {
   footer: {
     line: 'One beautiful link for every celebration.',
     writeToUs: 'Write to us',
+    start: { label: 'Start free', href: '/account/make' },
+    designs: { label: 'See designs', href: '/templates' },
+    compact: [
+      { label: 'Designs', href: '/templates' },
+      { label: 'Pricing', href: '/pricing' },
+      { label: 'Ideas', href: '/ideas' },
+      { label: 'Help', href: '/contact' },
+      { label: 'Privacy', href: '/privacy' },
+      { label: 'Terms', href: '/terms' },
+    ],
     columns: [
       {
         title: 'Designs',
@@ -434,7 +444,8 @@ export const site = {
           { label: 'Weddings', href: '/templates?occasion=wedding' },
           { label: 'Engagements', href: '/templates?occasion=engagement' },
           { label: 'Birthdays', href: '/templates?occasion=birthday' },
-          { label: 'Festivals', href: '/templates?occasion=festive' },
+          { label: 'Baby showers', href: '/templates?occasion=baby_shower' },
+          { label: 'Anniversaries', href: '/templates?occasion=anniversary' },
         ],
       },
       {

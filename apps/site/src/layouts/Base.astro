@@ -25,6 +25,8 @@ interface Props {
   offer?: Offer | null
   /** The API's address, for the offer's own picture. */
   apiOrigin?: string
+  /** The full footer on the home page, reviews, our story and the invitation guide; compact elsewhere. */
+  footer?: 'full' | 'compact'
 }
 
 const {
@@ -36,6 +38,7 @@ const {
   preloadAccent = false,
   offer = null,
   apiOrigin,
+  footer = 'compact',
 } = Astro.props
 const path = cleanPath(Astro.url.pathname)
 const canonical = new URL(path, site.brand.url).href
@@ -101,7 +104,7 @@ const fontCss = `
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    <Footer variant={footer} />
     {offer && <OfferPopup offer={offer} apiOrigin={apiOrigin} />}
   </body>
 </html>

@@ -140,13 +140,32 @@
   font-weight: 600;
 }
 .site-footer {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 28px 18px calc(28px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 28px;
+  margin-top: 42px;
+  padding: 22px 18px calc(22px + env(safe-area-inset-bottom));
+  background: #fff1e6;
   color: var(--muted);
   font-size: 14px;
+}
+/* The scalloped top edge, as on the website. */
+.site-footer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -14px;
+  height: 14px;
+  background: radial-gradient(circle at 14px 14px, #fff1e6 13.5px, transparent 14px) 0 0 / 28px 14px repeat-x;
+}
+.site-footer-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .site-footer nav {
   display: flex;

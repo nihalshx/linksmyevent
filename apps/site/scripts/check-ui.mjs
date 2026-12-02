@@ -987,6 +987,15 @@ check('offer-bar', async () => {
       else {
         const first = await bar.locator('.offer-bar-time').textContent()
         if (!/Ends in \d+d \d\d:\d\d:\d\d/.test(first ?? '')) fail('offer-bar', `countdown reads "${first}"`)
+        const look = await bar.evaluate((b) => ({
+          bg: getComputedStyle(b).backgroundImage,
+          name: getComputedStyle(b.querySelector('strong')).color,
+          pill: getComputedStyle(b.querySelector('.offer-bar-time')).backgroundColor,
+        }))
+        if (!look.bg.includes('rgb(253, 232, 215)'))
+          fail('offer-bar', `the bar is ${look.bg}, not the light blush`)
+        if (look.name !== 'rgb(169, 58, 10)') fail('offer-bar', `the offer name is ${look.name}`)
+        if (look.pill !== 'rgb(255, 255, 255)') fail('offer-bar', `the countdown pill is ${look.pill}`)
         await page.waitForTimeout(1300)
         if ((await bar.locator('.offer-bar-time').textContent()) === first)
           fail('offer-bar', 'the countdown does not tick')
@@ -1136,13 +1145,36 @@ check('footer', async () => {
   await page.goto(BASE + '/', { waitUntil: 'load' })
   const footer = page.locator('footer').last()
   const bg = await footer.evaluate((f) => getComputedStyle(f).backgroundColor)
-  if (bg !== 'rgb(35, 24, 21)') fail('footer', `the footer is ${bg}, not ink`)
+  if (bg !== 'rgb(255, 241, 230)') fail('footer', `the footer is ${bg}, not light peach`)
+  if ((await footer.getAttribute('data-variant')) !== 'full')
+    fail('footer', 'the home page does not have the full footer')
   const fill = await footer.locator('[data-part="links"]').first().getAttribute('fill')
-  if (fill !== '#FFFFFF') fail('footer', `the name in the footer is ${fill}, not white`)
+  if (fill !== '#5A2A10') fail('footer', `the name in the footer is ${fill}, not cocoa`)
+  const heading = await footer
+    .locator('h2')
+    .first()
+    .evaluate((h) => getComputedStyle(h).color)
+  if (heading !== 'rgb(194, 65, 12)') fail('footer', `column headings are ${heading}, not orange`)
+  if (await footer.getByText(/festival/i).count()) fail('footer', 'the footer still names festivals')
+  const small = await browser.newPage({ viewport: { width: 390, height: 800 } })
+  await small.goto(BASE + '/pricing', { waitUntil: 'load' })
+  const compact = small.locator('footer').last()
+  if ((await compact.getAttribute('data-variant')) !== 'compact')
+    fail('footer', 'pricing does not have the compact footer')
+  for (const name of ['Designs', 'Pricing', 'Ideas', 'Help', 'Privacy', 'Terms'])
+    if (!(await compact.getByRole('link', { name, exact: true }).count()))
+      fail('footer', `compact footer has no ${name}`)
+  const low = await compact
+    .locator('nav a')
+    .evaluateAll((as) => Math.min(...as.map((a) => a.getBoundingClientRect().height)))
+  if (low < 44) fail('footer', `a compact footer link is ${low}px tall`)
+  await small.close()
   const hrefs = await footer
     .locator('a[href^="/"]')
     .evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute('href')))])
   for (const href of hrefs) {
+    // The account is its own Worker, not part of this preview.
+    if (href.startsWith('/account')) continue
     const res = await fetch(BASE + href.split('#')[0])
     if (res.status >= 400) fail('footer', `${href} answers ${res.status}`)
   }

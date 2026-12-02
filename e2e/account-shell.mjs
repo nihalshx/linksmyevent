@@ -59,6 +59,10 @@ try {
   await page.keyboard.press('Escape')
   await menu.waitFor({ state: 'detached', timeout: 3000 }).catch(() => fail('menu: Escape does not close it'))
   if (!(await page.locator('footer').getByRole('link', { name: 'Privacy' }).count())) fail('phone: no footer')
+  if (!(await page.locator('footer').getByRole('link', { name: 'Ideas' }).count()))
+    fail('phone: the footer has no Ideas')
+  const footBg = await page.locator('footer').evaluate((f) => getComputedStyle(f).backgroundColor)
+  if (footBg !== 'rgb(255, 241, 230)') fail(`phone: the footer is ${footBg}, not light peach`)
   step('phone: the menu has the website links and Sign out; the footer is there')
 
   await page.setViewportSize({ width: 375, height: 812 })

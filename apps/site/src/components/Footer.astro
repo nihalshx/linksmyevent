@@ -1,83 +1,118 @@
 ---
 /**
- * The website's footer (board SaasHome2, round 3): dark ink, the logo and name in white, one line, link columns
- * and the email. Only links to pages that exist; ideas, reviews and our story arrive with their pages (Part 7).
+ * The website's footer (light look, owner 3 Dec 2026): peach `#FFF1E6` with a scalloped top edge, the drawn logo
+ * and wordmark, orange column headings. `full` (home, reviews, our story, the invitation guide) has the line,
+ * two buttons, the link columns and the email; `compact` (every other page) is one row of links.
  * No social or WhatsApp links here (owner, 30 Nov 2026); Help in the header keeps the email.
  */
 import { site } from '../content/site'
 import Wordmark from './Wordmark.astro'
 
+interface Props {
+  variant?: 'full' | 'compact'
+}
+const { variant = 'compact' } = Astro.props
 const f = site.footer
 const year = new Date().getFullYear()
 ---
 
-<footer class="footer">
-  <div class="container top">
-    <div class="brand">
+<footer class:list={['footer', variant]} data-variant={variant}>
+  {variant === 'full' ? (
+    <>
+      <div class="container top">
+        <div class="brand">
+          <a class="home" href="/" aria-label="Linksmyevent home">
+            <img src="/favicon.svg" alt="" width="70" height="40" loading="lazy" decoding="async" />
+            <Wordmark height={24} />
+          </a>
+          <p class="line">{f.line}</p>
+          <p class="acts">
+            <a class="btn btn-primary" href={f.start.href}>
+              {f.start.label}
+            </a>
+            <a class="btn btn-ghost white" href={f.designs.href}>
+              {f.designs.label}
+            </a>
+          </p>
+          <a class="email" href={`mailto:${site.brand.email}`}>
+            <span class="sr-only">{f.writeToUs}: </span>
+            {site.brand.email}
+          </a>
+        </div>
+        <div class="cols">
+          {f.columns.map((c) => (
+            <nav aria-label={c.title}>
+              <h2>{c.title}</h2>
+              <ul role="list">
+                {c.links.map((l) => (
+                  <li>
+                    <a href={l.href}>{l.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+      </div>
+      <p class="container rights">
+        © {year} {site.brand.name} · {f.note}
+      </p>
+    </>
+  ) : (
+    <div class="container row">
       <a class="home" href="/" aria-label="Linksmyevent home">
-        <!-- The mark from the favicon the browser already has, instead of drawing it inline again. -->
-        <img src="/favicon.svg" alt="" width="70" height="40" loading="lazy" decoding="async" />
-        <Wordmark height={24} tone="dark" />
+        <img src="/favicon.svg" alt="" width="56" height="32" loading="lazy" decoding="async" />
+        <Wordmark height={20} />
       </a>
-      <p class="line">{f.line}</p>
-      <a class="email" href={`mailto:${site.brand.email}`}>
-        <span class="round" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24">
-            <path
-              d="M7 17L17 7M9 7h8v8"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            ></path>
-          </svg>
-        </span>
-        <span>
-          <span class="sr-only">{f.writeToUs}: </span>
-          {site.brand.email}
-        </span>
-      </a>
+      <nav class="short" aria-label="Linksmyevent">
+        {f.compact.map((l) => (
+          <a href={l.href}>{l.label}</a>
+        ))}
+      </nav>
+      <p class="rights">
+        © {year} {site.brand.name}
+      </p>
     </div>
-    <div class="cols">
-      {f.columns.map((c) => (
-        <nav aria-label={c.title}>
-          <h2>{c.title}</h2>
-          <ul role="list">
-            {c.links.map((l) => (
-              <li>
-                <a href={l.href}>{l.label}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      ))}
-    </div>
-  </div>
-  <p class="container rights">
-    © {year} {site.brand.name} · {f.note}
-  </p>
+  )}
 </footer>
 
 <style>
   .footer {
-    padding: 64px 0 28px;
-    background: var(--ink);
-    color: #f4eee9;
+    position: relative;
+    margin-top: 28px;
+    background: #fff1e6;
+    color: var(--ink);
+  }
+  /* The scalloped top edge: a row of half circles in the footer's own colour, no image file. */
+  .footer::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -14px;
+    height: 14px;
+    background: radial-gradient(circle at 14px 14px, #fff1e6 13.5px, transparent 14px) 0 0 / 28px 14px
+      repeat-x;
+  }
+  .footer.full {
+    padding: 56px 0 28px;
+  }
+  .footer.compact {
+    padding: 22px 0 calc(22px + env(safe-area-inset-bottom));
   }
   .top {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 40px 56px;
-    padding-bottom: 40px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    padding-bottom: 36px;
+    border-bottom: 1px solid #f3dcc8;
   }
   .brand {
     flex: 1 1 300px;
     min-width: 0;
     display: grid;
-    gap: 18px;
+    gap: 16px;
     align-content: start;
   }
   .home {
@@ -97,36 +132,24 @@ const year = new Date().getFullYear()
     line-height: 1.2;
     font-weight: 500;
     letter-spacing: -0.035em;
-    color: var(--white);
+  }
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+  }
+  .acts .white {
+    background: var(--white);
   }
   .email {
     justify-self: start;
     display: inline-flex;
     align-items: center;
-    gap: 12px;
-    min-height: 48px;
-    color: var(--white);
-    font-weight: 500;
-    text-decoration: none;
-    overflow-wrap: anywhere;
-  }
-  .round {
-    width: 44px;
-    height: 44px;
-    flex: none;
-    border-radius: 50%;
-    background: var(--accent);
+    min-height: 44px;
     color: var(--ink);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
-  }
-  .email:hover .round {
-    transform: rotate(-45deg);
-  }
-  .email:hover > span:last-child {
-    text-decoration: underline;
+    font-weight: 600;
+    overflow-wrap: anywhere;
   }
   .cols {
     display: grid;
@@ -135,12 +158,12 @@ const year = new Date().getFullYear()
   }
   @media (min-width: 900px) {
     .cols {
-      grid-template-columns: repeat(4, auto);
+      grid-template-columns: repeat(5, auto);
     }
   }
   .cols h2 {
     margin-bottom: 6px;
-    color: #ffc58f;
+    color: var(--primary);
     font-size: var(--fs-sm);
     font-weight: 600;
     letter-spacing: 0;
@@ -149,26 +172,47 @@ const year = new Date().getFullYear()
     margin: 0;
     padding: 0;
   }
-  .cols a {
+  .cols a,
+  .short a {
     display: inline-flex;
     align-items: center;
-    min-height: 40px;
-    color: #e9ddd5;
+    min-height: 44px;
+    color: var(--ink);
     font-size: var(--fs-sm);
     text-decoration: none;
   }
-  .cols a:hover {
-    color: var(--white);
+  .cols a:hover,
+  .short a:hover {
     text-decoration: underline;
   }
   .rights {
     margin: 24px auto 0;
-    color: #cbbcb3;
+    color: var(--muted);
     font-size: var(--fs-xs);
   }
-  @media (prefers-reduced-motion: reduce) {
-    .round {
-      transition: none;
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 28px;
+  }
+  .short {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 22px;
+    font-weight: 500;
+  }
+  .row .rights {
+    margin: 0;
+  }
+  @media (max-width: 720px) {
+    .row {
+      justify-content: center;
+      text-align: center;
+    }
+    .short {
+      justify-content: center;
     }
   }
 </style>
