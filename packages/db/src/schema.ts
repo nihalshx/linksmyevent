@@ -703,3 +703,20 @@ export const wishes = sqliteTable(
   },
   (t) => [index('wishes_event_idx').on(t.eventId, t.createdAt)],
 )
+
+export const REPLY_EMAIL_MODES = ['every', 'daily', 'off'] as const
+
+/**
+ * "Emails about replies" (build roadmap Part 8, board ReplyEmails): the owner's choice for a page. No row means
+ * "Once a day". `alsoTo` holds the user ids of helpers who also get them (only current helpers are emailed).
+ */
+export const replyEmails = sqliteTable('reply_emails', {
+  eventId: text('event_id')
+    .primaryKey()
+    .references(() => events.id, { onDelete: 'cascade' }),
+  mode: text('mode', { enum: REPLY_EMAIL_MODES }).notNull().default('daily'),
+  alsoTo: json<string[]>()('also_to')
+    .notNull()
+    .$defaultFn(() => []),
+  updatedAt: updatedAt(),
+})

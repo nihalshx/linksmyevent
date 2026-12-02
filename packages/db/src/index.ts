@@ -9,6 +9,7 @@ export * from './blog-queries'
 export * from './support-queries'
 export * from './data-queries'
 export * from './wish-queries'
+export * from './reply-queries'
 export { schema }
 
 export function createDb(d1: D1Database) {

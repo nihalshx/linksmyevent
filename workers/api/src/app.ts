@@ -24,6 +24,7 @@ import { registerPublicSiteMedia } from './admin/site-media'
 import { registerPublicSite } from './admin/website'
 import { registerPublicReport } from './routes/public-report'
 import { registerPublicRsvp } from './routes/public-rsvp'
+import { registerReplyEmailRoutes } from './replies/emails'
 import { registerMusicRoutes } from './routes/music'
 import { registerPublicWishes, registerWishRoutes } from './routes/wishes'
 import { registerStatsRoutes } from './routes/stats'
@@ -107,7 +108,7 @@ export function createApp(deps: AppDeps = {}) {
   })
 
   registerErrorTunnel(app)
-  registerPublicRsvp(app, deps.verifyTurnstile ?? verifyTurnstile)
+  registerPublicRsvp(app, deps.verifyTurnstile ?? verifyTurnstile, sendEmail)
   registerPublicWishes(app, deps.verifyTurnstile ?? verifyTurnstile)
   registerPublicReport(app, deps.verifyTurnstile ?? verifyTurnstile)
   registerPublicSupport(app, deps.verifyTurnstile ?? verifyTurnstile)
@@ -146,6 +147,7 @@ export function createApp(deps: AppDeps = {}) {
   registerGuestRoutes(app)
   registerWishRoutes(app)
   registerMusicRoutes(app)
+  registerReplyEmailRoutes(app)
   registerStatsRoutes(app, { statsFetch: deps.statsFetch })
   registerDomainRoutes(app, { fetch: deps.hostnamesFetch ?? fetch, sendEmail })
   registerHelperRoutes(app, { sendEmail })
