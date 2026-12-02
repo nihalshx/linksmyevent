@@ -32,6 +32,10 @@ import { apiError } from '../errors'
  * (docs/02-data-model.md, co-editors). Only the owner manages helpers.
  */
 export const HELPER_LIMIT: Record<string, number> = { free: 0, plus: 1, pro: 5 }
+/** With the beta switch on there is no plan limit, but no account needs more than this. */
+const BETA_HELPER_CAP = 10
+/** Invite emails (new and resent) one account may send a day: our address must never become a spam source. */
+const INVITES_PER_DAY = 20
 
 const DAY = 86_400_000
 const INVITE_DAYS = 14
@@ -74,6 +78,18 @@ async function helperLimit(db: DB, workspaceId: string) {
   const workspace = await getWorkspace(db, workspaceId)
   return HELPER_LIMIT[workspace?.planId ?? 'free'] ?? 0
 }
+
+/** Counts one invite email against the account's day; false when the day's sends are used up. */
+async function claimSend(c: Context<AppEnv>, workspaceId: string, now: Date) {
+  const key = `invite-sends:${workspaceId}:${now.toISOString().slice(0, 10)}`
+  const sent = Number(await c.env.KV.get(key)) || 0
+  if (sent >= INVITES_PER_DAY) return false
+  await c.env.KV.put(key, String(sent + 1), { expirationTtl: 2 * 86_400 })
+  return true
+}
+
+const tooMany = (c: Context<AppEnv>) =>
+  apiError(c, 429, 'too_many', 'You’ve sent a lot of invites today. Try again tomorrow.')
 
 const inviteView = (i: InviteRow) => ({
   id: i.id,
@@ -152,17 +168,22 @@ export function registerHelperRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEma
       // Inviting the same person again sends a fresh link instead of a second invite.
       if (now.getTime() - pending.sentAt.getTime() < RESEND_AFTER)
         return apiError(c, 429, 'too_soon', 'We just sent it. Try again in a minute.')
+      if (!(await claimSend(c, ws, now))) return tooMany(c)
       await refreshInvite(db, pending.id, { tokenHash, sentAt: now, expiresAt, role, eventId: row.event.id })
       await send(c, { email, role }, row.event.title, token)
       return c.json({ invite: inviteView({ ...pending, role, sentAt: now }) }, 201)
     }
-    if (limit > 0 && (await countHelpers(db, ws, now)) >= limit)
+    const cap = limit === -1 ? BETA_HELPER_CAP : limit
+    if ((await countHelpers(db, ws, now)) >= cap)
       return apiError(
         c,
         403,
         'limit',
-        `Your plan includes ${limit} helper${limit === 1 ? '' : 's'}. Remove one to invite someone else.`,
+        limit === -1
+          ? `You can have up to ${cap} helpers. Remove one to invite someone else.`
+          : `Your plan includes ${cap} helper${cap === 1 ? '' : 's'}. Remove one to invite someone else.`,
       )
+    if (!(await claimSend(c, ws, now))) return tooMany(c)
 
     const invite = await createInvite(db, {
       workspaceId: ws,
@@ -195,6 +216,7 @@ export function registerHelperRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEma
     const now = new Date()
     if (now.getTime() - invite.sentAt.getTime() < RESEND_AFTER)
       return apiError(c, 429, 'too_soon', 'We just sent it. Try again in a minute.')
+    if (!(await claimSend(c, row.event.workspaceId, now))) return tooMany(c)
     const token = newToken()
     await refreshInvite(db, invite.id, {
       tokenHash: await sha256(token),

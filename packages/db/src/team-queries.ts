@@ -63,6 +63,26 @@ export async function domainsToCheck(db: DB, limit: number) {
     .all()
 }
 
+/** Every own address, on any page: the zone's custom hostnames, which Cloudflare bills past the free ones. */
+export async function countDomains(db: DB) {
+  const row = await db
+    .select({ n: sql<number>`count(*)` })
+    .from(schema.domains)
+    .get()
+  return row?.n ?? 0
+}
+
+/** Own addresses on any of a workspace's pages. */
+export async function countWorkspaceDomains(db: DB, workspaceId: string) {
+  const row = await db
+    .select({ n: sql<number>`count(*)` })
+    .from(schema.domains)
+    .innerJoin(schema.events, eq(schema.events.id, schema.domains.eventId))
+    .where(eq(schema.events.workspaceId, workspaceId))
+    .get()
+  return row?.n ?? 0
+}
+
 export async function listDomainsAdmin(db: DB) {
   return db
     .select({

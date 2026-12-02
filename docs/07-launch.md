@@ -108,7 +108,8 @@ Helpers need nothing by hand. Own domains need Cloudflare for SaaS on the linksm
    check the home page and an event page `linksmyevent.com/<slug>` both load.
 4. **The token:** My Profile → API Tokens → Create Custom Token, permission *Zone → SSL and Certificates → Edit*
    for the linksmyevent.com zone only. Add it as the Secret `CF_SAAS_TOKEN` on `lme-api-staging` and `lme-api`.
-   `CF_ZONE_ID` and `DOMAIN_TARGET` are already in `workers/api/wrangler.toml`.
+   `CF_ZONE_ID` and `DOMAIN_TARGET` are already in `workers/api/wrangler.toml`. The API stops at 100 own addresses
+   (the free ones); to allow more, accept Cloudflare's price per extra hostname and set the var `DOMAIN_CAP`.
 5. The Deploy workflow applies migration `0006_domains_invites` and adds the API's 10-minute check
    (`*/10 * * * *`).
 6. **The staging check** (one real address you own, e.g. `www.<a test domain>`): staging and production share the

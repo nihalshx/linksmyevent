@@ -232,3 +232,41 @@ describe('own domain', () => {
     expect((await json(await owner.get(domain()))).domain).toBeNull()
   })
 })
+
+describe('limits that hold even with the beta switch (final review)', () => {
+  it('one own address per account', async () => {
+    await owner.put(domain(), { hostname: 'www.anuandrahul.in' })
+    const second = await newPage(owner, 'Anu')
+    const res = await owner.put(domain(second), { hostname: 'www.engagement.in' })
+    expect(res.status).toBe(409)
+    expect((await json(res)).error).toEqual({
+      code: 'one_per_account',
+      message: 'You already use an own address on another page. Remove it there first.',
+    })
+    await owner.del(domain())
+  })
+
+  it('stops adding addresses when the zone is full, so Cloudflare never bills past the free ones', async () => {
+    api.env.DOMAIN_CAP = '1'
+    try {
+      const other = await api.signIn('full-one@example.com')
+      const first = await newPage(other, 'Devi')
+      await api.db.update(schema.workspaces).set({ planId: 'plus' })
+      expect((await other.put(domain(first), { hostname: 'www.devi.in' })).status).toBe(201)
+      const late = await api.signIn('full-two@example.com')
+      const page = await newPage(late, 'Uma')
+      await api.db.update(schema.workspaces).set({ planId: 'plus' })
+      const calls = cf.calls.length
+      const res = await late.put(domain(page), { hostname: 'www.uma.in' })
+      expect(res.status).toBe(503)
+      expect((await json(res)).error).toEqual({
+        code: 'full',
+        message: 'We can’t add more own addresses right now. Write to hello@linksmyevent.com and we’ll help.',
+      })
+      expect(cf.calls.length).toBe(calls)
+      await other.del(domain(first))
+    } finally {
+      delete api.env.DOMAIN_CAP
+    }
+  })
+})

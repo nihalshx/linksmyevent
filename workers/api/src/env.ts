@@ -61,4 +61,6 @@ export interface Env {
   CF_ZONE_ID?: string
   /** What a couple's CNAME record points at: the zone's fallback origin, pages.linksmyevent.com. */
   DOMAIN_TARGET?: string
+  /** Most own addresses on the zone (default 100, the free custom hostnames), so nothing is billed by surprise. */
+  DOMAIN_CAP?: string
 }

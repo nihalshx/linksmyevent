@@ -236,3 +236,43 @@ describe('removing', () => {
     expect((await stranger.get(helpers())).status).toBe(404)
   })
 })
+
+describe('limits that hold even with the beta switch (final review)', () => {
+  it('sends at most 20 invite emails a day for one account, resends included', async () => {
+    await setPlan('free', true)
+    // Noon two days on: a day no other test has sent invites on, far from midnight.
+    let now = Math.floor(Date.now() / 86_400_000) * 86_400_000 + 2 * 86_400_000 + 12 * 3_600_000
+    const sent: number[] = []
+    for (let i = 0; i < 21; i++) {
+      now += 61_000
+      vi.useFakeTimers({ toFake: ['Date'], now })
+      const res = await owner.post(helpers(), { email: `spam${i % 3}@example.com`, role: 'viewer' })
+      sent.push(res.status)
+      if (res.status === 429) {
+        expect((await json(res)).error).toEqual({
+          code: 'too_many',
+          message: 'You’ve sent a lot of invites today. Try again tomorrow.',
+        })
+      }
+    }
+    expect(sent.slice(0, 20).every((s) => s === 201)).toBe(true)
+    expect(sent[20]).toBe(429)
+  })
+
+  it('keeps helpers to 10 with the beta switch on', async () => {
+    await setPlan('free', true)
+    // Another day's count, so the daily email cap from the last test doesn't apply.
+    vi.useFakeTimers({
+      toFake: ['Date'],
+      now: Math.floor(Date.now() / 86_400_000) * 86_400_000 + 4 * 86_400_000 + 12 * 3_600_000,
+    })
+    for (let i = 0; i < 10; i++)
+      expect((await owner.post(helpers(), { email: `h${i}@example.com`, role: 'viewer' })).status).toBe(201)
+    const eleventh = await owner.post(helpers(), { email: 'h10@example.com', role: 'viewer' })
+    expect(eleventh.status).toBe(403)
+    expect((await json(eleventh)).error).toEqual({
+      code: 'limit',
+      message: 'You can have up to 10 helpers. Remove one to invite someone else.',
+    })
+  })
+})

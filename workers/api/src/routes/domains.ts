@@ -1,5 +1,7 @@
 import { normalizeHostname } from '@linksmyevent/content'
 import {
+  countDomains,
+  countWorkspaceDomains,
   createDb,
   deleteDomain,
   getDomainByHostname,
@@ -36,6 +38,8 @@ export interface DomainDeps {
 }
 
 const DEFAULT_TARGET = 'pages.linksmyevent.com'
+/** Cloudflare for SaaS includes 100 custom hostnames; past that they are billed (docs/07-launch.md H). */
+const DEFAULT_CAP = 100
 const target = (env: Env) => env.DOMAIN_TARGET || DEFAULT_TARGET
 
 /** The Cloudflare client, or null until the owner has added the token (docs/07-launch.md). */
@@ -142,6 +146,21 @@ export function registerDomainRoutes(app: Hono<AppEnv>, deps: DomainDeps) {
     if (await getDomainForEvent(db, row.event.id))
       return apiError(c, 409, 'has_domain', 'Remove your current address first.')
     if (await getDomainByHostname(db, check.hostname)) return apiError(c, 409, 'taken', TAKEN)
+    // One own address per account, and never more than the zone's free custom hostnames (even in the beta).
+    if ((await countWorkspaceDomains(db, row.event.workspaceId)) > 0)
+      return apiError(
+        c,
+        409,
+        'one_per_account',
+        'You already use an own address on another page. Remove it there first.',
+      )
+    if ((await countDomains(db)) >= (Number(c.env.DOMAIN_CAP) || DEFAULT_CAP))
+      return apiError(
+        c,
+        503,
+        'full',
+        'We can’t add more own addresses right now. Write to hello@linksmyevent.com and we’ll help.',
+      )
 
     let created
     try {

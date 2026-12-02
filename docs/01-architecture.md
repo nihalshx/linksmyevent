@@ -96,7 +96,8 @@ The owner invites a helper by email from More → Helpers as "Can change the pag
 only" (`viewer`). The email carries a one-time link, `/account/join?t=…` (32 random bytes; only its SHA-256 is
 stored, valid 14 days, "Resend" makes a new one). The helper signs in with that same email; anyone else is told
 which address it was sent to (masked). Plus includes 1 helper, Pro 5, Free none (pending invites count);
-`beta_unlimited` lifts the limit. Every route checks the role with `getEventForUser(…, needed)`, and
+`beta_unlimited` lifts the limit to 10. One account sends at most 20 invite emails a day (new and resent; KV
+`invite-sends:<workspace>:<day>`), so our address never becomes a spam source. Every route checks the role with `getEventForUser(…, needed)`, and
 `workers/api/test/viewer-cannot-write.test.ts` walks every write route to prove a viewer gets 403/404 and an
 editor can't use the owner's routes (password, own domain, helpers). Viewers see Home, Guests, Share and More
 without any button that changes the page.
@@ -115,6 +116,9 @@ without any button that changes the page.
    website (`handsApexOn`) unless the website sent them (header `x-lme-site: 1` on its `RENDER` binding). A
    dashboard route `linksmyevent.com/*` with no Worker skips that hop (docs/07-launch.md H).
 5. Removing deletes the Cloudflare hostname (and its certificate), the KV key and the row.
+6. Limits that hold even with the beta switch: one own address per account, and at most `DOMAIN_CAP` (default
+   100, the free custom hostnames) on the whole zone, so Cloudflare never bills by surprise. Past that, adding an
+   address asks the couple to write to us; raise the var once the owner accepts the cost.
 
 ## Storage keys
 
