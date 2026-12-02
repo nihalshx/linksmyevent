@@ -477,9 +477,10 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     return c.json({ event: await eventView(c.env, db, fresh!) })
   })
 
-  // Live preview in the editor: the real renderer with the couple's unsaved changes.
+  // Live preview in the editor: the real renderer with the couple's unsaved changes. Editors only, as
+  // viewers never edit (Part 6: a viewer can't use any write-method route).
   app.post('/v1/events/:id/preview', async (c) => {
-    const { db, row } = await eventFor(c, 'viewer')
+    const { db, row } = await eventFor(c, 'editor')
     if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
     let content = row.event.draftContent as EventContent
     const raw = (await c.req.json().catch(() => ({}))) as { content?: unknown }
