@@ -30,6 +30,8 @@ export const ID_PREFIXES = [
   'exp',
   'del',
   'sti',
+  'wsh',
+  'sng',
 ] as const
 export type IdPrefix = (typeof ID_PREFIXES)[number]
 

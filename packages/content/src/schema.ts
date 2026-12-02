@@ -159,6 +159,22 @@ export const SaveTheDateSchema = z.object({
 })
 export type SaveTheDate = z.infer<typeof SaveTheDateSchema>
 
+/** After the day (build roadmap Part 8): the page becomes a thank-you page and replies close. */
+export const ThankYouSchema = z.object({ on: z.boolean() })
+export type ThankYou = z.infer<typeof ThankYouSchema>
+
+/** A song file id: the couple's own upload (sng_) or one from our library (med_). Never a path. */
+export const SongSchema = z.object({
+  kind: z.enum(['own', 'library']),
+  id: z.string().regex(/^(sng|med)_[A-Za-z0-9_-]{8,40}$/, 'Please choose the song again.'),
+  title: z.string().trim().min(1).max(60, 'Please keep the song name under 60 letters.'),
+})
+export type Song = z.infer<typeof SongSchema>
+
+/** "Play our song": a button guests tap; nothing plays by itself. */
+export const MusicSchema = z.object({ on: z.boolean(), song: SongSchema.optional() })
+export type Music = z.infer<typeof MusicSchema>
+
 export const LinkSchema = z.object({
   id: z.string().min(1).max(40),
   label: text('a label for the link', 40),
@@ -244,9 +260,14 @@ export const EventContentSchema = z
       easyMode: z.boolean().default(false),
       /** "Let Google show my page" (off when missing). The page password lives outside content. */
       indexable: z.boolean().optional(),
+      /** Guests can leave a wish (on when missing): read it with wishesOn(). */
+      wishes: z.boolean().optional(),
     }),
     /** Missing on pages made before Part 5: read it with saveTheDateOf(). */
     saveTheDate: SaveTheDateSchema.optional(),
+    /** Missing on pages made before Part 8: read them with thankYouOf() and musicOf(). */
+    thankYou: ThankYouSchema.optional(),
+    music: MusicSchema.optional(),
   })
   .superRefine((content, ctx) => {
     const married = content.people.marriedYear

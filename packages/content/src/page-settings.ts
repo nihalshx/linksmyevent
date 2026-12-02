@@ -1,10 +1,19 @@
 import { z } from 'zod'
-import { SaveTheDateSchema, type EventContent, type SaveTheDate } from './schema'
+import {
+  MusicSchema,
+  SaveTheDateSchema,
+  ThankYouSchema,
+  type EventContent,
+  type Music,
+  type SaveTheDate,
+  type ThankYou,
+} from './schema'
 
 /**
  * Page settings (build roadmap Part 5, board AccountSettings): what guests can do with photos, the
- * "Bigger text" button, "Let Google show my page" and the save-the-date. They change a live page at once,
- * without publishing other edits; the page password is set separately and stored hashed, never in content.
+ * "Bigger text" button, "Let Google show my page", the save-the-date, and (Part 8) the thank-you page, the
+ * song and wishes. They change a live page at once, without publishing other edits; the page password is set
+ * separately and stored hashed, never in content.
  */
 
 const SAVE_THE_DATE_DEFAULTS: SaveTheDate = { on: false, scratch: true, photoStrip: true, countdown: true }
@@ -14,6 +23,22 @@ export function saveTheDateOf(content: EventContent): SaveTheDate {
   return { ...SAVE_THE_DATE_DEFAULTS, ...content.saveTheDate }
 }
 
+/** The thank-you page (off for pages made before Part 8). */
+export function thankYouOf(content: EventContent): ThankYou {
+  return { on: content.thankYou?.on ?? false }
+}
+
+/** The page's song (none for pages made before Part 8). */
+export function musicOf(content: EventContent): Music {
+  const m = content.music
+  return m?.song ? { on: m.on, song: m.song } : { on: m?.on ?? false }
+}
+
+/** Whether guests can leave a wish: on unless the couple turned it off. */
+export function wishesOn(content: EventContent): boolean {
+  return content.settings.wishes !== false
+}
+
 export const PageSettingsSchema = z
   .object({
     allowDownload: z.boolean(),
@@ -21,6 +46,9 @@ export const PageSettingsSchema = z
     easyMode: z.boolean(),
     indexable: z.boolean(),
     saveTheDate: SaveTheDateSchema,
+    thankYou: ThankYouSchema,
+    music: MusicSchema,
+    wishes: z.boolean(),
   })
   .partial()
   .strict()
@@ -39,8 +67,11 @@ export function applyPageSettings(content: EventContent, s: PageSettings): Event
       ...content.settings,
       ...(s.easyMode !== undefined ? { easyMode: s.easyMode } : {}),
       ...(s.indexable !== undefined ? { indexable: s.indexable } : {}),
+      ...(s.wishes !== undefined ? { wishes: s.wishes } : {}),
     },
     ...(s.saveTheDate ? { saveTheDate: s.saveTheDate } : {}),
+    ...(s.thankYou ? { thankYou: s.thankYou } : {}),
+    ...(s.music ? { music: s.music } : {}),
   }
 }
 
