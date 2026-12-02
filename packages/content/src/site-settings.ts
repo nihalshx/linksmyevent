@@ -86,14 +86,7 @@ const SectionSchema = z
 export type HomeSection = z.infer<typeof SectionSchema>
 
 /** Occasions a review can be filed under on the Reviews page (board WebReviews). */
-export const REVIEW_OCCASIONS = [
-  'wedding',
-  'engagement',
-  'birthday',
-  'baby_shower',
-  'anniversary',
-  'festive',
-] as const
+export const REVIEW_OCCASIONS = ['wedding', 'engagement', 'birthday', 'baby_shower', 'anniversary'] as const
 
 export const ReviewSchema = z.object({
   id,

@@ -6,12 +6,10 @@ import { EventContentSchema, type EventContent } from '@linksmyevent/content'
 import anniversary from '@linksmyevent/content/samples/anniversary.json'
 import babyShower from '@linksmyevent/content/samples/baby-shower.json'
 import birthday from '@linksmyevent/content/samples/birthday.json'
-import christmas from '@linksmyevent/content/samples/christmas.json'
 import engagement from '@linksmyevent/content/samples/engagement.json'
 import longNames from '@linksmyevent/content/samples/long-names.json'
 import malayalam from '@linksmyevent/content/samples/malayalam.json'
 import noPhotos from '@linksmyevent/content/samples/no-photos.json'
-import onam from '@linksmyevent/content/samples/onam.json'
 import wedding from '@linksmyevent/content/samples/wedding-5-functions.json'
 import photoSizes from '../sample-photos/sizes.json'
 import type { DesignFiles } from './bundle-core'
@@ -25,12 +23,10 @@ const RAW: Record<string, unknown> = {
   'anniversary.json': anniversary,
   'baby-shower.json': babyShower,
   'birthday.json': birthday,
-  'christmas.json': christmas,
   'engagement.json': engagement,
   'long-names.json': longNames,
   'malayalam.json': malayalam,
   'no-photos.json': noPhotos,
-  'onam.json': onam,
   'wedding-5-functions.json': wedding,
 }
 

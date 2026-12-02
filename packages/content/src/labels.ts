@@ -20,7 +20,6 @@ export const OCCASION_LABELS: Record<Occasion, string> = {
   birthday: 'Birthday',
   baby_shower: 'Baby shower',
   anniversary: 'Anniversary',
-  festive: 'Festive party',
   other: 'Something else',
 }
 
@@ -42,6 +41,5 @@ export const FUNCTION_SUGGESTIONS: Record<Occasion, readonly string[]> = {
   birthday: ['Birthday party', 'Cake cutting', 'Dinner'],
   baby_shower: ['Baby shower', 'Godh bharai', 'Valakappu', 'Seemantham'],
   anniversary: ['Anniversary dinner', 'Renewal of vows', 'Party'],
-  festive: ['Diwali party', 'Onam sadhya', 'Christmas dinner', 'Eid dinner', 'Holi party', 'Pooja'],
-  other: ['Get-together', 'Ceremony', 'Dinner'],
+  other: ['Housewarming', 'Naming ceremony', 'Pooja', 'Get-together', 'Dinner'],
 }

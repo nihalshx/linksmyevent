@@ -25,7 +25,7 @@ keys (a `{% case key %}` block; `content.occasion` and the filters `number_words
 | `rsvp_sub`          | "Tap for each function. It takes a minute." (when there is no reply-by date) |
 | `faq_heading`       | "Good to know"                                                               |
 | `live_heading`      | "Watching from far away?"                                                    |
-| `footer_title`      | "Anu & Rahul" / "Happy Onam"                                                 |
+| `footer_title`      | "Anu & Rahul" / "Welcome home"                                               |
 | `footer_line`       | "With love, the Varghese and Menon families"                                 |
 
 ## Styling hooks (classes each design's `styles.css` styles)

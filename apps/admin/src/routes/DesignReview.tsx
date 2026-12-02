@@ -17,8 +17,6 @@ const SAMPLES: [string, string][] = [
   ['anniversary.json', 'Anniversary'],
   ['birthday.json', 'Birthday'],
   ['baby-shower.json', 'Baby shower'],
-  ['onam.json', 'Onam'],
-  ['christmas.json', 'Christmas'],
   ['long-names.json', 'Very long names'],
   ['malayalam.json', 'Malayalam'],
   ['no-photos.json', 'No photos'],

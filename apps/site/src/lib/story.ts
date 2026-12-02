@@ -20,7 +20,6 @@ export const OCCASION_NAMES: Record<NonNullable<Review['occasion']>, string> = {
   birthday: 'Birthday',
   baby_shower: 'Baby shower',
   anniversary: 'Anniversary',
-  festive: 'Festival',
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']

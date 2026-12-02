@@ -377,3 +377,24 @@ describe('groups, importing and food per function', () => {
     expect(g7).toMatchObject({ phone: '+919876500007', partySize: 3, group: 'Groom', notes: 'Needs a ride' })
   }, 60_000)
 })
+
+describe('migration 0018: functions only', () => {
+  it('turns a stored festive page into "other" and takes festive off designs', async () => {
+    const user = await addUser('usr_festive')
+    const workspaceId = await ensurePersonalWorkspace(db, { id: user, name: 'Priya Menon' })
+    const event = await createEvent(db, { workspaceId, slug: 'old-festive-page', content: wedding })
+    await d1.prepare(`UPDATE events SET occasion = 'festive' WHERE id = ?`).bind(event.id).run()
+    await d1
+      .prepare(
+        `INSERT INTO templates (id, slug, name, occasions, tags, created_at) VALUES (?, ?, ?, ?, '[]', ?)`,
+      )
+      .bind('tpl_old', 'old', 'Old', '["wedding","festive","other"]', new Date().toISOString())
+      .run()
+    const sql = readFileSync(join(import.meta.dirname, '../migrations/0018_no_festive.sql'), 'utf8')
+    for (const statement of sql.split('--> statement-breakpoint')) await d1.prepare(statement).run()
+    const row = await d1.prepare(`SELECT occasion FROM events WHERE id = ?`).bind(event.id).first()
+    expect(row!.occasion).toBe('other')
+    const tpl = await d1.prepare(`SELECT occasions FROM templates WHERE id = 'tpl_old'`).first()
+    expect(JSON.parse(tpl!.occasions as string)).toEqual(['wedding', 'other'])
+  })
+})

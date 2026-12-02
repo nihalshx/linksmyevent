@@ -162,5 +162,4 @@ export const OCCASION_WORDS: Record<ReviewOccasion, string> = {
   birthday: 'Birthday',
   baby_shower: 'Baby shower',
   anniversary: 'Anniversary',
-  festive: 'Festival',
 }

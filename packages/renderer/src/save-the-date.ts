@@ -15,7 +15,6 @@ export const SAVE_THE_DATE_LINE: Record<Occasion, string> = {
   anniversary: 'are celebrating their anniversary',
   birthday: 'is celebrating a birthday',
   baby_shower: 'is having a baby shower',
-  festive: 'invite you to celebrate',
   other: 'invite you to celebrate',
 }
 

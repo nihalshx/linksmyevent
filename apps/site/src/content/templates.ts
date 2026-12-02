@@ -24,7 +24,7 @@ export interface TemplateCard {
   features: readonly string[]
   /** Its colour choices, as couples see them in the app. */
   colours: readonly { name: string; bg: string; accent: string }[]
-  /** Short label under the name on cards, e.g. "Wedding", "Onam". */
+  /** Short label under the name on cards, e.g. "Wedding", "Birthday". */
   tag: string
   blurb: string
   occasions: readonly Occasion[]
@@ -97,7 +97,7 @@ export const templates: readonly TemplateCard[] = [
       { name: 'Light', bg: '#FFFFFF', accent: '#0E7A55' },
       { name: 'Night', bg: '#111814', accent: '#7FD9B0' },
     ],
-    occasions: ['wedding', 'engagement', 'birthday', 'baby_shower', 'anniversary', 'festive', 'other'],
+    occasions: ['wedding', 'engagement', 'birthday', 'baby_shower', 'anniversary', 'other'],
     tier: 'free',
     isNew: false,
     opening: false,
@@ -141,7 +141,6 @@ export const occasionFilters: readonly { id: Occasion | 'all'; label: string }[]
   { id: 'wedding', label: 'Weddings' },
   { id: 'engagement', label: 'Engagement' },
   { id: 'birthday', label: 'Birthdays' },
-  { id: 'festive', label: 'Festivals' },
   { id: 'baby_shower', label: 'Baby showers' },
   { id: 'anniversary', label: 'Anniversaries' },
 ]

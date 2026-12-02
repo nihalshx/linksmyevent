@@ -9,7 +9,7 @@ Two layers:
 ```ts
 EventContent = {
   version: 1,
-  occasion: 'wedding' | 'engagement' | 'birthday' | 'baby_shower' | 'anniversary' | 'festive' | 'other',
+  occasion: 'wedding' | 'engagement' | 'birthday' | 'baby_shower' | 'anniversary' | 'other',
   title: string,                       // "Priya & Rahul's wedding"
   people: {                            // who is celebrated
     primary: string,                   // "Priya"

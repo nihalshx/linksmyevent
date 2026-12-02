@@ -42,7 +42,6 @@ export const KIND: Record<Occasion, string> = {
   birthday: 'birthday',
   baby_shower: 'baby shower',
   anniversary: 'anniversary',
-  festive: 'celebration',
   other: 'celebration',
 }
 

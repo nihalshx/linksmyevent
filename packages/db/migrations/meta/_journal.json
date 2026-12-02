@@ -127,6 +127,13 @@
       "when": 1796228406054,
       "tag": "0017_photo_downloads",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1796400000000,
+      "tag": "0018_no_festive",
+      "breakpoints": true
     }
   ]
 }

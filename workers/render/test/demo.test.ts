@@ -122,6 +122,8 @@ describe('sample pages for the website (Try it live)', () => {
   it('picks a sample for the design’s first occasion', () => {
     expect(sampleFor(['birthday']).occasion).toBe('birthday')
     expect(sampleFor(['wedding', 'engagement']).occasion).toBe('wedding')
-    expect(sampleFor(['festive']).occasion).toBe('festive')
+    expect(sampleFor(['other']).occasion).toBe('birthday')
+    expect(sampleNamed('onam.json')).toBeNull()
+    expect(sampleNamed('christmas.json')).toBeNull()
   })
 })

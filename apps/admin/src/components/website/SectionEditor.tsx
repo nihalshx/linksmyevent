@@ -36,7 +36,7 @@ export function SectionEditor({
     })
   const photos = media.filter((m) => m.kind === 'photo')
   const videos = media.filter((m) => m.kind === 'video')
-  // The Quran sticker belongs on Eid and Nikah pages only, never on the home page (owner, 30 Nov 2026).
+  // The Quran sticker belongs on Nikah pages only, never on the home page (owner, 30 Nov 2026).
   const stickers = media.filter((m) => m.kind === 'sticker' && !/quran/i.test(m.name))
   const rating = section.id === 'hero' ? ratingLine(settings.reviews) : null
 

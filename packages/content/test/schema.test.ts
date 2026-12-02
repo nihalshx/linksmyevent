@@ -3,7 +3,9 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   EventContentSchema,
+  FUNCTION_SUGGESTIONS,
   OCCASIONS,
+  REVIEW_OCCASIONS,
   SECTION_TYPES,
   defaultContent,
   friendlyIssues,
@@ -24,12 +26,10 @@ describe('sample data', () => {
       'anniversary.json',
       'baby-shower.json',
       'birthday.json',
-      'christmas.json',
       'engagement.json',
       'long-names.json',
       'malayalam.json',
       'no-photos.json',
-      'onam.json',
       'wedding-5-functions.json',
     ])
   })
@@ -39,6 +39,20 @@ describe('sample data', () => {
     if (!result.success) console.error(friendlyIssues(result.error))
     expect(result.success).toBe(true)
     expect(publishProblems(EventContentSchema.parse(data))).toEqual([])
+  })
+})
+
+describe('functions only (owner, 3 Dec 2026)', () => {
+  it('has no festive occasion', () => {
+    expect(OCCASIONS).toEqual(['wedding', 'engagement', 'birthday', 'baby_shower', 'anniversary', 'other'])
+    expect(REVIEW_OCCASIONS).not.toContain('festive')
+  })
+  it('reads a stored festive page as something else', () => {
+    const wedding = samples.find(([f]) => f === 'wedding-5-functions.json')![1]
+    expect(EventContentSchema.parse({ ...wedding, occasion: 'festive' }).occasion).toBe('other')
+  })
+  it('offers housewarming and naming ceremony under something else', () => {
+    expect(FUNCTION_SUGGESTIONS.other).toEqual(expect.arrayContaining(['Housewarming', 'Naming ceremony']))
   })
 })
 

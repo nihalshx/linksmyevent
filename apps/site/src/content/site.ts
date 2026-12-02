@@ -165,24 +165,14 @@ export const site = {
       },
       {
         title: 'Every celebration',
-        text: 'Weddings first, and engagements, birthdays, baby showers, anniversaries, Onam, Diwali, Christmas and Eid too. Write in English, Malayalam or Hindi.',
+        text: 'Weddings first, and engagements, birthdays, baby showers, anniversaries, housewarmings and naming ceremonies too. Write in English, Malayalam or Hindi.',
       },
     ],
   },
 
   celebrations: {
     heading: 'Not a wedding? Every celebration is welcome.',
-    items: [
-      'Engagement',
-      'Onam',
-      'Diwali',
-      'Christmas',
-      'Eid',
-      'Birthdays',
-      'Baby showers',
-      'Housewarmings',
-      'Anniversaries',
-    ],
+    items: ['Engagement', 'Naming ceremonies', 'Birthdays', 'Baby showers', 'Housewarmings', 'Anniversaries'],
   },
 
   home: {
@@ -326,7 +316,7 @@ export const site = {
     seo: {
       title: 'Wedding and event website designs | Linksmyevent',
       description:
-        'Browse designs for weddings, engagements, birthdays, baby showers, festivals and anniversaries. Each one works with your own words and photos.',
+        'Browse designs for weddings, engagements, birthdays, baby showers and anniversaries. Each one works with your own words and photos.',
     },
     heading: 'Designs for every celebration',
     sub: 'Try any design with your own names, free. You only need a plan to make a Plus design live.',
@@ -363,7 +353,6 @@ export const site = {
       birthday: 'birthdays',
       baby_shower: 'baby showers',
       anniversary: 'anniversaries',
-      festive: 'festivals',
       other: 'other celebrations',
     },
     colours: 'Colours',

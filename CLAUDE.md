@@ -4,7 +4,7 @@ Read this file first in every session. Then read `docs/status.md` (what we are d
 
 ## What we are building
 
-Linksmyevent (linksmyevent.com) is a SaaS that gives every celebration one beautiful link: a mobile-first event website with the invitation, functions (haldi, mehendi, sangeet, wedding, reception…), venue maps, countdowns, RSVP and a photo album. Weddings are the main focus; birthdays, baby showers, anniversaries and festive parties are also supported. Couples (and families) build their page in a very simple phone-first app. An internal design team creates the templates.
+Linksmyevent (linksmyevent.com) is a SaaS that gives every celebration one beautiful link: a mobile-first event website with the invitation, functions (haldi, mehendi, sangeet, wedding, reception…), venue maps, countdowns, RSVP and a photo album. Weddings are the main focus; engagements, birthdays, baby showers, anniversaries and other family functions (housewarming, naming ceremony) are also supported. Couples (and families) build their page in a very simple phone-first app. An internal design team creates the templates.
 
 Users are often not technical (parents, first-time users). **Simple beats clever.** One question per screen, big buttons, plain words.
 
@@ -19,6 +19,7 @@ Users are often not technical (parents, first-time users). **Simple beats clever
 - No phone/SMS OTP login. Login is Google or email code.
 - No personal guest links, invite-only functions or per-guest function invites. One page link for everyone; every guest sees every function and replies with their name (owner, 30 Nov 2026).
 - No photo slideshow for a TV or projector at the venue (owner, 30 Nov 2026).
+- No festival pages (Onam, Diwali, Christmas, Eid): functions only (owner, 3 Dec 2026).
 - No Business plan: no planner workspaces, planner dashboard, team seats, white label or planner subdomains. The plans are Free, Plus and Pro (owner, 30 Nov 2026).
 
 ## Tech stack (do not swap without asking)

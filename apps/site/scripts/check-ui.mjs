@@ -176,7 +176,7 @@ check('gallery', async () => {
   const chips = (await page.locator('[data-occasion-chips] label').allTextContents()).map((c) =>
     c.replace(/\d+/g, '').trim(),
   )
-  if (chips.join(',') !== 'All,Weddings,Engagement,Birthdays,Festivals,Baby showers,Anniversaries')
+  if (chips.join(',') !== 'All,Weddings,Engagement,Birthdays,Baby showers,Anniversaries')
     fail('gallery', `filters are ${chips.join(', ')}`)
   await page.locator('[data-occasion-chips] label', { hasText: 'Birthdays' }).click()
   if ((await visible()).join(',') !== 'starter')
@@ -986,7 +986,7 @@ check('offer-bar', async () => {
       if (!(await bar.isVisible())) fail('offer-bar', `no offer bar on ${path}`)
       else {
         const first = await bar.locator('.offer-bar-time').textContent()
-        if (!/Ends in \d+d \d\d:\d\d:\d\d/.test(first ?? '')) fail('offer-bar', `countdown reads "${first}"`)
+        if (!/Ends in\s+\d+d \d\d:\d\d:\d\d/.test(first ?? '')) fail('offer-bar', `countdown reads "${first}"`)
         const look = await bar.evaluate((b) => ({
           bg: getComputedStyle(b).backgroundImage,
           name: getComputedStyle(b.querySelector('strong')).color,

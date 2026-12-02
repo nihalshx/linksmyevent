@@ -15,7 +15,6 @@ export const DEFAULT_LOOK: Record<Occasion, { templateId: string; palette: strin
   birthday: { templateId: 'starter', palette: 'light' },
   baby_shower: { templateId: 'starter', palette: 'light' },
   anniversary: { templateId: 'starter', palette: 'light' },
-  festive: { templateId: 'starter', palette: 'light' },
   other: { templateId: 'starter', palette: 'light' },
 }
 
@@ -26,11 +25,10 @@ const ENABLED_SECTIONS: Record<Occasion, readonly SectionType[]> = {
   birthday: ['cover', 'countdown', 'functions', 'rsvp', 'album', 'footer'],
   baby_shower: ['cover', 'countdown', 'functions', 'rsvp', 'footer'],
   anniversary: ['cover', 'story', 'functions', 'rsvp', 'album', 'footer'],
-  festive: ['cover', 'countdown', 'functions', 'rsvp', 'footer'],
   other: ['cover', 'functions', 'rsvp', 'footer'],
 }
 
-const FOOD_OCCASIONS: ReadonlySet<Occasion> = new Set(['wedding', 'engagement', 'festive', 'anniversary'])
+const FOOD_OCCASIONS: ReadonlySet<Occasion> = new Set(['wedding', 'engagement', 'anniversary'])
 
 export const DEFAULT_FOOD_OPTIONS = ['Vegetarian', 'Non-vegetarian', 'Jain'] as const
 
@@ -54,7 +52,6 @@ export function defaultTitle(occasion: Occasion, primary: string, secondary?: st
     birthday: 'birthday',
     baby_shower: 'baby shower',
     anniversary: 'anniversary',
-    festive: 'celebration',
     other: 'celebration',
   }
   return `${who}’s ${what[occasion]}`

@@ -2,7 +2,7 @@
   "id": "starter",
   "name": "Simple",
   "version": "1.2.0",
-  "occasions": ["wedding", "engagement", "birthday", "baby_shower", "anniversary", "festive", "other"],
+  "occasions": ["wedding", "engagement", "birthday", "baby_shower", "anniversary", "other"],
   "tier": "free",
   "tags": ["plain", "starter"],
   "palettes": [

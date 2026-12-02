@@ -10,15 +10,7 @@ import { isGoogleMapsUrl } from './maps'
  */
 export const CONTENT_VERSION = 1 as const
 
-export const OCCASIONS = [
-  'wedding',
-  'engagement',
-  'birthday',
-  'baby_shower',
-  'anniversary',
-  'festive',
-  'other',
-] as const
+export const OCCASIONS = ['wedding', 'engagement', 'birthday', 'baby_shower', 'anniversary', 'other'] as const
 export type Occasion = (typeof OCCASIONS)[number]
 
 export const SECTION_TYPES = [
@@ -200,7 +192,11 @@ const MARRIED_YEAR_MESSAGE = 'Please check the year you married.'
 export const EventContentSchema = z
   .object({
     version: z.literal(CONTENT_VERSION),
-    occasion: z.enum(OCCASIONS, { error: 'Please choose what you are celebrating.' }),
+    // Festival pages are gone (owner, 3 Dec 2026); one stored before reads as "something else".
+    occasion: z.preprocess(
+      (v) => (v === 'festive' ? 'other' : v),
+      z.enum(OCCASIONS, { error: 'Please choose what you are celebrating.' }),
+    ),
     title: text('a title', 120),
     people: z.object({
       primary: text('a name', 80),

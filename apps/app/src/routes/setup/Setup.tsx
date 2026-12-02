@@ -47,7 +47,6 @@ const TILES: Record<Occasion, { tint: string; d: string }> = {
   },
   baby_shower: { tint: '#D7ECF0', d: 'M8 10a4 4 0 1 1 8 0v6a4 4 0 0 1-8 0zM12 3v3M9 13h6' },
   anniversary: { tint: '#F8D5DF', d: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z' },
-  festive: { tint: '#DDF0E3', d: 'M12 3c1.5 2 3 3.5 3 5.5a3 3 0 0 1-6 0C9 6.5 10.5 5 12 3zM5 15h14l-2 5H7z' },
   other: { tint: '#F4EEE9', d: 'M12 4l1.8 4.6L18.5 10l-4.7 1.4L12 16l-1.8-4.6L5.5 10l4.7-1.4z' },
 }
 
@@ -147,7 +146,6 @@ const ASK: Record<Occasion, { title: string; primary: string; secondary?: string
   anniversary: { title: 'Whose anniversary is it?', primary: 'First name', secondary: 'Second name' },
   birthday: { title: 'Whose birthday is it?', primary: 'Name' },
   baby_shower: { title: 'Who is the baby shower for?', primary: 'Mother-to-be’s name' },
-  festive: { title: 'Who’s hosting?', primary: 'Your name or family name' },
   other: { title: 'Whose celebration is it?', primary: 'Name' },
 }
 
