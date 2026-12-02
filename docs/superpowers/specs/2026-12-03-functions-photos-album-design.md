@@ -64,8 +64,16 @@ The old photo storage (Free 100 photos, Plus 5 GB, Pro 25 GB) goes. Every limit 
 - Up to 10 GB per page, counted on the server; photos kept full size for download, shown through resized copies.
 - **Publish album** is possible any time after the wedding date. The page's own link then opens the album
   (it takes the place of the thank-you page). The couple can switch back.
-- Guests: cover, "Find yourself" faces, function chips, a grid, favourites kept on their phone, download all
-  (if the couple allows) and share.
+- Guests see a white, quiet album (redesigned 3 Dec 2026 from the owner's reference; our own design):
+  - a full cover photo with the couple's names and date and a "View the photos" button;
+  - a toolbar that stays at the top: "Find yourself and others" (pick one or more faces, then "Show photos of
+    N people"; each picked person can be removed), the functions (a "Go to" sheet on phones, tabs on computers),
+    Select, and a menu with Share, Download all (if the couple allows) and Favourites;
+  - one section per function, photos in a masonry grid (2 columns on phones, 4 on computers), a few per section
+    first, then "See all N photos"; hearts are favourites kept on the guest's phone;
+  - Select mode: tap photos, then "Download" the chosen ones (only if the couple allows downloads);
+  - smooth, gentle motion (cover zoom, photos fading in, sheets sliding up); all of it off with
+    `prefers-reduced-motion`.
 - **Face search**, off unless the couple turns it on, with a consent line:
   - faces are found **on the couple's own phone or computer while photos upload** (a small face model in the
     account, never on guest pages); only face groups and their photo lists are stored, with the album;
