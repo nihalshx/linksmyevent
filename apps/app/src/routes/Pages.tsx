@@ -143,7 +143,9 @@ function CopySheet({ from, onClose }: { from: EventSummaryRow; onClose: () => vo
           />
           <Toggle
             label="Guest list"
-            hint={`${count} ${count === 1 ? 'person' : 'people'}, with their groups`}
+            hint={
+              count ? `${count} ${count === 1 ? 'person' : 'people'}, with their groups` : 'No guests yet'
+            }
             checked={withGuests}
             onChange={setWithGuests}
           />

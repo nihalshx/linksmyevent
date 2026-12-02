@@ -211,7 +211,7 @@ export default function Photos() {
           ))}
         </ul>
       )}
-      {id && <PhotosDownload eventId={id} />}
+      {id && <PhotosDownload eventId={id} count={photos.length} />}
     </div>
   )
 }

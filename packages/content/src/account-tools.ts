@@ -89,6 +89,9 @@ export function describeChanges(
   if (photos > 0) said.push(photos === 1 ? 'Added a photo' : `Added ${photos} photos`)
   if (photos < 0) said.push(photos === -1 ? 'Removed a photo' : `Removed ${-photos} photos`)
   if ((prev.story?.text ?? '') !== (next.story?.text ?? '')) said.push('Changed your story')
+  if (JSON.stringify(prev.faq ?? []) !== JSON.stringify(next.faq ?? [])) said.push('Changed the questions')
+  const parts = (c: EventContent) => c.sections.map((s) => `${s.type}:${s.enabled}`).join(',')
+  if (parts(prev) !== parts(next)) said.push('Changed which parts show, and their order')
   if (!said.length) return 'Published changes'
   return said.slice(0, 2).join(' · ') + (said.length > 2 ? ' and more' : '')
 }

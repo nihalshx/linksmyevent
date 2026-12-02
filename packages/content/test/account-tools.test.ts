@@ -106,6 +106,14 @@ describe('describeChanges', () => {
     added.functions.push({ ...a.functions[0]!, id: 'fn_brunch00001', name: 'Brunch' })
     expect(describeChanges(a, added)).toBe('Added the Brunch')
     expect(describeChanges(added, a)).toBe('Removed the Brunch')
+
+    const faq = structuredClone(a)
+    faq.faq = [...(a.faq ?? []), { q: 'Is there parking?', a: 'Yes.' }]
+    expect(describeChanges(a, faq)).toBe('Changed the questions')
+
+    const parts = structuredClone(a)
+    parts.sections = [...a.sections].reverse()
+    expect(describeChanges(a, parts)).toBe('Changed which parts show, and their order')
   })
 
   it('joins at most two changes', () => {
