@@ -73,6 +73,22 @@ describe('event pages', () => {
     expect(res.headers.get('cache-control')).toContain('s-maxage=86400')
   })
 
+  it('an indexable live page drops the robots header (Let Google show my page)', async () => {
+    const base = snapshot()
+    await writeSnapshot(
+      env.KV,
+      snapshot({
+        eventId: 'evt_indexable01',
+        slug: 'open-page',
+        content: { ...base.content, settings: { ...base.content.settings, indexable: true } },
+      }),
+    )
+    const res = await get('http://open-page.localhost:8788/')
+    expect(res.status).toBe(200)
+    expect(res.headers.get('x-robots-tag')).toBeNull()
+    expect(await res.text()).toContain('<meta name="robots" content="index, follow">')
+  })
+
   it('uses the subdomain link as the page address for sharing', async () => {
     const html = await (await get('http://localhost:8788/priya-rahul')).text()
     expect(html).toContain('<meta property="og:url" content="http://priya-rahul.localhost:8788/">')

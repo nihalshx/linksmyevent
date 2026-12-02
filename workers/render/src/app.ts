@@ -4,7 +4,9 @@ import {
   icsFile,
   kvKeys,
   renderEventPage,
+  searchable,
   type PublishedSnapshot,
+  type RenderRuntime,
   type TemplateBundle,
 } from '@linksmyevent/renderer'
 import { scrubText } from '@linksmyevent/monitoring'
@@ -461,28 +463,28 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
         ? `${origin}/_t/${snapshot.templateId}@${snapshot.templateVersion}/assets/og.png`
         : undefined
 
-    const body = renderEventPage({
-      bundle,
-      content: snapshot.content,
-      runtime: {
-        eventId: snapshot.eventId,
-        pageUrl,
-        rsvpUrl: '/_rsvp',
-        turnstileSiteKey: c.env.TURNSTILE_SITE_KEY || undefined,
-        mapsEmbedKey: c.env.MAPS_EMBED_KEY || undefined,
-        showBadge: snapshot.plan === 'free',
-        now: new Date(),
-        assetBase: `/_t/${snapshot.templateId}@${snapshot.templateVersion}`,
-        runtimeBase: '/_lme',
-        icsBase: `/_ics/${snapshot.eventId}`,
-        reportUrl: `/_report?e=${snapshot.eventId}`,
-        mediaUrl: mediaPath,
-        ogImageUrl,
-      },
-    })
+    const pageRuntime: RenderRuntime = {
+      eventId: snapshot.eventId,
+      pageUrl,
+      rsvpUrl: '/_rsvp',
+      turnstileSiteKey: c.env.TURNSTILE_SITE_KEY || undefined,
+      mapsEmbedKey: c.env.MAPS_EMBED_KEY || undefined,
+      showBadge: snapshot.plan === 'free',
+      now: new Date(),
+      assetBase: `/_t/${snapshot.templateId}@${snapshot.templateVersion}`,
+      runtimeBase: '/_lme',
+      icsBase: `/_ics/${snapshot.eventId}`,
+      reportUrl: `/_report?e=${snapshot.eventId}`,
+      mediaUrl: mediaPath,
+      ogImageUrl,
+    }
+    const body = renderEventPage({ bundle, content: snapshot.content, runtime: pageRuntime })
 
     const response = new Response(body, {
-      headers: { ...eventPageHeaders(), 'Cache-Control': 'public, max-age=60, s-maxage=86400' },
+      headers: {
+        ...eventPageHeaders({ indexable: searchable(snapshot.content, pageRuntime) }),
+        'Cache-Control': 'public, max-age=60, s-maxage=86400',
+      },
     })
     if (cache) c.executionCtx.waitUntil(cache.put(cacheKey, response.clone()))
     return response

@@ -121,3 +121,18 @@ export function ordinal(n: number): string {
   const suffix = teen ? 'th' : (({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th')
   return `${n}${suffix}`
 }
+
+/** The line on shared photos ("Add your names on each photo"): "Anu & Rahul · 14 Feb 2027". */
+export function watermarkLine(content: {
+  people: { primary: string; secondary?: string | undefined }
+  mainDate: string
+}): string {
+  const who = [content.people.primary, content.people.secondary].filter(Boolean).join(' & ')
+  const day = new Intl.DateTimeFormat('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(toDate(content.mainDate))
+  return who ? `${who} · ${day}` : day
+}

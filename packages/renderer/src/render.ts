@@ -17,10 +17,12 @@ import {
   formatTime,
   numberWords,
   ordinal,
+  watermarkLine,
   yearsTogether,
 } from './dates'
 import type { Palette, TemplateBundle } from './manifest'
 import { IMPORT_MAP } from './security'
+import { SHARED_CSS } from './shared-css'
 
 /** What the host (render worker, app preview, starter kit) tells the renderer about this request. */
 export interface RenderRuntime {
@@ -47,6 +49,8 @@ export interface RenderRuntime {
   preview?: boolean | undefined
   /** The website's "Try it live" sample: the page as guests see it, but replies are never sent. */
   demo?: boolean | undefined
+  /** Keep the page out of search engines whatever the couple chose (a password page, a sample page). */
+  hidden?: boolean | undefined
 }
 
 export interface RenderInput {
@@ -180,6 +184,27 @@ function registerFilters(engine: Liquid) {
   })
 }
 
+/** "Let Google show my page": only when the couple allows it and nothing keeps the page hidden. */
+export function searchable(content: EventContent, runtime: RenderRuntime): boolean {
+  return content.settings.indexable === true && !runtime.hidden && !runtime.preview && !runtime.demo
+}
+
+/** The album as the page script needs it: the photo viewer, Download and the names line. */
+function albumForScript(content: EventContent, runtime: RenderRuntime) {
+  return {
+    allowDownload: content.album.allowDownload,
+    watermark: content.album.watermark,
+    line: watermarkLine(content),
+    photos: content.album.photos.map((p) => ({
+      id: p.id,
+      src: runtime.mediaUrl(p, 1600),
+      alt: p.alt ?? '',
+      w: p.w,
+      h: p.h,
+    })),
+  }
+}
+
 function headHtml(
   bundle: TemplateBundle,
   content: EventContent,
@@ -203,6 +228,8 @@ function headHtml(
     pageUrl: runtime.pageUrl,
     preview: Boolean(runtime.preview),
     ...(runtime.demo ? { demo: true } : {}),
+    easyButton: content.settings.easyMode,
+    album: albumForScript(content, runtime),
   }).replace(/</g, '\\u003c')
   const og = runtime.ogImageUrl
     ? `<meta property="og:image" content="${escapeHtml(runtime.ogImageUrl)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`
@@ -212,8 +239,8 @@ function headHtml(
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
     `<title>${escapeHtml(content.title)}</title>`,
     `<meta name="description" content="${escapeHtml(description)}">`,
-    // Guests' names and venues must not appear in search results (docs/06-seo-performance.md).
-    '<meta name="robots" content="noindex, nofollow">',
+    // Hidden from search engines unless the couple turns on "Let Google show my page" (Part 5).
+    `<meta name="robots" content="${searchable(content, runtime) ? 'index, follow' : 'noindex, nofollow'}">`,
     `<meta name="theme-color" content="${escapeHtml(palette.vars['--bg'] ?? '#ffffff')}">`,
     // An inline icon, so browsers never ask the event host for /favicon.ico.
     `<link rel="icon" href="${FAVICON}">`,
@@ -227,6 +254,7 @@ function headHtml(
       ? `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?${escapeHtml(fonts)}&amp;display=swap">`
       : '',
     `<style>:root{${vars}}\n${bundle.files['styles.css'] ?? ''}</style>`,
+    `<style id="lme-shared">${SHARED_CSS}</style>`,
     // Opening animation: cover the page until the script starts the preset. If the script never
     // runs, the cover lifts by itself after 2.5 s, so the page is never stuck hidden.
     intro ? `<style>${INTRO_COVER_CSS}</style>` : '',
@@ -290,7 +318,8 @@ export function renderEventPage({ bundle, content, runtime }: RenderInput): stri
   const htmlAttrs = [
     'lang="en-IN"',
     `data-template="${escapeHtml(bundle.manifest.id)}"`,
-    content.settings.easyMode ? 'data-easy="true"' : '',
+    // The guest's own tap turns on data-easy (page.js); the couple only shows the button.
+    content.settings.easyMode ? 'data-easy-button="true"' : '',
     runtime.preview ? 'data-preview="true"' : '',
   ]
     .filter(Boolean)

@@ -24,11 +24,15 @@ export const EVENT_PAGE_CSP = [
   "frame-ancestors 'self' https://linksmyevent.com https://staging.linksmyevent.com http://localhost:5173 https://admin.linksmyevent.com https://admin.staging.linksmyevent.com http://localhost:5174",
 ].join('; ')
 
-export function eventPageHeaders(): Record<string, string> {
+/** `indexable`: the couple turned on "Let Google show my page" and nothing keeps the page hidden. */
+export function eventPageHeaders({ indexable = false }: { indexable?: boolean } = {}): Record<
+  string,
+  string
+> {
   return {
     'Content-Type': 'text/html; charset=utf-8',
     'Content-Security-Policy': EVENT_PAGE_CSP,
-    'X-Robots-Tag': 'noindex, nofollow',
+    ...(indexable ? {} : { 'X-Robots-Tag': 'noindex, nofollow' }),
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
