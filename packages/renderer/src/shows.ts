@@ -77,8 +77,3 @@ export function designShows(shows: DesignShows): string[] {
   }
   return words.length ? words : ['Names and date only']
 }
-
-/** A design is New until the end of its `newUntil` day (YYYY-MM-DD, compared with today's date). */
-export function isNewDesign(newUntil: string | null | undefined, today: string): boolean {
-  return Boolean(newUntil) && newUntil! >= today
-}

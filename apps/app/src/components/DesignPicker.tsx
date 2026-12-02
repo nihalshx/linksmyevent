@@ -88,6 +88,11 @@ export function DesignCard({
               {locked && <span className="sr-only"> (locked)</span>}
             </span>
           )}
+          {template.isNew && (
+            <span className="pill pill-coming" style={{ marginLeft: 8 }}>
+              New
+            </span>
+          )}
         </span>
         {selected && (
           <span className="design-tick">

@@ -5,7 +5,7 @@ import { occasionFilters, templates, type TemplateCard } from '../content/templa
 import Base from '../layouts/Base.astro'
 import { liveOffer } from '@linksmyevent/content'
 import { env } from 'cloudflare:workers'
-import { loadSettings, type SiteKv } from '../lib/settings'
+import { isNewOnSite, loadSettings, type SiteKv } from '../lib/settings'
 import { organization } from '../lib/schema-org'
 
 /**
@@ -15,7 +15,10 @@ import { organization } from '../lib/schema-org'
  * itself, so a link from the header's menu opens already filtered, even without JavaScript.
  */
 export const prerender = false
-const { settings, offers, preview } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
+const { settings, offers, designs, preview } = await loadSettings(
+  env.SITE_KV as SiteKv | undefined,
+  Astro.url,
+)
 const offer = liveOffer(offers, new Date())
 
 const p = site.templatesPage
@@ -117,7 +120,12 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
       </p>
       <div class="grid" data-gallery>
         {templates.map((t, i) => (
-          <DesignTile template={t} hidden={!matches(t)} priority={i === templates.findIndex(matches)} />
+          <DesignTile
+            template={t}
+            hidden={!matches(t)}
+            priority={i === templates.findIndex(matches)}
+            isNew={isNewOnSite(designs, t)}
+          />
         ))}
       </div>
       <p class="none" data-gallery-empty hidden={shown > 0}>

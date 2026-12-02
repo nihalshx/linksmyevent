@@ -10,7 +10,10 @@ import { faqPage, organization, softwareApplication, website } from '../lib/sche
 // Rendered on request from the website settings admin publishes (build roadmap Part 2).
 export const prerender = false
 
-const { settings, offers, media, preview } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
+const { settings, offers, media, designs, preview } = await loadSettings(
+  env.SITE_KV as SiteKv | undefined,
+  Astro.url,
+)
 const offer = liveOffer(offers, new Date())
 if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
 ---
@@ -26,6 +29,7 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   jsonLd={[organization(), website(), softwareApplication(), faqPage(settings.faq)]}
 >
   <HomeSections
+    designs={designs}
     settings={settings}
     media={media}
     offer={offer}

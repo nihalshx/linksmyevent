@@ -1,8 +1,10 @@
-import { Empty, ErrorState, Icon, Loading } from '@linksmyevent/ui'
+import { Empty, ErrorState, Icon, Loading, useToast } from '@linksmyevent/ui'
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
 import { Pill } from '../components/bits'
 import { Confirm } from '../components/Confirm'
+import { api } from '../lib/api'
 import { useAction, useTemplates } from '../lib/queries'
 import type { Me, TemplateRow } from '../lib/types'
 
@@ -68,6 +70,12 @@ export default function Designs() {
                   </p>
                 </div>
                 <p className="small">For: {t.occasions.map((o) => o.replace(/_/g, ' ')).join(', ')}</p>
+                {t.shows && <p className="small">Shows: {t.shows.join(', ')}</p>}
+                {me.can['templates.publish'] ? (
+                  <NewBadge slug={t.slug} name={t.name} newUntil={t.newUntil} />
+                ) : (
+                  t.newUntil && <p className="small muted">New badge until {t.newUntil}</p>
+                )}
                 <p className={`small files ${t.bundleReady ? 'ok' : 'error'}`}>
                   <Icon name={t.bundleReady ? 'check' : 'alert'} size={18} />
                   {t.bundleReady ? 'Files uploaded' : 'Files not uploaded yet'}
@@ -218,5 +226,47 @@ function TierSwitch({
         </label>
       ))}
     </fieldset>
+  )
+}
+
+/** The New badge's last day (board AdminDesigns, build roadmap Part 7): the website and app show it until then. */
+function NewBadge({ slug, name, newUntil }: { slug: string; name: string; newUntil: string | null }) {
+  const qc = useQueryClient()
+  const toast = useToast()
+  const [busy, setBusy] = useState(false)
+  const save = async (value: string | null) => {
+    setBusy(true)
+    try {
+      await api(`/v1/admin/templates/${slug}`, { method: 'PATCH', json: { newUntil: value } })
+      toast(value ? `${name} shows New until ${value}.` : `${name} no longer shows New.`)
+      await qc.invalidateQueries({ queryKey: ['admin'] })
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'That didn’t work.', 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="row new-badge">
+      <label className="field">
+        <span>New badge until</span>
+        <input
+          type="date"
+          value={newUntil ?? ''}
+          disabled={busy}
+          onChange={(e) => e.target.value && void save(e.target.value)}
+        />
+      </label>
+      {newUntil && (
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          disabled={busy}
+          onClick={() => void save(null)}
+        >
+          Clear
+        </button>
+      )}
+    </div>
   )
 }

@@ -17,6 +17,7 @@ import Showcase from './Showcase.astro'
 import Statement from './Statement.astro'
 import Strip from './Strip.astro'
 import Team from './Team.astro'
+import type { DesignMeta } from '../../lib/settings'
 
 /**
  * The home page's sections, shown or hidden and in the order the website settings say (build roadmap Part 2).
@@ -31,6 +32,8 @@ interface Props {
   media?: SiteMediaMap
   /** The live offer, for the plans. */
   offer?: Offer | null
+  /** Admin's New badge days for the designs. */
+  designs?: DesignMeta
 }
 const { settings, apiOrigin, media = {}, offer = null } = Astro.props
 const drawn: SectionId[] = [
@@ -59,7 +62,7 @@ const sections = settings.home.sections.filter((s) => s.shown && drawn.includes(
   <div class="sec" data-section={s.id}>
     {s.id === 'hero' && <Hero section={s} settings={settings} apiOrigin={apiOrigin} />}
     {s.id === 'strip' && <Strip section={s} />}
-    {s.id === 'designs' && <Showcase section={s} />}
+    {s.id === 'designs' && <Showcase section={s} designs={Astro.props.designs} />}
     {s.id === 'how' && <HowItWorks section={s} />}
     {s.id === 'includes' && <Includes section={s} />}
     {s.id === 'numbers' && <Numbers section={s} settings={settings} />}

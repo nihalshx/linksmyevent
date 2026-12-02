@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { designShows, isNewDesign, sectionsShown, type TemplateBundle } from '../src'
+import { isNewDesign } from '@linksmyevent/content'
+import { designShows, sectionsShown, type TemplateBundle } from '../src'
 import { bundle, runtime } from './fixtures'
 
 /** What a design shows, and its New badge (plan 2026-12-02-admin-support-and-data, Task 1). */

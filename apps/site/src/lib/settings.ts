@@ -1,5 +1,8 @@
 import {
+  DAY_PATTERN,
+  isNewDesign,
   resolveSiteSettings,
+  todayInIndia,
   type Offer,
   type SiteMediaInfo,
   type SiteMediaMap,
@@ -20,10 +23,16 @@ export interface SiteKv {
 export async function loadSettings(
   kv: SiteKv | undefined,
   url: URL,
-): Promise<{ settings: SiteSettings; offers: Offer[]; media: SiteMediaMap; preview: boolean }> {
+): Promise<{
+  settings: SiteSettings
+  offers: Offer[]
+  media: SiteMediaMap
+  designs: DesignMeta
+  preview: boolean
+}> {
   const token = url.searchParams.get('preview')
   const preview = Boolean(token && /^[A-Za-z0-9]{1,64}$/.test(token))
-  if (!kv) return { settings: resolveSiteSettings(null), offers: [], media: {}, preview }
+  if (!kv) return { settings: resolveSiteSettings(null), offers: [], media: {}, designs: {}, preview }
   const read = async <T>(key: string, cache: boolean): Promise<T | null> => {
     try {
       return (await kv.get<T>(key, cache ? { type: 'json', cacheTtl: 60 } : { type: 'json' })) ?? null
@@ -31,16 +40,43 @@ export async function loadSettings(
       return null
     }
   }
-  const [stored, offers] = await Promise.all([
+  const [stored, offers, designMeta] = await Promise.all([
     preview
       ? read<unknown>(`site:preview:${token}`, false)
       : read<{ settings: unknown }>('site:published', true),
     read<Offer[]>('site:offers', !preview),
+    read<unknown>('site:designs', true),
   ])
   // Published: { version, settings, media }. Preview: { settings, media }, or the bare settings of older links.
   const box = (stored ?? {}) as { settings?: unknown; media?: unknown; home?: unknown }
   const settings = resolveSiteSettings(preview && box.home ? stored : (box.settings ?? null))
-  return { settings, offers: Array.isArray(offers) ? offers : [], media: readMedia(box.media), preview }
+  return {
+    settings,
+    offers: Array.isArray(offers) ? offers : [],
+    media: readMedia(box.media),
+    designs: readDesigns(designMeta),
+    preview,
+  }
+}
+
+/** Each design's New badge day from admin (KV site:designs, build roadmap Part 7); anything malformed is left out. */
+export type DesignMeta = Record<string, { newUntil: string | null }>
+function readDesigns(v: unknown): DesignMeta {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {}
+  const out: DesignMeta = {}
+  for (const [id, m] of Object.entries(v as Record<string, unknown>)) {
+    if (!/^[a-z0-9-]{2,40}$/.test(id) || !m || typeof m !== 'object') continue
+    const until = (m as { newUntil?: unknown }).newUntil
+    if (until === null || (typeof until === 'string' && DAY_PATTERN.test(until)))
+      out[id] = { newUntil: until }
+  }
+  return out
+}
+
+/** Whether a design shows its New badge: admin's day when admin has set the designs, else the code's flag. */
+export function isNewOnSite(designs: DesignMeta, t: { id: string; isNew: boolean }, today = todayInIndia()) {
+  const meta = designs[t.id]
+  return meta ? isNewDesign(meta.newUntil, today) : Object.keys(designs).length === 0 && t.isNew
 }
 
 const isInfo = (v: unknown): v is SiteMediaInfo => {

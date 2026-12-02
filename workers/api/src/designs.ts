@@ -21,10 +21,6 @@ export async function showsFor(
   return shows
 }
 
-/** Today in India, YYYY-MM-DD: the New badge runs to the end of its day there. */
-export const todayIndia = (now = new Date()) =>
-  new Date(now.getTime() + 330 * 60_000).toISOString().slice(0, 10)
-
 export const DESIGNS_KEY = 'site:designs'
 
 /** The website's copy of each published design's New badge and what it shows (KV site:designs). */

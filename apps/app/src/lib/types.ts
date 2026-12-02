@@ -50,6 +50,10 @@ export interface TemplateInfo {
   editable?: { palette: boolean; introAnimation: boolean }
   /** Font choices besides "As designed" (Part 5, Look). */
   fontChoices?: { id: string; name: string; hint: string }[]
+  /** Admin's New badge (build roadmap Part 7). */
+  isNew?: boolean
+  /** What the design shows, in plain words. */
+  shows?: string[] | null
 }
 
 export type GuestStatus = 'coming' | 'not_coming' | 'maybe' | 'waiting'

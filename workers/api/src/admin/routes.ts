@@ -1,4 +1,4 @@
-import { isPageRule, OCCASIONS, PAGE_RULES, type EventContent } from '@linksmyevent/content'
+import { DAY_PATTERN, isPageRule, OCCASIONS, PAGE_RULES, type EventContent } from '@linksmyevent/content'
 import {
   REPORT_REASONS,
   closeReports,

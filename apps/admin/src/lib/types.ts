@@ -191,6 +191,10 @@ export interface TemplateRow {
   /** A newer version uploaded behind the live one, waiting to be published. */
   pendingVersion: string | null
   pendingReady: boolean
+  /** What the design shows, in plain words, worked out from its files (build roadmap Part 7). */
+  shows: string[] | null
+  /** The New badge's last day (YYYY-MM-DD), or null. */
+  newUntil: string | null
 }
 
 /** One of the ten checks on an uploaded design; 7, 9 and 10 come from the designer's own pnpm check. */

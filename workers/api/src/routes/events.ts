@@ -16,6 +16,8 @@ import {
   slugify,
   suggestSlugs,
   type EventContent,
+  isNewDesign,
+  todayInIndia,
 } from '@linksmyevent/content'
 import {
   DbError,
@@ -39,7 +41,6 @@ import {
 } from '@linksmyevent/db'
 import {
   hashPagePassword,
-  isNewDesign,
   kvKeys,
   removeSnapshot,
   renderEventPage,
@@ -52,7 +53,7 @@ import type { Context, Hono } from 'hono'
 import { accountLink, pageLiveEmail, type SendEmail } from '../email'
 import { z } from 'zod'
 import type { AppEnv } from '../app'
-import { showsFor, todayIndia } from '../designs'
+import { showsFor } from '../designs'
 import type { Env } from '../env'
 import { apiError } from '../errors'
 import { previewExpiry, signMedia } from '../signed'
@@ -534,7 +535,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
   app.get('/v1/templates', async (c) => {
     const db = createDb(c.env.DB)
     const rows = await listPublishedTemplates(db)
-    const today = todayIndia()
+    const today = todayInIndia()
     const templates = await Promise.all(
       rows.map(async (t) => {
         const bundle = t.version ? await loadBundle(c.env, t.id, t.version) : null

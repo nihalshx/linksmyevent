@@ -129,3 +129,22 @@ describe('home reviews (plan 2026-12-02-website-pages-and-blog, final check)', (
     expect(html).toContain('href="/reviews"')
   })
 })
+
+describe('design details from admin (plan 2026-12-02-admin-support-and-data, Task 2)', () => {
+  it('is empty without KV', async () => {
+    expect((await loadSettings(undefined, url())).designs).toEqual({})
+  })
+  it('reads each design’s New badge day and drops anything malformed', async () => {
+    const kv = fakeKv({
+      'site:designs': JSON.stringify({
+        celeste: { newUntil: '2027-01-31', shows: ['Countdown'] },
+        starter: { newUntil: null },
+        broken: { newUntil: '31-01-2027' },
+        'Bad Id': { newUntil: '2027-01-31' },
+      }),
+    })
+    const { designs } = await loadSettings(kv, url())
+    expect(designs).toEqual({ celeste: { newUntil: '2027-01-31' }, starter: { newUntil: null } })
+    expect(kv.calls.find((c) => c.key === 'site:designs')!.options).toMatchObject({ cacheTtl: 60 })
+  })
+})

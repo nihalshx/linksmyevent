@@ -9,9 +9,12 @@ import type { HomeSection } from '@linksmyevent/content'
 import { site } from '../../content/site'
 import { templates } from '../../content/templates'
 import DesignTile from '../DesignTile.astro'
+import { isNewOnSite, type DesignMeta } from '../../lib/settings'
 
 interface Props {
   section: HomeSection
+  /** Admin's New badge days (build roadmap Part 7). */
+  designs?: DesignMeta
 }
 const w = Astro.props.section.words
 const s = site.showcase
@@ -47,7 +50,7 @@ const s = site.showcase
   <div class="container">
     <div class="cards">
       {templates.map((t) => (
-        <DesignTile template={t} reveal />
+        <DesignTile template={t} reveal isNew={isNewOnSite(Astro.props.designs ?? {}, t)} />
       ))}
     </div>
     <p class="all">
