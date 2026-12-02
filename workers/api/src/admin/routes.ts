@@ -59,6 +59,7 @@ import { registerBlogRoutes } from './blog'
 import { registerAdminDomainRoutes } from './domains'
 import { registerAdminSupportRoutes } from './support'
 import { registerLookRoutes } from './looks'
+import { registerTeamRoutes, TEAM_ACCEPT_PATH } from './team'
 import { showsFor, writeDesignMeta } from '../designs'
 import { registerOfferRoutes } from './offers'
 import { registerSiteMediaRoutes } from './site-media'
@@ -86,6 +87,8 @@ const PERMISSIONS: Record<string, readonly Role[]> = {
   'reports.read': ['super_admin', 'moderator', 'support'],
   'reports.action': ['super_admin', 'moderator'],
   'audit.read': ['super_admin'],
+  // Invite, change and remove designers and lead reviewers (build roadmap Part 8, board StudioTeam).
+  'team.manage': ['super_admin'],
   'feedback.read': ['super_admin', 'support', 'designer', 'lead_reviewer'],
   'feedback.action': ['super_admin', 'support'],
   // The website, its media and offers (build roadmap Part 2)
@@ -185,6 +188,8 @@ export function registerAdminRoutes(
         return apiError(c, 403, 'access_required', 'Open the admin panel through admin.linksmyevent.com.')
       }
     }
+    // Joining the design team: the invite itself is the check (team.ts).
+    if (c.req.path === TEAM_ACCEPT_PATH && c.req.method === 'POST') return next()
     // 2. A staff member.
     const staff = await getStaffRow(createDb(c.env.DB), user.id)
     if (!staff) return apiError(c, 403, 'not_staff', 'This account isn’t on the Linksmyevent team.')
@@ -770,5 +775,6 @@ export function registerAdminRoutes(
   registerBlogRoutes(app, { guard, audit })
   registerAdminSupportRoutes(app, { guard, audit, sendEmail })
   registerLookRoutes(app, { guard, audit })
+  registerTeamRoutes(app, { guard, audit, sendEmail })
   registerAdminDomainRoutes(app, { guard, audit, deps: { fetch: hostnamesFetch, sendEmail } })
 }

@@ -10,6 +10,7 @@ import { ApiError } from './lib/api'
 import Overview from './routes/Overview'
 import SignIn from './routes/SignIn'
 import TwoStep from './routes/TwoStep'
+import Join from './routes/Join'
 import './styles/admin.css'
 
 const People = lazy(() => import('./routes/People'))
@@ -37,6 +38,7 @@ const router = createBrowserRouter([
     children: [
       { path: '/signin', element: <SignIn /> },
       { path: '/two-step', element: <TwoStep /> },
+      { path: '/join', element: <Join /> },
       {
         element: <RequireStaff />,
         children: [

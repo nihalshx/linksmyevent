@@ -1,5 +1,5 @@
 import { newId } from '@linksmyevent/content'
-import { and, desc, eq, getTableColumns, gte, like, or, sql, type SQL } from 'drizzle-orm'
+import { and, desc, eq, getTableColumns, gte, inArray, isNull, like, or, sql, type SQL } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 import type { DB } from './queries'
 import * as schema from './schema'
@@ -378,8 +378,13 @@ export async function listAudit(
 
 // ---------------------------------------------------------------- staff 2-step
 
+/** A staff member who is still on the team (removed people have no access). */
 export async function getStaffRow(db: DB, userId: string) {
-  return db.select().from(schema.staff).where(eq(schema.staff.userId, userId)).get()
+  return db
+    .select()
+    .from(schema.staff)
+    .where(and(eq(schema.staff.userId, userId), isNull(schema.staff.removedAt)))
+    .get()
 }
 
 export async function setStaffTotp(db: DB, staffId: string, sealedSecret: string | null, enabled: boolean) {
@@ -582,4 +587,120 @@ export async function designVersions(db: DB, templateId: string) {
     .from(schema.templateVersions)
     .where(eq(schema.templateVersions.templateId, templateId))
     .all()
+}
+
+// ---------------------------------------------------------------- the design team (build roadmap Part 8)
+
+export async function listTeam(db: DB) {
+  return db
+    .select({
+      staffId: schema.staff.id,
+      role: schema.staff.role,
+      twoFactorEnabled: schema.staff.twoFactorEnabled,
+      name: schema.users.name,
+      email: schema.users.email,
+    })
+    .from(schema.staff)
+    .innerJoin(schema.users, eq(schema.users.id, schema.staff.userId))
+    .where(and(inArray(schema.staff.role, [...schema.TEAM_ROLES]), isNull(schema.staff.removedAt)))
+    .all()
+}
+
+/** Invites not yet used (expired ones too, so they can be cancelled or sent again). */
+export async function listStaffInvites(db: DB) {
+  return db
+    .select({
+      id: schema.staffInvites.id,
+      email: schema.staffInvites.email,
+      role: schema.staffInvites.role,
+      expiresAt: schema.staffInvites.expiresAt,
+    })
+    .from(schema.staffInvites)
+    .where(isNull(schema.staffInvites.acceptedAt))
+    .all()
+}
+
+/** Someone with this email already on the staff (any role). */
+export async function activeStaffByEmail(db: DB, email: string) {
+  return (
+    (await db
+      .select({ id: schema.staff.id })
+      .from(schema.staff)
+      .innerJoin(schema.users, eq(schema.users.id, schema.staff.userId))
+      .where(and(eq(schema.users.email, email), isNull(schema.staff.removedAt)))
+      .get()) ?? null
+  )
+}
+
+/** A new invite for this email, replacing any unused one. */
+export async function replaceStaffInvite(
+  db: DB,
+  invite: { email: string; role: schema.TeamRole; tokenHash: string; invitedBy: string; expiresAt: Date },
+) {
+  const row = { id: newId('sti'), ...invite, createdAt: new Date() }
+  await db.batch([
+    db
+      .delete(schema.staffInvites)
+      .where(and(eq(schema.staffInvites.email, invite.email), isNull(schema.staffInvites.acceptedAt))),
+    db.insert(schema.staffInvites).values(row),
+  ])
+  return row
+}
+
+export async function staffInviteByHash(db: DB, tokenHash: string) {
+  return (
+    (await db.select().from(schema.staffInvites).where(eq(schema.staffInvites.tokenHash, tokenHash)).get()) ??
+    null
+  )
+}
+
+export async function deleteStaffInvite(db: DB, id: string) {
+  const res = await db
+    .delete(schema.staffInvites)
+    .where(and(eq(schema.staffInvites.id, id), isNull(schema.staffInvites.acceptedAt)))
+    .returning({ id: schema.staffInvites.id })
+  return res.length > 0
+}
+
+/**
+ * Joining: the invite is used, and the person gets (or gets back) a staff row with the invited role, starting
+ * without 2-step login. Returns the staff id, or null when they are already on the team.
+ */
+export async function acceptStaffInvite(db: DB, inviteId: string, userId: string, role: schema.TeamRole) {
+  const existing = await db.select().from(schema.staff).where(eq(schema.staff.userId, userId)).get()
+  if (existing && !existing.removedAt) return null
+  const id = existing?.id ?? newId('stf')
+  await db.batch([
+    db
+      .update(schema.staffInvites)
+      .set({ acceptedAt: new Date() })
+      .where(eq(schema.staffInvites.id, inviteId)),
+    existing
+      ? db
+          .update(schema.staff)
+          .set({ role, removedAt: null, twoFactorEnabled: false, totpSecret: null, totpLastStep: null })
+          .where(eq(schema.staff.id, id))
+      : db.insert(schema.staff).values({ id, userId, role, twoFactorEnabled: false }),
+  ])
+  return id
+}
+
+/** A design team member's role or removal; never touches other roles. */
+export async function updateTeamMember(
+  db: DB,
+  staffId: string,
+  change: { role: schema.TeamRole } | { removedAt: Date },
+) {
+  const res = await db
+    .update(schema.staff)
+    .set(change)
+    .where(
+      and(
+        eq(schema.staff.id, staffId),
+        inArray(schema.staff.role, [...schema.TEAM_ROLES]),
+        isNull(schema.staff.removedAt),
+      ),
+    )
+    .returning({ id: schema.staff.id })
+  return res.length > 0
 }

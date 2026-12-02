@@ -5,7 +5,7 @@ import {
   type EventContent,
   type EventContentInput,
 } from '@linksmyevent/content'
-import { and, desc, eq, gte, isNotNull, sql } from 'drizzle-orm'
+import { and, desc, eq, gte, isNotNull, isNull, sql } from 'drizzle-orm'
 import type { DrizzleD1Database } from 'drizzle-orm/d1'
 import * as schema from './schema'
 import type { Attending, Role, StaffRole } from './schema'
@@ -360,7 +360,7 @@ export async function getStaff(db: DB, userId: string): Promise<{ id: string; ro
   const row = await db
     .select({ id: schema.staff.id, role: schema.staff.role })
     .from(schema.staff)
-    .where(eq(schema.staff.userId, userId))
+    .where(and(eq(schema.staff.userId, userId), isNull(schema.staff.removedAt)))
     .get()
   return row ?? null
 }

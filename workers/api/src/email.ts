@@ -215,3 +215,17 @@ export function accountDeletedEmail(to: string): Email {
     'Thank you for celebrating with us.',
   ])
 }
+
+/** An invite to the design team (build roadmap Part 8). The link works once, for this email, for 7 days. */
+export function staffInviteEmail(to: string, role: 'designer' | 'lead_reviewer', url: string): Email {
+  return noteEmail(
+    to,
+    'You’re invited to the Linksmyevent design team',
+    [
+      `You’re invited to join the Linksmyevent design team as ${role === 'lead_reviewer' ? 'a lead reviewer' : 'a designer'}.`,
+      'Open the link and sign in with this email address. Then set up two-step login with an authenticator app, as all our staff do.',
+      'The link works for 7 days.',
+    ],
+    [{ label: 'Join the design team', url }],
+  )
+}

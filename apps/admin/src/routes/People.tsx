@@ -1,6 +1,6 @@
 import { Empty, ErrorState, Icon, Loading, Sheet, useToast } from '@linksmyevent/ui'
 import { useState } from 'react'
-import { Link, useOutletContext } from 'react-router'
+import { Link, useOutletContext, useSearchParams } from 'react-router'
 import {
   Ago,
   Avatar,
@@ -16,24 +16,60 @@ import { Drawer, Facts } from '../components/Drawer'
 import { History } from '../components/History'
 import { useAction, useUser, useUsers, useViewAs } from '../lib/queries'
 import type { Me } from '../lib/types'
+import DesignTeam from './DesignTeam'
 import { day, plural, ROLE_LABELS, when } from '../lib/words'
 
+/** People: couples, and the design team for the super admin (build roadmap Part 8, board StudioTeam). */
 export default function People() {
   const me = useOutletContext<Me>()
-  const [text, q, setText] = useSearch()
-  const [open, setOpen] = useOpenParam()
-  const { data, error, refetch, isPending, isFetching } = useUsers(q)
-
+  const [params, setParams] = useSearchParams()
+  const tab = me.can['team.manage'] && params.get('tab') === 'team' ? 'team' : 'couples'
   return (
     <div className="screen stack-lg">
       <header className="page-head">
         <div>
           <h1>People</h1>
           <p className="muted">
-            Everyone who has signed in. Open a person to see their pages or suspend them.
+            {tab === 'team'
+              ? 'The design team: designers and lead reviewers.'
+              : 'Everyone who has signed in. Open a person to see their pages or suspend them.'}
           </p>
         </div>
       </header>
+      {me.can['team.manage'] && (
+        <div className="tabs" role="tablist" aria-label="People">
+          <button
+            type="button"
+            role="tab"
+            className="tab-btn"
+            aria-selected={tab === 'couples'}
+            onClick={() => setParams({})}
+          >
+            Couples
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className="tab-btn"
+            aria-selected={tab === 'team'}
+            onClick={() => setParams({ tab: 'team' })}
+          >
+            Design team
+          </button>
+        </div>
+      )}
+      {tab === 'team' ? <DesignTeam /> : <Couples me={me} />}
+    </div>
+  )
+}
+
+function Couples({ me }: { me: Me }) {
+  const [text, q, setText] = useSearch()
+  const [open, setOpen] = useOpenParam()
+  const { data, error, refetch, isPending, isFetching } = useUsers(q)
+
+  return (
+    <div className="stack-lg">
       <div className="toolbar">
         <SearchBox value={text} onChange={setText} label="Search by name, email or ID" />
         {isFetching && !isPending && <span className="spinner spinner-sm" aria-label="Searching" />}

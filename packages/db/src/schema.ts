@@ -412,6 +412,8 @@ export const staff = sqliteTable('staff', {
   totpSecret: text('totp_secret'),
   /** Last accepted 30-second step, so a code can't be used twice. */
   totpLastStep: integer('totp_last_step'),
+  /** Removed from the team (build roadmap Part 8): the row stays for the audit log, access ends. */
+  removedAt: isoTime('removed_at'),
   createdAt: createdAt(),
 })
 
@@ -654,4 +656,23 @@ export const designLooks = sqliteTable('design_looks', {
   /** Staff id. */
   updatedBy: text('updated_by').notNull(),
   updatedAt: updatedAt(),
+})
+
+export const TEAM_ROLES = ['designer', 'lead_reviewer'] as const
+export type TeamRole = (typeof TEAM_ROLES)[number]
+
+/**
+ * An invite to the design team (build roadmap Part 8, board StudioTeam): sent by a super admin, works once for
+ * 7 days, for this email only. Only a SHA-256 of the token is kept.
+ */
+export const staffInvites = sqliteTable('staff_invites', {
+  id: text('id').primaryKey(),
+  email: text('email').notNull(),
+  role: text('role', { enum: TEAM_ROLES }).notNull(),
+  tokenHash: text('token_hash').notNull().unique(),
+  /** Staff id. */
+  invitedBy: text('invited_by').notNull(),
+  expiresAt: isoTime('expires_at').notNull(),
+  acceptedAt: isoTime('accepted_at'),
+  createdAt: createdAt(),
 })

@@ -53,7 +53,7 @@ const InviteSchema = z.object({
 })
 const AcceptSchema = z.object({ token: z.string().min(20).max(100) })
 
-function newToken() {
+export function newToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(32))
   return btoa(String.fromCharCode(...bytes))
     .replace(/\+/g, '-')
@@ -61,7 +61,7 @@ function newToken() {
     .replace(/=+$/, '')
 }
 
-async function sha256(text: string) {
+export async function sha256(text: string) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
