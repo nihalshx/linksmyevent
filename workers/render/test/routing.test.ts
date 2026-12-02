@@ -138,7 +138,11 @@ describe('own domains on the zone route (plan 2026-12-02-sharing-and-team, Task 
   it('serves an event page the website sent on', async () => {
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
-    const res = await app.request('https://linksmyevent.com/priya-rahul', { headers: { 'x-lme-site': '1' } }, zone())
+    const res = await app.request(
+      'https://linksmyevent.com/priya-rahul',
+      { headers: { 'x-lme-site': '1' } },
+      zone(),
+    )
     expect(res.status).toBe(200)
     expect(fetchSpy).not.toHaveBeenCalled()
   })

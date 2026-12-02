@@ -33,8 +33,7 @@ export default function Domains() {
   const [removing, setRemoving] = useState<DomainRow | null>(null)
   const { data, error, refetch, isPending } = useQuery({
     queryKey: ['admin', 'domains'],
-    queryFn: () =>
-      api<{ counts: Record<DomainStatus, number>; domains: DomainRow[] }>('/v1/admin/domains'),
+    queryFn: () => api<{ counts: Record<DomainStatus, number>; domains: DomainRow[] }>('/v1/admin/domains'),
     enabled: me.can['domains.read'],
   })
   const check = useMutation({
@@ -156,8 +155,8 @@ export default function Domains() {
         onClose={() => setRemoving(null)}
       >
         <p>
-          The address stops opening the page. The couple’s linksmyevent.com link keeps working, and they
-          can add the address again.
+          The address stops opening the page. The couple’s linksmyevent.com link keeps working, and they can
+          add the address again.
         </p>
       </Confirm>
     </div>

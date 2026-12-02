@@ -2583,3 +2583,60 @@
 .stats-table th:last-child {
   text-align: right;
 }
+
+/* ---------- your own domain (board OwnDomain, Part 6) ---------- */
+.step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: 6px;
+  border-radius: 999px;
+  background: var(--section);
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 700;
+  vertical-align: 2px;
+}
+.record {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.record-row {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 6px 12px 6px 16px;
+}
+.record-row + .record-row {
+  border-top: 1px solid var(--line);
+}
+.record-label {
+  color: var(--muted);
+  font-size: 14px;
+}
+.record-value {
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+  font-weight: 600;
+}
+.domain-steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 22px;
+  font-size: 15px;
+}
+.domain-address {
+  overflow-wrap: anywhere;
+  font-size: 20px;
+  font-weight: 600;
+}
+a.domain-address {
+  color: var(--primary);
+}

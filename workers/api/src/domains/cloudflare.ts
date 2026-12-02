@@ -107,7 +107,8 @@ export function domainState(
   createdAt: string | Date,
   now: number,
 ): { status: 'pending' | 'active' | 'failed'; error: string | null } {
-  if (!h) return { status: 'failed', error: 'Cloudflare no longer has this address. Remove it and add it again.' }
+  if (!h)
+    return { status: 'failed', error: 'Cloudflare no longer has this address. Remove it and add it again.' }
   if (h.status === 'active' && h.sslStatus === 'active') return { status: 'active', error: null }
   if (h.status === 'blocked' || h.status === 'moved')
     return {

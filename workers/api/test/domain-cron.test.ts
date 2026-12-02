@@ -11,7 +11,11 @@ const cfFetch = (async (input: RequestInfo | URL) => {
   const id = String(input).split('/').pop()!
   asked.push(id)
   if (id === 'cf_broken') return Response.json({ success: false, errors: [{ code: 10000 }] }, { status: 500 })
-  return Response.json({ success: true, errors: [], result: { id, status: 'active', ssl: { status: 'active' } } })
+  return Response.json({
+    success: true,
+    errors: [],
+    result: { id, status: 'active', ssl: { status: 'active' } },
+  })
 }) as typeof fetch
 
 beforeAll(async () => {

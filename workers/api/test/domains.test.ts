@@ -21,11 +21,18 @@ const cfFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   cf.calls.push({ method, url })
   const id = url.split('/custom_hostnames')[1]?.replace('/', '') ?? ''
   const ok = (h: { hostname: string; status: string; ssl: string }, cid: string) =>
-    Response.json({ success: true, errors: [], result: { id: cid, hostname: h.hostname, status: h.status, ssl: { status: h.ssl } } })
+    Response.json({
+      success: true,
+      errors: [],
+      result: { id: cid, hostname: h.hostname, status: h.status, ssl: { status: h.ssl } },
+    })
   const gone = () => Response.json({ success: false, errors: [{ code: 1436 }] }, { status: 404 })
   if (method === 'POST') {
     if (cf.createError)
-      return Response.json({ success: false, errors: [{ code: cf.createError.code }] }, { status: cf.createError.status })
+      return Response.json(
+        { success: false, errors: [{ code: cf.createError.code }] },
+        { status: cf.createError.status },
+      )
     const cid = `cf_${cf.next++}`
     const h = { hostname: JSON.parse(String(init?.body)).hostname, status: 'pending', ssl: 'initializing' }
     cf.hostnames.set(cid, h)
@@ -40,7 +47,8 @@ const cfFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   return ok(h, id)
 }) as typeof fetch
 const goLive = (hostname: string) => {
-  for (const h of cf.hostnames.values()) if (h.hostname === hostname) Object.assign(h, { status: 'active', ssl: 'active' })
+  for (const h of cf.hostnames.values())
+    if (h.hostname === hostname) Object.assign(h, { status: 'active', ssl: 'active' })
 }
 
 let api: Api
@@ -50,7 +58,12 @@ let workspaceId: string
 
 async function newPage(client: Client, primary: string) {
   const body = await json(
-    await client.post('/v1/events', { occasion: 'wedding', primary, secondary: 'Rahul', mainDate: '2027-02-14' }),
+    await client.post('/v1/events', {
+      occasion: 'wedding',
+      primary,
+      secondary: 'Rahul',
+      mainDate: '2027-02-14',
+    }),
   )
   return body.event.id as string
 }
@@ -87,7 +100,10 @@ describe('own domain', () => {
     await api.db.update(schema.featureFlags).set({ enabled: false })
     const res = await owner.put(domain(), { hostname: 'www.anuandrahul.in' })
     expect(res.status).toBe(403)
-    expect((await json(res)).error).toEqual({ code: 'plan', message: 'Your own domain comes with Plus and Pro.' })
+    expect((await json(res)).error).toEqual({
+      code: 'plan',
+      message: 'Your own domain comes with Plus and Pro.',
+    })
     expect(await json(await owner.get(domain()))).toEqual({
       domain: null,
       allowed: false,
@@ -108,7 +124,10 @@ describe('own domain', () => {
   it('explains a bad address', async () => {
     const res = await owner.put(domain(), { hostname: 'www.linksmyevent.com' })
     expect(res.status).toBe(400)
-    expect((await json(res)).error).toMatchObject({ code: 'invalid', message: 'That’s our address. Type one you own.' })
+    expect((await json(res)).error).toMatchObject({
+      code: 'invalid',
+      message: 'That’s our address. Type one you own.',
+    })
   })
 
   it('adds the address with Cloudflare and waits for the record', async () => {
@@ -127,13 +146,19 @@ describe('own domain', () => {
       method: 'POST',
       url: 'https://api.cloudflare.com/client/v4/zones/zone1/custom_hostnames',
     })
-    expect(await json(await owner.get(domain()))).toMatchObject({ allowed: true, domain: { status: 'pending' } })
+    expect(await json(await owner.get(domain()))).toMatchObject({
+      allowed: true,
+      domain: { status: 'pending' },
+    })
   })
 
   it('has one already: a second address must wait until the first is removed', async () => {
     const res = await owner.put(domain(), { hostname: 'www.another.in' })
     expect(res.status).toBe(409)
-    expect((await json(res)).error).toEqual({ code: 'has_domain', message: 'Remove your current address first.' })
+    expect((await json(res)).error).toEqual({
+      code: 'has_domain',
+      message: 'Remove your current address first.',
+    })
   })
 
   it('taken: another page cannot use the same address', async () => {
@@ -143,7 +168,10 @@ describe('own domain', () => {
     const calls = cf.calls.length
     const res = await other.put(domain(otherPage), { hostname: 'www.anuandrahul.in' })
     expect(res.status).toBe(409)
-    expect((await json(res)).error).toEqual({ code: 'taken', message: 'This address is already used by another page.' })
+    expect((await json(res)).error).toEqual({
+      code: 'taken',
+      message: 'This address is already used by another page.',
+    })
     expect(cf.calls.length).toBe(calls)
 
     cf.createError = { status: 409, code: 1406 }

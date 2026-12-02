@@ -66,14 +66,21 @@ describe('hostnamesClient', () => {
         : Response.json({ success: false, errors: [{ code: 1436, message: 'not found' }] }, { status: 404 }),
     )
     const client = hostnamesClient({ zoneId: 'zone1', token: 't', fetch: f.fetch })
-    expect(await client.get('cf_1')).toEqual({ id: 'cf_1', status: 'active', sslStatus: 'active', errors: [] })
+    expect(await client.get('cf_1')).toEqual({
+      id: 'cf_1',
+      status: 'active',
+      sslStatus: 'active',
+      errors: [],
+    })
     expect(f.calls[0]).toMatchObject({ url: `${BASE}/cf_1`, method: 'GET', auth: 'Bearer t' })
     expect(await client.get('cf_gone')).toBeNull()
   })
 
   it('removes a hostname, and a missing one counts as removed', async () => {
     const f = fakeFetch((c) =>
-      c.url.endsWith('/cf_1') ? cfResult({ id: 'cf_1' }) : Response.json({ success: false, errors: [] }, { status: 404 }),
+      c.url.endsWith('/cf_1')
+        ? cfResult({ id: 'cf_1' })
+        : Response.json({ success: false, errors: [] }, { status: 404 }),
     )
     const client = hostnamesClient({ zoneId: 'zone1', token: 't', fetch: f.fetch })
     await client.remove('cf_1')
@@ -86,7 +93,10 @@ describe('hostnamesClient', () => {
 
   it('throws CfError, and marks an address Cloudflare already has', async () => {
     const f = fakeFetch(() =>
-      Response.json({ success: false, errors: [{ code: 1406, message: 'Duplicate custom hostname found.' }] }, { status: 409 }),
+      Response.json(
+        { success: false, errors: [{ code: 1406, message: 'Duplicate custom hostname found.' }] },
+        { status: 409 },
+      ),
     )
     const client = hostnamesClient({ zoneId: 'zone1', token: 't', fetch: f.fetch })
     const error = await client.create('www.anuandrahul.in').catch((e: unknown) => e)

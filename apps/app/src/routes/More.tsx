@@ -142,6 +142,17 @@ export default function More() {
               to="/page/save-the-date"
             />
           </li>
+          {event.data?.role === 'owner' && (
+            <li>
+              <Row
+                icon="share"
+                tint="#FFF1E6"
+                label="Your own domain"
+                hint="Use a web address you already own"
+                to="/page/domain"
+              />
+            </li>
+          )}
           <li>
             <Row
               icon="designs"

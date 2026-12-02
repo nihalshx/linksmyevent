@@ -161,6 +161,9 @@ export default function MyPage() {
             <Link className="design-more" to="/page/settings">
               Page settings
             </Link>
+            <Link className="design-more" to="/page/domain">
+              Your own domain
+            </Link>
           </div>
         </section>
 

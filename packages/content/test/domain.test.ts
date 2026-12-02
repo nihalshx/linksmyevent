@@ -27,13 +27,21 @@ describe('normalizeHostname', () => {
   })
 
   it('adds www. to a bare domain, including two-part endings', () => {
-    expect(ok('anuandrahul.in')).toMatchObject({ hostname: 'www.anuandrahul.in', recordName: 'www', addedWww: true })
+    expect(ok('anuandrahul.in')).toMatchObject({
+      hostname: 'www.anuandrahul.in',
+      recordName: 'www',
+      addedWww: true,
+    })
     expect(ok('anuandrahul.co.in')).toMatchObject({ hostname: 'www.anuandrahul.co.in', addedWww: true })
     expect(ok('anu.com.au').hostname).toBe('www.anu.com.au')
   })
 
   it('keeps another name in front, and uses it as the record name', () => {
-    expect(ok('wedding.anu.in')).toMatchObject({ hostname: 'wedding.anu.in', recordName: 'wedding', addedWww: false })
+    expect(ok('wedding.anu.in')).toMatchObject({
+      hostname: 'wedding.anu.in',
+      recordName: 'wedding',
+      addedWww: false,
+    })
   })
 
   it('turns letters in other scripts into the form DNS uses', () => {

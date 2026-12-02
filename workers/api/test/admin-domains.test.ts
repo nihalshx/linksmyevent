@@ -14,7 +14,11 @@ const cfFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     removed.push(id)
     return Response.json({ success: true, errors: [], result: { id } })
   }
-  return Response.json({ success: true, errors: [], result: { id, status: 'active', ssl: { status: 'active' } } })
+  return Response.json({
+    success: true,
+    errors: [],
+    result: { id, status: 'active', ssl: { status: 'active' } },
+  })
 }) as typeof fetch
 
 let api: Api
@@ -34,7 +38,9 @@ beforeAll(async () => {
   }
   eventId = ids[0]!
   const db = createDb(api.env.DB)
-  waitingId = (await insertDomain(db, { eventId: ids[0]!, hostname: 'www.anuandrahul.in', cfHostnameId: 'cf_a' })).id
+  waitingId = (
+    await insertDomain(db, { eventId: ids[0]!, hostname: 'www.anuandrahul.in', cfHostnameId: 'cf_a' })
+  ).id
   await insertDomain(db, { eventId: ids[1]!, hostname: 'www.meera.in', cfHostnameId: 'cf_m' })
   support = await staffClient(api, 'support@linksmyevent.com', 'support')
 })

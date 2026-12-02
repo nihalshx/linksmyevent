@@ -23,8 +23,7 @@ export const TWO_PART_ENDINGS = [
 ] as const
 
 export type HostnameCheck =
-  | { ok: true; hostname: string; recordName: string; addedWww: boolean }
-  | { ok: false; message: string }
+  { ok: true; hostname: string; recordName: string; addedWww: boolean } | { ok: false; message: string }
 
 const EMPTY = 'Type the address you own, like www.anuandrahul.in.'
 const OURS = 'That’s our address. Type one you own.'
@@ -34,7 +33,11 @@ const LABEL = /^(?!-)[a-z0-9-]{1,63}(?<!-)$/
 
 export function normalizeHostname(input: string): HostnameCheck {
   // Drop a pasted scheme, then everything from the first path, query or fragment character.
-  const raw = input.trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').split(/[/?#]/)[0] ?? ''
+  const raw =
+    input
+      .trim()
+      .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
+      .split(/[/?#]/)[0] ?? ''
   if (!raw) return { ok: false, message: EMPTY }
   if (/[\s@\\]/.test(raw)) return { ok: false, message: MALFORMED }
   if (raw.startsWith('[')) return { ok: false, message: NOT_WEB }
