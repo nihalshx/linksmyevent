@@ -181,7 +181,7 @@ export const OCCASION_PAGES: readonly OccasionPage[] = [
       },
       {
         q: 'Is a birthday page free?',
-        a: 'Yes. The Free plan covers one live page with two functions and 100 replies.',
+        a: 'Yes. The Free plan covers one live page with two functions and 50 replies.',
       },
     ],
   },

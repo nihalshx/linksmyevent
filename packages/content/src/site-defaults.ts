@@ -109,7 +109,7 @@ export function defaultSiteSettings(): SiteSettings {
     faq: [
       {
         q: 'Is there a free plan?',
-        a: 'Yes. The Free plan gives you one live page with two functions, 100 replies and 100 photos, free forever. Upgrade only when you need more.',
+        a: 'Yes. The Free plan gives you one live page with two functions and 50 replies. Upgrade only when you need more.',
       },
       {
         q: 'Do guests need to download an app or sign up?',
@@ -149,7 +149,7 @@ export function defaultSiteSettings(): SiteSettings {
       pricing: {
         title: 'Pricing: start free, upgrade any time | Linksmyevent',
         description:
-          'Start free with one page. Paid plans add every design, unlimited replies, more photos, your own domain and co-editors. Pay by UPI, card or net banking.',
+          'Start free with one page. Paid plans add every design, unlimited replies, your own domain and helpers. Pay by UPI, card or net banking.',
       },
       templates: {
         title: 'Wedding and event website designs | Linksmyevent',

@@ -1,3 +1,4 @@
+import { FREE_REPLY_LIMIT } from '@linksmyevent/content'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createEvent, ensurePersonalWorkspace, rsvpSummary, schema, type DB } from '@linksmyevent/db'
@@ -182,9 +183,10 @@ describe('public RSVP', () => {
     expect((await reply({ name: 'A', attending: 'yes' }, 'evt_doesnotexist')).status).toBe(404)
   })
 
-  it('enforces the free plan’s 100 replies when the beta flag is off', async () => {
+  it('takes the 50th reply on a Free page and refuses the 51st when the beta flag is off', async () => {
     await db.update(schema.featureFlags).set({ enabled: false })
-    const rows = Array.from({ length: 100 }, (_, i) => ({
+    const already = (await db.select().from(schema.rsvps).all()).filter((r) => r.eventId === eventId).length
+    const rows = Array.from({ length: FREE_REPLY_LIMIT - 1 - already }, (_, i) => ({
       id: `rsv_fill${String(i).padStart(4, '0')}`,
       eventId,
       name: `Guest ${i}`,
@@ -192,6 +194,9 @@ describe('public RSVP', () => {
       guestCount: 1,
     }))
     for (let i = 0; i < rows.length; i += 10) await db.insert(schema.rsvps).values(rows.slice(i, i + 10))
+    expect(FREE_REPLY_LIMIT).toBe(50)
+    const fiftieth = await reply({ name: 'Fiftieth', attending: 'yes', functions: ['fn_wedding001'] })
+    expect(fiftieth.status).toBe(200)
     const res = await reply({ name: 'Late', attending: 'yes', functions: ['fn_wedding001'] })
     expect(res.status).toBe(403)
     expect(await res.json()).toMatchObject({ error: { code: 'limit_reached' } })

@@ -130,7 +130,7 @@ When a couple saves `mapsUrl`, the API:
 ### Billing (phase 2)
 | Table | Columns |
 | --- | --- |
-| `plans` | id (`free`/`plus`/`pro`; Business dropped by the owner, 30 Nov 2026), name, limits (JSON: maxLiveEvents, maxFunctions, maxRsvps, storageMb, coEditors, premiumTemplates, customDomain, badge, password, languages) |
+| `plans` | id (`free`/`plus`/`pro`; Business dropped by the owner, 30 Nov 2026), name, limits (Free takes 50 replies, `FREE_REPLY_LIMIT` in `packages/content/src/limits.ts`; JSON: maxLiveEvents, maxFunctions, maxRsvps, storageMb, coEditors, premiumTemplates, customDomain, badge, password, languages) |
 | `subscriptions` | id, workspaceId, planId, period (`yearly`/`monthly`), status (`trialing`/`active`/`past_due`/`cancelled`/`expired`), razorpaySubscriptionId or razorpayOrderId, currentPeriodEnd, cancelAt, createdAt |
 | `payments` | id, workspaceId, razorpayPaymentId, amountPaise, gstPaise, status, invoiceNumber, invoiceR2Key, createdAt |
 | `coupons` (phase 3) | code, percentOff / amountOffPaise, maxUses, usedCount, expiresAt |

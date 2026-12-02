@@ -1,4 +1,10 @@
-import { RsvpSubmissionSchema, friendlyIssues, saveTheDateOf, thankYouOf } from '@linksmyevent/content'
+import {
+  FREE_REPLY_LIMIT,
+  RsvpSubmissionSchema,
+  friendlyIssues,
+  saveTheDateOf,
+  thankYouOf,
+} from '@linksmyevent/content'
 import { countRsvps, createDb, hasRsvpFromPhone, isFlagOn, saveRsvp } from '@linksmyevent/db'
 import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
 import type { Hono } from 'hono'
@@ -7,8 +13,6 @@ import { apiError } from '../errors'
 import type { SendEmail } from '../email'
 import { sendReplyEmail } from '../replies/emails'
 import { hashIp, type VerifyTurnstile } from '../turnstile'
-
-const FREE_REPLY_LIMIT = 100
 
 /**
  * A guest's RSVP (phase 1 task 1.9). Public: no session. Protected by Turnstile, a rate limit per
