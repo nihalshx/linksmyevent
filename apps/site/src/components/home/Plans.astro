@@ -25,7 +25,9 @@ const Heading = heading
 // Plan names sit one level below the section heading (h2 on the pricing page, h3 on the home page).
 const PlanHeading = heading === 'h1' ? 'h2' : 'h3'
 const p = site.pricing
-const signup = (id: string) => `${site.brand.appUrl}/signup${id === 'free' ? '' : `?plan=${id}`}`
+// Free starts a page without an account (try first, build roadmap Part 4); paid plans sign in with the plan.
+const signup = (id: string) =>
+  id === 'free' ? `${site.brand.appUrl}/make` : `${site.brand.appUrl}/signup?plan=${id}`
 ---
 
 <section id="pricing" class="plans" aria-labelledby="plans-h">

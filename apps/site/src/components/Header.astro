@@ -18,7 +18,7 @@ interface Props {
   offer?: Offer | null
 }
 const { offer = null } = Astro.props
-const signUp = `${site.brand.appUrl}/signup`
+const signUp = `${site.brand.appUrl}/make`
 const signIn = `${site.brand.appUrl}/signin`
 const occasions = occasionFilters.filter((f) => f.id !== 'all')
 const newest = templates.find((t) => t.isNew) ?? templates[0]

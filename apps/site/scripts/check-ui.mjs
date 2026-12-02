@@ -258,7 +258,7 @@ check('design-page', async () => {
   if (!ld.some((j) => j.includes('"BreadcrumbList"')))
     fail('design-page', 'no BreadcrumbList structured data')
   const use = await page.getByRole('link', { name: 'Use it' }).first().getAttribute('href')
-  if (!use?.endsWith('/signup?design=celeste')) fail('design-page', `"Use it" goes to ${use}`)
+  if (!use?.endsWith('/make?design=celeste')) fail('design-page', `"Use it" goes to ${use}`)
   if ((await page.locator('.inside li').count()) < 4)
     fail('design-page', 'fewer than 4 lines in "What’s inside"')
   if (await page.locator('[data-live-phone] iframe').count())
@@ -276,7 +276,7 @@ check('design-page', async () => {
   if (!(await page.locator('main').getByText('Free', { exact: true }).first().isVisible()))
     fail('design-page', 'Simple has no Free label')
   const useSimple = await page.getByRole('link', { name: 'Use it' }).first().getAttribute('href')
-  if (!useSimple?.endsWith('/signup?design=starter'))
+  if (!useSimple?.endsWith('/make?design=starter'))
     fail('design-page', `Simple's "Use it" goes to ${useSimple}`)
   await page.close()
 })
@@ -773,7 +773,7 @@ check('try-it-live', async () => {
     .getByRole('link', { name: 'Try it with your names' })
     .getAttribute('href')
     .catch(() => null)
-  if (!use?.endsWith('/signup?design=starter')) fail('try-it-live', `"Try it with your names" goes to ${use}`)
+  if (!use?.endsWith('/make?design=starter')) fail('try-it-live', `"Try it with your names" goes to ${use}`)
   await page.close()
 })
 
@@ -954,6 +954,29 @@ check('offer-ended', async () => {
   } finally {
     seedOffers(null)
   }
+})
+
+// ---------------------------------------------------------------- try first (build roadmap Part 4)
+check('start-free', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  const href = (selector) =>
+    page
+      .locator(selector)
+      .first()
+      .getAttribute('href')
+      .catch(() => null)
+  for (const [where, selector] of [
+    ['the header', 'header.header a.start'],
+    ['the hero', 'section.hero a.start'],
+    ['the Free plan', 'a.cta-free'],
+  ]) {
+    const to = await href(selector)
+    if (!to?.endsWith('/account/make')) fail('start-free', `"Start free" in ${where} goes to ${to}`)
+  }
+  const plus = await href('a.cta-plus')
+  if (!plus?.endsWith('/signup?plan=plus')) fail('start-free', `the Plus plan goes to ${plus}`)
+  await page.close()
 })
 
 // ---------------------------------------------------------------- header and footer (build roadmap Part 3)

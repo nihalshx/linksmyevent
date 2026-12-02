@@ -120,7 +120,7 @@ export const showsLine = (t: TemplateCard) => {
 export const designPath = (t: TemplateCard) => `/templates/${t.slug}`
 
 /** "Use it": sign up, and setup starts on this design (by its real id). */
-export const useItUrl = (t: TemplateCard) => `${site.brand.appUrl}/signup?design=${t.id}`
+export const useItUrl = (t: TemplateCard) => `${site.brand.appUrl}/make?design=${t.id}`
 
 /** Up to three other designs, those for the same occasions first. */
 export function relatedDesigns(t: TemplateCard): TemplateCard[] {
