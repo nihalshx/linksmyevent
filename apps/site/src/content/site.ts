@@ -148,6 +148,27 @@ export const site = {
     ],
   },
 
+  /** Words for search (board SaasHome2): the title comes from the website settings. Links to the guides arrive
+   * with their pages (build roadmap Part 7). */
+  seoText: {
+    label: 'About Linksmyevent',
+    labelRight: 'Wedding websites and invitations',
+    blocks: [
+      {
+        title: 'One link for every function',
+        text: 'A wedding website with the invitation, every function from haldi to reception, maps, a countdown and a reply button. Guests open it from WhatsApp on any phone, with nothing to install.',
+      },
+      {
+        title: 'Replies without phone calls',
+        text: 'Guests reply for each function with their name and how many are coming. You see the headcount for the caterer, and remind the ones who haven’t replied with one tap.',
+      },
+      {
+        title: 'Every celebration',
+        text: 'Weddings first, and engagements, birthdays, baby showers, anniversaries, Onam, Diwali, Christmas and Eid too. Write in English, Malayalam or Hindi.',
+      },
+    ],
+  },
+
   celebrations: {
     heading: 'Not a wedding? Every celebration is welcome.',
     items: [

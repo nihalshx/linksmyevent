@@ -58,15 +58,17 @@ export function initOffer() {
       bar?.remove()
       if (pop?.open) pop.close()
       pop?.remove()
+      // The plans go back to their plain prices, and their offer strip goes.
+      document.querySelectorAll('[data-offer-strip]').forEach((s) => s.remove())
+      document.querySelectorAll('[data-offer-prices]').forEach((g) => g.classList.remove('offer-on'))
       clearInterval(timer)
       return
     }
     // The bar's countdown and the Plans menu's (header) read the same.
     for (const text of document.querySelectorAll('[data-countdown]')) text.textContent = countdownText(left)
-    for (const unit of ['days', 'hours', 'minutes', 'seconds'] as const) {
-      const box = pop?.querySelector(`[data-cd="${unit}"]`)
-      if (box) box.textContent = two(left[unit])
-    }
+    // The pop-up's boxes and the plans' strip tick together.
+    for (const unit of ['days', 'hours', 'minutes', 'seconds'] as const)
+      document.querySelectorAll(`[data-cd="${unit}"]`).forEach((box) => (box.textContent = two(left[unit])))
   }
   const timer = setInterval(tick, 1000)
 }

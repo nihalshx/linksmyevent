@@ -43,3 +43,13 @@ export function offerEndLine(o: Offer) {
   })
   return `Offer ends ${date} at ${time}, India time.`
 }
+
+/** "until 3 December" (India time), for the offer strip above the plans. */
+export function offerUntil(o: Offer) {
+  const day = new Date(offerEnd(o)).toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'Asia/Kolkata',
+  })
+  return `until ${day}`
+}

@@ -1,6 +1,5 @@
 ---
-import type { SectionId, SiteMediaMap, SiteSettings } from '@linksmyevent/content'
-import { site } from '../../content/site'
+import type { Offer, SectionId, SiteMediaMap, SiteSettings } from '@linksmyevent/content'
 import Faq from '../Faq.astro'
 import Celebrations from './Celebrations.astro'
 import Couples from './Couples.astro'
@@ -13,6 +12,7 @@ import PhotoScenes from './PhotoScenes.astro'
 import OurPromise from './OurPromise.astro'
 import Plans from './Plans.astro'
 import Reviews from './Reviews.astro'
+import SeoText from './SeoText.astro'
 import Showcase from './Showcase.astro'
 import Statement from './Statement.astro'
 import Strip from './Strip.astro'
@@ -29,8 +29,10 @@ interface Props {
   apiOrigin?: string
   /** Names and shapes of admin's pictures, for captions and alt text. */
   media?: SiteMediaMap
+  /** The live offer, for the plans. */
+  offer?: Offer | null
 }
-const { settings, apiOrigin, media = {} } = Astro.props
+const { settings, apiOrigin, media = {}, offer = null } = Astro.props
 const drawn: SectionId[] = [
   'hero',
   'strip',
@@ -48,6 +50,7 @@ const drawn: SectionId[] = [
   'promise',
   'pricing',
   'faq',
+  'seo',
 ]
 const sections = settings.home.sections.filter((s) => s.shown && drawn.includes(s.id))
 ---
@@ -70,10 +73,11 @@ const sections = settings.home.sections.filter((s) => s.shown && drawn.includes(
     )}
     {s.id === 'celebrations' && <Celebrations section={s} apiOrigin={apiOrigin} />}
     {s.id === 'promise' && <OurPromise section={s} apiOrigin={apiOrigin} />}
-    {s.id === 'pricing' && <Plans />}
+    {s.id === 'pricing' && <Plans offer={offer} />}
     {s.id === 'faq' && (
-      <Faq id="questions" heading="Questions families ask" sub={site.pricing.faqSub} items={settings.faq} />
+      <Faq id="questions" heading={s.words.title ?? ''} sub={s.words.sub} items={settings.faq} />
     )}
+    {s.id === 'seo' && <SeoText section={s} />}
   </div>
 ))}
 

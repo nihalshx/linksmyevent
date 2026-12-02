@@ -1,0 +1,86 @@
+---
+/**
+ * Words for search (board SaasHome2, round 3): a quiet section near the end of the home page that says plainly
+ * what Linksmyevent is, for people and for search engines. The title comes from the website settings.
+ */
+import type { HomeSection } from '@linksmyevent/content'
+import { site } from '../../content/site'
+
+interface Props {
+  section: HomeSection
+}
+const w = Astro.props.section.words
+const t = site.seoText
+---
+
+<section class="seo" aria-labelledby="seo-t">
+  <div class="container">
+    <p class="rule">
+      <span>{t.label}</span>
+      <span>{t.labelRight}</span>
+    </p>
+    <h2 id="seo-t">{w.title}</h2>
+    {w.sub && <p class="sub">{w.sub}</p>}
+    <div class="cols">
+      {t.blocks.map((b) => (
+        <div>
+          <h3>{b.title}</h3>
+          <p>{b.text}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .seo {
+    padding: clamp(32px, 5vw, 56px) 0 clamp(24px, 4vw, 40px);
+  }
+  .rule {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin: 0;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #eadfd7;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  h2 {
+    max-width: 22em;
+    margin: 16px 0 0;
+    font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.125rem);
+    line-height: 1.1;
+    font-weight: 500;
+    letter-spacing: -0.035em;
+  }
+  .sub {
+    margin: 10px 0 0;
+    color: var(--muted);
+  }
+  .cols {
+    display: grid;
+    gap: 22px;
+    margin-top: 22px;
+  }
+  @media (min-width: 900px) {
+    .cols {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+  }
+  h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .cols p {
+    margin: 6px 0 0;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+</style>

@@ -26,7 +26,7 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   ogImage="/og/pricing.png"
   jsonLd={[organization(), softwareApplication(), faqPage(p.faq)]}
 >
-  <Plans heading="h1" />
+  <Plans heading="h1" offer={offer} />
 
   <section class="compare container" aria-labelledby="cmp-h" data-reveal>
     <h2 id="cmp-h">{p.compareHeading}</h2>

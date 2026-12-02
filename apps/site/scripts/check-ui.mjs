@@ -981,6 +981,115 @@ check('wordmark', async () => {
   await page.close()
 })
 
+// ---------------------------------------------------------------- pricing, questions, motion, width (Task 9)
+check('plans-offer', async () => {
+  for (const path of ['/', '/pricing']) {
+    seedOffers(null)
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+    await page.goto(BASE + path, { waitUntil: 'load' })
+    const plus = page.locator('[data-plan="plus"]')
+    if (await plus.locator('s:visible').count())
+      fail('plans-offer', `${path}: a struck price shows with no offer`)
+    if (!(await plus.getByText('₹2,990', { exact: true }).first().isVisible()))
+      fail('plans-offer', `${path}: Plus yearly is not a plain ₹2,990 with no offer`)
+    seedOffers([testOffer()])
+    try {
+      await page.addInitScript(() => localStorage.setItem('lme-offer-seen:ofr_checkui', '1'))
+      await page.reload({ waitUntil: 'load' })
+      const struck =
+        (await plus
+          .locator('s:visible')
+          .first()
+          .textContent()
+          .catch(() => '')) ?? ''
+      if (!struck.includes('₹2,990')) fail('plans-offer', `${path}: Plus yearly does not strike ₹2,990`)
+      if (!(await plus.getByText('₹2,093', { exact: true }).first().isVisible()))
+        fail('plans-offer', `${path}: no offer price ₹2,093`)
+      if (!(await plus.getByText('Save ₹897').first().isVisible()))
+        fail('plans-offer', `${path}: no "Save ₹897"`)
+      if (!(await page.locator('[data-offer-strip]').first().isVisible()))
+        fail('plans-offer', `${path}: no offer strip with the plans`)
+    } finally {
+      seedOffers(null)
+      await page.close()
+    }
+  }
+})
+
+check('faq-keyboard', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  const items = page.locator('#questions details')
+  const n = await items.count()
+  if (!n) fail('faq-keyboard', 'no questions')
+  for (let i = 0; i < n; i++) {
+    const d = items.nth(i)
+    const was = await d.evaluate((el) => el.open)
+    await d.locator('summary').focus()
+    await page.keyboard.press('Enter')
+    if ((await d.evaluate((el) => el.open)) === was)
+      fail('faq-keyboard', `question ${i + 1} does not ${was ? 'close' : 'open'} with Enter`)
+    await page.keyboard.press('Enter')
+    if ((await d.evaluate((el) => el.open)) !== was)
+      fail('faq-keyboard', `question ${i + 1} does not ${was ? 'open' : 'close'} again with Enter`)
+  }
+  await page.close()
+})
+
+check('reduced-motion-still', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })
+  const page = await ctx.newPage()
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  await page.waitForTimeout(1500)
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 700) {
+      scrollTo(0, y)
+      await new Promise((r) => setTimeout(r, 60))
+    }
+  })
+  await page.waitForTimeout(800)
+  const running = await page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter((a) => a.playState === 'running')
+      .map(
+        (a) =>
+          `${a.animationName || a.constructor.name} on ${a.effect?.target?.className || a.effect?.target?.tagName}`,
+      ),
+  )
+  if (running.length)
+    fail(
+      'reduced-motion-still',
+      `still moving with reduced motion: ${[...new Set(running)].slice(0, 5).join('; ')}`,
+    )
+  await ctx.close()
+})
+
+check('narrow-long-words', async () => {
+  const headline = 'Celebrate every single moment with one lovely page for all'
+  const line =
+    'A long offer line that goes on: 30% off Plus and Pro for a whole year, only this wedding season'
+  seedPublished({
+    home: {
+      sections: [{ id: 'hero', shown: true, words: { headline }, photos: [], video: null, stickers: [] }],
+    },
+  })
+  seedOffers([testOffer({ barLine: line.slice(0, 90) })])
+  try {
+    for (const path of ['/', '/pricing']) {
+      const page = await browser.newPage({ viewport: { width: 375, height: 800 } })
+      await page.addInitScript(() => localStorage.setItem('lme-offer-seen:ofr_checkui', '1'))
+      await page.goto(BASE + path, { waitUntil: 'load' })
+      const sw = await page.evaluate(() => document.documentElement.scrollWidth)
+      if (sw > 375) fail('narrow-long-words', `${path} is ${sw}px wide at 375px with long words`)
+      await page.close()
+    }
+  } finally {
+    seedPublished(null)
+    seedOffers(null)
+  }
+})
+
 for (const c of checks) {
   if (ONLY && !ONLY.includes(c.name)) continue
   try {
