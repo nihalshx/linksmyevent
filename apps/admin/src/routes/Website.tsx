@@ -187,7 +187,11 @@ export default function Website() {
           </div>
         </section>
       )}
-      {tab === 'pages' && [seo('pricing', 'Pricing page'), seo('templates', 'Designs page')]}
+      {tab === 'pages' && [
+        <StoryEditor key="story" story={s.story} onChange={(story) => draft.change({ ...s, story })} />,
+        seo('pricing', 'Pricing page'),
+        seo('templates', 'Designs page'),
+      ]}
       {tab === 'google' && seo('home', 'Home page in Google')}
 
       <Confirm
@@ -273,6 +277,66 @@ function Versions({
           </li>
         ))}
       </ul>
+    </section>
+  )
+}
+
+/** Our story (board WebStory; build roadmap Part 7): the owner's words. Parts without text stay hidden. */
+function StoryEditor({
+  story,
+  onChange,
+}: {
+  story: SiteSettings['story']
+  onChange: (next: SiteSettings['story']) => void
+}) {
+  const setPart = (i: number, patch: Partial<SiteSettings['story']['parts'][number]>) =>
+    onChange({ ...story, parts: story.parts.map((p, j) => (j === i ? { ...p, ...patch } : p)) })
+  return (
+    <section className="panel stack" aria-labelledby="story-h">
+      <h2 id="story-h">Our story</h2>
+      <p className="muted small">
+        The page at linksmyevent.com/our-story. Parts without text stay hidden on the website.
+      </p>
+      <TextArea
+        label="The line under the title"
+        rows={2}
+        maxLength={300}
+        value={story.line}
+        onChange={(e) => onChange({ ...story, line: e.target.value })}
+      />
+      {story.parts.map((p, i) => (
+        <div key={i} className="card stack-sm">
+          <TextField
+            label={`Part ${i + 1}: title`}
+            maxLength={60}
+            value={p.title}
+            onChange={(e) => setPart(i, { title: e.target.value })}
+          />
+          <TextArea
+            label={`Part ${i + 1}: words`}
+            rows={3}
+            maxLength={600}
+            value={p.text}
+            onChange={(e) => setPart(i, { text: e.target.value })}
+          />
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => onChange({ ...story, parts: story.parts.filter((_, j) => j !== i) })}
+          >
+            Remove this part
+          </button>
+        </div>
+      ))}
+      {story.parts.length < 6 && (
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => onChange({ ...story, parts: [...story.parts, { title: 'New part', text: '' }] })}
+        >
+          Add a part
+        </button>
+      )}
     </section>
   )
 }

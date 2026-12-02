@@ -1,5 +1,7 @@
 import {
   ratingLine,
+  REVIEW_OCCASIONS,
+  REVIEWS_MAX,
   SECTION_WORDS,
   SECTIONS_WITH_LIVE_WORDS,
   STICKER_SECTIONS,
@@ -9,7 +11,7 @@ import {
   type SiteSettings,
 } from '@linksmyevent/content'
 import { TextArea, TextField } from '@linksmyevent/ui'
-import { mediaUrl, SECTION_NAMES, WORD_LABELS, type SiteMedia } from '../../lib/website'
+import { mediaUrl, OCCASION_WORDS, SECTION_NAMES, WORD_LABELS, type SiteMedia } from '../../lib/website'
 
 const newId = () => Math.random().toString(36).slice(2, 10)
 const LONG = new Set(['sub', 'headline'])
@@ -193,7 +195,8 @@ function Reviews({ list, onChange }: { list: Review[]; onChange: (next: Review[]
     <div className="stack">
       <p className="muted small">
         Each review is linked to a page that was really made. The rating line and numbers are worked out from
-        the verified ones.
+        the verified ones. The home page shows the first few; the Reviews page shows them all, filtered by
+        occasion.
       </p>
       {list.map((r, i) => (
         <div key={r.id} className="card stack-sm">
@@ -229,6 +232,34 @@ function Reviews({ list, onChange }: { list: Review[]; onChange: (next: Review[]
             value={r.pageUrl ?? ''}
             onChange={(e) => set(i, { pageUrl: e.target.value || null })}
           />
+          <div className="row-wrap">
+            <label className="field">
+              <span>Occasion (optional)</span>
+              <select
+                value={r.occasion ?? ''}
+                onChange={(e) => set(i, { occasion: (e.target.value || undefined) as Review['occasion'] })}
+              >
+                <option value="">Not set</option>
+                {REVIEW_OCCASIONS.map((o) => (
+                  <option key={o} value={o}>
+                    {OCCASION_WORDS[o]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <TextField
+              label="City (optional)"
+              maxLength={60}
+              value={r.city ?? ''}
+              onChange={(e) => set(i, { city: e.target.value || undefined })}
+            />
+            <TextField
+              label="Month (optional)"
+              type="month"
+              value={r.month ?? ''}
+              onChange={(e) => set(i, { month: e.target.value || undefined })}
+            />
+          </div>
           <label className="check-row">
             <input
               type="checkbox"
@@ -246,7 +277,7 @@ function Reviews({ list, onChange }: { list: Review[]; onChange: (next: Review[]
           </button>
         </div>
       ))}
-      {list.length < 12 && (
+      {list.length < REVIEWS_MAX && (
         <button
           type="button"
           className="btn btn-secondary"
@@ -338,7 +369,7 @@ function Couples({
           </button>
         </div>
       ))}
-      {list.length < 12 && (
+      {list.length < REVIEWS_MAX && (
         <button
           type="button"
           className="btn btn-secondary"
@@ -399,7 +430,7 @@ function Faq({
           </button>
         </div>
       ))}
-      {list.length < 12 && (
+      {list.length < REVIEWS_MAX && (
         <button
           type="button"
           className="btn btn-secondary"

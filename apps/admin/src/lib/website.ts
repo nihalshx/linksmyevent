@@ -1,4 +1,4 @@
-import type { Offer, SectionId, SiteSettings } from '@linksmyevent/content'
+import type { Offer, REVIEW_OCCASIONS, SectionId, SiteSettings } from '@linksmyevent/content'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { api, ApiError } from './api'
@@ -145,4 +145,16 @@ export function useSiteAction() {
     mutationFn: ({ path }: { path: string }) =>
       api<{ number?: number; url?: string }>(path, { method: 'POST', json: {} }),
   })
+}
+
+type ReviewOccasion = (typeof REVIEW_OCCASIONS)[number]
+
+/** How each occasion is named on the Reviews page's filters and cards. */
+export const OCCASION_WORDS: Record<ReviewOccasion, string> = {
+  wedding: 'Wedding',
+  engagement: 'Engagement',
+  birthday: 'Birthday',
+  baby_shower: 'Baby shower',
+  anniversary: 'Anniversary',
+  festive: 'Festival',
 }

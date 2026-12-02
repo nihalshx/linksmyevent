@@ -1404,3 +1404,37 @@ q {
 .offer-preview {
   background: var(--section);
 }
+
+/* Blog (board AdminBlog, build roadmap Part 7) */
+.blog-admin {
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 960px) {
+  .blog-admin {
+    grid-template-columns: 300px 1fr;
+    align-items: start;
+  }
+}
+.blog-admin .list-row[aria-current] {
+  font-weight: 600;
+}
+.blog-admin textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.article-preview {
+  max-width: 680px;
+  line-height: 1.65;
+}
+.article-preview img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+.article-preview .article-try {
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--section, #fff1e6);
+}
