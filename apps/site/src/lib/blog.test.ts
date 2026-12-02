@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { loadArticle, loadArticles } from './blog'
+import { ideasSitemap, loadArticle, loadArticles } from './blog'
 import type { SiteKv } from './settings'
 
 /** Ideas on the website (plan 2026-12-02-website-pages-and-blog, Task 5). */
@@ -56,5 +56,21 @@ describe('loadArticle', () => {
     expect(await loadArticle(kv, 'missing')).toBeNull()
     expect(await loadArticle(fakeKv({}, { broken: true }), 'get-replies')).toBeNull()
     expect(await loadArticle(fakeKv({ 'blog:post:x-y': { slug: 'x-y' } }), 'x-y')).toBeNull()
+  })
+})
+
+describe('ideasSitemap', () => {
+  const site = new URL('https://linksmyevent.com')
+  it('lists /ideas and every article once there are articles', () => {
+    const xml = ideasSitemap([{ ...card, topic: 'guests' } as never], site)
+    expect(xml).toContain('<loc>https://linksmyevent.com/ideas</loc>')
+    expect(xml).toContain(
+      '<loc>https://linksmyevent.com/ideas/get-replies</loc><lastmod>2026-11-30</lastmod>',
+    )
+  })
+  it('lists nothing while /ideas is empty (and noindex)', () => {
+    const xml = ideasSitemap([], site)
+    expect(xml).not.toContain('<url>')
+    expect(xml).toContain('<urlset')
   })
 })

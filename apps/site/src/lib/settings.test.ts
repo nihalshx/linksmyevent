@@ -111,3 +111,21 @@ describe('HomeSections', () => {
     expect(html.indexOf('data-section="faq"')).toBeLessThan(html.indexOf('data-section="numbers"'))
   })
 })
+
+describe('home reviews (plan 2026-12-02-website-pages-and-blog, final check)', () => {
+  it('shows at most 12 verified reviews and links to the Reviews page', async () => {
+    const s = defaultSiteSettings()
+    s.reviews = Array.from({ length: 20 }, (_, i) => ({
+      id: `r${i}`,
+      names: `Couple ${i}`,
+      stars: 5 as const,
+      quote: `Quote ${i}`,
+      pageUrl: null,
+      verified: true,
+    }))
+    const container = await AstroContainer.create()
+    const html = await container.renderToString(HomeSections, { props: { settings: s } })
+    expect(html.match(/data-review(?=[\s>])/g)).toHaveLength(12)
+    expect(html).toContain('href="/reviews"')
+  })
+})

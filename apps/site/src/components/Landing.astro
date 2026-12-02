@@ -176,6 +176,10 @@ const steps = [
       grid-template-columns: 1.2fr 0.8fr;
     }
   }
+  /* Long button words and long city names never push the page wider than a 320px phone. */
+  .words {
+    min-width: 0;
+  }
   .crumbs {
     color: var(--muted);
     font-size: 15px;
@@ -190,6 +194,8 @@ const steps = [
     line-height: 1.04;
     font-weight: 500;
     letter-spacing: -0.045em;
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
   .sub {
     max-width: 34em;
@@ -203,6 +209,11 @@ const steps = [
     gap: 16px;
     align-items: center;
     margin-top: 24px;
+  }
+  .actions .btn {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
   }
   .text-link {
     display: inline-flex;

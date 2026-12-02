@@ -10,7 +10,8 @@ export function storyNumbers(s: SiteSettings, designCount: number): { value: str
   if (s.stats.couples !== null) out.push({ value: s.stats.couples.toLocaleString('en-IN'), label: 'couples' })
   const rating = ratingLine(s.reviews)
   if (rating) out.push({ value: rating.average.toFixed(1), label: 'rating' })
-  return out
+  // Like the home page's numbers: a designs count alone says little, so it doesn't show on its own.
+  return out.length === 1 && out[0]!.label === 'designs' ? [] : out
 }
 
 export const OCCASION_NAMES: Record<NonNullable<Review['occasion']>, string> = {

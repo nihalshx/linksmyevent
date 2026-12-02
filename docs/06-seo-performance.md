@@ -48,6 +48,15 @@ Core Web Vitals (75th percentile of real users): **LCP < 2.5 s, CLS < 0.1, INP <
 | Comparison pages | `/vs/printed-cards`, `/vs/google-forms-rsvp` | 3 |
 | Blog / guides | "How to collect RSVPs on WhatsApp", "Wedding website checklist" | 3 |
 
+**Built (build roadmap Part 7, 2 Dec 2026):** the five occasion pages (`/wedding-website`, `/engagement-invitation`,
+`/birthday-invitation-link`, `/baby-shower-invitation`, `/anniversary-invitation`), ten city pages under
+`/wedding-website/` (kochi, thiruvananthapuram, kozhikode, thrissur, chennai, bangalore, hyderabad, mumbai, delhi,
+pune), `/vs/printed-cards`, the "Ideas" blog at `/ideas` (articles from admin, in KV; `sitemap-ideas.xml` is listed
+in `robots.txt`), `/reviews`, `/our-story` and `/invitation-guide`. Their words live in
+`apps/site/src/content/landing.ts` and `guide.ts`; `landing.test.ts` fails if two cities share a tip, a timeline
+note or a question. `/ideas` and `/reviews` stay `noindex` until something is published for them. Lighthouse
+checks every new page type (`lighthouserc.cjs`).
+
 Rules for SEO pages: each must be genuinely useful (real local tips, venue-type examples, sample pages, FAQs specific to that city/occasion). **No thin copy-paste pages with only the city name swapped**, because Google penalises those. Start with 10 strong city pages, not 500 weak ones.
 
 ## Couples' event pages and search engines

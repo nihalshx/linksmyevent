@@ -23,7 +23,7 @@ export default defineConfig({
       filter: (page) => !page.endsWith('/404'),
       // Pages rendered on request are not found by the sitemap on its own.
       // Pages rendered on request: home, pricing and the designs pages (one per design in templates.ts).
-      // Reviews stays out until it has reviews (noindex); /ideas articles have their own sitemap-ideas.xml.
+      // Reviews stays out (noindex until it has reviews); /ideas and its articles are in sitemap-ideas.xml.
       customPages: [
         '/',
         '/pricing',
@@ -31,7 +31,6 @@ export default defineConfig({
         '/templates/celeste',
         '/templates/simple',
         '/our-story',
-        '/ideas',
       ].map((path) => `https://linksmyevent.com${path === '/' ? '/' : path}`),
     }),
   ],

@@ -136,7 +136,9 @@ export default function Blog() {
           ? 'Published. It shows on the website within a minute.'
           : then === 'unpublish'
             ? 'Taken off the website. It stays here as a draft.'
-            : 'Saved',
+            : status === 'published'
+              ? 'Saved. The website shows the changes within a minute.'
+              : 'Saved as a draft. Only staff can see it.',
       )
       await qc.invalidateQueries({ queryKey: ['admin', 'articles'] })
     } catch (err) {
@@ -331,7 +333,7 @@ export default function Blog() {
                 {preview ? 'Hide preview' : 'Preview'}
               </button>
               <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => void save()}>
-                Save draft
+                {status === 'published' ? 'Save changes' : 'Save draft'}
               </button>
               {status === 'published' ? (
                 <button

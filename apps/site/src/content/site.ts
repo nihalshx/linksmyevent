@@ -128,6 +128,7 @@ export const site = {
     verified: 'Verified',
     verifiedOnly: 'Verified couples only',
     theirPage: 'See their page',
+    seeAll: 'See all reviews',
   },
 
   /** Real couples (board SaasHome2): shown with their written permission, and only when three or more can show. */

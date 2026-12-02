@@ -14,7 +14,8 @@ interface Props {
 const { section, reviews } = Astro.props
 const w = section.words
 const r = site.reviews
-const shown = reviews.filter((x) => x.verified)
+// The home page shows the first 12 verified reviews; the Reviews page shows them all (build roadmap Part 7).
+const shown = reviews.filter((x) => x.verified).slice(0, 12)
 const tints = ['#FFF1E6', '#F4F9F5', '#EEF6F8', '#F6F1FC']
 const initials = (names: string) =>
   names
@@ -71,11 +72,22 @@ const star = '8,0.8 10.2,5.6 15.4,6.1 11.5,9.6 12.6,14.7 8,12.1 3.4,14.7 4.5,9.6
     </ul>
     <p class="foot">
       <span class="tag">{r.verifiedOnly}</span>
+      <a class="all" href="/reviews">
+        {r.seeAll}
+      </a>
     </p>
   </section>
 )}
 
 <style>
+  .all {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-left: 12px;
+    color: var(--ink);
+    font-weight: 600;
+  }
   .reviews {
     padding: clamp(64px, 9vw, 120px) 0;
   }

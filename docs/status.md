@@ -125,8 +125,11 @@ the payment section make last"). Ten parts, in order:
      only"; the helper joins from the email link with their own sign-in. Viewers can't change anything (checked
      on every API write route).
    - Tests: `pnpm e2e:helpers`, the API tests for domains, helpers and the viewer route walk.
-7. **Next: Part 7, more website pages and admin** (write its step plan first): occasion, city, comparison, blog,
-   reviews, our story, guide, support, your data.
+7. **Part 7, more website pages and admin**, in two plans:
+   - ~~7a, website pages and blog~~ (done 2 Dec 2026, `2026-12-02-website-pages-and-blog.md`): five occasion pages,
+     ten city pages with their own local words, `/vs/printed-cards`, the Ideas blog (admin → Blog, D1, published to
+     KV), Reviews, Our story and the Invitation guide. **Owner:** `docs/07-launch.md` I.
+   - **Next: 7b, admin designs, support inbox and your data** (write its step plan first).
 8. Grow: studio visual editor, design team, thank-you page, wishes, music, reply emails, copy, history, ZIP.
 9. Plans and payments (the last building part; `beta_unlimited` keeps everything open until then).
 10. Launch readiness; then the owner merges to staging and production.

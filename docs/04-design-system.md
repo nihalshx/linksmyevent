@@ -73,6 +73,13 @@ settings (golden rule 10); layout, CSS and motion stay in code.
 | Numbers | Real only: designs listed, couples (admin), rating (verified reviews). Hidden when only the designs number would show. | Built |
 | Quote, photos, try it live, team | Quote lines rise once. Photos: admin's, captioned with their names (also the alt text). Try it live: pick a design, phone and links follow. Team: admin's video, muted, plays only on screen, pause button, never by itself with reduced motion. | Built |
 | Reviews, real couples, celebrations, promise | Verified reviews only; couples only with written permission and three or more; stickers only in celebrations and the promise (fixed slots, never over words). | Built |
+| Occasion and city pages (WebOccasion, WebCity) | Breadcrumb, promise, a real design in a phone, features (occasion) or the city's timeline and tips, the real designs, three steps, questions, one last button. Built ahead of time, no scripts. | Built (Part 7) |
+| Website or printed cards (WebCompare) | The honest table, the advice and the QR card. | Built (Part 7) |
+| Ideas (WebBlog, WebArticle) | Topic chips, article cards; an article with its date, read time, cover, a "Try it" box and "More ideas". Empty: "New ideas are on their way." (noindex). | Built (Part 7) |
+| Reviews page (WebReviews) | Rating and star bars (also as a table), occasion chips filtering with CSS alone, cards with "Occasion · City · Month" and "Verified couple". Empty: noindex. | Built (Part 7) |
+| Our story (WebStory) | The owner's line and parts (empty parts hidden), a line that draws itself with CSS scroll timelines, real numbers only. | Built (Part 7) |
+| Invitation guide (WebGuide) | On this page, checklist, when to send what, wording with Copy, real designs with their demos, mistakes, "Save as PDF" (print). | Built (Part 7) |
+| Admin Blog (AdminBlog) | List with Published/Draft, editor with a Markdown toolbar, Google title and description counters, cover picture, preview, publish. | Built (Part 7) |
 | Pricing, questions, words for search | Plans with the offer applied; questions as an accordion; a quiet search section. | Built |
 | Designs gallery | Filters by occasion, plan (Free/Plus) and Saved; they read and write `?occasion=` and `?tier=`, and the page applies them on load. | Built |
 | A design's page | Arrows and screen buttons step through its opening, cover, functions, reply and photos (drawn in its own colours); section switches; Save; Try it live loads the real design. | Built |

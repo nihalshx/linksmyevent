@@ -80,7 +80,9 @@ for (const mode of ['reduced-motion', 'gsap-blocked', 'no-js']) {
 
 check('no-sideways-scroll', async () => {
   const page = await browser.newPage({ viewport: { width: 320, height: 700 } })
-  for (const path of (process.env.PATHS ?? '/,/templates,/templates/celeste,/pricing,/404').split(',')) {
+  const all =
+    '/,/templates,/templates/celeste,/pricing,/404,/wedding-website,/wedding-website/kochi,/wedding-website/thiruvananthapuram,/engagement-invitation,/vs/printed-cards,/ideas,/reviews,/our-story,/invitation-guide'
+  for (const path of (process.env.PATHS ?? all).split(',')) {
     await page.goto(BASE + path, { waitUntil: 'load' })
     const sw = await page.evaluate(() => document.documentElement.scrollWidth)
     if (sw > 320) fail('no-sideways-scroll', `${path} is ${sw}px wide at 320px`)
@@ -289,6 +291,35 @@ check('pricing-page', async () => {
   const cols = await page.locator('table thead th').count()
   // A label column and the three plans: Free, Plus, Pro (no Business plan, owner 30 Nov 2026).
   if (cols !== 4) fail('pricing-page', `table should have a label column and 3 plans, has ${cols} headers`)
+  await page.close()
+})
+
+// Website pages and ideas (plan 2026-12-02-website-pages-and-blog, Task 8).
+check('guide', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  await page.goto(BASE + '/invitation-guide', { waitUntil: 'load' })
+  if (!(await page.getByRole('button', { name: 'Save as PDF' }).isVisible()))
+    fail('guide', 'no Save as PDF button')
+  await page.emulateMedia({ media: 'print' })
+  if (await page.locator('.header').isVisible()) fail('guide', 'the header prints')
+  if (await page.getByRole('button', { name: 'Save as PDF' }).isVisible()) fail('guide', 'the button prints')
+  if (!(await page.getByRole('heading', { name: 'Details checklist' }).isVisible()))
+    fail('guide', 'the checklist does not print')
+  await page.close()
+})
+
+check('ideas-empty', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  await page.goto(BASE + '/ideas', { waitUntil: 'load' })
+  if (!(await page.getByText('New ideas are on their way.').isVisible()))
+    fail('ideas-empty', 'no empty state')
+  const robots = await page
+    .locator('meta[name="robots"]')
+    .getAttribute('content')
+    .catch(() => '')
+  if (!robots?.includes('noindex')) fail('ideas-empty', 'an empty Ideas page is in Google')
+  const res = await page.goto(BASE + '/ideas/not-an-article', { waitUntil: 'load' })
+  if (res?.status() !== 404) fail('ideas-empty', `an unknown article answers ${res?.status()}`)
   await page.close()
 })
 

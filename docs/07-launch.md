@@ -118,6 +118,19 @@ Helpers need nothing by hand. Own domains need Cloudflare for SaaS on the linksm
    add the CNAME at its shop, and watch it go "Live, with a secure lock" and the email arrive. Open it over HTTPS.
    Remove the address and the route afterwards.
 
+## I. The first deploy with the new website pages (build roadmap Part 7a)
+
+1. The Deploy workflow applies migration `0007_articles`. Nothing else is needed by hand.
+2. **Owner, when ready:**
+   - In admin → Blog, write and publish the first articles. Until one is published, /ideas says new ideas are on
+     their way and stays out of Google.
+   - In admin → Website → Home page → Reviews, give real reviews an occasion, city and month for the Reviews page
+     filters.
+   - In admin → Website → Other pages → Our story, write "How it started", "Today" and the line under the title.
+     Parts without words stay hidden.
+3. Read the ten city pages (`/wedding-website/<city>`) once: they are written to be accurate and hedged, but local
+   knowledge beats ours. Change any line in `apps/site/src/content/landing.ts`.
+
 ## F. The first deploy with admin-controlled website (build roadmap Part 2)
 
 1. The Deploy workflow applies migration `0004_site_settings` before deploying.

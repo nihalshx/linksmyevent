@@ -14,8 +14,8 @@ const review: Review = {
 }
 
 describe('storyNumbers', () => {
-  it('shows only what is real: with the defaults, just the designs', () => {
-    expect(storyNumbers(resolveSiteSettings({}), 2)).toEqual([{ value: '2', label: 'designs' }])
+  it('shows nothing when only the designs number would show, like the home page', () => {
+    expect(storyNumbers(resolveSiteSettings({}), 2)).toEqual([])
     expect(storyNumbers(resolveSiteSettings({}), 0)).toEqual([])
   })
   it('adds couples and the rating once admin enters them', () => {
@@ -30,8 +30,8 @@ describe('storyNumbers', () => {
     ])
   })
   it('an unverified review makes no rating', () => {
-    const s = resolveSiteSettings({ reviews: [{ ...review, verified: false }] })
-    expect(storyNumbers(s, 2).map((n) => n.label)).toEqual(['designs'])
+    const s = resolveSiteSettings({ stats: { couples: 10 }, reviews: [{ ...review, verified: false }] })
+    expect(storyNumbers(s, 2).map((n) => n.label)).toEqual(['designs', 'couples'])
   })
 })
 

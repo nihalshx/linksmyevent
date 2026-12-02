@@ -40,3 +40,22 @@ export async function loadArticle(kv: SiteKv | undefined, slug: string): Promise
   const a = await read<PublishedArticle>(kv, `blog:post:${slug}`)
   return isCard(a) && typeof a.body === 'string' ? a : null
 }
+
+const xmlEscape = (s: string) => s.replace(/[<>&'"]/g, (c) => `&#${c.charCodeAt(0)};`)
+
+/**
+ * The Ideas sitemap: /ideas and each article, only once there are articles (an empty /ideas is noindex, and a
+ * sitemap must never list a noindex page).
+ */
+export function ideasSitemap(articles: readonly ArticleCard[], site: URL): string {
+  const urls = articles.length
+    ? [
+        `<url><loc>${xmlEscape(new URL('/ideas', site).href)}</loc></url>`,
+        ...articles.map(
+          (a) =>
+            `<url><loc>${xmlEscape(new URL(`/ideas/${a.slug}`, site).href)}</loc><lastmod>${xmlEscape(a.updatedAt.slice(0, 10))}</lastmod></url>`,
+        ),
+      ].join('')
+    : ''
+  return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`
+}
