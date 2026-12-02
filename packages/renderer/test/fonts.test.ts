@@ -53,3 +53,12 @@ describe('font choices', () => {
     expect(parse([{ ...modern, query: 'family=Jost"><script>' }])).toBe(false)
   })
 })
+
+describe('designs stored before font choices existed', () => {
+  it('render with a font choice set, as designed', () => {
+    const { fontChoices: _gone, ...manifest } = bundle.manifest
+    const old = { ...bundle, manifest } as unknown as TemplateBundle
+    const html = renderEventPage({ bundle: old, content: withFonts('modern'), runtime: runtime() })
+    expect(html).not.toContain('--font-display')
+  })
+})

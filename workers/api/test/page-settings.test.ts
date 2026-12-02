@@ -161,3 +161,33 @@ describe('PUT /v1/events/:id/password', () => {
     expect((await helper.put(`/v1/events/${page.id}/password`, { password: 'marigold' })).status).toBe(404)
   })
 })
+
+describe('designs stored before font choices existed', () => {
+  it('still list, with no font choices', async () => {
+    const { kvKeys: keys } = await import('@linksmyevent/renderer')
+    const starter = await api.kv.get<{ manifest: Record<string, unknown> }>(
+      keys.template('starter', '1.0.0'),
+      'json',
+    )
+    const { fontChoices: _gone, ...manifest } = starter!.manifest
+    await api.kv.put(
+      keys.template('oldone', '1.0.0'),
+      JSON.stringify({ ...starter, manifest: { ...manifest, id: 'oldone' } }),
+    )
+    await api.db.insert(schema.templates).values({
+      id: 'tpl_oldone',
+      slug: 'oldone',
+      name: 'Old one',
+      occasions: ['wedding'],
+      tier: 'free',
+      status: 'published',
+      currentVersion: '1.0.0',
+    })
+    const res = await couple.get('/v1/templates')
+    expect(res.status).toBe(200)
+    const old = (await json(res)).templates.find((t: { id: string }) => t.id === 'oldone')
+    expect(old.fontChoices).toEqual([])
+    const pub = await couple.get('/v1/public/make/designs')
+    expect(pub.status).toBe(200)
+  })
+})

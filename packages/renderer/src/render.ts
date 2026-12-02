@@ -188,7 +188,8 @@ function registerFilters(engine: Liquid) {
 
 /** The couple's font choice when this design offers it; otherwise "As designed" (undefined). */
 export function pickFontChoice(bundle: TemplateBundle, id: string | undefined): FontChoice | undefined {
-  return id ? bundle.manifest.fontChoices.find((f) => f.id === id) : undefined
+  // Designs stored before font choices existed have none.
+  return id ? (bundle.manifest.fontChoices ?? []).find((f) => f.id === id) : undefined
 }
 
 /** "Let Google show my page": only when the couple allows it and nothing keeps the page hidden. */

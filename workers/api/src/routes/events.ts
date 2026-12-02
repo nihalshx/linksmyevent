@@ -543,7 +543,11 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
           palettes: bundle.manifest.palettes,
           introAnimations: bundle.manifest.introAnimations,
           editable: bundle.manifest.editable,
-          fontChoices: bundle.manifest.fontChoices.map((f) => ({ id: f.id, name: f.name, hint: f.hint })),
+          fontChoices: (bundle.manifest.fontChoices ?? []).map((f) => ({
+            id: f.id,
+            name: f.name,
+            hint: f.hint,
+          })),
         }
       }),
     )
