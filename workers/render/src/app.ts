@@ -405,6 +405,44 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     )
   })
 
+  // Wishes (build roadmap Part 8): JSON from the page script only, passed to the API like replies.
+  app.post('/_wish', async (c) => {
+    const notTaking = () =>
+      c.json({ error: { code: 'not_found', message: 'This page isn’t taking wishes.' } }, 404)
+    if (!(c.req.header('content-type') ?? '').includes('application/json'))
+      return c.json({ error: { code: 'bad_request', message: 'Please send your wish from the page.' } }, 415)
+    const payload = (await c.req.json().catch(() => null)) as Record<string, unknown> | null
+    if (!payload || typeof payload !== 'object')
+      return c.json({ error: { code: 'bad_request', message: 'Please write your wish and try again.' } }, 400)
+    const eventId = typeof payload.eventId === 'string' ? payload.eventId : ''
+    if (!/^evt_[A-Za-z0-9_-]+$/.test(eventId)) return notTaking()
+    if (!c.env.API)
+      return c.json(
+        {
+          error: { code: 'unavailable', message: 'Wishes are not working right now. Please try again soon.' },
+        },
+        503,
+      )
+    const page = await loadSnapshot(c.env, eventId)
+    if (!page) return notTaking()
+    if (!(await passOk(c, page)))
+      return c.json(
+        { error: { code: 'password', message: 'Please open the page with its password first.' } },
+        403,
+      )
+    const { eventId: _drop, ...body } = payload
+    const upstream = await c.env.API.fetch(`https://api.internal/v1/public/events/${eventId}/wishes`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'CF-Connecting-IP': c.req.header('cf-connecting-ip') ?? '',
+      },
+      body: JSON.stringify(body),
+    })
+    const data = await upstream.json().catch(() => ({}))
+    return c.json(data, upstream.status as 201)
+  })
+
   // "Report this page": a plain form on the event's own host, passed to the API (task 1.23).
   const reportHeaders = { 'Cache-Control': 'no-store', 'Content-Security-Policy': REPORT_PAGE_CSP }
   const liveSnapshot = async (c: C, eventId: string | undefined) => {

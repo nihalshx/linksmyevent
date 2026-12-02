@@ -79,6 +79,12 @@ name = "SUPPORT_LIMITER"
 namespace_id = "1004"
 simple = { limit = 5, period = 60 }
 
+# Guests' wishes (Part 8): at most 5 a minute per IP + event.
+[[ratelimits]]
+name = "WISH_LIMITER"
+namespace_id = "1005"
+simple = { limit = 5, period = 60 }
+
 # ---------- staging ----------
 # "Download everything" (build roadmap Part 7): the API sends a job and builds the ZIP in the background.
 # One job at a time; the first try and two retries, then the person is told it failed (src/data/export.ts).
@@ -120,6 +126,11 @@ simple = { limit = 60, period = 60 }
 [[env.staging.ratelimits]]
 name = "SUPPORT_LIMITER"
 namespace_id = "1004"
+simple = { limit = 5, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "WISH_LIMITER"
+namespace_id = "1005"
 simple = { limit = 5, period = 60 }
 
 [[env.staging.ratelimits]]
@@ -194,6 +205,11 @@ simple = { limit = 60, period = 60 }
 [[env.production.ratelimits]]
 name = "SUPPORT_LIMITER"
 namespace_id = "1004"
+simple = { limit = 5, period = 60 }
+
+[[env.production.ratelimits]]
+name = "WISH_LIMITER"
+namespace_id = "1005"
 simple = { limit = 5, period = 60 }
 
 [[env.production.ratelimits]]

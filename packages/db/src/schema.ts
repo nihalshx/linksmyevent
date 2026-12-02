@@ -676,3 +676,27 @@ export const staffInvites = sqliteTable('staff_invites', {
   acceptedAt: isoTime('accepted_at'),
   createdAt: createdAt(),
 })
+
+export const WISH_STATUSES = ['new', 'shown', 'hidden'] as const
+export type WishStatus = (typeof WISH_STATUSES)[number]
+
+/**
+ * A wish a guest leaves on the page (build roadmap Part 8, board WishesInbox). New wishes wait for the couple;
+ * only "shown" ones appear on the page. Name and words are personal data: never logged.
+ */
+export const wishes = sqliteTable(
+  'wishes',
+  {
+    id: text('id').primaryKey(),
+    eventId: text('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    message: text('message').notNull(),
+    status: text('status', { enum: WISH_STATUSES }).notNull().default('new'),
+    /** SHA-256 of IP + secret salt. Never the IP itself. */
+    ipHash: text('ip_hash'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('wishes_event_idx').on(t.eventId, t.createdAt)],
+)
