@@ -342,6 +342,9 @@ export function registerAdminRoutes(
     if (denied) return denied
     const db = createDb(c.env.DB)
     if (!(await getUser(db, c.req.param('id')))) return apiError(c, 404, 'not_found', 'No such person.')
+    if ((await getStaffRow(db, c.req.param('id'))) && c.get('staff').role !== 'super_admin') {
+      return apiError(c, 403, 'not_allowed', 'Only a super admin can restore a team member.')
+    }
     await setSuspended(db, c.req.param('id'), null)
     await audit(c, 'user.restore', 'user', c.req.param('id'))
     return c.json({ ok: true })

@@ -8,6 +8,7 @@ import {
   markExportReady,
   photosOfEvent,
   type ExportData,
+  getEventForUser,
 } from '@linksmyevent/db'
 import {
   accountLink,
@@ -207,7 +208,9 @@ async function buildPhotos(env: Env, row: NonNullable<Awaited<ReturnType<typeof 
   const db = createDb(env.DB)
   const page = row.eventId ? await exportPage(db, row.eventId) : null
   const email = await exportOwnerEmail(db, row.id)
-  if (!page || !email) {
+  // Asked for, then removed as a helper before the job ran: make nothing.
+  const allowed = row.eventId ? await getEventForUser(db, row.eventId, row.userId, 'editor') : null
+  if (!page || !email || !allowed) {
     await markExportFailed(db, row.id)
     return null
   }

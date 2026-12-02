@@ -34,7 +34,11 @@ const EMAIL = /[\w.%+-]+@[\w-]+(?:\.[\w-]+)+/g
 const PHONE = /\+?(?:\d[\s-]?){9,12}\d/g
 const KEEP_HEADERS = new Set(['user-agent', 'content-type', 'cf-ray'])
 
-export const scrubText = (text: string) => text.replace(EMAIL, '[email]').replace(PHONE, '[number]')
+/** A failed database query's message lists every bound value after "params:" (names, notes, hashes): cut there. */
+const QUERY_PARAMS = /\n?params:[\s\S]*$/
+
+export const scrubText = (text: string) =>
+  text.replace(QUERY_PARAMS, '\nparams: [removed]').replace(EMAIL, '[email]').replace(PHONE, '[number]')
 
 /** The address without ?query (signed photo links carry tokens there). */
 export const withoutQuery = (url: string) => url.replace(/[?#].*$/, '')

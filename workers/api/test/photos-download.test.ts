@@ -132,6 +132,15 @@ describe('download all photos', () => {
       .first<{ k: string }>())!.k
     expect(await api.r2.head(helperZip)).not.toBeNull()
 
+    // Removed as a helper: the ZIP they asked for is no longer theirs to download; invited back, it is.
+    expect((await ravi.get(`/v1/me/exports/${asked.export.id}/download`)).status).toBe(200)
+    const raviId = (await api.d1
+      .prepare('SELECT id FROM users WHERE email = ?')
+      .bind('ravi@example.com')
+      .first<{ id: string }>())!.id
+    expect((await owner.del(`/v1/events/${eventId}/helpers/${raviId}`)).status).toBe(200)
+    expect((await ravi.get(`/v1/me/exports/${asked.export.id}/download`)).status).toBe(404)
+
     const res = await owner.post('/v1/me/delete', { confirm: 'delete' })
     expect(res.status).toBe(200)
     expect(

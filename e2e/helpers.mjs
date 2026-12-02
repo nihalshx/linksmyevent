@@ -24,7 +24,11 @@ const shot = (page, name) =>
 /** The newest join link the API wrote to its log after `after` characters. */
 async function joinLink(after) {
   for (let i = 0; i < 40; i++) {
-    const m = [...readFileSync(LOG, 'utf8').slice(after).matchAll(/(\S+\/account\/join\?t=[A-Za-z0-9_-]+)/g)].at(-1)
+    const m = [
+      ...readFileSync(LOG, 'utf8')
+        .slice(after)
+        .matchAll(/(\S+\/account\/join\?t=[A-Za-z0-9_-]+)/g),
+    ].at(-1)
     if (m) return m[1]
     await new Promise((r) => setTimeout(r, 250))
   }
@@ -84,7 +88,11 @@ try {
   await amma.waitForURL(/\/signin\/code/)
   const code = await (async () => {
     for (let i = 0; i < 40; i++) {
-      const m = [...readFileSync(LOG, 'utf8').slice(codeStart).matchAll(/sign-in code is (\d{3}) (\d{3})/g)].at(-1)
+      const m = [
+        ...readFileSync(LOG, 'utf8')
+          .slice(codeStart)
+          .matchAll(/sign-in code is (\d{3}) (\d{3})/g),
+      ].at(-1)
       if (m) return m[1] + m[2]
       await new Promise((r) => setTimeout(r, 250))
     }
@@ -99,7 +107,8 @@ try {
   // ---- 4. read-only for the viewer ----
   await amma.getByText('You can see replies. Ask the page owner if something needs to change.').waitFor()
   const tabs = await amma.locator('.account-tabs a').allInnerTexts()
-  if (tabs.includes('My page') || tabs.includes('Photos')) fail(`a viewer sees editing tabs: ${tabs.join(', ')}`)
+  if (tabs.includes('My page') || tabs.includes('Photos'))
+    fail(`a viewer sees editing tabs: ${tabs.join(', ')}`)
   if (await amma.getByRole('button', { name: /Make my page live|Publish changes/ }).count())
     fail('a viewer sees a publish button')
   await amma.goto(`${APP}/guests`)
@@ -118,7 +127,9 @@ try {
   await owner.getByRole('button', { name: 'Remove', exact: true }).click()
   await owner.getByText(/can no longer open your page here/).waitFor()
   await amma.goto(`${APP}/`)
-  await amma.waitForURL(/\/setup/, { timeout: 10_000 }).catch(() => fail('the removed helper still has the page'))
+  await amma
+    .waitForURL(/\/setup/, { timeout: 10_000 })
+    .catch(() => fail('the removed helper still has the page'))
   step('the owner removed the helper; the page is gone from their account')
 
   if (!process.exitCode) console.log('helpers e2e passed')

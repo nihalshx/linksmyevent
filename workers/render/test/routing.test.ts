@@ -157,3 +157,19 @@ describe('own domains on the zone route (plan 2026-12-02-sharing-and-team, Task 
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 })
+
+describe("a design's own files", () => {
+  it('are served so that they can never run script on our address', async () => {
+    const bundle = buildBundle(join(root, 'packages/template-kit/template'))
+    bundle.assets['evil.svg'] = {
+      mime: 'image/svg+xml',
+      base64: btoa('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'),
+    }
+    await t.kv.put(kvKeys.template('starter', '9.9.9'), JSON.stringify(bundle))
+    const res = await app.request('https://priya-rahul.linksmyevent.com/_t/starter@9.9.9/evil.svg', {}, base)
+    expect(res.status).toBe(200)
+    expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    expect(res.headers.get('Content-Security-Policy')).toContain('sandbox')
+    expect(res.headers.get('Content-Security-Policy')).toContain("default-src 'none'")
+  })
+})

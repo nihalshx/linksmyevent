@@ -183,9 +183,18 @@ export function createApp(deps: AppDeps = {}) {
   app.onError((err, c) => {
     // Hono catches the error before Sentry's wrapper can see it, so report it here.
     Sentry.captureException(err)
-    console.error('unhandled_error', err instanceof Error ? err.message : 'unknown')
+    // Never the message itself: a failed query's message carries the SQL and every bound value (names, phones).
+    console.error('unhandled_error', errorLabel(err))
     return apiError(c, 500, 'server_error', 'Something went wrong on our side. Please try again.')
   })
 
   return app
+}
+
+/** What an error is, safe for logs: its name and the database's own reason, never bound values. */
+export function errorLabel(err: unknown): string {
+  if (!(err instanceof Error)) return 'unknown'
+  const cause = err.cause instanceof Error ? err.cause.message : ''
+  const own = /^Failed query/i.test(err.message) ? '' : err.message.split('\n')[0]!.slice(0, 200)
+  return [err.name, own, cause.split('\n')[0]!.slice(0, 200)].filter(Boolean).join(': ')
 }

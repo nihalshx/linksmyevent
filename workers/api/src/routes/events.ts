@@ -514,6 +514,14 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
   app.post('/v1/events/:id/unpublish', async (c) => {
     const { db, row } = await eventFor(c, 'owner')
     if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
+    // A page our team took down stays taken down: unpublishing must not clear that (then Publish would work).
+    if (row.event.status === 'taken_down')
+      return apiError(
+        c,
+        403,
+        'taken_down',
+        'This page was taken down by our team. Write to us to bring it back.',
+      )
     await removeSnapshot(c.env.KV, row.event.id, row.event.slug)
     await setEventStatus(db, row.event.id, 'unpublished')
     const fresh = await getEventForUser(db, row.event.id, c.get('user').id)

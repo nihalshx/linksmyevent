@@ -92,7 +92,7 @@ const fontCss = `
     <meta name="twitter:image" content={image} />
 
     {jsonLd.map((data) => (
-      <script type="application/ld+json" set:html={JSON.stringify(data)} />
+      <script type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
     ))}
   </head>
   <body>

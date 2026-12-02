@@ -64,3 +64,16 @@ describe('api', () => {
     })
   })
 })
+
+describe('what an error leaves in the logs', () => {
+  it('never the bound values of a failed query', async () => {
+    const { errorLabel } = await import('../src/app')
+    const err = new Error('Failed query: insert into "guests" ("name") values (?)\nparams: Lakshmi Nair', {
+      cause: new Error('D1_ERROR: database is locked'),
+    })
+    err.name = 'DrizzleQueryError'
+    expect(errorLabel(err)).toBe('DrizzleQueryError: D1_ERROR: database is locked')
+    expect(errorLabel(new TypeError('x is not a function'))).toBe('TypeError: x is not a function')
+    expect(errorLabel('boom')).toBe('unknown')
+  })
+})

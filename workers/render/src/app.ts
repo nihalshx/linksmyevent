@@ -268,12 +268,20 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
       return c.body(bundle.files['script.js'], 200, {
         'Content-Type': 'text/javascript',
         'Cache-Control': ONE_YEAR,
+        'X-Content-Type-Options': 'nosniff',
       })
     }
     const asset = bundle.assets[path]
     if (!asset) return c.notFound()
     const bytes = Uint8Array.from(atob(asset.base64), (ch) => ch.charCodeAt(0))
-    return c.body(bytes, 200, { 'Content-Type': asset.mime, 'Cache-Control': ONE_YEAR })
+    // A design's files are a designer's upload. Opened on their own (an SVG in a tab) they must never run
+    // script on this host, which the website and the account share: sandbox them and forbid everything.
+    return c.body(bytes, 200, {
+      'Content-Type': asset.mime,
+      'Cache-Control': ONE_YEAR,
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+    })
   })
 
   // Photos: /_m/<eventId>/<mediaId>/<width>.webp, only for media in a published page.

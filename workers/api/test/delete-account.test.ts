@@ -155,14 +155,12 @@ describe('POST /v1/me/delete', () => {
     await photo(anuSpace, pageA.id, 'med_anuphoto001')
 
     // A helper on Anu's page.
-    await api.db
-      .insert(schema.workspaceMembers)
-      .values({
-        workspaceId: anuSpace,
-        userId: await userId('helper@example.com'),
-        role: 'editor',
-        invitedBy: anuId,
-      })
+    await api.db.insert(schema.workspaceMembers).values({
+      workspaceId: anuSpace,
+      userId: await userId('helper@example.com'),
+      role: 'editor',
+      invitedBy: anuId,
+    })
 
     // A ready download, and one still being prepared.
     const ready = await json(await anu.post('/v1/me/exports'))

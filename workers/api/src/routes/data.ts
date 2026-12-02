@@ -5,6 +5,7 @@ import {
   exportPage,
   getExport,
   latestExport,
+  getEventForUser,
 } from '@linksmyevent/db'
 import type { schema } from '@linksmyevent/db'
 import type { Hono } from 'hono'
@@ -82,6 +83,12 @@ export function registerDataRoutes(app: Hono<AppEnv>, deps: { fetch: typeof fetc
     if (status === 'expired')
       return apiError(c, 410, 'expired', 'This download has expired. Prepare a new one.')
     if (status !== 'ready') return apiError(c, 409, 'not_ready', 'This download isn’t ready yet.')
+    // A page's photos: only while this person can still change the page (a removed helper can't download).
+    if (
+      row.kind === 'photos' &&
+      !(row.eventId && (await getEventForUser(createDb(c.env.DB), row.eventId, row.userId, 'editor')))
+    )
+      return apiError(c, 404, 'not_found', 'We could not find that download.')
     const file = await c.env.MEDIA.get(row.r2Key!)
     if (!file) return apiError(c, 410, 'expired', 'This download has expired. Prepare a new one.')
     // A photos download is named after the page: anu-rahul-photos.zip.

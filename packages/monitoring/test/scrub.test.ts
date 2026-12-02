@@ -12,6 +12,17 @@ describe('what reaches Sentry', () => {
     )
   })
 
+  it('cuts a failed query at its bound values', () => {
+    const text =
+      'Failed query: insert into "rsvps" ("name", "note") values (?, ?)\nparams: Lakshmi Nair,See you at the haldi'
+    const out = scrubText(text)
+    expect(out).not.toContain('Lakshmi')
+    expect(out).not.toContain('haldi')
+    expect(out).toContain('insert into "rsvps"')
+    const event = scrubEvent({ exception: { values: [{ value: text }] } })
+    expect(event.exception!.values![0]!.value).not.toContain('Lakshmi')
+  })
+
   it('drops the user, cookies, bodies and query strings', () => {
     const event = scrubEvent({
       message: 'RSVP from lakshmi@example.com failed',

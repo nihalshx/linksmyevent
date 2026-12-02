@@ -273,6 +273,11 @@ describe('admin panel', () => {
     expect((await json(await admin.get('/v1/admin/reports'))).reports).toHaveLength(0)
     const republish = await couple.post(`/v1/events/${eventId}/publish`)
     expect((await json(republish)).error.code).toBe('taken_down')
+    // Unpublishing must not be a way round it: the page stays taken down.
+    const unpublish = await couple.post(`/v1/events/${eventId}/unpublish`)
+    expect(unpublish.status).toBe(403)
+    expect((await json(unpublish)).error.code).toBe('taken_down')
+    expect((await json(await couple.post(`/v1/events/${eventId}/publish`))).error.code).toBe('taken_down')
     expect(await json(await admin.post(`/v1/admin/events/${eventId}/restore`))).toEqual({
       ok: true,
       live: true,
