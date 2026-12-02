@@ -6,6 +6,7 @@ import {
   PageSettingsSchema,
   ReadyDraftSchema,
   applyPageSettings,
+  describeChanges,
   checkPageSafety,
   checkSlug,
   defaultContent,
@@ -38,6 +39,8 @@ import {
   setEventSlug,
   setEventStatus,
   shownWishes,
+  addPageVersion,
+  latestPageVersion,
   type DB,
 } from '@linksmyevent/db'
 import {
@@ -58,8 +61,10 @@ import { showsFor } from '../designs'
 import type { Env } from '../env'
 import { apiError } from '../errors'
 import { previewExpiry, signMedia } from '../signed'
+import { registerHistoryRoutes } from './history'
 
 type C = Context<AppEnv>
+export type EventRow = NonNullable<Awaited<ReturnType<typeof getEventForUser>>>
 
 /** Live pages per plan (Free, Plus, Pro; no Business plan, owner 30 Nov 2026). Part 9 moves every limit to one place. */
 export const LIVE_EVENT_LIMIT: Record<string, number> = { free: 1, plus: 3, pro: 10 }
@@ -395,9 +400,11 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     return c.json({ event: await eventView(c.env, db, fresh!) })
   })
 
-  app.post('/v1/events/:id/publish', async (c) => {
-    const { db, row } = await eventFor(c, 'editor')
-    if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
+  /**
+   * Publish the draft: the checks, the snapshot guests see, and a line in the page history. "Go back" in Page
+   * history publishes an old version through here too (`summary` says so).
+   */
+  async function publishEvent(c: C, db: DB, row: EventRow, opts: { summary?: string } = {}) {
     if (row.event.status === 'taken_down') {
       return apiError(
         c,
@@ -461,6 +468,20 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       wishes: await snapshotWishes(db, row.event.id),
     })
     await setEventStatus(db, row.event.id, 'live', now)
+    // Page history (Part 8): what guests see now, with what changed in plain words.
+    const prev = await latestPageVersion(db, row.event.id)
+    await addPageVersion(db, {
+      eventId: row.event.id,
+      content,
+      templateId: template.id,
+      templateVersion: template.version,
+      summary:
+        opts.summary ??
+        (prev || row.event.publishedAt === null
+          ? describeChanges(prev?.content ?? null, content, { designName: template.name })
+          : 'Published changes'),
+      publishedBy: c.get('user').id,
+    })
     await checkForScamWords(db, row.event.id, content)
     if (row.event.publishedAt === null) {
       // First publish: email the link (task 1.24). In the background, so publishing never waits on it.
@@ -480,7 +501,15 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     }
     const fresh = await getEventForUser(db, row.event.id, c.get('user').id)
     return c.json({ event: await eventView(c.env, db, fresh!) })
+  }
+
+  app.post('/v1/events/:id/publish', async (c) => {
+    const { db, row } = await eventFor(c, 'editor')
+    if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
+    return publishEvent(c, db, row)
   })
+
+  registerHistoryRoutes(app, { eventFor, publish: publishEvent })
 
   app.post('/v1/events/:id/unpublish', async (c) => {
     const { db, row } = await eventFor(c, 'owner')

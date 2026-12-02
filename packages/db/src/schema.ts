@@ -720,3 +720,24 @@ export const replyEmails = sqliteTable('reply_emails', {
     .$defaultFn(() => []),
   updatedAt: updatedAt(),
 })
+
+/**
+ * Page history (build roadmap Part 8, board PageHistory): what guests saw after each publish, newest 30 kept.
+ * Going back publishes an old one again; guests, replies and settings are not part of it.
+ */
+export const pageVersions = sqliteTable(
+  'page_versions',
+  {
+    id: text('id').primaryKey(),
+    eventId: text('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    content: json<EventContent>()('content').notNull(),
+    templateId: text('template_id').notNull(),
+    templateVersion: text('template_version').notNull(),
+    summary: text('summary').notNull(),
+    publishedBy: text('published_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('page_versions_event_idx').on(t.eventId, t.createdAt)],
+)
