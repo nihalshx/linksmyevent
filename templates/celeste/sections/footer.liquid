@@ -5,6 +5,6 @@
   <p class="footer-date">{{ content.mainDate | date_local }}</p>
   <img class="steps-art" src="{{ 'assets/steps.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy" width="1100" height="713">
   <p class="footer-small">
-    {% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a>
+    {% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a>
   </p>
 </footer>

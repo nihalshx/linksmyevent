@@ -54,6 +54,18 @@ describe('template checker (static checks)', () => {
     )
   })
 
+  it('the badge link in every footer we ship is nofollow: it is our own credit, not a vote', async () => {
+    const { readFileSync } = await import('node:fs')
+    for (const file of [
+      'packages/template-kit/template/sections/footer.liquid',
+      'packages/template-kit/family/sections/footer.liquid',
+      'templates/celeste/sections/footer.liquid',
+    ])
+      expect(readFileSync(join(root, file), 'utf8'), file).toContain(
+        'rel="nofollow noopener">Made with Linksmyevent',
+      )
+  })
+
   it('lets a partial read the values its caller passes in, and nothing else', async () => {
     const { cpSync, mkdtempSync, readFileSync, writeFileSync } = await import('node:fs')
     const { tmpdir } = await import('node:os')

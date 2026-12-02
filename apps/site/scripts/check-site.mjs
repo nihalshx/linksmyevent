@@ -110,7 +110,7 @@ function pngSize(p) {
 
 const JSONLD_REQUIRED = {
   Organization: ['name', 'url', 'logo'],
-  WebSite: ['name', 'url', 'potentialAction'],
+  WebSite: ['name', 'alternateName', 'url'],
   SoftwareApplication: ['name', 'applicationCategory', 'offers'],
   FAQPage: ['mainEntity'],
   BreadcrumbList: ['itemListElement'],

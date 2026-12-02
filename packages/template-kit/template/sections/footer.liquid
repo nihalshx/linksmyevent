@@ -1,6 +1,6 @@
 <footer class="footer wrap" id="footer" data-part="footer">
   <p class="thanks">With love, {{ content.people.primary }}{% if content.people.secondary %} &amp; {{ content.people.secondary }}{% endif %}</p>
   <a class="button ghost" href="{{ content.title | wa_share }}" data-share>Share this page</a>
-  {% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="noopener">Made with Linksmyevent</a>{% endif %}
+  {% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a>{% endif %}
   <a class="report" href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a>
 </footer>

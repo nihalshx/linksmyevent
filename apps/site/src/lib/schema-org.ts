@@ -17,14 +17,11 @@ export const website = () => ({
   '@type': 'WebSite',
   '@id': `${site.brand.url}/#website`,
   name: site.brand.name,
+  // The ways people write the name: Google picks the site name in results from these.
+  alternateName: ['Links My Event', site.brand.domain],
   url: site.brand.url,
   inLanguage: 'en-IN',
   publisher: { '@id': `${site.brand.url}/#organization` },
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: { '@type': 'EntryPoint', urlTemplate: `${site.brand.url}/templates?q={search_term_string}` },
-    'query-input': 'required name=search_term_string',
-  },
 })
 
 export const softwareApplication = () => ({

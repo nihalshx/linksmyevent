@@ -80,7 +80,9 @@ export function renderThankYou({
     count
       ? `<section class="lme-thanks-wishes"><h2>${count} ${count === 1 ? 'wish' : 'wishes'} from family and friends</h2><details><summary>Read them</summary>${wishListHtml(wishes)}</details></section>`
       : '',
-    runtime.showBadge ? '<a class="badge" href="https://linksmyevent.com">Made with Linksmyevent</a>' : '',
+    runtime.showBadge
+      ? '<a class="badge" href="https://linksmyevent.com" rel="nofollow noopener">Made with Linksmyevent</a>'
+      : '',
     '</main>',
   ]
     .filter(Boolean)

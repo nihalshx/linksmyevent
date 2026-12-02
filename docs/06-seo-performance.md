@@ -31,7 +31,7 @@ Core Web Vitals (75th percentile of real users): **LCP < 2.5 s, CLS < 0.1, INP <
 - `<link rel="canonical">` on every page; trailing-slash rule consistent; `www` → apex redirect (301).
 - `sitemap.xml` generated at build (marketing pages, template pages, SEO pages, blog); `robots.txt` pointing to it.
 - Open Graph + Twitter card tags with a 1200×630 image per page.
-- Structured data (JSON-LD): `Organization` (logo, social links), `WebSite` (with SearchAction for templates), `SoftwareApplication` (with offers from Pricing), `FAQPage` on Home and Pricing, `BreadcrumbList` on template and SEO pages, `Article` on blog posts.
+- Structured data (JSON-LD): `Organization` (logo, social links), `WebSite` (the name and how people write it; no SearchAction, Google stopped showing the search box), `SoftwareApplication` (with offers from Pricing), `FAQPage` on Home and Pricing, `BreadcrumbList` on template and SEO pages, `Article` on blog posts.
 - `lang="en-IN"`; later `hreflang` when languages are added.
 - Clean URLs: `/templates/kerala-kasavu`, `/wedding-website/kochi`, `/blog/how-to-make-a-wedding-website`.
 - Custom 404 page with links to Home and Templates; no broken links (checked in CI).
@@ -64,7 +64,8 @@ Rules for SEO pages: each must be genuinely useful (real local tips, venue-type 
 - **Hidden from Google by default:** `<meta name="robots" content="noindex, nofollow">` and `X-Robots-Tag: noindex` header. Guest names and venues should not appear in search results.
 - Couples can turn on "Let Google show my page" in settings (phase 2).
 - Rich link previews (Open Graph) still work for WhatsApp and Instagram because those don't need indexing.
-- The "Made with Linksmyevent" badge links to the homepage with `rel="noopener"` (helps brand, not link schemes).
+- The "Made with Linksmyevent" badge links to the homepage with `rel="nofollow noopener"`: Google asks for nofollow on "made with" links a product puts on its users' pages. It still brings visitors and brand searches.
+- The link preview image is the cover at 800 px (or a 1200×630 JPEG when image resizing is on): WhatsApp drops previews whose image is too heavy (keep under about 300 KB).
 
 ## Automatic checks (CI)
 
@@ -73,3 +74,47 @@ Rules for SEO pages: each must be genuinely useful (real local tips, venue-type 
 - **Link checker** for broken internal links.
 - **Structured data validation** (schema.org JSON-LD lint).
 - Weekly: Search Console coverage and Core Web Vitals reviewed by the owner.
+
+## Research, December 2026: what matters now
+
+Checked against current guidance (Google Search Central, Bing, OpenAI and Perplexity crawler pages, WhatsApp's link
+preview rules). Google's own pages could not be opened from the build machine, so wording comes from summaries of
+them; check a page before quoting it.
+
+**Already right:** fast pages, one `h1`, canonical links, Open Graph images (all under 140 KB), breadcrumbs, a
+real-date `lastmod` on Ideas articles, ten city pages that each have their own words (a test stops copies),
+couples' pages hidden from Google unless they choose, `robots.txt` open to every crawler (that includes the AI
+search crawlers OAI-SearchBot and PerplexityBot).
+
+**Changed 2 Dec 2026:** the badge link is nofollow; `WebSite` data carries the site name and its spellings and no
+search box; link previews use a lighter image; the sitemap takes design pages from the designs list.
+
+**Know, do not chase:**
+- FAQ rich results are gone from Google (2026). The FAQ markup stays: it is valid and harmless.
+- Stars in results need real ratings shown on the page, and Google gives none for a company's reviews of itself.
+  We never add rating markup we cannot back.
+- No `llms.txt`, no "AI" rewrites: Google's AI answers use the normal index. What helps is content only we have
+  (real couples' pages, real numbers, our own guides).
+- No Google Business Profile (online-only businesses are not eligible). No `hreflang` while the site is English only.
+- Core Web Vitals targets are unchanged: LCP 2.5 s, INP 200 ms, CLS 0.1.
+
+**To do at launch (roadmap Part 10):**
+1. Owner: add the site to Google Search Console as a **Domain property** (one DNS record; it also covers couples'
+   pages) and to Bing Webmaster Tools; submit `sitemap-index.xml` and `sitemap-ideas.xml`.
+2. Owner: in Cloudflare, make sure "Block AI bots" and the managed `robots.txt` are off for the website, or the AI
+   search tools cannot read it.
+3. IndexNow: tell Bing at once when the website or an article is published (a key file on the site and one
+   request from the API). Bing's index also feeds other assistants.
+4. City pages: keep adding what only that city has (function names, customs, a real couple's page from there)
+   before adding more cities. Pages that only swap the city name are what Google's spam rules punish.
+
+**Content, in this order (needs the owner's words or data):**
+1. Keyword check in Google Keyword Planner for India: "digital wedding invitation", "wedding invitation link",
+   "WhatsApp wedding invitation", "wedding invitation website", "e-invite", "save the date". Then decide whether
+   a page for "WhatsApp wedding invitation" earns its place beside `/wedding-website`.
+2. Ideas articles timed 8 to 12 weeks before each wedding season (the season runs November to February, and
+   again from April).
+3. Real couples and real reviews in admin: the strongest thing the site can show, to people and to search.
+4. Later, if the numbers say so: one page written in Hindi (Canva and Hostinger have one), with `hreflang` then.
+5. Mentions from others: a founder story (YourStory, Inc42), Product Hunt, wedding blogs' real-wedding features,
+   photographers and planners. No paid guest posts or link bundles.
