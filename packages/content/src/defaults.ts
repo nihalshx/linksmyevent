@@ -103,6 +103,6 @@ export function defaultContent(occasion: Occasion, input: NewPageInput): EventCo
     links: [],
     sections: defaultSections(occasion),
     look: { ...DEFAULT_LOOK[occasion], introAnimation: 'none' },
-    settings: { showCountdown: true, easyMode: false },
+    settings: { showCountdown: true, easyMode: false, indexable: false },
   }
 }

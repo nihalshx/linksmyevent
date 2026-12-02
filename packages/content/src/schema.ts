@@ -148,6 +148,17 @@ export const AlbumSchema = z.object({
   watermark: z.boolean().default(false),
 })
 
+/** Save-the-date (build roadmap Part 5): the page shows only names, date and these parts until turned off. */
+export const SaveTheDateSchema = z.object({
+  on: z.boolean(),
+  /** Guests scratch a card to see the date. */
+  scratch: z.boolean(),
+  /** The first four album photos in a strip. */
+  photoStrip: z.boolean(),
+  countdown: z.boolean(),
+})
+export type SaveTheDate = z.infer<typeof SaveTheDateSchema>
+
 export const LinkSchema = z.object({
   id: z.string().min(1).max(40),
   label: text('a label for the link', 40),
@@ -221,13 +232,21 @@ export const EventContentSchema = z
         .string()
         .regex(/^[a-z0-9-]{1,40}$/)
         .optional(),
+      /** One of the design's font choices; missing or unknown means "As designed". */
+      fonts: z
+        .string()
+        .regex(/^[a-z0-9-]{1,40}$/)
+        .optional(),
     }),
     settings: z.object({
       showCountdown: z.boolean().default(true),
+      /** Shows the "Bigger text" button on the page. */
       easyMode: z.boolean().default(false),
-      /** Phase 2. Always a hash, never the password itself. */
-      password: z.string().max(200).optional(),
+      /** "Let Google show my page" (off when missing). The page password lives outside content. */
+      indexable: z.boolean().optional(),
     }),
+    /** Missing on pages made before Part 5: read it with saveTheDateOf(). */
+    saveTheDate: SaveTheDateSchema.optional(),
   })
   .superRefine((content, ctx) => {
     const married = content.people.marriedYear
