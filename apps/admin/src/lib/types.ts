@@ -19,6 +19,8 @@ export type Permission =
   | 'feedback.read'
   | 'feedback.action'
   | 'site.edit'
+  | 'domains.read'
+  | 'domains.action'
 
 export interface Me {
   user: { id: string; email: string; name: string | null }

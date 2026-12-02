@@ -54,6 +54,7 @@ import { newTotpSecret, otpauthUri, verifyTotp } from './totp'
 
 import { pageRemovedEmail, pageRestoredEmail, type Email, type SendEmail } from '../email'
 import { OPS_KEYS } from '../ops'
+import { registerAdminDomainRoutes } from './domains'
 import { registerOfferRoutes } from './offers'
 import { registerSiteMediaRoutes } from './site-media'
 import { registerWebsiteRoutes } from './website'
@@ -80,6 +81,9 @@ const PERMISSIONS: Record<string, readonly Role[]> = {
   'feedback.action': ['super_admin', 'support'],
   // The website, its media and offers (build roadmap Part 2)
   'site.edit': ['super_admin'],
+  // Couples' own addresses (build roadmap Part 6)
+  'domains.read': ['super_admin', 'support'],
+  'domains.action': ['super_admin', 'support'],
 }
 export type Permission = keyof typeof PERMISSIONS
 
@@ -136,7 +140,11 @@ async function movePhotos(env: Env, db: DB, eventId: string, toWorkspace: string
 
 export function registerAdminRoutes(
   app: Hono<AppEnv>,
-  { accessFetch, sendEmail }: { accessFetch?: typeof fetch; sendEmail: SendEmail },
+  {
+    accessFetch,
+    sendEmail,
+    hostnamesFetch = fetch,
+  }: { accessFetch?: typeof fetch; sendEmail: SendEmail; hostnamesFetch?: typeof fetch },
 ) {
   /** Tell the page's owner. A failed email never undoes the action; staff are told to write instead. */
   async function emailOwner(c: C, eventId: string, make: (to: string, title: string) => Email) {
@@ -732,4 +740,5 @@ export function registerAdminRoutes(
   registerWebsiteRoutes(app, { guard, audit })
   registerSiteMediaRoutes(app, { guard, audit })
   registerOfferRoutes(app, { guard, audit })
+  registerAdminDomainRoutes(app, { guard, audit, deps: { fetch: hostnamesFetch, sendEmail } })
 }

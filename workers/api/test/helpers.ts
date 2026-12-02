@@ -124,7 +124,7 @@ export async function testApi({ failEmail, ...deps }: AppDeps & { failEmail?: (m
 export async function staffClient(
   api: Awaited<ReturnType<typeof testApi>>,
   email: string,
-  role: 'super_admin' | 'support',
+  role: 'super_admin' | 'support' | 'designer',
 ) {
   const client = await api.signIn(email, ADMIN)
   const user = (await api.db.select().from(schema.users).all()).find((u) => u.email === email)!
