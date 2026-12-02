@@ -53,7 +53,12 @@ export const BRAND_COLOURS = ['#C2410C', '#B4235A', '#1F6F5C', '#3B4FB8', '#6B3F
 const WORD_MAX = 300
 const id = z.string().min(1).max(40)
 const mediaId = z.string().regex(/^med_[A-Za-z0-9_-]{1,40}$/)
-const url = z.string().url().max(300)
+/** A web address (http or https only): these become links on the public website, so never script or data. */
+const url = z
+  .string()
+  .url()
+  .max(300)
+  .refine((u) => /^https?:\/\//i.test(u), { message: 'Use a web address starting with https://' })
 
 const SectionSchema = z
   .object({

@@ -6,6 +6,8 @@ import {
   liveOffer,
   mediaIdsIn,
   OfferSchema,
+  ReviewSchema,
+  CoupleSchema,
   offerPricePaise,
   ratingLine,
   resolveSiteSettings,
@@ -174,5 +176,26 @@ describe('media the website uses (build roadmap Part 3)', () => {
     d.home.sections.find((s) => s.id === 'hero')!.stickers = ['med_s', 'med_a']
     d.couples = [couple('c1', true)]
     expect(mediaIdsIn(d).sort()).toEqual(['med_a', 'med_b', 'med_s', 'med_v', 'med_x'])
+  })
+})
+
+describe('links on the website (final review)', () => {
+  it('accepts only web addresses for review and couple pages, never script or data links', () => {
+    for (const bad of ['javascript:alert(1)', 'data:text/html,hi', 'JAVASCRIPT:alert(1)']) {
+      expect(ReviewSchema.safeParse({ ...review(5), pageUrl: bad }).success).toBe(false)
+      expect(CoupleSchema.safeParse({ ...couple('a', true), kind: 'page', pageUrl: bad }).success).toBe(false)
+    }
+    expect(
+      ReviewSchema.safeParse({ ...review(5), pageUrl: 'https://linksmyevent.com/anu-rahul' }).success,
+    ).toBe(true)
+  })
+
+  it('drops a stored review or couple whose link is not a web address', () => {
+    const r = resolveSiteSettings({
+      reviews: [{ ...review(5), pageUrl: 'javascript:alert(1)' }, review(4)],
+      couples: [{ ...couple('a', true), kind: 'page', pageUrl: 'javascript:alert(1)' }],
+    })
+    expect(r.reviews.map((x) => x.stars)).toEqual([4])
+    expect(r.couples).toEqual([])
   })
 })
