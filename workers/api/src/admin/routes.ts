@@ -650,10 +650,7 @@ export function registerAdminRoutes(
     // The New badge's last day (build roadmap Part 7, board AdminDesigns).
     if ('newUntil' in raw) {
       const until = raw.newUntil
-      if (
-        until !== null &&
-        (typeof until !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(until))
-      )
+      if (until !== null && (typeof until !== 'string' || !DAY_PATTERN.test(until)))
         return apiError(c, 400, 'invalid', 'Pick the last day the New badge shows, or clear it.')
       await setTemplateNewUntil(db, template.slug, until as string | null)
       await audit(c, 'template.new_until', 'template', template.slug, { newUntil: until })
