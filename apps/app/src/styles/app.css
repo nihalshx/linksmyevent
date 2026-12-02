@@ -2658,12 +2658,14 @@ a.domain-address {
 }
 .helper-row .grow {
   display: grid;
-  flex: 1;
+  /* At least 170px for the name and email; the buttons move to their own line on narrow phones. */
+  flex: 1 1 170px;
   min-width: 0;
 }
 .helper-row .grow > * {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .helper-roles {
   margin: 0;

@@ -115,8 +115,18 @@ the payment section make last"). Ten parts, in order:
    - **Page stats**: visits, people, sources and the reply rate, without cookies or names.
      **Owner:** add the `CF_ANALYTICS_TOKEN` secret (`docs/07-launch.md` G).
    - Tests: `pnpm e2e:page-settings`, renderer/API/page-server tests, `template:check` on both designs.
-6. **Next: Part 6, sharing and team** (write its step plan first): own domain, helpers.
-7. More website pages and admin: occasion, city, comparison, blog, reviews, our story, guide, support, your data.
+6. ~~Sharing and team~~ (done 2 Dec 2026, `2026-12-02-sharing-and-team.md`):
+   - **Your own domain** (More → Your own domain; Plus and Pro): the couple's address, their shop's steps, one
+     CNAME record to `pages.linksmyevent.com`, then "Waiting for your record" → "Live, with a secure lock", checked
+     every 10 minutes, with one email when it's live. Admin → Domains lists every address (Check again, Remove).
+     **Owner:** turn on Cloudflare for SaaS and add the `CF_SAAS_TOKEN` secret (`docs/07-launch.md` H) before the
+     merge; until then adding an address says own domains aren't switched on yet.
+   - **Helpers** (More → Helpers; Plus 1, Pro 5): invite by email as "Can change the page" or "Can see replies
+     only"; the helper joins from the email link with their own sign-in. Viewers can't change anything (checked
+     on every API write route).
+   - Tests: `pnpm e2e:helpers`, the API tests for domains, helpers and the viewer route walk.
+7. **Next: Part 7, more website pages and admin** (write its step plan first): occasion, city, comparison, blog,
+   reviews, our story, guide, support, your data.
 8. Grow: studio visual editor, design team, thank-you page, wishes, music, reply emails, copy, history, ZIP.
 9. Plans and payments (the last building part; `beta_unlimited` keeps everything open until then).
 10. Launch readiness; then the owner merges to staging and production.

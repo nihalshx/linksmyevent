@@ -10,7 +10,7 @@ One shared platform serves every event. Nothing is built or deployed per custome
 | `linksmyevent.com/account` | `apps/app` (static, the `lme-app` Worker) through the site's Worker (`APP` binding) | The couple's account (build roadmap Part 1, 30 Nov 2026) |
 | `linksmyevent.com/<slug>` | `workers/render` | Event page by path (Linktree style) |
 | `<slug>.linksmyevent.com` | `workers/render` (wildcard DNS `*`) | Event page by subdomain |
-| couple's own domain, e.g. `priyawedsrahul.com` | `workers/render` via Cloudflare for SaaS | Event page on a custom domain (phase 2) |
+| couple's own address, e.g. `www.priyawedsrahul.com` | `workers/render` via Cloudflare for SaaS (the zone-wide route `*/*`, KV `host:`) | Event page on the couple's own address (Plus and Pro; build roadmap Part 6) |
 | `app.linksmyevent.com` | `apps/site` Worker | Old address: redirects every path to the same screen under `/account` |
 | `api.linksmyevent.com` | `workers/api` | JSON API |
 | `admin.linksmyevent.com` | `apps/admin` behind Cloudflare Access | Admin panel |
@@ -86,9 +86,35 @@ draft into the account's page (`draftToContent`); the Plus lock applies when it 
 
 ## Workspaces (do this from day one)
 
-Every event belongs to a **workspace**, not directly to a user. A normal couple has one personal workspace created at sign-up. Co-editors (phase 2) and planners with team seats (phase 3) are just extra workspace members with roles. This avoids a database rebuild later.
+Every event belongs to a **workspace**, not directly to a user. A normal couple has one personal workspace created at sign-up. Helpers are extra workspace members with roles. This avoids a database rebuild later.
 
 Roles: `owner`, `editor`, `viewer`. Admin staff roles are separate (see data model).
+
+### Helpers (build roadmap Part 6)
+
+The owner invites a helper by email from More → Helpers as "Can change the page" (`editor`) or "Can see replies
+only" (`viewer`). The email carries a one-time link, `/account/join?t=…` (32 random bytes; only its SHA-256 is
+stored, valid 14 days, "Resend" makes a new one). The helper signs in with that same email; anyone else is told
+which address it was sent to (masked). Plus includes 1 helper, Pro 5, Free none (pending invites count);
+`beta_unlimited` lifts the limit. Every route checks the role with `getEventForUser(…, needed)`, and
+`workers/api/test/viewer-cannot-write.test.ts` walks every write route to prove a viewer gets 403/404 and an
+editor can't use the owner's routes (password, own domain, helpers). Viewers see Home, Guests, Share and More
+without any button that changes the page.
+
+### Own domains (build roadmap Part 6)
+
+1. The couple types an address they already own (`packages/content/src/domain.ts`: a bare domain gets `www.`),
+   picks their shop, and adds one record: `CNAME <name> pages.linksmyevent.com`.
+2. `PUT /v1/events/:id/domain` creates a Cloudflare for SaaS custom hostname (HTTP-validated certificate) with the
+   `CF_SAAS_TOKEN` secret and the `CF_ZONE_ID` var, and stores it in `domains`.
+3. "Check now", admin's "Check again" and a cron every 10 minutes (`*/10 * * * *`) read its status. Live means
+   the hostname and its certificate are both active: then KV `host:<hostname>` → eventId is written and the
+   owner gets one email. Waiting more than a day becomes "Needs help".
+4. Traffic: the production page server has the zone-wide route `*/*` (Cloudflare's "Worker as fallback origin"
+   setup). That route also matches linksmyevent.com itself, so the page server hands those requests to the
+   website (`handsApexOn`) unless the website sent them (header `x-lme-site: 1` on its `RENDER` binding). A
+   dashboard route `linksmyevent.com/*` with no Worker skips that hop (docs/07-launch.md H).
+5. Removing deletes the Cloudflare hostname (and its certificate), the KV key and the row.
 
 ## Storage keys
 

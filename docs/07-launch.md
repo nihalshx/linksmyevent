@@ -93,6 +93,30 @@ Always pick type **Secret**, not Text, when adding values in the dashboard: our 
    design upload in admin (or the seed on a fresh database); pages keep working on 1.0.0 until then.
 4. Nothing else changes by hand: the new rate limit (`PASS_LIMITER`) is in `workers/render/wrangler.toml`.
 
+## H. The first deploy with own domains and helpers (build roadmap Part 6)
+
+Helpers need nothing by hand. Own domains need Cloudflare for SaaS on the linksmyevent.com zone. Do steps 1–4
+**before** merging, so the new zone-wide route finds everything ready:
+
+1. **Turn on Cloudflare for SaaS:** dashboard → linksmyevent.com → SSL/TLS → Custom Hostnames → Enable (the first
+   100 hostnames are free).
+2. **The address couples point at:** DNS → Add record `AAAA pages 100::`, Proxied. Then Custom Hostnames → Fallback
+   Origin → `pages.linksmyevent.com` → Add, and wait until it says Active.
+3. **Keep the website on its own Worker:** Workers Routes → Add route `linksmyevent.com/*` with Worker **None**.
+   (The page server's new route `*/*` also matches linksmyevent.com. Without this route the website still works,
+   handed on by the page server, but every visit makes one extra hop.) After the deploy, open linksmyevent.com and
+   check the home page and an event page `linksmyevent.com/<slug>` both load.
+4. **The token:** My Profile → API Tokens → Create Custom Token, permission *Zone → SSL and Certificates → Edit*
+   for the linksmyevent.com zone only. Add it as the Secret `CF_SAAS_TOKEN` on `lme-api-staging` and `lme-api`.
+   `CF_ZONE_ID` and `DOMAIN_TARGET` are already in `workers/api/wrangler.toml`.
+5. The Deploy workflow applies migration `0006_domains_invites` and adds the API's 10-minute check
+   (`*/10 * * * *`).
+6. **The staging check** (one real address you own, e.g. `www.<a test domain>`): staging and production share the
+   zone, and `*/*` points at the production page server, so first add a Workers route `<the test address>/*` →
+   `lme-render-staging`. Then, in the staging account (a Plus page, or with the beta switch on), add the address,
+   add the CNAME at its shop, and watch it go "Live, with a secure lock" and the email arrive. Open it over HTTPS.
+   Remove the address and the route afterwards.
+
 ## F. The first deploy with admin-controlled website (build roadmap Part 2)
 
 1. The Deploy workflow applies migration `0004_site_settings` before deploying.

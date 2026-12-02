@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useCurrentEventId, useEvent, useGuests, useMe, usePublish } from '../lib/queries'
 import { canEdit } from '../lib/role'
 import { daysLabel, daysUntil, formatWhen } from '../lib/time'
-import { inviteMessage, occasionWord, whatsappUrl } from '../lib/words'
+import { inviteMessage, names, occasionWord, whatsappUrl } from '../lib/words'
 
 /** Soft tints for the function letters, in order (board AppHome). */
 const TINTS = ['#FFF1B8', '#E3F1DF', '#E7E0FA', '#FCE6CC', '#D7ECF0']
@@ -29,8 +29,11 @@ export default function Home() {
   const problems = publishProblems(c)
   const s = guests.data?.summary
   const shortUrl = e.url.replace(/^https?:\/\//, '').replace(/\/$/, '')
-  const myName = me.data?.user.name && !me.data.user.name.includes('@') ? me.data.user.name : c.people.primary
+  const ownName = me.data?.user.name && !me.data.user.name.includes('@') ? me.data.user.name : ''
+  // A helper is greeted by their own name (or not at all), never as the couple.
+  const myName = ownName || (e.role === 'owner' ? c.people.primary : '')
   const first = myName.trim().split(/\s+/)[0] ?? ''
+  const word = occasionWord(c.occasion).toLowerCase()
 
   async function goLive() {
     try {
@@ -77,7 +80,7 @@ export default function Home() {
       <header className="home-head">
         <div>
           <p className="muted">{first ? `Hello, ${first}` : 'Hello'}</p>
-          <h1>Your {occasionWord(c.occasion).toLowerCase()} page</h1>
+          <h1>{e.role === 'owner' ? `Your ${word} page` : `${names(c)}’s ${word} page`}</h1>
         </div>
         <div className="home-head-actions">
           <a className="btn btn-white" href={e.url} target="_blank" rel="noreferrer">

@@ -110,7 +110,10 @@ with the home page under 512 KB.
 | Save-the-date (board AccountSaveDate) | Built (2 Dec 2026) |
 | Colours, fonts and opening (board LookPicker; the opening shows only for designs with more than one) | Built (2 Dec 2026) |
 | Page stats (board PageStats) | Built (2 Dec 2026) |
-| Plan & billing, co-editors, domain | To design (phase 2) |
+| Your own domain (board OwnDomain: address, shop, record, status) | Built (2 Dec 2026) |
+| Helpers and Join (board Helpers; viewers see Home, Guests, Share, More without editing buttons) | Built (2 Dec 2026) |
+| Admin Domains (board AdminDomains) | Built (2 Dec 2026) |
+| Plan & billing | Part 9 |
 
 ### Event page templates (`templates/`)
 On 29 Nov 2026 the owner removed the eleven earlier designs to start fresh with their own (the old ones are
