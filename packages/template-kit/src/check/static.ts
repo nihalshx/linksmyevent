@@ -1,9 +1,11 @@
 import type { EventContent } from '@linksmyevent/content'
 import { PRESET_IDS } from '@linksmyevent/motion/ids'
 import {
+  LookSchema,
   REQUIRED_FILES,
   TemplateManifestSchema,
   clearTemplateCache,
+  readLook,
   type TemplateBundle,
 } from '@linksmyevent/renderer'
 import { Liquid } from 'liquidjs'
@@ -51,7 +53,35 @@ export function checkPackage(files: DesignFiles): { check: CheckResult; bundle: 
       problems.push(`Could not read the template: ${err instanceof Error ? err.message : String(err)}`)
     }
   }
+  if (bundle) problems.push(...partProblems(bundle))
   return { check: result(1, 'Manifest and required files', problems), bundle }
+}
+
+/** Parts the studio can change are marked in the files, and look.json only changes listed parts (Part 8). */
+function partProblems(bundle: TemplateBundle): string[] {
+  const problems: string[] = []
+  const text = Object.values(bundle.files).join('\n')
+  for (const part of bundle.manifest.parts)
+    if (!text.includes(`data-part="${part.id}"`))
+      problems.push(`Part "${part.id}" has no data-part="${part.id}" in any file`)
+  const raw = bundle.files['look.json']
+  if (raw === undefined) return problems
+  let json: unknown
+  try {
+    json = JSON.parse(raw)
+  } catch {
+    return [...problems, 'look.json is not valid JSON']
+  }
+  const parsed = LookSchema.safeParse(json)
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues)
+      problems.push(`look.json ${issue.path.join('.') || '(root)'}: ${issue.message}`)
+    return problems
+  }
+  const listed = new Set(bundle.manifest.parts.map((p) => p.id))
+  for (const id of Object.keys(parsed.data.parts))
+    if (!listed.has(id)) problems.push(`look.json changes "${id}", which template.json doesn’t list in parts`)
+  return problems
 }
 
 /** 2. Renders without errors against every sample file (with and without a Maps key). */
@@ -278,5 +308,29 @@ export function checkContrast(bundle: TemplateBundle): CheckResult {
       }
     }
   }
+  problems.push(...lookContrast(bundle))
   return result(8, 'Text contrast in every palette', problems)
+}
+
+/** A look's words against its part's background, or else every palette's background (Part 8). */
+function lookContrast(bundle: TemplateBundle): string[] {
+  const look = readLook(bundle)
+  if (!look) return []
+  const problems: string[] = []
+  for (const [id, part] of Object.entries(look.parts)) {
+    const ink = part.ink
+    if (!ink) continue
+    const backgrounds = part.bg
+      ? [part.bg]
+      : bundle.manifest.palettes.flatMap((p) => (p.vars['--bg'] ? [p.vars['--bg']] : []))
+    if (!backgrounds.length) continue
+    const worst = Math.min(...backgrounds.map((bg) => contrast(ink, bg)))
+    if (worst < 4.5) {
+      const name = bundle.manifest.parts.find((p) => p.id === id)?.name ?? id
+      problems.push(
+        `${name}: the words are hard to read on this background (${worst.toFixed(2)}:1; needs 4.5:1).`,
+      )
+    }
+  }
+  return problems
 }

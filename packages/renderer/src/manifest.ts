@@ -35,6 +35,13 @@ export const FontChoiceSchema = z.object({
 })
 export type FontChoice = z.infer<typeof FontChoiceSchema>
 
+/** A part of the design the studio can change (build roadmap Part 8): marked data-part="<id>" in its files. */
+export const PartSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]{1,30}$/, 'Part ids use small letters, numbers and hyphens.'),
+  name: z.string().min(1).max(40),
+})
+export type Part = z.infer<typeof PartSchema>
+
 export const TemplateManifestSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]{2,40}$/, 'Template ids use small letters, numbers and hyphens.'),
   name: z.string().min(1).max(40),
@@ -59,6 +66,12 @@ export const TemplateManifestSchema = z.object({
   editable: z
     .object({ palette: z.boolean(), introAnimation: z.boolean() })
     .default({ palette: true, introAnimation: true }),
+  /** Parts the studio's visual editor can change (look.json). */
+  parts: z
+    .array(PartSchema)
+    .max(24)
+    .default([])
+    .refine((parts) => new Set(parts.map((p) => p.id)).size === parts.length, 'Each part id is used once.'),
 })
 export type TemplateManifest = z.infer<typeof TemplateManifestSchema>
 
