@@ -154,12 +154,14 @@ const steps = [
 
 <Faq id="landing-questions" heading="Questions couples ask" items={faq} />
 
-<section class="container closing" aria-labelledby="closing-h">
-  <h2 id="closing-h">{closing.title}</h2>
-  <p>{closing.sub}</p>
-  <a class="btn btn-primary btn-lg" href={make}>
-    Make your page, free
-  </a>
+<section class="container" aria-labelledby="closing-h">
+  <div class="closing">
+    <h2 id="closing-h">{closing.title}</h2>
+    <p>{closing.sub}</p>
+    <a class="btn btn-primary btn-lg" href={make}>
+      Make your page, free
+    </a>
+  </div>
 </section>
 
 <style>

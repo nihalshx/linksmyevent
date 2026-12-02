@@ -459,12 +459,16 @@ export const site = {
         links: [
           { label: 'How it works', href: '/#how' },
           { label: 'Questions', href: '/#questions' },
+          { label: 'Invitation guide', href: '/invitation-guide' },
+          { label: 'Ideas', href: '/ideas' },
           { label: 'Contact', href: '/contact' },
         ],
       },
       {
         title: 'Company',
         links: [
+          { label: 'Our story', href: '/our-story' },
+          { label: 'Reviews', href: '/reviews' },
           { label: 'Privacy', href: '/privacy' },
           { label: 'Terms', href: '/terms' },
         ],

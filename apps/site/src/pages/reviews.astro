@@ -1,0 +1,322 @@
+---
+/**
+ * Reviews (board WebReviews; build roadmap Part 7): every review admin added, with the rating worked out from the
+ * verified ones. The occasion chips filter with CSS alone (:has), so the page needs no script. With no reviews
+ * yet, it says so and stays out of Google.
+ */
+import { liveOffer, ratingLine, REVIEW_OCCASIONS } from '@linksmyevent/content'
+import { env } from 'cloudflare:workers'
+import Base from '../layouts/Base.astro'
+import { breadcrumbs, organization } from '../lib/schema-org'
+import { loadSettings, type SiteKv } from '../lib/settings'
+import { OCCASION_NAMES, reviewLine } from '../lib/story'
+
+export const prerender = false
+
+const { settings, offers, preview } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
+const offer = liveOffer(offers, new Date())
+const reviews = settings.reviews
+const rating = ratingLine(reviews)
+const verified = reviews.filter((r) => r.verified)
+const stars = [5, 4, 3, 2, 1].map((n) => ({ n, count: verified.filter((r) => r.stars === n).length }))
+const top = Math.max(1, ...stars.map((s) => s.count))
+const occasions = REVIEW_OCCASIONS.filter((o) => reviews.some((r) => r.occasion === o))
+if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
+---
+
+<Base
+  title="Reviews from couples and families | Linksmyevent"
+  description="What couples and families say about making their wedding, engagement or celebration page with Linksmyevent. Only people who made a page can review."
+  noindex={reviews.length === 0 || preview}
+  jsonLd={[organization(), breadcrumbs([{ name: 'Reviews', path: '/reviews' }])]}
+  offer={offer}
+  apiOrigin={env.API_ORIGIN as string | undefined}
+>
+  <section class="container intro">
+    <p class="label">Only couples who made a page can write one</p>
+    <h1>What couples and families say</h1>
+    {rating && (
+      <div class="summary">
+        <p class="big">
+          <strong>{rating.average.toFixed(1)}</strong>
+          <span>
+            from {rating.count} {rating.count === 1 ? 'review' : 'reviews'} by couples who made a page
+          </span>
+        </p>
+        <ul class="bars" aria-hidden="true">
+          {stars.map((s) => (
+            <li>
+              <span>{s.n} stars</span>
+              <span class="track">
+                <i style={`width:${(s.count / top) * 100}%`} />
+              </span>
+              <span>{s.count}</span>
+            </li>
+          ))}
+        </ul>
+        <details>
+          <summary>See these numbers as a table</summary>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Stars</th>
+                <th scope="col">Reviews</th>
+              </tr>
+            </thead>
+            <tbody>
+              {stars.map((s) => (
+                <tr>
+                  <td>{s.n}</td>
+                  <td>{s.count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      </div>
+    )}
+  </section>
+
+  <section class="container body" aria-label="Reviews">
+    {reviews.length === 0 ? (
+      <div class="empty">
+        <h2>Reviews from couples will appear here.</h2>
+        <p>We show only reviews from people who really made a page.</p>
+        <a class="btn btn-primary" href="/account/make">
+          Make your page, free
+        </a>
+      </div>
+    ) : (
+      <div class="filtered">
+        {occasions.length > 1 && (
+          <fieldset class="chips">
+            <legend class="sr-only">Show reviews for</legend>
+            <input class="sr-only" type="radio" name="occasion" id="r-all" checked />
+            <label for="r-all">All</label>
+            {occasions.map((o) => (
+              <>
+                <input class="sr-only" type="radio" name="occasion" id={`r-${o}`} />
+                <label for={`r-${o}`}>{OCCASION_NAMES[o]}</label>
+              </>
+            ))}
+          </fieldset>
+        )}
+        <ul class="cards">
+          {reviews.map((r) => (
+            <li class="card" data-occasion={r.occasion ?? 'none'}>
+              <p class="stars" aria-label={`${r.stars} out of 5 stars`}>
+                {'★'.repeat(r.stars)}
+                <span aria-hidden="true" class="off">
+                  {'★'.repeat(5 - r.stars)}
+                </span>
+              </p>
+              <blockquote>“{r.quote}”</blockquote>
+              <p class="who">
+                <strong>{r.names}</strong>
+                {reviewLine(r) && <span>{reviewLine(r)}</span>}
+                {r.verified && <span class="verified">Verified couple</span>}
+              </p>
+              {r.pageUrl && (
+                <a class="page" href={r.pageUrl} rel="nofollow noopener">
+                  See their page
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </section>
+</Base>
+
+<style>
+  .intro {
+    padding-top: clamp(32px, 6vw, 72px);
+  }
+  .label {
+    margin: 0;
+    color: var(--primary);
+    font-weight: 600;
+  }
+  h1 {
+    max-width: 13em;
+    margin: 10px 0 0;
+    font-size: clamp(2.4rem, 1.4rem + 4vw, 4rem);
+    line-height: 1.04;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+  }
+  .summary {
+    display: grid;
+    gap: 14px;
+    max-width: 520px;
+    margin-top: 24px;
+  }
+  .big {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0;
+  }
+  .big strong {
+    font-size: 3rem;
+    font-weight: 600;
+  }
+  .big span {
+    color: var(--muted);
+  }
+  .bars {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bars li {
+    display: grid;
+    grid-template-columns: 64px 1fr 32px;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-2, #f4eee9);
+    overflow: hidden;
+  }
+  .track i {
+    display: block;
+    height: 100%;
+    background: var(--primary);
+  }
+  details summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    color: var(--ink);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  table {
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    padding: 6px 16px 6px 0;
+    text-align: left;
+  }
+  .body {
+    padding-block: 32px clamp(64px, 9vw, 112px);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 20px;
+    padding: 0;
+    border: 0;
+  }
+  .chips label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1.5px solid #e6ddd6;
+    border-radius: 999px;
+    background: var(--white);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chips input:checked + label {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--white);
+  }
+  .chips input:focus-visible + label {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .cards {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 720px) {
+    .cards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1080px) {
+    .cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .card {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--white);
+  }
+  .stars {
+    margin: 0;
+    color: #b45309;
+    letter-spacing: 2px;
+  }
+  .off {
+    color: #d6cdc6;
+  }
+  blockquote {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+  .who {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .who strong {
+    color: var(--ink);
+    font-size: 15px;
+  }
+  .verified {
+    color: #1f5a37;
+    font-weight: 600;
+  }
+  .page {
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .empty {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: clamp(28px, 5vw, 48px) 22px;
+    border-radius: 28px;
+    background: var(--section);
+    text-align: center;
+  }
+  .empty h2,
+  .empty p {
+    margin: 0;
+  }
+  /* The occasion chips filter with CSS alone. */
+  .filtered:has(#r-wedding:checked) .card:not([data-occasion='wedding']),
+  .filtered:has(#r-engagement:checked) .card:not([data-occasion='engagement']),
+  .filtered:has(#r-birthday:checked) .card:not([data-occasion='birthday']),
+  .filtered:has(#r-baby_shower:checked) .card:not([data-occasion='baby_shower']),
+  .filtered:has(#r-anniversary:checked) .card:not([data-occasion='anniversary']),
+  .filtered:has(#r-festive:checked) .card:not([data-occasion='festive']) {
+    display: none;
+  }
+</style>

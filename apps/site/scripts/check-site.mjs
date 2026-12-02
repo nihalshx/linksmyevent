@@ -41,6 +41,8 @@ const RENDERED = {
   '/templates/celeste': 'templates/celeste.html',
   '/templates/simple': 'templates/simple.html',
   '/ideas': 'ideas.html',
+  '/reviews': 'reviews.html',
+  '/our-story': 'our-story.html',
 }
 {
   const port = 4329

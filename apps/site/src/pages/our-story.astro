@@ -1,0 +1,213 @@
+---
+/**
+ * Our story (board WebStory; build roadmap Part 7). The owner's words come from the website settings; parts
+ * without words stay hidden, and the numbers show only when they are real. The line beside the parts draws
+ * itself as the page scrolls, with CSS alone; without that (older browsers, reduced motion) it is simply drawn.
+ */
+import { liveOffer, storyParts } from '@linksmyevent/content'
+import { env } from 'cloudflare:workers'
+import { site } from '../content/site'
+import { templates } from '../content/templates'
+import Base from '../layouts/Base.astro'
+import { breadcrumbs, organization } from '../lib/schema-org'
+import { loadSettings, type SiteKv } from '../lib/settings'
+import { storyNumbers } from '../lib/story'
+
+export const prerender = false
+
+const { settings, offers, preview } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
+const offer = liveOffer(offers, new Date())
+const parts = storyParts(settings)
+const numbers = storyNumbers(settings, templates.length)
+if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
+---
+
+<Base
+  title="Our story: why we made Linksmyevent | Linksmyevent"
+  description="Why Linksmyevent exists: so families can celebrate instead of chasing replies, with one link for every function, map and reply."
+  noindex={preview}
+  jsonLd={[organization(), breadcrumbs([{ name: 'Our story', path: '/our-story' }])]}
+  offer={offer}
+  apiOrigin={env.API_ORIGIN as string | undefined}
+>
+  <section class="container intro">
+    <p class="label">Our story</p>
+    <h1>Made so families can celebrate, not chase replies</h1>
+    {settings.story.line && <p class="line">{settings.story.line}</p>}
+  </section>
+
+  <section class="container" aria-label="How Linksmyevent came to be">
+    <ol class="parts">
+      {parts.map((p, i) => (
+        <li>
+          <span class="num" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <h2>{p.title}</h2>
+          <p>{p.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {numbers.length > 0 && (
+    <section class="container numbers" aria-label="Linksmyevent in numbers">
+      <ul>
+        {numbers.map((n) => (
+          <li>
+            <strong>{n.value}</strong>
+            <span>{n.label}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="container" aria-labelledby="closing-h">
+    <div class="closing">
+      <h2 id="closing-h">The rest is your celebration.</h2>
+      <a class="btn btn-primary btn-lg" href={`${site.brand.appUrl}/make`}>
+        Make your page, free
+      </a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    padding-top: clamp(32px, 6vw, 72px);
+  }
+  .label {
+    margin: 0;
+    color: var(--primary);
+    font-weight: 600;
+  }
+  h1 {
+    max-width: 14em;
+    margin: 10px 0 0;
+    font-size: clamp(2.4rem, 1.4rem + 4vw, 4rem);
+    line-height: 1.04;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+  }
+  .line {
+    max-width: 34em;
+    margin: 16px 0 0;
+    font-size: 1.25rem;
+    color: var(--muted);
+  }
+  .parts {
+    position: relative;
+    display: grid;
+    gap: 36px;
+    max-width: 720px;
+    margin: clamp(36px, 6vw, 64px) 0 0;
+    padding: 0 0 0 56px;
+    list-style: none;
+    view-timeline-name: --story;
+  }
+  /* The line: the faint track, and the drawn line on top of it. */
+  .parts::before,
+  .parts::after {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    top: 8px;
+    bottom: 8px;
+    left: 19px;
+    width: 3px;
+    border-radius: 3px;
+  }
+  .parts::before {
+    background: var(--line);
+  }
+  .parts::after {
+    background: var(--primary);
+    transform-origin: top;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .parts::after {
+        animation: draw linear both;
+        animation-timeline: --story;
+        animation-range: entry 10% cover 70%;
+      }
+    }
+  }
+  @keyframes draw {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+  .parts li {
+    position: relative;
+  }
+  .num {
+    position: absolute;
+    z-index: 1;
+    left: -56px;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    background: var(--white);
+    border: 2px solid var(--primary);
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .parts h2 {
+    margin: 6px 0 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .parts p {
+    margin: 8px 0 0;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+  .numbers ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: clamp(40px, 6vw, 72px) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .numbers li {
+    display: grid;
+    min-width: 140px;
+    padding: 20px 24px;
+    border-radius: 24px;
+    background: var(--section);
+  }
+  .numbers strong {
+    font-size: 2.25rem;
+    font-weight: 600;
+  }
+  .numbers span {
+    color: var(--muted);
+  }
+  .closing {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    margin-block: clamp(40px, 6vw, 72px) clamp(64px, 9vw, 112px);
+    padding: clamp(32px, 5vw, 56px) 20px;
+    border-radius: 30px;
+    background: var(--section);
+    text-align: center;
+  }
+  .closing h2 {
+    margin: 0;
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+</style>

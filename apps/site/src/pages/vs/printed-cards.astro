@@ -48,12 +48,14 @@ const crumbs = [
     <h2 id="advice-h">{COMPARE.adviceTitle}</h2>
     <p>{COMPARE.advice}</p>
   </section>
-  <section class="container closing" aria-labelledby="closing-h">
-    <h2 id="closing-h">{COMPARE.ctaTitle}</h2>
-    <p>{COMPARE.ctaSub}</p>
-    <a class="btn btn-primary btn-lg" href={`${site.brand.appUrl}/make`}>
-      Make your page, free
-    </a>
+  <section class="container" aria-labelledby="closing-h">
+    <div class="closing">
+      <h2 id="closing-h">{COMPARE.ctaTitle}</h2>
+      <p>{COMPARE.ctaSub}</p>
+      <a class="btn btn-primary btn-lg" href={`${site.brand.appUrl}/make`}>
+        Make your page, free
+      </a>
+    </div>
   </section>
 </Base>
 

@@ -1,0 +1,343 @@
+---
+/**
+ * The invitation guide (board WebGuide; build roadmap Part 7). Built ahead of time. "Save as PDF" opens the
+ * browser's print menu; the print styles leave out the header, footer and buttons. The only script (well under
+ * 1 KB) runs that button and the Copy buttons.
+ */
+import RealPhone from '../components/RealPhone.astro'
+import TemplateCover from '../components/TemplateCover.astro'
+import { GUIDE } from '../content/guide'
+import { site } from '../content/site'
+import { templates } from '../content/templates'
+import Base from '../layouts/Base.astro'
+import { breadcrumbs, organization } from '../lib/schema-org'
+
+const toc = [
+  ['checklist', 'Details checklist'],
+  ['when', 'When to send what'],
+  ['wording', 'Wording examples'],
+  ['style', 'Choose a style'],
+  ['mistakes', 'Common mistakes'],
+] as const
+---
+
+<Base
+  title={GUIDE.seoTitle}
+  description={GUIDE.description}
+  preloadAccent
+  jsonLd={[organization(), breadcrumbs([{ name: 'Invitation guide', path: '/invitation-guide' }])]}
+>
+  <div class="container guide">
+    <nav class="toc no-print" aria-labelledby="toc-h">
+      <p id="toc-h" class="toc-title">
+        On this page
+      </p>
+      <ul>
+        {toc.map(([id, label]) => (
+          <li>
+            <a href={`#${id}`}>{label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <article class="main">
+      <p class="label">Invitation guide · About 6 minutes to read</p>
+      <h1>{GUIDE.h1}</h1>
+      <p class="sub">{GUIDE.sub}</p>
+      <button type="button" class="btn btn-secondary no-print" data-print>
+        Save as PDF
+      </button>
+
+      <section id="checklist" aria-labelledby="checklist-h">
+        <h2 id="checklist-h">Details checklist</h2>
+        <ul class="checks">
+          {GUIDE.checklist.map((c) => (
+            <li>{c}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="when" aria-labelledby="when-h">
+        <h2 id="when-h">When to send what</h2>
+        <ol class="when">
+          {GUIDE.when.map((w) => (
+            <li>
+              <strong>{w.when}</strong>
+              <span>{w.what}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="wording" aria-labelledby="wording-h">
+        <h2 id="wording-h">Wording examples</h2>
+        <div class="wording">
+          {GUIDE.wording.map((w) => (
+            <figure>
+              <figcaption>{w.name}</figcaption>
+              <blockquote>{w.text}</blockquote>
+              <button type="button" class="btn btn-secondary btn-sm no-print" data-copy={w.text}>
+                Copy
+              </button>
+            </figure>
+          ))}
+        </div>
+        <p class="copied no-print" role="status" data-copied></p>
+      </section>
+
+      <section id="style" aria-labelledby="style-h">
+        <h2 id="style-h">Choose a style</h2>
+        <ul class="styles">
+          {templates.map((t) => (
+            <li>
+              <RealPhone
+                kind="front"
+                width={150}
+                bg={t.look.bg}
+                fg={t.look.ink}
+                label={`The ${t.name} design`}
+              >
+                <TemplateCover id={t.cover} sizes="150px" />
+              </RealPhone>
+              <strong>{t.name}</strong>
+              <a class="no-print" href={`/_demo/${t.id}`}>
+                Open the demo
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="mistakes" aria-labelledby="mistakes-h">
+        <h2 id="mistakes-h">Common mistakes</h2>
+        <ul class="mistakes">
+          {GUIDE.mistakes.map((m) => (
+            <li>
+              <h3>{m.title}</h3>
+              <p>{m.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="closing no-print" aria-labelledby="closing-h">
+        <h2 id="closing-h">Ready when you are</h2>
+        <p>Make your page free with your names and functions.</p>
+        <div class="row">
+          <a class="btn btn-primary btn-lg" href={`${site.brand.appUrl}/make`}>
+            Make your page, free
+          </a>
+          <a class="btn btn-secondary btn-lg" href="/templates">
+            See designs
+          </a>
+        </div>
+      </section>
+    </article>
+  </div>
+</Base>
+
+<script>
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print())
+  const said = document.querySelector<HTMLElement>('[data-copied]')
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    b.addEventListener('click', () => {
+      navigator.clipboard?.writeText(b.dataset.copy ?? '').then(
+        () => said && (said.textContent = 'Copied'),
+        () => said && (said.textContent = 'Copy didn’t work. Press and hold the words instead.'),
+      )
+    })
+  }
+</script>
+
+<style>
+  .guide {
+    display: grid;
+    gap: 32px;
+    padding-block: clamp(32px, 6vw, 64px) clamp(64px, 9vw, 112px);
+  }
+  @media (min-width: 1000px) {
+    .guide {
+      grid-template-columns: 220px 1fr;
+      align-items: start;
+    }
+    .toc {
+      position: sticky;
+      top: 100px;
+    }
+  }
+  .toc-title {
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+  .toc ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 1000px) {
+    .toc ul {
+      display: grid;
+    }
+  }
+  .toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+  }
+  .main {
+    max-width: 760px;
+  }
+  .label {
+    margin: 0;
+    color: var(--primary);
+    font-weight: 600;
+  }
+  h1 {
+    margin: 10px 0 0;
+    font-size: clamp(2.4rem, 1.4rem + 4vw, 4rem);
+    line-height: 1.04;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+  }
+  .sub {
+    margin: 14px 0 20px;
+    font-size: 1.1875rem;
+    color: var(--muted);
+  }
+  section {
+    padding-top: 40px;
+    scroll-margin-top: 90px;
+  }
+  h2 {
+    margin: 0 0 16px;
+    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  .checks {
+    display: grid;
+    gap: 10px;
+    padding-left: 1.3em;
+    font-size: 1.125rem;
+  }
+  .when {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .when li {
+    display: grid;
+    gap: 2px;
+    padding: 16px 20px;
+    border-left: 3px solid var(--primary);
+    border-radius: 0 18px 18px 0;
+    background: var(--section);
+  }
+  .wording {
+    display: grid;
+    gap: 14px;
+  }
+  figure {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    margin: 0;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+  }
+  figcaption {
+    font-weight: 600;
+  }
+  blockquote {
+    margin: 0;
+    font-size: 1.125rem;
+    line-height: 1.55;
+  }
+  .copied {
+    min-height: 1.5em;
+    color: var(--muted);
+  }
+  .styles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .styles li {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+  }
+  .styles a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--primary);
+    font-weight: 600;
+  }
+  .mistakes {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 640px) {
+    .mistakes {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .mistakes li {
+    padding: 18px 20px;
+    border-radius: 20px;
+    background: var(--section);
+  }
+  .mistakes h3 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  .mistakes p {
+    margin: 6px 0 0;
+    color: var(--muted);
+  }
+  .closing {
+    display: grid;
+    justify-items: start;
+    gap: 10px;
+  }
+  .closing p {
+    margin: 0;
+    color: var(--muted);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  @media print {
+    :global(.header),
+    :global(.footer),
+    :global(.offer-bar),
+    .no-print {
+      display: none !important;
+    }
+    .guide {
+      display: block;
+      padding: 0;
+    }
+    .when li,
+    .mistakes li,
+    figure {
+      break-inside: avoid;
+    }
+  }
+</style>
