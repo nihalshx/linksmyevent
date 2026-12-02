@@ -161,6 +161,17 @@ Helpers need nothing by hand. Own domains need Cloudflare for SaaS on the linksm
    the motion engine switches to Motion (`docs/05-decisions-and-risks.md`). Then: `pnpm flag set studio_animations
    on --env production`.
 
+## L. The first deploy with the guest page extras (build roadmap Part 8b)
+
+1. The Deploy workflow applies migration `0014_wishes`.
+2. **Rate limit:** `WISH_LIMITER` (namespace `1005`, 5 a minute per connection and page) is in `wrangler.toml` for
+   all three environments; nothing to create by hand.
+3. **Library songs:** the music picker shows only "Your own song" until songs are added in admin → Media → Songs.
+   Add only songs Linksmyevent has a written licence for (MP3, up to 10 MB each). A song a page has chosen can't be
+   deleted.
+4. Check on staging: a live page with a song shows "Play our song" and loads no audio until the tap; a wish waits
+   in More → Wishes; "Switch to thank-you page" on Home shows the thank-you page and closes replies.
+
 ## F. The first deploy with admin-controlled website (build roadmap Part 2)
 
 1. The Deploy workflow applies migration `0004_site_settings` before deploying.

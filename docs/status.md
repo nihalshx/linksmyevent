@@ -142,8 +142,13 @@ the payment section make last"). Ten parts, in order:
      the GSAP question is settled. People → Design team invites designers and lead reviewers (designers can no
      longer publish). Tests: `pnpm e2e:studio-look`, the API tests for looks and the team. **Owner:**
      `docs/07-launch.md` K.
-   - **Next: 8b, the guest page extras** (thank-you page after the day, wishes, music; write its step plan first),
-     then 8c (reply emails, copy a page, page history, download all photos).
+   - ~~8b, the guest page extras~~ (done 2 Dec 2026, `2026-12-02-guest-extras.md`): after the day, Home offers to
+     turn the page into a thank-you page (photos, the song, the wishes; replies close); guests leave a wish, which
+     waits in More → Wishes until the couple shows it; a "Play our song" button (the couple's own MP3, or a
+     library song admin adds in Media → Songs) that loads nothing until the tap. Tests: `pnpm e2e:guest-extras`,
+     the API tests for wishes and music, the renderer tests. **Owner:** `docs/07-launch.md` L.
+   - **Next: 8c, account tools** (reply emails, copy a page, page history, download all photos; write its step
+     plan first).
    Grow, from the roadmap: studio visual editor, design team, thank-you page, wishes, music, reply emails, copy, history, ZIP.
 9. Plans and payments (the last building part; `beta_unlimited` keeps everything open until then).
 10. Launch readiness; then the owner merges to staging and production.

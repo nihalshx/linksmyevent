@@ -158,6 +158,18 @@ When a couple saves `mapsUrl`, the API:
 
 `staff` gains `removedAt` (removed from the team; the row stays for the audit log) and the role `lead_reviewer`.
 
+### Guest extras (built 2 Dec 2026)
+| Table | Columns |
+| --- | --- |
+| `wishes` | id (`wsh_`), eventId (deleted with the page), name (1–60), message (1–300, plain text), status (`new`/`shown`/`hidden`), ipHash (SHA-256 of IP + salt; never the IP), createdAt. At most 1000 a page (checked inside the insert). |
+
+Content gains `thankYou: { on }`, `music: { on, song?: { kind: 'own' | 'library', id: 'sng_…' | 'med_…', title } }`
+and `settings.wishes` (on unless `false`); read them with `thankYouOf`, `musicOf` and `wishesOn`. All three change a
+live page at once through page settings. The published snapshot carries `wishes` (the newest 60 shown, name and
+words only). Own songs are in R2 at `media/<workspace>/<eventId>/song/<sng_id>.mp3` (one a page; a new upload
+replaces it); library songs are site media of kind `song` at `site/<med_id>/song.mp3` (width and height 0).
+Wishes go into the data download as `wishes.csv`, and are deleted with the page or the account.
+
 ### Your data (built 2 Dec 2026)
 | Table | Columns |
 | --- | --- |

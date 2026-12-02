@@ -116,6 +116,9 @@ with the home page under 512 KB.
 | Share & QR | Built (new look) |
 | Page settings (photo album, password, Easy mode, Google; boards AccountSettings, AccountSettingsDesk) | Built (2 Dec 2026) |
 | Save-the-date (board AccountSaveDate) | Built (2 Dec 2026) |
+| After the day (board AfterDay; on Home once the main day has passed on a live page): "Congratulations! Your {wedding} was on {date}", "Turn your page into a thank-you page?", "Switch to thank-you page" / "Keep it as it is" (hides it on this phone); when on, "Your page is now a thank-you page." with "Switch back"; below, the new wishes and "Add your favourite photos" | Built (2 Dec 2026) |
+| Wishes (board WishesInbox; More → Wishes, `/wishes`): "Show wishes on my page", chips New / Shown / Hidden with counts, each wish with "Show it" and "Hide"; helpers who only see replies get the list without buttons | Built (2 Dec 2026) |
+| Music (board MusicPicker; My page → Music, `/page/music`): "Play button on my page", "Your own song" (MP3, up to 10 MB) and the library songs with a Listen player, the licence note, Save | Built (2 Dec 2026) |
 | Colours, fonts and opening (board LookPicker; the opening shows only for designs with more than one) | Built (2 Dec 2026) |
 | Page stats (board PageStats) | Built (2 Dec 2026) |
 | Your own domain (board OwnDomain: address, shop, record, status) | Built (2 Dec 2026) |
