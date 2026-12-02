@@ -44,6 +44,10 @@ export interface TemplateInfo {
   version: string
   palettes: { id: string; name: string; vars: Record<string, string> }[]
   introAnimations: string[]
+  /** What the couple may change: the colours and the opening (Part 5, Look). */
+  editable?: { palette: boolean; introAnimation: boolean }
+  /** Font choices besides "As designed" (Part 5, Look). */
+  fontChoices?: { id: string; name: string; hint: string }[]
 }
 
 export type GuestStatus = 'coming' | 'not_coming' | 'maybe' | 'waiting'

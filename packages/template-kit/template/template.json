@@ -1,7 +1,7 @@
 {
   "id": "starter",
   "name": "Simple",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "occasions": ["wedding", "engagement", "birthday", "baby_shower", "anniversary", "festive", "other"],
   "tier": "free",
   "tags": ["plain", "starter"],
@@ -33,7 +33,32 @@
   ],
   "fonts": ["Plus Jakarta Sans"],
   "fontQuery": "family=Plus+Jakarta+Sans:wght@400;600;800",
+  "fontChoices": [
+    {
+      "id": "classic",
+      "name": "Classic serif",
+      "hint": "Lora, warm and traditional",
+      "query": "family=Lora:wght@400;500;600",
+      "vars": {
+        "--font-display": "'Lora', Georgia, serif",
+        "--font-body": "'Lora', Georgia, serif"
+      }
+    },
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Atkinson+Hyperlegible:wght@400;700",
+      "vars": {
+        "--font-display": "'Atkinson Hyperlegible', system-ui, sans-serif",
+        "--font-body": "'Atkinson Hyperlegible', system-ui, sans-serif"
+      }
+    }
+  ],
   "animations": ["fade-on-scroll", "rise-by-word"],
   "introAnimations": ["none"],
-  "editable": { "palette": true, "introAnimation": false }
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  }
 }

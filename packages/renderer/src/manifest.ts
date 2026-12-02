@@ -19,6 +19,22 @@ export const PaletteSchema = z.object({
 })
 export type Palette = z.infer<typeof PaletteSchema>
 
+/**
+ * A font choice a design offers besides "As designed" (Part 5, board LookPicker): Google Fonts to load
+ * and the two variables the design reads, var(--font-display, …) and var(--font-body, …).
+ */
+export const FontChoiceSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]{1,40}$/),
+  name: z.string().min(1).max(40),
+  hint: z.string().max(80).default(''),
+  query: z.string().regex(/^[A-Za-z0-9+:,;@.&=]{1,300}$/),
+  vars: z.record(
+    z.enum(['--font-display', '--font-body']),
+    z.string().regex(/^[A-Za-z0-9 ,'"-]{1,120}$/, 'Use font names, commas and quotes only.'),
+  ),
+})
+export type FontChoice = z.infer<typeof FontChoiceSchema>
+
 export const TemplateManifestSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]{2,40}$/, 'Template ids use small letters, numbers and hyphens.'),
   name: z.string().min(1).max(40),
@@ -36,6 +52,8 @@ export const TemplateManifestSchema = z.object({
     .string()
     .regex(/^[A-Za-z0-9+:,;@.&=]*$/)
     .optional(),
+  /** Up to three font choices besides "As designed". */
+  fontChoices: z.array(FontChoiceSchema).max(3).default([]),
   animations: z.array(z.enum(PRESET_IDS)).default([]),
   introAnimations: z.array(z.union([z.enum(INTRO_PRESET_IDS), z.literal('none')])).default(['none']),
   editable: z

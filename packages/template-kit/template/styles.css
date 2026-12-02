@@ -10,10 +10,13 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font:
-    400 17px/1.6 'Plus Jakarta Sans',
-    system-ui,
-    sans-serif;
+  /* --font-body and --font-display come from a font choice in "Colours, fonts and opening". */
+  font: 400 17px/1.6 var(--font-body, 'Plus Jakarta Sans', system-ui, sans-serif);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display, inherit);
 }
 img {
   display: block;
@@ -272,13 +275,6 @@ h2 {
 .report {
   font-size: 14px;
   color: var(--muted);
-}
-[data-easy='true'] body {
-  font-size: 20px;
-}
-[data-easy='true'] .button {
-  min-height: 56px;
-  font-size: 19px;
 }
 @media (prefers-reduced-motion: reduce) {
   * {

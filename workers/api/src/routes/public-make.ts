@@ -71,6 +71,8 @@ export function registerPublicMake(app: Hono<AppEnv>, verify: VerifyTurnstile) {
           version: t.version,
           palettes: bundle.manifest.palettes,
           introAnimations: bundle.manifest.introAnimations,
+          editable: bundle.manifest.editable,
+          fontChoices: bundle.manifest.fontChoices.map((f) => ({ id: f.id, name: f.name, hint: f.hint })),
         }
       }),
     )

@@ -21,7 +21,7 @@ import {
   watermarkLine,
   yearsTogether,
 } from './dates'
-import type { Palette, TemplateBundle } from './manifest'
+import type { FontChoice, Palette, TemplateBundle } from './manifest'
 import { IMPORT_MAP } from './security'
 import { renderSaveTheDate } from './save-the-date'
 import { SHARED_CSS } from './shared-css'
@@ -186,6 +186,11 @@ function registerFilters(engine: Liquid) {
   })
 }
 
+/** The couple's font choice when this design offers it; otherwise "As designed" (undefined). */
+export function pickFontChoice(bundle: TemplateBundle, id: string | undefined): FontChoice | undefined {
+  return id ? bundle.manifest.fontChoices.find((f) => f.id === id) : undefined
+}
+
 /** "Let Google show my page": only when the couple allows it and nothing keeps the page hidden. */
 export function searchable(content: EventContent, runtime: RenderRuntime): boolean {
   return content.settings.indexable === true && !runtime.hidden && !runtime.preview && !runtime.demo
@@ -217,10 +222,12 @@ export function headHtml(
   const description = [formatDate(content.mainDate, content.timeZone, 'day'), content.city]
     .filter(Boolean)
     .join(', ')
-  const fonts = bundle.manifest.fontQuery
+  const choice = pickFontChoice(bundle, content.look.fonts)
+  const own = bundle.manifest.fontQuery
     ? bundle.manifest.fontQuery
     : bundle.manifest.fonts.map((f) => `family=${f.replace(/ /g, '+')}`).join('&')
-  const vars = Object.entries(palette.vars)
+  const fonts = [own, choice?.query].filter(Boolean).join('&')
+  const vars = [...Object.entries(palette.vars), ...Object.entries(choice?.vars ?? {})]
     .map(([k, v]) => `${k}:${v}`)
     .join(';')
   const runtimeJson = JSON.stringify({
