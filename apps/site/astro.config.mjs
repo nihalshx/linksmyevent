@@ -31,6 +31,7 @@ export default defineConfig({
         '/templates/celeste',
         '/templates/simple',
         '/our-story',
+        '/contact',
       ].map((path) => `https://linksmyevent.com${path === '/' ? '/' : path}`),
     }),
   ],

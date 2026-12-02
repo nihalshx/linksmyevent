@@ -1,5 +1,6 @@
 import { createDb, createSupportMessage, getEventForUser, schema } from '@linksmyevent/db'
 import type { Context, Hono } from 'hono'
+import { cors } from 'hono/cors'
 import { z } from 'zod'
 import type { AppEnv } from '../app'
 import { apiError } from '../errors'
@@ -37,6 +38,15 @@ const isForm = (c: Context<AppEnv>) =>
   (c.req.header('content-type') ?? '').includes('application/x-www-form-urlencoded')
 
 export function registerPublicSupport(app: Hono<AppEnv>, verify: VerifyTurnstile) {
+  // The contact page (linksmyevent.com) posts here with fetch; no cookies are sent or needed.
+  app.use('/v1/public/support', (c, next) =>
+    cors({
+      origin: (origin) => ([c.env.SITE_ORIGIN, c.env.APP_ORIGIN].includes(origin) ? origin : null),
+      allowHeaders: ['Content-Type'],
+      allowMethods: ['POST'],
+      maxAge: 600,
+    })(c, next),
+  )
   app.post('/v1/public/support', async (c) => {
     const form = isForm(c)
     const raw = form
@@ -46,12 +56,14 @@ export function registerPublicSupport(app: Hono<AppEnv>, verify: VerifyTurnstile
       (raw as Record<string, unknown>).turnstileToken = (raw as Record<string, unknown>)[
         'cf-turnstile-response'
       ]
+    // Back to the contact page with a short code (form, check, busy) the page turns into words: never
+    // words in the link, so nobody can make the page say something of theirs.
     const back = (q: string) =>
       c.redirect(`${(c.env.SITE_ORIGIN || c.env.APP_ORIGIN).replace(/\/$/, '')}/contact?${q}`, 303)
     const parsed = PublicSchema.safeParse(raw)
     if (!parsed.success) {
       const message = parsed.error.issues[0]?.message ?? 'Please check the form.'
-      return form ? back(`error=${encodeURIComponent(message)}`) : apiError(c, 400, 'invalid', message)
+      return form ? back('error=form') : apiError(c, 400, 'invalid', message)
     }
     const ip = c.req.header('cf-connecting-ip') ?? ''
     if (c.env.TURNSTILE_SECRET_KEY) {
@@ -60,16 +72,14 @@ export function registerPublicSupport(app: Hono<AppEnv>, verify: VerifyTurnstile
         : false
       if (!ok) {
         const message = 'We couldn’t check that you’re a person. Please try again.'
-        return form
-          ? back(`error=${encodeURIComponent(message)}`)
-          : apiError(c, 403, 'turnstile_failed', message)
+        return form ? back('error=check') : apiError(c, 403, 'turnstile_failed', message)
       }
     }
     if (c.env.SUPPORT_LIMITER) {
       const { success } = await c.env.SUPPORT_LIMITER.limit({ key: `support:${ip}` })
       if (!success) {
         const message = 'You’ve sent a few messages already. Please try again in a minute.'
-        return form ? back(`error=${encodeURIComponent(message)}`) : apiError(c, 429, 'too_many', message)
+        return form ? back('error=busy') : apiError(c, 429, 'too_many', message)
       }
     }
     const { name, email, topic, message } = parsed.data

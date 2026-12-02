@@ -1,8 +1,34 @@
 ---
+import { env } from 'cloudflare:workers'
 import Icon from '../components/Icon.astro'
 import { site } from '../content/site'
 import Base from '../layouts/Base.astro'
 import { organization } from '../lib/schema-org'
+
+// Rendered on request (build roadmap Part 7): the form posts to the API of this stage, with this stage's
+// Turnstile key, and the API sends people back here with ?sent=1 or ?error=<code>.
+export const prerender = false
+
+const apiOrigin = (env.API_ORIGIN as string | undefined) ?? ''
+const siteKey = (env.TURNSTILE_SITE_KEY as string | undefined) ?? ''
+const sent = Astro.url.searchParams.get('sent') === '1'
+// Only these codes are shown, in our own words: never text taken from the link.
+const ERRORS: Record<string, string> = {
+  form: 'Please fill in every box, with a real email address.',
+  check: 'We couldn’t check that you’re a person. Please try again.',
+  busy: 'You’ve sent a few messages already. Please try again in a minute.',
+}
+const code = Astro.url.searchParams.get('error')
+const error = code === null ? null : (ERRORS[code] ?? 'That didn’t send. Please try again.')
+
+const TOPICS = [
+  ['help', 'Help with my page'],
+  ['feedback', 'Ideas and feedback'],
+  ['report', 'Report a page'],
+  ['other', 'Something else'],
+] as const
+const asked = Astro.url.searchParams.get('topic')
+const topic = TOPICS.some(([id]) => id === asked) ? asked : 'help'
 
 const mail = (subject: string) => `mailto:${site.brand.email}?subject=${encodeURIComponent(subject)}`
 const options = [
@@ -30,30 +56,178 @@ const options = [
 <Base
   title="Contact | Linksmyevent"
   description="Get help with your Linksmyevent page, share feedback or report a page. We reply within one working day."
+  noindex={sent || code !== null}
   jsonLd={[organization()]}
 >
   <section class="container contact">
     <h1>Talk to us</h1>
     <p class="lede">Real people answer, usually within one working day.</p>
-    <ul role="list" class="opts">
-      {options.map((o) => (
-        <li>
-          <span class="ic">
-            <Icon name={o.icon} size={22} />
+
+    <div class="layout">
+      <div class="card" id="write">
+        <div class="sent" data-sent tabindex="-1" hidden={!sent}>
+          <span class="ic ok">
+            <Icon name="check" size={22} />
           </span>
-          <h2>{o.title}</h2>
-          <p>{o.text}</p>
-          <a class="btn btn-secondary" href={mail(o.subject)}>
-            Email us
+          <h2>Thanks, we have your message</h2>
+          <p>We’ll reply to your email within one working day.</p>
+          <a class="btn btn-secondary" href="/contact">
+            Write another
           </a>
-        </li>
-      ))}
-    </ul>
-    <p class="direct">
-      Or write to <a href={`mailto:${site.brand.email}`}>{site.brand.email}</a>
-    </p>
+        </div>
+        <form
+          id="contact-form"
+          method="post"
+          action={`${apiOrigin}/v1/public/support`}
+          data-sitekey={siteKey}
+          hidden={sent}
+        >
+          <h2>Write to us</h2>
+          <label class="field">
+            <span>Your name</span>
+            <input name="name" autocomplete="name" maxlength="80" required />
+          </label>
+          <label class="field">
+            <span>Your email</span>
+            <input name="email" type="email" autocomplete="email" inputmode="email" required />
+          </label>
+          <label class="field">
+            <span>What it’s about</span>
+            <select name="topic">
+              {TOPICS.map(([id, label]) => (
+                <option value={id} selected={id === topic}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label class="field">
+            <span>Your message</span>
+            <textarea name="message" rows="6" maxlength="4000" required></textarea>
+            <small>If it’s about a page, add its link.</small>
+          </label>
+          {siteKey && <div class="check" data-check />}
+          {siteKey && (
+            <noscript>
+              <p class="note">
+                This form needs JavaScript to check you’re a person. You can email us instead.
+              </p>
+            </noscript>
+          )}
+          <p class:list={['note', { bad: error }]} role="status" aria-live="polite" data-status>
+            {error}
+          </p>
+          <button class="btn btn-primary" type="submit">
+            Send message
+          </button>
+        </form>
+      </div>
+
+      <div class="ways">
+        <h2 class="ways-title">Or email us</h2>
+        <ul role="list" class="opts">
+          {options.map((o) => (
+            <li>
+              <span class="ic">
+                <Icon name={o.icon} size={22} />
+              </span>
+              <h3>{o.title}</h3>
+              <p>{o.text}</p>
+              <a class="btn btn-secondary" href={mail(o.subject)}>
+                Email us
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="direct">
+          Or write to <a href={`mailto:${site.brand.email}`}>{site.brand.email}</a>
+        </p>
+      </div>
+    </div>
   </section>
 </Base>
+
+<script>
+  // Sends without leaving the page, so nothing typed is lost if something goes wrong. Without JavaScript
+  // the form still posts to the API, which sends people back here. The person check loads when someone
+  // starts writing.
+  type Ts = {
+    render(el: HTMLElement, o: Record<string, unknown>): string
+    reset(id: string): void
+  }
+  const form = document.querySelector<HTMLFormElement>('#contact-form')
+  if (form) {
+    const key = form.dataset.sitekey
+    const status = form.querySelector<HTMLElement>('[data-status]')!
+    const button = form.querySelector<HTMLButtonElement>('button')!
+    const box = form.querySelector<HTMLElement>('[data-check]')
+    const ts = () => (window as unknown as { turnstile?: Ts }).turnstile
+    let token = ''
+    let widget = ''
+    let fails = 0
+    const say = (text: string, bad = false) => {
+      status.textContent = text
+      status.classList.toggle('bad', bad)
+    }
+    const load = () => {
+      if (!key || !box || box.dataset.on) return
+      box.dataset.on = '1'
+      const s = document.createElement('script')
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+      s.async = true
+      s.onload = () => {
+        widget = ts()!.render(box, {
+          sitekey: key,
+          callback: (t: string) => {
+            token = t
+            fails = 0
+          },
+          'expired-callback': () => (token = ''),
+          // Turnstile tries again by itself; only say something when it keeps failing.
+          'error-callback': () => {
+            if (++fails < 3) return false
+            say('We couldn’t check this browser. Refresh the page, or try another browser.', true)
+            return true
+          },
+        })
+      }
+      document.head.append(s)
+    }
+    form.addEventListener('focusin', load)
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault()
+      if (key && !token) {
+        load()
+        return say('One moment, we’re checking you’re a person. Then press Send again.')
+      }
+      const fields = Object.fromEntries(new FormData(form))
+      delete fields['cf-turnstile-response']
+      button.disabled = true
+      say('Sending…')
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ ...fields, turnstileToken: token || undefined }),
+        })
+        const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null
+        if (res.ok) {
+          form.hidden = true
+          const done = document.querySelector<HTMLElement>('[data-sent]')!
+          done.hidden = false
+          done.focus()
+        } else say(body?.error?.message ?? 'That didn’t send. Please try again.', true)
+      } catch {
+        say('That didn’t send. Check your internet and try again.', true)
+      } finally {
+        button.disabled = false
+        // Each check works once.
+        if (widget) ts()?.reset(widget)
+        token = ''
+      }
+    })
+  }
+</script>
 
 <style>
   .contact {
@@ -61,32 +235,110 @@ const options = [
     gap: 16px;
     padding-block: clamp(40px, 6vw, 80px) clamp(64px, 8vw, 112px);
   }
-  .opts {
+  .layout {
     display: grid;
-    gap: 16px;
-    margin-top: 24px;
+    gap: 32px;
+    margin-top: 16px;
   }
   @media (min-width: 900px) {
-    .opts {
-      grid-template-columns: repeat(3, 1fr);
+    .layout {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      align-items: start;
+      gap: 40px;
     }
+  }
+  .card {
+    min-width: 0;
+    padding: clamp(20px, 4vw, 32px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--white);
+  }
+  form,
+  .sent {
+    display: grid;
+    gap: 16px;
+  }
+  form[hidden],
+  .sent[hidden] {
+    display: none;
+  }
+  .card h2,
+  .ways-title {
+    font-size: var(--fs-xl);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  .field {
+    display: grid;
+    gap: 6px;
+    font-weight: 600;
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 16px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--radius-field);
+    background: var(--white);
+    font-weight: 400;
+  }
+  .field textarea {
+    resize: vertical;
+  }
+  .field small {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .note {
+    margin: 0;
+    color: var(--muted);
+  }
+  .note:empty {
+    display: none;
+  }
+  .note.bad {
+    color: var(--error);
+    font-weight: 600;
+  }
+  form .btn {
+    justify-self: start;
+    --h: 54px;
+    padding: 0 28px;
+  }
+  .sent {
+    justify-items: start;
+  }
+  .sent p {
+    color: var(--muted);
+  }
+  .ways {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+  .opts {
+    display: grid;
+    gap: 12px;
   }
   .opts li {
     display: grid;
     align-content: start;
     justify-items: start;
-    gap: 10px;
-    padding: 24px;
+    gap: 8px;
+    padding: 20px;
     border-radius: 24px;
     background: var(--surface);
   }
-  .opts h2 {
+  .opts h3 {
     font-size: var(--fs-lg);
     letter-spacing: -0.02em;
   }
   .opts p {
     color: var(--muted);
-    margin-bottom: 8px;
+    margin-bottom: 4px;
   }
   .ic {
     display: grid;
@@ -97,9 +349,13 @@ const options = [
     background: var(--white);
     color: var(--primary);
   }
+  .ic.ok {
+    background: var(--coming-bg);
+    color: var(--coming-ink);
+  }
   .direct {
-    margin-top: 12px;
     color: var(--muted);
+    overflow-wrap: anywhere;
   }
   .direct a {
     color: var(--primary-dark);

@@ -43,6 +43,7 @@ const RENDERED = {
   '/ideas': 'ideas.html',
   '/reviews': 'reviews.html',
   '/our-story': 'our-story.html',
+  '/contact': 'contact.html',
 }
 {
   const port = 4329

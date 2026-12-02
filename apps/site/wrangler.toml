@@ -21,8 +21,10 @@ binding = "APP"
 service = "lme-app-dev"
 
 # Where the website's own photos, stickers and videos are served (the API, build roadmap Part 3).
+# The contact form's person check (Turnstile's public site key; empty locally, where the API skips it).
 [vars]
 API_ORIGIN = "http://localhost:8787"
+TURNSTILE_SITE_KEY = ""
 
 # The website settings and offers admin publishes (build roadmap Part 2): the API's KV namespace.
 [[kv_namespaces]]
@@ -40,7 +42,7 @@ services = [
   { binding = "APP", service = "lme-app-staging" },
 ]
 kv_namespaces = [{ binding = "SITE_KV", id = "680838ed55344c6f8880710f94474c62" }]
-vars = { API_ORIGIN = "https://api.staging.linksmyevent.com" }
+vars = { API_ORIGIN = "https://api.staging.linksmyevent.com", TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ" }
 
 [env.production]
 name = "lme-site"
@@ -54,4 +56,4 @@ services = [
   { binding = "APP", service = "lme-app" },
 ]
 kv_namespaces = [{ binding = "SITE_KV", id = "99fdb7319f914a26bdceb382d2010135" }]
-vars = { API_ORIGIN = "https://api.linksmyevent.com" }
+vars = { API_ORIGIN = "https://api.linksmyevent.com", TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ" }

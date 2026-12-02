@@ -130,3 +130,63 @@ describe('the help form in the account', () => {
     expect(res.status).toBe(401)
   })
 })
+
+describe('the contact form without JavaScript (Task 5)', () => {
+  const form = (fields: Record<string, string>) =>
+    api.app.request(
+      'http://localhost:8787/v1/public/support',
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded', 'cf-connecting-ip': '203.0.113.9' },
+        body: new URLSearchParams(fields).toString(),
+      },
+      api.env,
+    )
+  it('goes back to the contact page, saying it was sent', async () => {
+    const res = await form({
+      name: 'Ravi',
+      email: 'ravi@example.com',
+      topic: 'other',
+      message: 'Hello there',
+    })
+    expect(res.status).toBe(303)
+    expect(res.headers.get('location')).toBe(`${SITE}/contact?sent=1`)
+  })
+  // A short code, never words: the page must not show text someone put in a link.
+  it('or with what to fix, as a short code', async () => {
+    const res = await form({ name: 'Ravi', email: 'ravi@example.com', topic: 'other', message: '' })
+    expect(res.status).toBe(303)
+    expect(res.headers.get('location')).toBe(`${SITE}/contact?error=form`)
+  })
+  it('says when the person check failed', async () => {
+    api.env.TURNSTILE_SECRET_KEY = 'secret'
+    const res = await form({ name: 'Ravi', email: 'ravi@example.com', topic: 'other', message: 'Hi' })
+    api.env.TURNSTILE_SECRET_KEY = ''
+    expect(res.headers.get('location')).toBe(`${SITE}/contact?error=check`)
+  })
+})
+
+describe('the contact page’s script (another origin)', () => {
+  const preflight = (origin: string) =>
+    api.app.request(
+      'http://localhost:8787/v1/public/support',
+      {
+        method: 'OPTIONS',
+        headers: {
+          origin,
+          'access-control-request-method': 'POST',
+          'access-control-request-headers': 'content-type',
+        },
+      },
+      api.env,
+    )
+  it('may post from the website', async () => {
+    const res = await preflight(SITE)
+    expect(res.headers.get('access-control-allow-origin')).toBe(SITE)
+    expect(res.headers.get('access-control-allow-credentials')).toBeNull()
+  })
+  it('but not from anywhere else', async () => {
+    const res = await preflight('https://evil.example')
+    expect(res.headers.get('access-control-allow-origin')).toBeNull()
+  })
+})

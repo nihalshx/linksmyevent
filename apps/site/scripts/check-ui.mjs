@@ -81,7 +81,7 @@ for (const mode of ['reduced-motion', 'gsap-blocked', 'no-js']) {
 check('no-sideways-scroll', async () => {
   const page = await browser.newPage({ viewport: { width: 320, height: 700 } })
   const all =
-    '/,/templates,/templates/celeste,/pricing,/404,/wedding-website,/wedding-website/kochi,/wedding-website/thiruvananthapuram,/engagement-invitation,/vs/printed-cards,/ideas,/reviews,/our-story,/invitation-guide'
+    '/,/templates,/templates/celeste,/pricing,/404,/wedding-website,/wedding-website/kochi,/wedding-website/thiruvananthapuram,/engagement-invitation,/vs/printed-cards,/ideas,/reviews,/our-story,/invitation-guide,/contact'
   for (const path of (process.env.PATHS ?? all).split(',')) {
     await page.goto(BASE + path, { waitUntil: 'load' })
     const sw = await page.evaluate(() => document.documentElement.scrollWidth)
@@ -320,6 +320,65 @@ check('ideas-empty', async () => {
   if (!robots?.includes('noindex')) fail('ideas-empty', 'an empty Ideas page is in Google')
   const res = await page.goto(BASE + '/ideas/not-an-article', { waitUntil: 'load' })
   if (res?.status() !== 404) fail('ideas-empty', `an unknown article answers ${res?.status()}`)
+  await page.close()
+})
+
+// The contact form (plan 2026-12-02-admin-support-and-data, Task 5). The API is stood in for here.
+check('contact', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  let posted = null
+  let answer = { status: 201, body: { ok: true, message: 'Thanks.' } }
+  await page.route('**/v1/public/support', (route) => {
+    const cors = {
+      'access-control-allow-origin': BASE,
+      'access-control-allow-methods': 'POST',
+      'access-control-allow-headers': 'content-type',
+    }
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+    posted = route.request().postDataJSON()
+    return route.fulfill({ status: answer.status, headers: cors, json: answer.body })
+  })
+  await page.goto(BASE + '/contact?topic=report', { waitUntil: 'load' })
+  for (const label of ['Your name', 'Your email', 'What it’s about', 'Your message'])
+    if (!(await page.getByLabel(label).isVisible())) fail('contact', `no field labelled "${label}"`)
+  if ((await page.getByLabel('What it’s about').inputValue()) !== 'report')
+    fail('contact', '?topic=report does not choose Report a page')
+  const send = page.getByRole('button', { name: 'Send message' })
+  const box = await send.boundingBox()
+  if (!box || box.height < 44) fail('contact', `the Send button is ${box?.height}px tall`)
+
+  await page.getByLabel('Your name').fill('Asha')
+  await page.getByLabel('Your email').fill('asha@example.com')
+  await page.getByLabel('Your message').fill('Our page shows the wrong date.')
+  answer = { status: 400, body: { error: { code: 'invalid', message: 'Please check your email address.' } } }
+  const shows = (loc) =>
+    loc.waitFor({ state: 'visible', timeout: 5000 }).then(
+      () => true,
+      () => false,
+    )
+  await send.click()
+  if (!(await shows(page.getByText('Please check your email address.'))))
+    fail('contact', 'an error from the API is not shown')
+  if ((await page.getByLabel('Your message').inputValue()) !== 'Our page shows the wrong date.')
+    fail('contact', 'the message is lost after an error')
+  answer = { status: 201, body: { ok: true, message: 'Thanks.' } }
+  await send.click()
+  if (!(await shows(page.getByRole('heading', { name: 'Thanks, we have your message' }))))
+    fail('contact', 'no thanks after sending')
+  if (posted?.topic !== 'report' || posted?.name !== 'Asha') fail('contact', 'the form sent the wrong fields')
+
+  await page.goto(BASE + '/contact?sent=1', { waitUntil: 'load' })
+  if (!(await page.getByRole('heading', { name: 'Thanks, we have your message' }).isVisible()))
+    fail('contact', '?sent=1 shows no thanks')
+  await page.goto(BASE + '/contact?error=check', { waitUntil: 'load' })
+  if (!(await page.getByText('We couldn’t check that you’re a person. Please try again.').isVisible()))
+    fail('contact', '?error=check is not explained')
+  await page.goto(BASE + '/contact?error=' + encodeURIComponent('Call +91 90000 00000 now'), {
+    waitUntil: 'load',
+  })
+  if (await page.getByText('Call +91').count()) fail('contact', 'the page shows words taken from the link')
+  if (!(await page.getByText('That didn’t send. Please try again.').isVisible()))
+    fail('contact', 'an unknown error code is not explained')
   await page.close()
 })
 

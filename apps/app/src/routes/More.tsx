@@ -227,7 +227,7 @@ export default function More() {
               tint="#FCE6CC"
               label="Help"
               hint="Write to us. Real people answer."
-              href="mailto:hello@linksmyevent.com?subject=Help%20with%20my%20page"
+              to="/more/help"
             />
           </li>
           <li>

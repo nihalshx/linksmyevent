@@ -30,6 +30,7 @@ const Look = lazy(() => import('./routes/Look'))
 const Stats = lazy(() => import('./routes/Stats'))
 const OwnDomain = lazy(() => import('./routes/OwnDomain'))
 const Helpers = lazy(() => import('./routes/Helpers'))
+const HelpForm = lazy(() => import('./routes/HelpForm'))
 const Join = lazy(() => import('./routes/Join'))
 
 const page = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>
@@ -67,6 +68,7 @@ const router = createBrowserRouter(
                 { path: '/share', element: page(<Share />) },
                 { path: '/more', element: page(<More />) },
                 { path: '/more/helpers', element: page(<Helpers />) },
+                { path: '/more/help', element: page(<HelpForm />) },
                 {
                   // Screens that change the page: not for viewers (Part 6).
                   element: <EditorOnly />,

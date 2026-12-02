@@ -2691,3 +2691,33 @@ a.domain-address {
   margin: 0 auto;
   padding-top: 24px;
 }
+
+/* Help: write to us (build roadmap Part 7). */
+.help-topics {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.help-topics legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+.help-topics .chips {
+  flex-wrap: wrap;
+  margin-inline: 0;
+  padding: 2px 0;
+  overflow: visible;
+}
+.help-sent {
+  justify-items: start;
+}
+.help-sent-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--coming-bg);
+  color: var(--coming-ink);
+}
