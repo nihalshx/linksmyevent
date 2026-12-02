@@ -554,3 +554,42 @@ export const articles = sqliteTable('articles', {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 })
+
+// ---------------------------------------------------------------- support (build roadmap Part 7)
+
+export const SUPPORT_TOPICS = ['help', 'feedback', 'report', 'other'] as const
+export type SupportTopic = (typeof SUPPORT_TOPICS)[number]
+export const SUPPORT_STATUSES = ['open', 'waiting', 'done'] as const
+export type SupportStatus = (typeof SUPPORT_STATUSES)[number]
+
+/** A message from the website's contact form or the account's Help form, for the admin support inbox. */
+export const supportMessages = sqliteTable(
+  'support_messages',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    email: text('email').notNull(),
+    userId: text('user_id').references(() => users.id, { onDelete: 'set null' }),
+    eventId: text('event_id').references(() => events.id, { onDelete: 'set null' }),
+    topic: text('topic', { enum: SUPPORT_TOPICS }).notNull(),
+    message: text('message').notNull(),
+    status: text('status', { enum: SUPPORT_STATUSES }).notNull().default('open'),
+    source: text('source', { enum: ['website', 'account'] }).notNull(),
+    /** SHA-256 of IP + salt (website form only). Never the IP itself. */
+    ipHash: text('ip_hash'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index('support_status_idx').on(t.status, t.createdAt)],
+)
+
+/** A staff reply, sent by email (Resend). */
+export const supportReplies = sqliteTable('support_replies', {
+  id: text('id').primaryKey(),
+  messageId: text('message_id')
+    .notNull()
+    .references(() => supportMessages.id, { onDelete: 'cascade' }),
+  staffId: text('staff_id').notNull(),
+  body: text('body').notNull(),
+  createdAt: createdAt(),
+})

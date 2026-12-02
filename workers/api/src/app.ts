@@ -24,6 +24,7 @@ import { registerPublicSite } from './admin/website'
 import { registerPublicReport } from './routes/public-report'
 import { registerPublicRsvp } from './routes/public-rsvp'
 import { registerStatsRoutes } from './routes/stats'
+import { registerAccountSupport, registerPublicSupport } from './routes/support'
 import { verifyTurnstile, type VerifyTurnstile } from './turnstile'
 
 const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
@@ -104,6 +105,7 @@ export function createApp(deps: AppDeps = {}) {
   registerErrorTunnel(app)
   registerPublicRsvp(app, deps.verifyTurnstile ?? verifyTurnstile)
   registerPublicReport(app, deps.verifyTurnstile ?? verifyTurnstile)
+  registerPublicSupport(app, deps.verifyTurnstile ?? verifyTurnstile)
   registerPublicDesigns(app)
   registerPublicMake(app, deps.verifyTurnstile ?? verifyTurnstile)
   registerPublicSite(app)
@@ -140,6 +142,7 @@ export function createApp(deps: AppDeps = {}) {
   registerStatsRoutes(app, { statsFetch: deps.statsFetch })
   registerDomainRoutes(app, { fetch: deps.hostnamesFetch ?? fetch, sendEmail })
   registerHelperRoutes(app, { sendEmail })
+  registerAccountSupport(app)
   registerFeedbackRoutes(app)
   registerMediaRoutes(app)
 

@@ -73,6 +73,12 @@ name = "MAKE_LIMITER"
 namespace_id = "1003"
 simple = { limit = 60, period = 60 }
 
+# Contact form messages for the support inbox (Part 7): at most 5 a minute per IP.
+[[ratelimits]]
+name = "SUPPORT_LIMITER"
+namespace_id = "1004"
+simple = { limit = 5, period = 60 }
+
 # ---------- staging ----------
 [env.staging]
 name = "lme-api-staging"
@@ -99,6 +105,11 @@ TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ"
 name = "MAKE_LIMITER"
 namespace_id = "1003"
 simple = { limit = 60, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "SUPPORT_LIMITER"
+namespace_id = "1004"
+simple = { limit = 5, period = 60 }
 
 [[env.staging.ratelimits]]
 name = "RSVP_LIMITER"
@@ -157,6 +168,11 @@ TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ"
 name = "MAKE_LIMITER"
 namespace_id = "1003"
 simple = { limit = 60, period = 60 }
+
+[[env.production.ratelimits]]
+name = "SUPPORT_LIMITER"
+namespace_id = "1004"
+simple = { limit = 5, period = 60 }
 
 [[env.production.ratelimits]]
 name = "RSVP_LIMITER"
