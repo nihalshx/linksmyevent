@@ -19,7 +19,7 @@ import {
   type InviteRow,
 } from '@linksmyevent/db'
 import * as Sentry from '@sentry/cloudflare'
-import type { Hono } from 'hono'
+import type { Context, Hono } from 'hono'
 import { z } from 'zod'
 import type { AppEnv } from '../app'
 import { accountLink, helperInviteEmail, type SendEmail } from '../email'
@@ -85,7 +85,7 @@ const inviteView = (i: InviteRow) => ({
 export function registerHelperRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmail: SendEmail }) {
   /** Sends the join link. A failed email undoes a new invite, so the couple can simply try again. */
   async function send(
-    c: Parameters<Parameters<typeof app.post>[1]>[0],
+    c: Context<AppEnv>,
     invite: { email: string; role: 'editor' | 'viewer' },
     title: string,
     token: string,
