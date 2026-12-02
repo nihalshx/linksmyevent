@@ -1,6 +1,6 @@
 import { publishProblems, type EventContent, type Section, type SectionType } from '@linksmyevent/content'
 import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import {
   DesignCard,
   firstFreeDesign,
@@ -155,6 +155,12 @@ export default function MyPage() {
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setDesignOpen(true)}>
               Change design
             </button>
+            <Link className="design-more" to="/page/look">
+              Colours, fonts and opening
+            </Link>
+            <Link className="design-more" to="/page/settings">
+              Page settings
+            </Link>
           </div>
         </section>
 

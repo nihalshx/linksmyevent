@@ -498,16 +498,13 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     const snapshot = await loadSnapshot(c.env, eventId)
     if (!snapshot || snapshot.status !== 'live')
       return html(notFoundHtml, 404, { 'Cache-Control': 'no-store' })
-    // Back to the page the form was on (same host), else the page's own address.
+    // Back to the page on this host: linksmyevent.com/<slug> on the main domain, "/" on a page's own
+    // subdomain or domain. Not the referrer: after a wrong try the browser is on /_pass itself.
     const here = new URL(c.req.url)
-    const referer = c.req.header('referer')
-    let back = eventPageUrl(c, snapshot.slug)
-    try {
-      const from = referer ? new URL(referer) : null
-      if (from && from.origin === here.origin) back = `${from.origin}${from.pathname}`
-    } catch {
-      // keep the page's own address
-    }
+    const root = c.env.ROOT_DOMAIN.toLowerCase()
+    const host = here.hostname.toLowerCase()
+    const back =
+      host === root || host === `www.${root}` ? `${here.origin}/${snapshot.slug}` : `${here.origin}/`
     if (!snapshot.passwordHash) return c.redirect(back, 303)
     const bundle = await loadBundle(c.env, snapshot.templateId, snapshot.templateVersion)
     if (!bundle) return html(notFoundHtml, 503)

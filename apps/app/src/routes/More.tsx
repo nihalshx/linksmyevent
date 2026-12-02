@@ -117,6 +117,33 @@ export default function More() {
           </li>
           <li>
             <Row
+              icon="settings"
+              tint="#FCE6CC"
+              label="Page settings"
+              hint="Photos, password, Bigger text, Google"
+              to="/page/settings"
+            />
+          </li>
+          <li>
+            <Row
+              icon="calendar"
+              tint="#DDF0E3"
+              label="Save-the-date"
+              hint="A short page first; the full invitation later"
+              to="/page/save-the-date"
+            />
+          </li>
+          <li>
+            <Row
+              icon="designs"
+              tint="#EAE2FA"
+              label="Colours, fonts and opening"
+              hint="What your design offers"
+              to="/page/look"
+            />
+          </li>
+          <li>
+            <Row
               icon="edit"
               tint="#D7ECF0"
               label="Change my link name"

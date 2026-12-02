@@ -65,12 +65,16 @@ beforeEach(() => {
 })
 
 const get = (url: string, cookie?: string) => app.request(url, { headers: cookie ? { cookie } : {} }, env)
-const tryPassword = (password: string) =>
+const tryPassword = (password: string, at = 'http://anu-rahul.localhost:8788/_pass', referer?: string) =>
   app.request(
-    'http://anu-rahul.localhost:8788/_pass',
+    at,
     {
       method: 'POST',
-      headers: { 'content-type': 'application/x-www-form-urlencoded', 'cf-connecting-ip': '198.51.100.9' },
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        'cf-connecting-ip': '198.51.100.9',
+        ...(referer ? { referer } : {}),
+      },
       body: new URLSearchParams({ e: 'evt_anurahul0001', password }).toString(),
     },
     env,
@@ -109,6 +113,18 @@ describe('a page with a password', () => {
     // A password page stays out of search engines even when the couple let Google in.
     expect(page.headers.get('x-robots-tag')).toBe('noindex, nofollow')
     expect(html).toContain('<meta name="robots" content="noindex, nofollow">')
+  })
+
+  it('a right password after a wrong one still goes back to the page', async () => {
+    // After a wrong try the guest's browser is on /_pass, so that is the referrer.
+    const res = await tryPassword('marigold', undefined, 'http://anu-rahul.localhost:8788/_pass')
+    expect(res.status).toBe(303)
+    expect(res.headers.get('location')).toBe(`${PAGE}?pw=1`)
+  })
+
+  it('a page at linksmyevent.com/<slug> goes back to that address', async () => {
+    const res = await tryPassword('marigold', 'http://localhost:8788/_pass', 'http://localhost:8788/_pass')
+    expect(res.headers.get('location')).toBe('http://localhost:8788/anu-rahul?pw=1')
   })
 
   it('says so when the password is wrong', async () => {

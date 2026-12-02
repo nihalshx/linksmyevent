@@ -34,6 +34,8 @@ export interface EventView {
   plusOpen: boolean
   /** The design the live page shows now; it stays usable even when Plus is locked. */
   liveTemplateId: string | null
+  /** Guests are asked for a password (Part 5). The password itself is never sent to the app. */
+  hasPassword: boolean
 }
 
 export interface TemplateInfo {
