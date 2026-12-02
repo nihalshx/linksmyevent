@@ -37,6 +37,24 @@ export function registerCopyRoutes(app: Hono<AppEnv>) {
     const ws = from.workspaceId
     const source = from.draftContent as EventContent
 
+    // Only photos the page shows: the cover, the story photo and the album. The limit is checked first, so a
+    // refused copy leaves nothing behind.
+    const refs = [source.cover.photo, source.story?.photo, ...source.album.photos].filter(
+      (m): m is MediaRef => m !== undefined,
+    )
+    const rows = photos ? await mediaForEvent(db, from.id, [...new Set(refs.map((m) => m.id))]) : []
+    if (
+      rows.length &&
+      !(await isFlagOn(db, 'beta_unlimited')) &&
+      (await countWorkspaceMedia(db, ws)) + rows.length > FREE_PHOTOS
+    )
+      return apiError(
+        c,
+        403,
+        'limit_reached',
+        `The free plan holds ${FREE_PHOTOS} photos. Copy without photos.`,
+      )
+
     const content = copyContent(source, { occasion, keepDesign: design, photos: false })
     if (!design)
       content.look = { ...content.look, ...(await startingLook(db, occasion, await plusOpenFor(db, ws))) }
@@ -49,21 +67,6 @@ export function registerCopyRoutes(app: Hono<AppEnv>) {
     const event = await createEvent(db, { workspaceId: ws, slug, content })
 
     if (photos) {
-      // Only photos the page shows: the cover, the story photo and the album.
-      const refs = [source.cover.photo, source.story?.photo, ...source.album.photos].filter(
-        (m): m is MediaRef => m !== undefined,
-      )
-      const rows = await mediaForEvent(db, from.id, [...new Set(refs.map((m) => m.id))])
-      if (
-        !(await isFlagOn(db, 'beta_unlimited')) &&
-        (await countWorkspaceMedia(db, ws)) + rows.length > FREE_PHOTOS
-      )
-        return apiError(
-          c,
-          403,
-          'limit_reached',
-          `The free plan holds ${FREE_PHOTOS} photos. Copy without photos.`,
-        )
       const ids = new Map<string, string>()
       for (const m of rows) {
         const files = await Promise.all(WIDTHS.map((w) => c.env.MEDIA.get(`${m.r2Key}/${w}.webp`)))
