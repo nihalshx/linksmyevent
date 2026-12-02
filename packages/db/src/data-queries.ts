@@ -3,6 +3,7 @@ import { and, asc, count, desc, eq, gte, inArray, isNotNull, lt, or, sql } from 
 import { guestsWithReplies, listReplies } from './app-queries'
 import type { DB } from './queries'
 import * as schema from './schema'
+import { listWishes } from './wish-queries'
 
 /** "Your data" (build roadmap Part 7): the download's rows and what goes into it. */
 
@@ -108,9 +109,10 @@ export async function exportData(db: DB, userId: string) {
     : []
   const pages = []
   for (const event of events) {
-    const [{ guests }, replies, media] = await Promise.all([
+    const [{ guests }, replies, wishes, media] = await Promise.all([
       guestsWithReplies(db, event.id),
       listReplies(db, event.id),
+      listWishes(db, event.id),
       db
         .select({ id: schema.media.id, r2Key: schema.media.r2Key, mime: schema.media.mime })
         .from(schema.media)
@@ -118,7 +120,7 @@ export async function exportData(db: DB, userId: string) {
         .orderBy(asc(schema.media.createdAt))
         .all(),
     ])
-    pages.push({ event, guests, replies, media })
+    pages.push({ event, guests, replies, wishes, media })
   }
   return { user: { email: user.email, name: user.name, createdAt: user.createdAt }, pages }
 }

@@ -1,10 +1,20 @@
 import { WishInputSchema, friendlyIssues, wishesOn } from '@linksmyevent/content'
-import { addWish, createDb } from '@linksmyevent/db'
+import {
+  addWish,
+  createDb,
+  getEventForUser,
+  listWishes,
+  roleAtLeast,
+  setWishStatus,
+  wishCounts,
+} from '@linksmyevent/db'
 import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
 import type { Hono } from 'hono'
+import { z } from 'zod'
 import type { AppEnv } from '../app'
 import { apiError } from '../errors'
 import { hashIp, type VerifyTurnstile } from '../turnstile'
+import { liveSnapshotPatch, snapshotWishes } from './events'
 
 /**
  * Guests leave a wish (build roadmap Part 8, board GuestThanks). Public, through the page's own address
@@ -59,5 +69,53 @@ export function registerPublicWishes(app: Hono<AppEnv>, verify: VerifyTurnstile)
     const { primary, secondary } = snapshot.content.people
     const couple = secondary ? `${primary} and ${secondary}` : primary
     return c.json({ ok: true, message: `Thank you! ${couple} will see your wish first.` }, 201)
+  })
+}
+
+const StatusSchema = z.object({
+  status: z.enum(['shown', 'hidden'], { error: 'Choose Show it or Hide.' }),
+})
+
+/**
+ * The couple's wishes inbox (board WishesInbox): everyone on the page can read the wishes; editors choose
+ * which ones the page shows. A live page changes at once (newest 60 shown).
+ */
+export function registerWishRoutes(app: Hono<AppEnv>) {
+  app.get('/v1/events/:id/wishes', async (c) => {
+    const db = createDb(c.env.DB)
+    const row = await getEventForUser(db, c.req.param('id'), c.get('user').id, 'viewer')
+    if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
+    const [wishes, counts] = await Promise.all([listWishes(db, row.event.id), wishCounts(db, row.event.id)])
+    return c.json({
+      wishes: wishes.map((w) => ({
+        id: w.id,
+        name: w.name,
+        message: w.message,
+        status: w.status,
+        createdAt: w.createdAt.toISOString(),
+      })),
+      counts,
+    })
+  })
+
+  app.post('/v1/events/:id/wishes/:wishId', async (c) => {
+    const db = createDb(c.env.DB)
+    const row = await getEventForUser(db, c.req.param('id'), c.get('user').id, 'viewer')
+    if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
+    if (!roleAtLeast(row.role, 'editor'))
+      return apiError(
+        c,
+        403,
+        'forbidden',
+        'You can see the wishes, but only the couple can choose which show.',
+      )
+    const parsed = StatusSchema.safeParse(await c.req.json().catch(() => null))
+    if (!parsed.success) return apiError(c, 400, 'invalid', 'Choose Show it or Hide.')
+    const eventId = row.event.id
+    if (!(await setWishStatus(db, eventId, c.req.param('wishId'), parsed.data.status)))
+      return apiError(c, 404, 'not_found', 'That wish isn’t on this page.')
+    const wishes = await snapshotWishes(db, eventId)
+    await liveSnapshotPatch(c.env, eventId, (snap) => ({ ...snap, wishes }))
+    return c.json({ ok: true, counts: await wishCounts(db, eventId) })
   })
 }

@@ -69,6 +69,24 @@ beforeAll(async () => {
   await api.db
     .insert(schema.rsvpFunctionAnswers)
     .values({ rsvpId, functionId: 'fn_wedding0001', attending: true, count: 2 })
+  await api.db.insert(schema.wishes).values([
+    {
+      id: 'wsh_export00001',
+      eventId: created.event.id,
+      name: 'Lakshmi Aunty',
+      message: 'God bless, "always"',
+      status: 'shown',
+      createdAt: new Date('2027-02-15T04:30:00Z'),
+    },
+    {
+      id: 'wsh_export00002',
+      eventId: created.event.id,
+      name: '+Ravi',
+      message: 'Hi',
+      status: 'new',
+      createdAt: new Date('2027-02-15T05:00:00Z'),
+    },
+  ])
   const event = (await api.db.select().from(schema.events).all()).find((e) => e.id === created.event.id)!
   const r2Key = `media/${event.workspaceId}/${event.id}/med_photo0001`
   await api.db.insert(schema.media).values({
@@ -184,6 +202,7 @@ describe('preparing it in the background', () => {
       `${base}/page.json`,
       `${base}/guests.csv`,
       `${base}/replies.csv`,
+      `${base}/wishes.csv`,
       `${base}/photos/001.webp`,
     ])
     const page = JSON.parse(new TextDecoder().decode(fileIn(zip, `${base}/page.json`)))
@@ -204,6 +223,14 @@ describe('preparing it in the background', () => {
     expect(replies).toContain(
       `"'=HYPERLINK(""http://x"")",+919000000000,Yes,2,Veg,"See you there,\nwith love",Wedding: coming (2),`,
     )
+    const wishes = raw.decode(fileIn(zip, `${base}/wishes.csv`))
+    expect(wishes.startsWith('\uFEFF')).toBe(true)
+    expect(wishes.slice(1).split('\r\n')).toEqual([
+      'Name,Wish,Shown,Date',
+      "'+Ravi,Hi,No,2027-02-15 10:30",
+      'Lakshmi Aunty,"God bless, ""always""",Yes,2027-02-15 10:00',
+      '',
+    ])
     expect([...fileIn(zip, `${base}/photos/001.webp`)]).toEqual([1, 2, 3, 4])
 
     const mail = api.outbox.slice(before)

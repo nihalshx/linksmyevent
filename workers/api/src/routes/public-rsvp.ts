@@ -1,4 +1,4 @@
-import { RsvpSubmissionSchema, friendlyIssues, saveTheDateOf } from '@linksmyevent/content'
+import { RsvpSubmissionSchema, friendlyIssues, saveTheDateOf, thankYouOf } from '@linksmyevent/content'
 import { countRsvps, createDb, hasRsvpFromPhone, isFlagOn, saveRsvp } from '@linksmyevent/db'
 import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
 import type { Hono } from 'hono'
@@ -63,6 +63,8 @@ export function registerPublicRsvp(app: Hono<AppEnv>, verify: VerifyTurnstile) {
     if (!snapshot || snapshot.status !== 'live')
       return apiError(c, 404, 'not_found', 'This page is not taking replies.')
     const content = snapshot.content
+    // After the day the page says thank you; it wins over the save-the-date (Part 8).
+    if (thankYouOf(content).on) return apiError(c, 409, 'closed', 'Replies are closed now. Thank you!')
     // A save-the-date takes no replies; they open with the full invitation (Part 5).
     if (saveTheDateOf(content).on)
       return apiError(c, 409, 'not_open', 'Replies open with the full invitation.')

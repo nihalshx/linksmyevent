@@ -163,7 +163,10 @@ describe('public RSVP', () => {
     const live = (await env.KV.get<PublishedSnapshot>(kvKeys.published(eventId), 'json'))!
     await writeSnapshot(env.KV, {
       ...live,
-      content: { ...live.content, saveTheDate: { on: true, scratch: true, photoStrip: true, countdown: true } },
+      content: {
+        ...live.content,
+        saveTheDate: { on: true, scratch: true, photoStrip: true, countdown: true },
+      },
     })
     try {
       const res = await reply({ name: 'Lakshmi', attending: 'yes', functions: [] })
@@ -198,5 +201,41 @@ describe('public RSVP', () => {
         .status,
     ).toBe(200)
     await db.update(schema.featureFlags).set({ enabled: true })
+  })
+})
+
+describe('after the day', () => {
+  const setPage = (content: Record<string, unknown>) =>
+    writeSnapshot(env.KV, {
+      eventId,
+      workspaceId: 'wsp_x',
+      slug: 'priya-rahul',
+      status: 'live',
+      content: content as PublishedSnapshot['content'],
+      templateId: 'deluxe',
+      templateVersion: '1.0.0',
+      plan: 'free',
+      publishedAt: new Date().toISOString(),
+    })
+  const no = { name: 'Lakshmi Iyer', attending: 'no' }
+  const std = { on: true, scratch: true, photoStrip: true, countdown: true }
+
+  it('closes replies while the thank-you page is on, even with the save-the-date on too', async () => {
+    const before = (await rsvpSummary(db, eventId)).replies
+    await setPage({ ...wedding, thankYou: { on: true } })
+    const res = await reply(no)
+    expect(res.status).toBe(409)
+    expect(await res.json()).toEqual({
+      error: { code: 'closed', message: 'Replies are closed now. Thank you!' },
+    })
+    await setPage({ ...wedding, thankYou: { on: true }, saveTheDate: std })
+    expect(((await (await reply(no)).json()) as any).error.code).toBe('closed')
+    expect((await rsvpSummary(db, eventId)).replies).toEqual(before)
+  })
+
+  it('takes replies again after switching back', async () => {
+    await setPage({ ...wedding, thankYou: { on: false } })
+    expect((await reply(no)).status).toBe(200)
+    await setPage(wedding)
   })
 })

@@ -37,6 +37,7 @@ import {
   setEventPassword,
   setEventSlug,
   setEventStatus,
+  shownWishes,
   type DB,
 } from '@linksmyevent/db'
 import {
@@ -162,6 +163,11 @@ export async function liveSnapshotPatch(
   if (!snap || snap.status !== 'live') return false
   await writeSnapshot(env.KV, { ...patch(snap), publishedAt: new Date().toISOString() })
   return true
+}
+
+/** The wishes a live page shows: the newest 60 the couple chose to show. */
+export async function snapshotWishes(db: DB, eventId: string) {
+  return (await shownWishes(db, eventId, 60)).map((w) => ({ name: w.name, message: w.message }))
 }
 
 /** A page as the app sees it, with whether Plus designs are open to it and which design is live. */
@@ -448,6 +454,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       plan,
       publishedAt: now.toISOString(),
       ...(row.event.passwordHash ? { passwordHash: row.event.passwordHash } : {}),
+      wishes: await snapshotWishes(db, row.event.id),
     })
     await setEventStatus(db, row.event.id, 'live', now)
     await checkForScamWords(db, row.event.id, content)

@@ -92,6 +92,19 @@ function repliesCsv(page: Page) {
   ])
 }
 
+function wishesCsv(page: Page) {
+  const zone = page.event.draftContent.timeZone ?? 'Asia/Kolkata'
+  return toCsv([
+    ['Name', 'Wish', 'Shown', 'Date'],
+    ...page.wishes.map((w) => [
+      w.name,
+      w.message,
+      w.status === 'shown' ? 'Yes' : 'No',
+      localTime(w.createdAt, zone),
+    ]),
+  ])
+}
+
 function readme(data: ExportData, now: Date) {
   const day = new Intl.DateTimeFormat('en-IN', { dateStyle: 'long', timeZone: 'Asia/Kolkata' }).format(now)
   const lines = ['Your Linksmyevent data', '', `Prepared on ${day} for ${data.user.email}.`, '']
@@ -103,6 +116,7 @@ function readme(data: ExportData, now: Date) {
       '- page.json: everything on your page (words, functions, places, settings), as data.',
       '- guests.csv: your guest list. It opens in Excel or Google Sheets.',
       '- replies.csv: every reply from your guests.',
+      '- wishes.csv: the wishes guests left on your page.',
       '- photos/: your photos.',
     )
   lines.push(
@@ -151,6 +165,7 @@ export async function buildExport(env: Env, exportId: string, now = new Date()) 
       await zip.add(`${base}/page.json`, text(JSON.stringify(json, null, 2)))
       await zip.add(`${base}/guests.csv`, text(guestsCsv(page)))
       await zip.add(`${base}/replies.csv`, text(repliesCsv(page)))
+      await zip.add(`${base}/wishes.csv`, text(wishesCsv(page)))
       let n = 0
       for (const m of page.media) {
         const photo = await env.MEDIA.get(`${m.r2Key}/1600.webp`)

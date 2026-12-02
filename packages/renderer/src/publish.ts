@@ -17,6 +17,8 @@ export interface PublishedSnapshot {
   publishedAt: string
   /** The page password's hash (Part 5). Read by the page server only; never part of content. */
   passwordHash?: string
+  /** The wishes the couple chose to show, newest first (Part 8; at most 60). Plain text: the page escapes it. */
+  wishes?: { name: string; message: string }[]
 }
 
 export const kvKeys = {
