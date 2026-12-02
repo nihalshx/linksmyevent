@@ -26,6 +26,7 @@ import { IMPORT_MAP } from './security'
 import { renderSaveTheDate } from './save-the-date'
 import { SHARED_CSS } from './shared-css'
 
+import { lookAnims, lookCss, lookFontQuery, readLook } from './look'
 /** What the host (render worker, app preview, starter kit) tells the renderer about this request. */
 export interface RenderRuntime {
   eventId: string
@@ -228,7 +229,12 @@ export function headHtml(
   const own = bundle.manifest.fontQuery
     ? bundle.manifest.fontQuery
     : bundle.manifest.fonts.map((f) => `family=${f.replace(/ /g, '+')}`).join('&')
-  const fonts = [own, choice?.query].filter(Boolean).join('&')
+  // The studio's look (build roadmap Part 8): its fonts give way to a font the couple chose.
+  const look = readLook(bundle)
+  const lookFonts = look && !choice ? lookFontQuery(look) : ''
+  const fonts = [own, choice?.query, lookFonts].filter(Boolean).join('&')
+  const lookStyle = look ? lookCss(look, { fonts: !choice }) : ''
+  const anims = look ? lookAnims(look) : []
   const vars = [...Object.entries(palette.vars), ...Object.entries(choice?.vars ?? {})]
     .map(([k, v]) => `${k}:${v}`)
     .join(';')
@@ -266,6 +272,10 @@ export function headHtml(
       : '',
     `<style>:root{${vars}}\n${bundle.files['styles.css'] ?? ''}</style>`,
     `<style id="lme-shared">${SHARED_CSS}</style>`,
+    lookStyle ? `<style id="lme-look">${lookStyle}</style>` : '',
+    anims.length
+      ? `<script type="application/json" id="lme-look-anim">${JSON.stringify(anims).replace(/</g, '\\u003c')}</script>`
+      : '',
     // Opening animation: cover the page until the script starts the preset. If the script never
     // runs, the cover lifts by itself after 2.5 s, so the page is never stuck hidden.
     intro ? `<style>${INTRO_COVER_CSS}</style>` : '',

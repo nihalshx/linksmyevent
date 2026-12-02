@@ -9,6 +9,7 @@ import { downloadName, photoIndexForSrc } from './photos'
 import { scratchedShare } from './scratch'
 import { replyBlocked } from './reply-mode'
 import { rsvpAnswers, type FunctionChoice } from './rsvp-answers'
+import { lookAnimAttrs } from './look'
 
 interface Runtime {
   eventId: string
@@ -65,6 +66,13 @@ import('@linksmyevent/motion')
   .then(({ animate, prefersReducedMotion, scan }) => {
     if (intro && !prefersReducedMotion()) animate(document.body, intro)
     document.body.classList.add('lme-ready')
+    // The design's look animations (Part 8) become data-anim attributes before the presets run.
+    for (const a of lookAnimAttrs(document.getElementById('lme-look-anim')?.textContent ?? ''))
+      document.querySelectorAll<HTMLElement>(`[data-part="${a.part}"]`).forEach((el) => {
+        el.dataset.anim = a.anim
+        el.dataset.animDelay = a.delay
+        el.dataset.animStrength = a.strength
+      })
     scan()
   })
   .catch((error: unknown) => {

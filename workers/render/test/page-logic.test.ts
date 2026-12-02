@@ -5,6 +5,7 @@ import { replyBlocked } from '../runtime/reply-mode'
 import { easyKey, nextEasy } from '../runtime/easy'
 import { downloadName, photoIndexForSrc } from '../runtime/photos'
 import { scratchedShare } from '../runtime/scratch'
+import { lookAnimAttrs } from '../runtime/look'
 
 describe('rsvpAnswers (Coming / Can’t come for each function)', () => {
   it('sends the functions a guest is coming to', () => {
@@ -107,5 +108,20 @@ describe('scratch card (save-the-date)', () => {
     expect(scratchedShare(pixels([255, 255, 255, 255]))).toBe(0)
     expect(scratchedShare(pixels([0, 0, 255, 255]))).toBe(0.5)
     expect(scratchedShare(new Uint8ClampedArray(0))).toBe(0)
+  })
+})
+
+describe('lookAnimAttrs (the design’s look animations, Part 8)', () => {
+  it('turns the look’s list into data-anim attributes per part', () => {
+    expect(
+      lookAnimAttrs('[{"part":"names","preset":"rise-by-word","delay":0.4,"strength":"gentle"}]'),
+    ).toEqual([{ part: 'names', anim: 'rise-by-word', delay: '0.4', strength: 'gentle' }])
+  })
+  it('ignores anything it doesn’t know', () => {
+    expect(lookAnimAttrs('nonsense')).toEqual([])
+    expect(lookAnimAttrs('{"part":"names"}')).toEqual([])
+    expect(lookAnimAttrs('[{"part":"names","preset":"evil","delay":0,"strength":"normal"}]')).toEqual([])
+    expect(lookAnimAttrs('[{"part":"x\\"]","preset":"float","delay":0,"strength":"normal"}]')).toEqual([])
+    expect(lookAnimAttrs('[{"part":"names","preset":"float","delay":"1;x","strength":"loud"}]')).toEqual([])
   })
 })
