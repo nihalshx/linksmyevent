@@ -93,9 +93,19 @@ the payment section make last"). Ten parts, in order:
    real couples, celebrations, the promise, pricing with the offer, questions, words for search, the gallery
    with address filters, the design page's screen stepper and the 404. Publishing the website now stores the
    names of the pictures it uses (captions and alt text). Tests: `check-ui` (42 checks), `pnpm e2e:website`.
-4. **Next: Part 4, try first** (write its step plan first).
-   Try first, sign in only to go live.
-5. Page features: page settings (album, password, bigger text, Google), save-the-date, look, stats.
+4. ~~Try first, sign in only to go live~~ (done 2 Dec 2026, `2026-12-02-try-first.md`): `/account/make` asks
+   what, names, functions, when and where, design and colours with no account; the draft stays in the browser
+   (`localStorage`) and the real design is drawn beside it (phones: "See my page") by
+   `POST /v1/public/make/preview`, which stores nothing. Turnstile is checked once for a 30-minute pass, and the
+   `MAKE_LIMITER` rate limit (namespace 1003, 60 a minute per connection) is in the wrangler files for every
+   environment, so nothing is needed from the owner. "Make my page live" asks for sign-in, the draft becomes the
+   page (`POST /v1/events/from-draft`), then the link and going live. A Plus design while Plus is locked gets the
+   plan choice: "Go live free with Simple" now, or "See Plus plans" (it becomes payment in Part 9). Every
+   function starts on the main day's time and place; the go-live screen says so. The website's "Use it", "Try it
+   with your names" and "Start free" open `/account/make`; the paid plans still sign in with `?plan=`. Tests:
+   `pnpm e2e:try-first`, `check-ui` (`start-free`).
+5. **Next: Part 5, page features** (write its step plan first).
+   Page settings (album, password, bigger text, Google), save-the-date, look, stats.
 6. Sharing and team: own domain, helpers.
 7. More website pages and admin: occasion, city, comparison, blog, reviews, our story, guide, support, your data.
 8. Grow: studio visual editor, design team, thank-you page, wishes, music, reply emails, copy, history, ZIP.

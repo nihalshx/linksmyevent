@@ -1,7 +1,7 @@
 /**
- * The marketing site sends every "Start free" / "Use it" button to app/signup (with ?design= or
- * ?plan=). Sign-in and sign-up are the same screen, so /signup must land on it and keep the
- * query, never on the crash screen. Needs only the couple app running (dev or preview):
+ * Old links and the paid plans' buttons go to /account/signup (with ?design= or ?plan=); "Start free" and
+ * "Use it" now open /account/make (try first). Sign-in and sign-up are the same screen, so /signup must land
+ * on it and keep the query, never on the crash screen. Needs only the couple app running (dev or preview):
  *   APP_URL=http://localhost:5173/account node e2e/signup-link.mjs
  */
 import { chromium } from 'playwright'

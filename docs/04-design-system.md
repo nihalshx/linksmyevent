@@ -88,7 +88,9 @@ with the home page under 512 KB.
 | --- | --- |
 | Sign in (Google, email code) | Built (new look) |
 | Email code entry | Built (new look) |
-| Choose your link name | To design |
+| Make a page without an account (`/make`: what, names, functions, when and where, design, colours; the real page beside it on computers, "See my page" on phones; boards MakePage, MakePagePhone) | Built (2 Dec 2026) |
+| After sign-in: choose your link, ready to go live (the plan choice for a locked Plus design) | Built (2 Dec 2026) |
+| Choose your link name | Built (setup and try first) |
 | What are you celebrating? | Built (new look) |
 | Names + functions (with Google Maps link field) | Designed |
 | Pick a design | Designed |

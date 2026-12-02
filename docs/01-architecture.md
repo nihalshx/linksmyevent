@@ -41,6 +41,17 @@ Publishing (API) writes the new snapshot to KV and purges the cached URLs for th
 - Insert into `rsvps` + `rsvp_function_answers`. The same phone number updates the earlier reply; the couple's guest list matches replies to guests by phone.
 - Return a thank-you message the template shows.
 
+## Request flow: trying a page before signing in
+
+`/account/make` keeps the visitor's draft in their browser only. The account calls three public routes, which
+answer only the account's origin (CORS, and other origins' writes get 403):
+- `GET /v1/public/make/designs`: the published designs with their colours.
+- `POST /v1/public/make/pass`: one Turnstile check gives a signed pass for 30 minutes (HMAC with the auth secret).
+- `POST /v1/public/make/preview` `{ pass, draft }`: the draft (schema `MakeDraftSchema` in `packages/content`)
+  drawn by the real renderer; `no-store`, `noindex`, nothing written to D1, KV or R2, and the draft is never logged.
+Both POST routes share the `MAKE_LIMITER` rate limit per IP. After sign-in, `POST /v1/events/from-draft` turns the
+draft into the account's page (`draftToContent`); the Plus lock applies when it goes live, as for any page.
+
 ## The couple's account (linksmyevent.com/account)
 
 - One responsive website (owner, 30 Nov 2026): the React SPA is built for `/account/` and served by its own
