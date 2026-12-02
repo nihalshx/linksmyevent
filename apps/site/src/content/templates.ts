@@ -32,6 +32,8 @@ export interface TemplateCard {
   tier: 'free' | 'premium'
   /** Shows a New badge on its card and leads "Just added" in the header (build roadmap Part 3). */
   isNew: boolean
+  /** Has an opening moment before its cover (Céleste's envelope), drawn in components/covers/<id>-opening.html. */
+  opening: boolean
   /** What the design draws, for "Shows …" on its card: the first word capitalised, in the page's order. */
   shows: readonly string[]
   ornament: Ornament
@@ -67,6 +69,7 @@ export const templates: readonly TemplateCard[] = [
     occasions: ['wedding', 'engagement', 'anniversary'],
     tier: 'premium',
     isNew: true,
+    opening: true,
     shows: ['countdown', 'functions', 'map', 'replies', 'photos'],
     ornament: 'none',
     cover: 'celeste',
@@ -97,6 +100,7 @@ export const templates: readonly TemplateCard[] = [
     occasions: ['wedding', 'engagement', 'birthday', 'baby_shower', 'anniversary', 'festive', 'other'],
     tier: 'free',
     isNew: false,
+    opening: false,
     shows: ['countdown', 'functions', 'map', 'replies', 'photos'],
     ornament: 'none',
     cover: 'simple',

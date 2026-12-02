@@ -16,18 +16,22 @@ interface Props {
   loopOpening?: boolean
   /** How wide the cover draws, for picking the 300 or 600 px picture (default 180px). */
   sizes?: string
+  /** Draw only the opening (a design page's first screen). */
+  openingOnly?: boolean
 }
 /** Each new design adds its cover here: import cover from './covers/<id>.html?raw'. */
 const covers: Record<CoverId, string> = { celeste, simple }
 /** Openings drawn for the looping cards (board SaasHome2: Céleste's envelope, then its cover). */
 const openings: Partial<Record<CoverId, string>> = { celeste: celesteOpening }
-const { id, loopOpening = false, sizes } = Astro.props
+const { id, loopOpening = false, sizes, openingOnly = false } = Astro.props
 const opening = loopOpening ? openings[id] : undefined
 const html = covers[id] ?? ''
 const cover = sizes ? html.replace('sizes="180px"', `sizes="${sizes}"`) : html
 ---
 
-{opening ? (
+{openingOnly && openings[id] ? (
+  <div class="cover" data-cover set:html={openings[id]} />
+) : opening ? (
   <div class="cover cover-loop" data-cover>
     <div class="cv-a" set:html={opening} />
     <div class="cv-b" set:html={cover} />

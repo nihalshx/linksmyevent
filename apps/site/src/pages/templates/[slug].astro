@@ -4,10 +4,11 @@
  * cover, "Try it live" (the real design with a sample couple, loaded only on tap), what's inside, questions,
  * more designs. The words live in content/site.ts (designPage) and content/templates.ts.
  */
-import DesignCard from '../../components/DesignCard.astro'
+import DesignTile from '../../components/DesignTile.astro'
 import Faq from '../../components/Faq.astro'
 import RealPhone from '../../components/RealPhone.astro'
 import TemplateCover from '../../components/TemplateCover.astro'
+import SampleScreens from '../../components/home/SampleScreens.astro'
 import { site } from '../../content/site'
 import { designPath, relatedDesigns, templates, useItUrl, type TemplateCard } from '../../content/templates'
 import Base from '../../layouts/Base.astro'
@@ -34,6 +35,26 @@ const list = words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at
 const madeFor = w.madeFor.replace('{occasions}', everything ? w.everyOccasion : list)
 const kind = everything ? 'celebration' : t.tag.toLowerCase()
 const demo = `/_demo/${t.id}`
+// The screens the arrows step through: the opening (if the design has one), the real cover, then functions,
+// the reply and photos drawn in the design's own colours and type. The last three can be switched off.
+const sc = w.screens
+const screens = [
+  ...(t.opening ? [{ id: 'opening', name: sc.opening, optional: false }] : []),
+  { id: 'cover', name: sc.cover, optional: false },
+  { id: 'functions', name: sc.functions, optional: true },
+  { id: 'reply', name: sc.reply, optional: true },
+  { id: 'photos', name: sc.photos, optional: true },
+] as const
+const lookVars = [
+  `--sc-bg:${t.look.bg}`,
+  `--sc-ink:${t.look.ink}`,
+  `--sc-accent:${t.look.accent}`,
+  `--sc-line:${t.look.soft}`,
+  `--sc-card:color-mix(in srgb, ${t.look.bg} 70%, #ffffff)`,
+  `--sc-muted:color-mix(in srgb, ${t.look.ink} 72%, ${t.look.bg})`,
+  `--sc-font:${t.look.display === 'serif' ? 'var(--font-accent)' : 'var(--font-sans)'}`,
+].join(';')
+const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'
 const faq = [...w.faq, { q: name(w.priceQuestion), a: name(plus ? w.price.plus : w.price.free) }]
 const crumbs = [
   { name: w.crumbs.home, path: '/' },
@@ -66,12 +87,65 @@ const crumbs = [
 
   <section class="container hero">
     <div class="stage" style={`--tint:${t.tint}`}>
-      <div class="shot" data-live-phone>
+      <div class="shot" data-live-phone data-steps>
         <RealPhone kind="front" width={300} bg={t.look.bg} fg={t.look.ink} interactive priority>
           <div class="screen" data-live-screen>
-            <TemplateCover id={t.cover} />
+            <div
+              class="steps-screen"
+              role="img"
+              aria-label={screens[0].name}
+              data-steps-screen
+              style={lookVars}
+            >
+              {screens.map((x, i) => (
+                <div class="step-screen" data-step-screen={x.id} hidden={i !== 0}>
+                  {x.id === 'opening' && <TemplateCover id={t.cover} openingOnly />}
+                  {x.id === 'cover' && <TemplateCover id={t.cover} />}
+                  {x.id === 'functions' && <SampleScreens screens={['functions']} />}
+                  {x.id === 'reply' && <SampleScreens screens={['reply']} />}
+                  {x.id === 'photos' && <SampleScreens screens={['photos']} />}
+                </div>
+              ))}
+            </div>
           </div>
         </RealPhone>
+        <button type="button" class="arrow prev" aria-label={w.previous} data-step-prev>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+            <path
+              d="M15 5l-7 7 7 7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+        <button type="button" class="arrow next" aria-label={w.next} data-step-next>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+            <path
+              d="M9 5l7 7-7 7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+      <div class="thumbs" role="group" aria-label={w.screensLabel}>
+        {screens.map((x, i) => (
+          <button
+            type="button"
+            class="thumb"
+            aria-label={x.name}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+            data-step-thumb={x.id}
+          >
+            {x.name}
+          </button>
+        ))}
       </div>
       <div class="live-actions">
         <button
@@ -115,6 +189,18 @@ const crumbs = [
         <a class="btn btn-primary btn-lg" href={useItUrl(t)}>
           {w.use}
         </a>
+        <button
+          type="button"
+          class="btn btn-secondary btn-lg save"
+          aria-label={`Save ${t.name}`}
+          aria-pressed="false"
+          data-heart={t.id}
+        >
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+            <path d={heart} stroke="#C2410C" stroke-width="1.8" stroke-linejoin="round" />
+          </svg>
+          {w.save}
+        </button>
         <a class="btn btn-ghost btn-lg" href="/templates">
           {w.allDesigns}
         </a>
@@ -131,6 +217,30 @@ const crumbs = [
     </ul>
   </section>
 
+  <section class="container sections" aria-labelledby="sections-h">
+    <h2 id="sections-h">{w.sectionsHeading}</h2>
+    <p class="note">{w.sectionsNote}</p>
+    <ul role="list">
+      {screens
+        .filter((x) => x.optional)
+        .map((x) => (
+          <li>
+            <span>{x.name}</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked="true"
+              aria-label={`${w.show} ${x.name}`}
+              class="sw"
+              data-step-switch={x.id}
+            >
+              <span />
+            </button>
+          </li>
+        ))}
+    </ul>
+  </section>
+
   <Faq id="design-questions" heading={name(w.questions)} items={faq} />
 
   {relatedDesigns(t).length > 0 && (
@@ -138,7 +248,7 @@ const crumbs = [
       <h2 id="related-h">{w.related}</h2>
       <div class="gallery">
         {relatedDesigns(t).map((r) => (
-          <DesignCard template={r} />
+          <DesignTile template={r} />
         ))}
       </div>
     </section>
@@ -147,10 +257,147 @@ const crumbs = [
 
 <script>
   import { initTryLive } from '../../scripts/try-live'
+  import { initSteps } from '../../scripts/design-steps'
+  import { initHearts } from '../../scripts/hearts'
   initTryLive()
+  initSteps()
+  initHearts()
 </script>
 
 <style>
+  .shot {
+    position: relative;
+  }
+  .steps-screen,
+  .step-screen {
+    position: absolute;
+    inset: 0;
+  }
+  .step-screen[hidden] {
+    display: none;
+  }
+  .arrow {
+    position: absolute;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    border-radius: 50%;
+    border: 1px solid #e6ddd6;
+    background: var(--white);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(35, 24, 21, 0.1);
+  }
+  .prev {
+    left: 4px;
+  }
+  .next {
+    right: 4px;
+  }
+  .thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 16px;
+  }
+  .thumb {
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1.5px solid #e6ddd6;
+    background: var(--white);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .thumb[aria-pressed='true'] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--white);
+  }
+  .thumb[hidden] {
+    display: none;
+  }
+  /* Once the real design plays in the phone, the arrows and screens step aside. */
+  .stage:global(.is-live) .arrow,
+  .stage:global(.is-live) .thumbs {
+    display: none;
+  }
+  .save :global(path) {
+    fill: none;
+  }
+  .save[aria-pressed='true'] :global(path) {
+    fill: #c2410c;
+  }
+  .sections {
+    padding-bottom: clamp(32px, 5vw, 56px);
+  }
+  .sections h2 {
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.25rem);
+  }
+  .sections .note {
+    margin: 8px 0 0;
+    color: var(--muted);
+  }
+  .sections ul {
+    display: grid;
+    gap: 8px;
+    max-width: 520px;
+    margin: 18px 0 0;
+    padding: 0;
+  }
+  .sections li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 56px;
+    padding: 0 12px 0 16px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--white);
+    font-weight: 600;
+  }
+  .sw {
+    position: relative;
+    flex: none;
+    width: 50px;
+    height: 30px;
+    border: 0;
+    border-radius: 999px;
+    background: #d9cfc8;
+    cursor: pointer;
+    transition: background-color 0.25s ease;
+  }
+  .sw span {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--white);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    transition: transform 0.25s ease;
+  }
+  .sw[aria-checked='true'] {
+    background: var(--switch-on);
+  }
+  .sw[aria-checked='true'] span {
+    transform: translateX(20px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sw,
+    .sw span {
+      transition: none;
+    }
+  }
   .crumbs ol {
     display: flex;
     flex-wrap: wrap;

@@ -1,17 +1,22 @@
 ---
-import DesignCard from '../components/DesignCard.astro'
+import DesignTile from '../components/DesignTile.astro'
 import { site } from '../content/site'
-import { occasionFilters, templates } from '../content/templates'
+import { occasionFilters, templates, type TemplateCard } from '../content/templates'
 import Base from '../layouts/Base.astro'
 import { liveOffer } from '@linksmyevent/content'
 import { env } from 'cloudflare:workers'
 import { loadSettings, type SiteKv } from '../lib/settings'
+import { organization } from '../lib/schema-org'
 
-// Rendered on request: its search title and the offer come from admin (build roadmap Part 3).
+/**
+ * The designs gallery (boards DesignsGallery and DesignsGalleryMobile, round 3): the real designs as the same
+ * cards as the home page, filtered by occasion, by plan (Free or Plus) and by the ones this visitor saved.
+ * The filters read and write the address (?occasion=wedding&tier=plus), and the page applies the address
+ * itself, so a link from the header's menu opens already filtered, even without JavaScript.
+ */
 export const prerender = false
 const { settings, offers, preview } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
 const offer = liveOffer(offers, new Date())
-import { organization } from '../lib/schema-org'
 
 const p = site.templatesPage
 const count = (id: string) =>
@@ -19,6 +24,14 @@ const count = (id: string) =>
 const countText = (n: number) => (n === 1 ? p.countOne : p.count.replace('{n}', String(n)))
 /** Only occasions that have a design get a filter, so nobody picks one and finds nothing. */
 const filters = occasionFilters.filter((f) => f.id === 'all' || count(f.id) > 0)
+const asked = Astro.url.searchParams
+const occasion = filters.find((f) => f.id === asked.get('occasion'))?.id ?? 'all'
+const tier = p.tiers.find((x) => x.id === asked.get('tier'))?.id ?? 'all'
+const matches = (t: TemplateCard) =>
+  (occasion === 'all' || t.occasions.some((o) => o === occasion)) &&
+  (tier === 'all' || (tier === 'plus') === (t.tier === 'premium'))
+const shown = templates.filter(matches).length
+if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
 ---
 
 <Base
@@ -47,44 +60,80 @@ const filters = occasionFilters.filter((f) => f.id === 'all' || count(f.id) > 0)
       </div>
     </section>
   ) : (
-    <>
-      <div class="filters-wrap">
-        {/* Radio inputs filter the designs without JavaScript; they must come before .chips and .gallery. */}
-        {filters.map((f, i) => (
-          <input
-            class="sr-only"
-            type="radio"
-            name="occasion"
-            id={`f-${f.id}`}
-            value={f.id}
-            checked={i === 0}
-            data-filter
-            data-n={count(f.id)}
-          />
-        ))}
-        <div class="container chips" role="group" aria-label="Show designs for">
+    <div class="container body" data-gallery-root>
+      <div class="filters">
+        <fieldset class="chips" data-occasion-chips>
+          <legend class="sr-only">{p.occasionLabel}</legend>
           {filters.map((f) => (
-            <label for={`f-${f.id}`}>
-              {f.label}
-              <span>{count(f.id)}</span>
-            </label>
+            <>
+              <input
+                class="sr-only"
+                type="radio"
+                name="occasion"
+                id={`f-${f.id}`}
+                value={f.id}
+                checked={f.id === occasion}
+              />
+              <label for={`f-${f.id}`}>
+                {f.label}
+                <span>{count(f.id)}</span>
+              </label>
+            </>
           ))}
-        </div>
-        <p class="container count" aria-live="polite" data-count data-one={p.countOne} data-many={p.count}>
-          {countText(templates.length)}
-        </p>
-        <div class="container gallery">
-          {templates.map((t) => (
-            <DesignCard template={t} heading="h2" />
-          ))}
+        </fieldset>
+        <div class="row2">
+          <fieldset class="chips small" data-tier-chips>
+            <legend class="sr-only">{p.tierLabel}</legend>
+            {p.tiers.map((x) => (
+              <>
+                <input
+                  class="sr-only"
+                  type="radio"
+                  name="tier"
+                  id={`t-${x.id}`}
+                  value={x.id}
+                  checked={x.id === tier}
+                />
+                <label for={`t-${x.id}`}>{x.label}</label>
+              </>
+            ))}
+          </fieldset>
+          <label class="saved">
+            <input class="sr-only" type="checkbox" data-saved-only />
+            <span class="saved-chip">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24">
+                <path
+                  d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"
+                  fill="#C2410C"
+                />
+              </svg>
+              {p.saved}
+            </span>
+          </label>
         </div>
       </div>
-    </>
+      <p class="count" aria-live="polite" data-count data-one={p.countOne} data-many={p.count}>
+        {countText(shown)}
+      </p>
+      <div class="grid" data-gallery>
+        {templates.map((t, i) => (
+          <DesignTile template={t} hidden={!matches(t)} priority={i === templates.findIndex(matches)} />
+        ))}
+      </div>
+      <p class="none" data-gallery-empty hidden={shown > 0}>
+        {p.none}{' '}
+        <a href="/templates" data-show-all>
+          {p.showAll}
+        </a>
+      </p>
+    </div>
   )}
 </Base>
 
 <script>
   import { initGallery } from '../scripts/templates'
+  import { initHearts } from '../scripts/hearts'
+  initHearts()
   initGallery()
 </script>
 
@@ -116,110 +165,94 @@ const filters = occasionFilters.filter((f) => f.id === 'all' || count(f.id) > 0)
   }
   .intro {
     padding-top: clamp(40px, 6vw, 72px);
-    text-align: center;
   }
   h1 {
-    font-size: clamp(2.5rem, 1.4rem + 4.4vw, 4.5rem);
+    max-width: 12em;
+    font-size: clamp(2.5rem, 1.4rem + 4.4vw, 4.25rem);
     line-height: 1.04;
+    font-weight: 500;
+    letter-spacing: -0.045em;
   }
   .intro p {
-    max-width: 32em;
-    margin: 16px auto 0;
+    max-width: 680px;
+    margin: 14px 0 0;
     font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem);
     color: var(--muted);
+  }
+  .body {
+    padding-bottom: clamp(64px, 9vw, 112px);
+  }
+  .filters {
+    display: grid;
+    gap: 10px;
+    margin-top: 28px;
   }
   .chips {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     gap: 8px;
-    margin-top: 36px;
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
-  .chips label {
+  .chips label,
+  .saved-chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 46px;
-    padding: 0 18px;
+    min-height: 44px;
+    padding: 0 16px;
     border-radius: 999px;
     border: 1.5px solid #e6ddd6;
     background: var(--white);
-    font-size: var(--fs-sm);
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
-    transition:
-      background-color 0.2s,
-      color 0.2s,
-      border-color 0.2s;
   }
-  .chips span {
-    font-weight: 500;
-    opacity: 0.75;
-  }
-  .count {
-    margin-top: 22px;
-    font-size: var(--fs-sm);
+  .chips label span {
     color: var(--muted);
+    font-weight: 500;
   }
-  .gallery {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-    margin-top: 12px;
-    padding-bottom: clamp(64px, 8vw, 96px);
-  }
-  @media (max-width: 1023px) {
-    .gallery {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 559px) {
-    .chips {
-      flex-wrap: nowrap;
-      justify-content: flex-start;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 4px;
-    }
-    .chips label {
-      flex: none;
-      min-height: 44px;
-      padding: 0 16px;
-    }
-    .gallery {
-      gap: 10px;
-      padding-inline: 14px;
-    }
-  }
-  /* checked chip + keyboard focus ring on its label */
-  #f-all:checked ~ .chips label[for='f-all'],
-  #f-wedding:checked ~ .chips label[for='f-wedding'],
-  #f-engagement:checked ~ .chips label[for='f-engagement'],
-  #f-birthday:checked ~ .chips label[for='f-birthday'],
-  #f-festive:checked ~ .chips label[for='f-festive'],
-  #f-baby_shower:checked ~ .chips label[for='f-baby_shower'],
-  #f-anniversary:checked ~ .chips label[for='f-anniversary'] {
-    background: var(--ink);
+  .chips input:checked + label,
+  .saved input:checked + .saved-chip {
     border-color: var(--ink);
+    background: var(--ink);
     color: var(--white);
   }
-  #f-all:focus-visible ~ .chips label[for='f-all'],
-  #f-wedding:focus-visible ~ .chips label[for='f-wedding'],
-  #f-engagement:focus-visible ~ .chips label[for='f-engagement'],
-  #f-birthday:focus-visible ~ .chips label[for='f-birthday'],
-  #f-festive:focus-visible ~ .chips label[for='f-festive'],
-  #f-baby_shower:focus-visible ~ .chips label[for='f-baby_shower'],
-  #f-anniversary:focus-visible ~ .chips label[for='f-anniversary'] {
+  .chips input:checked + label span {
+    color: #e9ddd5;
+  }
+  .chips input:focus-visible + label,
+  .saved input:focus-visible + .saved-chip {
     outline: 2px solid var(--ink);
     outline-offset: 3px;
   }
-  /* filtering */
-  #f-wedding:checked ~ .gallery :global(.design-card:not([data-occasions~='wedding'])),
-  #f-engagement:checked ~ .gallery :global(.design-card:not([data-occasions~='engagement'])),
-  #f-birthday:checked ~ .gallery :global(.design-card:not([data-occasions~='birthday'])),
-  #f-festive:checked ~ .gallery :global(.design-card:not([data-occasions~='festive'])),
-  #f-baby_shower:checked ~ .gallery :global(.design-card:not([data-occasions~='baby_shower'])),
-  #f-anniversary:checked ~ .gallery :global(.design-card:not([data-occasions~='anniversary'])) {
+  .row2 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .count {
+    margin: 22px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 22px;
+    margin-top: 16px;
+  }
+  .none {
+    margin: 20px 0 0;
+    color: var(--muted);
+  }
+  .none[hidden] {
     display: none;
+  }
+  .none a {
+    font-weight: 600;
+    color: var(--ink);
   }
 </style>

@@ -7,16 +7,14 @@
  */
 import type { HomeSection } from '@linksmyevent/content'
 import { site } from '../../content/site'
-import { designPath, showsLine, templates } from '../../content/templates'
-import RealPhone from '../RealPhone.astro'
-import TemplateCover from '../TemplateCover.astro'
+import { templates } from '../../content/templates'
+import DesignTile from '../DesignTile.astro'
 
 interface Props {
   section: HomeSection
 }
 const w = Astro.props.section.words
 const s = site.showcase
-const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'
 ---
 
 <section id="designs" class="designs" aria-labelledby="designs-title">
@@ -49,46 +47,7 @@ const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 1
   <div class="container">
     <div class="cards">
       {templates.map((t) => (
-        <article
-          class:list={['card', { 'for-wedding': t.occasions.includes('wedding') }]}
-          data-design-card={t.id}
-          data-reveal
-        >
-          <button
-            type="button"
-            class="heart"
-            aria-label={`Save ${t.name}`}
-            aria-pressed="false"
-            data-heart={t.id}
-          >
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
-              <path d={heart} stroke="#C2410C" stroke-width="1.8" stroke-linejoin="round" />
-            </svg>
-          </button>
-          <a class="link" href={designPath(t)}>
-            <span class="stage" style={`--tint:${t.tint}`}>
-              {t.isNew && <span class="tag t-new">New</span>}
-              <span class="ph" data-live-phone>
-                <RealPhone kind="front" width={136} bg={t.look.bg} fg={t.look.ink}>
-                  <TemplateCover id={t.cover} loopOpening sizes="140px" />
-                </RealPhone>
-              </span>
-              <span class="flat" aria-hidden="true">
-                <span class="flat-in">
-                  <TemplateCover id={t.cover} sizes="140px" />
-                </span>
-              </span>
-            </span>
-            <span class="title">
-              <span class="name">{t.name}</span>
-              {t.tier === 'premium' && <span class="tag t-plus">{s.premium}</span>}
-            </span>
-            <span class="line">{t.blurb}</span>
-            <span class="shows" data-shows>
-              {showsLine(t)}
-            </span>
-          </a>
-        </article>
+        <DesignTile template={t} reveal />
       ))}
     </div>
     <p class="all">
@@ -175,7 +134,7 @@ const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 1
     outline-offset: 2px;
   }
   /* Weddings shows only designs made for weddings; Every celebration shows them all. */
-  .designs:has(#sc-weddings:checked) .card:not(.for-wedding) {
+  .designs:has(#sc-weddings:checked) :global(.card:not(.for-wedding)) {
     display: none;
   }
 
@@ -190,7 +149,7 @@ const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 1
     scroll-padding-left: 18px;
     scrollbar-width: none;
   }
-  .card {
+  .cards > :global(.card) {
     position: relative;
     flex: 0 0 min(300px, 82vw);
     scroll-snap-align: start;
@@ -207,110 +166,6 @@ const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 1
       overflow: visible;
     }
   }
-  .heart {
-    position: absolute;
-    right: 14px;
-    top: 14px;
-    z-index: 3;
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.94);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-  .heart path {
-    fill: none;
-  }
-  .heart[aria-pressed='true'] path {
-    fill: #c2410c;
-  }
-  .link {
-    display: block;
-    color: var(--ink);
-    text-decoration: none;
-  }
-  .stage {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: clamp(320px, 30vw, 360px);
-    border-radius: 28px;
-    background: var(--tint);
-    overflow: hidden;
-  }
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .t-new {
-    position: absolute;
-    left: 16px;
-    top: 16px;
-    z-index: 2;
-    background: var(--ink);
-    color: var(--white);
-  }
-  .t-plus {
-    background: var(--lilac);
-    color: #4b2c86;
-  }
-  .ph {
-    position: relative;
-    z-index: 1;
-    margin-right: 18px;
-  }
-  .flat {
-    display: block;
-    width: 104px;
-    padding: 8px;
-    border-radius: 10px;
-    background: var(--white);
-    box-shadow: 0 16px 30px rgba(35, 24, 21, 0.16);
-    transform: translateY(16px);
-  }
-  .flat-in {
-    position: relative;
-    display: block;
-    aspect-ratio: 393 / 852;
-    overflow: hidden;
-    border-radius: 6px;
-  }
-  .title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 14px;
-  }
-  .name {
-    font-size: 21px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-  .line {
-    display: block;
-    margin-top: 4px;
-    font-size: 15px;
-    color: var(--muted);
-  }
-  .shows {
-    display: block;
-    margin-top: 6px;
-    font-size: 13px;
-    color: #6e625b;
-  }
-  .link:hover .name {
-    color: var(--primary);
-  }
   .all {
     margin: clamp(24px, 3vw, 40px) 0 0;
     text-align: center;
@@ -324,13 +179,5 @@ const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 1
   }
   .btn-ghost-line:hover {
     border-color: var(--ink);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .stage :global(.phone) {
-      transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-    }
-    .link:hover .stage :global(.phone) {
-      transform: translateY(-8px) rotate(-1.5deg);
-    }
   }
 </style>
