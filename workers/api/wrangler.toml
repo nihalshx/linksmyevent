@@ -1,6 +1,7 @@
 # Linksmyevent API (api.linksmyevent.com)
 # Secrets (wrangler secret put): BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
-# RESEND_API_KEY, TURNSTILE_SECRET_KEY, IP_HASH_SALT, STAFF_SECRET_KEY, SENTRY_DSN. Locally: copy .dev.vars.example to .dev.vars.
+# RESEND_API_KEY, TURNSTILE_SECRET_KEY, IP_HASH_SALT, STAFF_SECRET_KEY, SENTRY_DSN, CF_ANALYTICS_TOKEN (page
+# stats: an API token with "Account Analytics: Read"). Locally: copy .dev.vars.example to .dev.vars.
 # Top level = local dev. IDs below are placeholders: replace with the real IDs from
 # `wrangler d1 create`, `wrangler kv namespace create`, `wrangler r2 bucket create`.
 name = "lme-api-dev"
@@ -19,6 +20,8 @@ RENDER_ORIGIN = "http://localhost:8788"
 EVENT_URL = "http://{slug}.localhost:8788/"
 COOKIE_DOMAIN = ""
 TURNSTILE_SITE_KEY = ""
+CF_ACCOUNT_ID = "049ca5c0be8332339c8d855199f81fe2"
+VISITS_DATASET = "lme_visits_dev"
 
 [[d1_databases]]
 binding = "DB"
@@ -81,6 +84,8 @@ ACCESS_AUD = "8de84d868f470298a4998ad17ad357147b08580c8c990aaaf9241b9767224abe" 
 API_ORIGIN = "https://api.staging.linksmyevent.com"
 RENDER_ORIGIN = "https://staging.linksmyevent.com"
 EVENT_URL = "https://staging.linksmyevent.com/{slug}"
+CF_ACCOUNT_ID = "049ca5c0be8332339c8d855199f81fe2"
+VISITS_DATASET = "lme_visits_staging"
 COOKIE_DOMAIN = ".staging.linksmyevent.com"
 TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ"
 
@@ -135,6 +140,8 @@ ACCESS_AUD = "c99891d5eae110cb73a581b779323555d4e2d10dd0fe3f09b164849a388e0641" 
 API_ORIGIN = "https://api.linksmyevent.com"
 RENDER_ORIGIN = "https://linksmyevent.com"
 EVENT_URL = "https://{slug}.linksmyevent.com/"
+CF_ACCOUNT_ID = "049ca5c0be8332339c8d855199f81fe2"
+VISITS_DATASET = "lme_visits"
 COOKIE_DOMAIN = ".linksmyevent.com"
 TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ"
 

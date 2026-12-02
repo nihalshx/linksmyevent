@@ -117,6 +117,15 @@ export default function More() {
           </li>
           <li>
             <Row
+              icon="overview"
+              tint="#D7ECF0"
+              label="Page stats"
+              hint="Visits, people and replies"
+              to="/page/stats"
+            />
+          </li>
+          <li>
+            <Row
               icon="settings"
               tint="#FCE6CC"
               label="Page settings"

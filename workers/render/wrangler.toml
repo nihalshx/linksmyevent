@@ -45,6 +45,11 @@ enabled = true
 crons = ["*/10 * * * *"]
 
 # Error reports from guests' phones (POST /_err): at most 20 per minute per IP.
+# Page stats: one data point per guest page view (Workers Analytics Engine).
+[[analytics_engine_datasets]]
+binding = "VISITS"
+dataset = "lme_visits_dev"
+
 # Page password tries (POST /_pass): at most 10 per minute per IP and page.
 [[ratelimits]]
 name = "PASS_LIMITER"
@@ -67,6 +72,11 @@ workers_dev = false
 # "dev" here and a deploy could serve guests stale page HTML for up to a day.
 [env.staging.version_metadata]
 binding = "CF_VERSION_METADATA"
+
+# Page stats: one data point per guest page view (Workers Analytics Engine).
+[[env.staging.analytics_engine_datasets]]
+binding = "VISITS"
+dataset = "lme_visits_staging"
 
 # Page password tries (POST /_pass): at most 10 per minute per IP and page.
 [[env.staging.ratelimits]]
@@ -110,6 +120,11 @@ routes = [{ pattern = "*.linksmyevent.com/*", zone_name = "linksmyevent.com" }]
 # "dev" here and a deploy could serve guests stale page HTML for up to a day.
 [env.production.version_metadata]
 binding = "CF_VERSION_METADATA"
+
+# Page stats: one data point per guest page view (Workers Analytics Engine).
+[[env.production.analytics_engine_datasets]]
+binding = "VISITS"
+dataset = "lme_visits"
 
 # Page password tries (POST /_pass): at most 10 per minute per IP and page.
 [[env.production.ratelimits]]

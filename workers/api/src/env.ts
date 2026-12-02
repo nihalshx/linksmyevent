@@ -48,4 +48,10 @@ export interface Env {
   IP_HASH_SALT?: string
   /** Sentry project DSN. Without it, nothing is sent to Sentry. */
   SENTRY_DSN?: string
+  /** Page stats (Part 5): an API token with "Account Analytics: Read". Without it, stats say they are off. */
+  CF_ANALYTICS_TOKEN?: string
+  /** The Cloudflare account that holds the page stats dataset (public; a var). */
+  CF_ACCOUNT_ID?: string
+  /** The Analytics Engine dataset the page server writes visits to. */
+  VISITS_DATASET?: string
 }

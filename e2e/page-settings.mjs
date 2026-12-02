@@ -137,6 +137,15 @@ try {
   await fresh.locator('#functions').waitFor()
   if ((await robots(fresh)) !== 'index, follow') fail('Google is on, but the page says noindex')
   step('password off: the page opens; Google may show it')
+
+  // ---- page stats (Task 9): no Analytics token locally, so the counts say they are off ----
+  await couple.goto(`${APP}/more`)
+  await couple.getByRole('link', { name: /Page stats/ }).click()
+  await couple.getByRole('heading', { name: 'Page stats', level: 1 }).waitFor()
+  await couple.getByText('Visit counts appear here once stats are switched on for your page.').waitFor()
+  if (!(await couple.getByText('Replied', { exact: true }).count())) fail('no Replied tile')
+  await shot(couple, 'stats')
+  step('page stats: the reply rate shows; visit counts wait for the token')
 } catch (err) {
   fail(err instanceof Error ? err.message : String(err))
   for (const ctx of browser.contexts())

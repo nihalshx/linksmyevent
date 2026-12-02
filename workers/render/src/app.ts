@@ -31,6 +31,7 @@ import {
   takenDownHtml,
 } from './pages'
 import { belongsToAnotherWorker, resolveEvent } from './resolve'
+import { countVisit } from './visits'
 
 type C = Context<{ Bindings: Env }>
 
@@ -554,6 +555,14 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     const cacheKey = new Request(
       `https://render.cache/${version}/${snapshot.eventId}/${encodeURIComponent(snapshot.publishedAt)}/${encodeURIComponent(pageUrl)}`,
     )
+    // Page stats: count this guest's view, cached page or not, without slowing the page down.
+    const counting = countVisit(c.env, snapshot.eventId, c.req.raw).catch(() => {})
+    try {
+      c.executionCtx.waitUntil(counting)
+    } catch {
+      await counting // tests have no execution context
+    }
+
     const cache = typeof caches !== 'undefined' && !protectedPage ? caches.default : null
     const cached = await cache?.match(cacheKey)
     if (cached) return cached

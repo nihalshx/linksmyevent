@@ -19,6 +19,8 @@ export interface Env {
   MEDIA: R2Bucket
   /** The API worker, for RSVPs posted to /_rsvp on the event's own host (task 1.9). */
   API?: Fetcher
+  /** Page stats: one data point per guest page view (Workers Analytics Engine; Part 5). */
+  VISITS?: AnalyticsEngineDataset
   /** Page password tries (POST /_pass), per IP and page (plan 2026-12-02-page-features). */
   PASS_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> }
   /** Error reports from guests' phones (POST /_err), per IP. */

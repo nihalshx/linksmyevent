@@ -27,6 +27,7 @@ const More = lazy(() => import('./routes/More'))
 const PageSettings = lazy(() => import('./routes/PageSettings'))
 const SaveTheDate = lazy(() => import('./routes/SaveTheDate'))
 const Look = lazy(() => import('./routes/Look'))
+const Stats = lazy(() => import('./routes/Stats'))
 
 const page = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>
 
@@ -62,6 +63,7 @@ const router = createBrowserRouter(
                 { path: '/page/settings', element: page(<PageSettings />) },
                 { path: '/page/save-the-date', element: page(<SaveTheDate />) },
                 { path: '/page/look', element: page(<Look />) },
+                { path: '/page/stats', element: page(<Stats />) },
                 { path: '/page/:section', element: page(<EditSection />) },
                 { path: '/photos', element: page(<Photos />) },
                 { path: '/share', element: page(<Share />) },

@@ -21,6 +21,7 @@ import { registerPublicSiteMedia } from './admin/site-media'
 import { registerPublicSite } from './admin/website'
 import { registerPublicReport } from './routes/public-report'
 import { registerPublicRsvp } from './routes/public-rsvp'
+import { registerStatsRoutes } from './routes/stats'
 import { verifyTurnstile, type VerifyTurnstile } from './turnstile'
 
 const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
@@ -47,6 +48,8 @@ export interface AppDeps {
   verifyTurnstile?: VerifyTurnstile
   /** Used to follow Google Maps short links (tests pass a fake). */
   mapsFetch?: Fetcher
+  /** Used to read page stats from Analytics Engine's SQL API (tests pass a fake). */
+  statsFetch?: typeof fetch
   /** Used to fetch Cloudflare Access signing keys (tests pass a fake). */
   accessFetch?: typeof fetch
 }
@@ -130,6 +133,7 @@ export function createApp(deps: AppDeps = {}) {
   registerAdminRoutes(app, { accessFetch: deps.accessFetch, sendEmail })
   registerEventRoutes(app, { sendEmail })
   registerGuestRoutes(app)
+  registerStatsRoutes(app, { statsFetch: deps.statsFetch })
   registerFeedbackRoutes(app)
   registerMediaRoutes(app)
 
