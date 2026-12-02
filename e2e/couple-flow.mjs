@@ -293,16 +293,15 @@ try {
 
   // ---- 1.16 Photos ----
   await page.getByRole('navigation', { name: 'Your account' }).getByRole('link', { name: 'Photos' }).click()
-  await page.setInputFiles('input[type=file]', PHOTO)
-  await page.waitForSelector('.photo img')
-  await page.waitForSelector('.photo-badge:has-text("Cover")')
+  await page.setInputFiles('.spot[data-spot="cover"] input[type=file]', PHOTO)
+  await page.waitForSelector('.spot[data-spot="cover"] img')
   await shot(page, '11-photos')
   await look(page, 'photos')
   const photoLook = await page.evaluate(() => {
-    const p = document.querySelector('.photo')
+    const p = document.querySelector('.spot-frame')
     return {
       radius: p ? parseFloat(getComputedStyle(p).borderTopLeftRadius) : 0,
-      note: document.body.innerText.includes('Guests can look, not upload.'),
+      note: document.body.innerText.includes('Only you and your helpers can add them.'),
     }
   })
   if (photoLook.radius < 18 || !photoLook.note) fail(`photos: ${JSON.stringify(photoLook)}`)

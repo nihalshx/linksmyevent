@@ -32,8 +32,8 @@ try {
   await makePage(couple, 'Wedding', ['Anu', 'Rahul'], '2027-02-14', 'Wedding')
   const pageUrl = await couple.locator('.link-url').getAttribute('href')
   await couple.goto(`${APP}/photos`)
-  await couple.setInputFiles('input[type=file]', PHOTO)
-  await couple.waitForSelector('.photo img')
+  await couple.setInputFiles('.spot[data-spot="gallery-1"] input[type=file]', PHOTO)
+  await couple.waitForSelector('.spot[data-spot="gallery-1"] img')
   await couple.goto(`${APP}/page`)
   await couple.getByRole('button', { name: 'Publish changes' }).click()
   await couple

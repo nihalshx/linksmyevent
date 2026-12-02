@@ -1,22 +1,28 @@
-import { newId } from '@linksmyevent/content'
-import {
-  addMedia,
-  countWorkspaceMedia,
-  createDb,
-  deleteMedia,
-  getEventForUser,
-  getMedia,
-  isFlagOn,
-} from '@linksmyevent/db'
+import { newId, photosByUse, spotCount, type EventContent, type MediaRef } from '@linksmyevent/content'
+import { addMedia, createDb, deleteMedia, getEventForUser, getMedia, listEventMedia } from '@linksmyevent/db'
+import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
 import type { Hono } from 'hono'
 import type { AppEnv } from '../app'
+import { designOf } from '../designs'
 import { apiError } from '../errors'
 import { verifyMedia } from '../signed'
 
 const SIZES = [400, 800, 1600] as const
 const MAX_FILE = 8 * 1024 * 1024
 const MAX_TOTAL = 15 * 1024 * 1024 // docs/01-architecture.md: max 15 MB
-export const FREE_PHOTOS = 100
+/** No page holds more than this, whatever its content says (the roomiest design shows 26). */
+export const PAGE_PHOTO_CAP = 40
+/** An upload that has not reached the page after this long never will: its file is cleared away. */
+const UPLOAD_WAIT_MS = 10 * 60 * 1000
+
+const photoRefs = (content: EventContent | undefined) =>
+  content
+    ? [content.cover.photo, content.story?.photo, ...content.album.photos].filter(
+        (m): m is MediaRef => m !== undefined,
+      )
+    : []
+const roomLine = (n: number) =>
+  n === 0 ? 'shows no photos' : `has room for ${n === 1 ? '1 photo' : `${n} photos`}`
 
 /** Check what a file really is from its first bytes, not from what the browser says. */
 function sniff(bytes: Uint8Array): 'image/webp' | 'image/jpeg' | null {
@@ -37,14 +43,40 @@ export function registerMediaRoutes(app: Hono<AppEnv>) {
     const row = await getEventForUser(db, c.req.param('id'), c.get('user').id, 'editor')
     if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
     const ws = row.event.workspaceId
-    if (!(await isFlagOn(db, 'beta_unlimited')) && (await countWorkspaceMedia(db, ws)) >= FREE_PHOTOS) {
+    // Photos follow the design (Part 8d): a page holds as many as its design shows, on every plan. Photos a
+    // design with less room is keeping stay, and do not take a spot.
+    const draft = row.event.draftContent
+    const design = await designOf(c.env, db, draft.look.templateId)
+    const live = await c.env.KV.get<PublishedSnapshot>(kvKeys.published(row.event.id), 'json')
+    const onPage = new Set(photoRefs(draft).map((m) => m.id))
+    const inUse = new Set([...onPage, ...photoRefs(live?.content).map((m) => m.id)])
+    const stored = await listEventMedia(db, row.event.id)
+    const cutoff = Date.now() - UPLOAD_WAIT_MS
+    const lost = stored.filter((m) => !inUse.has(m.id) && m.createdAt.getTime() < cutoff)
+    for (const m of lost) {
+      await c.env.MEDIA.delete(SIZES.map((size) => `${m.r2Key}/${size}.webp`))
+      await deleteMedia(db, row.event.id, m.id)
+    }
+    const held = stored.length - lost.length
+    // Uploaded a moment ago and not yet placed: each is on its way to a spot.
+    const onTheWay = stored.filter((m) => !inUse.has(m.id) && m.createdAt.getTime() >= cutoff).length
+    const room = spotCount(design.photoSpots)
+    if (photosByUse(draft, design.photoSpots).shown.length + onTheWay >= room)
       return apiError(
         c,
         403,
         'limit_reached',
-        `The free plan holds ${FREE_PHOTOS} photos. Delete some or upgrade.`,
+        room === 0
+          ? `Your design, ${design.name}, shows no photos. Pick a design with photos to add one.`
+          : `Your design, ${design.name}, ${roomLine(room)}. Remove one to add another.`,
       )
-    }
+    if (held >= PAGE_PHOTO_CAP)
+      return apiError(
+        c,
+        403,
+        'limit_reached',
+        `This page already holds ${PAGE_PHOTO_CAP} photos. Remove some to add more.`,
+      )
     let form: FormData
     try {
       form = await c.req.formData()

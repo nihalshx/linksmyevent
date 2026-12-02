@@ -1,4 +1,4 @@
-import type { EventContent, MediaRef } from '@linksmyevent/content'
+import type { EventContent, MediaRef, PhotoSpots } from '@linksmyevent/content'
 
 export type Role = 'owner' | 'editor' | 'viewer'
 
@@ -36,6 +36,9 @@ export interface EventView {
   liveTemplateId: string | null
   /** Guests are asked for a password (Part 5). The password itself is never sent to the app. */
   hasPassword: boolean
+  /** The design's name and how many photos it shows: photos follow the design (Part 8d). */
+  designName: string
+  photoSpots: PhotoSpots
 }
 
 export interface TemplateInfo {
@@ -54,6 +57,8 @@ export interface TemplateInfo {
   isNew?: boolean
   /** What the design shows, in plain words. */
   shows?: string[] | null
+  /** How many photos the design shows (Part 8d). */
+  photoSpots?: PhotoSpots
 }
 
 export type GuestStatus = 'coming' | 'not_coming' | 'maybe' | 'waiting'

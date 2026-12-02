@@ -30,47 +30,15 @@ import { formatWhen } from '../lib/time'
 
 type Set = (fn: (c: EventContent) => void) => void
 
-function PhotoPicker({
-  eventId,
-  content,
-  value,
-  onChange,
-}: {
-  eventId: string
-  content: EventContent
-  value?: MediaRef
-  onChange: (m?: MediaRef) => void
-}) {
-  const photos = content.album.photos
-  if (!photos.length) {
-    return (
-      <p className="small muted">
-        No photos yet. <Link to="/photos">Add photos</Link> first, then pick one here.
-      </p>
-    )
-  }
+/** Photos are added in the Photos tab, one per spot the design has (Part 8d); here is what the spot holds. */
+function PhotoNote({ eventId, value, name }: { eventId: string; value?: MediaRef; name: string }) {
   return (
-    <div className="pick-photos" role="radiogroup" aria-label="Choose a photo">
-      <button
-        type="button"
-        role="radio"
-        aria-checked={!value}
-        className="pick-none"
-        onClick={() => onChange(undefined)}
-      >
-        No photo
-      </button>
-      {photos.map((p) => (
-        <button
-          key={p.id}
-          type="button"
-          role="radio"
-          aria-checked={value?.id === p.id}
-          onClick={() => onChange(p)}
-        >
-          <img src={mediaUrl(eventId, p.id, 400)} alt={p.alt ?? 'Photo'} loading="lazy" />
-        </button>
-      ))}
+    <div className="photo-note">
+      {value && <img src={mediaUrl(eventId, value.id, 400)} alt={value.alt ?? name} loading="lazy" />}
+      <p className="small muted">
+        {value ? 'Change or remove it in ' : 'Add it in '}
+        <Link to="/photos">Photos</Link>.
+      </p>
     </div>
   )
 }
@@ -261,12 +229,7 @@ function SectionForm({
             maxLength={80}
           />
           <Field label="Cover photo">
-            <PhotoPicker
-              eventId={eventId}
-              content={draft}
-              value={draft.cover.photo}
-              onChange={(m) => set((c) => (c.cover.photo = m))}
-            />
+            <PhotoNote eventId={eventId} value={draft.cover.photo} name="Cover photo" />
           </Field>
         </div>
       )
@@ -305,12 +268,7 @@ function SectionForm({
             maxLength={3000}
           />
           <Field label="Photo (optional)">
-            <PhotoPicker
-              eventId={eventId}
-              content={draft}
-              value={draft.story?.photo}
-              onChange={(m) => set((c) => c.story && (c.story.photo = m))}
-            />
+            <PhotoNote eventId={eventId} value={draft.story?.photo} name="Our story" />
           </Field>
         </div>
       )
@@ -384,11 +342,11 @@ function SectionForm({
         <div className="stack">
           <p className="muted">
             {draft.album.photos.length
-              ? `${draft.album.photos.length} photos in your album.`
-              : 'Your album is empty, so this section is hidden.'}
+              ? 'Your gallery photos are on the page.'
+              : 'Your gallery is empty, so this section is hidden.'}
           </p>
           <Link className="btn btn-secondary" to="/photos">
-            <Icon name="photos" /> Add or arrange photos
+            <Icon name="photos" /> Add or remove photos
           </Link>
         </div>
       )

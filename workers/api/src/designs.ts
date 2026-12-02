@@ -1,4 +1,5 @@
-import { createDb, listAllTemplates, setTemplateShows, type DB } from '@linksmyevent/db'
+import { DEFAULT_PHOTO_SPOTS, type PhotoSpots } from '@linksmyevent/content'
+import { createDb, getPublishedTemplate, listAllTemplates, setTemplateShows, type DB } from '@linksmyevent/db'
 import { designShows, sectionsShown } from '@linksmyevent/renderer'
 import type { Env } from './env'
 import { loadBundle } from './routes/events'
@@ -21,17 +22,35 @@ export async function showsFor(
   return shows
 }
 
+/**
+ * The design a page wears, by name, and how many photos it shows (build roadmap Part 8d). A design that is no
+ * longer published reads as Simple, the same fallback the preview uses.
+ */
+export async function designOf(
+  env: Env,
+  db: DB,
+  templateId: string,
+): Promise<{ name: string; photoSpots: PhotoSpots }> {
+  const template = (await getPublishedTemplate(db, templateId)) ?? (await getPublishedTemplate(db, 'starter'))
+  const bundle = template?.version ? await loadBundle(env, template.id, template.version) : null
+  return {
+    name: template?.name ?? 'Simple',
+    photoSpots: bundle?.manifest.photoSpots ?? DEFAULT_PHOTO_SPOTS,
+  }
+}
+
 export const DESIGNS_KEY = 'site:designs'
 
 /** The website's copy of each published design's New badge and what it shows (KV site:designs). */
 export async function writeDesignMeta(env: Env) {
   const db = createDb(env.DB)
-  const meta: Record<string, { newUntil: string | null; shows: string[] | null }> = {}
+  const meta: Record<string, { newUntil: string | null; shows: string[] | null; photoSpots: PhotoSpots }> = {}
   for (const t of await listAllTemplates(db)) {
     if (t.status !== 'published') continue
     meta[t.slug] = {
       newUntil: t.newUntil,
       shows: await showsFor(env, db, { ...t, version: t.currentVersion }),
+      photoSpots: (await designOf(env, db, t.slug)).photoSpots,
     }
   }
   await env.KV.put(DESIGNS_KEY, JSON.stringify(meta))

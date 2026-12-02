@@ -112,8 +112,8 @@ try {
 
   // ---- download all photos ----
   await tab(couple, 'Photos')
-  await couple.setInputFiles('input[type=file]', PHOTO)
-  await couple.waitForSelector('.photo img')
+  await couple.setInputFiles('.spot[data-spot="cover"] input[type=file]', PHOTO)
+  await couple.waitForSelector('.spot[data-spot="cover"] img')
   await couple.getByRole('button', { name: 'Email me the link' }).click()
   await couple
     .getByText(/On its way to .+@example\.com\. The link works for 7 days\./)

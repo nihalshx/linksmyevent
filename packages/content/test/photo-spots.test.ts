@@ -6,9 +6,13 @@ import {
   EventContentSchema,
   PhotoSpotsSchema,
   fitToSpots,
+  photoInSpot,
+  photoUsed,
+  setSpotPhoto,
   photosByUse,
   spotCount,
   spotList,
+  type EventContent,
   type MediaRef,
 } from '../src'
 
@@ -81,5 +85,42 @@ describe('photo spots: photos follow the design', () => {
     expect(stored.cover.photo?.id).toBe(photo(100).id)
     const none = fitToSpots(stored, { cover: false, story: false, gallery: 0 })
     expect(photosByUse(none, DEFAULT_PHOTO_SPOTS).shown).toEqual([])
+  })
+
+  it('reads and changes the photo in one spot', () => {
+    const c = structuredClone(withPhotos(2))
+    expect(photoInSpot(c, 'cover')?.id).toBe(photo(100).id)
+    expect(photoInSpot(c, 'story')?.id).toBe(photo(101).id)
+    expect(photoInSpot(c, 'gallery-2')?.id).toBe(photo(1).id)
+    expect(photoInSpot(c, 'gallery-3')).toBeUndefined()
+    // An empty gallery spot takes the next place in the gallery.
+    setSpotPhoto(c, 'gallery-4', photo(9))
+    expect(c.album.photos.map((p) => p.id)).toEqual([photo(0), photo(1), photo(9)].map((p) => p.id))
+    // Taking one out lets the next photo move up, so a kept photo comes back into view.
+    setSpotPhoto(c, 'gallery-1', undefined)
+    expect(photoInSpot(c, 'gallery-1')?.id).toBe(photo(1).id)
+    setSpotPhoto(c, 'cover', undefined)
+    expect(c.cover.photo).toBeUndefined()
+    expect(c.cover.tagline).toBe(wedding.cover.tagline)
+    setSpotPhoto(c, 'story', photo(7))
+    expect(c.story?.photo?.id).toBe(photo(7).id)
+    expect(c.story?.text).toBe('We met in Kochi.')
+  })
+
+  it('leaves the story spot alone until the story has words (the story needs them)', () => {
+    const c = structuredClone(withPhotos(0))
+    delete (c as EventContent).story
+    setSpotPhoto(c, 'story', photo(7))
+    expect(c.story).toBeUndefined()
+    expect(EventContentSchema.safeParse(c).success).toBe(true)
+  })
+
+  it('knows whether a photo is still on the page somewhere', () => {
+    const c = structuredClone(withPhotos(2))
+    c.cover.photo = c.album.photos[0]!
+    setSpotPhoto(c, 'cover', undefined)
+    expect(photoUsed(c, photo(0).id)).toBe(true)
+    setSpotPhoto(c, 'gallery-1', undefined)
+    expect(photoUsed(c, photo(0).id)).toBe(false)
   })
 })

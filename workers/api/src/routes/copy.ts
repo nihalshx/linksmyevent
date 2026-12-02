@@ -2,11 +2,9 @@ import { CopyPageSchema, copyContent, newId, type EventContent, type MediaRef } 
 import {
   addMedia,
   copyGuests,
-  countWorkspaceMedia,
   createDb,
   createEvent,
   getEventForUser,
-  isFlagOn,
   mediaForEvent,
   saveDraft,
 } from '@linksmyevent/db'
@@ -14,7 +12,6 @@ import type { Hono } from 'hono'
 import type { AppEnv } from '../app'
 import { apiError } from '../errors'
 import { eventView, firstFreeSlug, plusOpenFor, startingLook } from './events'
-import { FREE_PHOTOS } from './media'
 
 const WIDTHS = [400, 800, 1600] as const
 
@@ -40,23 +37,11 @@ export function registerCopyRoutes(app: Hono<AppEnv>) {
     const ws = from.workspaceId
     const source = from.draftContent as EventContent
 
-    // Only photos the page shows: the cover, the story photo and the album. The limit is checked first, so a
-    // refused copy leaves nothing behind.
+    // Only photos the page shows: the cover, the story photo and the album. Photos a design is keeping come too.
     const refs = [source.cover.photo, source.story?.photo, ...source.album.photos].filter(
       (m): m is MediaRef => m !== undefined,
     )
     const rows = photos ? await mediaForEvent(db, from.id, [...new Set(refs.map((m) => m.id))]) : []
-    if (
-      rows.length &&
-      !(await isFlagOn(db, 'beta_unlimited')) &&
-      (await countWorkspaceMedia(db, ws)) + rows.length > FREE_PHOTOS
-    )
-      return apiError(
-        c,
-        403,
-        'limit_reached',
-        `The free plan holds ${FREE_PHOTOS} photos. Copy without photos.`,
-      )
 
     const content = copyContent(source, { occasion, keepDesign: design, photos: false })
     if (!design)

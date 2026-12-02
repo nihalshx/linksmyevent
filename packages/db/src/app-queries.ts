@@ -473,13 +473,13 @@ export async function deleteMedia(db: DB, eventId: string, mediaId: string) {
   await db.delete(schema.media).where(and(eq(schema.media.id, mediaId), eq(schema.media.eventId, eventId)))
 }
 
-export async function countWorkspaceMedia(db: DB, workspaceId: string) {
-  const row = await db
-    .select({ n: sql<number>`count(*)` })
+/** Every photo stored for a page: the upload rule counts them against the design's room (Part 8d). */
+export async function listEventMedia(db: DB, eventId: string) {
+  return db
+    .select({ id: schema.media.id, r2Key: schema.media.r2Key, createdAt: schema.media.createdAt })
     .from(schema.media)
-    .where(eq(schema.media.workspaceId, workspaceId))
-    .get()
-  return Number(row?.n ?? 0)
+    .where(eq(schema.media.eventId, eventId))
+    .all()
 }
 
 // ---------------------------------------------------------------- beta feedback (task 1.25)

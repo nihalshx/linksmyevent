@@ -60,3 +60,43 @@ export function fitToSpots<C extends EventContent>(content: C, s: PhotoSpots): C
     album: { ...content.album, photos: content.album.photos.slice(0, s.gallery) },
   }
 }
+
+const galleryIndex = (key: string) => {
+  const m = /^gallery-(\d+)$/.exec(key)
+  return m ? Number(m[1]) - 1 : -1
+}
+
+/** The photo in one spot (`cover`, `story`, `gallery-1` …), if it has one. */
+export function photoInSpot(content: EventContent, key: string): MediaRef | undefined {
+  if (key === 'cover') return content.cover.photo
+  if (key === 'story') return content.story?.photo
+  return content.album.photos[galleryIndex(key)]
+}
+
+/**
+ * Put a photo in a spot, or take it out (`undefined`). Changes the content it is given, as the editor's drafts
+ * do. A new gallery photo takes the next place; taking one out moves the rest up. The story's photo waits until
+ * the story has words, because a story is not saved without them.
+ */
+export function setSpotPhoto(content: EventContent, key: string, photo: MediaRef | undefined): void {
+  if (key === 'cover') {
+    if (photo) content.cover.photo = photo
+    else delete content.cover.photo
+  } else if (key === 'story') {
+    if (!content.story) return
+    if (photo) content.story.photo = photo
+    else delete content.story.photo
+  } else {
+    const i = galleryIndex(key)
+    if (i < 0) return
+    if (!photo) content.album.photos.splice(i, 1)
+    else if (i < content.album.photos.length) content.album.photos[i] = photo
+    else content.album.photos.push(photo)
+  }
+}
+
+/** Whether any part of the page still uses this photo (its file can go when none does). */
+export const photoUsed = (content: EventContent, id: string) =>
+  content.cover.photo?.id === id ||
+  content.story?.photo?.id === id ||
+  content.album.photos.some((p) => p.id === id)

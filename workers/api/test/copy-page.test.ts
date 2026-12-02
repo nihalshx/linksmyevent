@@ -132,28 +132,6 @@ describe('copy a page', () => {
     expect(rows.map((r) => r.id).sort()).toEqual([...ids].sort())
   })
 
-  it('on the free plan, a copy with too many photos is refused and leaves nothing behind', async () => {
-    await api.d1.prepare("UPDATE feature_flags SET enabled = 0 WHERE key = 'beta_unlimited'").run()
-    const now = new Date().toISOString()
-    await api.d1
-      .prepare(
-        `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 99)
-         INSERT INTO media (id, workspace_id, r2_key, width, height, bytes, mime, created_at)
-         SELECT printf('med_filler%06d', i), ?, 'x', 1, 1, 1, 'image/webp', ? FROM n`,
-      )
-      .bind(workspaceId, now)
-      .run()
-    const count = async () =>
-      (await api.d1.prepare('SELECT count(*) AS n FROM events').first<{ n: number }>())!.n
-    const before = await count()
-    const res = await copy({ photos: true })
-    expect(res.status).toBe(403)
-    expect((await json(res)).error.message).toBe('The free plan holds 100 photos. Copy without photos.')
-    expect(await count()).toBe(before)
-    await api.d1.prepare("DELETE FROM media WHERE id LIKE 'med_filler%'").run()
-    await api.d1.prepare("UPDATE feature_flags SET enabled = 1 WHERE key = 'beta_unlimited'").run()
-  })
-
   it('starts with the occasion’s design when asked', async () => {
     const { event } = await json(await copy({ design: false, guests: false }))
     expect(event.content.look.templateId).toBe('starter')

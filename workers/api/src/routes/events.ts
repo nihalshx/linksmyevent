@@ -1,4 +1,5 @@
 import {
+  DEFAULT_PHOTO_SPOTS,
   DEFAULT_LOOK,
   EventContentSchema,
   OCCASIONS,
@@ -58,7 +59,7 @@ import type { Context, Hono } from 'hono'
 import { accountLink, pageLiveEmail, type SendEmail } from '../email'
 import { z } from 'zod'
 import type { AppEnv } from '../app'
-import { showsFor } from '../designs'
+import { designOf, showsFor } from '../designs'
 import type { Env } from '../env'
 import { apiError } from '../errors'
 import { previewExpiry, signMedia } from '../signed'
@@ -183,7 +184,11 @@ export async function eventView(
   row: NonNullable<Awaited<ReturnType<typeof getEventForUser>>>,
 ) {
   const e = row.event
+  const design = await designOf(env, db, e.draftContent.look.templateId)
   return {
+    // The design's name and its photo spots: the Photos tab shows one tile per spot (Part 8d).
+    designName: design.name,
+    photoSpots: design.photoSpots,
     plusOpen: await plusOpenFor(db, e.workspaceId),
     // Whether guests are asked for a password. The hash itself never leaves the server.
     hasPassword: Boolean(e.passwordHash),
@@ -606,6 +611,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
           // Build roadmap Part 7: the New badge admin sets, and what the design shows.
           isNew: isNewDesign(t.newUntil, today),
           shows: await showsFor(c.env, db, { slug: t.id, ...t }),
+          photoSpots: bundle.manifest.photoSpots ?? DEFAULT_PHOTO_SPOTS,
         }
       }),
     )

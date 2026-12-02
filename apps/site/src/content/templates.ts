@@ -36,6 +36,8 @@ export interface TemplateCard {
   opening: boolean
   /** What the design draws, for "Shows …" on its card: the first word capitalised, in the page's order. */
   shows: readonly string[]
+  /** How many photos the design shows: its photoSpots in template.json (Part 8d). "photos" in `shows` says it. */
+  photos: number
   ornament: Ornament
   /** Which cover the real-phone preview draws. */
   cover: CoverId
@@ -71,6 +73,7 @@ export const templates: readonly TemplateCard[] = [
     isNew: true,
     opening: true,
     shows: ['countdown', 'functions', 'map', 'replies', 'photos'],
+    photos: 6,
     ornament: 'none',
     cover: 'celeste',
     tint: '#D6E4F2',
@@ -102,6 +105,7 @@ export const templates: readonly TemplateCard[] = [
     isNew: false,
     opening: false,
     shows: ['countdown', 'functions', 'map', 'replies', 'photos'],
+    photos: 6,
     ornament: 'none',
     cover: 'simple',
     tint: '#E5F2EC',
@@ -110,9 +114,12 @@ export const templates: readonly TemplateCard[] = [
   },
 ]
 
-/** "Shows Countdown, functions, map, replies, photos" for a design's card. */
+/** "Shows Countdown, functions, map, replies, 6 photos" for a design's card. */
 export const showsLine = (t: TemplateCard) => {
-  const [first = '', ...rest] = t.shows
+  const words = t.shows.flatMap((w) =>
+    w !== 'photos' ? [w] : t.photos === 0 ? [] : [t.photos === 1 ? '1 photo' : `${t.photos} photos`],
+  )
+  const [first = '', ...rest] = words
   return `Shows ${[first.charAt(0).toUpperCase() + first.slice(1), ...rest].join(', ')}`
 }
 

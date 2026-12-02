@@ -1,4 +1,4 @@
-import type { EventContent } from '@linksmyevent/content'
+import { spotCount, type EventContent } from '@linksmyevent/content'
 import type { EventView, TemplateInfo } from '../lib/types'
 import { SITE_URL } from '../lib/site'
 import { names } from '../lib/words'
@@ -34,6 +34,9 @@ export function PlusNotice({ name, onUseFree }: { name: string; onUseFree: () =>
     </div>
   )
 }
+
+/** "6 photos" or "No photos": how many photos a design shows (Part 8d). */
+export const photosLine = (n: number) => (n === 0 ? 'No photos' : n === 1 ? '1 photo' : `${n} photos`)
 
 /** A small drawing of a design's cover in its own colours, with the couple's names on it. */
 export function DesignCard({
@@ -92,6 +95,9 @@ export function DesignCard({
             <span className="pill pill-coming" style={{ marginLeft: 8 }}>
               New
             </span>
+          )}
+          {template.photoSpots && (
+            <span className="design-photos">{photosLine(spotCount(template.photoSpots))}</span>
           )}
         </span>
         {selected && (

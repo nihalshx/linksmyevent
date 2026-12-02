@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { assertPricesFinal, formatPrice } from '../lib/prices'
 import { site } from './site'
@@ -62,8 +64,25 @@ describe('designs (fresh start: the new designs are added as they are built)', (
 
   it('marks Céleste new and says what each design shows', () => {
     expect(templates.filter((t) => t.isNew).map((t) => t.id)).toEqual(['celeste'])
-    expect(showsLine(templateById('celeste'))).toBe('Shows Countdown, functions, map, replies, photos')
+    expect(showsLine(templateById('celeste'))).toBe('Shows Countdown, functions, map, replies, 6 photos')
     for (const t of templates) expect(t.shows.length).toBeGreaterThan(0)
+  })
+
+  it('says how many photos each design shows, as its own template.json does (Part 8d)', () => {
+    const root = join(import.meta.dirname, '../../../..')
+    const dirs: Record<string, string> = {
+      celeste: 'templates/celeste',
+      starter: 'packages/template-kit/template',
+    }
+    for (const t of templates) {
+      const manifest = JSON.parse(readFileSync(join(root, dirs[t.id]!, 'template.json'), 'utf8'))
+      const { cover, story, gallery } = manifest.photoSpots
+      expect(t.photos, t.id).toBe((cover ? 1 : 0) + (story ? 1 : 0) + gallery)
+    }
+    expect(showsLine({ ...templateById('starter'), photos: 1 })).toMatch(/, 1 photo$/)
+    expect(showsLine({ ...templateById('starter'), photos: 0 })).toBe(
+      'Shows Countdown, functions, map, replies',
+    )
   })
 
   it('refuses unknown design ids', () => {
