@@ -54,4 +54,11 @@ export interface Env {
   CF_ACCOUNT_ID?: string
   /** The Analytics Engine dataset the page server writes visits to. */
   VISITS_DATASET?: string
+  /** Own domains (Part 6): an API token with "SSL and Certificates: Edit" on the zone. Without it, adding
+   * an address says own domains aren't switched on yet. */
+  CF_SAAS_TOKEN?: string
+  /** The linksmyevent.com zone, where couples' addresses are added as custom hostnames (public; a var). */
+  CF_ZONE_ID?: string
+  /** What a couple's CNAME record points at: the zone's fallback origin, pages.linksmyevent.com. */
+  DOMAIN_TARGET?: string
 }

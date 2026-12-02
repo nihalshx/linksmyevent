@@ -129,3 +129,17 @@ export function pageLiveEmail(to: string, title: string, url: string, appUrl: st
     ],
   )
 }
+
+/** An own address went live (build roadmap Part 6). */
+export function domainLiveEmail(to: string, hostname: string, title: string): Email {
+  const url = `https://${hostname}/`
+  return noteEmail(
+    to,
+    `Your own address is live: ${hostname}`,
+    [
+      `${hostname} now opens your page “${title}”, with a secure lock.`,
+      'Your linksmyevent.com link keeps working too. Share either one.',
+    ],
+    [{ label: 'Open your page', url }],
+  )
+}

@@ -8,3 +8,5 @@ RESEND_API_KEY=
 # Leave empty in dev to skip Turnstile. Test keys: https://developers.cloudflare.com/turnstile/troubleshooting/testing/
 TURNSTILE_SECRET_KEY=
 IP_HASH_SALT=change-me
+# Own domains (Part 6). Leave empty in dev: adding an address says own domains aren't switched on yet.
+CF_SAAS_TOKEN=

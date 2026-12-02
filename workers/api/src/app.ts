@@ -10,6 +10,7 @@ import type { Env } from './env'
 import { apiError } from './errors'
 import { resolveMapsLink, type Fetcher } from './maps'
 import { registerErrorTunnel } from './ops'
+import { registerDomainRoutes } from './routes/domains'
 import { registerEventRoutes } from './routes/events'
 import { registerFeedbackRoutes } from './routes/feedback'
 import { registerGuestRoutes } from './routes/guests'
@@ -52,6 +53,8 @@ export interface AppDeps {
   statsFetch?: typeof fetch
   /** Used to fetch Cloudflare Access signing keys (tests pass a fake). */
   accessFetch?: typeof fetch
+  /** Used to call Cloudflare's custom hostnames API for own domains (tests pass a fake). */
+  hostnamesFetch?: typeof fetch
 }
 
 export function createApp(deps: AppDeps = {}) {
@@ -134,6 +137,7 @@ export function createApp(deps: AppDeps = {}) {
   registerEventRoutes(app, { sendEmail })
   registerGuestRoutes(app)
   registerStatsRoutes(app, { statsFetch: deps.statsFetch })
+  registerDomainRoutes(app, { fetch: deps.hostnamesFetch ?? fetch, sendEmail })
   registerFeedbackRoutes(app)
   registerMediaRoutes(app)
 
