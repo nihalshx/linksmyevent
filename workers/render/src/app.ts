@@ -1,4 +1,4 @@
-import { musicOf, type MediaRef } from '@linksmyevent/content'
+import { DEFAULT_PHOTO_SPOTS, fitToSpots, musicOf, type MediaRef } from '@linksmyevent/content'
 import {
   checkPagePassword,
   checkPassCookie,
@@ -643,9 +643,20 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     if (isPaused(snapshot)) {
       const pausedBundle = await loadBundle(c.env, snapshot.templateId, snapshot.templateVersion)
       if (!pausedBundle) return html(notFoundHtml, 503)
-      return new Response(renderPausedPage({ bundle: pausedBundle, content: snapshot.content }), {
-        headers: { ...eventPageHeaders(), 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' },
-      })
+      return new Response(
+        renderPausedPage({
+          bundle: pausedBundle,
+          content: snapshot.content,
+          hideCity: Boolean(snapshot.passwordHash),
+        }),
+        {
+          headers: {
+            ...eventPageHeaders(),
+            'Cache-Control': 'no-store',
+            'X-Robots-Tag': 'noindex, nofollow',
+          },
+        },
+      )
     }
 
     // A page with a password: ask first. Its page is never kept in the shared cache.
@@ -687,11 +698,12 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
 
     const origin = new URL(pageUrl).origin
     const mediaPath = (ref: MediaRef, w: number) => `/_m/${snapshot.eventId}/${ref.id}/${w}.webp`
-    const cover = snapshot.content.cover.photo
+    // The link preview shows the cover only when the design shows it (photos follow the design).
+    const cover = fitToSpots(snapshot.content, bundle.manifest.photoSpots ?? DEFAULT_PHOTO_SPOTS).cover.photo
     const ogImageUrl = cover
       ? c.env.IMAGE_RESIZING === 'on'
         ? `${origin}/cdn-cgi/image/width=1200,height=630,fit=cover,format=jpeg${mediaPath(cover, 1600)}`
-        : `${origin}${mediaPath(cover, 1600)}`
+        : `${origin}${mediaPath(cover, 800)}`
       : bundle.assets['assets/og.png']
         ? `${origin}/_t/${snapshot.templateId}@${snapshot.templateVersion}/assets/og.png`
         : undefined

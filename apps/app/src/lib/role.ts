@@ -7,7 +7,7 @@ export const isOwner = (role: Role | undefined) => role === 'owner'
 export const isBuilder = (role: Role | undefined) => role === 'builder'
 
 /** The screens open to a builder: My page, one section at a time, and Photos. */
-const BUILDER_CLOSED = ['settings', 'save-the-date', 'look', 'music', 'history', 'stats', 'domain']
+const BUILDER_CLOSED = ['rsvp', 'settings', 'save-the-date', 'look', 'music', 'history', 'stats', 'domain']
 export const builderMayOpen = (pathname: string) => {
   if (pathname === '/photos' || pathname === '/page') return true
   const section = /^\/page\/([^/]+)$/.exec(pathname)?.[1]

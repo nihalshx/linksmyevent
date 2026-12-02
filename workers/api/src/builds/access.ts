@@ -11,6 +11,9 @@ import type { AppEnv } from '../app'
  * Routes opt in: the page's content, its preview and its photos. Guests, replies, wishes, stats, settings,
  * going live and everything owner-only stay closed ("not found") to the builder.
  */
+/** The staff roles that build couples' pages (the `builds.manage` permission). */
+export const BUILD_ROLES = ['super_admin', 'support', 'designer'] as const
+
 const OPEN_NOTE_TTL = 10 * 60
 // The same key admin's 2-step login writes (admin/routes.ts, verifiedKey).
 const twoStepKey = (sessionId: string) => `staff2fa:${sessionId}`
@@ -18,11 +21,15 @@ const twoStepKey = (sessionId: string) => `staff2fa:${sessionId}`
 export async function eventForBuilder(c: Context<AppEnv>, db: DB, eventId: string) {
   const row = await builderAccess(db, eventId, c.get('user').id)
   if (!row) return null
+  // Moved to a role that does not build pages, or 2-step was reset: the page closes at once.
+  if (!(BUILD_ROLES as readonly string[]).includes(row.role) || !row.twoFactorEnabled) return null
   if (!(await c.env.KV.get(twoStepKey(c.get('sessionId'))))) return null
   // A preview is a POST that changes nothing: it counts as opening the page.
   const change = !['GET', 'HEAD'].includes(c.req.method) && !c.req.routePath.endsWith('/preview')
   const noteKey = `build-open:${row.buildId}:${row.staffId}`
   if (change || !(await c.env.KV.get(noteKey))) {
+    // The note first: a screen's many requests at once then write one row, not one each.
+    if (!change) await c.env.KV.put(noteKey, '1', { expirationTtl: OPEN_NOTE_TTL })
     await writeAudit(db, {
       staffId: row.staffId,
       action: change ? 'build.change' : 'build.open',
@@ -30,7 +37,6 @@ export async function eventForBuilder(c: Context<AppEnv>, db: DB, eventId: strin
       targetId: row.event.id,
       details: { build: row.buildId, method: c.req.method, route: c.req.routePath },
     })
-    if (!change) await c.env.KV.put(noteKey, '1', { expirationTtl: OPEN_NOTE_TTL })
   }
   return { event: row.event, role: 'builder' as const, buildId: row.buildId }
 }

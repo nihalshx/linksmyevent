@@ -495,6 +495,16 @@ export async function addMedia(
   return id
 }
 
+/** A page's photo ids in the order the database wrote them (the order photos took their spots). */
+export async function mediaIdsInOrder(db: DB, eventId: string) {
+  const rows = await db
+    .select({ id: schema.media.id })
+    .from(schema.media)
+    .where(eq(schema.media.eventId, eventId))
+    .orderBy(sql`rowid`)
+  return rows.map((r) => r.id)
+}
+
 export async function getMedia(db: DB, eventId: string, mediaId: string) {
   return db
     .select()

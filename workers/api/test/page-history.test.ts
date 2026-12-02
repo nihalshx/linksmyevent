@@ -100,6 +100,11 @@ describe('page history', () => {
       api.env,
     )
     expect(res.status).toBe(200)
+    // The photo leaves the live page first; only then are its files removed.
+    const now = ((await (await owner.get(`/v1/events/${eventId}`)).json()) as any).event.content
+    now.album.photos = []
+    expect((await owner.put(`/v1/events/${eventId}/content`, { content: now })).status).toBe(200)
+    await publish()
     expect((await owner.del(`/v1/events/${eventId}/media/med_history001`)).status).toBe(200)
     const [guests, replies] = [await count('guests'), await count('rsvps')]
 

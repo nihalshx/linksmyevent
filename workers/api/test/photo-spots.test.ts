@@ -111,6 +111,48 @@ describe('photos follow the design', () => {
     expect((await upload(event.id)).status).toBe(403)
   })
 
+  it('lets one photo in when several arrive at once for the last spot', async () => {
+    const event = await page('Gauri')
+    await fill(event, 5)
+    const results = await Promise.all([
+      upload(event.id),
+      upload(event.id),
+      upload(event.id),
+      upload(event.id),
+    ])
+    expect(results.map((r) => r.status).sort()).toEqual([201, 403, 403, 403])
+    const stored = await api.d1
+      .prepare('SELECT count(*) AS n FROM media WHERE event_id = ?')
+      .bind(event.id)
+      .first<{ n: number }>()
+    expect(stored!.n).toBe(6)
+  })
+
+  it('keeps a photo’s files while the live page still shows it', async () => {
+    const event = await page('Hema')
+    const { refs, content } = await fill(event, 3)
+    content.functions = [
+      {
+        id: 'fn_wedding0001',
+        name: 'Wedding',
+        startsAt: '2027-02-14T10:30:00+05:30',
+        venueName: 'Bolgatty',
+        rsvpEnabled: true,
+      },
+    ] as EventContent['functions']
+    await save(event.id, content)
+    expect((await anu.post(`/v1/events/${event.id}/publish`)).status).toBe(200)
+    const gone = refs[2]!
+    content.album.photos = []
+    await save(event.id, content)
+    expect((await anu.del(`/v1/events/${event.id}/media/${gone.id}`)).status).toBe(200)
+    // Guests still see it until the couple publishes the change.
+    expect((await anu.get(`/v1/events/${event.id}/media/${gone.id}/400.webp`)).status).toBe(200)
+    expect((await anu.post(`/v1/events/${event.id}/publish`)).status).toBe(200)
+    expect((await anu.del(`/v1/events/${event.id}/media/${gone.id}`)).status).toBe(200)
+    expect((await anu.get(`/v1/events/${event.id}/media/${gone.id}/400.webp`)).status).toBe(404)
+  })
+
   it('applies on every plan: the old "100 photos on Free" rule is gone', async () => {
     await api.d1.prepare(`UPDATE feature_flags SET enabled = 0 WHERE key = 'beta_unlimited'`).run()
     const event = await page('Latha')

@@ -122,7 +122,13 @@ export async function addBuildChange(db: DB, build: BuildRow, change: BuildChang
  */
 export async function builderAccess(db: DB, eventId: string, userId: string) {
   return db
-    .select({ event: schema.events, buildId: schema.buildRequests.id, staffId: schema.staff.id })
+    .select({
+      event: schema.events,
+      buildId: schema.buildRequests.id,
+      staffId: schema.staff.id,
+      role: schema.staff.role,
+      twoFactorEnabled: schema.staff.twoFactorEnabled,
+    })
     .from(schema.buildRequests)
     .innerJoin(schema.events, eq(schema.events.id, schema.buildRequests.eventId))
     .innerJoin(schema.staff, and(eq(schema.staff.userId, userId), isNull(schema.staff.removedAt)))

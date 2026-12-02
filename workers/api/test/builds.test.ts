@@ -164,6 +164,41 @@ describe('only the person building the page can open it', () => {
     ).toBe(404)
   })
 
+  it('cannot change the couple’s page settings or how guests reply, whatever the builder sends', async () => {
+    const before = (await json(await page(couple))).event.content
+    const content = structuredClone(before)
+    content.settings = { ...content.settings, indexable: true, easyMode: !before.settings.easyMode }
+    content.rsvp = { ...content.rsvp, enabled: !before.rsvp.enabled }
+    content.album = { ...content.album, allowDownload: !before.album.allowDownload }
+    content.saveTheDate = { on: true, scratch: false, photoStrip: false, countdown: true }
+    content.thankYou = { on: true }
+    content.cover = { ...content.cover, tagline: 'Two families, one celebration' }
+    expect((await builderAccount.put(`/v1/events/${eventId}/content`, { content })).status).toBe(200)
+    const after = (await json(await page(couple))).event.content
+    expect(after.cover.tagline).toBe('Two families, one celebration')
+    expect(after.settings).toEqual(before.settings)
+    expect(after.rsvp).toEqual(before.rsvp)
+    expect(after.album.allowDownload).toBe(before.album.allowDownload)
+    expect(after.saveTheDate).toEqual(before.saveTheDate)
+    expect(after.thankYou).toEqual(before.thankYou)
+  })
+
+  it('loses the page when their role no longer builds pages, or their 2-step login is reset', async () => {
+    const set = (sql: string) => api.d1.prepare(sql).run()
+    await set(
+      "UPDATE staff SET role = 'moderator' WHERE user_id = (SELECT id FROM users WHERE email = 'dee@linksmyevent.com')",
+    )
+    expect((await page(builderAccount)).status).toBe(404)
+    await set(
+      "UPDATE staff SET role = 'designer', two_factor_enabled = 0 WHERE user_id = (SELECT id FROM users WHERE email = 'dee@linksmyevent.com')",
+    )
+    expect((await page(builderAccount)).status).toBe(404)
+    await set(
+      "UPDATE staff SET two_factor_enabled = 1 WHERE user_id = (SELECT id FROM users WHERE email = 'dee@linksmyevent.com')",
+    )
+    expect((await page(builderAccount)).status).toBe(200)
+  })
+
   it('other staff get "not found" on the page', async () => {
     expect((await page(colleagueAccount)).status).toBe(404)
     const content = (await json(await page(couple))).event.content

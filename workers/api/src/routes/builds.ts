@@ -89,7 +89,13 @@ export function registerBuildRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     })
     content.look = { ...content.look, ...(await lookFor(db, details, workspaceId)) }
     const slug = await firstFreeSlug(db, details.primary, details.secondary, Number(details.date.slice(0, 4)))
-    const event = await createEvent(db, { workspaceId, slug, content })
+    let event: Awaited<ReturnType<typeof createEvent>>
+    try {
+      event = await createEvent(db, { workspaceId, slug, content })
+    } catch {
+      // Two taps at once chose the same link name: the other one is making the request.
+      return already()
+    }
     const build = await createBuild(db, { workspaceId, eventId: event.id, userId: user.id, details })
     if (!build) {
       // Two taps at once: the other one made the request. This draft is not needed.

@@ -268,8 +268,12 @@ Invoices are correct. A refund from admin works.
      continue bar's draft checks; `linksmyevent.com/<name>` should forward only for real pages; old words in
      `HowItWorks.astro`, `guide.ts` and saved website settings that still name old limits; the Free reply limit can
      let one extra reply in when two arrive at once; Built-for-you requests are not yet in the "Your data" file;
+   - from the review of plan B: after a failed save the last photo spot can look taken for 10 minutes; a paused
+     Free page's photos stay in phones' caches; two change notes sent in the same second can lose one;
    - a second review of what the first did not read: the React apps in depth, the backup script, `packages/sheets`,
      dependency advisories, and the live deployment's headers.
+   Also the SEO launch list in `docs/06-seo-performance.md` ("Research, December 2026"): Search Console and Bing,
+   Cloudflare's AI-bot settings, IndexNow.
 2. **Deploy the branch to staging**: database migrations, the `lme-exports-staging` queue (it does not exist yet),
    secrets (`pnpm preflight` stops the deploy when one is missing), designs uploaded and approved in admin.
 3. **Full runs on staging**: every e2e, a load test of event pages and replies, speed and SEO checks, payment once.

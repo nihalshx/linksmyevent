@@ -34,7 +34,8 @@ export function Shell() {
   const [pagesOpen, setPagesOpen] = useState(false)
   const { pathname } = useLocation()
   const opening = useOpenPage()
-  if (loading || opening) return <Loading />
+  // Wait for the page itself: until then nobody knows whether this is its owner or our team's builder.
+  if (loading || opening || (id && event.isLoading)) return <Loading />
   // Built for you is open before the first page: the page is made when the details are sent.
   if (!id && pathname !== '/more/built-for-you') return <Navigate to="/setup" replace />
   // Our team's builder reaches the page's words, design and photos only (Built for you, Part 8d).
@@ -67,12 +68,12 @@ function useOpenPage() {
   const events = useEvents()
   const open = params.get('open')
   useEffect(() => {
-    if (!open || !events.data) return
-    if (events.data.some((e) => e.id === open)) rememberEvent(open)
+    if (!open || (!events.data && !events.error)) return
+    if (events.data?.some((e) => e.id === open)) rememberEvent(open)
     const next = new URLSearchParams(params)
     next.delete('open')
     setParams(next, { replace: true })
-  }, [open, events.data, params, setParams])
+  }, [open, events.data, events.error, params, setParams])
   return !!open
 }
 

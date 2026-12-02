@@ -783,7 +783,7 @@ export const buildRequests = sqliteTable(
       .notNull()
       .default(sql`'[]'`),
     /** The staff member building it (their user id). Staff accounts are never deleted. */
-    assignedUserId: text('assigned_user_id').references(() => users.id),
+    assignedUserId: text('assigned_user_id').references(() => users.id, { onDelete: 'set null' }),
     /** Paid for (Part 9 sets this; until then requests are taken without payment). */
     paidAt: isoTime('paid_at'),
     createdAt: createdAt(),

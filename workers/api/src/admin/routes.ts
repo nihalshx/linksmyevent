@@ -1,3 +1,4 @@
+import { BUILD_ROLES } from '../builds/access'
 import { DAY_PATTERN, isPageRule, OCCASIONS, PAGE_RULES, type EventContent } from '@linksmyevent/content'
 import {
   REPORT_REASONS,
@@ -102,7 +103,7 @@ const PERMISSIONS: Record<string, readonly Role[]> = {
   'support.read': ['super_admin', 'support'],
   'support.reply': ['super_admin', 'support'],
   // Built for you (build roadmap Part 8d): the people who build couples' pages
-  'builds.manage': ['super_admin', 'support', 'designer'],
+  'builds.manage': BUILD_ROLES,
 }
 export type Permission = keyof typeof PERMISSIONS
 

@@ -245,6 +245,28 @@ async function checkForScamWords(db: DB, eventId: string, content: EventContent)
   }
 }
 
+/**
+ * What our team's builder saves (Built for you): the page's words, design and photos. The couple's own choices
+ * stay as they are: page settings, the album's download and names-on-photos switches, how guests reply, the
+ * save-the-date, the thank-you page and the music.
+ */
+function keepCoupleChoices(incoming: EventContent, theirs: EventContent): EventContent {
+  const { saveTheDate: _s, thankYou: _t, music: _m, ...rest } = incoming
+  return {
+    ...rest,
+    rsvp: theirs.rsvp,
+    settings: theirs.settings,
+    album: {
+      ...incoming.album,
+      allowDownload: theirs.album.allowDownload,
+      watermark: theirs.album.watermark,
+    },
+    ...(theirs.saveTheDate ? { saveTheDate: theirs.saveTheDate } : {}),
+    ...(theirs.thankYou ? { thankYou: theirs.thankYou } : {}),
+    ...(theirs.music ? { music: theirs.music } : {}),
+  }
+}
+
 export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmail: SendEmail }) {
   app.get('/v1/events', async (c) => {
     const db = createDb(c.env.DB)
@@ -323,7 +345,13 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     const parsed = await body(c, z.object({ content: EventContentSchema }))
     if (!parsed.ok) return parsed.res
     try {
-      await saveDraft(db, row.event.id, parsed.data.content)
+      await saveDraft(
+        db,
+        row.event.id,
+        row.role === 'builder'
+          ? keepCoupleChoices(parsed.data.content, row.event.draftContent)
+          : parsed.data.content,
+      )
     } catch (err) {
       return dbErrorResponse(c, err)
     }

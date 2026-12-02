@@ -21,13 +21,22 @@ export function isPaused(snapshot: Pick<PublishedSnapshot, 'plan' | 'freeUntil'>
  * What guests see on a paused page (board GuestPaused): the date, the city, the names and one sentence, in
  * the design's colours and fonts. No venue, no photos, no form and no script.
  */
-export function renderPausedPage({ bundle, content }: { bundle: TemplateBundle; content: EventContent }) {
+export function renderPausedPage({
+  bundle,
+  content,
+  hideCity = false,
+}: {
+  bundle: TemplateBundle
+  content: EventContent
+  /** A page with a password shows people without it the names and the date only. */
+  hideCity?: boolean
+}) {
   const palette = pickPalette(bundle, content.look.palette)
   const vars = Object.entries(palette.vars)
     .map(([k, v]) => `${k}:${v}`)
     .join(';')
   const names = [content.people.primary, content.people.secondary].filter(Boolean) as string[]
-  const when = [formatDate(content.mainDate, content.timeZone, 'long'), content.city]
+  const when = [formatDate(content.mainDate, content.timeZone, 'long'), hideCity ? undefined : content.city]
     .filter(Boolean)
     .join(' · ')
   const css = [
@@ -56,7 +65,7 @@ export function renderPausedPage({ bundle, content }: { bundle: TemplateBundle; 
     `<h1>${escapeHtml(names.join(' & '))}</h1>`,
     '<h2>This invitation is paused</h2>',
     `<p class="sub">Please ask ${escapeHtml(names.join(' and '))} for the details. When they open it again, this same link shows the whole invitation.</p>`,
-    '<p class="made"><a href="https://linksmyevent.com/" rel="noopener">Made with Linksmyevent</a></p>',
+    '<p class="made"><a href="https://linksmyevent.com/" rel="nofollow noopener">Made with Linksmyevent</a></p>',
     '</main></body></html>',
   ]
     .filter(Boolean)

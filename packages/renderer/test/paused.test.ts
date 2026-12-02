@@ -33,6 +33,12 @@ describe('a Free page after its 30 days', () => {
     expect(isPaused(snap({ freeUntil: undefined }), later)).toBe(false)
   })
 
+  it('leaves the city out on a page with a password', () => {
+    const city = wedding.city!
+    expect(renderPausedPage({ bundle, content: wedding })).toContain(city)
+    expect(renderPausedPage({ bundle, content: wedding, hideCity: true })).not.toContain(city)
+  })
+
   it('shows the names, the date and the city, and nothing else about the day', () => {
     const html = renderPausedPage({ bundle, content: wedding })
     expect(html).toContain('This invitation is paused')
@@ -41,7 +47,7 @@ describe('a Free page after its 30 days', () => {
     expect(html).toContain(
       'Please ask Priya and Rahul for the details. When they open it again, this same link shows the whole invitation.',
     )
-    expect(html).toContain('Made with Linksmyevent')
+    expect(html).toContain('rel="nofollow noopener">Made with Linksmyevent')
     expect(html).toContain('<meta name="robots" content="noindex, nofollow">')
     for (const fn of wedding.functions) expect(html).not.toContain(fn.venueName)
     expect(html).not.toContain('<form')

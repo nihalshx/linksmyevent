@@ -213,10 +213,12 @@ A paid plan, or `beta_unlimited`, takes the date away at the next check.
 | `build_requests` | id (`bld_`), workspaceId, eventId (the draft page made in the couple's account; all three deleted with the account), userId (who asked), status (`new`/`building`/`with_couple`/`done`), details (JSON `BuildRequestSchema`: occasion, names, date, functions as text, a few lines, design or `choose`), changes (JSON list of `{ at, text }`), assignedUserId (the team member building it), paidAt (Part 9), createdAt, updatedAt. One open request per person. |
 
 **Who can open a Built-for-you page.** Only the assigned team member, while the request is `building` or
-`with_couple`, signed in with staff 2-step in the same session (`workers/api/src/builds/access.ts`). They reach
+`with_couple`, signed in with staff 2-step in the same session (`workers/api/src/builds/access.ts`). Their
+staff role must still build pages and their 2-step must be on. They reach
 the page's content, preview and photos, and nothing else: not guests, replies, wishes, settings, stats or
 publishing. Every change writes an audit row `build.change`, and opening writes `build.open` (once per 10
-minutes); the rows hold the request id, the method and the route, never the couple's words. Not yet in "Your
+minutes); the rows hold the request id, the method and the route, never the couple's words. What the builder saves keeps the couple's own choices: page settings, the album's switches, how guests
+reply, the save-the-date, the thank-you page and the music. A photo's files stay while the live page shows it. Not yet in "Your
 data": the request's own details (the page they made is).
 
 ## Plan limits (enforced in `workers/api/src/entitlements.ts`)

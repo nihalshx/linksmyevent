@@ -1,5 +1,13 @@
 import { newId, photosByUse, spotCount, type EventContent, type MediaRef } from '@linksmyevent/content'
-import { addMedia, createDb, deleteMedia, getEventForUser, getMedia, listEventMedia } from '@linksmyevent/db'
+import {
+  addMedia,
+  createDb,
+  deleteMedia,
+  getEventForUser,
+  getMedia,
+  listEventMedia,
+  mediaIdsInOrder,
+} from '@linksmyevent/db'
 import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
 import type { Hono } from 'hono'
 import type { AppEnv } from '../app'
@@ -123,11 +131,8 @@ export function registerMediaRoutes(app: Hono<AppEnv>) {
 
     const mediaId = newId('med')
     const base = `media/${ws}/${row.event.id}/${mediaId}`
-    await Promise.all(
-      files.map((f) =>
-        c.env.MEDIA.put(`${base}/${f.size}.webp`, f.bytes, { httpMetadata: { contentType: f.mime } }),
-      ),
-    )
+    // Take the spot first, then store the files. Several photos arriving at once each see the ones that took
+    // a spot before them (in the order the database wrote them), so only as many as there is room for stay.
     await addMedia(db, {
       workspaceId: ws,
       eventId: row.event.id,
@@ -138,6 +143,33 @@ export function registerMediaRoutes(app: Hono<AppEnv>) {
       mime: files[0]!.mime,
       uploadedBy: c.get('user').id,
     })
+    const order = (await mediaIdsInOrder(db, row.event.id)).filter((id) => !lost.some((m) => m.id === id))
+    const mine = order.indexOf(mediaId)
+    const waitingBeforeMe = order.slice(0, mine).filter((id) => !inUse.has(id)).length
+    if (
+      photosByUse(draft, design.photoSpots).shown.length + waitingBeforeMe >= room ||
+      mine >= PAGE_PHOTO_CAP
+    ) {
+      await deleteMedia(db, row.event.id, mediaId)
+      return apiError(
+        c,
+        403,
+        'limit_reached',
+        mine >= PAGE_PHOTO_CAP
+          ? `This page already holds ${PAGE_PHOTO_CAP} photos. Remove some to add more.`
+          : `Your design, ${design.name}, ${roomLine(room)}. Remove one to add another.`,
+      )
+    }
+    try {
+      await Promise.all(
+        files.map((f) =>
+          c.env.MEDIA.put(`${base}/${f.size}.webp`, f.bytes, { httpMetadata: { contentType: f.mime } }),
+        ),
+      )
+    } catch (err) {
+      await deleteMedia(db, row.event.id, mediaId)
+      throw err
+    }
     return c.json({ media: { id: mediaId, w: width, h: height } }, 201)
   })
 
@@ -187,6 +219,10 @@ export function registerMediaRoutes(app: Hono<AppEnv>) {
     if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
     const media = await getMedia(db, row.event.id, c.req.param('mediaId'))
     if (!media) return apiError(c, 404, 'not_found', 'We could not find that photo.')
+    // Guests still see it until the change is published: keep the files. They are cleared away later, once
+    // neither the draft nor the live page uses the photo (the "lost" sweep at the next upload).
+    const live = await c.env.KV.get<PublishedSnapshot>(kvKeys.published(row.event.id), 'json')
+    if (photoRefs(live?.content).some((m) => m.id === media.id)) return c.json({ ok: true, kept: true })
     await c.env.MEDIA.delete(SIZES.map((s) => `${media.r2Key}/${s}.webp`))
     await deleteMedia(db, row.event.id, media.id)
     return c.json({ ok: true })
