@@ -147,6 +147,20 @@ Helpers need nothing by hand. Own domains need Cloudflare for SaaS on the linksm
    - In admin → Designs, set "New until" on new designs (the website and the account follow it).
    - Try "Download everything" and "Delete my account" once on staging with a test account.
 
+## K. The first deploy with the studio and the design team (build roadmap Part 8a)
+
+1. The Deploy workflow applies migrations `0012_design_looks` and `0013_design_team`.
+2. Simple and Céleste are now 1.2.0 (parts for the studio): upload both (`pnpm template:upload
+   packages/template-kit/template --env …` and `templates/celeste`), then publish them in admin → Designs.
+3. **Roles changed:** designers upload and edit looks but no longer publish; lead reviewers (and super admins)
+   publish, set the New badge and Free or Premium. Change existing designers who should publish to Lead reviewer
+   in admin → People → Design team.
+4. **Cloudflare Access:** admin.linksmyevent.com is behind Access, so a new designer's email must be allowed in the
+   Access policy (or allow every @linksmyevent.com address) before their invite link works.
+5. **Animations in the studio stay off** (feature flag `studio_animations`) until GSAP gives written permission or
+   the motion engine switches to Motion (`docs/05-decisions-and-risks.md`). Then: `pnpm flag set studio_animations
+   on --env production`.
+
 ## F. The first deploy with admin-controlled website (build roadmap Part 2)
 
 1. The Deploy workflow applies migration `0004_site_settings` before deploying.

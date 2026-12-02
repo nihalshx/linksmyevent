@@ -192,10 +192,11 @@ export async function listAllTemplates(db: DB) {
   return db
     .select({
       ...getTableColumns(schema.templates),
-      // The newest uploaded version (task 1.25 design upload), to spot one waiting behind a live one.
+      // The newest uploaded version (task 1.25 design upload), to spot one waiting behind a live one. The outer
+      // table is named in full: an unqualified "id" would be the version row's own id.
       latestVersion: sql<
         string | null
-      >`(select v.version from ${schema.templateVersions} v where v.template_id = ${schema.templates.id} order by v.created_at desc limit 1)`,
+      >`(select v.version from template_versions v where v.template_id = "templates"."id" order by v.created_at desc limit 1)`,
     })
     .from(schema.templates)
     .orderBy(desc(schema.templates.createdAt))

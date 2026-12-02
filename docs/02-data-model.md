@@ -138,7 +138,7 @@ When a couple saves `mapsUrl`, the API:
 ### Admin and safety
 | Table | Columns |
 | --- | --- |
-| `staff` | id, userId, role (`super_admin`/`support`/`designer`/`moderator`/`finance`), twoFactorEnabled, createdAt |
+| `staff` | id, userId, role (`super_admin`/`support`/`designer`/`lead_reviewer`/`moderator`/`finance`), twoFactorEnabled, removedAt, createdAt |
 | `reports` | id, eventId, reason, details, reporterIpHash, status (`open`/`actioned`/`dismissed`), handledBy, createdAt |
 | `audit_log` | id, staffId, action, targetType, targetId, details (JSON), ip, createdAt |
 | `feature_flags` (phase 2) | key, enabled, rules (JSON) |
@@ -149,6 +149,14 @@ When a couple saves `mapsUrl`, the API:
 | `articles` (built 2 Dec 2026) | id (`art_`), slug (unique), title, topic, excerpt, body (Markdown subset), coverMediaId, seoTitle, seoDescription, status (`draft`/`published`), publishedAt, createdBy (staff), createdAt, updatedAt. Published ones are copied to KV `blog:index` and `blog:post:<slug>`. |
 | `support_messages` (built 2 Dec 2026) | id (`sup_`), name, email, userId (account form), eventId (the page, only if they can open it), topic (`help`/`feedback`/`report`/`other`), message, status (`open`/`waiting`/`done`), source (`website`/`account`), ipHash (website form; never the IP), createdAt, updatedAt. Never logged. |
 | `support_replies` (built 2 Dec 2026) | id (`rep_`), messageId, staffId, body, createdAt. Sent by email (reply-to hello@). |
+
+### Studio and design team (built 2 Dec 2026)
+| Table | Columns |
+| --- | --- |
+| `design_looks` | templateId (primary key), baseVersion (the live version it was saved on), look (JSON: `look.json`), report (JSON: the checks, and `sentAs` once sent for review), updatedBy (staff), updatedAt |
+| `staff_invites` | id (`sti_`), email, role (`designer`/`lead_reviewer`), tokenHash (SHA-256; never the token), invitedBy (staff), expiresAt (7 days), acceptedAt, createdAt |
+
+`staff` gains `removedAt` (removed from the team; the row stays for the audit log) and the role `lead_reviewer`.
 
 ### Your data (built 2 Dec 2026)
 | Table | Columns |

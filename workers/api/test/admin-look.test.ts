@@ -154,6 +154,12 @@ describe('Send for review', () => {
     const v = (await api.db.select().from(schema.templateVersions).all()).find((x) => x.version === '1.0.1')!
     expect(v.checkReport).toMatchObject({ passed: true })
     expect((await json(await designer.get(LOOK))).look).toEqual(good)
+    // Designs lists it as waiting for review, ready to publish.
+    const { templates } = await json(await designer.get('/v1/admin/templates'))
+    expect(templates.find((x: { slug: string }) => x.slug === 'starter')).toMatchObject({
+      pendingVersion: '1.0.1',
+      pendingReady: true,
+    })
   })
 
   it('only a lead reviewer (or super admin) publishes it', async () => {

@@ -49,6 +49,28 @@ describe('seed', () => {
       await t.dispose()
     }
   })
+  it('stores each design’s check report for its version, so the studio can carry the browser checks', async () => {
+    const t = await createTestD1()
+    try {
+      const sql = seedSql({ adminEmail: 'admin@example.com', now: '2026-11-29T00:00:00Z' }).filter(
+        (x) => !x.startsWith('--'),
+      )
+      for (let run = 0; run < 2; run++) for (const s of sql) await t.d1.prepare(s).run()
+      for (const d of designs) {
+        const row = await t.d1
+          .prepare(
+            'SELECT v.check_report AS report FROM template_versions v JOIN templates t ON t.id = v.template_id WHERE t.slug = ? AND v.version = ?',
+          )
+          .bind(d.id, d.version)
+          .first<{ report: string }>()
+        const report = JSON.parse(row!.report)
+        expect(report.passed).toBe(true)
+        expect(report.checks.map((c: { id: number }) => c.id)).toEqual(expect.arrayContaining([7, 9, 10]))
+      }
+    } finally {
+      await t.dispose()
+    }
+  })
   it('keeps the free or premium choice made in admin', async () => {
     const t = await createTestD1()
     try {

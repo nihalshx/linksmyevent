@@ -305,7 +305,7 @@ export default function StudioEditor() {
           were left out.
         </p>
       )}
-      {(sent ?? report?.sentAs) && (
+      {!dirty && (sent ?? report?.sentAs) && (
         <p className="studio-note ok" role="status">
           Sent for review as version {sent ?? report?.sentAs}. A lead reviewer publishes it in Designs.
         </p>
@@ -335,13 +335,14 @@ export default function StudioEditor() {
             <ul>
               {d.parts.map((p) => (
                 <li key={p.id}>
-                  <button
-                    type="button"
-                    aria-pressed={p.id === part}
-                    className={look.parts[p.id] ? 'changed' : ''}
-                    onClick={() => setPart(p.id)}
-                  >
+                  <button type="button" aria-pressed={p.id === part} onClick={() => setPart(p.id)}>
                     {p.name}
+                    {look.parts[p.id] && (
+                      <span className="changed-dot" aria-hidden="true">
+                        {' '}
+                        ·
+                      </span>
+                    )}
                   </button>
                 </li>
               ))}

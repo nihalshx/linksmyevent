@@ -1562,8 +1562,7 @@ q {
   text-align: left;
   cursor: pointer;
 }
-.studio-parts button.changed::after {
-  content: ' ·';
+.studio-parts .changed-dot {
   color: var(--primary);
 }
 .studio-parts button[aria-pressed='true'] {

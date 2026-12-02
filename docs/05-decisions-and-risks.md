@@ -15,7 +15,7 @@ What this means for us:
 | Marketing site animations | Yes (a normal website) |
 | Templates our team writes in code with Claude Code | Yes (AI tools writing GSAP code is allowed by the licence FAQ) |
 | Couples picking an opening animation in the app (phase 2) | Unclear: ask Webflow first |
-| Studio visual editor animation picker (phase 3) | Unclear: ask Webflow first |
+| Studio visual editor animation picker (phase 3) | Unclear: ask Webflow first. Built 2 Dec 2026 behind the feature flag `studio_animations`, off until permission arrives or the engine switches to Motion |
 
 Plan:
 1. Build `packages/motion` with an engine adapter (one file that calls the animation library).

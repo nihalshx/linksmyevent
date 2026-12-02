@@ -134,8 +134,17 @@ the payment section make last"). Ten parts, in order:
      and the account's Help form into an admin support inbox (replies by email), and Your data: download
      everything (a ZIP prepared in a queue) and delete my account (only counts kept). Tests: `pnpm e2e:your-data`,
      `check-ui` (`contact`), the API tests for support, exports and deleting. **Owner:** `docs/07-launch.md` J.
-   - **Next: Part 8, Grow** (write its step plan first).
-8. Grow: studio visual editor, design team, thank-you page, wishes, music, reply emails, copy, history, ZIP.
+8. **Part 8, Grow**, in three plans:
+   - ~~8a, studio visual editor and design team~~ (done 2 Dec 2026, `2026-12-02-studio-editor-and-team.md`):
+     designs mark their parts (`data-part`); admin → Designs → Edit the look changes colours, font, size, space and
+     line up per part as a look file on top of the design, with the server checks on save, then "Send for review"
+     makes the next version for a lead reviewer to publish. The animation picker is built but switched off until
+     the GSAP question is settled. People → Design team invites designers and lead reviewers (designers can no
+     longer publish). Tests: `pnpm e2e:studio-look`, the API tests for looks and the team. **Owner:**
+     `docs/07-launch.md` K.
+   - **Next: 8b, the guest page extras** (thank-you page after the day, wishes, music; write its step plan first),
+     then 8c (reply emails, copy a page, page history, download all photos).
+   Grow, from the roadmap: studio visual editor, design team, thank-you page, wishes, music, reply emails, copy, history, ZIP.
 9. Plans and payments (the last building part; `beta_unlimited` keeps everything open until then).
 10. Launch readiness; then the owner merges to staging and production.
 

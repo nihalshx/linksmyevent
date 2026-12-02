@@ -69,6 +69,34 @@ Rules for templates:
 - Total page weight with sample photos: under 1 MB for free designs, under 2 MB for premium designs (owner, 29 Nov 2026).
 - Mobile first. Must also look good at 768 px and 1280 px.
 
+## Parts and the look file (studio visual editor, built 2 Dec 2026)
+
+A design marks the elements the studio may change with `data-part="<id>"` and lists them in `template.json`:
+
+```json
+"parts": [{ "id": "names", "name": "Names" }, { "id": "date", "name": "Date" }]
+```
+
+At most 24 parts; ids use small letters, numbers and hyphens. The checker fails a listed part with no marker.
+
+The studio's visual editor (admin → Designs → Edit the look) saves `look.json` in the package, changes per part:
+
+```json
+{ "v": 1, "parts": { "names": { "ink": "#5A2A10", "bg": "#FFF1E6", "font": "pinyon-script", "size": 64, "space": 24, "align": "center" } } }
+```
+
+- Colours are hex: `bg` (background), `ink` (words), `accent`, `line` (lines and borders). Fonts come only from the
+  approved list (`LOOK_FONTS` in `packages/renderer/src/look.ts`). `size` is the size on a 390 px phone (narrower
+  phones scale it down), 12–120 px; `space` is padding, 0–80 px; `align` is left, center or right.
+- `anim` (`fade-on-scroll`, `rise-by-word` or `float`, a delay 0–3 s and a strength) is allowed only when the
+  feature flag `studio_animations` is on: it waits for GSAP's written permission or the switch to Motion
+  (`05-decisions-and-risks.md`).
+- The renderer turns the look into one `<style id="lme-look">` after the design's CSS; each rule is `!important`,
+  so the look wins. If the couple chose a font, the look's fonts are left out.
+- Check 8 also checks a look's words against the part's background (or every palette's background): 4.5:1.
+- Saving re-runs checks 1–6 and 8; checks 7, 9 and 10 are carried from the live version's stored report. "Send
+  for review" saves the next patch version in review; a lead reviewer (or super admin) publishes it.
+
 ## Animation presets (`packages/motion`)
 
 One small library of **tested** presets. Templates and the editors only use these by id, so every animation is smooth on cheap phones and can be turned off for reduced motion.

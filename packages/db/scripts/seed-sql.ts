@@ -40,9 +40,19 @@ type Manifest = {
 }
 const repo = join(import.meta.dirname, '..', '..', '..')
 const templatesDir = join(repo, 'templates')
-const manifest = (dir: string) => JSON.parse(readFileSync(join(dir, 'template.json'), 'utf8')) as Manifest
+/** A design folder's manifest, with its own check report when it has one (written by pnpm check). */
+const manifest = (dir: string) => {
+  const m = JSON.parse(readFileSync(join(dir, 'template.json'), 'utf8')) as Manifest
+  const file = join(dir, 'check-report.json')
+  const report = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as CheckReport) : null
+  return {
+    ...m,
+    report: report?.template?.id === m.id && report.template.version === m.version ? report : null,
+  }
+}
+type CheckReport = { template?: { id?: string; version?: string }; passed?: boolean }
 /** The launch set: the built-in Simple design and every design in templates/ (each passes the checker). */
-const launchSet: Manifest[] = [
+const launchSet: (Manifest & { report: CheckReport | null })[] = [
   manifest(join(repo, 'packages/template-kit/template')),
   ...(existsSync(templatesDir)
     ? readdirSync(templatesDir)
@@ -51,6 +61,7 @@ const launchSet: Manifest[] = [
         .map((d) => manifest(join(templatesDir, d)))
     : []),
 ]
+const templateId = (slug: string) => `tpl_${slug.replace(/-/g, '')}`.slice(0, 20)
 
 /** The sample wedding, in its own design if that is in the launch set, else in Simple. */
 function sampleCouplePage() {
@@ -82,7 +93,7 @@ export function seedSql({ adminEmail, now }: { adminEmail: string; now: string }
     insert('feature_flags', { key: 'beta_unlimited', enabled: true, rules: '{}' }),
     ...launchSet.map(({ id, name, version, occasions, tier, tags }) =>
       upsertTemplate({
-        id: `tpl_${id.replace(/-/g, '')}`.slice(0, 20),
+        id: templateId(id),
         slug: id,
         name,
         occasions: JSON.stringify(occasions),
@@ -93,6 +104,14 @@ export function seedSql({ adminEmail, now }: { adminEmail: string; now: string }
         created_by: 'stf_seedadmin001',
         created_at: now,
       }),
+    ),
+    // Each version's check report (the studio carries checks 7, 9 and 10 from it, build roadmap Part 8).
+    ...launchSet.flatMap(({ id, version, report }) =>
+      report
+        ? [
+            `INSERT INTO template_versions (id, template_id, version, r2_key, manifest, check_report, created_at) SELECT ${q(`tpv_seed${id.replace(/-/g, '')}`.slice(0, 24))}, t.id, ${q(version)}, ${q(`kv:tpl:${id}@${version}`)}, '{}', ${q(JSON.stringify(report))}, ${q(now)} FROM templates t WHERE t.slug = ${q(id)} ON CONFLICT(template_id, version) DO UPDATE SET check_report = excluded.check_report;`,
+          ]
+        : [],
     ),
     // A sample couple with a live page, for the renderer and app in dev: http://priya-rahul.localhost:8788
     insert('users', {
