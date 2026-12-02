@@ -104,9 +104,18 @@ the payment section make last"). Ten parts, in order:
    function starts on the main day's time and place; the go-live screen says so. The website's "Use it", "Try it
    with your names" and "Start free" open `/account/make`; the paid plans still sign in with `?plan=`. Tests:
    `pnpm e2e:try-first`, `check-ui` (`start-free`).
-5. **Next: Part 5, page features** (write its step plan first).
-   Page settings (album, password, bigger text, Google), save-the-date, look, stats.
-6. Sharing and team: own domain, helpers.
+5. ~~Page features~~ (done 2 Dec 2026, `2026-12-02-page-features.md`):
+   - **Page settings** (More → Page settings): photo downloads and names on photos (a photo viewer on every page),
+     a password stored hashed (guests type it once per phone), the "Bigger text" button, and "Let Google show my
+     page" (off by default). They change a live page at once without publishing other edits.
+   - **Save-the-date** (More → Save-the-date): names, date, scratch card, countdown and photo strip on the same
+     link; replies wait for "Turn it into the full invitation".
+   - **Colours, fonts and opening**: Simple and Céleste (now 1.1.0) offer two font choices each. The opening
+     picker shows only for designs with more than one opening (none yet, so the GSAP/Motion question waits).
+   - **Page stats**: visits, people, sources and the reply rate, without cookies or names.
+     **Owner:** add the `CF_ANALYTICS_TOKEN` secret (`docs/07-launch.md` G).
+   - Tests: `pnpm e2e:page-settings`, renderer/API/page-server tests, `template:check` on both designs.
+6. **Next: Part 6, sharing and team** (write its step plan first): own domain, helpers.
 7. More website pages and admin: occasion, city, comparison, blog, reviews, our story, guide, support, your data.
 8. Grow: studio visual editor, design team, thank-you page, wishes, music, reply emails, copy, history, ZIP.
 9. Plans and payments (the last building part; `beta_unlimited` keeps everything open until then).

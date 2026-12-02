@@ -106,7 +106,11 @@ with the home page under 512 KB.
 | Functions list + add/edit function | Partly designed (in setup) |
 | Photos (album, upload, order) | Built (new look) |
 | Share & QR | Built (new look) |
-| Settings, plan & billing, co-editors, domain, stats | To design (phase 2) |
+| Page settings (photo album, password, Easy mode, Google; boards AccountSettings, AccountSettingsDesk) | Built (2 Dec 2026) |
+| Save-the-date (board AccountSaveDate) | Built (2 Dec 2026) |
+| Colours, fonts and opening (board LookPicker; the opening shows only for designs with more than one) | Built (2 Dec 2026) |
+| Page stats (board PageStats) | Built (2 Dec 2026) |
+| Plan & billing, co-editors, domain | To design (phase 2) |
 
 ### Event page templates (`templates/`)
 On 29 Nov 2026 the owner removed the eleven earlier designs to start fresh with their own (the old ones are

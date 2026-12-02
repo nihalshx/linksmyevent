@@ -57,9 +57,16 @@ EventContent = {
     templateId: string,
     palette: string,                   // id of one of the template's palettes
     introAnimation?: string,           // preset id from packages/motion, or 'none'
+    fonts?: string,                    // one of the design's font choices; missing = "As designed"
   },
-  settings: { showCountdown: boolean, easyMode: boolean, password?: string /* hashed, phase 2 */ },
+  // easyMode shows the "Bigger text" button; indexable is "Let Google show my page" (off when missing).
+  settings: { showCountdown: boolean, easyMode: boolean, indexable?: boolean },
+  // Missing on older pages: read it with saveTheDateOf(). Replies are closed while `on`.
+  saveTheDate?: { on: boolean, scratch: boolean, photoStrip: boolean, countdown: boolean },
 }
+
+The page password is not content: it lives hashed in `events.password_hash` and the published snapshot's
+`passwordHash`, so designs never see it (Part 5).
 
 SectionType = 'cover' | 'countdown' | 'story' | 'functions' | 'rsvp' | 'album' | 'livestream' | 'links' | 'faq' | 'footer'
 MediaRef = { id: string, w: number, h: number, alt?: string }
@@ -94,7 +101,7 @@ When a couple saves `mapsUrl`, the API:
 ### Events
 | Table | Columns |
 | --- | --- |
-| `events` | id, workspaceId, slug (unique), occasion, title, status (`draft`/`live`/`unpublished`/`memory`/`taken_down`), draftContent (JSON), publishedAt, mainDate, createdAt, updatedAt |
+| `events` | id, workspaceId, slug (unique), occasion, title, status (`draft`/`live`/`unpublished`/`memory`/`taken_down`), draftContent (JSON), publishedAt, mainDate, passwordHash (PBKDF2-SHA256, 100,000 rounds; never sent to the app; migration `0005_page_password`), createdAt, updatedAt |
 | `event_versions` (phase 3) | id, eventId, content (JSON), createdBy, createdAt |
 | `domains` (phase 2) | id, eventId, hostname (unique), cfHostnameId, status (`pending`/`active`/`failed`), lastCheckedAt |
 

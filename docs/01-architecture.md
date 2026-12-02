@@ -41,6 +41,22 @@ Publishing (API) writes the new snapshot to KV and purges the cached URLs for th
 - Insert into `rsvps` + `rsvp_function_answers`. The same phone number updates the earlier reply; the couple's guest list matches replies to guests by phone.
 - Return a thank-you message the template shows.
 
+## Request flow: page settings, the password, the save-the-date and visits (Part 5)
+
+- Page settings (`PUT /v1/events/:id/settings`) and the password (`PUT /v1/events/:id/password`, owner only)
+  change a live page at once by patching its snapshot in KV (and moving `publishedAt`, the cache key), without
+  publishing the draft's other edits.
+- A page with a password answers 401 with the password page until the guest's `lme_pass_<eventId>` cookie
+  (HMAC signed with the stored hash, 180 days) checks out. `POST /_pass` sets it (rate limit `PASS_LIMITER`,
+  10 tries a minute per IP and page). Such pages skip the shared cache, are always noindex, and `/_rsvp` refuses
+  replies without the cookie.
+- While `saveTheDate.on`, the renderer draws Linksmyevent's save-the-date for any design (colours and fonts from
+  the design) and the RSVP endpoint answers 409 `not_open`.
+- Every guest page view writes one Workers Analytics Engine data point (`VISITS`): the event, where the visit came
+  from and a visitor hash salted with a random value that changes daily (KV `stats:salt:<day>`, gone after two
+  days). Robots and link previews are skipped; no IP, cookie or name is stored. The API reads the counts with
+  Analytics Engine's SQL API (`CF_ACCOUNT_ID`, secret `CF_ANALYTICS_TOKEN`).
+
 ## Request flow: trying a page before signing in
 
 `/account/make` keeps the visitor's draft in their browser only. The account calls three public routes, which

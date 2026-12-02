@@ -82,6 +82,17 @@ Always pick type **Secret**, not Text, when adding values in the dashboard: our 
 4. After it: `app.linksmyevent.com/guests` opens `linksmyevent.com/account/guests`, and signing in with Google
    comes back to `/account`.
 
+## G. The first deploy with page features (build roadmap Part 5)
+
+1. The Deploy workflow applies migration `0005_page_password` before deploying.
+2. **Page stats (owner):** Cloudflare dashboard → My Profile → API Tokens → Create Custom Token, permission
+   *Account → Account Analytics → Read*, this account only. Add it as the Secret `CF_ANALYTICS_TOKEN` on
+   `lme-api-staging` and `lme-api`. Until then the stats screen shows the reply rate and says visit counts are off.
+   The Analytics Engine datasets (`lme_visits_staging`, `lme_visits`) are created by the first visit.
+3. **Designs:** Simple and Céleste are now version 1.1.0 (font choices). Publish both new versions with the usual
+   design upload in admin (or the seed on a fresh database); pages keep working on 1.0.0 until then.
+4. Nothing else changes by hand: the new rate limit (`PASS_LIMITER`) is in `workers/render/wrangler.toml`.
+
 ## F. The first deploy with admin-controlled website (build roadmap Part 2)
 
 1. The Deploy workflow applies migration `0004_site_settings` before deploying.
