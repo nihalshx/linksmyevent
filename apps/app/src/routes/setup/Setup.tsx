@@ -21,6 +21,7 @@ import {
 } from '../../components/DesignPicker'
 import { errorMessage, ErrorState, Icon, Loading, Sheet, TextField, useToast } from '@linksmyevent/ui'
 import { FunctionSheet } from '../../components/FunctionSheet'
+import { LinkForm } from '../../components/LinkForm'
 import { Preview } from '../../components/Preview'
 import { api, ApiError } from '../../lib/api'
 import { forgetPickedDesign, pickedDesign } from '../../lib/picked-design'
@@ -425,67 +426,13 @@ function FunctionsStep() {
   )
 }
 
-interface SlugCheck {
-  slug: string
-  available: boolean
-  message: string
-  suggestions: string[]
-  url: string | null
-}
-
 /** 4. Choose your link name, checked as they type. */
 function LinkStep() {
   const { id, event } = useSetupEvent()
   const navigate = useNavigate()
-  const qc = useQueryClient()
-  const [value, setValue] = useState('')
-  const [check, setCheck] = useState<SlugCheck | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (event.data && !value) setValue(event.data.slug)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [event.data])
-
-  useEffect(() => {
-    if (!id || !value) return setCheck(null)
-    const ctrl = new AbortController()
-    const t = setTimeout(() => {
-      api<SlugCheck>(`/v1/slugs/${encodeURIComponent(value.toLowerCase())}?eventId=${id}`, {
-        signal: ctrl.signal,
-      })
-        .then(setCheck)
-        .catch(() => {})
-    }, 350)
-    return () => {
-      clearTimeout(t)
-      ctrl.abort()
-    }
-  }, [value, id])
-
   if (!id) return <Navigate to="/setup" replace />
   if (event.isLoading) return <Loading />
   if (!event.data) return <ErrorState error={event.error} />
-
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    if (!check?.available) return setError(check?.message ?? 'Please choose a link name.')
-    setBusy(true)
-    try {
-      const res = await api<{ event: EventView }>(`/v1/events/${id}/slug`, {
-        method: 'PUT',
-        json: { slug: check.slug },
-      })
-      qc.setQueryData(['event', id], res.event)
-      navigate(`/setup/design?e=${id}`)
-    } catch (err) {
-      setBusy(false)
-      setError(errorMessage(err))
-    }
-  }
-
-  const host = event.data.url.replace(/^https?:\/\/[^.]+\./, '').replace(/\/$/, '')
   return (
     <Frame
       step={3}
@@ -493,58 +440,11 @@ function LinkStep() {
       sub="This is the link your guests will open. Keep it short and easy to say."
       back={`/setup/functions?e=${id}`}
     >
-      <form className="stack" onSubmit={submit} noValidate>
-        <label className="field">
-          <span>Your link</span>
-          <span className="prefix-input">
-            <input
-              value={value}
-              onChange={(e) => {
-                setError(null)
-                setValue(e.target.value.toLowerCase().replace(/\s+/g, '-'))
-              }}
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              maxLength={40}
-              aria-describedby="slug-status"
-            />
-            <span className="suffix">.{host}</span>
-          </span>
-        </label>
-        <div id="slug-status" aria-live="polite">
-          {check &&
-            (check.available ? (
-              <p className="ok row">
-                <Icon name="check" size={18} /> {check.message}
-              </p>
-            ) : (
-              <p className="error">{check.message}</p>
-            ))}
-        </div>
-        {check && !check.available && check.suggestions.length > 0 && (
-          <div className="stack" style={{ gap: 8 }}>
-            <p className="label">These are free</p>
-            <div className="row-wrap">
-              {check.suggestions.map((s) => (
-                <button key={s} type="button" className="chip" onClick={() => setValue(s)}>
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-        {error && <p className="error">{error}</p>}
-        <div className="setup-cta">
-          <button
-            type="submit"
-            className="btn btn-primary btn-lg btn-block"
-            disabled={busy || !check?.available}
-          >
-            {busy ? 'Saving…' : 'Use this link'}
-          </button>
-        </div>
-      </form>
+      <LinkForm
+        event={event.data}
+        submitLabel="Use this link"
+        onSaved={() => navigate(`/setup/design?e=${id}`)}
+      />
     </Frame>
   )
 }

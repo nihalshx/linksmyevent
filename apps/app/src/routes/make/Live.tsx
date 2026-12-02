@@ -1,0 +1,249 @@
+import { OCCASION_LABELS } from '@linksmyevent/content'
+import { ApiError, errorMessage, ErrorState, Loading, Logo, useToast } from '@linksmyevent/ui'
+import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
+import { firstFreeDesign, isLocked } from '../../components/DesignPicker'
+import { LinkForm } from '../../components/LinkForm'
+import { api } from '../../lib/api'
+import { forgetDraft, KIND, loadDraft, mainFunction, readyDraft, stepPath } from '../../lib/draft'
+import { rememberEvent, useEvent, usePublish, useSaveContent, useTemplates } from '../../lib/queries'
+import { SITE_URL } from '../../lib/site'
+import type { EventView } from '../../lib/types'
+import { names } from '../../lib/words'
+
+/**
+ * Try first, after sign-in (plan 2026-12-02-try-first; boards MakePage, MakePagePhone): the draft
+ * becomes the account's page, they choose the link, then go live. A Plus design while Plus is locked
+ * gets the plan choice; until payments arrive (build roadmap Part 9) the Plus choice links to the plans.
+ */
+
+function LiveFrame({ title, sub, children }: { title: ReactNode; sub?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="make">
+      <header className="make-top">
+        <div className="make-bar">
+          <a href={`${SITE_URL}/`} className="make-home" aria-label="Linksmyevent home">
+            <Logo size={28} wordmark />
+          </a>
+          <span className="make-signed">Signed in · almost done</span>
+        </div>
+      </header>
+      <main className="make-main make-main-one" id="main">
+        <section className="make-col" aria-labelledby="make-title">
+          <div className="make-card">
+            <div className="stack" style={{ gap: 8 }}>
+              <h1 id="make-title">{title}</h1>
+              {sub && <p className="muted">{sub}</p>}
+            </div>
+            {children}
+          </div>
+        </section>
+      </main>
+    </div>
+  )
+}
+
+/** /make/live: the draft becomes this account's page, once. */
+export function ImportDraft() {
+  const navigate = useNavigate()
+  const qc = useQueryClient()
+  const [draft] = useState(loadDraft)
+  const [error, setError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  const started = useRef(-1)
+  const ready = draft ? readyDraft(draft) : null
+
+  useEffect(() => {
+    // Strict mode runs effects twice; the ref keeps it to one page per attempt.
+    if (!ready?.ok || started.current === attempt) return
+    started.current = attempt
+    api<{ event: EventView }>('/v1/events/from-draft', { method: 'POST', json: { draft: ready.draft } }).then(
+      (res) => {
+        forgetDraft()
+        rememberEvent(res.event.id)
+        qc.setQueryData(['event', res.event.id], res.event)
+        void qc.invalidateQueries({ queryKey: ['events'] })
+        navigate(`/make/link?e=${res.event.id}`, { replace: true })
+      },
+      (e: unknown) => setError(errorMessage(e)),
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attempt])
+
+  if (!draft) return <Navigate to="/" replace />
+  if (ready && !ready.ok) return <Navigate to={stepPath(ready.step)} replace />
+  return (
+    <LiveFrame title={error ? 'We couldn’t make your page yet' : 'Making your page'}>
+      {error ? (
+        <>
+          <p className="error" role="alert">
+            {error}
+          </p>
+          <div className="make-nav">
+            <Link className="btn btn-secondary" to="/make">
+              Back to my page
+            </Link>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setError(null)
+                setAttempt((a) => a + 1)
+              }}
+            >
+              Try again
+            </button>
+          </div>
+        </>
+      ) : (
+        <Loading label="Making your page" />
+      )}
+    </LiveFrame>
+  )
+}
+
+/** /make/link: the link they share. */
+export function MakeLink() {
+  const [params] = useSearchParams()
+  const id = params.get('e')
+  const event = useEvent(id)
+  const navigate = useNavigate()
+  if (!id) return <Navigate to="/" replace />
+  if (event.isLoading) return <Loading />
+  if (!event.data) return <ErrorState error={event.error} retry={() => void event.refetch()} />
+  return (
+    <LiveFrame title="Choose your link" sub="This is what you share. Short and easy to type is best.">
+      <LinkForm
+        event={event.data}
+        submitLabel="Use this link"
+        onSaved={() => navigate(`/make/go-live?e=${id}`)}
+      />
+    </LiveFrame>
+  )
+}
+
+/** "Haldi", "Haldi and Mehendi", "Haldi, Mehendi and Sangeet" */
+const listed = (items: string[]) =>
+  items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
+
+/** /make/go-live: go live, with the plan choice when a Plus design is locked. */
+export function GoLive() {
+  const [params] = useSearchParams()
+  const id = params.get('e')
+  const event = useEvent(id)
+  const templates = useTemplates()
+  const save = useSaveContent(id)
+  const publish = usePublish(id)
+  const navigate = useNavigate()
+  const toast = useToast()
+  const [choice, setChoice] = useState<'plus' | 'free'>('plus')
+  if (!id) return <Navigate to="/" replace />
+  if (event.isLoading || templates.isLoading) return <Loading />
+  if (!event.data || !templates.data)
+    return <ErrorState error={event.error ?? templates.error} retry={() => void event.refetch()} />
+  const content = event.data.content
+  const current = templates.data.find((t) => t.id === content.look.templateId)
+  const locked = current ? isLocked(current, event.data) : false
+  const free = firstFreeDesign(templates.data, content.occasion)
+  const busy = save.isPending || publish.isPending
+
+  // Every function starts on the main day's time and place; say so when there is more than one.
+  const kind = KIND[content.occasion]
+  const main = mainFunction(content.occasion)
+  const fnNames = content.functions.map((f) => f.name)
+  const others = fnNames.includes(main) ? fnNames.filter((n) => n !== main) : fnNames
+  const shared =
+    fnNames.length > 1
+      ? `${listed(others)} ${others.length === 1 ? 'uses' : 'use'} the ${kind}’s time and place for now. You can change each one in My page.`
+      : null
+
+  async function live(look?: { templateId: string; palette: string }) {
+    try {
+      if (look) await save.mutateAsync({ ...content, look: { ...content.look, ...look } })
+      await publish.mutateAsync()
+      navigate(`/setup/ready?e=${id}`, { replace: true })
+    } catch (e) {
+      toast(e instanceof ApiError ? e.message : errorMessage(e), 'error')
+    }
+  }
+
+  if (!locked || !current)
+    return (
+      <LiveFrame
+        title="Ready to go live"
+        sub={
+          <>
+            {names(content)}’s {OCCASION_LABELS[content.occasion].toLowerCase()} page
+            {current && (
+              <>
+                {' '}
+                in {current.name}{' '}
+                <span className={current.tier === 'premium' ? 'pill pill-draft' : 'pill'}>
+                  {current.tier === 'premium' ? 'Plus' : 'Free'}
+                </span>
+              </>
+            )}
+          </>
+        }
+      >
+        {shared && <p className="hint">{shared}</p>}
+        <button
+          type="button"
+          className="btn btn-primary btn-lg btn-block"
+          onClick={() => live()}
+          disabled={busy}
+        >
+          {busy ? 'Making your page live…' : 'Make my page live'}
+        </button>
+      </LiveFrame>
+    )
+
+  return (
+    <LiveFrame title="Ready to go live" sub={`${current.name} is a Plus design. Choose how to go live:`}>
+      <div className="golive-options" role="radiogroup" aria-label="How to go live">
+        <button
+          type="button"
+          role="radio"
+          aria-checked={choice === 'plus'}
+          className="golive-option"
+          onClick={() => setChoice('plus')}
+        >
+          <span className="golive-name">
+            Go live with {current.name} <span className="pill pill-draft">Plus</span>
+          </span>
+          <span className="small muted">Plus opens every design, including this one.</span>
+        </button>
+        {free && (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={choice === 'free'}
+            className="golive-option"
+            onClick={() => setChoice('free')}
+          >
+            <span className="golive-name">
+              Go live free with {free.name} <span className="pill">Free</span>
+            </span>
+            <span className="small muted">Your words stay. You can change the design any time.</span>
+          </button>
+        )}
+      </div>
+      {shared && <p className="hint">{shared}</p>}
+      {choice === 'plus' || !free ? (
+        <a className="btn btn-primary btn-lg btn-block" href={`${SITE_URL}/pricing`}>
+          See Plus plans
+        </a>
+      ) : (
+        <button
+          type="button"
+          className="btn btn-primary btn-lg btn-block"
+          disabled={busy}
+          onClick={() => live({ templateId: free.id, palette: free.palettes[0]!.id })}
+        >
+          {busy ? 'Making your page live…' : 'Go live free'}
+        </button>
+      )}
+    </LiveFrame>
+  )
+}

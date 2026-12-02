@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router'
 import { sortForOccasion } from '../../components/DesignPicker'
 import { PreviewFrame } from '../../components/Preview'
+import { RequireAuth } from '../../components/Shell'
 import {
   MAKE_STEPS,
   loadDraft,
@@ -18,6 +19,7 @@ import {
 import { useDraftPreview, useMakeDesigns, useMakePass } from '../../lib/make-api'
 import { useMe } from '../../lib/queries'
 import { SITE_URL } from '../../lib/site'
+import { GoLive, ImportDraft, MakeLink } from './Live'
 import { StepBody } from './steps'
 
 /**
@@ -28,6 +30,11 @@ import { StepBody } from './steps'
 export default function Make() {
   return (
     <Routes>
+      <Route element={<RequireAuth />}>
+        <Route path="live" element={<ImportDraft />} />
+        <Route path="link" element={<MakeLink />} />
+        <Route path="go-live" element={<GoLive />} />
+      </Route>
       <Route path=":step?" element={<MakeSteps />} />
     </Routes>
   )

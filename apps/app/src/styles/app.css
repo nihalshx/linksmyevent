@@ -2383,3 +2383,43 @@
     max-width: none;
   }
 }
+
+/* try first, after sign-in */
+.make-signed {
+  margin-left: auto;
+  color: var(--coming-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.make-main-one {
+  display: block;
+}
+.golive-options {
+  display: grid;
+  gap: 10px;
+}
+.golive-option {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-height: 64px;
+  padding: 16px 18px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 20px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.golive-option[aria-checked='true'] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.golive-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
