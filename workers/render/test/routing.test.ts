@@ -123,3 +123,33 @@ describe('staging: pages at staging.linksmyevent.com/<slug>', () => {
     expect(await res.text()).toContain('https://staging.linksmyevent.com/priya-rahul')
   })
 })
+
+describe('own domains on the zone route (plan 2026-12-02-sharing-and-team, Task 5)', () => {
+  const zone = () => ({ ...base, ZONE_ROUTE: 'true' })
+
+  it('hands the website’s own address to the website', async () => {
+    const seen: Request[] = []
+    vi.stubGlobal('fetch', async (req: Request) => (seen.push(req), new Response('the website')))
+    const res = await app.request('https://linksmyevent.com/pricing', {}, zone())
+    expect(await res.text()).toBe('the website')
+    expect(seen[0]!.url).toBe('https://linksmyevent.com/pricing')
+  })
+
+  it('serves an event page the website sent on', async () => {
+    const fetchSpy = vi.fn()
+    vi.stubGlobal('fetch', fetchSpy)
+    const res = await app.request('https://linksmyevent.com/priya-rahul', { headers: { 'x-lme-site': '1' } }, zone())
+    expect(res.status).toBe(200)
+    expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  it('serves a couple’s own address from KV host:', async () => {
+    await t.kv.put(kvKeys.host('www.priyaandrahul.in'), 'evt_priyarahul01')
+    const fetchSpy = vi.fn()
+    vi.stubGlobal('fetch', fetchSpy)
+    const res = await app.request('https://www.priyaandrahul.in/', {}, zone())
+    expect(res.status).toBe(200)
+    expect(await res.text()).toContain('Priya')
+    expect(fetchSpy).not.toHaveBeenCalled()
+  })
+})

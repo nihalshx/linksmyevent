@@ -46,9 +46,10 @@ enabled = true
 [version_metadata]
 binding = "CF_VERSION_METADATA"
 
-# Nightly database backup to R2, kept 30 days (task 1.24; src/ops.ts BACKUP_CRON). Inherited by every env.
+# Nightly database backup to R2, kept 30 days (task 1.24; src/ops.ts BACKUP_CRON), and own domains checked
+# every 10 minutes until they are live (Part 6; src/domains/cron.ts DOMAIN_CRON). Inherited by every env.
 [triggers]
-crons = ["17 20 * * *"]
+crons = ["17 20 * * *", "*/10 * * * *"]
 
 [[r2_buckets]]
 binding = "BACKUPS"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { resolveEvent } from '../src/resolve'
+import { handsApexOn, resolveEvent } from '../src/resolve'
 
 const u = (s: string) => new URL(s)
 
@@ -47,5 +47,19 @@ describe('resolveEvent', () => {
       kind: 'host',
       host: 'priyawedsrahul.com',
     })
+  })
+})
+
+describe('handsApexOn (plan 2026-12-02-sharing-and-team, Task 5)', () => {
+  const on = (s: string, opts: { zoneRoute: boolean; viaSite: boolean }) =>
+    handsApexOn(u(s), 'linksmyevent.com', opts)
+  it('on the zone route, hands the website’s own address to the website', () => {
+    expect(on('https://linksmyevent.com/', { zoneRoute: true, viaSite: false })).toBe(true)
+    expect(on('https://linksmyevent.com/pricing', { zoneRoute: true, viaSite: false })).toBe(true)
+  })
+  it('keeps requests the website sent, requests without the zone route, and own domains', () => {
+    expect(on('https://linksmyevent.com/priya-rahul', { zoneRoute: true, viaSite: true })).toBe(false)
+    expect(on('https://linksmyevent.com/', { zoneRoute: false, viaSite: false })).toBe(false)
+    expect(on('https://www.anuandrahul.in/', { zoneRoute: true, viaSite: false })).toBe(false)
   })
 })

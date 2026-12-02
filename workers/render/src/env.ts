@@ -2,6 +2,8 @@ export interface Env {
   ENVIRONMENT: 'dev' | 'staging' | 'production'
   /** linksmyevent.com in production, localhost in dev. */
   ROOT_DOMAIN: string
+  /** "true" where this Worker also has the zone-wide route for own domains (production, wrangler.toml). */
+  ZONE_ROUTE?: string
   /**
    * A live page's address, with {slug}: https://{slug}.linksmyevent.com/ in production,
    * https://staging.linksmyevent.com/{slug} on staging (two-level subdomains get no free

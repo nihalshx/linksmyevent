@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { routeRequest } from './route'
+import { routeRequest, toRender } from './route'
 
 const r = (u: string) => routeRequest(new URL(u))
 
@@ -83,5 +83,21 @@ describe('routeRequest', () => {
     it('anything else is not found', () => {
       expect(r('https://linksmyevent.com/wp-admin.php')).toEqual({ kind: 'notFound' })
     })
+  })
+})
+
+describe('toRender (plan 2026-12-02-sharing-and-team, Task 5)', () => {
+  it('marks requests the website sends to the page server, keeping everything else', async () => {
+    const req = new Request('https://linksmyevent.com/_rsvp', {
+      method: 'POST',
+      body: 'name=Lakshmi',
+      headers: { cookie: 'lme_pass_evt=1', 'content-type': 'application/x-www-form-urlencoded' },
+    })
+    const out = toRender(req)
+    expect(out.headers.get('x-lme-site')).toBe('1')
+    expect(out.url).toBe('https://linksmyevent.com/_rsvp')
+    expect(out.method).toBe('POST')
+    expect(out.headers.get('cookie')).toBe('lme_pass_evt=1')
+    expect(await out.text()).toBe('name=Lakshmi')
   })
 })

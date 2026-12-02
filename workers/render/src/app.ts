@@ -30,7 +30,7 @@ import {
   reportFormHtml,
   takenDownHtml,
 } from './pages'
-import { belongsToAnotherWorker, resolveEvent } from './resolve'
+import { belongsToAnotherWorker, handsApexOn, resolveEvent } from './resolve'
 import { countVisit } from './visits'
 
 type C = Context<{ Bindings: Env }>
@@ -133,7 +133,10 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
   // app., api., admin., www., staging. … belong to other Workers' Custom Domains, which run after
   // routes: hand the request on unchanged (resolve.ts).
   app.use('*', async (c, next) => {
-    if (belongsToAnotherWorker(new URL(c.req.url), c.env.ROOT_DOMAIN)) return fetch(c.req.raw)
+    const here = new URL(c.req.url)
+    if (belongsToAnotherWorker(here, c.env.ROOT_DOMAIN)) return fetch(c.req.raw)
+    const opts = { zoneRoute: c.env.ZONE_ROUTE === 'true', viaSite: c.req.header('x-lme-site') === '1' }
+    if (handsApexOn(here, c.env.ROOT_DOMAIN, opts)) return fetch(c.req.raw)
     await next()
   })
 

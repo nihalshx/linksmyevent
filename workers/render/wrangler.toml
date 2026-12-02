@@ -114,7 +114,13 @@ bucket_name = "lme-media-staging"
 name = "lme-render"
 # Every <slug>.linksmyevent.com. This also matches app., api., admin., www. and staging hosts, and
 # routes run before Custom Domains, so src/resolve.ts hands those on to their own Workers.
-routes = [{ pattern = "*.linksmyevent.com/*", zone_name = "linksmyevent.com" }]
+# `*/*` serves couples' own domains (Cloudflare for SaaS custom hostnames, Part 6). It also matches
+# linksmyevent.com itself, which src/resolve.ts handsApexOn passes to the website (ZONE_ROUTE below);
+# the owner's dashboard route linksmyevent.com/* with no Worker skips that hop (docs/07-launch.md).
+routes = [
+  { pattern = "*.linksmyevent.com/*", zone_name = "linksmyevent.com" },
+  { pattern = "*/*", zone_name = "linksmyevent.com" },
+]
 
 # Bindings aren't inherited from the top level: without this, the page cache key would always say
 # "dev" here and a deploy could serve guests stale page HTML for up to a day.
@@ -140,6 +146,7 @@ simple = { limit = 20, period = 60 }
 [env.production.vars]
 ENVIRONMENT = "production"
 ROOT_DOMAIN = "linksmyevent.com"
+ZONE_ROUTE = "true"
 EVENT_URL = "https://{slug}.linksmyevent.com/"
 MAPS_EMBED_KEY = ""
 TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ"
