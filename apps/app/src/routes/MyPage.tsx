@@ -164,6 +164,9 @@ export default function MyPage() {
             <Link className="design-more" to="/page/music">
               Music
             </Link>
+            <Link className="design-more" to="/page/history">
+              Page history
+            </Link>
             <Link className="design-more" to="/page/domain">
               Your own domain
             </Link>

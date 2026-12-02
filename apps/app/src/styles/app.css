@@ -2887,3 +2887,76 @@ a.domain-address {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
+
+/* ---------- account tools (build roadmap Part 8; boards ReplyEmails, CopyPage, PageHistory, DownloadAll) ---------- */
+.reply-example {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  background: var(--surface);
+}
+.reply-example-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.page-list .page-row .btn {
+  flex: none;
+}
+.copy-sheet .chips {
+  flex-wrap: wrap;
+  margin-inline: 0;
+  overflow: visible;
+}
+.history {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.history-item {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 0 0 22px 22px;
+  border-left: 2px solid var(--line);
+  margin-left: 6px;
+}
+.history-item::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: -7px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 2px solid var(--line-strong);
+}
+.history-now::before {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.history-item:last-child {
+  border-left-color: transparent;
+}
+.history-what {
+  font-weight: 600;
+}
+.history-item .pill {
+  justify-self: start;
+}
+.history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.photos-download {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.photos-download h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}

@@ -158,6 +158,17 @@ export default function More() {
               {isOwner(role) && (
                 <li>
                   <Row
+                    icon="mail"
+                    tint="#D7ECF0"
+                    label="Emails about replies"
+                    hint="Every reply, once a day, or none"
+                    to="/more/emails"
+                  />
+                </li>
+              )}
+              {isOwner(role) && (
+                <li>
+                  <Row
                     icon="guests"
                     tint="#DDF0E3"
                     label="Helpers"
@@ -205,6 +216,17 @@ export default function More() {
                 label="Your pages"
                 hint={current ? `Now on ${current.title}` : undefined}
                 onClick={() => setPagesOpen(true)}
+              />
+            </li>
+          )}
+          {isOwner(role) && (
+            <li>
+              <Row
+                icon="copy"
+                tint="#FCE6CC"
+                label="Make a copy of a page"
+                hint="For your next celebration, with the same guests"
+                to="/more/pages"
               />
             </li>
           )}

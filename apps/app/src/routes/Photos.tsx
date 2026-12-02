@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { Empty, errorMessage, ErrorState, Icon, Loading, useToast } from '@linksmyevent/ui'
 import { api, mediaUrl } from '../lib/api'
 import { prepare, upload } from '../lib/photos'
+import { PhotosDownload } from '../components/PhotosDownload'
 import { useCurrentEventId, useEvent, useSaveContent } from '../lib/queries'
 import type { EventView } from '../lib/types'
 
@@ -210,6 +211,7 @@ export default function Photos() {
           ))}
         </ul>
       )}
+      {id && <PhotosDownload eventId={id} />}
     </div>
   )
 }

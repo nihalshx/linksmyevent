@@ -5,7 +5,7 @@ import { shortDate } from '../lib/time'
 import type { EventSummaryRow } from '../lib/types'
 import { occasionWord } from '../lib/words'
 
-const STATUS: Record<EventSummaryRow['status'], [string, string]> = {
+export const STATUS: Record<EventSummaryRow['status'], [string, string]> = {
   live: ['Live', 'pill-live'],
   draft: ['Draft', 'pill-draft'],
   unpublished: ['Offline', 'pill-draft'],
@@ -14,7 +14,7 @@ const STATUS: Record<EventSummaryRow['status'], [string, string]> = {
 }
 
 /** "Meera & Arjun’s wedding" → "M&A", as the sidebar badge shows it. */
-const pageInitials = (title: string) =>
+export const pageInitials = (title: string) =>
   (title.split('’')[0] ?? title)
     .split('&')
     .map((n) => n.trim()[0]?.toUpperCase() ?? '')
