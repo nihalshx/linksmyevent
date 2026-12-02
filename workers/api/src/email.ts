@@ -5,6 +5,8 @@ export interface Email {
   subject: string
   html: string
   text: string
+  /** Where the person's answer goes (support replies: hello@, the team's mailbox). */
+  replyTo?: string
 }
 export type SendEmail = (env: Env, email: Email) => Promise<void>
 
@@ -29,6 +31,7 @@ export const sendWithResend: SendEmail = async (env, email) => {
       subject: email.subject,
       html: email.html,
       text: email.text,
+      ...(email.replyTo ? { reply_to: email.replyTo } : {}),
     }),
   })
   if (!res.ok) throw new Error(`Email could not be sent (${res.status})`)
@@ -166,4 +169,15 @@ export function helperInviteEmail(
     ],
     [{ label: 'Join as a helper', url: link }],
   )
+}
+
+/** A reply from the support inbox (build roadmap Part 7): the staff member's words, with reply-to hello@. */
+export function supportReplyEmail(to: string, name: string, subject: string, body: string): Email {
+  const first = name.trim().split(/\s+/)[0] ?? ''
+  const email = noteEmail(
+    to,
+    `Re: ${subject || 'Your message to Linksmyevent'}`,
+    [first ? `Thank you for writing to us, ${first}.` : 'Thank you for writing to us.', ...body.split(/\n{2,}/)],
+  )
+  return { ...email, replyTo: 'hello@linksmyevent.com' }
 }

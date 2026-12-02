@@ -57,6 +57,7 @@ import { pageRemovedEmail, pageRestoredEmail, type Email, type SendEmail } from 
 import { OPS_KEYS } from '../ops'
 import { registerBlogRoutes } from './blog'
 import { registerAdminDomainRoutes } from './domains'
+import { registerAdminSupportRoutes } from './support'
 import { showsFor, writeDesignMeta } from '../designs'
 import { registerOfferRoutes } from './offers'
 import { registerSiteMediaRoutes } from './site-media'
@@ -87,6 +88,9 @@ const PERMISSIONS: Record<string, readonly Role[]> = {
   // Couples' own addresses (build roadmap Part 6)
   'domains.read': ['super_admin', 'support'],
   'domains.action': ['super_admin', 'support'],
+  // The support inbox (build roadmap Part 7)
+  'support.read': ['super_admin', 'support'],
+  'support.reply': ['super_admin', 'support'],
 }
 export type Permission = keyof typeof PERMISSIONS
 
@@ -759,5 +763,6 @@ export function registerAdminRoutes(
   registerSiteMediaRoutes(app, { guard, audit })
   registerOfferRoutes(app, { guard, audit })
   registerBlogRoutes(app, { guard, audit })
+  registerAdminSupportRoutes(app, { guard, audit, sendEmail })
   registerAdminDomainRoutes(app, { guard, audit, deps: { fetch: hostnamesFetch, sendEmail } })
 }

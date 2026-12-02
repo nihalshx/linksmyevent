@@ -25,6 +25,7 @@ const Offers = lazy(() => import('./routes/Offers'))
 const Feedback = lazy(() => import('./routes/Feedback'))
 const Domains = lazy(() => import('./routes/Domains'))
 const Blog = lazy(() => import('./routes/Blog'))
+const Support = lazy(() => import('./routes/Support'))
 
 const page = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>
 
@@ -48,6 +49,7 @@ const router = createBrowserRouter([
           { path: '/feedback', element: page(<Feedback />) },
           { path: '/domains', element: page(<Domains />) },
           { path: '/blog', element: page(<Blog />) },
+          { path: '/support', element: page(<Support />) },
           { path: '/audit', element: page(<Audit />) },
           { path: '/website', element: page(<Website />) },
           { path: '/media', element: page(<Media />) },

@@ -21,6 +21,8 @@ export type Permission =
   | 'site.edit'
   | 'domains.read'
   | 'domains.action'
+  | 'support.read'
+  | 'support.reply'
 
 export interface Me {
   user: { id: string; email: string; name: string | null }
@@ -38,6 +40,7 @@ export interface Stats {
   openReports: number
   templatesInReview: number
   newFeedback: number
+  openSupport: number
 }
 
 /** A note from a couple (task 1.25). */

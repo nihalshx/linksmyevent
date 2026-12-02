@@ -10,22 +10,24 @@ const since = (days: number) => new Date(Date.now() - days * 86_400_000)
 const count = sql<number>`count(*)`
 
 export async function overviewStats(db: DB) {
-  const [users, users7, live, rsvps, rsvps7, openReports, inReview, newFeedback] = await db.batch([
-    db.select({ n: count }).from(schema.users),
-    db
-      .select({ n: count })
-      .from(schema.users)
-      .where(gte(schema.users.createdAt, since(7))),
-    db.select({ n: count }).from(schema.events).where(eq(schema.events.status, 'live')),
-    db.select({ n: count }).from(schema.rsvps),
-    db
-      .select({ n: count })
-      .from(schema.rsvps)
-      .where(gte(schema.rsvps.createdAt, since(7))),
-    db.select({ n: count }).from(schema.reports).where(eq(schema.reports.status, 'open')),
-    db.select({ n: count }).from(schema.templates).where(eq(schema.templates.status, 'in_review')),
-    db.select({ n: count }).from(schema.feedback).where(eq(schema.feedback.status, 'new')),
-  ])
+  const [users, users7, live, rsvps, rsvps7, openReports, inReview, newFeedback, openSupport] =
+    await db.batch([
+      db.select({ n: count }).from(schema.users),
+      db
+        .select({ n: count })
+        .from(schema.users)
+        .where(gte(schema.users.createdAt, since(7))),
+      db.select({ n: count }).from(schema.events).where(eq(schema.events.status, 'live')),
+      db.select({ n: count }).from(schema.rsvps),
+      db
+        .select({ n: count })
+        .from(schema.rsvps)
+        .where(gte(schema.rsvps.createdAt, since(7))),
+      db.select({ n: count }).from(schema.reports).where(eq(schema.reports.status, 'open')),
+      db.select({ n: count }).from(schema.templates).where(eq(schema.templates.status, 'in_review')),
+      db.select({ n: count }).from(schema.feedback).where(eq(schema.feedback.status, 'new')),
+      db.select({ n: count }).from(schema.supportMessages).where(eq(schema.supportMessages.status, 'open')),
+    ])
   const n = (rows: { n: number }[]) => Number(rows[0]?.n ?? 0)
   return {
     users: n(users),
@@ -36,6 +38,7 @@ export async function overviewStats(db: DB) {
     openReports: n(openReports),
     templatesInReview: n(inReview),
     newFeedback: n(newFeedback),
+    openSupport: n(openSupport),
   }
 }
 

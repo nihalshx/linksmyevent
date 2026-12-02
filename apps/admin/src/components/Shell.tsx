@@ -13,6 +13,7 @@ const NAV: { to: string; label: string; icon: IconName; perm: Permission }[] = [
   { to: '/reports', label: 'Reports', icon: 'flag', perm: 'reports.read' },
   { to: '/designs', label: 'Designs', icon: 'designs', perm: 'templates.read' },
   { to: '/feedback', label: 'Feedback', icon: 'star', perm: 'feedback.read' },
+  { to: '/support', label: 'Support', icon: 'chat', perm: 'support.read' },
   { to: '/domains', label: 'Domains', icon: 'share', perm: 'domains.read' },
   { to: '/offers', label: 'Offers', icon: 'star', perm: 'site.edit' },
   { to: '/website', label: 'Website', icon: 'page', perm: 'site.edit' },
@@ -78,7 +79,13 @@ function Shell({ me }: { me: Me }) {
   const signOut = useSignOut()
   const stats = overview.data?.stats
   const badge = (to: string) =>
-    to === '/reports' ? (stats?.openReports ?? 0) : to === '/feedback' ? (stats?.newFeedback ?? 0) : 0
+    to === '/reports'
+      ? (stats?.openReports ?? 0)
+      : to === '/feedback'
+        ? (stats?.newFeedback ?? 0)
+        : to === '/support'
+          ? (stats?.openSupport ?? 0)
+          : 0
   const items = NAV.filter((n) => me.can[n.perm])
   const nav = (place: 'side' | 'top') =>
     items.map((n) => (
