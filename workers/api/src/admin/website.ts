@@ -56,7 +56,10 @@ function token(length = 24) {
 export async function mediaFor(db: DB, settings: SiteSettings): Promise<SiteMediaMap> {
   const rows = await siteMediaByIds(db, mediaIdsIn(settings))
   return Object.fromEntries(
-    rows.map((m) => [m.id, { name: m.name, kind: m.kind, width: m.width, height: m.height }]),
+    rows.flatMap((m) =>
+      // Library songs (Part 8) are for couples' pages, never the website.
+      m.kind === 'song' ? [] : [[m.id, { name: m.name, kind: m.kind, width: m.width, height: m.height }]],
+    ),
   )
 }
 

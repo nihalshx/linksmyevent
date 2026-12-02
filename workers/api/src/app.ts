@@ -24,6 +24,7 @@ import { registerPublicSiteMedia } from './admin/site-media'
 import { registerPublicSite } from './admin/website'
 import { registerPublicReport } from './routes/public-report'
 import { registerPublicRsvp } from './routes/public-rsvp'
+import { registerMusicRoutes } from './routes/music'
 import { registerPublicWishes, registerWishRoutes } from './routes/wishes'
 import { registerStatsRoutes } from './routes/stats'
 import { registerAccountSupport, registerPublicSupport } from './routes/support'
@@ -144,6 +145,7 @@ export function createApp(deps: AppDeps = {}) {
   registerEventRoutes(app, { sendEmail })
   registerGuestRoutes(app)
   registerWishRoutes(app)
+  registerMusicRoutes(app)
   registerStatsRoutes(app, { statsFetch: deps.statsFetch })
   registerDomainRoutes(app, { fetch: deps.hostnamesFetch ?? fetch, sendEmail })
   registerHelperRoutes(app, { sendEmail })

@@ -30,6 +30,7 @@ import {
   reportFormHtml,
   takenDownHtml,
 } from './pages'
+import { songRange } from './song'
 import { belongsToAnotherWorker, handsApexOn, resolveEvent } from './resolve'
 import { countVisit } from './visits'
 
@@ -290,6 +291,51 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
         'Cache-Control': ONE_YEAR,
       },
     })
+  })
+
+  // "Play our song" (build roadmap Part 8): the page's song, from this host, in parts when a phone asks.
+  app.get('/_a/:eventId/song.mp3', async (c) => {
+    const eventId = c.req.param('eventId')
+    if (!/^evt_[A-Za-z0-9_-]+$/.test(eventId)) return c.notFound()
+    const snapshot = await loadSnapshot(c.env, eventId)
+    if (!snapshot || snapshot.status === 'taken_down') return c.notFound()
+    const { on, song } = musicOf(snapshot.content)
+    if (!on || !song) return c.notFound()
+    const key =
+      song.kind === 'own' && song.id.startsWith('sng_')
+        ? `media/${snapshot.workspaceId}/${eventId}/song/${song.id}.mp3`
+        : song.kind === 'library' && song.id.startsWith('med_')
+          ? `site/${song.id}/song.mp3`
+          : null
+    const head = key ? await c.env.MEDIA.head(key) : null
+    if (!key || !head) return c.notFound()
+    const headers: Record<string, string> = {
+      'Content-Type': 'audio/mpeg',
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': 'public, max-age=86400',
+    }
+    const range = songRange(c.req.header('range'), head.size)
+    if (range.kind === 'none')
+      return new Response(null, {
+        status: 416,
+        headers: { ...headers, 'Content-Range': `bytes */${head.size}` },
+      })
+    if (range.kind === 'part') {
+      const length = range.end - range.start + 1
+      const part = await c.env.MEDIA.get(key, { range: { offset: range.start, length } })
+      if (!part) return c.notFound()
+      return new Response(part.body, {
+        status: 206,
+        headers: {
+          ...headers,
+          'Content-Range': `bytes ${range.start}-${range.end}/${head.size}`,
+          'Content-Length': String(length),
+        },
+      })
+    }
+    const whole = await c.env.MEDIA.get(key)
+    if (!whole) return c.notFound()
+    return new Response(whole.body, { headers: { ...headers, 'Content-Length': String(head.size) } })
   })
 
   // Add to calendar: /_ics/<eventId>/<functionId>.ics

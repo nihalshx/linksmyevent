@@ -516,9 +516,12 @@ export const siteVersions = sqliteTable(
   ],
 )
 
-export const SITE_MEDIA_KINDS = ['photo', 'video', 'sticker'] as const
+export const SITE_MEDIA_KINDS = ['photo', 'video', 'sticker', 'song'] as const
 
-/** The website's own photos, videos and stickers (staff only), stored in R2 under `site/<id>/`. */
+/**
+ * The website's own photos, videos and stickers (staff only), stored in R2 under `site/<id>/`, and (Part 8) the
+ * library songs couples can choose for their page (width and height are 0 for a song).
+ */
 export const siteMedia = sqliteTable('site_media', {
   id: text('id').primaryKey(),
   kind: text('kind', { enum: SITE_MEDIA_KINDS }).notNull(),

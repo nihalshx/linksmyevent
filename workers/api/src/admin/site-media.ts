@@ -8,17 +8,20 @@ import {
   getSitePublished,
   listOffers,
   listSiteMedia,
+  pagesUsingSong,
 } from '@linksmyevent/db'
 import type { Hono } from 'hono'
 import type { AppEnv } from '../app'
 import { apiError } from '../errors'
 import type { Env } from '../env'
+import { SONG_MAX, isMp3 } from '../routes/music'
 import type { Audit, Guard } from './website'
 
 /**
  * The website's own photos, videos and stickers (build roadmap Part 2; board AdminMedia). Staff only: couples
  * still never upload video. Photos arrive as 400/800/1600 px WebP made in the browser, like couples' photos;
- * stickers as one small WebP; videos as an already-compressed MP4 of up to 60 seconds.
+ * stickers as one small WebP; videos as an already-compressed MP4 of up to 60 seconds; (Part 8) library songs
+ * as an MP3 of up to 10 MB, with a name and no size.
  */
 const PHOTO_SIZES = [400, 800, 1600] as const
 const STICKER_MAX = 300 * 1024
@@ -37,6 +40,7 @@ const FILES: Record<string, { type: string }> = {
   '1600.webp': { type: 'image/webp' },
   'sticker.webp': { type: 'image/webp' },
   'video.mp4': { type: 'video/mp4' },
+  'song.mp3': { type: 'audio/mpeg' },
 }
 
 const intField = (v: File | string | null) => {
@@ -61,6 +65,9 @@ async function usedIn(env: Env, id: string): Promise<string[]> {
     if (s.couples.some((c) => c.mediaId === id)) places.add('couples')
   }
   for (const o of (await listOffers(db)) as Offer[]) if (o.popupMediaId === id) places.add(`Offer: ${o.name}`)
+  // A library song couples chose for their page (Part 8).
+  const pages = await pagesUsingSong(db, id)
+  if (pages) places.add(pages === 1 ? '1 couple’s page' : `${pages} couples’ pages`)
   return [...places]
 }
 
@@ -76,9 +83,11 @@ export function registerSiteMediaRoutes(app: Hono<AppEnv>, { guard, audit }: { g
     const name = String(form.get('name') ?? '')
       .trim()
       .slice(0, 80)
-    const width = intField(form.get('width'))
-    const height = intField(form.get('height'))
-    if (!name || !width || !height || width > 4000 || height > 4000)
+    // A song has no picture size.
+    const width = kind === 'song' ? 0 : intField(form.get('width'))
+    const height = kind === 'song' ? 0 : intField(form.get('height'))
+    if (!name) return apiError(c, 400, 'invalid', 'Give it a name.')
+    if (width === null || height === null || width > 4000 || height > 4000)
       return apiError(c, 400, 'invalid', 'Give it a name, and check the picture’s size.')
     const id = newId('med')
     const base = `site/${id}`
@@ -109,8 +118,15 @@ export function registerSiteMediaRoutes(app: Hono<AppEnv>, { guard, audit }: { g
       if (!seconds || seconds > VIDEO_SECONDS)
         return apiError(c, 400, 'invalid', 'Videos must be 60 seconds or shorter.')
       puts = [{ key: `${base}/video.mp4`, bytes: b, type: 'video/mp4' }]
+    } else if (kind === 'song') {
+      const file = form.get('file')
+      if (file instanceof File && file.size > SONG_MAX)
+        return apiError(c, 400, 'invalid', 'Songs must be 10 MB or smaller.')
+      const b = await bytesOf(file)
+      if (!b || !isMp3(b)) return apiError(c, 400, 'invalid', 'Use an MP3 song.')
+      puts = [{ key: `${base}/song.mp3`, bytes: b, type: 'audio/mpeg' }]
     } else {
-      return apiError(c, 400, 'invalid', 'Choose a photo, a video or a sticker.')
+      return apiError(c, 400, 'invalid', 'Choose a photo, a video, a sticker or a song.')
     }
 
     await Promise.all(

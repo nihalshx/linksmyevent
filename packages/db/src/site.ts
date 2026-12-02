@@ -135,6 +135,24 @@ export async function deleteSiteMedia(db: DB, id: string) {
   await db.delete(schema.siteMedia).where(eq(schema.siteMedia.id, id))
 }
 
+/** The library songs couples can choose (build roadmap Part 8), newest first. */
+export const listLibrarySongs = (db: DB) =>
+  db
+    .select({ id: schema.siteMedia.id, title: schema.siteMedia.name })
+    .from(schema.siteMedia)
+    .where(eq(schema.siteMedia.kind, 'song'))
+    .orderBy(desc(schema.siteMedia.createdAt))
+
+/** How many pages chose this library song (in their draft). */
+export async function pagesUsingSong(db: DB, songId: string): Promise<number> {
+  const row = await db
+    .select({ n: sql<number>`count(*)` })
+    .from(schema.events)
+    .where(sql`json_extract(${schema.events.draftContent}, '$.music.song.id') = ${songId}`)
+    .get()
+  return Number(row?.n ?? 0)
+}
+
 export const siteMediaByIds = (db: DB, ids: string[]) =>
   ids.length
     ? db.select().from(schema.siteMedia).where(inArray(schema.siteMedia.id, ids))
