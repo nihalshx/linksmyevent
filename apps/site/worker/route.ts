@@ -4,7 +4,7 @@ import { checkSlug } from '@linksmyevent/content'
  * What the site's Worker does with a request that no static file matched (docs/00-verification.md C3,
  * build roadmap Part 1). linksmyevent.com serves the marketing site (static files), the couple's account
  * at /account (the `lme-app` Worker, through the APP binding) and event pages at /<slug> (the page
- * server, through RENDER). The old app addresses (app.linksmyevent.com) only redirect here.
+ * server, through RENDER). In production a page path forwards to the page's own address instead.
  */
 export type Route =
   | { kind: 'redirect'; to: string; status: 301 | 302 }
@@ -32,21 +32,16 @@ const EVENT_PAGE_PATHS = new Set([
 /** The website's sign-in words open the account's own sign-in screen. */
 const SIGN_IN_PATHS = new Set(['signin', 'signup'])
 
-export function routeRequest(url: URL): Route {
+/**
+ * `pageHost` is the address couples' pages hang off in production (`linksmyevent.com`, so pages are
+ * `name.linksmyevent.com`). When it is set, `linksmyevent.com/name` forwards to the page's own address
+ * (build roadmap Part 8d). Without it (staging, local) pages stay on paths.
+ */
+export function routeRequest(url: URL, pageHost?: string): Route {
   if (url.hostname.startsWith('www.')) {
     const to = new URL(url)
     to.hostname = url.hostname.slice(4)
     return { kind: 'redirect', status: 301, to: to.toString() }
-  }
-
-  // app.linksmyevent.com/guests?remind=1 → linksmyevent.com/account/guests?remind=1
-  if (url.hostname.startsWith('app.')) {
-    const path = url.pathname === '/' ? '' : url.pathname
-    return {
-      kind: 'redirect',
-      status: 301,
-      to: `${url.protocol}//${url.hostname.slice(4)}/account${path}${url.search}`,
-    }
   }
 
   const first = url.pathname.split('/').filter(Boolean)[0] ?? ''
@@ -57,6 +52,14 @@ export function routeRequest(url: URL): Route {
   // An event page's own files and RSVP endpoint live on the same host as the page.
   if (EVENT_PAGE_PATHS.has(first)) return { kind: 'event' }
   if (first && checkSlug(first).ok) {
+    if (pageHost && url.hostname === pageHost) {
+      const rest = url.pathname.split('/').filter(Boolean).slice(1).join('/')
+      return {
+        kind: 'redirect',
+        status: 301,
+        to: `https://${first.toLowerCase()}.${pageHost}/${rest}${url.search}`,
+      }
+    }
     // Guests type "Priya-Rahul" from a printed card; send them to the real link.
     if (first !== first.toLowerCase()) {
       const to = new URL(url)

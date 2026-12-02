@@ -70,17 +70,17 @@ Always pick type **Secret**, not Text, when adding values in the dashboard: our 
 ## E. The first deploy after the account moved to the website (build roadmap Part 1)
 
 1. The app deploys before the site (already the order in `deploy.yml`): the site's Worker binds to it (`APP`).
-2. The site's Worker now owns `app.linksmyevent.com` and `app.staging.linksmyevent.com`. If the site's deploy
-   says the domain is still attached to `lme-app`, detach it in the Cloudflare dashboard (Workers → lme-app →
-   Domains), then re-run the deploy.
+2. There is no `app.` address any more (build roadmap Part 8d, 3 Dec 2026). After the first deploy without it,
+   remove the custom domains `app.linksmyevent.com` and `app.staging.linksmyevent.com` (Cloudflare dashboard →
+   Workers → lme-site and lme-site-staging → Domains) and their DNS records. Ask the owner first.
 3. Before that deploy, list live pages whose link name is now reserved for the website:
    ```bash
    wrangler d1 execute <db> --env production --remote --command "SELECT slug FROM events WHERE slug IN ('make','try','reviews','our-story','story','invitation-guide','guide','ideas','celebrations','designs','compare','offer','offers','menu')"
    ```
    Expected: no rows. Any row is a decision for the owner (that page keeps working until the website uses the
    path).
-4. After it: `app.linksmyevent.com/guests` opens `linksmyevent.com/account/guests`, and signing in with Google
-   comes back to `/account`.
+4. After it: `linksmyevent.com/<name>` forwards to `<name>.linksmyevent.com` (production only), and signing in
+   with Google comes back to `/account`.
 
 ## G. The first deploy with page features (build roadmap Part 5)
 
@@ -174,9 +174,9 @@ Helpers need nothing by hand. Own domains need Cloudflare for SaaS on the linksm
 
 ## Coming-soon page on production (since 2 Dec 2026)
 
-`linksmyevent.com`, `www.linksmyevent.com` and `app.linksmyevent.com` show only the logo and "Coming soon" (owner,
+`linksmyevent.com` and `www.linksmyevent.com` show only the logo and "Coming soon" (owner,
 2 Dec 2026).
-- **How:** the Worker `lme-coming-soon` (`workers/coming-soon/`) is attached by three Worker routes, which answer
+- **How:** the Worker `lme-coming-soon` (`workers/coming-soon/`) is attached by two Worker routes (a third, on `app.`, is still live until the next deploy of that Worker), which answer
   before the website's and the app's own Workers. Nothing else in production was changed.
 - **Search engines:** every path answers with the page and `noindex`, so the old pages drop out of search.
 - **Not covered:** admin (behind Cloudflare Access) and the API work as before. Staging is behind Access too.

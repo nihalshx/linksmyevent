@@ -45,7 +45,7 @@ payment webhooks in Phase D and some link-preview bots) and **country blocking**
 | Access application | Hosts | Who gets in |
 | --- | --- | --- |
 | Linksmyevent admin | admin.linksmyevent.com | policy "Linksmyevent team" |
-| Linksmyevent staging | admin.staging., staging., app.staging.linksmyevent.com | policy "Linksmyevent team" |
+| Linksmyevent staging | admin.staging., staging.linksmyevent.com (the `app.staging.` address is gone, 3 Dec 2026; remove it from the Access app's list) | policy "Linksmyevent team" |
 
 Sign-in is a one-time code by email (24-hour session). To add or remove a person, edit the emails in the
 policy **Linksmyevent team** (Zero Trust → Access → Policies); each admin user must also be a staff member in

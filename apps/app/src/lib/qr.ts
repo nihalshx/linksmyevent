@@ -1,3 +1,4 @@
+import { shortLink } from '@linksmyevent/content'
 import { encode } from 'uqr'
 
 /** QR codes for printed cards (task 1.18): SVG on screen, PNG and an A6 PDF to download. */
@@ -79,7 +80,7 @@ export function qrPdf(url: string, title: string, subtitle: string): Blob {
   )
   parts.push(rects + 'f')
   line('Scan with your phone camera', 10, H6 - qy - qrSize - 28)
-  line(url.replace(/^https?:\/\//, '').replace(/\/$/, ''), 12, H6 - qy - qrSize - 46, true)
+  line(shortLink(url), 12, H6 - qy - qrSize - 46, true)
   const stream = parts.join('\n')
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',

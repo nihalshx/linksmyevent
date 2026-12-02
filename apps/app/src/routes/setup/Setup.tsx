@@ -5,6 +5,7 @@ import {
   type EventContent,
   type EventFunction,
   type Occasion,
+  shortLink,
 } from '@linksmyevent/content'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
@@ -589,7 +590,7 @@ function ReadyStep() {
         </div>
         <div className="link-card ready-link">
           <a href={url} target="_blank" rel="noreferrer" className="link-url">
-            {url.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+            {shortLink(url)}
           </a>
           <button
             type="button"

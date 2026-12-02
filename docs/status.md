@@ -77,7 +77,7 @@ every design on the canvas and asked to build everything that is left, payments 
 the payment section make last"). Ten parts, in order:
 
 1. ~~One website~~ (done 30 Nov 2026, `2026-11-30-one-website.md`): the account is at `linksmyevent.com/account`,
-   served through the site's Worker; `app.linksmyevent.com` and `/signin`, `/signup` redirect there. It wears the
+   served through the site's Worker; `/signin` and `/signup` redirect there (the `app.` address was removed on 3 Dec 2026). It wears the
    website's header (with the drawn Fraunces name), the tabs Home, Guests, My page, Photos, Share, More, and the
    footer. The Business plan's leftovers are gone. Test: `pnpm e2e:account`. Before the first deploy, read
    `docs/07-launch.md` section E.
@@ -161,8 +161,10 @@ the payment section make last"). Ten parts, in order:
    **Part 8d (owner approved the designs 3 Dec 2026), being built:** spec
    `docs/superpowers/specs/2026-12-03-functions-photos-album-design.md`, roadmap Part 8d.
    **What is left, in order** (the table "What is left, in order" in the roadmap):
-   - A. Light bar and footer (done), functions only, Free 50 replies, short page links, the continue bar
-     (`2026-12-03-look-functions-links.md`).
+   - ~~A. Light bar and footer, functions only (no festive occasion; migration `0018_no_festive`), Free 50 replies
+     (`FREE_REPLY_LIMIT`), page links at `name.linksmyevent.com` (`linksmyevent.com/name` forwards in production,
+     `PAGE_HOST`; no `app.` address), the continue bar~~ (done 3 Dec 2026, `2026-12-03-look-functions-links.md`).
+     **Owner, at the next deploy:** remove the `app.` addresses in Cloudflare (`docs/07-launch.md` E2).
    - B. Photos follow the design, Free open for 30 days, Built for you.
    - C. The Pro album and face search.
    - D. Launch readiness, first half: security leftovers (roadmap Part 10 step 1), staging deploy, full runs,

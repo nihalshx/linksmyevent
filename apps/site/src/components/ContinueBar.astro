@@ -1,0 +1,93 @@
+---
+/**
+ * "Continue where you left off" (boards SaasHome2, SaasHome2Mobile; build roadmap Part 8d). Rendered on every
+ * page, hidden; the first script below runs before the page paints and gives the bar its room when a page is
+ * saved on this device, so nothing jumps. The second fills in the names. Nothing is sent to the server.
+ */
+---
+
+<div class="continue-bar" role="region" aria-label="Your saved page" data-continue>
+  <a class="continue-bar-go" href="/account/make">
+    <span data-continue-line>Your page is saved.</span>
+    <strong>Continue where you left off</strong>
+  </a>
+  <button type="button" class="continue-bar-close" aria-label="Hide this" data-continue-close>
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path
+        d="M6 6l12 12M18 6L6 18"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      ></path>
+    </svg>
+  </button>
+</div>
+<script is:inline>
+  try {
+    if (
+      !sessionStorage.getItem('lme.continue.closed') &&
+      String(JSON.parse(localStorage.getItem('lme.make') || 'null').primary || '').trim()
+    )
+      document.documentElement.classList.add('has-draft')
+  } catch (e) {}
+</script>
+<script>
+  import { initContinueBar } from '../scripts/continue'
+  initContinueBar()
+</script>
+
+<style>
+  .continue-bar {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 48px;
+    padding: 0 8px 0 16px;
+    background: #fff1e6;
+    border-bottom: 1px solid var(--line, #f0e6df);
+    color: var(--ink, #231815);
+    font-size: 14.5px;
+    line-height: 1.3;
+  }
+  :global(html.has-draft) .continue-bar {
+    display: flex;
+  }
+  .continue-bar-go {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 6px;
+    min-height: 44px;
+    min-width: 0;
+    padding: 6px 0;
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .continue-bar-go strong {
+    color: var(--primary, #c2410c);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .continue-bar-go:hover strong {
+    color: #a93a0a;
+  }
+  .continue-bar-close {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: #5f534d;
+    cursor: pointer;
+  }
+  .continue-bar-close:hover {
+    background: rgba(35, 24, 21, 0.06);
+  }
+</style>

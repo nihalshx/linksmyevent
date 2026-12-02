@@ -1,3 +1,4 @@
+import { shortLink } from '@linksmyevent/content'
 import { publishProblems } from '@linksmyevent/content/readiness'
 import { Link } from 'react-router'
 import { errorMessage, ErrorState, Icon, type IconName, Loading, useToast } from '@linksmyevent/ui'
@@ -29,7 +30,7 @@ export default function Home() {
   const days = daysUntil(c.mainDate)
   const problems = publishProblems(c)
   const s = guests.data?.summary
-  const shortUrl = e.url.replace(/^https?:\/\//, '').replace(/\/$/, '')
+  const shortUrl = shortLink(e.url)
   const ownName = me.data?.user.name && !me.data.user.name.includes('@') ? me.data.user.name : ''
   // A helper is greeted by their own name (or not at all), never as the couple.
   const myName = ownName || (e.role === 'owner' ? c.people.primary : '')

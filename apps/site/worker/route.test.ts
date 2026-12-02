@@ -4,27 +4,39 @@ import { routeRequest, toRender } from './route'
 const r = (u: string) => routeRequest(new URL(u))
 
 describe('routeRequest', () => {
-  describe('old app addresses go to the same screen under /account', () => {
-    it('the app home', () => {
-      expect(r('https://app.linksmyevent.com/')).toEqual({
+  describe('page links on the main address forward to the page’s own address (Part 8d)', () => {
+    const p = (u: string) => routeRequest(new URL(u), 'linksmyevent.com')
+    it('forwards a page path to its own address', () => {
+      expect(p('https://linksmyevent.com/anu-rahul')).toEqual({
         kind: 'redirect',
         status: 301,
-        to: 'https://linksmyevent.com/account',
+        to: 'https://anu-rahul.linksmyevent.com/',
+      })
+      expect(p('https://linksmyevent.com/Anu-Rahul/photos?x=1')).toEqual({
+        kind: 'redirect',
+        status: 301,
+        to: 'https://anu-rahul.linksmyevent.com/photos?x=1',
+      })
+      expect(p('https://linksmyevent.com/anu-rahul/')).toEqual({
+        kind: 'redirect',
+        status: 301,
+        to: 'https://anu-rahul.linksmyevent.com/',
       })
     })
-    it('a screen with its query', () => {
-      expect(r('https://app.linksmyevent.com/guests?remind=1')).toEqual({
-        kind: 'redirect',
-        status: 301,
-        to: 'https://linksmyevent.com/account/guests?remind=1',
-      })
+    it('keeps page files, the account and unknown paths on the website', () => {
+      expect(p('https://linksmyevent.com/_demo/celeste')).toEqual({ kind: 'event' })
+      expect(p('https://linksmyevent.com/account/guests')).toEqual({ kind: 'account' })
+      expect(p('https://linksmyevent.com/pricing')).toEqual({ kind: 'notFound' })
     })
-    it('staging', () => {
-      expect(r('https://app.staging.linksmyevent.com/signin/code?email=a%40b.in')).toEqual({
-        kind: 'redirect',
-        status: 301,
-        to: 'https://staging.linksmyevent.com/account/signin/code?email=a%40b.in',
-      })
+    it('only forwards from the main address itself', () => {
+      expect(p('https://staging.linksmyevent.com/anu-rahul')).toEqual({ kind: 'event' })
+    })
+    it('keeps pages on paths when no page host is set', () => {
+      expect(r('https://staging.linksmyevent.com/anu-rahul')).toEqual({ kind: 'event' })
+    })
+    it('no longer knows the app address', () => {
+      expect(p('https://app.linksmyevent.com/guests').kind).not.toBe('redirect')
+      expect(r('https://app.staging.linksmyevent.com/').kind).not.toBe('redirect')
     })
   })
 

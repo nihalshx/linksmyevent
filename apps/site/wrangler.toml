@@ -1,6 +1,6 @@
 # Marketing site (linksmyevent.com). Static files from dist/; anything else goes to worker/index.ts,
 # which sends /account to the account's Worker (APP), linksmyevent.com/<slug> to the render worker
-# (RENDER), and answers the old app addresses (app.linksmyevent.com) with redirects to /account.
+# (RENDER). In production PAGE_HOST makes linksmyevent.com/<slug> forward to <slug>.linksmyevent.com.
 name = "lme-site-dev"
 account_id = "049ca5c0be8332339c8d855199f81fe2"
 main = "worker/index.ts"
@@ -35,7 +35,6 @@ id = "00000000000000000000000000000000"
 name = "lme-site-staging"
 routes = [
   { pattern = "staging.linksmyevent.com", custom_domain = true },
-  { pattern = "app.staging.linksmyevent.com", custom_domain = true },
 ]
 services = [
   { binding = "RENDER", service = "lme-render-staging" },
@@ -49,11 +48,10 @@ name = "lme-site"
 routes = [
   { pattern = "linksmyevent.com", custom_domain = true },
   { pattern = "www.linksmyevent.com", custom_domain = true },
-  { pattern = "app.linksmyevent.com", custom_domain = true },
 ]
 services = [
   { binding = "RENDER", service = "lme-render" },
   { binding = "APP", service = "lme-app" },
 ]
 kv_namespaces = [{ binding = "SITE_KV", id = "99fdb7319f914a26bdceb382d2010135" }]
-vars = { API_ORIGIN = "https://api.linksmyevent.com", TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ" }
+vars = { API_ORIGIN = "https://api.linksmyevent.com", TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ", PAGE_HOST = "linksmyevent.com" }

@@ -6,7 +6,7 @@ import { routeRequest, toRender } from './route'
  *   - the static marketing site (served straight from assets, this code never runs for those)
  *   - the couple's account at /account, handed to the account's Worker (APP)
  *   - event pages at linksmyevent.com/<slug>, handed to the render worker (RENDER)
- * It also answers the old app addresses (app.linksmyevent.com) with redirects to /account.
+ * In production (PAGE_HOST set) a page path forwards to the page's own address, name.linksmyevent.com.
  * This Worker only runs when no static file matched; `routeRequest` decides what happens. Anything else goes
  * to Astro (`handle`): the home and pricing pages render on request from the website settings in KV
  * (build roadmap Part 2), and unknown paths get the 404 page.
@@ -16,12 +16,14 @@ interface Env {
   RENDER: Fetcher
   APP: Fetcher
   SITE_KV: KVNamespace
+  /** Set in production only: the address pages hang off (`linksmyevent.com`). */
+  PAGE_HOST?: string
 }
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url)
-    const route = routeRequest(url)
+    const route = routeRequest(url, env.PAGE_HOST || undefined)
     switch (route.kind) {
       case 'redirect':
         return Response.redirect(route.to, route.status)

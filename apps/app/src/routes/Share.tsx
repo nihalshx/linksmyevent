@@ -1,3 +1,4 @@
+import { shortLink } from '@linksmyevent/content'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { ErrorState, Icon, Loading, TextArea, useToast } from '@linksmyevent/ui'
@@ -24,7 +25,7 @@ export default function Share() {
   const c = event.data.content
   const slug = event.data.slug
 
-  const short = url.replace(/^https?:\/\//, '').replace(/\/$/, '')
+  const short = shortLink(url)
 
   return (
     <div className="screen stack share">

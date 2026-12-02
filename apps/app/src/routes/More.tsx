@@ -1,3 +1,4 @@
+import { shortLink } from '@linksmyevent/content'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -202,7 +203,7 @@ export default function More() {
                   icon="edit"
                   tint="#D7ECF0"
                   label="Change my link name"
-                  hint={event.data ? event.data.url.replace(/^https?:\/\//, '') : undefined}
+                  hint={event.data ? shortLink(event.data.url) : undefined}
                   to={`/setup/link?e=${id}`}
                 />
               </li>

@@ -54,6 +54,7 @@ import { open, seal } from './secrets'
 import { newTotpSecret, otpauthUri, verifyTotp } from './totp'
 
 import { pageRemovedEmail, pageRestoredEmail, type Email, type SendEmail } from '../email'
+import { eventUrl } from '../routes/events'
 import { OPS_KEYS } from '../ops'
 import { registerBlogRoutes } from './blog'
 import { registerAdminDomainRoutes } from './domains'
@@ -407,7 +408,7 @@ export function registerAdminRoutes(
         ? listAudit(db, { targetType: 'event', targetId: event.id, limit: 20 })
         : [],
     ])
-    const url = c.env.EVENT_URL.replace('{slug}', event.slug)
+    const url = eventUrl(c.env, event.slug)
     return c.json({
       event: {
         ...event,

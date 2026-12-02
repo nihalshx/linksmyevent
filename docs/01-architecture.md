@@ -8,10 +8,9 @@ One shared platform serves every event. Nothing is built or deployed per custome
 | --- | --- | --- |
 | `linksmyevent.com` | `apps/site` (Astro: static assets; `/` and `/pricing` render on request from the website settings in KV) | Marketing site |
 | `linksmyevent.com/account` | `apps/app` (static, the `lme-app` Worker) through the site's Worker (`APP` binding) | The couple's account (build roadmap Part 1, 30 Nov 2026) |
-| `linksmyevent.com/<slug>` | `workers/render` | Event page by path (Linktree style) |
-| `<slug>.linksmyevent.com` | `workers/render` (wildcard DNS `*`) | Event page by subdomain |
+| `linksmyevent.com/<slug>` | `apps/site` Worker | Forwards (301) to `<slug>.linksmyevent.com` in production (`PAGE_HOST`); on staging and locally pages are served on the path (build roadmap Part 8d) |
+| `<slug>.linksmyevent.com` | `workers/render` (wildcard DNS `*`) | Event page: the link couples share |
 | couple's own address, e.g. `www.priyawedsrahul.com` | `workers/render` via Cloudflare for SaaS (the zone-wide route `*/*`, KV `host:`) | Event page on the couple's own address (Plus and Pro; build roadmap Part 6) |
-| `app.linksmyevent.com` | `apps/site` Worker | Old address: redirects every path to the same screen under `/account` |
 | `api.linksmyevent.com` | `workers/api` | JSON API |
 | `admin.linksmyevent.com` | `apps/admin` behind Cloudflare Access | Admin panel |
 | `studio.linksmyevent.com` | `apps/studio` behind Cloudflare Access | Template studio |
@@ -72,8 +71,8 @@ draft into the account's page (`draftToContent`); the Plus lock applies when it 
 
 - One responsive website (owner, 30 Nov 2026): the React SPA is built for `/account/` and served by its own
   assets-only Worker (`lme-app`), which has no public address; the site's Worker forwards `/account/*` to it
-  through the `APP` binding, sends `/signin` and `/signup` to `/account/signin` and `/account/signup`, and
-  answers `app.linksmyevent.com` with redirects. Talks only to `workers/api` with the Better Auth session
+  through the `APP` binding and sends `/signin` and `/signup` to `/account/signin` and `/account/signup`. There
+  is no `app.` address (removed 3 Dec 2026). Talks only to `workers/api` with the Better Auth session
   cookie (`Domain=.linksmyevent.com`, `SameSite=Lax`, `Secure`, `HttpOnly`); the API's `APP_ORIGIN` is the
   website.
 - It wears the website: the website's header, the tabs Home, Guests, My page, Photos, Share, More (phones and

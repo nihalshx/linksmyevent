@@ -200,8 +200,8 @@ weight budget with music and wishes on.
 ## Part 8d · Functions, photos, the Pro album and short links (3 Dec 2026)
 
 The owner approved the designs on 3 Dec 2026. Spec: `docs/superpowers/specs/2026-12-03-functions-photos-album-design.md`.
-Three step plans: A `2026-12-03-look-functions-links.md` (steps 1, 2, 4, 7, 10); B photo spots, Free's 30 days and
-Built for you (steps 3, 8, 9); C the Pro album and face search (steps 5, 6). B and C are written when A is done.
+Three step plans: A `2026-12-03-look-functions-links.md` (steps 1, 2, 4, 7, 10; **done 3 Dec 2026**); B photo
+spots, Free's 30 days and Built for you (steps 3, 8, 9); C the Pro album and face search (steps 5, 6).
 
 1. **Look**: the light offer bar and the light footer (full and compact) on the website and in the account, with
    the drawn logo and wordmark. `site_settings` still holds the words.
@@ -280,7 +280,7 @@ Invoices are correct. A refund from admin works.
 
 | Phase | What | Plan |
 | --- | --- | --- |
-| A | Part 8d: light bar and footer (done), functions only, Free 50 replies, short page links, continue bar | `2026-12-03-look-functions-links.md` |
+| A (done 3 Dec 2026) | Part 8d: light bar and footer, functions only, Free 50 replies, short page links, continue bar | `2026-12-03-look-functions-links.md` |
 | B | Part 8d: photos follow the design, Free open 30 days, Built for you | written when A is done |
 | C | Part 8d: the Pro album and face search | written when B is done |
 | D | Part 10 steps 1–4: security leftovers, staging deploy, full runs, Cloudflare clean-up | written when C is done |

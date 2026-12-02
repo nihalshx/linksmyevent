@@ -975,6 +975,49 @@ const testOffer = (over = {}) => ({
   ...over,
 })
 
+check('continue-bar', async () => {
+  // "Continue where you left off" (Part 8d): only with a page saved on this device, and it never runs HTML.
+  const context = await browser.newContext({ viewport: { width: 390, height: 800 } })
+  const page = await context.newPage()
+  await page.goto(BASE + '/pricing', { waitUntil: 'load' })
+  const bar = page.locator('[data-continue]')
+  if (await bar.isVisible()) fail('continue-bar', 'the bar shows with no saved page')
+  await page.evaluate(() =>
+    localStorage.setItem('lme.make', JSON.stringify({ primary: '<b>Anu</b>', secondary: 'Rahul' })),
+  )
+  for (const path of ['/pricing', '/']) {
+    await page.goto(BASE + path, { waitUntil: 'load' })
+    if (!(await bar.isVisible())) {
+      fail('continue-bar', `no bar on ${path} with a saved page`)
+      continue
+    }
+    const text = (await bar.textContent()) ?? ''
+    if (!text.includes('Your page for <b>Anu</b> & Rahul is saved.'))
+      fail('continue-bar', `reads "${text.trim()}"`)
+    if (await bar.locator('b').count()) fail('continue-bar', 'the typed name became HTML')
+    const href = await bar.locator('a').getAttribute('href')
+    if (href !== '/account/make') fail('continue-bar', `the link goes to ${href}`)
+    for (const sel of ['a', '[data-continue-close]']) {
+      const box = await bar.locator(sel).boundingBox()
+      if (!box || box.height < 44) fail('continue-bar', `${sel} is ${box?.height}px tall on ${path}`)
+    }
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
+    if (wide) fail('continue-bar', `the page scrolls sideways on ${path}`)
+    // Nothing may sit on top of it (the header floats).
+    const covered = await bar.locator('a').evaluate((a) => {
+      const r = a.getBoundingClientRect()
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      return !top || !a.contains(top)
+    })
+    if (covered) fail('continue-bar', `something covers the bar on ${path}`)
+  }
+  await bar.locator('[data-continue-close]').click()
+  if (await bar.isVisible()) fail('continue-bar', 'closing did not hide the bar')
+  await page.reload({ waitUntil: 'load' })
+  if (await bar.isVisible()) fail('continue-bar', 'the bar came back after a reload in the same visit')
+  await context.close()
+})
+
 check('offer-bar', async () => {
   seedOffers([testOffer()])
   try {
