@@ -228,6 +228,31 @@ export function replyEmail(
   )
 }
 
+/** "Download all photos" (build roadmap Part 8): the ZIP is ready on the Photos screen. */
+export function photosReadyEmail(to: string, url: string): Email {
+  return noteEmail(
+    to,
+    'Your photos are ready',
+    [
+      'The photos you asked for are ready: every photo on your page, in full size, in one ZIP file.',
+      'Open Photos in your account to download it. It stays there for 7 days, and only you can open it when you’re signed in.',
+    ],
+    [{ label: 'Open Photos', url }],
+  )
+}
+
+export function photosFailedEmail(to: string, url: string): Email {
+  return noteEmail(
+    to,
+    'We couldn’t prepare your photos',
+    [
+      'We tried a few times but couldn’t put your photos into one file. Nothing on your page was changed.',
+      'Please try again from Photos in your account. If it keeps happening, reply to this email and we’ll help.',
+    ],
+    [{ label: 'Open Photos', url }],
+  )
+}
+
 /** The last email, after "Delete my account" (build roadmap Part 7). */
 export function accountDeletedEmail(to: string): Email {
   return noteEmail(to, 'Your Linksmyevent account is deleted', [

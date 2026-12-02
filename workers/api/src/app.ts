@@ -26,6 +26,7 @@ import { registerPublicReport } from './routes/public-report'
 import { registerPublicRsvp } from './routes/public-rsvp'
 import { registerReplyEmailRoutes } from './replies/emails'
 import { registerCopyRoutes } from './routes/copy'
+import { registerPhotosDownloadRoutes } from './routes/photos-download'
 import { registerMusicRoutes } from './routes/music'
 import { registerPublicWishes, registerWishRoutes } from './routes/wishes'
 import { registerStatsRoutes } from './routes/stats'
@@ -150,6 +151,7 @@ export function createApp(deps: AppDeps = {}) {
   registerMusicRoutes(app)
   registerReplyEmailRoutes(app)
   registerCopyRoutes(app)
+  registerPhotosDownloadRoutes(app)
   registerStatsRoutes(app, { statsFetch: deps.statsFetch })
   registerDomainRoutes(app, { fetch: deps.hostnamesFetch ?? fetch, sendEmail })
   registerHelperRoutes(app, { sendEmail })

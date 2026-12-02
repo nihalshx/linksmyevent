@@ -10,8 +10,19 @@ import { listWishes } from './wish-queries'
 /** A download is kept this many days. */
 export const EXPORT_DAYS = 7
 
-export async function createExport(db: DB, userId: string) {
-  const row = { id: newId('exp'), userId, status: 'preparing' as const, createdAt: new Date() }
+export async function createExport(
+  db: DB,
+  userId: string,
+  opts: { kind?: schema.ExportKind; eventId?: string } = {},
+) {
+  const row = {
+    id: newId('exp'),
+    userId,
+    status: 'preparing' as const,
+    kind: opts.kind ?? ('everything' as const),
+    eventId: opts.eventId ?? null,
+    createdAt: new Date(),
+  }
   await db.insert(schema.dataExports).values(row)
   return (await getExport(db, row.id))!
 }
@@ -20,12 +31,24 @@ export async function getExport(db: DB, id: string) {
   return (await db.select().from(schema.dataExports).where(eq(schema.dataExports.id, id)).get()) ?? null
 }
 
-export async function latestExport(db: DB, userId: string) {
+/** The person's newest download of this kind (and, for photos, of this page). */
+export async function latestExport(
+  db: DB,
+  userId: string,
+  kind: schema.ExportKind = 'everything',
+  eventId?: string,
+) {
   return (
     (await db
       .select()
       .from(schema.dataExports)
-      .where(eq(schema.dataExports.userId, userId))
+      .where(
+        and(
+          eq(schema.dataExports.userId, userId),
+          eq(schema.dataExports.kind, kind),
+          ...(eventId ? [eq(schema.dataExports.eventId, eventId)] : []),
+        ),
+      )
       .orderBy(desc(schema.dataExports.createdAt))
       .get()) ?? null
   )
@@ -35,13 +58,20 @@ export async function latestExport(db: DB, userId: string) {
  * Downloads that count towards the day's limit: made since `since`, and either ready or still being
  * prepared (since `staleBefore`). A failed or stuck one was our problem, so it doesn't count.
  */
-export async function countRecentExports(db: DB, userId: string, since: Date, staleBefore: Date) {
+export async function countRecentExports(
+  db: DB,
+  userId: string,
+  since: Date,
+  staleBefore: Date,
+  kind: schema.ExportKind = 'everything',
+) {
   const rows = await db
     .select({ id: schema.dataExports.id })
     .from(schema.dataExports)
     .where(
       and(
         eq(schema.dataExports.userId, userId),
+        eq(schema.dataExports.kind, kind),
         gte(schema.dataExports.createdAt, since),
         or(
           eq(schema.dataExports.status, 'ready'),
@@ -234,4 +264,25 @@ export async function eraseAccount(db: DB, f: AccountFootprint, day: string) {
     db.delete(schema.verifications).where(sql`instr(${schema.verifications.identifier}, ${email}) > 0`),
     db.delete(schema.users).where(eq(schema.users.id, userId)),
   ])
+}
+
+/** One page's photos, oldest first, for "Download all photos" (build roadmap Part 8). */
+export async function photosOfEvent(db: DB, eventId: string) {
+  return db
+    .select({ id: schema.media.id, r2Key: schema.media.r2Key })
+    .from(schema.media)
+    .where(eq(schema.media.eventId, eventId))
+    .orderBy(asc(schema.media.createdAt), asc(schema.media.id))
+    .all()
+}
+
+/** Who asked, and for which page (for the photos download's email and file names). */
+export async function exportPage(db: DB, eventId: string) {
+  return (
+    (await db
+      .select({ slug: schema.events.slug })
+      .from(schema.events)
+      .where(eq(schema.events.id, eventId))
+      .get()) ?? null
+  )
 }

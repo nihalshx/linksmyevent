@@ -610,6 +610,9 @@ export const supportReplies = sqliteTable('support_replies', {
 
 export const EXPORT_STATUSES = ['preparing', 'ready', 'failed'] as const
 export type ExportStatus = (typeof EXPORT_STATUSES)[number]
+/** `everything` is Your data (Part 7); `photos` is one page's photos (Part 8, "Download all photos"). */
+export const EXPORT_KINDS = ['everything', 'photos'] as const
+export type ExportKind = (typeof EXPORT_KINDS)[number]
 
 /**
  * "Download everything": one ZIP per request, built by a queue job into R2 at exports/<userId>/<id>.zip and
@@ -623,6 +626,9 @@ export const dataExports = sqliteTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     status: text('status', { enum: EXPORT_STATUSES }).notNull().default('preparing'),
+    kind: text('kind', { enum: EXPORT_KINDS }).notNull().default('everything'),
+    /** The page, for a photos download. */
+    eventId: text('event_id').references(() => events.id, { onDelete: 'cascade' }),
     r2Key: text('r2_key'),
     createdAt: createdAt(),
     readyAt: isoTime('ready_at'),

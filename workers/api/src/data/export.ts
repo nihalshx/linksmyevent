@@ -2,12 +2,21 @@ import {
   createDb,
   exportData,
   exportOwnerEmail,
+  exportPage,
   getExport,
   markExportFailed,
   markExportReady,
+  photosOfEvent,
   type ExportData,
 } from '@linksmyevent/db'
-import { accountLink, exportFailedEmail, exportReadyEmail, type SendEmail } from '../email'
+import {
+  accountLink,
+  exportFailedEmail,
+  exportReadyEmail,
+  photosFailedEmail,
+  photosReadyEmail,
+  type SendEmail,
+} from '../email'
 import type { Env } from '../env'
 import { eventUrl } from '../routes/events'
 import { partSink, ZipWriter } from './zip'
@@ -139,6 +148,7 @@ export async function buildExport(env: Env, exportId: string, now = new Date()) 
   const db = createDb(env.DB)
   const row = await getExport(db, exportId)
   if (!row || row.status !== 'preparing') return null
+  if (row.kind === 'photos') return buildPhotos(env, row, now)
   const data = await exportData(db, row.userId)
   if (!data) {
     await markExportFailed(db, exportId)
@@ -186,7 +196,47 @@ export async function buildExport(env: Env, exportId: string, now = new Date()) 
     return null
   }
   await markExportReady(db, exportId, key, now)
-  return { email: data.user.email }
+  return { email: data.user.email, kind: 'everything' as const }
+}
+
+/**
+ * "Download all photos" (build roadmap Part 8): one page's photos, each in its largest size (1600 px), named
+ * `{link name}-001.webp`… A photo whose file is gone is left out.
+ */
+async function buildPhotos(env: Env, row: NonNullable<Awaited<ReturnType<typeof getExport>>>, now: Date) {
+  const db = createDb(env.DB)
+  const page = row.eventId ? await exportPage(db, row.eventId) : null
+  const email = await exportOwnerEmail(db, row.id)
+  if (!page || !email) {
+    await markExportFailed(db, row.id)
+    return null
+  }
+  const key = exportKey(row.userId, row.id)
+  const upload = await env.MEDIA.createMultipartUpload(key, {
+    httpMetadata: { contentType: 'application/zip' },
+  })
+  try {
+    const sink = partSink(upload)
+    const zip = new ZipWriter((chunk) => sink.write(chunk), now)
+    let n = 0
+    for (const m of await photosOfEvent(db, row.eventId!)) {
+      const photo = await env.MEDIA.get(`${m.r2Key}/1600.webp`)
+      if (!photo) continue
+      n++
+      await zip.add(`${page.slug}-${String(n).padStart(3, '0')}.webp`, photo.body)
+    }
+    await zip.finish()
+    await upload.complete(await sink.close())
+  } catch (error) {
+    await upload.abort().catch(() => {})
+    throw error
+  }
+  if (!(await getExport(db, row.id))) {
+    await env.MEDIA.delete(key)
+    return null
+  }
+  await markExportReady(db, row.id, key, now)
+  return { email, kind: 'photos' as const }
 }
 
 /** The queue consumer. Only export ids are ever logged. */
@@ -195,7 +245,7 @@ export async function handleExportBatch(
   env: Env,
   deps: { sendEmail: SendEmail },
 ) {
-  const link = accountLink(env, YOUR_DATA)
+  const links = { everything: accountLink(env, YOUR_DATA), photos: accountLink(env, '/photos') }
   for (const msg of batch.messages) {
     const { exportId } = msg.body
     let done: Awaited<ReturnType<typeof buildExport>>
@@ -209,18 +259,29 @@ export async function handleExportBatch(
       }
       console.error('export_failed', exportId, error instanceof Error ? error.message : 'unknown')
       const db = createDb(env.DB)
+      const kind = (await getExport(db, exportId))?.kind ?? 'everything'
       await markExportFailed(db, exportId)
       const email = await exportOwnerEmail(db, exportId)
       if (email)
         await deps
-          .sendEmail(env, exportFailedEmail(email, link))
+          .sendEmail(
+            env,
+            kind === 'photos'
+              ? photosFailedEmail(email, links.photos)
+              : exportFailedEmail(email, links.everything),
+          )
           .catch(() => console.log('export_email_failed', exportId))
       msg.ack()
       continue
     }
     if (done)
       await deps
-        .sendEmail(env, exportReadyEmail(done.email, link))
+        .sendEmail(
+          env,
+          done.kind === 'photos'
+            ? photosReadyEmail(done.email, links.photos)
+            : exportReadyEmail(done.email, links.everything),
+        )
         .catch(() => console.log('export_email_failed', exportId))
     msg.ack()
   }

@@ -1,4 +1,11 @@
-import { countRecentExports, createDb, createExport, getExport, latestExport } from '@linksmyevent/db'
+import {
+  countRecentExports,
+  createDb,
+  createExport,
+  exportPage,
+  getExport,
+  latestExport,
+} from '@linksmyevent/db'
 import type { schema } from '@linksmyevent/db'
 import type { Hono } from 'hono'
 import { z } from 'zod'
@@ -11,16 +18,16 @@ import { apiError } from '../errors'
  * Your data (build roadmap Part 7, board YourData): ask for a download of everything, see how it's going, and
  * download it behind sign-in. One at a time, three a day; each is kept 7 days.
  */
-const HOUR = 60 * 60 * 1000
-const DAY = 24 * HOUR
+export const HOUR = 60 * 60 * 1000
+export const DAY = 24 * HOUR
 /** A job still "preparing" after an hour has died (the queue gave up): it shows as failed. */
-const STALE = HOUR
-const PER_DAY = 3
+export const STALE = HOUR
+export const PER_DAY = 3
 
 type Row = typeof schema.dataExports.$inferSelect
 export type ExportStatusView = 'preparing' | 'ready' | 'failed' | 'expired'
 
-function view(row: Row, now: Date) {
+export function exportView(row: Row, now: Date) {
   const status: ExportStatusView =
     row.status === 'preparing' && now.getTime() - row.createdAt.getTime() > STALE
       ? 'failed'
@@ -45,7 +52,8 @@ export function registerDataRoutes(app: Hono<AppEnv>, deps: { fetch: typeof fetc
     const user = c.get('user')
     const now = new Date()
     const latest = await latestExport(db, user.id)
-    if (latest && view(latest, now).status === 'preparing') return c.json({ export: view(latest, now) }, 202)
+    if (latest && exportView(latest, now).status === 'preparing')
+      return c.json({ export: exportView(latest, now) }, 202)
     const count = await countRecentExports(
       db,
       user.id,
@@ -57,12 +65,12 @@ export function registerDataRoutes(app: Hono<AppEnv>, deps: { fetch: typeof fetc
     if (!c.env.EXPORTS) return apiError(c, 503, 'unavailable', 'Downloads aren’t switched on here yet.')
     const row = await createExport(db, user.id)
     await c.env.EXPORTS.send({ exportId: row.id })
-    return c.json({ export: view(row, now) }, 202)
+    return c.json({ export: exportView(row, now) }, 202)
   })
 
   app.get('/v1/me/exports', async (c) => {
     const row = await latestExport(createDb(c.env.DB), c.get('user').id)
-    return c.json({ export: row ? view(row, new Date()) : null })
+    return c.json({ export: row ? exportView(row, new Date()) : null })
   })
 
   app.get('/v1/me/exports/:id/download', async (c) => {
@@ -70,16 +78,20 @@ export function registerDataRoutes(app: Hono<AppEnv>, deps: { fetch: typeof fetc
     // Someone else's download is "not found", never "not yours".
     if (!row || row.userId !== c.get('user').id)
       return apiError(c, 404, 'not_found', 'We could not find that download.')
-    const status = view(row, new Date()).status
+    const status = exportView(row, new Date()).status
     if (status === 'expired')
       return apiError(c, 410, 'expired', 'This download has expired. Prepare a new one.')
     if (status !== 'ready') return apiError(c, 409, 'not_ready', 'This download isn’t ready yet.')
     const file = await c.env.MEDIA.get(row.r2Key!)
     if (!file) return apiError(c, 410, 'expired', 'This download has expired. Prepare a new one.')
+    // A photos download is named after the page: anu-rahul-photos.zip.
+    const page =
+      row.kind === 'photos' && row.eventId ? await exportPage(createDb(c.env.DB), row.eventId) : null
+    const name = page ? `${page.slug}-photos.zip` : 'linksmyevent-data.zip'
     return new Response(file.body, {
       headers: {
         'Content-Type': 'application/zip',
-        'Content-Disposition': 'attachment; filename="linksmyevent-data.zip"',
+        'Content-Disposition': `attachment; filename="${name}"`,
         'Content-Length': String(file.size),
         'Cache-Control': 'private, no-store',
       },
