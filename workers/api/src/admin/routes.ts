@@ -54,6 +54,7 @@ import { newTotpSecret, otpauthUri, verifyTotp } from './totp'
 
 import { pageRemovedEmail, pageRestoredEmail, type Email, type SendEmail } from '../email'
 import { OPS_KEYS } from '../ops'
+import { registerBlogRoutes } from './blog'
 import { registerAdminDomainRoutes } from './domains'
 import { registerOfferRoutes } from './offers'
 import { registerSiteMediaRoutes } from './site-media'
@@ -740,5 +741,6 @@ export function registerAdminRoutes(
   registerWebsiteRoutes(app, { guard, audit })
   registerSiteMediaRoutes(app, { guard, audit })
   registerOfferRoutes(app, { guard, audit })
+  registerBlogRoutes(app, { guard, audit })
   registerAdminDomainRoutes(app, { guard, audit, deps: { fetch: hostnamesFetch, sendEmail } })
 }
