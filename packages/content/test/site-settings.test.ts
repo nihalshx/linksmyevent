@@ -11,6 +11,7 @@ import {
   offerPricePaise,
   ratingLine,
   resolveSiteSettings,
+  storyParts,
   SECTION_IDS,
   shownCouples,
   SiteSettingsSchema,
@@ -197,5 +198,50 @@ describe('links on the website (final review)', () => {
     })
     expect(r.reviews.map((x) => x.stars)).toEqual([4])
     expect(r.couples).toEqual([])
+  })
+})
+
+describe('review details and our story (plan 2026-12-02-website-pages-and-blog, Task 1)', () => {
+  const review = {
+    id: 'r1',
+    names: 'Lakshmi & Vivek',
+    stars: 5,
+    quote: 'Lovely',
+    pageUrl: null,
+    verified: true,
+  }
+  it('reviews may carry an occasion, a city and a month', () => {
+    const s = resolveSiteSettings({
+      reviews: [
+        review,
+        { ...review, id: 'r2', occasion: 'wedding', city: 'Kochi', month: '2026-11' },
+        { ...review, id: 'r3', month: '2026-13' },
+      ],
+    })
+    expect(s.reviews.map((r) => r.id)).toEqual(['r1', 'r2'])
+    expect(s.reviews[1]).toMatchObject({ occasion: 'wedding', city: 'Kochi', month: '2026-11' })
+  })
+  it('keeps up to 60 reviews', () => {
+    const many = Array.from({ length: 61 }, (_, i) => ({ ...review, id: `r${i}` }))
+    expect(resolveSiteSettings({ reviews: many }).reviews).toHaveLength(60)
+  })
+  it('older settings get the story defaults, with only the parts we can write ourselves', () => {
+    const s = resolveSiteSettings({})
+    expect(storyParts(s).map((p) => p.title)).toEqual(['What we saw', 'What we made'])
+    // No "[In your words…]" placeholders ever ship.
+    for (const words of [s.story.line, ...s.story.parts.map((p) => p.text)]) expect(words).not.toContain('[')
+  })
+  it('the owner’s parts show once they have words', () => {
+    const s = resolveSiteSettings({
+      story: {
+        line: 'Made so families can celebrate.',
+        parts: [
+          { title: 'How it started', text: 'At my cousin’s wedding.' },
+          { title: 'Today', text: '' },
+        ],
+      },
+    })
+    expect(s.story.line).toBe('Made so families can celebrate.')
+    expect(storyParts(s).map((p) => p.title)).toEqual(['How it started'])
   })
 })

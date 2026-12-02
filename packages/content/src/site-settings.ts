@@ -85,6 +85,16 @@ const SectionSchema = z
   })
 export type HomeSection = z.infer<typeof SectionSchema>
 
+/** Occasions a review can be filed under on the Reviews page (board WebReviews). */
+export const REVIEW_OCCASIONS = [
+  'wedding',
+  'engagement',
+  'birthday',
+  'baby_shower',
+  'anniversary',
+  'festive',
+] as const
+
 export const ReviewSchema = z.object({
   id,
   names: z.string().min(1).max(80),
@@ -92,6 +102,13 @@ export const ReviewSchema = z.object({
   quote: z.string().min(1).max(400),
   pageUrl: url.nullable(),
   verified: z.boolean(),
+  /** Optional details for the Reviews page (build roadmap Part 7): "Wedding · Kochi · Nov 2026". */
+  occasion: z.enum(REVIEW_OCCASIONS).optional(),
+  city: z.string().trim().min(1).max(60).optional(),
+  month: z
+    .string()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+    .optional(),
 })
 export type Review = z.infer<typeof ReviewSchema>
 
@@ -105,6 +122,15 @@ export const CoupleSchema = z.object({
   permission: z.boolean(),
 })
 export type Couple = z.infer<typeof CoupleSchema>
+
+/** The Reviews page shows them all; the home page shows its first few. */
+export const REVIEWS_MAX = 60
+
+const StorySchema = z.object({
+  line: z.string().max(300),
+  parts: z.array(z.object({ title: z.string().min(1).max(60), text: z.string().max(600) })).max(6),
+})
+export type Story = z.infer<typeof StorySchema>
 
 const Seo = z.object({ title: z.string().min(1).max(70), description: z.string().min(1).max(160) })
 
@@ -120,12 +146,14 @@ export const SiteSettingsSchema = z.object({
         },
       ),
   }),
-  reviews: z.array(ReviewSchema).max(12),
+  reviews: z.array(ReviewSchema).max(REVIEWS_MAX),
   couples: z.array(CoupleSchema).max(12),
   faq: z.array(z.object({ q: z.string().min(1).max(200), a: z.string().min(1).max(600) })).max(12),
   seo: z.object({ home: Seo, pricing: Seo, templates: Seo }),
   /** Real numbers admin enters; each stays hidden while null (build roadmap Part 3). */
   stats: z.object({ couples: z.number().int().min(0).nullable() }),
+  /** Our story page (board WebStory; build roadmap Part 7): the owner's words. Parts without text stay hidden. */
+  story: StorySchema,
 })
 export type SiteSettings = z.infer<typeof SiteSettingsSchema>
 
@@ -188,7 +216,7 @@ export function resolveSiteSettings(stored: unknown): SiteSettings {
         : d.brand.colour,
     },
     home: { sections },
-    reviews: list(s.reviews, ReviewSchema, d.reviews).slice(0, 12),
+    reviews: list(s.reviews, ReviewSchema, d.reviews).slice(0, REVIEWS_MAX),
     couples: list(s.couples, CoupleSchema, d.couples).slice(0, 12),
     faq: list(s.faq, z.object({ q: z.string().min(1).max(200), a: z.string().min(1).max(600) }), d.faq).slice(
       0,
@@ -196,7 +224,13 @@ export function resolveSiteSettings(stored: unknown): SiteSettings {
     ),
     seo: { home: pickSeo('home'), pricing: pickSeo('pricing'), templates: pickSeo('templates') },
     stats: { couples: Number.isInteger(couples) && (couples as number) >= 0 ? (couples as number) : null },
+    story: StorySchema.safeParse(s.story).success ? StorySchema.parse(s.story) : d.story,
   }
+}
+
+/** The story's parts that have words: the owner's own parts stay hidden until they are written. */
+export function storyParts(s: Pick<SiteSettings, 'story'>) {
+  return s.story.parts.filter((p) => p.text.trim())
 }
 
 /** "4.9 from 128 reviews", worked out from verified reviews only; null when there are none (real numbers only). */

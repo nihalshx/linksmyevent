@@ -88,6 +88,23 @@ export function defaultSiteSettings(): SiteSettings {
     },
     reviews: [],
     stats: { couples: null },
+    // Our story: the two parts we can say ourselves. "How it started" and "Today" are the owner's words, so they
+    // stay empty (hidden) until the owner writes them in admin.
+    story: {
+      line: '',
+      parts: [
+        { title: 'How it started', text: '' },
+        {
+          title: 'What we saw',
+          text: 'Families calling a hundred relatives to share one change of venue, and guests lost between two halls.',
+        },
+        {
+          title: 'What we made',
+          text: 'One link with every function, the map, the countdown and a reply button. Simple enough for parents to set up.',
+        },
+        { title: 'Today', text: '' },
+      ],
+    },
     couples: [],
     faq: [
       {
