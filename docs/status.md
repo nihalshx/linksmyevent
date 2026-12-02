@@ -1,6 +1,6 @@
 # Where we are (read this after CLAUDE.md)
 
-Updated 30 Nov 2026. The owner sets the order of work; this page records it so no session forgets it.
+Updated 2 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
 **Templates are stopped** (owner, 29 Nov 2026: "Let's stop the templates right now. Can we build the remaining
 section of our project"). Work moves on to "Next, in this order" below. The designs built so far stay
@@ -40,18 +40,16 @@ The owner and the design team (super admin, designer) pick Free or Premium on ea
 the change is audited. Uploading a new version and re-running the seed keep the choice. A design's
 `template.json` `tier` is only the starting value for a new design.
 
-### Website while the new designs arrive
+### Website: adding a design
 
-The home page's three phones show sample pages in the website's own colours (`site.hero.phones`) and the
-design showcase is hidden while `site.showcase.tabs` lists no designs. /templates lists the built designs
-(only occasions that have a design get a filter) and says "New designs are on the way" when there are none.
-As each new design is built: add it to `apps/site/src/content/templates.ts` (with its page's `slug`,
-`description`, `features` and `colours`), regenerate the sharing pictures (`node scripts/make-images.cjs` in
-`apps/site`, then shrink them as its header says), save a picture of its cover
-(393×852 screen, 600 px wide WebP) as `apps/site/public/designs/<id>.webp`, show it from
-`apps/site/src/components/covers/<id>.html` (registered in `TemplateCover.astro`), and update the `gallery`
-check in `apps/site/scripts/check-ui.mjs`. List designs in the showcase tabs and switch the hero phones back
-to designs when there are enough (ask the owner).
+The home page cards, the strip, the gallery and the header's "Just added" all list the designs in
+`apps/site/src/content/templates.ts`. For each new design: add it there (`slug`, `description`, `features`,
+`colours`, `isNew`, `opening`, `shows`, `look`), save a picture of its cover (393×852 screen, 600 px wide WebP)
+as `apps/site/public/designs/<id>.webp`, run `pnpm --filter @linksmyevent/site covers` (the 300 px copy), show
+it from `apps/site/src/components/covers/<id>.html` with the same `srcset` as the others (registered in
+`TemplateCover.astro`; an opening drawing goes in `covers/<id>-opening.html`), regenerate the sharing pictures
+(`node scripts/make-images.cjs` in `apps/site`), and update the `gallery` and `strip` checks' list of real
+designs in `apps/site/scripts/check-ui.mjs`.
 
 ## Now, in this order (the owner finished templates on 29 Nov 2026)
 
@@ -89,8 +87,14 @@ the payment section make last"). Ten parts, in order:
    deleting something in use is refused), Offers (one offer for the bar, pop-up and plans). The site renders `/` and
    `/pricing` on request from KV (one-minute edge cache). Test: `pnpm e2e:website`. The new home page sections
    (how, team, couples, promise, seo) and the words of today's other sections are drawn in Part 3.
-3. **Next: Part 3, the new website** (write its step plan first).
-4. Try first, sign in only to go live.
+3. ~~The new website~~ (done 2 Dec 2026, `2026-11-30-new-website.md`): the round 3 boards are built: header with
+   menus, offer bar/pop-up/plans strip, the split hero with the playing phone and stickers, strip, cards with
+   hearts, how it works, what your page includes, real numbers, quote, photos, try it live, team video, reviews,
+   real couples, celebrations, the promise, pricing with the offer, questions, words for search, the gallery
+   with address filters, the design page's screen stepper and the 404. Publishing the website now stores the
+   names of the pictures it uses (captions and alt text). Tests: `check-ui` (42 checks), `pnpm e2e:website`.
+4. **Next: Part 4, try first** (write its step plan first).
+   Try first, sign in only to go live.
 5. Page features: page settings (album, password, bigger text, Google), save-the-date, look, stats.
 6. Sharing and team: own domain, helpers.
 7. More website pages and admin: occasion, city, comparison, blog, reviews, our story, guide, support, your data.

@@ -56,13 +56,32 @@ Checks: `e2e/lib/look.mjs` runs inside the couple and admin end-to-end flows on 
 Designed = on the canvas now. To design = Claude Code builds from these rules and the nearest designed screen, then the owner reviews.
 
 ### Marketing site (`apps/site`)
-| Screen | Status |
-| --- | --- |
-| Homepage (hero with live phone, floating RSVP cards, template marquee, 3 steps, features, "Run it from your phone", FAQ, CTA) | Designed |
-| Template gallery (filters, cards, preview, use this) | Designed |
-| A design's page (`/templates/<slug>`: phone with "Try it live", what's inside, questions, more designs) | Built (29 Nov 2026) |
-| Pricing (monthly/yearly toggle, 4 plans, add-ons, billing FAQ) | Designed |
-| Legal pages, contact, 404 | To design (plain text pages) |
+
+Built in Part 3 (1–2 Dec 2026) from the round 3 boards (SaasHome2, SaasHome2Mobile, HeaderStates, OfferPopup,
+PricingPage, DesignsGallery, WebDesignPage, NotFound). Every section's title and line come from admin's website
+settings (golden rule 10); layout, CSS and motion stay in code.
+
+| Screen or part | What it does | Status |
+| --- | --- | --- |
+| Header | Logo and drawn name, menus Designs / Plans (with the live offer's countdown) / Help, Celebrations, Sign in, Start free. The name folds into the mark after 40 px of scroll. Phone menu with everything. Escape closes and returns focus. | Built |
+| Offer bar, pop-up, plans strip | Only while `liveOffer` returns one, each by its own switch. Countdown to the end; everything disappears the moment it ends, prices fall back. The pop-up opens once per visitor. Yearly Plus/Pro: struck price, offer price, "Save ₹…". | Built |
+| Hero | Rating line from verified reviews only (hidden without), couples number only when admin enters one; headline with pill and function icons; one phone playing a sample page (16 s, still with reduced motion); up to 7 stickers in fixed slots (4 on phones). | Built |
+| Strip | The real designs' covers drifting (paused on hover, still with reduced motion), then the "every page includes" band. | Built |
+| Design cards (`DesignTile`) | Same card on home, gallery and design pages: phone + flat card, New, heart (saved in this browser, shared across pages), name, quiet Plus tag, one line, "Shows …". Céleste loops its envelope. | Built |
+| How it works | Three steps; on computers the list and picture hold still while steps scroll (IntersectionObserver); plain list on phones and with reduced motion. | Built |
+| What your page includes | Parts list beside a phone that glides to the part tapped or read; every section as chips. | Built |
+| Numbers | Real only: designs listed, couples (admin), rating (verified reviews). Hidden when only the designs number would show. | Built |
+| Quote, photos, try it live, team | Quote lines rise once. Photos: admin's, captioned with their names (also the alt text). Try it live: pick a design, phone and links follow. Team: admin's video, muted, plays only on screen, pause button, never by itself with reduced motion. | Built |
+| Reviews, real couples, celebrations, promise | Verified reviews only; couples only with written permission and three or more; stickers only in celebrations and the promise (fixed slots, never over words). | Built |
+| Pricing, questions, words for search | Plans with the offer applied; questions as an accordion; a quiet search section. | Built |
+| Designs gallery | Filters by occasion, plan (Free/Plus) and Saved; they read and write `?occasion=` and `?tier=`, and the page applies them on load. | Built |
+| A design's page | Arrows and screen buttons step through its opening, cover, functions, reply and photos (drawn in its own colours); section switches; Save; Try it live loads the real design. | Built |
+| Legal pages, contact, 404 | Plain pages; the 404 is noindex with ways back. | Built |
+
+Rules for the website: stickers only in the hero, promise and celebrations (`Stickers.astro` slots); real numbers
+only; every moving thing stands still with reduced motion (checked: no running animations on `/`); no sideways
+scroll at 320 and 375 px; Lighthouse mobile 95+ and SEO 100 on `/`, `/pricing`, `/templates`, `/templates/celeste`
+with the home page under 512 KB.
 
 ### Couple app (`apps/app`) — phone first
 | Screen | Status |
