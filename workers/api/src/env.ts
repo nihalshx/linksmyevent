@@ -23,6 +23,8 @@ export interface Env {
 
   /** Workers rate limiting binding: RSVPs per IP + event. */
   RSVP_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> }
+  /** Try first: pass and preview requests from signed-out visitors, per IP (plan 2026-12-02-try-first). */
+  MAKE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> }
   /** Error reports from the apps, per IP (POST /v1/errors). */
   ERRORS_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> }
   /** Which deployment is running (Sentry release). */

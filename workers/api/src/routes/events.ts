@@ -71,7 +71,7 @@ function dbErrorResponse(c: C, err: unknown) {
   throw err
 }
 
-async function loadBundle(env: Env, id: string, version: string) {
+export async function loadBundle(env: Env, id: string, version: string) {
   return env.KV.get<TemplateBundle>(kvKeys.template(id, version), { type: 'json', cacheTtl: 300 })
 }
 

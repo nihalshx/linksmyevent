@@ -60,6 +60,12 @@ name = "RSVP_LIMITER"
 namespace_id = "1001"
 simple = { limit = 10, period = 60 }
 
+# Try first: previews and passes for signed-out visitors, at most 60 per minute per IP.
+[[ratelimits]]
+name = "MAKE_LIMITER"
+namespace_id = "1003"
+simple = { limit = 60, period = 60 }
+
 # ---------- staging ----------
 [env.staging]
 name = "lme-api-staging"
@@ -77,6 +83,11 @@ RENDER_ORIGIN = "https://staging.linksmyevent.com"
 EVENT_URL = "https://staging.linksmyevent.com/{slug}"
 COOKIE_DOMAIN = ".staging.linksmyevent.com"
 TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ"
+
+[[env.staging.ratelimits]]
+name = "MAKE_LIMITER"
+namespace_id = "1003"
+simple = { limit = 60, period = 60 }
 
 [[env.staging.ratelimits]]
 name = "RSVP_LIMITER"
@@ -126,6 +137,11 @@ RENDER_ORIGIN = "https://linksmyevent.com"
 EVENT_URL = "https://{slug}.linksmyevent.com/"
 COOKIE_DOMAIN = ".linksmyevent.com"
 TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ"
+
+[[env.production.ratelimits]]
+name = "MAKE_LIMITER"
+namespace_id = "1003"
+simple = { limit = 60, period = 60 }
 
 [[env.production.ratelimits]]
 name = "RSVP_LIMITER"

@@ -69,3 +69,33 @@ export async function verifyPreview(secret: string, slug: string, version: strin
     enc.encode(`${slug}@${version}/${exp}`),
   )
 }
+
+/**
+ * Try first (plan 2026-12-02-try-first): a signed-out visitor passes Turnstile once and gets a pass for
+ * 30 minutes, so the live preview can redraw as they type without a new check each time.
+ */
+export const MAKE_PASS_SECONDS = 1800
+
+async function makeKey(secret: string) {
+  return crypto.subtle.importKey(
+    'raw',
+    enc.encode(`make-pass:${secret}`),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify'],
+  )
+}
+
+/** "<exp>.<hmac>", good until `exp` (seconds). */
+export async function makePass(secret: string, exp: number) {
+  return `${exp}.${toHex(await crypto.subtle.sign('HMAC', await makeKey(secret), enc.encode(`make/${exp}`)))}`
+}
+
+export async function verifyMakePass(secret: string, pass: string, now = Date.now()) {
+  const m = /^(\d{1,12})\.([0-9a-f]{64})$/.exec(pass)
+  if (!m) return false
+  const exp = Number(m[1])
+  if (exp < now / 1000) return false
+  const bytes = new Uint8Array(m[2]!.match(/../g)!.map((h) => parseInt(h, 16)))
+  return crypto.subtle.verify('HMAC', await makeKey(secret), bytes, enc.encode(`make/${exp}`))
+}

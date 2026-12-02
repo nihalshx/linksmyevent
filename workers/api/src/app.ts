@@ -15,6 +15,7 @@ import { registerFeedbackRoutes } from './routes/feedback'
 import { registerGuestRoutes } from './routes/guests'
 import { registerMediaRoutes } from './routes/media'
 import { registerPublicDesigns } from './routes/public-designs'
+import { registerPublicMake } from './routes/public-make'
 import { registerPublicOffers } from './admin/offers'
 import { registerPublicSiteMedia } from './admin/site-media'
 import { registerPublicSite } from './admin/website'
@@ -97,6 +98,7 @@ export function createApp(deps: AppDeps = {}) {
   registerPublicRsvp(app, deps.verifyTurnstile ?? verifyTurnstile)
   registerPublicReport(app, deps.verifyTurnstile ?? verifyTurnstile)
   registerPublicDesigns(app)
+  registerPublicMake(app, deps.verifyTurnstile ?? verifyTurnstile)
   registerPublicSite(app)
   registerPublicSiteMedia(app)
   registerPublicOffers(app)

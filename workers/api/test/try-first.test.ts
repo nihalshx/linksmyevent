@@ -1,0 +1,176 @@
+import { schema } from '@linksmyevent/db'
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { makePass } from '../src/signed'
+import { APP, testApi } from './helpers'
+
+/** Try first, sign in only to go live (plan 2026-12-02-try-first, Tasks 2 and 3). */
+
+type Api = Awaited<ReturnType<typeof testApi>>
+const json = async (res: Response) => (await res.json()) as any
+
+const draft = {
+  occasion: 'wedding',
+  primary: 'Meera',
+  secondary: 'Arjun',
+  date: '2027-03-10',
+  time: '10:30',
+  place: 'Temple Hall',
+  functions: ['Haldi', 'Wedding'],
+  look: { templateId: 'deluxe', palette: 'light' },
+}
+
+let api: Api
+let allow = true
+
+beforeAll(async () => {
+  api = await testApi({ verifyTurnstile: async (_s, token) => token === 'good-token' })
+  api.env.MAKE_LIMITER = { limit: async () => ({ success: allow }) }
+})
+afterAll(() => api.dispose())
+beforeEach(async () => {
+  allow = true
+  delete api.env.TURNSTILE_SECRET_KEY
+  await api.db.update(schema.featureFlags).set({ enabled: true })
+})
+
+const call = (method: string, path: string, body?: unknown, origin = APP) =>
+  api.app.request(
+    `http://localhost:8787${path}`,
+    {
+      method,
+      headers: {
+        origin,
+        'cf-connecting-ip': '203.0.113.9',
+        ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    },
+    api.env,
+  )
+const getPass = async () => (await json(await call('POST', '/v1/public/make/pass', {}))).pass as string
+const preview = (body: unknown) => call('POST', '/v1/public/make/preview', body)
+
+describe('GET /v1/public/make/designs', () => {
+  it('lists published designs with tier and colours for a signed-out visitor', async () => {
+    const res = await call('GET', '/v1/public/make/designs')
+    expect(res.status).toBe(200)
+    expect(res.headers.get('cache-control')).toBe('public, max-age=300')
+    const { designs } = await json(res)
+    const ids = designs.map((d: { id: string }) => d.id)
+    expect(ids).toEqual(expect.arrayContaining(['starter', 'deluxe']))
+    const deluxe = designs.find((d: { id: string }) => d.id === 'deluxe')
+    expect(deluxe.tier).toBe('premium')
+    expect(deluxe.palettes.length).toBeGreaterThan(0)
+  })
+})
+
+describe('POST /v1/public/make/pass', () => {
+  it('refuses a bad Turnstile token', async () => {
+    api.env.TURNSTILE_SECRET_KEY = 'secret'
+    const res = await call('POST', '/v1/public/make/pass', { turnstileToken: 'bad' })
+    expect(res.status).toBe(403)
+    expect((await json(res)).error.code).toBe('turnstile_failed')
+  })
+
+  it('gives a pass for a good token', async () => {
+    api.env.TURNSTILE_SECRET_KEY = 'secret'
+    const res = await call('POST', '/v1/public/make/pass', { turnstileToken: 'good-token' })
+    expect(res.status).toBe(200)
+    expect(res.headers.get('cache-control')).toBe('no-store')
+    const body = await json(res)
+    expect(body.pass).toMatch(/^\d+\.[0-9a-f]{64}$/)
+    expect(body.expiresAt).toBeGreaterThan(Date.now() / 1000)
+  })
+
+  it('without a Turnstile secret (local) gives a pass without a token', async () => {
+    const res = await call('POST', '/v1/public/make/pass', {})
+    expect(res.status).toBe(200)
+    expect((await json(res)).pass).toMatch(/^\d+\.[0-9a-f]{64}$/)
+  })
+})
+
+describe('POST /v1/public/make/preview', () => {
+  it('needs a good pass', async () => {
+    const future = Math.floor(Date.now() / 1000) + 600
+    const past = Math.floor(Date.now() / 1000) - 10
+    for (const pass of [
+      undefined,
+      `${future}.${'0'.repeat(64)}`,
+      await makePass(api.env.BETTER_AUTH_SECRET, past),
+    ]) {
+      const res = await preview({ pass, draft })
+      expect(res.status).toBe(401)
+      expect((await json(res)).error.code).toBe('need_pass')
+    }
+  })
+
+  it('renders the draft with the real design and stores nothing', async () => {
+    const pass = await getPass()
+    const before = await api.db.select().from(schema.events).all()
+    const keysBefore = (await api.kv.list()).keys.map((k) => k.name).sort()
+    const res = await preview({ pass, draft })
+    expect(res.status).toBe(200)
+    expect(await res.text()).toContain('Meera')
+    expect(res.headers.get('cache-control')).toBe('no-store')
+    expect(res.headers.get('x-robots-tag')).toBe('noindex')
+    expect(before).toHaveLength(0)
+    expect(await api.db.select().from(schema.events).all()).toHaveLength(0)
+    expect((await api.kv.list()).keys.map((k) => k.name).sort()).toEqual(keysBefore)
+  })
+
+  it('anyone may try a Plus design', async () => {
+    await api.db.update(schema.featureFlags).set({ enabled: false })
+    const res = await preview({ pass: await getPass(), draft })
+    expect(res.status).toBe(200)
+  })
+
+  it('an unknown design shows Simple', async () => {
+    const res = await preview({
+      pass: await getPass(),
+      draft: { ...draft, look: { templateId: 'gone', palette: 'light' } },
+    })
+    expect(res.status).toBe(200)
+    expect(await res.text()).toContain('Meera')
+  })
+
+  it('refuses a bad draft', async () => {
+    const res = await preview({ pass: await getPass(), draft: { ...draft, primary: '' } })
+    expect(res.status).toBe(400)
+    expect((await json(res)).error.code).toBe('invalid')
+  })
+})
+
+describe('make routes', () => {
+  it('are rate limited', async () => {
+    const pass = await getPass()
+    allow = false
+    for (const res of [await call('POST', '/v1/public/make/pass', {}), await preview({ pass, draft })]) {
+      expect(res.status).toBe(429)
+      expect((await json(res)).error.code).toBe('too_many')
+    }
+  })
+
+  it('only the account may call them', async () => {
+    const evil = await call('POST', '/v1/public/make/pass', {}, 'https://evil.example')
+    expect(evil.status).toBe(403)
+    expect((await json(evil)).error.code).toBe('bad_origin')
+
+    const preflight = (origin: string) =>
+      api.app.request(
+        'http://localhost:8787/v1/public/make/preview',
+        {
+          method: 'OPTIONS',
+          headers: {
+            origin,
+            'access-control-request-method': 'POST',
+            'access-control-request-headers': 'content-type',
+          },
+        },
+        api.env,
+      )
+    const ok = await preflight(APP)
+    expect(ok.headers.get('access-control-allow-origin')).toBe(APP)
+    expect(ok.headers.get('access-control-allow-credentials')).toBe('true')
+    expect((await preflight('https://evil.example')).headers.get('access-control-allow-origin')).toBeNull()
+  })
+})
