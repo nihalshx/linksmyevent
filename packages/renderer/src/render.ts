@@ -1,4 +1,6 @@
 import {
+  DEFAULT_PHOTO_SPOTS,
+  fitToSpots,
   directionsUrl,
   embedQuery,
   saveTheDateOf,
@@ -348,7 +350,9 @@ export function renderSectionsAlone(
   return out
 }
 
-export function renderEventPage({ bundle, content, runtime }: RenderInput): string {
+export function renderEventPage({ bundle, content: stored, runtime }: RenderInput): string {
+  // A design draws only the photos it has room for; the stored content keeps them all (Part 8d).
+  const content = fitToSpots(stored, bundle.manifest.photoSpots ?? DEFAULT_PHOTO_SPOTS)
   // After the day the page says thank you; it wins over the save-the-date (Part 8).
   if (thankYouOf(content).on) return renderThankYou({ bundle, content, runtime })
   // A save-the-date shows only names, date and the couple's chosen parts, on the same link (Part 5).

@@ -34,6 +34,8 @@ export function checkPackage(files: DesignFiles): { check: CheckResult; bundle: 
       if (!parsed.success) {
         for (const issue of parsed.error.issues)
           problems.push(`template.json ${issue.path.join('.') || '(root)'}: ${issue.message}`)
+      } else if (!parsed.data.photoSpots) {
+        problems.push('Say how many photos this design shows: add photoSpots to template.json.')
       }
     } catch {
       problems.push('template.json is not valid JSON')

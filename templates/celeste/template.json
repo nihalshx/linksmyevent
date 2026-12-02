@@ -71,6 +71,7 @@
       }
     }
   ],
+  "photoSpots": { "cover": true, "story": true, "gallery": 4 },
   "animations": ["fade-on-scroll", "rise-by-word", "twinkle", "sway", "float", "soft-zoom", "falling-petals"],
   "introAnimations": ["none"],
   "editable": {

@@ -14,6 +14,7 @@ import {
   ordinal,
   yearsTogether,
   renderEventPage,
+  TemplateManifestSchema,
 } from '../src'
 import { bundle, runtime, sample } from './fixtures'
 
@@ -268,5 +269,44 @@ describe('helpers for the new designs', () => {
     expect(numberWords(1)).toBe('one')
     expect(numberWords(5)).toBe('five')
     expect(numberWords(12)).toBe('12')
+  })
+})
+
+describe('photos follow the design (Part 8d)', () => {
+  const photos = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ id: `med_spot${String(i).padStart(7, '0')}`, w: 1200, h: 800 }))
+  const withSpots = (photoSpots: unknown) => ({
+    ...bundle,
+    manifest: TemplateManifestSchema.parse({ ...bundle.manifest, photoSpots }),
+  })
+  const page = (b: typeof bundle, gallery: number) => {
+    const content = sample('wedding-5-functions.json')
+    content.sections = content.sections.map((s) => (s.type === 'album' ? { ...s, enabled: true } : s))
+    content.cover.photo = { id: 'med_coverphoto01', w: 1200, h: 800 }
+    content.album.photos = photos(gallery)
+    return { html: renderEventPage({ bundle: b, content, runtime: runtime() }), content }
+  }
+  const count = (html: string, needle: string) => html.split(needle).length - 1
+
+  it('shows only as many gallery photos as the design has room for', () => {
+    const { html, content } = page(withSpots({ cover: true, story: true, gallery: 2 }), 5)
+    expect(html).toContain('med_spot0000001')
+    expect(html).not.toContain('med_spot0000002')
+    expect(html).toContain('med_coverphoto01')
+    // Nothing is taken from what the couple stored.
+    expect(content.album.photos).toHaveLength(5)
+  })
+
+  it('leaves the cover photo out of a design with no cover spot', () => {
+    const { html } = page(withSpots({ cover: false, story: false, gallery: 0 }), 3)
+    expect(html).not.toContain('med_coverphoto01')
+    expect(count(html, 'med_spot')).toBe(0)
+  })
+
+  it('reads a design saved before photo spots as cover, story and four gallery photos', () => {
+    expect(bundle.manifest.photoSpots).toBeUndefined()
+    const { html } = page(bundle, 6)
+    expect(html).toContain('med_spot0000003')
+    expect(html).not.toContain('med_spot0000004')
   })
 })

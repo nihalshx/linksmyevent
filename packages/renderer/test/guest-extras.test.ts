@@ -93,8 +93,27 @@ describe('the thank-you page', () => {
     expect(html).toContain('Your blessings made our day. Here are some of our favourite moments.')
   })
 
-  it('shows six photos, then "See all 9 photos" with the rest', () => {
+  it('shows the photos the design has room for', () => {
+    // The test design is read as four gallery photos (Part 8d): nine stored, four shown, nothing more to open.
     const html = thanks()
+    expect(html.match(/class="lme-thanks-photo"/g)).toHaveLength(4)
+    expect(html).not.toContain('See all')
+  })
+
+  it('shows six photos, then "See all 9 photos" with the rest, in a design with room for nine', () => {
+    const roomy = {
+      ...bundle,
+      manifest: { ...bundle.manifest, photoSpots: { cover: true, story: true, gallery: 9 } },
+    }
+    const html = renderEventPage({
+      bundle: roomy,
+      content: {
+        ...wedding,
+        thankYou: { on: true },
+        album: { ...wedding.album, photos: nine },
+      },
+      runtime: runtime({ wishes }),
+    })
     const [first, more] = html.split('See all 9 photos')
     expect(first!.match(/class="lme-thanks-photo"/g)).toHaveLength(6)
     expect(more!.match(/class="lme-thanks-photo"/g)).toHaveLength(3)

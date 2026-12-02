@@ -2,9 +2,19 @@
   "id": "broken",
   "name": "Starter",
   "version": "1.0.0",
-  "occasions": ["wedding", "engagement", "birthday", "baby_shower", "anniversary", "other"],
+  "occasions": [
+    "wedding",
+    "engagement",
+    "birthday",
+    "baby_shower",
+    "anniversary",
+    "other"
+  ],
   "tier": "free",
-  "tags": ["plain", "starter"],
+  "tags": [
+    "plain",
+    "starter"
+  ],
   "palettes": [
     {
       "id": "light",
@@ -40,12 +50,24 @@
       }
     }
   ],
-  "fonts": ["Plus Jakarta Sans"],
+  "fonts": [
+    "Plus Jakarta Sans"
+  ],
   "fontQuery": "family=Plus+Jakarta+Sans:wght@400;600;800",
-  "animations": ["fade-on-scroll", "rise-by-word"],
-  "introAnimations": ["none"],
+  "animations": [
+    "fade-on-scroll",
+    "rise-by-word"
+  ],
+  "introAnimations": [
+    "none"
+  ],
   "editable": {
     "palette": true,
     "introAnimation": false
+  },
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 4
   }
 }

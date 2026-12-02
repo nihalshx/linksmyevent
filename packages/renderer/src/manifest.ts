@@ -1,4 +1,4 @@
-import { OCCASIONS } from '@linksmyevent/content'
+import { OCCASIONS, PhotoSpotsSchema } from '@linksmyevent/content'
 import { INTRO_PRESET_IDS, PRESET_IDS } from '@linksmyevent/motion/ids'
 import { z } from 'zod'
 
@@ -61,6 +61,8 @@ export const TemplateManifestSchema = z.object({
     .optional(),
   /** Up to three font choices besides "As designed". */
   fontChoices: z.array(FontChoiceSchema).max(3).default([]),
+  /** How many photos the design shows. Designs stored before this read as DEFAULT_PHOTO_SPOTS (Part 8d). */
+  photoSpots: PhotoSpotsSchema.optional(),
   animations: z.array(z.enum(PRESET_IDS)).default([]),
   introAnimations: z.array(z.union([z.enum(INTRO_PRESET_IDS), z.literal('none')])).default(['none']),
   editable: z

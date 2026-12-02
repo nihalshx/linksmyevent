@@ -128,3 +128,33 @@ describe('template checker (page weight follows free or premium)', () => {
     expect(premium.weightKb).toBeGreaterThan(1300)
   })
 })
+
+describe('template checker (photo spots)', () => {
+  it('fails a design that does not say how many photos it shows', async () => {
+    const { cpSync, mkdtempSync, readFileSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const dir = mkdtempSync(join(tmpdir(), 'lme-spots-'))
+    cpSync(join(root, 'packages/template-kit/template'), dir, { recursive: true })
+    const manifest = JSON.parse(readFileSync(join(dir, 'template.json'), 'utf8'))
+    expect(manifest.photoSpots).toEqual({ cover: true, story: true, gallery: 4 })
+    delete manifest.photoSpots
+    writeFileSync(join(dir, 'template.json'), JSON.stringify(manifest))
+    const report = await checkTemplate(dir, { browser: false })
+    expect(report.passed).toBe(false)
+    expect(messages(report, 1)).toContain(
+      'Say how many photos this design shows: add photoSpots to template.json.',
+    )
+  })
+
+  it('refuses more than 24 gallery photos', async () => {
+    const { cpSync, mkdtempSync, readFileSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const dir = mkdtempSync(join(tmpdir(), 'lme-spots-'))
+    cpSync(join(root, 'packages/template-kit/template'), dir, { recursive: true })
+    const manifest = JSON.parse(readFileSync(join(dir, 'template.json'), 'utf8'))
+    manifest.photoSpots = { cover: true, story: true, gallery: 40 }
+    writeFileSync(join(dir, 'template.json'), JSON.stringify(manifest))
+    const report = await checkTemplate(dir, { browser: false })
+    expect(messages(report, 1)).toContain('template.json photoSpots.gallery')
+  })
+})
