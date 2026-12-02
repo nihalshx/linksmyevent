@@ -233,6 +233,15 @@ export default function More() {
           )}
           <li>
             <Row
+              icon="star"
+              tint="#FFF1E6"
+              label="Built for you"
+              hint="Send your details; our team makes your page"
+              to="/more/built-for-you"
+            />
+          </li>
+          <li>
+            <Row
               icon="plus"
               tint="#FFF1B8"
               label="Make another page"

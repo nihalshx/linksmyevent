@@ -1,6 +1,7 @@
 import type { EventContent, MediaRef, PhotoSpots } from '@linksmyevent/content'
 
-export type Role = 'owner' | 'editor' | 'viewer'
+/** 'builder' is our own team member making a Built for you page: they reach its words, design and photos only. */
+export type Role = 'owner' | 'editor' | 'viewer' | 'builder'
 
 export interface Me {
   user: { id: string; email: string; name: string; avatarUrl: string | null }

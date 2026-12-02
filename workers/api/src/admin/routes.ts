@@ -59,6 +59,7 @@ import { OPS_KEYS } from '../ops'
 import { registerBlogRoutes } from './blog'
 import { registerAdminDomainRoutes } from './domains'
 import { registerAdminSupportRoutes } from './support'
+import { registerAdminBuildRoutes } from './builds'
 import { registerLookRoutes } from './looks'
 import { registerTeamRoutes, TEAM_ACCEPT_PATH } from './team'
 import { showsFor, writeDesignMeta } from '../designs'
@@ -100,6 +101,8 @@ const PERMISSIONS: Record<string, readonly Role[]> = {
   // The support inbox (build roadmap Part 7)
   'support.read': ['super_admin', 'support'],
   'support.reply': ['super_admin', 'support'],
+  // Built for you (build roadmap Part 8d): the people who build couples' pages
+  'builds.manage': ['super_admin', 'support', 'designer'],
 }
 export type Permission = keyof typeof PERMISSIONS
 
@@ -781,6 +784,7 @@ export function registerAdminRoutes(
   registerOfferRoutes(app, { guard, audit })
   registerBlogRoutes(app, { guard, audit })
   registerAdminSupportRoutes(app, { guard, audit, sendEmail })
+  registerAdminBuildRoutes(app, { guard, audit, sendEmail })
   registerLookRoutes(app, { guard, audit })
   registerTeamRoutes(app, { guard, audit, sendEmail })
   registerAdminDomainRoutes(app, { guard, audit, deps: { fetch: hostnamesFetch, sendEmail } })

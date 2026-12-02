@@ -16,6 +16,7 @@ import { api, mediaUrl } from '../lib/api'
 import { prepare, upload } from '../lib/photos'
 import { PhotosDownload } from '../components/PhotosDownload'
 import { useCurrentEventId, useEvent, useSaveContent } from '../lib/queries'
+import { isBuilder } from '../lib/role'
 import type { EventView } from '../lib/types'
 
 /** What one spot is doing while its photo is on the way. */
@@ -211,7 +212,7 @@ export default function Photos() {
           </p>
         </section>
       )}
-      {id && <PhotosDownload eventId={id} count={added + kept.length} />}
+      {id && !isBuilder(event.data.role) && <PhotosDownload eventId={id} count={added + kept.length} />}
     </div>
   )
 }

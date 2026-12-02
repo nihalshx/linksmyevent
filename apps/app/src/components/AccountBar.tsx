@@ -1,7 +1,7 @@
 import { Link, NavLink } from 'react-router'
 import { Icon } from '@linksmyevent/ui'
 import { useCurrentEventId, useEvent } from '../lib/queries'
-import { canEdit } from '../lib/role'
+import { canEdit, isBuilder } from '../lib/role'
 import { shortDate } from '../lib/time'
 import { names, occasionWord } from '../lib/words'
 import { EventBadge } from './EventBadge'
@@ -9,12 +9,12 @@ import { useManyPages } from './PageSwitcher'
 
 /** The account's screens, in plain words (golden rule 8), on phones and computers alike. */
 const TABS = [
-  { to: '/', label: 'Home', viewer: true },
-  { to: '/guests', label: 'Guests', viewer: true },
-  { to: '/page', label: 'My page', viewer: false },
-  { to: '/photos', label: 'Photos', viewer: false },
-  { to: '/share', label: 'Share', viewer: true },
-  { to: '/more', label: 'More', viewer: true },
+  { to: '/', label: 'Home', viewer: true, builder: false },
+  { to: '/guests', label: 'Guests', viewer: true, builder: false },
+  { to: '/page', label: 'My page', viewer: false, builder: true },
+  { to: '/photos', label: 'Photos', viewer: false, builder: true },
+  { to: '/share', label: 'Share', viewer: true, builder: false },
+  { to: '/more', label: 'More', viewer: true, builder: false },
 ]
 
 /** Under the header (boards AppHome, AppHomeDesk). Phones: the six tabs in a strip that scrolls sideways.
@@ -51,14 +51,14 @@ export function AccountBar({ onSwitch }: { onSwitch: () => void }) {
           ))}
       </div>
       <nav className="account-tabs" aria-label="Your account">
-        {TABS.filter((t) => t.viewer || !e || canEdit(e.role)).map((t) => (
+        {TABS.filter((t) => (isBuilder(e?.role) ? t.builder : t.viewer || !e || canEdit(e.role))).map((t) => (
           <NavLink key={t.to} to={t.to} end={t.to === '/'} className="account-tab">
             {t.label}
           </NavLink>
         ))}
       </nav>
       <div className="event-view">
-        {e?.status === 'live' ? (
+        {isBuilder(e?.role) ? null : e?.status === 'live' ? (
           <a className="btn btn-dark btn-sm" href={e.url} target="_blank" rel="noreferrer">
             View my page
           </a>

@@ -1,8 +1,8 @@
-import { useState } from 'react'
-import { Navigate, Outlet, useLocation } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router'
 import { ApiError } from '../lib/api'
-import { canEdit } from '../lib/role'
-import { useCurrentEventId, useEvent, useMe } from '../lib/queries'
+import { builderMayOpen, canEdit, isBuilder } from '../lib/role'
+import { rememberEvent, useCurrentEventId, useEvent, useEvents, useMe } from '../lib/queries'
 import { Loading } from '@linksmyevent/ui'
 import { AccountBar } from './AccountBar'
 import { PagePill, PagesSheet } from './PageSwitcher'
@@ -32,14 +32,26 @@ export function Shell() {
   const { id, loading } = useCurrentEventId()
   const event = useEvent(id)
   const [pagesOpen, setPagesOpen] = useState(false)
-  if (loading) return <Loading />
-  if (!id) return <Navigate to="/setup" replace />
+  const { pathname } = useLocation()
+  const opening = useOpenPage()
+  if (loading || opening) return <Loading />
+  // Built for you is open before the first page: the page is made when the details are sent.
+  if (!id && pathname !== '/more/built-for-you') return <Navigate to="/setup" replace />
+  // Our team's builder reaches the page's words, design and photos only (Built for you, Part 8d).
+  const builder = isBuilder(event.data?.role)
+  if (builder && !builderMayOpen(pathname)) return <Navigate to="/page" replace />
   return (
     <div className="shell">
       <SiteHeader pageTitle={event.data?.content.title} />
-      <PagePill onOpen={() => setPagesOpen(true)} />
-      <AccountBar onSwitch={() => setPagesOpen(true)} />
+      {id && <PagePill onOpen={() => setPagesOpen(true)} />}
+      {id && <AccountBar onSwitch={() => setPagesOpen(true)} />}
       <main className="main" id="main">
+        {builder && (
+          <p className="builder-note" role="status" data-builder>
+            You are building this page for a couple. You can change its words, design and photos. Every time
+            you open or change it is recorded.
+          </p>
+        )}
         {/* One frame per page: switching remounts every screen, so nothing of the last page lingers. */}
         <Outlet key={id} />
       </main>
@@ -47,6 +59,21 @@ export function Shell() {
       <PagesSheet open={pagesOpen} onClose={() => setPagesOpen(false)} />
     </div>
   )
+}
+
+/** `?open=<page id>` (the link in admin's Built for you list) switches to that page, then leaves the address clean. */
+function useOpenPage() {
+  const [params, setParams] = useSearchParams()
+  const events = useEvents()
+  const open = params.get('open')
+  useEffect(() => {
+    if (!open || !events.data) return
+    if (events.data.some((e) => e.id === open)) rememberEvent(open)
+    const next = new URLSearchParams(params)
+    next.delete('open')
+    setParams(next, { replace: true })
+  }, [open, events.data, params, setParams])
+  return !!open
 }
 
 /** Screens that change the page. Viewers (helpers who see replies only, Part 6) go back to Home. */

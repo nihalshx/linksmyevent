@@ -25,6 +25,7 @@ import { registerPublicSite } from './admin/website'
 import { registerPublicReport } from './routes/public-report'
 import { registerPublicRsvp } from './routes/public-rsvp'
 import { registerReplyEmailRoutes } from './replies/emails'
+import { registerBuildRoutes } from './routes/builds'
 import { registerCopyRoutes } from './routes/copy'
 import { registerPhotosDownloadRoutes } from './routes/photos-download'
 import { registerMusicRoutes } from './routes/music'
@@ -151,6 +152,7 @@ export function createApp(deps: AppDeps = {}) {
   registerMusicRoutes(app)
   registerReplyEmailRoutes(app)
   registerCopyRoutes(app)
+  registerBuildRoutes(app, { sendEmail })
   registerPhotosDownloadRoutes(app)
   registerStatsRoutes(app, { statsFetch: deps.statsFetch })
   registerDomainRoutes(app, { fetch: deps.hostnamesFetch ?? fetch, sendEmail })

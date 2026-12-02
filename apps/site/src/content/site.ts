@@ -270,6 +270,22 @@ export const site = {
       },
     ],
     note: 'Prices in Indian rupees. Pay with UPI, card or net banking. Cancel any time; your page stays as a memory.',
+    /** Built for you (build roadmap Part 8d). The price is a sample like the plans' prices: see pricesFinal. */
+    addOn: {
+      label: 'Add-on, any plan',
+      title: 'Built for you: our team makes your page',
+      text: 'Busy with the wedding? Send us your details and photos. We set up every function, you check it and ask for changes, then you share your link.',
+      pricePaise: 149900,
+      per: 'once, on top of your plan',
+      steps: [
+        { title: 'Send your details', text: 'Names, functions with dates and places, and your photos.' },
+        { title: 'We build it', text: 'Usually within 2 days. We email you when it is ready to check.' },
+        { title: 'You check it', text: 'Ask for changes until it is right, then share your link.' },
+      ],
+      trust:
+        'Made by our own team, never an outside company. Only the person building your page can open it, and every change is recorded.',
+      cta: 'Send us your details',
+    },
     compareHeading: 'Compare plans',
     compareFirst: 'What you get',
     compare: [

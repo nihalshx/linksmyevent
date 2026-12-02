@@ -13,6 +13,7 @@ import { errorMessage, ErrorState, Icon, Loading, Sheet, useToast } from '@links
 import { Preview } from '../components/Preview'
 import { SectionList, useWide } from '../components/SectionList'
 import { useCurrentEventId, useEvent, usePublish, useSaveContent, useTemplates } from '../lib/queries'
+import { isBuilder } from '../lib/role'
 import { names } from '../lib/words'
 
 const shortDate = (date: string) =>
@@ -96,7 +97,9 @@ export default function MyPage() {
 
   const template = templates.data?.find((t) => t.id === content.look.templateId)
   const palette = template?.palettes.find((p) => p.id === content.look.palette) ?? template?.palettes[0]
-  const needsPublish = e.status !== 'live' || e.hasUnpublishedChanges
+  // Our team's builder gets the page ready; making it live stays with the couple (Built for you).
+  const builder = isBuilder(e.role)
+  const needsPublish = !builder && (e.status !== 'live' || e.hasUnpublishedChanges)
   const current = { ...content, sections }
 
   const v = palette?.vars ?? {}
@@ -155,21 +158,25 @@ export default function MyPage() {
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setDesignOpen(true)}>
               Change design
             </button>
-            <Link className="design-more" to="/page/look">
-              Colours, fonts and opening
-            </Link>
-            <Link className="design-more" to="/page/settings">
-              Page settings
-            </Link>
-            <Link className="design-more" to="/page/music">
-              Music
-            </Link>
-            <Link className="design-more" to="/page/history">
-              Page history
-            </Link>
-            <Link className="design-more" to="/page/domain">
-              Your own domain
-            </Link>
+            {!builder && (
+              <>
+                <Link className="design-more" to="/page/look">
+                  Colours, fonts and opening
+                </Link>
+                <Link className="design-more" to="/page/settings">
+                  Page settings
+                </Link>
+                <Link className="design-more" to="/page/music">
+                  Music
+                </Link>
+                <Link className="design-more" to="/page/history">
+                  Page history
+                </Link>
+                <Link className="design-more" to="/page/domain">
+                  Your own domain
+                </Link>
+              </>
+            )}
           </div>
         </section>
 

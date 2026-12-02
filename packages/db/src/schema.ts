@@ -1,4 +1,4 @@
-import type { EventContent } from '@linksmyevent/content'
+import type { BuildChange, BuildRequest, EventContent } from '@linksmyevent/content'
 import { sql } from 'drizzle-orm'
 import {
   customType,
@@ -750,4 +750,48 @@ export const pageVersions = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [index('page_versions_event_idx').on(t.eventId, t.createdAt)],
+)
+
+// ---------------------------------------------------------------- Built for you (Part 8d)
+
+export const BUILD_STATUSES = ['new', 'building', 'with_couple', 'done'] as const
+
+/**
+ * A couple asked our team to build their page (spec 2026-12-03 section 8). The page is a draft in the couple's
+ * own account; `assignedUserId` is the one staff member who may open it, and only while the request is
+ * `building` or `with_couple`. Deleted with the page or the account.
+ */
+export const buildRequests = sqliteTable(
+  'build_requests',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    eventId: text('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    /** Who asked. */
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    status: text('status', { enum: BUILD_STATUSES }).notNull().default('new'),
+    /** What the couple sent (BuildRequestSchema). Personal data: never logged, never in the audit log. */
+    details: json<BuildRequest>()('details').notNull(),
+    /** The couple's change notes while they check the page, oldest first. */
+    changes: json<BuildChange[]>()('changes')
+      .notNull()
+      .default(sql`'[]'`),
+    /** The staff member building it (their user id). Staff accounts are never deleted. */
+    assignedUserId: text('assigned_user_id').references(() => users.id),
+    /** Paid for (Part 9 sets this; until then requests are taken without payment). */
+    paidAt: isoTime('paid_at'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('build_requests_status_idx').on(t.status, t.createdAt),
+    index('build_requests_event_idx').on(t.eventId),
+    index('build_requests_user_idx').on(t.userId),
+  ],
 )

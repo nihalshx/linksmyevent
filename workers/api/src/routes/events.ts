@@ -34,6 +34,8 @@ import {
   getWorkspace,
   isFlagOn,
   isSlugAvailable,
+  getEventById,
+  listBuilderEvents,
   listEventsForUser,
   listPublishedTemplates,
   saveDraft,
@@ -60,6 +62,7 @@ import { accountLink, pageLiveEmail, type SendEmail } from '../email'
 import { z } from 'zod'
 import type { AppEnv } from '../app'
 import { designOf, showsFor } from '../designs'
+import { eventForBuilder } from '../builds/access'
 import { freeView, startFreeDays } from '../free/days'
 import type { Env } from '../env'
 import { apiError } from '../errors'
@@ -75,10 +78,29 @@ export const LIVE_EVENT_LIMIT: Record<string, number> = { free: 1, plus: 3, pro:
 export const eventUrl = (env: Env, slug: string) => env.EVENT_URL.replace('{slug}', slug)
 
 /** Load an event the signed-in person may use, or answer 404 (never reveal that it exists). */
-async function eventFor(c: C, role: 'viewer' | 'editor' | 'owner' = 'viewer') {
+type MemberRow = NonNullable<Awaited<ReturnType<typeof getEventForUser>>>
+/** A page and how the caller reaches it: as a member of its account, or as the staff member building it. */
+type PageRow = { event: MemberRow['event']; role: MemberRow['role'] | 'builder' }
+
+async function eventFor(
+  c: C,
+  role?: 'viewer' | 'editor' | 'owner',
+): Promise<{ db: DB; row: MemberRow | null }>
+/** Routes that pass `builder: true` are also open to the staff member building this page (Built for you). */
+async function eventFor(
+  c: C,
+  role: 'viewer' | 'editor',
+  opts: { builder: true },
+): Promise<{ db: DB; row: PageRow | null }>
+async function eventFor(
+  c: C,
+  role: 'viewer' | 'editor' | 'owner' = 'viewer',
+  opts?: { builder: true },
+): Promise<{ db: DB; row: PageRow | null }> {
   const db = createDb(c.env.DB)
-  const row = await getEventForUser(db, c.req.param('id') ?? '', c.get('user').id, role)
-  return { db, row }
+  const id = c.req.param('id') ?? ''
+  const row = await getEventForUser(db, id, c.get('user').id, role)
+  return { db, row: row ?? (opts?.builder ? await eventForBuilder(c, db, id) : null) }
 }
 
 function dbErrorResponse(c: C, err: unknown) {
@@ -179,11 +201,7 @@ export async function snapshotWishes(db: DB, eventId: string) {
 }
 
 /** A page as the app sees it, with whether Plus designs are open to it and which design is live. */
-export async function eventView(
-  env: Env,
-  db: DB,
-  row: NonNullable<Awaited<ReturnType<typeof getEventForUser>>>,
-) {
+export async function eventView(env: Env, db: DB, row: PageRow) {
   const e = row.event
   const design = await designOf(env, db, e.draftContent.look.templateId)
   const workspace = await getWorkspace(db, e.workspaceId)
@@ -229,8 +247,14 @@ async function checkForScamWords(db: DB, eventId: string, content: EventContent)
 
 export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmail: SendEmail }) {
   app.get('/v1/events', async (c) => {
-    const rows = await listEventsForUser(createDb(c.env.DB), c.get('user').id)
-    return c.json({ events: rows.map((e) => ({ ...e, url: eventUrl(c.env, e.slug) })) })
+    const db = createDb(c.env.DB)
+    const user = c.get('user').id
+    const rows = await listEventsForUser(db, user)
+    // Built for you: the pages this staff member is building for couples, after their own.
+    const building = (await listBuilderEvents(db, user))
+      .filter((b) => !rows.some((r) => r.id === b.id))
+      .map((b) => ({ ...b, role: 'builder' as const }))
+    return c.json({ events: [...rows, ...building].map((e) => ({ ...e, url: eventUrl(c.env, e.slug) })) })
   })
 
   // Setup step 2: the page is created once we know who and when. A link name is picked for now;
@@ -288,13 +312,13 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
   })
 
   app.get('/v1/events/:id', async (c) => {
-    const { db, row } = await eventFor(c)
+    const { db, row } = await eventFor(c, 'viewer', { builder: true })
     if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
     return c.json({ event: await eventView(c.env, db, row) })
   })
 
   app.put('/v1/events/:id/content', async (c) => {
-    const { db, row } = await eventFor(c, 'editor')
+    const { db, row } = await eventFor(c, 'editor', { builder: true })
     if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
     const parsed = await body(c, z.object({ content: EventContentSchema }))
     if (!parsed.ok) return parsed.res
@@ -303,8 +327,9 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     } catch (err) {
       return dbErrorResponse(c, err)
     }
-    const fresh = await getEventForUser(db, row.event.id, c.get('user').id)
-    return c.json({ event: await eventView(c.env, db, fresh!) })
+    // The same page again, as this caller reaches it (a member, or the staff member building it).
+    const fresh = await getEventById(db, row.event.id)
+    return c.json({ event: await eventView(c.env, db, { event: fresh!, role: row.role }) })
   })
 
   // "Choose your link name": live availability check with suggestions.
@@ -544,7 +569,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
   // Live preview in the editor: the real renderer with the couple's unsaved changes. Editors only, as
   // viewers never edit (Part 6: a viewer can't use any write-method route).
   app.post('/v1/events/:id/preview', async (c) => {
-    const { db, row } = await eventFor(c, 'editor')
+    const { db, row } = await eventFor(c, 'editor', { builder: true })
     if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
     let content = row.event.draftContent as EventContent
     const raw = (await c.req.json().catch(() => ({}))) as { content?: unknown }

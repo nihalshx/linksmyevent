@@ -252,6 +252,32 @@ export function freeEndingEmail(
   )
 }
 
+/** Built for you (Part 8d): our team finished the page; the couple checks it. */
+export function buildReadyEmail(to: string, links: { page: string; changes: string }): Email {
+  return noteEmail(
+    to,
+    'Your page is ready to check',
+    [
+      'Our team has built your page. Please open it and look through every part: the names, each function with its date, time and place, and your photos.',
+      'If something should change, tell us and we will fix it. When it looks right, make it live and share your link.',
+    ],
+    [
+      { label: 'Check your page', url: links.page },
+      { label: 'Ask for a change', url: links.changes, tone: 'dark' },
+    ],
+  )
+}
+
+/** To the staff member building a page: the couple asked for changes. None of the couple's words. */
+export function buildChangesEmail(to: string, adminUrl: string): Email {
+  return noteEmail(
+    to,
+    'A couple asked for changes to a page you are building',
+    ['A couple you are building a page for sent a change request. Open Built for you in admin to read it.'],
+    [{ label: 'Open Built for you', url: adminUrl }],
+  )
+}
+
 export function photosReadyEmail(to: string, url: string): Email {
   return noteEmail(
     to,

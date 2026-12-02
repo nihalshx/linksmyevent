@@ -26,6 +26,7 @@ export type Permission =
   | 'domains.action'
   | 'support.read'
   | 'support.reply'
+  | 'builds.manage'
 
 export interface Me {
   user: { id: string; email: string; name: string | null }

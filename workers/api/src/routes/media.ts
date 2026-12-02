@@ -4,6 +4,7 @@ import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
 import type { Hono } from 'hono'
 import type { AppEnv } from '../app'
 import { designOf } from '../designs'
+import { eventForBuilder } from '../builds/access'
 import { apiError } from '../errors'
 import { verifyMedia } from '../signed'
 
@@ -40,7 +41,9 @@ function sniff(bytes: Uint8Array): 'image/webp' | 'image/jpeg' | null {
 export function registerMediaRoutes(app: Hono<AppEnv>) {
   app.post('/v1/events/:id/media', async (c) => {
     const db = createDb(c.env.DB)
-    const row = await getEventForUser(db, c.req.param('id'), c.get('user').id, 'editor')
+    const row =
+      (await getEventForUser(db, c.req.param('id'), c.get('user').id, 'editor')) ??
+      (await eventForBuilder(c, db, c.req.param('id')))
     if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
     const ws = row.event.workspaceId
     // Photos follow the design (Part 8d): a page holds as many as its design shows, on every plan. Photos a
@@ -140,7 +143,9 @@ export function registerMediaRoutes(app: Hono<AppEnv>) {
 
   app.get('/v1/events/:id/media/:mediaId/:file', async (c) => {
     const db = createDb(c.env.DB)
-    const row = await getEventForUser(db, c.req.param('id'), c.get('user').id, 'viewer')
+    const row =
+      (await getEventForUser(db, c.req.param('id'), c.get('user').id, 'viewer')) ??
+      (await eventForBuilder(c, db, c.req.param('id')))
     const size = c.req.param('file').match(/^(400|800|1600)\.webp$/)?.[1]
     if (!row || !size) return apiError(c, 404, 'not_found', 'We could not find that photo.')
     const media = await getMedia(db, row.event.id, c.req.param('mediaId'))
@@ -176,7 +181,9 @@ export function registerMediaRoutes(app: Hono<AppEnv>) {
 
   app.delete('/v1/events/:id/media/:mediaId', async (c) => {
     const db = createDb(c.env.DB)
-    const row = await getEventForUser(db, c.req.param('id'), c.get('user').id, 'editor')
+    const row =
+      (await getEventForUser(db, c.req.param('id'), c.get('user').id, 'editor')) ??
+      (await eventForBuilder(c, db, c.req.param('id')))
     if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
     const media = await getMedia(db, row.event.id, c.req.param('mediaId'))
     if (!media) return apiError(c, 404, 'not_found', 'We could not find that photo.')

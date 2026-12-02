@@ -38,6 +38,7 @@ const Music = lazy(() => import('./routes/Music'))
 const ReplyEmails = lazy(() => import('./routes/ReplyEmails'))
 const Pages = lazy(() => import('./routes/Pages'))
 const History = lazy(() => import('./routes/History'))
+const BuiltForYou = lazy(() => import('./routes/BuiltForYou'))
 
 const page = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>
 
@@ -79,6 +80,7 @@ const router = createBrowserRouter(
                 { path: '/wishes', element: page(<Wishes />) },
                 { path: '/more/emails', element: page(<ReplyEmails />) },
                 { path: '/more/pages', element: page(<Pages />) },
+                { path: '/more/built-for-you', element: page(<BuiltForYou />) },
                 {
                   // Screens that change the page: not for viewers (Part 6).
                   element: <EditorOnly />,

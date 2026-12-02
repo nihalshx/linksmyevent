@@ -3045,3 +3045,83 @@ a.domain-address {
     width: 100%;
   }
 }
+
+/* Built for you (build roadmap Part 8d; boards BuiltForYou, BuiltForYouPhone). */
+.built h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.built-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: built;
+}
+.built-steps li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  column-gap: 12px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: var(--surface-2);
+  counter-increment: built;
+}
+.built-steps li::before {
+  content: counter(built);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 600;
+}
+.built-form,
+.built-sent {
+  display: grid;
+  gap: 16px;
+}
+.built-names {
+  display: grid;
+  gap: 16px;
+}
+.built-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.built-changes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.built-changes li {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.builder-note {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--waiting-bg, #fff0d1);
+  color: var(--waiting-ink, #7a4a00);
+  font-size: 14px;
+  font-weight: 500;
+}
+@media (min-width: 720px) {
+  .built-names {
+    grid-template-columns: 1fr 1fr;
+  }
+  .built-steps {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

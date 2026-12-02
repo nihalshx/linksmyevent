@@ -6,6 +6,7 @@ import Base from '../layouts/Base.astro'
 import { faqPage, organization, softwareApplication } from '../lib/schema-org'
 import { liveOffer } from '@linksmyevent/content'
 import { env } from 'cloudflare:workers'
+import { formatPrice } from '../lib/prices'
 import { loadSettings, type SiteKv } from '../lib/settings'
 
 // Rendered on request: its search title and the offer come from the website settings (build roadmap Part 2).
@@ -27,6 +28,36 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   jsonLd={[organization(), softwareApplication(), faqPage(p.faq)]}
 >
   <Plans heading="h1" offer={offer} />
+
+  <section class="addon container" aria-labelledby="addon-h" data-reveal>
+    <div class="addon-card">
+      <div class="addon-top">
+        <div>
+          <p class="addon-label">{p.addOn.label}</p>
+          <h2 id="addon-h">{p.addOn.title}</h2>
+          <p class="addon-text">{p.addOn.text}</p>
+        </div>
+        <p class="addon-price">
+          <span class="amount">{formatPrice(p.addOn.pricePaise)}</span>
+          <span class="per">{p.addOn.per}</span>
+        </p>
+      </div>
+      <ol class="addon-steps" role="list">
+        {p.addOn.steps.map((s) => (
+          <li>
+            <strong>{s.title}</strong>
+            <span>{s.text}</span>
+          </li>
+        ))}
+      </ol>
+      <div class="addon-foot">
+        <p>{p.addOn.trust}</p>
+        <a class="btn btn-primary" href={`${site.brand.appUrl}/more/built-for-you`}>
+          {p.addOn.cta}
+        </a>
+      </div>
+    </div>
+  </section>
 
   <section class="compare container" aria-labelledby="cmp-h" data-reveal>
     <h2 id="cmp-h">{p.compareHeading}</h2>
@@ -130,6 +161,110 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   }
   td svg {
     display: inline-block;
+  }
+  /* Built for you (board BuiltForYou): one peach card under the plans. */
+  .addon {
+    padding-top: clamp(40px, 6vw, 64px);
+  }
+  .addon-card {
+    display: grid;
+    gap: 24px;
+    padding: clamp(22px, 4vw, 40px);
+    border-radius: 30px;
+    background: #fff1e6;
+  }
+  .addon-top {
+    display: grid;
+    gap: 18px;
+  }
+  .addon-label {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: #8a3a0c;
+  }
+  .addon h2 {
+    margin-top: 6px;
+    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem);
+  }
+  .addon-text {
+    margin-top: 10px;
+    max-width: 56ch;
+    color: var(--muted);
+  }
+  .addon-price {
+    display: grid;
+    gap: 2px;
+  }
+  .addon-price .amount {
+    font-size: 2.5rem;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .addon-price .per {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+  .addon-steps {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .addon-steps li {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    column-gap: 12px;
+    row-gap: 2px;
+    padding: 16px;
+    border-radius: 22px;
+    background: #fff;
+    counter-increment: step;
+  }
+  .addon-steps li::before {
+    content: counter(step);
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: #fce6cc;
+    font-weight: 600;
+  }
+  .addon-steps span {
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+  .addon-foot {
+    display: grid;
+    gap: 16px;
+    align-items: center;
+  }
+  .addon-foot p {
+    max-width: 60ch;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+  }
+  .addon-foot .btn {
+    justify-self: start;
+  }
+  @media (min-width: 860px) {
+    .addon-top {
+      grid-template-columns: 1fr auto;
+      align-items: start;
+    }
+    .addon-price {
+      text-align: right;
+    }
+    .addon-steps {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .addon-foot {
+      grid-template-columns: 1fr auto;
+    }
   }
   .no {
     color: #7f7169;

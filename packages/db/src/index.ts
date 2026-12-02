@@ -11,6 +11,7 @@ export * from './data-queries'
 export * from './wish-queries'
 export * from './reply-queries'
 export * from './version-queries'
+export * from './build-queries'
 export { schema }
 
 export function createDb(d1: D1Database) {
