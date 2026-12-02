@@ -69,7 +69,7 @@ const steps = [
         fg={hero.look.ink}
         label={`The ${hero.name} design on a phone`}
       >
-        <TemplateCover id={hero.cover} />
+        <TemplateCover id={hero.cover} sizes="260px" />
       </RealPhone>
     </div>
   )}
@@ -227,9 +227,16 @@ const steps = [
     color: var(--muted);
     font-size: 14px;
   }
+  /* Beside the words on wide screens only. On phones the designs just below show the same phones, and the
+     headline stays the first thing drawn (fast first paint); lazy loading means phones never fetch it. */
   .phone {
-    display: grid;
+    display: none;
     justify-items: center;
+  }
+  @media (min-width: 900px) {
+    .phone {
+      display: grid;
+    }
   }
   .band {
     padding-block: clamp(44px, 6vw, 72px);

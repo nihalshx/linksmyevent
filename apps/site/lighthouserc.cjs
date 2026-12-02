@@ -1,4 +1,14 @@
 /** Lighthouse CI budgets (docs/06-seo-performance.md). Mobile, simulated slow 4G. */
+const SHARED = {
+  'categories:performance': ['error', { minScore: 0.95, aggregationMethod: 'median-run' }],
+  'categories:seo': ['error', { minScore: 1 }],
+  'categories:accessibility': ['error', { minScore: 0.95 }],
+  'categories:best-practices': ['error', { minScore: 1 }],
+  'largest-contentful-paint': ['error', { maxNumericValue: 2500, aggregationMethod: 'median-run' }],
+  'cumulative-layout-shift': ['error', { maxNumericValue: 0.1 }],
+  'total-byte-weight': ['error', { maxNumericValue: 512000 }],
+}
+
 module.exports = {
   ci: {
     collect: {
@@ -21,15 +31,27 @@ module.exports = {
       settings: { chromeFlags: '--headless=new --no-sandbox' },
     },
     assert: {
-      assertions: {
-        'categories:performance': ['error', { minScore: 0.95, aggregationMethod: 'median-run' }],
-        'categories:seo': ['error', { minScore: 1 }],
-        'categories:accessibility': ['error', { minScore: 0.95 }],
-        'categories:best-practices': ['error', { minScore: 1 }],
-        'largest-contentful-paint': ['error', { maxNumericValue: 2500, aggregationMethod: 'median-run' }],
-        'cumulative-layout-shift': ['error', { maxNumericValue: 0.1 }],
-        'total-byte-weight': ['error', { maxNumericValue: 512000 }],
-      },
+      // /ideas and /reviews stay out of Google until admin publishes something for them (noindex), which
+      // Lighthouse's crawlable audit marks down. Every other SEO audit still has to pass on them.
+      assertMatrix: [
+        { matchingUrlPattern: '^(?!.*/(ideas|reviews)$).*$', assertions: SHARED },
+        {
+          matchingUrlPattern: '/(ideas|reviews)$',
+          assertions: {
+            ...SHARED,
+            'categories:seo': 'off',
+            'is-crawlable': 'off',
+            'document-title': 'error',
+            'meta-description': 'error',
+            'http-status-code': 'error',
+            'link-text': 'error',
+            'crawlable-anchors': 'error',
+            'robots-txt': 'error',
+            hreflang: 'error',
+            canonical: 'error',
+          },
+        },
+      ],
     },
     upload: { target: 'temporary-public-storage' },
   },
