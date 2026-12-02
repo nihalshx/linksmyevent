@@ -4,6 +4,7 @@ import { rsvpAnswers } from '../runtime/rsvp-answers'
 import { replyBlocked } from '../runtime/reply-mode'
 import { easyKey, nextEasy } from '../runtime/easy'
 import { downloadName, photoIndexForSrc } from '../runtime/photos'
+import { scratchedShare } from '../runtime/scratch'
 
 describe('rsvpAnswers (Coming / Can’t come for each function)', () => {
   it('sends the functions a guest is coming to', () => {
@@ -92,5 +93,19 @@ describe('Bigger text helpers', () => {
     expect(easyKey('evt_1')).toBe('lme.easy:evt_1')
     expect(nextEasy(false)).toBe(true)
     expect(nextEasy(true)).toBe(false)
+  })
+})
+
+describe('scratch card (save-the-date)', () => {
+  const pixels = (alphas: number[]) => {
+    const data = new Uint8ClampedArray(alphas.length * 4)
+    alphas.forEach((a, i) => (data[i * 4 + 3] = a))
+    return data
+  }
+  it('measures how much of the cover is scratched away', () => {
+    expect(scratchedShare(pixels([0, 0, 0, 0]))).toBe(1)
+    expect(scratchedShare(pixels([255, 255, 255, 255]))).toBe(0)
+    expect(scratchedShare(pixels([0, 0, 255, 255]))).toBe(0.5)
+    expect(scratchedShare(new Uint8ClampedArray(0))).toBe(0)
   })
 })

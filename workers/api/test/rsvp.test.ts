@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createEvent, ensurePersonalWorkspace, rsvpSummary, schema, type DB } from '@linksmyevent/db'
 import { createTestD1 } from '@linksmyevent/db/testing'
-import { writeSnapshot, type PublishedSnapshot } from '@linksmyevent/renderer'
+import { kvKeys, writeSnapshot, type PublishedSnapshot } from '@linksmyevent/renderer'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '../src/app'
 import type { Env } from '../src/env'
@@ -157,6 +157,22 @@ describe('public RSVP', () => {
   it('rate limits by IP and event', async () => {
     limiterAllows = false
     expect((await reply({ name: 'Fast', attending: 'yes', functions: ['fn_wedding001'] })).status).toBe(429)
+  })
+
+  it('replies wait for the full invitation while the page is a save-the-date', async () => {
+    const live = (await env.KV.get<PublishedSnapshot>(kvKeys.published(eventId), 'json'))!
+    await writeSnapshot(env.KV, {
+      ...live,
+      content: { ...live.content, saveTheDate: { on: true, scratch: true, photoStrip: true, countdown: true } },
+    })
+    try {
+      const res = await reply({ name: 'Lakshmi', attending: 'yes', functions: [] })
+      expect(res.status).toBe(409)
+      const body = (await res.json()) as { error: { code: string; message: string } }
+      expect(body.error).toEqual({ code: 'not_open', message: 'Replies open with the full invitation.' })
+    } finally {
+      await writeSnapshot(env.KV, live)
+    }
   })
 
   it('does not take replies for pages that are not live', async () => {

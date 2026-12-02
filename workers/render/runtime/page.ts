@@ -6,6 +6,7 @@
 import { clockParts } from './clock'
 import { easyKey, nextEasy } from './easy'
 import { downloadName, photoIndexForSrc } from './photos'
+import { scratchedShare } from './scratch'
 import { replyBlocked } from './reply-mode'
 import { rsvpAnswers, type FunctionChoice } from './rsvp-answers'
 
@@ -429,6 +430,71 @@ if (album?.photos.length) {
     e.preventDefault()
     openViewer(album, index)
   })
+}
+
+// ---- save-the-date: scratch the card to see the date (the date is in the page; this only covers it) ----
+const card = document.querySelector<HTMLElement>('[data-lme-scratch]')
+const again = document.querySelector<HTMLButtonElement>('[data-lme-cover]')
+if (card && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const canvas = document.createElement('canvas')
+  canvas.setAttribute('aria-hidden', 'true')
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#c2410c'
+  const ink = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#ffffff'
+  const g = canvas.getContext('2d')
+  let scratching = false
+  const cover = () => {
+    if (!g) return
+    const box = card.getBoundingClientRect()
+    canvas.width = Math.max(1, Math.round(box.width))
+    canvas.height = Math.max(1, Math.round(box.height))
+    g.globalCompositeOperation = 'source-over'
+    g.fillStyle = accent
+    g.fillRect(0, 0, canvas.width, canvas.height)
+    g.fillStyle = ink
+    g.font = '600 17px system-ui, sans-serif'
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.fillText('Scratch to see the date', canvas.width / 2, canvas.height / 2)
+    canvas.hidden = false
+    canvas.style.opacity = '1'
+    if (again) again.hidden = true
+    card.append(canvas)
+  }
+  const scratch = (e: PointerEvent) => {
+    if (!scratching || !g) return
+    const box = canvas.getBoundingClientRect()
+    g.globalCompositeOperation = 'destination-out'
+    g.beginPath()
+    g.arc(e.clientX - box.left, e.clientY - box.top, 22, 0, Math.PI * 2)
+    g.fill()
+  }
+  canvas.addEventListener('pointerdown', (e) => {
+    scratching = true
+    canvas.setPointerCapture(e.pointerId)
+    scratch(e)
+  })
+  canvas.addEventListener('pointermove', scratch)
+  canvas.addEventListener('pointerup', () => {
+    scratching = false
+    if (!g) return
+    if (scratchedShare(g.getImageData(0, 0, canvas.width, canvas.height).data) > 0.45) {
+      canvas.remove()
+      if (again) again.hidden = false
+    }
+  })
+  // A keyboard or screen reader can't scratch: the date is in the page, and Enter clears the card.
+  canvas.tabIndex = 0
+  canvas.setAttribute('role', 'button')
+  canvas.setAttribute('aria-label', 'Show the date')
+  canvas.removeAttribute('aria-hidden')
+  canvas.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    e.preventDefault()
+    canvas.remove()
+    if (again) again.hidden = false
+  })
+  again?.addEventListener('click', cover)
+  cover()
 }
 
 // ---- share: the phone's share sheet when there is one, WhatsApp otherwise ----

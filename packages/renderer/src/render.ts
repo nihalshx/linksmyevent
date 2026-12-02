@@ -1,6 +1,7 @@
 import {
   directionsUrl,
   embedQuery,
+  saveTheDateOf,
   visibleSections,
   type EventContent,
   type EventFunction,
@@ -22,6 +23,7 @@ import {
 } from './dates'
 import type { Palette, TemplateBundle } from './manifest'
 import { IMPORT_MAP } from './security'
+import { renderSaveTheDate } from './save-the-date'
 import { SHARED_CSS } from './shared-css'
 
 /** What the host (render worker, app preview, starter kit) tells the renderer about this request. */
@@ -205,7 +207,7 @@ function albumForScript(content: EventContent, runtime: RenderRuntime) {
   }
 }
 
-function headHtml(
+export function headHtml(
   bundle: TemplateBundle,
   content: EventContent,
   palette: Palette,
@@ -270,6 +272,8 @@ function headHtml(
  * enabled sections with something to show are drawn, in the couple's order.
  */
 export function renderEventPage({ bundle, content, runtime }: RenderInput): string {
+  // A save-the-date shows only names, date and the couple's chosen parts, on the same link (Part 5).
+  if (saveTheDateOf(content).on) return renderSaveTheDate({ bundle, content, runtime })
   const engine = engineFor(bundle)
   const palette = pickPalette(bundle, content.look.palette)
   const sections = visibleSections(content)

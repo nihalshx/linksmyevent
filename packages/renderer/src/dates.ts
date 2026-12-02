@@ -136,3 +136,13 @@ export function watermarkLine(content: {
   }).format(toDate(content.mainDate))
   return who ? `${who} · ${day}` : day
 }
+
+/** Days, hours and minutes left until `target` (ISO), for a countdown's first paint; never below zero. */
+export function clockStart(target: string, now: Date): { days: number; hours: number; mins: number } {
+  const left = Math.max(0, Math.floor((Date.parse(target) - now.getTime()) / 1000))
+  return {
+    days: Math.floor(left / 86_400),
+    hours: Math.floor((left % 86_400) / 3600),
+    mins: Math.floor((left % 3600) / 60),
+  }
+}
