@@ -12,7 +12,7 @@ import {
   type DB,
   type ReplyCounts,
 } from '@linksmyevent/db'
-import type { Hono } from 'hono'
+import type { Context, Hono } from 'hono'
 import type { AppEnv } from '../app'
 import { accountLink, replyEmail, type SendEmail } from '../email'
 import type { Env } from '../env'
@@ -76,7 +76,7 @@ export async function sendReplyEmail(
 }
 
 export function registerReplyEmailRoutes(app: Hono<AppEnv>) {
-  const ownerOnly = async (c: Parameters<Parameters<typeof app.get>[1]>[0]) => {
+  const ownerOnly = async (c: Context<AppEnv>) => {
     const db = createDb(c.env.DB)
     const row = await getEventForUser(db, c.req.param('id') ?? '', c.get('user').id, 'viewer')
     if (!row) return { res: apiError(c, 404, 'not_found', 'We could not find that page.') }
