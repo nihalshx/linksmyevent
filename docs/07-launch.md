@@ -172,6 +172,23 @@ Helpers need nothing by hand. Own domains need Cloudflare for SaaS on the linksm
 4. Check on staging: a live page with a song shows "Play our song" and loads no audio until the tap; a wish waits
    in More → Wishes; "Switch to thank-you page" on Home shows the thank-you page and closes replies.
 
+## M. The first deploy with the account tools (build roadmap Part 8c)
+
+1. The Deploy workflow applies migrations `0015_reply_emails`, `0016_page_versions` and `0017_photo_downloads`.
+2. **New cron:** `30 14 * * *` (8 pm India) sends the summary of replies. It is in `wrangler.toml`, so every
+   environment gets it with the deploy.
+3. **Resend's daily limit:**
+   - Every live page now gets one summary email on days with replies (the default), and "Every reply" can send
+     up to 20 a day per page.
+   - Check the Resend plan's daily and monthly limits before launch, so sign-in codes are never held back. The
+     free plan is 100 a day.
+4. **Photo downloads** use the same `lme-exports` queue as Your data; nothing new to create.
+5. Check on staging:
+   - set "Every reply" and reply as a guest: the email shows counts, no name;
+   - publish a change, then "Go back to this" in Page history;
+   - copy a page;
+   - "Email me the link" on Photos.
+
 ## F. The first deploy with admin-controlled website (build roadmap Part 2)
 
 1. The Deploy workflow applies migration `0004_site_settings` before deploying.

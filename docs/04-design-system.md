@@ -118,6 +118,10 @@ with the home page under 512 KB.
 | Save-the-date (board AccountSaveDate) | Built (2 Dec 2026) |
 | After the day (board AfterDay; on Home once the main day has passed on a live page): "Congratulations! Your {wedding} was on {date}", "Turn your page into a thank-you page?", "Switch to thank-you page" / "Keep it as it is" (hides it on this phone); when on, "Your page is now a thank-you page." with "Switch back"; below, the new wishes and "Add your favourite photos" | Built (2 Dec 2026) |
 | Wishes (board WishesInbox; More → Wishes, `/wishes`): "Show wishes on my page", chips New / Shown / Hidden with counts, each wish with "Show it" and "Hide"; helpers who only see replies get the list without buttons | Built (2 Dec 2026) |
+| Emails about replies (board ReplyEmails; More → Emails about replies, `/more/emails`, owner): "Sent to {email}", Every reply / Once a day / No emails, "Also send to {helper}", an example email, "Names stay in your account. The email shows counts only.", Save | Built (2 Dec 2026) |
+| Your pages and copy (board CopyPage; More → Make a copy of a page, `/more/pages`): each page with "Copy" (owner); the sheet "Make a copy of your {occasion} page": occasion chips, Words and functions, Design and colours, Guest list, Photos, Replies, "Make the copy" | Built (2 Dec 2026) |
+| Page history (board PageHistory; My page → Page history, `/page/history`): each publish with its time and what changed; "What guests see now", "See it" (a preview), "Go back to this" | Built (2 Dec 2026) |
+| Download all photos (board DownloadAll; a card on Photos): "{n} photos, in full size…", "Email me the link", "On its way to {email}. The link works for 7 days.", then "Download ({size})" | Built (2 Dec 2026) |
 | Music (board MusicPicker; My page → Music, `/page/music`): "Play button on my page", "Your own song" (MP3, up to 10 MB) and the library songs with a Listen player, the licence note, Save | Built (2 Dec 2026) |
 | Colours, fonts and opening (board LookPicker; the opening shows only for designs with more than one) | Built (2 Dec 2026) |
 | Page stats (board PageStats) | Built (2 Dec 2026) |

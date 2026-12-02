@@ -147,9 +147,17 @@ the payment section make last"). Ten parts, in order:
      waits in More → Wishes until the couple shows it; a "Play our song" button (the couple's own MP3, or a
      library song admin adds in Media → Songs) that loads nothing until the tap. Tests: `pnpm e2e:guest-extras`,
      the API tests for wishes and music, the renderer tests. **Owner:** `docs/07-launch.md` L.
-   - **Next: 8c, account tools** (reply emails, copy a page, page history, download all photos; write its step
-     plan first).
+   - ~~8c, account tools~~ (done 2 Dec 2026, `2026-12-02-account-tools.md`):
+     - Emails about replies: every reply (at most 20 a day), an 8 pm summary (the default), or none; counts only.
+       The owner can add helpers.
+     - Copy a page (More → Make a copy of a page): words and functions, with the design, guests and photos if
+       chosen. Replies never copy.
+     - Page history (My page → Page history), with "Go back to this", which keeps today's settings, guests and
+       replies.
+     - Download all photos (Photos): one ZIP, emailed as a link.
+     Tests: `pnpm e2e:account-tools`, the API tests for each. **Owner:** `docs/07-launch.md` M.
    Grow, from the roadmap: studio visual editor, design team, thank-you page, wishes, music, reply emails, copy, history, ZIP.
+   **Part 8 is done (2 Dec 2026). Next: Part 10, launch readiness; then Part 9, payments, last.**
 9. Plans and payments (the last building part; `beta_unlimited` keeps everything open until then).
 10. Launch readiness; then the owner merges to staging and production.
 
@@ -163,6 +171,8 @@ Each part's step plan is written when it starts. Phase 4 (`docs/phase-4-scale.md
 - Real reviews, couples and numbers, entered in admin; until then those parts stay hidden (Part 3).
 - Written permission from GSAP for the animation pickers, or the switch to Motion (Parts 5 and 8).
 - The words for "Our story" (Part 7) and songs with a licence for the music picker (Part 8).
+- The Resend plan: emails about replies add one summary a day per live page with replies (Part 8); the free plan's
+  100 a day may be too few (`docs/07-launch.md` M).
 - Licence for the phone photos used on the website.
 - Razorpay KYC and GSTIN; lawyer review of the legal pages.
 - The sign-up hand pattern choice (canvas board "Sign-up hand: pick a pattern").
