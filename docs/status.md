@@ -1,6 +1,6 @@
 # Where we are (read this after CLAUDE.md)
 
-Updated 2 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
+Updated 3 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
 **Templates are stopped** (owner, 29 Nov 2026: "Let's stop the templates right now. Can we build the remaining
 section of our project"). Work moves on to "Next, in this order" below. The designs built so far stay
@@ -157,7 +157,14 @@ the payment section make last"). Ten parts, in order:
      - Download all photos (Photos): one ZIP, emailed as a link.
      Tests: `pnpm e2e:account-tools`, the API tests for each. **Owner:** `docs/07-launch.md` M.
    Grow, from the roadmap: studio visual editor, design team, thank-you page, wishes, music, reply emails, copy, history, ZIP.
-   **Part 8 is done (2 Dec 2026). Next: Part 10, launch readiness; then Part 9, payments, last.**
+   **Part 8 is done (2 Dec 2026).**
+   **Part 8d (owner, 2–3 Dec 2026), waiting for the owner to approve its designs:** a light offer bar and footer,
+   functions only (no festivals), Free gets 50 replies, photos follow the design on every plan, a Pro photo album
+   after the wedding (10 GB, face search on the couple's device) that the page link opens, page links at
+   `name.linksmyevent.com` and no `app.` address. Spec `docs/superpowers/specs/2026-12-03-functions-photos-album-design.md`;
+   roadmap Part 8d; canvas boards AlbumBuilder, GuestAlbumPage, GuestAlbumDesk and the updated pricing, Photos,
+   footer and offer-bar boards. **Next: Part 8d once approved, then Part 10, launch readiness; then Part 9,
+   payments, last.**
 9. Plans and payments (the last building part; `beta_unlimited` keeps everything open until then).
 10. Launch readiness; then the owner merges to staging and production.
 

@@ -20,7 +20,7 @@ Every feature those phases listed is in a part below, unless the owner dropped i
 - **Admin controls the whole home page**: words, section order, show/hide, photos, videos, stickers, real
   couples, reviews and the offer. Layout, CSS and animations stay in code, so admin can't break the site.
 - **Stickers** go only in the hero (around the phone, never over the words), the promise section and
-  celebrations. The Quran sticker is used only on Eid and Nikah pages.
+  celebrations. The Quran sticker is used only on Nikah pages.
 - **Promise**: "Free to start. Cancel any time. Your page stays as a memory."
 - **Try first**: anyone can make a page with a design before signing in. Signing in is asked only to make
   the page live. The plan choice comes after that, and Plus designs carry a small, quiet "Plus" tag.
@@ -36,6 +36,12 @@ Every feature those phases listed is in a part below, unless the owner dropped i
   Part 9 adds every plan limit on the server, in one place.
 - The owner merges to staging and production once the whole product is complete. Until then all work goes
   to the branch `claude/hopeful-maxwell-5yiqh4`, checked locally and in CI.
+- **2–3 Dec 2026** (spec `docs/superpowers/specs/2026-12-03-functions-photos-album-design.md`): a light offer
+  bar and light footer; **functions only**, no festivals; Free gets **50 replies**; on every plan a page holds only
+  the photos its design has spots for; **Pro** gets a **photo album after the wedding** (10 GB, face search done on
+  the couple's own device, tap a face, no selfie search) that the page's own link opens; pages live at
+  **`name.linksmyevent.com`** and `app.linksmyevent.com` goes. Part 8d builds this once the owner approves its
+  designs.
 
 ## The order
 
@@ -49,8 +55,9 @@ Every feature those phases listed is in a part below, unless the owner dropped i
 | 6 | Sharing and team: own domain, helpers | OwnDomain, AdminDomains, Helpers |
 | 7 | More website pages and admin | WebOccasion, WebCity, WebCompare, WebBlog, WebArticle, AdminBlog, WebReviews, WebStory(Phone), WebGuide(Phone), AdminDesigns, AdminSupport, YourData |
 | 8 | Grow: studio editor, team, extras | StudioEditor, StudioTeam, AfterDay, GuestThanks, WishesInbox, MusicPicker, ReplyEmails, CopyPage, PageHistory, DownloadAll |
-| 9 | Plans and payments (last) | PlanBilling, AdminPayments, AdminCoupons, the plan parts of PricingPage |
+| 8d | Functions only, light bar and footer, photos follow the design, the Pro album, short page links (after the owner approves the designs) | every footer and offer bar, SaasHome2(Mobile), PricingPage, WebPricingPhone, DesignsGallery(Mobile), AppPhotos(Desk), AppMyPage, AlbumBuilder, GuestAlbumPage, GuestAlbumDesk, AfterDay, DownloadAll, MakePage(Phone), AdminWebsite, AdminMedia |
 | 10 | Launch readiness | none |
+| 9 | Plans and payments (last) | PlanBilling, AdminPayments, AdminCoupons, the plan parts of PricingPage |
 
 ## Part 1 · One website
 
@@ -189,11 +196,39 @@ anonymised counts.
 **Check:** a designer changes a design's look and publishes it with no code. Guest pages stay within their
 weight budget with music and wishes on.
 
+## Part 8d · Functions, photos, the Pro album and short links (3 Dec 2026)
+
+Starts only after the owner approves the designs. Spec: `docs/superpowers/specs/2026-12-03-functions-photos-album-design.md`.
+
+1. **Look**: the light offer bar and the light footer (full and compact) on the website and in the account, with
+   the drawn logo and wordmark. `site_settings` still holds the words.
+2. **Functions only**: remove the `festive` occasion, its labels and suggestions, festival words in the website's
+   defaults, festival stickers and the "Festive" designs filter; update `CLAUDE.md` ("What we are building" and
+   the do-not-build list).
+3. **Photo spots**: designs declare their photo spots (manifest + template checker); the content keeps photos per
+   spot; the API refuses more than the design has; switching designs keeps extras hidden; Photos tab
+   (AppPhotos, AppPhotosDesk), My page count, design cards and design pages show the number.
+4. **Free gets 50 replies** (server limit, with the friendly upgrade message; Part 9's `beta_unlimited` switch
+   still applies until payments).
+5. **Pro album**: tables and R2 storage for album photos by section, a 10 GB counter, upload and resized copies,
+   Publish album after the wedding date (the page link opens the album; switch back), guests' album page
+   (GuestAlbumPage, GuestAlbumDesk) with favourites, download all (couple's switch) and share; AfterDay offers it;
+   DownloadAll becomes the album download.
+6. **Face search**: on the couple's device during upload (a small browser face model, size and licence checked
+   first), store face groups only, the consent line, hide a face, delete with the album; guests tap a face.
+7. **Links**: page links become `name.linksmyevent.com` everywhere (emails, share sheet, QR, admin);
+   `linksmyevent.com/name` forwards there; remove `app.linksmyevent.com` (staging and production) and its docs.
+
+**Check:** a Free page refuses the 51st reply; a design with 6 spots refuses a 7th photo and keeps extras when
+switching; a Pro album over 10 GB refuses uploads; publishing the album makes the page link open it and switching
+back restores the page; face search finds a person in the e2e sample set and nothing about faces reaches logs or
+other accounts; guest pages stay within their weight budget.
+
 ## Part 9 · Plans and payments (last)
 
 1. **Plans and limits in one place** (2.1): Free, Plus and Pro with the owner's real prices. Every limit is checked
-   on the server: live pages, Plus designs, own domain, password page, helpers, photos, music. Each limit has a
-   test.
+   on the server: live pages, replies (Free 50), Plus designs, own domain, password page, helpers, photo spots,
+   the Pro album (10 GB), music. Each limit has a test.
 2. **Razorpay checkout, yearly** (2.2): hosted checkout, webhooks, GST invoices. The admin offer and **coupons**
    (AdminCoupons, 3.13) apply at checkout.
 3. **Monthly plans with auto-renew** (2.3).
@@ -206,7 +241,8 @@ Invoices are correct. A refund from admin works.
 
 ## Part 10 · Launch readiness
 
-A security review of the whole branch (the account now shares its address with event pages; see Part 1), legal
+A security review of the whole branch (event pages on `name.linksmyevent.com`, the account on `linksmyevent.com`;
+see Parts 1 and 8d), legal
 pages reviewed, a load test of event pages and replies, and full runs on staging including payment. Then the
 owner merges to staging and production.
 
@@ -214,6 +250,7 @@ owner merges to staging and production.
 
 | Needed for | What |
 | --- | --- |
+| Part 8d | Approve the designs on the canvas (plans, Photos tab, the Pro album, footer and offer bar). |
 | Part 2 | Videos: the plan keeps them in our own storage (MP4, up to 20 MB and 60 s), so there is no new bill. Say if you would rather pay for Cloudflare Stream. |
 | Part 3 | Real reviews, couples and numbers, entered in admin (until then those parts stay hidden). The sign-up hand pattern (canvas board "Sign-up hand"). |
 | Part 5 and 8 | Written permission from GSAP for the animation pickers, or the switch to Motion (free, MIT licence). |
