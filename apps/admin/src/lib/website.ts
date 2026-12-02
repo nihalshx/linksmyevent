@@ -17,7 +17,7 @@ export type SiteVersion = {
 }
 export type SiteMedia = {
   id: string
-  kind: 'photo' | 'video' | 'sticker'
+  kind: 'photo' | 'video' | 'sticker' | 'song'
   name: string
   bytes: number
   width: number
@@ -63,7 +63,13 @@ export const WORD_LABELS: Record<string, string> = {
 
 /** Where the API serves website media (admin reaches the API at /api). */
 export const mediaUrl = (m: Pick<SiteMedia, 'id' | 'kind'>) =>
-  `/api/v1/public/site-media/${m.id}/${m.kind === 'photo' ? '400.webp' : m.kind === 'sticker' ? 'sticker.webp' : 'video.mp4'}`
+  `/api/v1/public/site-media/${m.id}/${FILE[m.kind]}`
+const FILE: Record<SiteMedia['kind'], string> = {
+  photo: '400.webp',
+  sticker: 'sticker.webp',
+  video: 'video.mp4',
+  song: 'song.mp3',
+}
 
 const SITE = ['admin', 'site'] as const
 

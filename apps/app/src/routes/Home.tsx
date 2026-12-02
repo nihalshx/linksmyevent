@@ -2,6 +2,7 @@ import { publishProblems } from '@linksmyevent/content/readiness'
 import { Link } from 'react-router'
 import { errorMessage, ErrorState, Icon, type IconName, Loading, useToast } from '@linksmyevent/ui'
 import { useState } from 'react'
+import { AfterDay } from '../components/AfterDay'
 import { useCurrentEventId, useEvent, useGuests, useMe, usePublish } from '../lib/queries'
 import { canEdit } from '../lib/role'
 import { daysLabel, daysUntil, formatWhen } from '../lib/time'
@@ -117,6 +118,7 @@ export default function Home() {
           )}
         </section>
       )}
+      {editor && <AfterDay event={e} />}
       {editor && live && e.hasUnpublishedChanges && (
         <section className="card card-warn home-alert">
           <div className="spread">

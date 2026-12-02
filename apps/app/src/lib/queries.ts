@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
 import type { EventContent } from '@linksmyevent/content'
 import { api } from './api'
-import type { EventSummaryRow, EventView, GuestsResponse, Me, TemplateInfo } from './types'
+import type { EventSummaryRow, EventView, GuestsResponse, Me, TemplateInfo, WishesResponse } from './types'
 
 const CURRENT = 'lme:event'
 // The page the couple works on, kept in the browser; a switch re-renders the whole app (task 2.13).
@@ -71,6 +71,14 @@ export const useGuests = (id: string | null) =>
     queryKey: ['guests', id],
     queryFn: () => api<GuestsResponse>(`/v1/events/${id}/guests`),
     enabled: Boolean(id),
+  })
+
+/** Guests' wishes for the page (build roadmap Part 8). */
+export const useWishes = (id: string | null, enabled = true) =>
+  useQuery({
+    queryKey: ['wishes', id],
+    queryFn: () => api<WishesResponse>(`/v1/events/${id}/wishes`),
+    enabled: Boolean(id) && enabled,
   })
 
 /** Save the whole draft. The server validates it with the shared schema. */

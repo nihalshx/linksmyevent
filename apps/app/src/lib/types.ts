@@ -114,3 +114,16 @@ export interface DomainView {
   error: string | null
   checkedAt: string | null
 }
+
+/** A guest's wish (build roadmap Part 8, board WishesInbox). */
+export interface Wish {
+  id: string
+  name: string
+  message: string
+  status: 'new' | 'shown' | 'hidden'
+  createdAt: string
+}
+export interface WishesResponse {
+  wishes: Wish[]
+  counts: Record<Wish['status'], number>
+}

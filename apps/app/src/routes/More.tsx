@@ -119,6 +119,15 @@ export default function More() {
           </li>
           <li>
             <Row
+              icon="heart"
+              tint="#FCE6CC"
+              label="Wishes"
+              hint="Guests’ wishes; you choose which to show"
+              to="/wishes"
+            />
+          </li>
+          <li>
+            <Row
               icon="overview"
               tint="#D7ECF0"
               label="Page stats"

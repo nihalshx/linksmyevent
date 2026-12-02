@@ -33,6 +33,8 @@ const Helpers = lazy(() => import('./routes/Helpers'))
 const HelpForm = lazy(() => import('./routes/HelpForm'))
 const YourData = lazy(() => import('./routes/YourData'))
 const Join = lazy(() => import('./routes/Join'))
+const Wishes = lazy(() => import('./routes/Wishes'))
+const Music = lazy(() => import('./routes/Music'))
 
 const page = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>
 
@@ -71,6 +73,7 @@ const router = createBrowserRouter(
                 { path: '/more/helpers', element: page(<Helpers />) },
                 { path: '/more/help', element: page(<HelpForm />) },
                 { path: '/more/data', element: page(<YourData />) },
+                { path: '/wishes', element: page(<Wishes />) },
                 {
                   // Screens that change the page: not for viewers (Part 6).
                   element: <EditorOnly />,
@@ -80,6 +83,7 @@ const router = createBrowserRouter(
                     { path: '/page/settings', element: page(<PageSettings />) },
                     { path: '/page/save-the-date', element: page(<SaveTheDate />) },
                     { path: '/page/look', element: page(<Look />) },
+                    { path: '/page/music', element: page(<Music />) },
                     { path: '/page/:section', element: page(<EditSection />) },
                     { path: '/photos', element: page(<Photos />) },
                   ],

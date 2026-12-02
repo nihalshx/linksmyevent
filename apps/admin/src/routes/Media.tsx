@@ -18,8 +18,10 @@ const TABS: [Kind, string][] = [
   ['sticker', 'Stickers'],
   ['photo', 'Photos'],
   ['video', 'Videos'],
+  ['song', 'Songs'],
 ]
 const VIDEO_MAX = 20 * 1024 * 1024
+const SONG_MAX = 10 * 1024 * 1024
 
 const size = (bytes: number) =>
   bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`
@@ -81,6 +83,10 @@ export default function Media() {
         form.set('width', String(p.w))
         form.set('height', String(p.h))
         for (const w of [400, 800, 1600] as const) form.set(`w${w}`, p.blobs[w]!, `${w}.webp`)
+      } else if (tab === 'song') {
+        if (file.type !== 'audio/mpeg' && !/\.mp3$/i.test(file.name)) throw new Error('Use an MP3 song.')
+        if (file.size > SONG_MAX) throw new Error('Songs must be 10 MB or smaller.')
+        form.set('file', file, 'song.mp3')
       } else {
         if (file.type !== 'video/mp4') throw new Error('Use an MP4 video.')
         if (file.size > VIDEO_MAX) throw new Error('Videos must be 20 MB or smaller. Compress it first.')
@@ -102,21 +108,37 @@ export default function Media() {
     }
   }
 
-  const accept = tab === 'sticker' ? 'image/png,image/webp' : tab === 'photo' ? 'image/*' : 'video/mp4'
-  const addLabel = tab === 'sticker' ? 'Add a sticker' : tab === 'photo' ? 'Add a photo' : 'Add a video'
-  const note =
-    tab === 'sticker'
-      ? 'PNG with a clear background. We shrink it for phones, usually under 60 KB.'
-      : tab === 'photo'
-        ? 'Photos are turned into small WebP files for phones when you upload.'
-        : 'Short videos only, up to 60 seconds and 20 MB, already compressed. They play muted and only when on screen.'
+  const ACCEPT: Record<Kind, string> = {
+    sticker: 'image/png,image/webp',
+    photo: 'image/*',
+    video: 'video/mp4',
+    song: 'audio/mpeg,.mp3',
+  }
+  const ADD: Record<Kind, string> = {
+    sticker: 'Add a sticker',
+    photo: 'Add a photo',
+    video: 'Add a video',
+    song: 'Add a song',
+  }
+  const NOTE: Record<Kind, string> = {
+    sticker: 'PNG with a clear background. We shrink it for phones, usually under 60 KB.',
+    photo: 'Photos are turned into small WebP files for phones when you upload.',
+    video:
+      'Short videos only, up to 60 seconds and 20 MB, already compressed. They play muted and only when on screen.',
+    song: 'Songs couples can choose for the “Play our song” button. MP3, up to 10 MB. Add only songs we have the right to use.',
+  }
+  const accept = ACCEPT[tab]
+  const addLabel = ADD[tab]
+  const note = NOTE[tab]
 
   return (
     <div className="screen stack-lg">
       <header className="page-head">
         <div>
           <h1>Photos, videos and stickers</h1>
-          <p className="muted">Everything the website shows. Pick them in Website for each section.</p>
+          <p className="muted">
+            Everything the website shows; pick them in Website for each section. Songs are for couples’ pages.
+          </p>
         </div>
       </header>
 
@@ -157,7 +179,9 @@ export default function Media() {
         <ul className="media-grid">
           {shown.map((m) => (
             <li key={m.id} className="card stack-sm">
-              {m.kind === 'video' ? (
+              {m.kind === 'song' ? (
+                <audio controls preload="none" src={mediaUrl(m)} aria-label={`Listen to ${m.name}`} />
+              ) : m.kind === 'video' ? (
                 <div className="media-video" aria-hidden="true">
                   <Icon name="eye" />
                   <span className="small">{m.seconds} s</span>

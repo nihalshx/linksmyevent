@@ -2762,3 +2762,131 @@ a.domain-address {
   color: var(--no-ink);
   font-weight: 600;
 }
+
+/* ---------- after the day, wishes, music (build roadmap Part 8; boards AfterDay, WishesInbox, MusicPicker) ---------- */
+.afterday {
+  gap: 12px;
+}
+.afterday-card {
+  display: grid;
+  gap: 10px;
+  background: var(--section);
+  border-color: var(--line);
+}
+.afterday-card h2 {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.afterday-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.afterday-preview {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  width: 96px;
+  aspect-ratio: 3 / 4;
+  padding: 8px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(90, 42, 16, 0.12);
+  text-align: center;
+  transform: rotate(3deg);
+}
+.afterday-preview-kicker {
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 600;
+}
+.afterday-preview-names {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.afterday-ask {
+  font-weight: 600;
+}
+.afterday-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.afterday-links {
+  padding: 4px 16px;
+}
+.wish-cards {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wish-card {
+  display: grid;
+  gap: 8px;
+}
+.wish-words {
+  font-size: 1.0625rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.wish-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.wish-empty {
+  padding: 20px 0;
+}
+.music-choices {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 4px 16px;
+  border: 1px solid var(--line);
+}
+.music-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.music-choice:last-child {
+  border-bottom: 0;
+}
+.music-pick {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.music-pick input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--primary);
+}
+.music-pick .grow {
+  display: grid;
+}
+.music-choice audio {
+  width: 100%;
+  max-width: 280px;
+  height: 40px;
+}
+.music-screen .file-btn {
+  cursor: pointer;
+}
+.music-screen .file-btn:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
