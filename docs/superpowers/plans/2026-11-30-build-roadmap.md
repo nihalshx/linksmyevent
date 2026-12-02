@@ -199,7 +199,9 @@ weight budget with music and wishes on.
 
 ## Part 8d · Functions, photos, the Pro album and short links (3 Dec 2026)
 
-Starts only after the owner approves the designs. Spec: `docs/superpowers/specs/2026-12-03-functions-photos-album-design.md`.
+The owner approved the designs on 3 Dec 2026. Spec: `docs/superpowers/specs/2026-12-03-functions-photos-album-design.md`.
+Three step plans: A `2026-12-03-look-functions-links.md` (steps 1, 2, 4, 7, 10); B photo spots, Free's 30 days and
+Built for you (steps 3, 8, 9); C the Pro album and face search (steps 5, 6). B and C are written when A is done.
 
 1. **Look**: the light offer bar and the light footer (full and compact) on the website and in the account, with
    the drawn logo and wordmark. `site_settings` still holds the words.
