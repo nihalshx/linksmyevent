@@ -5,6 +5,7 @@ import { checkPendingDomains, DOMAIN_CRON } from './domains/cron'
 import { handleExportBatch, type ExportMessage } from './data/export'
 import { sendWithResend } from './email'
 import type { Env } from './env'
+import { syncFreePages } from './free/days'
 import { BACKUP_CRON, cleanExports, nightlyBackup } from './ops'
 import { REPLY_SUMMARY_CRON, sendReplySummaries } from './replies/summary'
 
@@ -19,7 +20,14 @@ export default Sentry.withSentry((env: Env) => workerSentryOptions(env, 'api'), 
       for (const r of results) if (r.status === 'rejected') throw r.reason
     }
     if (controller.cron === DOMAIN_CRON) await checkPendingDomains(env, { fetch, sendEmail: sendWithResend })
-    if (controller.cron === REPLY_SUMMARY_CRON) await sendReplySummaries(env, { sendEmail: sendWithResend })
+    if (controller.cron === REPLY_SUMMARY_CRON) {
+      // The reply summaries, and Free's 30 days (end dates on live pages, the 5-day and 1-day emails).
+      const results = await Promise.allSettled([
+        sendReplySummaries(env, { sendEmail: sendWithResend }),
+        syncFreePages(env, { sendEmail: sendWithResend }),
+      ])
+      for (const r of results) if (r.status === 'rejected') throw r.reason
+    }
   },
   // "Download everything" jobs (build roadmap Part 7).
   async queue(batch, env) {

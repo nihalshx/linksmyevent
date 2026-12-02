@@ -60,6 +60,7 @@ import { accountLink, pageLiveEmail, type SendEmail } from '../email'
 import { z } from 'zod'
 import type { AppEnv } from '../app'
 import { designOf, showsFor } from '../designs'
+import { freeView, startFreeDays } from '../free/days'
 import type { Env } from '../env'
 import { apiError } from '../errors'
 import { previewExpiry, signMedia } from '../signed'
@@ -185,7 +186,10 @@ export async function eventView(
 ) {
   const e = row.event
   const design = await designOf(env, db, e.draftContent.look.templateId)
+  const workspace = await getWorkspace(db, e.workspaceId)
   return {
+    // Free's 30 days open to guests: the end date and the days left, or null when they do not apply.
+    free: freeView(workspace, await isFlagOn(db, 'beta_unlimited')),
     // The design's name and its photo spots: the Photos tab shows one tile per spot (Part 8d).
     designName: design.name,
     photoSpots: design.photoSpots,
@@ -460,6 +464,8 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       )
     }
     const now = new Date()
+    // Free is open to guests for 30 days: the count starts once, and the page carries its end date.
+    const freeEnds = await startFreeDays(db, row.event.workspaceId, now)
     await writeSnapshot(c.env.KV, {
       eventId: row.event.id,
       workspaceId: row.event.workspaceId,
@@ -471,6 +477,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       plan,
       publishedAt: now.toISOString(),
       ...(row.event.passwordHash ? { passwordHash: row.event.passwordHash } : {}),
+      ...(freeEnds ? { freeUntil: freeEnds } : {}),
       wishes: await snapshotWishes(db, row.event.id),
     })
     await setEventStatus(db, row.event.id, 'live', now)

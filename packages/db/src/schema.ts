@@ -121,6 +121,10 @@ export const workspaces = sqliteTable('workspaces', {
     .notNull()
     .references(() => users.id),
   planId: text('plan_id').notNull().default('free'),
+  /** When Free's 30 days open to guests started: the first publish while limits apply. Set once (Part 8d). */
+  freeStartedAt: text('free_started_at'),
+  /** The last "your page will pause" email sent: 0 none, 5 the 5-day one, 1 the 1-day one. */
+  freeReminded: integer('free_reminded').notNull().default(0),
   createdAt: createdAt(),
 })
 

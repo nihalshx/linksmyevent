@@ -229,6 +229,29 @@ export function replyEmail(
 }
 
 /** "Download all photos" (build roadmap Part 8): the ZIP is ready on the Photos screen. */
+/** Free is open to guests for 30 days (Part 8d): sent 5 days and 1 day before the page pauses. No names. */
+export function freeEndingEmail(
+  to: string,
+  daysLeft: number,
+  until: string,
+  links: { pricing: string; account: string },
+): Email {
+  const days = `${daysLeft} more ${daysLeft === 1 ? 'day' : 'days'}`
+  return noteEmail(
+    to,
+    `Your page is open to guests for ${days}`,
+    [
+      `On the Free plan your page is open to every guest for 30 days from the day it went live. It stays open for ${days}, until ${until}.`,
+      'After that guests see that the invitation is paused, with your names and the date only. Nothing is lost: you and your helpers can still open and change your page.',
+      `To keep it open, choose Plus: ${links.pricing}`,
+    ],
+    [
+      { label: 'Keep it open: choose Plus', url: links.pricing },
+      { label: 'Open your account', url: links.account, tone: 'dark' },
+    ],
+  )
+}
+
 export function photosReadyEmail(to: string, url: string): Email {
   return noteEmail(
     to,

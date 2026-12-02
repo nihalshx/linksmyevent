@@ -6,7 +6,7 @@ import {
   thankYouOf,
 } from '@linksmyevent/content'
 import { countRsvps, createDb, hasRsvpFromPhone, isFlagOn, saveRsvp } from '@linksmyevent/db'
-import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
+import { isPaused, kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
 import type { Hono } from 'hono'
 import type { AppEnv } from '../app'
 import { apiError } from '../errors'
@@ -68,6 +68,8 @@ export function registerPublicRsvp(app: Hono<AppEnv>, verify: VerifyTurnstile, s
     const snapshot = await c.env.KV.get<PublishedSnapshot>(kvKeys.published(eventId), 'json')
     if (!snapshot || snapshot.status !== 'live')
       return apiError(c, 404, 'not_found', 'This page is not taking replies.')
+    // A Free page after its 30 days is paused for guests (Part 8d).
+    if (isPaused(snapshot)) return apiError(c, 403, 'paused', 'This invitation is paused.')
     const content = snapshot.content
     // After the day the page says thank you; it wins over the save-the-date (Part 8).
     if (thankYouOf(content).on) return apiError(c, 409, 'closed', 'Replies are closed now. Thank you!')

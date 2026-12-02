@@ -1,5 +1,5 @@
 import { newId } from '@linksmyevent/content'
-import { and, asc, desc, eq, gte, inArray, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, inArray, isNull, sql } from 'drizzle-orm'
 import type { DB } from './queries'
 import * as schema from './schema'
 import type { Attending, EventStatus } from './schema'
@@ -68,6 +68,40 @@ export async function countLiveEvents(db: DB, workspaceId: string) {
 
 export async function getWorkspace(db: DB, workspaceId: string) {
   return db.select().from(schema.workspaces).where(eq(schema.workspaces.id, workspaceId)).get()
+}
+
+/**
+ * Starts Free's 30 days for an account, once: a start that is already set is never moved (Part 8d).
+ * Returns the start that is stored now.
+ */
+export async function startFreeCount(db: DB, workspaceId: string, now: Date): Promise<string> {
+  await db
+    .update(schema.workspaces)
+    .set({ freeStartedAt: now.toISOString() })
+    .where(and(eq(schema.workspaces.id, workspaceId), isNull(schema.workspaces.freeStartedAt)))
+  const row = await getWorkspace(db, workspaceId)
+  return row?.freeStartedAt ?? now.toISOString()
+}
+
+/** The last "your page will pause" email sent to this account: 0 none, 5 or 1 (days before). */
+export async function setFreeReminded(db: DB, workspaceId: string, freeReminded: number) {
+  await db.update(schema.workspaces).set({ freeReminded }).where(eq(schema.workspaces.id, workspaceId))
+}
+
+/** Every live page with its account's plan and Free count, for the daily check. Ids and dates only. */
+export async function liveEventsWithWorkspace(db: DB) {
+  return db
+    .select({
+      eventId: schema.events.id,
+      workspaceId: schema.events.workspaceId,
+      planId: schema.workspaces.planId,
+      freeStartedAt: schema.workspaces.freeStartedAt,
+      freeReminded: schema.workspaces.freeReminded,
+    })
+    .from(schema.events)
+    .innerJoin(schema.workspaces, eq(schema.workspaces.id, schema.events.workspaceId))
+    .where(eq(schema.events.status, 'live'))
+    .all()
 }
 
 // ---------------------------------------------------------------- templates

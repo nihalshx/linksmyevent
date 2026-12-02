@@ -8,7 +8,7 @@ import {
   setWishStatus,
   wishCounts,
 } from '@linksmyevent/db'
-import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
+import { isPaused, kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
 import type { Hono } from 'hono'
 import { z } from 'zod'
 import type { AppEnv } from '../app'
@@ -57,6 +57,8 @@ export function registerPublicWishes(app: Hono<AppEnv>, verify: VerifyTurnstile)
       : null
     if (!snapshot || snapshot.status !== 'live' || !wishesOn(snapshot.content))
       return apiError(c, 404, 'not_found', 'This page isn’t taking wishes.')
+    // A Free page after its 30 days is paused for guests (Part 8d).
+    if (isPaused(snapshot)) return apiError(c, 403, 'paused', 'This invitation is paused.')
 
     const saved = await addWish(createDb(c.env.DB), {
       eventId,

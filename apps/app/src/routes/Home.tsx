@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { errorMessage, ErrorState, Icon, type IconName, Loading, useToast } from '@linksmyevent/ui'
 import { useState } from 'react'
 import { AfterDay } from '../components/AfterDay'
+import { FreeDays } from '../components/FreeDays'
 import { useCurrentEventId, useEvent, useGuests, useMe, usePublish } from '../lib/queries'
 import { canEdit } from '../lib/role'
 import { daysLabel, daysUntil, formatWhen } from '../lib/time'
@@ -119,6 +120,7 @@ export default function Home() {
           )}
         </section>
       )}
+      {editor && <FreeDays event={e} />}
       {editor && <AfterDay event={e} />}
       {editor && live && e.hasUnpublishedChanges && (
         <section className="card card-warn home-alert">

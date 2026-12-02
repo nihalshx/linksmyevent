@@ -3008,3 +3008,40 @@ a.domain-address {
   font-size: 1.25rem;
   font-weight: 600;
 }
+
+/* ---------- Free is open for 30 days (Home; board FreeEnding) ---------- */
+.free-days {
+  display: grid;
+  gap: 10px;
+}
+.free-days h2,
+.free-days p {
+  margin: 0;
+}
+.free-days-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.free-days-guests {
+  padding: 18px 16px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid var(--line, #f0e6df);
+  text-align: center;
+  display: grid;
+  gap: 6px;
+}
+.free-days-names {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.free-days-title {
+  font-weight: 600;
+}
+@media (max-width: 480px) {
+  .free-days-actions .btn {
+    width: 100%;
+  }
+}

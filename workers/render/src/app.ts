@@ -8,7 +8,9 @@ import {
   makePassCookie,
   passCookieName,
   renderEventPage,
+  isPaused,
   renderPasswordPage,
+  renderPausedPage,
   searchable,
   type PublishedSnapshot,
   type RenderRuntime,
@@ -82,6 +84,9 @@ const html = (body: string, status: number, extra: Record<string, string> = {}) 
 
 /** A guest who typed the page password keeps a cookie for 180 days (until the password changes). */
 const PASS_SECONDS = 180 * 24 * 3600
+
+/** What a paused page answers to a reply or a wish (Free's 30 days are over). */
+const PAUSED = { error: { code: 'paused', message: 'This invitation is paused.' } }
 
 /** True when the page has no password, or this guest's cookie matches the current one. */
 async function passOk(c: C, snapshot: PublishedSnapshot) {
@@ -290,7 +295,7 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     const width = file.match(/^(400|800|1600)\.webp$/)?.[1]
     if (!width) return c.notFound()
     const snapshot = await loadSnapshot(c.env, eventId)
-    if (!snapshot || snapshot.status === 'taken_down') return c.notFound()
+    if (!snapshot || snapshot.status === 'taken_down' || isPaused(snapshot)) return c.notFound()
     const object = await c.env.MEDIA.get(`media/${snapshot.workspaceId}/${eventId}/${mediaId}/${width}.webp`)
     if (!object) return c.notFound()
     return new Response(object.body, {
@@ -306,7 +311,7 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     const eventId = c.req.param('eventId')
     if (!/^evt_[A-Za-z0-9_-]+$/.test(eventId)) return c.notFound()
     const snapshot = await loadSnapshot(c.env, eventId)
-    if (!snapshot || snapshot.status === 'taken_down') return c.notFound()
+    if (!snapshot || snapshot.status === 'taken_down' || isPaused(snapshot)) return c.notFound()
     const { on, song } = musicOf(snapshot.content)
     if (!on || !song) return c.notFound()
     const key =
@@ -351,7 +356,7 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     const { eventId, file } = c.req.param()
     const snapshot = await loadSnapshot(c.env, eventId)
     const fn = snapshot?.content.functions.find((f) => `${f.id}.ics` === file)
-    if (!snapshot || !fn || snapshot.status === 'taken_down') return c.notFound()
+    if (!snapshot || !fn || snapshot.status === 'taken_down' || isPaused(snapshot)) return c.notFound()
     const pageUrl = eventPageUrl(c, snapshot.slug)
     const name = fn.name.replace(/[^\w-]+/g, '-').toLowerCase() || 'event'
     return c.body(icsFile(snapshot.content, fn, pageUrl), 200, {
@@ -428,6 +433,7 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
 
     // A page with a password takes replies only from guests who typed it.
     const page = await loadSnapshot(c.env, eventId)
+    if (page && isPaused(page)) return c.json(PAUSED, 403)
     if (page && !(await passOk(c, page)))
       return c.json(
         { error: { code: 'password', message: 'Please open the page with its password first.' } },
@@ -479,6 +485,7 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
       )
     const page = await loadSnapshot(c.env, eventId)
     if (!page) return notTaking()
+    if (isPaused(page)) return c.json(PAUSED, 403)
     if (!(await passOk(c, page)))
       return c.json(
         { error: { code: 'password', message: 'Please open the page with its password first.' } },
@@ -630,6 +637,16 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     if (!snapshot) return html(notFoundHtml, 404, { 'Cache-Control': 'public, max-age=60' })
     if (snapshot.status === 'taken_down')
       return html(takenDownHtml, 410, { 'Cache-Control': 'public, max-age=60' })
+
+    // A Free page after its 30 days (Part 8d): names and date only. Checked before the password and the
+    // cache, so a paused page is never served from an old copy and never asks for a password.
+    if (isPaused(snapshot)) {
+      const pausedBundle = await loadBundle(c.env, snapshot.templateId, snapshot.templateVersion)
+      if (!pausedBundle) return html(notFoundHtml, 503)
+      return new Response(renderPausedPage({ bundle: pausedBundle, content: snapshot.content }), {
+        headers: { ...eventPageHeaders(), 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' },
+      })
+    }
 
     // A page with a password: ask first. Its page is never kept in the shared cache.
     const protectedPage = Boolean(snapshot.passwordHash)

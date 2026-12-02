@@ -19,6 +19,11 @@ export interface PublishedSnapshot {
   passwordHash?: string
   /** The wishes the couple chose to show, newest first (Part 8; at most 60). Plain text: the page escapes it. */
   wishes?: { name: string; message: string }[]
+  /**
+   * Free is open to guests for 30 days (Part 8d): after this moment a Free page is paused for guests. Set at
+   * publish and by the daily check; absent on paid plans and while limits are off.
+   */
+  freeUntil?: string
 }
 
 export const kvKeys = {

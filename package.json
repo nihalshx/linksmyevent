@@ -43,7 +43,8 @@
     "e2e:studio-look": "node e2e/with-stack.mjs node e2e/studio-look.mjs",
     "e2e:guest-extras": "node e2e/with-stack.mjs node e2e/guest-extras.mjs",
     "e2e:account-tools": "node e2e/with-stack.mjs node e2e/account-tools.mjs",
-    "e2e:photo-spots": "node e2e/with-stack.mjs node e2e/photo-spots.mjs"
+    "e2e:photo-spots": "node e2e/with-stack.mjs node e2e/photo-spots.mjs",
+    "e2e:free-days": "node e2e/with-stack.mjs node e2e/free-days.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
