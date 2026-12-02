@@ -671,6 +671,7 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
         ? `${origin}/_t/${snapshot.templateId}@${snapshot.templateVersion}/assets/og.png`
         : undefined
 
+    const song = musicOf(snapshot.content).song
     const pageRuntime: RenderRuntime = {
       eventId: snapshot.eventId,
       pageUrl,
@@ -688,7 +689,8 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
       hidden: protectedPage,
       // Part 8: the wishes the couple chose to show, and the song (played from this host after a tap).
       wishes: snapshot.wishes ?? [],
-      songUrl: musicOf(snapshot.content).song ? `/_a/${snapshot.eventId}/song.mp3` : undefined,
+      // The song's id in the address: a new song is never played from an old copy in a phone's cache.
+      songUrl: song ? `/_a/${snapshot.eventId}/song.mp3?v=${encodeURIComponent(song.id)}` : undefined,
     }
     const body = renderEventPage({ bundle, content: snapshot.content, runtime: pageRuntime })
 

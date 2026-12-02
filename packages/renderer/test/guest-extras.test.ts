@@ -109,6 +109,12 @@ describe('the thank-you page', () => {
     expect(thanks({}, { wishes: [] })).not.toContain('from family and friends')
   })
 
+  it('lists no wishes when the couple turned wishes off', () => {
+    const html = thanks({ settings: { ...wedding.settings, wishes: false } })
+    expect(html).not.toContain('from family and friends')
+    expect(html).not.toContain('Lakshmi Aunty')
+  })
+
   it('has the song button when music is on', () => {
     expect(thanks({ music: song }, { songUrl: '/_a/evt_test/song.mp3' })).toContain('Play our song')
     expect(thanks()).not.toContain('class="lme-song"')

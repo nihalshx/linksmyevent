@@ -76,6 +76,10 @@ describe('routeRequest', () => {
     it('sends the page password form to the page server', () => {
       expect(r('https://linksmyevent.com/_pass')).toEqual({ kind: 'event' })
     })
+    it('sends wishes and the page’s song to the page server (Part 8)', () => {
+      expect(r('https://linksmyevent.com/_wish')).toEqual({ kind: 'event' })
+      expect(r('https://linksmyevent.com/_a/evt_abc123/song.mp3')).toEqual({ kind: 'event' })
+    })
     it('only the word account is the account', () => {
       expect(r('https://linksmyevent.com/accounts-team')).toEqual({ kind: 'event' })
       expect(r('https://linksmyevent.com/pricing-old')).toEqual({ kind: 'event' })

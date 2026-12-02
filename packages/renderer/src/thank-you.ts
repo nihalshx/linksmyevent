@@ -1,4 +1,4 @@
-import type { EventContent } from '@linksmyevent/content'
+import { wishesOn, type EventContent } from '@linksmyevent/content'
 import { formatDate } from './dates'
 import { songButtonHtml, wishListHtml } from './extras'
 import { displayFont } from './gate'
@@ -58,7 +58,8 @@ export function renderThankYou({
   const palette = pickPalette(bundle, content.look.palette)
   const names = [content.people.primary, content.people.secondary].filter(Boolean).join(' & ')
   const photos = content.album.photos
-  const wishes = runtime.wishes ?? []
+  // "Show wishes on my page" off hides them here too.
+  const wishes = wishesOn(content) ? (runtime.wishes ?? []) : []
   const count = wishes.length
   const body = [
     // id="album": the page script's photo viewer opens these photos too.

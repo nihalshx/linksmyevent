@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createTestD1 } from '@linksmyevent/db/testing'
-import { writeSnapshot, type PublishedSnapshot } from '@linksmyevent/renderer'
+import { kvKeys, writeSnapshot, type PublishedSnapshot } from '@linksmyevent/renderer'
+import { buildBundle } from '@linksmyevent/template-kit'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createApp } from '../src/app'
 import type { Env } from '../src/env'
@@ -46,6 +47,10 @@ beforeAll(async () => {
   await t.r2.put('site/med_library0001/song.mp3', bytes.slice(0, 1000), {
     httpMetadata: { contentType: 'audio/mpeg' },
   })
+  await t.kv.put(
+    kvKeys.template('starter', '1.0.0'),
+    JSON.stringify(buildBundle(join(root, 'packages/template-kit/template'))),
+  )
   await writeSnapshot(t.kv, snapshot('evt_songpage001'))
   await writeSnapshot(t.kv, snapshot('evt_quietpage01', {}, { on: false, song: own }))
   await writeSnapshot(t.kv, snapshot('evt_downpage001', { status: 'taken_down' }))
@@ -107,5 +112,13 @@ describe('GET /_a/<eventId>/song.mp3', () => {
     const res = await get('evt_librarypg01')
     expect(res.status).toBe(200)
     expect(new Uint8Array(await res.arrayBuffer())).toEqual(bytes.slice(0, 1000))
+  })
+})
+
+describe('the page’s song address', () => {
+  it('names the song, so a new song is never played from an old copy', async () => {
+    const res = await app.request('http://songpage001.localhost:8788/', {}, env)
+    expect(res.status).toBe(200)
+    expect(await res.text()).toContain('src="/_a/evt_songpage001/song.mp3?v=sng_ownsong00001"')
   })
 })
