@@ -174,3 +174,64 @@ describe('make routes', () => {
     expect((await preflight('https://evil.example')).headers.get('access-control-allow-origin')).toBeNull()
   })
 })
+
+describe('POST /v1/events/from-draft', () => {
+  it('a signed-out visitor gets 401', async () => {
+    const res = await call('POST', '/v1/events/from-draft', { draft })
+    expect(res.status).toBe(401)
+  })
+
+  it('makes the page with the same names, date, functions and design', async () => {
+    const couple = await api.signIn('meera@example.com')
+    const res = await couple.post('/v1/events/from-draft', { draft })
+    expect(res.status).toBe(201)
+    const { event } = await json(res)
+    expect(event.content.people).toEqual({ primary: 'Meera', secondary: 'Arjun' })
+    expect(event.content.mainDate).toBe('2027-03-10')
+    expect(event.content.functions.map((f: { name: string }) => f.name)).toEqual(['Haldi', 'Wedding'])
+    expect(event.content.look.templateId).toBe('deluxe')
+    expect(event.slug).toContain('meera')
+  })
+
+  it('a Plus design is kept but follows the plan lock', async () => {
+    await api.db.update(schema.featureFlags).set({ enabled: false })
+    const couple = await api.signIn('riya@example.com')
+    const res = await couple.post('/v1/events/from-draft', {
+      draft: { ...draft, primary: 'Riya', secondary: 'Kabir' },
+    })
+    expect(res.status).toBe(201)
+    const { event } = await json(res)
+    expect(event.content.look.templateId).toBe('deluxe')
+    const publish = await couple.post(`/v1/events/${event.id}/publish`)
+    expect(publish.status).toBe(403)
+    expect((await json(publish)).error.code).toBe('premium_design')
+  })
+
+  it('an unknown design or colour starts on the usual one', async () => {
+    const couple = await api.signIn('tara@example.com')
+    const gone = await json(
+      await couple.post('/v1/events/from-draft', {
+        draft: { ...draft, primary: 'Tara', look: { templateId: 'gone', palette: 'light' } },
+      }),
+    )
+    expect(gone.event.content.look.templateId).toBe('starter')
+    const simple = (await json(await api.client(couple.cookie).get('/v1/templates'))).templates.find(
+      (t: { id: string }) => t.id === 'starter',
+    )
+    const nope = await json(
+      await couple.post('/v1/events/from-draft', {
+        draft: { ...draft, primary: 'Tara', look: { templateId: 'starter', palette: 'nope' } },
+      }),
+    )
+    expect(nope.event.content.look.palette).toBe(simple.palettes[0].id)
+  })
+
+  it('an unfinished draft is refused', async () => {
+    const couple = await api.signIn('dev@example.com')
+    const res = await couple.post('/v1/events/from-draft', { draft: { ...draft, functions: [] } })
+    expect(res.status).toBe(400)
+    const body = await json(res)
+    expect(body.error.code).toBe('invalid')
+    expect(body.error.message).toBe('Pick at least one function.')
+  })
+})

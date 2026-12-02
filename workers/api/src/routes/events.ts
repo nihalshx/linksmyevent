@@ -2,10 +2,12 @@ import {
   DEFAULT_LOOK,
   EventContentSchema,
   OCCASIONS,
+  ReadyDraftSchema,
   checkPageSafety,
   checkSlug,
   defaultContent,
   describeMatches,
+  draftToContent,
   friendlyIssues,
   publishProblems,
   slugify,
@@ -195,6 +197,36 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       ...(await startingLook(db, input.occasion, await plusOpenFor(db, workspaceId))),
     }
     const slug = await firstFreeSlug(db, input.primary, input.secondary, Number(input.mainDate.slice(0, 4)))
+    try {
+      const event = await createEvent(db, { workspaceId, slug, content })
+      const row = await getEventForUser(db, event.id, user.id)
+      return c.json({ event: await eventView(c.env, db, row!) }, 201)
+    } catch (err) {
+      return dbErrorResponse(c, err)
+    }
+  })
+
+  // Try first (plan 2026-12-02-try-first): the page made signed out at /make becomes this account's page.
+  // The design they tried is kept, Plus too; the plan lock applies when it goes live.
+  app.post('/v1/events/from-draft', async (c) => {
+    const parsed = await body(c, z.object({ draft: ReadyDraftSchema }))
+    if (!parsed.ok) return parsed.res
+    const draft = parsed.data.draft
+    const db = createDb(c.env.DB)
+    const user = c.get('user')
+    const workspaceId = await ensurePersonalWorkspace(db, { id: user.id, name: user.name })
+    const content = draftToContent(draft)
+    const template = await getPublishedTemplate(db, draft.look.templateId)
+    const bundle = template?.version ? await loadBundle(c.env, template.id, template.version) : null
+    if (!template || !bundle) {
+      content.look = {
+        ...content.look,
+        ...(await startingLook(db, draft.occasion, await plusOpenFor(db, workspaceId))),
+      }
+    } else if (!bundle.manifest.palettes.some((p) => p.id === draft.look.palette)) {
+      content.look = { ...content.look, palette: bundle.manifest.palettes[0]?.id ?? 'default' }
+    }
+    const slug = await firstFreeSlug(db, draft.primary, draft.secondary, Number(draft.date.slice(0, 4)))
     try {
       const event = await createEvent(db, { workspaceId, slug, content })
       const row = await getEventForUser(db, event.id, user.id)
