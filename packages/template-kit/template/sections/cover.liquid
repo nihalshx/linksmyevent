@@ -3,12 +3,12 @@
     <img class="cover-photo" src="{{ content.cover.photo | img: 800 }}" srcset="{{ content.cover.photo | img_srcset }}" sizes="(min-width: 700px) 640px, 100vw" alt="{{ content.cover.photo.alt }}" width="{{ content.cover.photo.w }}" height="{{ content.cover.photo.h }}" fetchpriority="high">
   {% endif %}
   <div class="wrap">
-    {% if content.people.hosts %}<p class="hosts">{{ content.people.hosts }}</p>{% endif %}
-    <h1 class="names" data-anim="rise-by-word">
+    {% if content.people.hosts %}<p class="hosts" data-part="above-names">{{ content.people.hosts }}</p>{% endif %}
+    <h1 class="names" data-part="names" data-anim="rise-by-word">
       {{ content.people.primary }}{% if content.people.secondary %} <span class="amp">&amp;</span> {{ content.people.secondary }}{% endif %}
     </h1>
     {% if content.cover.tagline %}<p class="tagline">{{ content.cover.tagline }}</p>{% endif %}
-    <p class="when">{{ content.mainDate | date_local }}{% if content.city %} · {{ content.city }}{% endif %}</p>
+    <p class="when" data-part="date">{{ content.mainDate | date_local }}{% if content.city %} · {{ content.city }}{% endif %}</p>
     {% if content.rsvp.enabled %}<a class="button" href="#rsvp">RSVP</a>{% endif %}
   </div>
 </header>

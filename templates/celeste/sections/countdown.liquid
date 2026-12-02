@@ -1,6 +1,6 @@
 {%- assign days = content.mainDate | countdown -%}
 {%- assign first = content.functions.first -%}
-<section class="countdown" id="countdown" aria-label="Countdown">
+<section class="countdown" id="countdown" aria-label="Countdown" data-part="save-the-date">
   <img class="crest" src="{{ 'assets/crest.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy" data-anim="fade-on-scroll">
   <h2 class="h" data-anim="rise-by-word">{% render 'sections/_words', key: 'countdown_heading', content: content %}</h2>
   <p class="sub">{{ content.mainDate | date_local }}</p>

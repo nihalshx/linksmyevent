@@ -1,7 +1,7 @@
 {
   "id": "celeste",
   "name": "Céleste",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": ["french", "rococo", "pastel", "blue", "lace", "swans", "watercolour", "luxury"],
@@ -76,5 +76,55 @@
   "editable": {
     "palette": true,
     "introAnimation": false
-  }
+  },
+  "parts": [
+    {
+      "id": "envelope",
+      "name": "Envelope"
+    },
+    {
+      "id": "cover",
+      "name": "Cover"
+    },
+    {
+      "id": "above-names",
+      "name": "Line above the names"
+    },
+    {
+      "id": "names",
+      "name": "Names"
+    },
+    {
+      "id": "date",
+      "name": "Date"
+    },
+    {
+      "id": "place",
+      "name": "Place"
+    },
+    {
+      "id": "frame",
+      "name": "Frame"
+    },
+    {
+      "id": "save-the-date",
+      "name": "Save the date"
+    },
+    {
+      "id": "celebrations",
+      "name": "The celebrations"
+    },
+    {
+      "id": "dress-code",
+      "name": "Dress code"
+    },
+    {
+      "id": "moments",
+      "name": "Moments"
+    },
+    {
+      "id": "reply",
+      "name": "Reply"
+    }
+  ]
 }

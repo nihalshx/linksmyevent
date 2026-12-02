@@ -64,3 +64,38 @@ describe('look.json', () => {
     expect(messages(report, 8)).not.toContain('Names:')
   })
 })
+
+describe('the live designs (Task 3)', () => {
+  const read = (dir: string) => {
+    const manifest = JSON.parse(readFileSync(join(dir, 'template.json'), 'utf8'))
+    return { manifest, dir }
+  }
+  const designs = {
+    starter: { dir: starter, parts: ['above-names', 'names', 'date', 'celebrations', 'reply', 'footer'] },
+    celeste: {
+      dir: join(import.meta.dirname, '..', '..', '..', 'templates', 'celeste'),
+      parts: [
+        'envelope',
+        'cover',
+        'above-names',
+        'names',
+        'date',
+        'place',
+        'frame',
+        'save-the-date',
+        'celebrations',
+        'dress-code',
+        'moments',
+        'reply',
+      ],
+    },
+  }
+  for (const [id, d] of Object.entries(designs))
+    it(`${id} lists its parts, each marked in its files, at 1.2.0`, async () => {
+      const { manifest } = read(d.dir)
+      expect(manifest.version).toBe('1.2.0')
+      expect(manifest.parts.map((p: { id: string }) => p.id)).toEqual(d.parts)
+      const report = await checkTemplate(d.dir, { browser: false })
+      expect(messages(report, 1)).toBe('')
+    })
+})

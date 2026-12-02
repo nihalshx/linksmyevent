@@ -1,4 +1,4 @@
-<section class="rsvp wrap" id="rsvp">
+<section class="rsvp wrap" id="rsvp" data-part="reply">
   <h2>Will you join us?</h2>
   {% if content.rsvp.deadline %}<p class="muted">Please reply by {{ content.rsvp.deadline | date_local: "day" }}.</p>{% endif %}
   <form class="form" data-rsvp action="{{ runtime.rsvpUrl }}" method="post" novalidate>

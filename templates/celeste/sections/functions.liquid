@@ -1,6 +1,6 @@
 {%- assign many_days = content.functions | day_count -%}
 {%- assign dressed = content.functions | where: "dressCode" -%}
-<section class="functions" id="functions">
+<section class="functions" id="functions" data-part="celebrations">
   <div class="fn-head">
     <h2 class="h" data-anim="rise-by-word">{% render 'sections/_words', key: 'functions_heading', content: content %}</h2>
     <p class="sub">{% render 'sections/_words', key: 'functions_kicker', content: content %}</p>
@@ -36,7 +36,7 @@
   <div class="rib" data-celeste="ribbon" aria-hidden="true"><img src="{{ 'assets/ribbon.webp' | asset_url }}" alt="" loading="lazy"></div>
   <div class="flock" data-celeste="birds" aria-hidden="true"></div>
   {% if dressed.size > 0 %}
-    <div class="dress">
+    <div class="dress" data-part="dress-code">
       <h2 class="h" data-anim="rise-by-word">{% render 'sections/_words', key: 'dress_heading', content: content %}</h2>
       <img class="couple-art" src="{{ 'assets/couple.webp' | asset_url }}" alt="" aria-hidden="true" loading="lazy" width="760" height="1163" data-anim="fade-on-scroll">
       <ul class="dress-list">

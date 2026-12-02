@@ -1,7 +1,7 @@
 {
   "id": "starter",
   "name": "Simple",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "occasions": ["wedding", "engagement", "birthday", "baby_shower", "anniversary", "festive", "other"],
   "tier": "free",
   "tags": ["plain", "starter"],
@@ -60,5 +60,31 @@
   "editable": {
     "palette": true,
     "introAnimation": false
-  }
+  },
+  "parts": [
+    {
+      "id": "above-names",
+      "name": "Line above the names"
+    },
+    {
+      "id": "names",
+      "name": "Names"
+    },
+    {
+      "id": "date",
+      "name": "Date and place"
+    },
+    {
+      "id": "celebrations",
+      "name": "The functions"
+    },
+    {
+      "id": "reply",
+      "name": "Reply"
+    },
+    {
+      "id": "footer",
+      "name": "Footer"
+    }
+  ]
 }

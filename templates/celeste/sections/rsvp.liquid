@@ -1,7 +1,7 @@
 {%- assign who = content.people.primary -%}
 {%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
 {%- assign asking = content.functions | where: "rsvpEnabled", true -%}
-<section class="rsvp" id="rsvp">
+<section class="rsvp" id="rsvp" data-part="reply">
   <h2 class="h" data-anim="rise-by-word">{% render 'sections/_words', key: 'rsvp_heading', content: content %}</h2>
   <p class="sub">{% render 'sections/_words', key: 'rsvp_sub', content: content %}</p>
   {% if content.rsvp.deadline %}<p class="note">Please reply by {{ content.rsvp.deadline | date_local: "day" }}</p>{% endif %}
