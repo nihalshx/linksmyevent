@@ -125,7 +125,7 @@ export function AfterDay({ event: e }: { event: EventView }) {
           </>
         )}
       </section>
-      <ul className="card list afterday-links">
+      <ul className="card list more-group">
         <li>
           <Link className="list-row" to="/wishes">
             <span className="more-icon" style={{ background: '#EAE2FA' }} aria-hidden="true">

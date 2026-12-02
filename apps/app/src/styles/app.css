@@ -2817,9 +2817,6 @@ a.domain-address {
   flex-wrap: wrap;
   gap: 10px;
 }
-.afterday-links {
-  padding: 4px 16px;
-}
 .wish-cards {
   display: grid;
   gap: 12px;

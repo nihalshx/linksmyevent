@@ -36,4 +36,6 @@ export const SHARED_CSS = [
   '.lme-song{position:fixed;right:16px;bottom:16px;z-index:9000;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border:0;border-radius:999px;background:var(--ink,#222);color:var(--bg,#fff);font:600 16px/1 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2);cursor:pointer}',
   '.lme-song[aria-pressed="true"]{background:var(--accent,#0e7a55)}',
   '.lme-song-note{font-size:18px}',
+  // The floating song button never covers the end of the page.
+  'body:has(.lme-song:not([hidden])):not(:has(.lme-thanks)){padding-bottom:84px}',
 ].join('\n')
