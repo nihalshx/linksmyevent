@@ -1,5 +1,5 @@
 import { newId } from '@linksmyevent/content'
-import { and, asc, desc, eq, gte, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, inArray, sql } from 'drizzle-orm'
 import type { DB } from './queries'
 import * as schema from './schema'
 import type { Attending, EventStatus } from './schema'
@@ -537,4 +537,48 @@ export async function feedbackSentToday(db: DB, userId: string) {
 /** Sets or removes the page password's hash (plan 2026-12-02-page-features). */
 export async function setEventPassword(db: DB, eventId: string, passwordHash: string | null) {
   await db.update(schema.events).set({ passwordHash }).where(eq(schema.events.id, eventId))
+}
+
+// ---------------------------------------------------------------- copy a page (build roadmap Part 8)
+
+/** Copies a page's groups and guests to another page (never replies). Returns how many guests. */
+export async function copyGuests(db: DB, fromEventId: string, toEventId: string) {
+  const groups = await db
+    .select()
+    .from(schema.guestGroups)
+    .where(eq(schema.guestGroups.eventId, fromEventId))
+    .all()
+  const groupIds = new Map(groups.map((g) => [g.id, newId('grp')]))
+  const guests = await db.select().from(schema.guests).where(eq(schema.guests.eventId, fromEventId)).all()
+  const writes = [
+    ...groups.map((g) =>
+      db.insert(schema.guestGroups).values({ id: groupIds.get(g.id)!, eventId: toEventId, name: g.name }),
+    ),
+    ...guests.map((g) =>
+      db.insert(schema.guests).values({
+        id: newId('gst'),
+        eventId: toEventId,
+        name: g.name,
+        phone: g.phone,
+        email: g.email,
+        partySize: g.partySize,
+        groupId: g.groupId ? (groupIds.get(g.groupId) ?? null) : null,
+        tags: g.tags,
+        notes: g.notes,
+      }),
+    ),
+  ]
+  // D1 runs a batch as one transaction; an empty batch isn't allowed.
+  if (writes.length) await db.batch(writes as [(typeof writes)[number], ...(typeof writes)[number][]])
+  return guests.length
+}
+
+/** The page's photos with these ids (to copy them). */
+export async function mediaForEvent(db: DB, eventId: string, ids: string[]) {
+  if (!ids.length) return []
+  return db
+    .select()
+    .from(schema.media)
+    .where(and(eq(schema.media.eventId, eventId), inArray(schema.media.id, ids)))
+    .all()
 }

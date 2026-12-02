@@ -16,7 +16,7 @@ import { verifyMedia } from '../signed'
 const SIZES = [400, 800, 1600] as const
 const MAX_FILE = 8 * 1024 * 1024
 const MAX_TOTAL = 15 * 1024 * 1024 // docs/01-architecture.md: max 15 MB
-const FREE_PHOTOS = 100
+export const FREE_PHOTOS = 100
 
 /** Check what a file really is from its first bytes, not from what the browser says. */
 function sniff(bytes: Uint8Array): 'image/webp' | 'image/jpeg' | null {

@@ -87,7 +87,7 @@ export async function loadBundle(env: Env, id: string, version: string) {
 }
 
 /** The design a new page starts with: the occasion's default if it is published, else the first that fits. */
-async function startingLook(db: DB, occasion: (typeof OCCASIONS)[number], plusOpen: boolean) {
+export async function startingLook(db: DB, occasion: (typeof OCCASIONS)[number], plusOpen: boolean) {
   // While Plus is locked, a new page never starts on a Plus design it could not publish.
   const published = (await listPublishedTemplates(db)).filter((t) => plusOpen || t.tier !== 'premium')
   const preferred = DEFAULT_LOOK[occasion]
@@ -96,7 +96,7 @@ async function startingLook(db: DB, occasion: (typeof OCCASIONS)[number], plusOp
   return { templateId: fits?.id ?? 'starter', palette: 'default' }
 }
 
-async function firstFreeSlug(db: DB, primary: string, secondary: string | undefined, year: number) {
+export async function firstFreeSlug(db: DB, primary: string, secondary: string | undefined, year: number) {
   for (const s of suggestSlugs({ primary, secondary }, year)) if (await isSlugAvailable(db, s)) return s
   const base = slugify(primary) || 'my-event'
   for (;;) {
@@ -138,7 +138,7 @@ async function body<T>(
 }
 
 /** Plus (premium) designs are open on a paid plan, or to everyone while the beta switch is on. */
-async function plusOpenFor(db: DB, workspaceId: string) {
+export async function plusOpenFor(db: DB, workspaceId: string) {
   const workspace = await getWorkspace(db, workspaceId)
   return (workspace?.planId ?? 'free') !== 'free' || (await isFlagOn(db, 'beta_unlimited'))
 }
@@ -171,7 +171,11 @@ export async function snapshotWishes(db: DB, eventId: string) {
 }
 
 /** A page as the app sees it, with whether Plus designs are open to it and which design is live. */
-async function eventView(env: Env, db: DB, row: NonNullable<Awaited<ReturnType<typeof getEventForUser>>>) {
+export async function eventView(
+  env: Env,
+  db: DB,
+  row: NonNullable<Awaited<ReturnType<typeof getEventForUser>>>,
+) {
   const e = row.event
   return {
     plusOpen: await plusOpenFor(db, e.workspaceId),
