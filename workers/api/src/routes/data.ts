@@ -1,7 +1,10 @@
 import { countRecentExports, createDb, createExport, getExport, latestExport } from '@linksmyevent/db'
 import type { schema } from '@linksmyevent/db'
 import type { Hono } from 'hono'
+import { z } from 'zod'
 import type { AppEnv } from '../app'
+import { deleteAccount, StaffAccountError } from '../data/delete'
+import type { SendEmail } from '../email'
 import { apiError } from '../errors'
 
 /**
@@ -33,7 +36,10 @@ function view(row: Row, now: Date) {
   }
 }
 
-export function registerDataRoutes(app: Hono<AppEnv>) {
+/** The person types the word, so a stray tap never deletes an account. */
+const DeleteSchema = z.object({ confirm: z.string().trim().toLowerCase().pipe(z.literal('delete')) })
+
+export function registerDataRoutes(app: Hono<AppEnv>, deps: { fetch: typeof fetch; sendEmail: SendEmail }) {
   app.post('/v1/me/exports', async (c) => {
     const db = createDb(c.env.DB)
     const user = c.get('user')
@@ -78,5 +84,19 @@ export function registerDataRoutes(app: Hono<AppEnv>) {
         'Cache-Control': 'private, no-store',
       },
     })
+  })
+
+  app.post('/v1/me/delete', async (c) => {
+    const parsed = DeleteSchema.safeParse(await c.req.json().catch(() => null))
+    if (!parsed.success) return apiError(c, 400, 'invalid', 'Please type delete to confirm.')
+    try {
+      const counts = await deleteAccount(c.env, deps, c.get('user').id)
+      return c.json({ ok: true, counts })
+    } catch (error) {
+      if (error instanceof StaffAccountError)
+        return apiError(c, 409, 'staff', 'Staff accounts are removed by the super admin. Please ask them.')
+      console.error('account_delete_failed', error instanceof Error ? error.name : 'unknown')
+      return apiError(c, 502, 'delete_failed', 'We couldn’t finish deleting your account. Please try again.')
+    }
   })
 }

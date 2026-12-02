@@ -1,5 +1,5 @@
 import { newId } from '@linksmyevent/content'
-import { and, asc, desc, eq, gte, inArray, isNotNull, lt, or } from 'drizzle-orm'
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, lt, or, sql } from 'drizzle-orm'
 import { guestsWithReplies, listReplies } from './app-queries'
 import type { DB } from './queries'
 import * as schema from './schema'
@@ -133,4 +133,103 @@ export async function exportOwnerEmail(db: DB, exportId: string) {
     .where(eq(schema.dataExports.id, exportId))
     .get()
   return row?.email ?? null
+}
+
+// ---------------------------------------------------------------- delete my account
+
+/**
+ * Everything an account owns, gathered before deleting it: its workspaces, pages (with links), own domains and
+ * the counts kept afterwards. Staff accounts are flagged: they are removed by the super admin.
+ */
+export async function accountFootprint(db: DB, userId: string) {
+  const user = await db
+    .select({ id: schema.users.id, email: schema.users.email })
+    .from(schema.users)
+    .where(eq(schema.users.id, userId))
+    .get()
+  if (!user) return null
+  const staff = await db
+    .select({ id: schema.staff.id })
+    .from(schema.staff)
+    .where(eq(schema.staff.userId, userId))
+    .get()
+  const spaces = (
+    await db
+      .select({ id: schema.workspaces.id })
+      .from(schema.workspaces)
+      .where(eq(schema.workspaces.ownerUserId, userId))
+      .all()
+  ).map((w) => w.id)
+  const events = spaces.length
+    ? await db
+        .select({ id: schema.events.id, slug: schema.events.slug })
+        .from(schema.events)
+        .where(inArray(schema.events.workspaceId, spaces))
+        .all()
+    : []
+  const ids = events.map((e) => e.id)
+  const none = [{ n: 0 }]
+  const [domains, guests, replies, photos] = await Promise.all([
+    ids.length
+      ? db
+          .select({ hostname: schema.domains.hostname, cfHostnameId: schema.domains.cfHostnameId })
+          .from(schema.domains)
+          .where(inArray(schema.domains.eventId, ids))
+          .all()
+      : [],
+    ids.length
+      ? db.select({ n: count() }).from(schema.guests).where(inArray(schema.guests.eventId, ids)).all()
+      : none,
+    ids.length
+      ? db.select({ n: count() }).from(schema.rsvps).where(inArray(schema.rsvps.eventId, ids)).all()
+      : none,
+    spaces.length
+      ? db.select({ n: count() }).from(schema.media).where(inArray(schema.media.workspaceId, spaces)).all()
+      : none,
+  ])
+  return {
+    user,
+    isStaff: Boolean(staff),
+    workspaceIds: spaces,
+    events,
+    domains,
+    counts: {
+      pages: events.length,
+      guests: guests[0]?.n ?? 0,
+      replies: replies[0]?.n ?? 0,
+      photos: photos[0]?.n ?? 0,
+    },
+  }
+}
+export type AccountFootprint = NonNullable<Awaited<ReturnType<typeof accountFootprint>>>
+
+/**
+ * Deletes every row of an account in one batch (all or nothing), keeping one row of counts. Deleting the pages
+ * removes their guests, replies, groups, reminders, photos, domains and reports; deleting the workspaces removes
+ * their members and invites; deleting the user removes sessions, sign-in accounts, memberships elsewhere,
+ * feedback and downloads. Photos the person added to someone else's page stay there, without their name.
+ */
+export async function eraseAccount(db: DB, f: AccountFootprint, day: string) {
+  const { id: userId, email } = f.user
+  const ids = f.events.map((e) => e.id)
+  await db.batch([
+    db.insert(schema.deletedAccounts).values({ id: newId('del'), day, ...f.counts }),
+    db
+      .delete(schema.supportMessages)
+      .where(or(eq(schema.supportMessages.userId, userId), eq(schema.supportMessages.email, email))),
+    db
+      .delete(schema.invites)
+      .where(or(eq(schema.invites.email, email), eq(schema.invites.invitedBy, userId))),
+    db
+      .update(schema.workspaceMembers)
+      .set({ invitedBy: null })
+      .where(eq(schema.workspaceMembers.invitedBy, userId)),
+    ...(ids.length ? [db.delete(schema.events).where(inArray(schema.events.id, ids))] : []),
+    ...(f.workspaceIds.length
+      ? [db.delete(schema.workspaces).where(inArray(schema.workspaces.id, f.workspaceIds))]
+      : []),
+    // Sign-in codes waiting for this email (their identifier holds it).
+    db.delete(schema.verifications).where(sql`instr(${schema.verifications.identifier}, ${email}) > 0`),
+    db.delete(schema.users).where(eq(schema.users.id, userId)),
+  ])
 }

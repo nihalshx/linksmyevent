@@ -205,3 +205,13 @@ export function exportFailedEmail(to: string, url: string): Email {
     [{ label: 'Open Your data', url }],
   )
 }
+
+/** The last email, after "Delete my account" (build roadmap Part 7). */
+export function accountDeletedEmail(to: string): Email {
+  return noteEmail(to, 'Your Linksmyevent account is deleted', [
+    'We’ve deleted your Linksmyevent account, as you asked. Your pages, guest lists, replies and photos are gone, and your links no longer open.',
+    'Copies in our nightly backups disappear within 30 days.',
+    'If you didn’t ask for this, reply to this email straight away.',
+    'Thank you for celebrating with us.',
+  ])
+}

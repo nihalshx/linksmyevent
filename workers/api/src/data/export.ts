@@ -165,6 +165,11 @@ export async function buildExport(env: Env, exportId: string, now = new Date()) 
     await upload.abort().catch(() => {})
     throw error
   }
+  // The account may have been deleted while the ZIP was written: then nothing of it may stay.
+  if (!(await getExport(db, exportId))) {
+    await env.MEDIA.delete(key)
+    return null
+  }
   await markExportReady(db, exportId, key, now)
   return { email: data.user.email }
 }

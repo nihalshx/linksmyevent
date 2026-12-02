@@ -618,3 +618,17 @@ export const dataExports = sqliteTable(
   },
   (t) => [index('exports_user_idx').on(t.userId, t.createdAt)],
 )
+
+/**
+ * What is left of a deleted account (build roadmap Part 7): only counts and the day, never an id, a name or an
+ * email. For the admin's numbers.
+ */
+export const deletedAccounts = sqliteTable('deleted_accounts', {
+  id: text('id').primaryKey(),
+  /** YYYY-MM-DD (India time). */
+  day: text('day').notNull(),
+  pages: integer('pages').notNull(),
+  guests: integer('guests').notNull(),
+  replies: integer('replies').notNull(),
+  photos: integer('photos').notNull(),
+})
