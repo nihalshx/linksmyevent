@@ -2,7 +2,9 @@ import {
   DEFAULT_LOOK,
   EventContentSchema,
   OCCASIONS,
+  PageSettingsSchema,
   ReadyDraftSchema,
+  applyPageSettings,
   checkPageSafety,
   checkSlug,
   defaultContent,
@@ -138,6 +140,22 @@ async function plusOpenFor(db: DB, workspaceId: string) {
 async function liveTemplateId(env: Env, eventId: string) {
   const snap = await env.KV.get<PublishedSnapshot>(kvKeys.published(eventId), 'json')
   return snap?.templateId ?? null
+}
+
+/**
+ * Changes what guests see on a live page right away, without publishing the draft's other edits
+ * (page settings, the password; plan 2026-12-02-page-features). `publishedAt` moves on, because it is
+ * part of the page server's cache key. False when the page is not live.
+ */
+export async function liveSnapshotPatch(
+  env: Env,
+  eventId: string,
+  patch: (s: PublishedSnapshot) => PublishedSnapshot,
+): Promise<boolean> {
+  const snap = await env.KV.get<PublishedSnapshot>(kvKeys.published(eventId), 'json')
+  if (!snap || snap.status !== 'live') return false
+  await writeSnapshot(env.KV, { ...patch(snap), publishedAt: new Date().toISOString() })
+  return true
 }
 
 /** A page as the app sees it, with whether Plus designs are open to it and which design is live. */
@@ -291,6 +309,30 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       suggestions,
       url: check.ok ? eventUrl(c.env, check.slug) : null,
     })
+  })
+
+  // Page settings (board AccountSettings) and the save-the-date switch: saved to the draft, and a live
+  // page changes at once. Other unpublished edits stay unpublished.
+  app.put('/v1/events/:id/settings', async (c) => {
+    const { db, row } = await eventFor(c, 'editor')
+    if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
+    const parsed = await body(c, PageSettingsSchema)
+    if (!parsed.ok) return parsed.res
+    const e = row.event
+    const hadOtherChanges = e.status === 'live' && e.publishedAt !== null && e.updatedAt > e.publishedAt
+    try {
+      await saveDraft(db, e.id, applyPageSettings(e.draftContent as EventContent, parsed.data))
+    } catch (err) {
+      return dbErrorResponse(c, err)
+    }
+    const live = await liveSnapshotPatch(c.env, e.id, (snap) => ({
+      ...snap,
+      content: applyPageSettings(snap.content, parsed.data),
+    }))
+    // Nothing else was waiting, so the page still matches the draft.
+    if (live && !hadOtherChanges) await setEventStatus(db, e.id, 'live', new Date())
+    const fresh = await getEventForUser(db, e.id, c.get('user').id)
+    return c.json({ event: await eventView(c.env, db, fresh!) })
   })
 
   app.put('/v1/events/:id/slug', async (c) => {

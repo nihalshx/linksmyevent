@@ -1,0 +1,106 @@
+import { schema } from '@linksmyevent/db'
+import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { testApi } from './helpers'
+
+/** Page settings and the page password (plan 2026-12-02-page-features, Tasks 4 and 5). */
+
+type Api = Awaited<ReturnType<typeof testApi>>
+type Client = Awaited<ReturnType<Api['signIn']>>
+const json = async (res: Response) => (await res.json()) as any
+
+let api: Api
+let couple: Client
+beforeAll(async () => {
+  api = await testApi()
+  couple = await api.signIn('anu@example.com')
+})
+afterAll(() => api.dispose())
+
+/** A page with one function, so it can go live. */
+async function newPage(who: Client = couple, names = ['Anu', 'Rahul']) {
+  const created = await json(
+    await who.post('/v1/events', {
+      occasion: 'wedding',
+      primary: names[0],
+      secondary: names[1],
+      mainDate: '2027-02-14',
+    }),
+  )
+  const content = created.event.content
+  content.functions = [
+    {
+      id: 'fn_wedding0001',
+      name: 'Wedding',
+      startsAt: '2027-02-14T10:30:00+05:30',
+      venueName: 'Bolgatty Palace',
+      rsvpEnabled: true,
+    },
+  ]
+  const saved = await json(await who.put(`/v1/events/${created.event.id}/content`, { content }))
+  return saved.event as { id: string; content: any }
+}
+const snapshotOf = (id: string) => api.kv.get<PublishedSnapshot>(kvKeys.published(id), 'json')
+
+describe('PUT /v1/events/:id/settings', () => {
+  it('reaches the draft of a page that is not live', async () => {
+    const page = await newPage()
+    const res = await couple.put(`/v1/events/${page.id}/settings`, { allowDownload: true })
+    expect(res.status).toBe(200)
+    expect((await json(res)).event.content.album.allowDownload).toBe(true)
+    expect((await json(await couple.get(`/v1/events/${page.id}`))).event.content.album.allowDownload).toBe(
+      true,
+    )
+    expect(await snapshotOf(page.id)).toBeNull()
+  })
+
+  it('changes the live page at once, and only the settings', async () => {
+    const page = await newPage()
+    await couple.post(`/v1/events/${page.id}/publish`)
+    const before = (await snapshotOf(page.id))!
+    // A story written but not published yet must stay off the live page.
+    const draft = structuredClone(page.content)
+    draft.story = { text: 'We met at a wedding.' }
+    draft.functions = page.content.functions
+    await couple.put(`/v1/events/${page.id}/content`, { content: draft })
+    await new Promise((r) => setTimeout(r, 5))
+    const res = await couple.put(`/v1/events/${page.id}/settings`, { easyMode: true })
+    expect(res.status).toBe(200)
+    const after = (await snapshotOf(page.id))!
+    expect(after.content.settings.easyMode).toBe(true)
+    expect(after.content.story).toBeUndefined()
+    expect(after.publishedAt).not.toBe(before.publishedAt)
+  })
+
+  it('leaves no unpublished changes when the settings were the only change', async () => {
+    const page = await newPage()
+    await couple.post(`/v1/events/${page.id}/publish`)
+    const res = await json(await couple.put(`/v1/events/${page.id}/settings`, { indexable: true }))
+    expect(res.event.hasUnpublishedChanges).toBe(false)
+    expect((await snapshotOf(page.id))!.content.settings.indexable).toBe(true)
+  })
+
+  it('turns the save-the-date on and off on the live page', async () => {
+    const page = await newPage()
+    await couple.post(`/v1/events/${page.id}/publish`)
+    const on = { on: true, scratch: true, photoStrip: false, countdown: true }
+    await couple.put(`/v1/events/${page.id}/settings`, { saveTheDate: on })
+    expect((await snapshotOf(page.id))!.content.saveTheDate).toEqual(on)
+    await couple.put(`/v1/events/${page.id}/settings`, { saveTheDate: { ...on, on: false } })
+    expect((await snapshotOf(page.id))!.content.saveTheDate?.on).toBe(false)
+  })
+
+  it('needs an editor, and refuses unknown fields', async () => {
+    const page = await newPage()
+    const viewer = await api.signIn('aunt@example.com')
+    const users = await api.db.select().from(schema.users).all()
+    const aunt = users.find((u) => u.email === 'aunt@example.com')!
+    const event = (await api.db.select().from(schema.events).all()).find((e) => e.id === page.id)!
+    await api.db
+      .insert(schema.workspaceMembers)
+      .values({ workspaceId: event.workspaceId, userId: aunt.id, role: 'viewer' })
+    expect((await viewer.put(`/v1/events/${page.id}/settings`, { easyMode: true })).status).toBe(404)
+    const bad = await couple.put(`/v1/events/${page.id}/settings`, { password: 'x' })
+    expect(bad.status).toBe(400)
+  })
+})
