@@ -4,6 +4,8 @@
  */
 
 import { clockParts } from './clock'
+import { easyKey, nextEasy } from './easy'
+import { downloadName, photoIndexForSrc } from './photos'
 import { replyBlocked } from './reply-mode'
 import { rsvpAnswers, type FunctionChoice } from './rsvp-answers'
 
@@ -15,6 +17,17 @@ interface Runtime {
   preview: boolean
   /** The website's "Try it live" sample: nothing is sent or reported. */
   demo?: boolean
+  /** The couple turned on easy mode: show the "Bigger text" button. */
+  easyButton?: boolean
+  album?: Album
+}
+
+interface Album {
+  allowDownload: boolean
+  watermark: boolean
+  /** "Anu & Rahul · 14 Feb 2027", drawn on photos when `watermark`. */
+  line: string
+  photos: { id: string; src: string; alt: string; w: number; h: number }[]
 }
 
 const runtime: Runtime = JSON.parse(document.getElementById('lme-runtime')?.textContent ?? '{}')
@@ -272,6 +285,151 @@ document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => 
     }
   })
 })
+
+// ---- "Bigger text": the couple shows the button, each guest decides (plan 2026-12-02-page-features) ----
+if (runtime.easyButton) {
+  const root = document.documentElement
+  const key = easyKey(runtime.eventId)
+  let on = false
+  try {
+    on = localStorage.getItem(key) === '1'
+  } catch {
+    // storage blocked: the button still works for this visit
+  }
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'lme-easy'
+  button.innerHTML = '<b aria-hidden="true">Aa</b> Bigger text'
+  const apply = () => {
+    if (on) root.dataset.easy = 'true'
+    else delete root.dataset.easy
+    button.setAttribute('aria-pressed', String(on))
+  }
+  button.addEventListener('click', () => {
+    on = nextEasy(on)
+    try {
+      localStorage.setItem(key, on ? '1' : '0')
+    } catch {
+      // kept for this visit only
+    }
+    apply()
+  })
+  apply()
+  document.body.append(button)
+}
+
+// ---- photo viewer: tap a photo to see it large, with Back, Next and (if allowed) Download ----
+function barButton(label: string) {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.textContent = label
+  return b
+}
+
+/** Saves the photo as a JPEG, with the couple's names in the corner when they asked for it. */
+async function savePhoto(album: Album, index: number) {
+  const photo = album.photos[index]
+  if (!photo) return
+  try {
+    const bitmap = await createImageBitmap(await (await fetch(photo.src)).blob())
+    const canvas = document.createElement('canvas')
+    canvas.width = bitmap.width
+    canvas.height = bitmap.height
+    const g = canvas.getContext('2d')
+    if (!g) return
+    g.drawImage(bitmap, 0, 0)
+    if (album.watermark && album.line) {
+      const size = Math.max(14, Math.round(canvas.width / 40))
+      g.font = `500 ${size}px system-ui, sans-serif`
+      g.textAlign = 'right'
+      g.textBaseline = 'bottom'
+      g.fillStyle = 'rgba(0,0,0,0.45)'
+      g.fillText(album.line, canvas.width - size + 1, canvas.height - size + 1)
+      g.fillStyle = '#ffffff'
+      g.fillText(album.line, canvas.width - size, canvas.height - size)
+    }
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('photo_save_failed'))), 'image/jpeg', 0.9),
+    )
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = downloadName(album.line, index)
+    document.body.append(a)
+    a.click()
+    a.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  } catch (error) {
+    report(error, '/_lme/page.js')
+  }
+}
+
+function openViewer(album: Album, start: number) {
+  let index = start
+  const total = album.photos.length
+  const dialog = document.createElement('dialog')
+  dialog.className = 'lme-viewer'
+  dialog.setAttribute('aria-label', 'Photos')
+  const figure = document.createElement('figure')
+  const img = document.createElement('img')
+  figure.append(img)
+  if (album.watermark && album.line) {
+    const line = document.createElement('span')
+    line.className = 'lme-line'
+    line.textContent = album.line
+    figure.append(line)
+  }
+  const bar = document.createElement('div')
+  bar.className = 'lme-bar'
+  const back = barButton('Back')
+  const count = document.createElement('span')
+  count.className = 'lme-count'
+  count.setAttribute('aria-live', 'polite')
+  const next = barButton('Next')
+  const close = barButton('Close')
+  const save = album.allowDownload ? barButton('Download') : null
+  bar.append(back, count, next, ...(save ? [save] : []), close)
+  dialog.append(figure, bar)
+  const show = () => {
+    const photo = album.photos[index]!
+    img.src = photo.src
+    img.alt = photo.alt
+    img.width = photo.w
+    img.height = photo.h
+    count.textContent = `${index + 1} of ${total}`
+    back.disabled = next.disabled = total < 2
+  }
+  back.addEventListener('click', () => {
+    index = (index - 1 + total) % total
+    show()
+  })
+  next.addEventListener('click', () => {
+    index = (index + 1) % total
+    show()
+  })
+  save?.addEventListener('click', () => void savePhoto(album, index))
+  close.addEventListener('click', () => dialog.close())
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') back.click()
+    if (e.key === 'ArrowRight') next.click()
+  })
+  dialog.addEventListener('close', () => dialog.remove())
+  document.body.append(dialog)
+  show()
+  dialog.showModal()
+}
+
+const album = runtime.album
+if (album?.photos.length) {
+  document.getElementById('album')?.addEventListener('click', (e) => {
+    const img = (e.target as Element | null)?.closest('img')
+    if (!img) return
+    const index = photoIndexForSrc(album.photos, img.currentSrc || img.src)
+    if (index < 0) return
+    e.preventDefault()
+    openViewer(album, index)
+  })
+}
 
 // ---- share: the phone's share sheet when there is one, WhatsApp otherwise ----
 document.querySelectorAll<HTMLAnchorElement>('[data-share]').forEach((a) => {
