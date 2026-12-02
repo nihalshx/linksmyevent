@@ -143,3 +143,27 @@ export function domainLiveEmail(to: string, hostname: string, title: string): Em
     [{ label: 'Open your page', url }],
   )
 }
+
+/** A helper's invite (build roadmap Part 6). The link works once, for this email, for 14 days. */
+export function helperInviteEmail(
+  to: string,
+  inviterName: string,
+  title: string,
+  role: 'editor' | 'viewer',
+  link: string,
+): Email {
+  const can =
+    role === 'editor'
+      ? 'You’ll be able to change the page: words, functions, photos and guests.'
+      : 'You’ll be able to see replies and the headcount. You won’t be able to change anything.'
+  return noteEmail(
+    to,
+    `${inviterName} asked you to help with ${title}`,
+    [
+      `${inviterName} would like your help with their page “${title}” on Linksmyevent.`,
+      can,
+      'Tap the button and sign in with this email address. The link works for 14 days.',
+    ],
+    [{ label: 'Join as a helper', url: link }],
+  )
+}

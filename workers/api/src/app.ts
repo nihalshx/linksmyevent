@@ -14,6 +14,7 @@ import { registerDomainRoutes } from './routes/domains'
 import { registerEventRoutes } from './routes/events'
 import { registerFeedbackRoutes } from './routes/feedback'
 import { registerGuestRoutes } from './routes/guests'
+import { registerHelperRoutes } from './routes/helpers'
 import { registerMediaRoutes } from './routes/media'
 import { registerPublicDesigns } from './routes/public-designs'
 import { registerPublicMake } from './routes/public-make'
@@ -138,6 +139,7 @@ export function createApp(deps: AppDeps = {}) {
   registerGuestRoutes(app)
   registerStatsRoutes(app, { statsFetch: deps.statsFetch })
   registerDomainRoutes(app, { fetch: deps.hostnamesFetch ?? fetch, sendEmail })
+  registerHelperRoutes(app, { sendEmail })
   registerFeedbackRoutes(app)
   registerMediaRoutes(app)
 
