@@ -117,7 +117,21 @@ describe('download all photos', () => {
     expect((await viewer.get(`/v1/me/exports/${exportId}/download`)).status).toBe(404)
   })
 
-  it('never blocks deleting the account', async () => {
+  it('never blocks deleting the account, and takes a helper’s photo ZIP of the page with it', async () => {
+    await owner.post(`/v1/events/${eventId}/helpers`, { email: 'ravi@example.com', role: 'editor' })
+    const mail = api.outbox.filter((m) => m.to === 'ravi@example.com').at(-1)!
+    const token = mail.text.match(/\/account\/join\?t=([A-Za-z0-9_-]+)/)![1]
+    const ravi = await api.signIn('ravi@example.com')
+    await ravi.post('/v1/invites/accept', { token })
+    const asked = await json(await ravi.post(`/v1/events/${eventId}/photos-download`))
+    const { batch: b } = batch({ exportId: asked.export.id })
+    await handleExportBatch(b, api.env, { sendEmail: async () => {} })
+    const helperZip = (await api.d1
+      .prepare('SELECT r2_key AS k FROM exports WHERE id = ?')
+      .bind(asked.export.id)
+      .first<{ k: string }>())!.k
+    expect(await api.r2.head(helperZip)).not.toBeNull()
+
     const res = await owner.post('/v1/me/delete', { confirm: 'delete' })
     expect(res.status).toBe(200)
     expect(
@@ -126,5 +140,6 @@ describe('download all photos', () => {
         .bind(exportId)
         .first<{ n: number }>())!.n,
     ).toBe(0)
+    expect(await api.r2.head(helperZip)).toBeNull()
   })
 })

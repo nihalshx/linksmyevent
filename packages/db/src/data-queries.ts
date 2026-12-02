@@ -286,3 +286,14 @@ export async function exportPage(db: DB, eventId: string) {
       .get()) ?? null
   )
 }
+
+/** Downloads of these pages' photos, by anyone (a helper's too), to delete their files with the pages. */
+export async function photoExportKeys(db: DB, eventIds: string[]) {
+  if (!eventIds.length) return []
+  const rows = await db
+    .select({ r2Key: schema.dataExports.r2Key })
+    .from(schema.dataExports)
+    .where(and(inArray(schema.dataExports.eventId, eventIds), isNotNull(schema.dataExports.r2Key)))
+    .all()
+  return rows.map((r) => r.r2Key!)
+}

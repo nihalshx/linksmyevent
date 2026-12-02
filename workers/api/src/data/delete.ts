@@ -1,5 +1,5 @@
 import { todayInIndia } from '@linksmyevent/content'
-import { accountFootprint, createDb, eraseAccount } from '@linksmyevent/db'
+import { accountFootprint, createDb, eraseAccount, photoExportKeys } from '@linksmyevent/db'
 import { kvKeys, removeSnapshot } from '@linksmyevent/renderer'
 import { accountDeletedEmail, type SendEmail } from '../email'
 import type { Env } from '../env'
@@ -54,6 +54,12 @@ export async function deleteAccount(
     await deletePrefix(env.MEDIA, `media/${ws}/`)
   }
   await deletePrefix(env.MEDIA, `exports/${userId}/`)
+  // Helpers' "Download all photos" ZIPs of these pages live under their own folder (Part 8).
+  const zips = await photoExportKeys(
+    db,
+    f.events.map((e) => e.id),
+  )
+  if (zips.length) await env.MEDIA.delete(zips)
 
   await eraseAccount(db, f, todayInIndia(now))
   console.log('account_deleted', f.counts.pages, f.counts.guests, f.counts.replies, f.counts.photos)

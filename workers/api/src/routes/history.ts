@@ -91,8 +91,11 @@ export function registerHistoryRoutes(
       restoredContent(v.content, draft, await existingMediaIds(db, row.event.id)),
     )
     const fresh = await getEventForUser(db, row.event.id, c.get('user').id, 'editor')
-    return deps.publish(c, db, fresh!, {
+    const res = await deps.publish(c, db, fresh!, {
       summary: `Went back to ${when(v.createdAt, draft.timeZone ?? 'Asia/Kolkata')}`,
     })
+    // It couldn't go live (its design was withdrawn, a plan lock…): the draft goes back to what it was.
+    if (!res.ok) await saveDraft(db, row.event.id, draft)
+    return res
   })
 }

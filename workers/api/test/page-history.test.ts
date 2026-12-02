@@ -116,6 +116,24 @@ describe('page history', () => {
     expect((await versions())[0].summary).toMatch(/^Went back to \d{1,2} \w{3}, \d{1,2}:\d{2} [ap]m$/)
   })
 
+  it('a version that can’t go live now leaves the draft as it was', async () => {
+    const content = await draft()
+    content.look = { templateId: 'deluxe', palette: 'light' }
+    await owner.put(`/v1/events/${eventId}/content`, { content })
+    await publish()
+    const deluxe = (await versions())[0]
+    content.look = { templateId: 'starter', palette: 'light' }
+    content.story = { ...(content.story ?? {}), text: 'Unpublished words' }
+    await owner.put(`/v1/events/${eventId}/content`, { content })
+    await api.d1.prepare("UPDATE templates SET status = 'retired' WHERE id = 'tpl_deluxe'").run()
+    const res = await owner.post(`/v1/events/${eventId}/versions/${deluxe.id}/restore`)
+    expect(res.status).toBe(409)
+    const now = await draft()
+    expect(now.look.templateId).toBe('starter')
+    expect(now.story.text).toBe('Unpublished words')
+    await api.d1.prepare("UPDATE templates SET status = 'published' WHERE id = 'tpl_deluxe'").run()
+  })
+
   it('keeps the newest 30', { timeout: 60_000 }, async () => {
     for (let i = 0; i < 30; i++) await publish()
     expect(await count('page_versions')).toBe(30)
