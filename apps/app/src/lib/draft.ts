@@ -200,7 +200,8 @@ export function readyDraft(
   const parsed = ReadyDraftSchema.safeParse({
     occasion: d.occasion,
     primary: d.primary,
-    ...(d.secondary.trim() ? { secondary: d.secondary } : {}),
+    // A second name typed for a wedding stays out of a birthday page, where it can't be seen or changed.
+    ...(PAIRS.has(d.occasion) && d.secondary.trim() ? { secondary: d.secondary } : {}),
     date: d.date,
     ...(d.time ? { time: d.time } : {}),
     ...(d.place.trim() ? { place: d.place } : {}),

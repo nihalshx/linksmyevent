@@ -59,7 +59,15 @@ function MakeSteps() {
   const [params, setParams] = useSearchParams()
   const me = useMe()
   const wide = useWide()
-  const [draft, setDraft] = useState<DraftInProgress>(() => loadDraft() ?? newDraft())
+  // "Use it" (?design=) goes into the draft at once, so moving on before the designs arrive can't lose it;
+  // its colour is settled when they arrive (an unknown design falls back below).
+  const [draft, setDraft] = useState<DraftInProgress>(() => {
+    const d = loadDraft() ?? newDraft()
+    const id = params.get('design')
+    return id && /^[a-z0-9-]{2,40}$/.test(id) && id !== d.look.templateId
+      ? { ...d, look: { templateId: id, palette: 'default' } }
+      : d
+  })
   const [saved, setSaved] = useState(false)
   const [problem, setProblem] = useState<{ step: MakeStep; message: string } | null>(null)
   const [seeing, setSeeing] = useState(false)
