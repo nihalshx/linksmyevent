@@ -484,8 +484,8 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
 
   // The page password (plan 2026-12-02-page-features): a plain form from the password page.
   app.post('/_pass', async (c) => {
-    let eventId = ''
-    let password = ''
+    let eventId: string
+    let password: string
     try {
       const form = await c.req.formData()
       eventId = String(form.get('e') ?? '')
