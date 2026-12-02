@@ -19,6 +19,7 @@ import {
   type SendEmail,
 } from '../email'
 import type { Env } from '../env'
+import { errorLabel } from '../errors'
 import { eventUrl } from '../routes/events'
 import { partSink, ZipWriter } from './zip'
 
@@ -260,7 +261,7 @@ export async function handleExportBatch(
         msg.retry()
         continue
       }
-      console.error('export_failed', exportId, error instanceof Error ? error.message : 'unknown')
+      console.error('export_failed', exportId, errorLabel(error))
       const db = createDb(env.DB)
       const kind = (await getExport(db, exportId))?.kind ?? 'everything'
       await markExportFailed(db, exportId)

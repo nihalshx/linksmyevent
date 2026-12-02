@@ -29,6 +29,9 @@ export function registerCopyRoutes(app: Hono<AppEnv>) {
     const row = await getEventForUser(db, c.req.param('id'), user.id, 'viewer')
     if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
     if (row.role !== 'owner') return apiError(c, 403, 'forbidden', 'Only the page’s owner can copy it.')
+    // A page our team took down cannot come back under a new link.
+    if (row.event.status === 'taken_down')
+      return apiError(c, 403, 'taken_down', 'This page was taken down by our team, so it can’t be copied.')
     const parsed = CopyPageSchema.safeParse(await c.req.json().catch(() => null))
     if (!parsed.success)
       return apiError(c, 400, 'invalid', parsed.error.issues[0]?.message ?? 'Please check the form.')

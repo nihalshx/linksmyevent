@@ -278,6 +278,19 @@ describe('admin panel', () => {
     expect(unpublish.status).toBe(403)
     expect((await json(unpublish)).error.code).toBe('taken_down')
     expect((await json(await couple.post(`/v1/events/${eventId}/publish`))).error.code).toBe('taken_down')
+    // Nor is copying it to a new link, or a team member's plain "unpublish".
+    const copied = await couple.post(`/v1/events/${eventId}/copy`, {
+      occasion: 'wedding',
+      design: true,
+      guests: false,
+      photos: false,
+    })
+    expect(copied.status).toBe(403)
+    expect((await json(copied)).error.code).toBe('taken_down')
+    const staffUnpublish = await admin.post(`/v1/admin/events/${eventId}/unpublish`, { reason: 'tidy up' })
+    expect(staffUnpublish.status).toBe(409)
+    expect((await json(staffUnpublish)).error.code).toBe('taken_down')
+    expect((await json(await couple.post(`/v1/events/${eventId}/publish`))).error.code).toBe('taken_down')
     expect(await json(await admin.post(`/v1/admin/events/${eventId}/restore`))).toEqual({
       ok: true,
       live: true,

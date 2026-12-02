@@ -383,7 +383,12 @@ describe('migration 0018: functions only', () => {
     const user = await addUser('usr_festive')
     const workspaceId = await ensurePersonalWorkspace(db, { id: user, name: 'Priya Menon' })
     const event = await createEvent(db, { workspaceId, slug: 'old-festive-page', content: wedding })
-    await d1.prepare(`UPDATE events SET occasion = 'festive' WHERE id = ?`).bind(event.id).run()
+    await d1
+      .prepare(
+        `UPDATE events SET occasion = 'festive', draft_content = json_set(draft_content, '$.occasion', 'festive') WHERE id = ?`,
+      )
+      .bind(event.id)
+      .run()
     await d1
       .prepare(
         `INSERT INTO templates (id, slug, name, occasions, tags, created_at) VALUES (?, ?, ?, ?, '[]', ?)`,
@@ -394,6 +399,15 @@ describe('migration 0018: functions only', () => {
     for (const statement of sql.split('--> statement-breakpoint')) await d1.prepare(statement).run()
     const row = await d1.prepare(`SELECT occasion FROM events WHERE id = ?`).bind(event.id).first()
     expect(row!.occasion).toBe('other')
+    // The page's own content says the same, or the next save would bring the old word back.
+    const draft = await d1
+      .prepare(
+        `SELECT json_extract(draft_content, '$.occasion') AS o, draft_content FROM events WHERE id = ?`,
+      )
+      .bind(event.id)
+      .first()
+    expect(draft!.o).toBe('other')
+    expect(JSON.parse(draft!.draft_content as string).people).toEqual(wedding.people)
     const tpl = await d1.prepare(`SELECT occasions FROM templates WHERE id = 'tpl_old'`).first()
     expect(JSON.parse(tpl!.occasions as string)).toEqual(['wedding', 'other'])
   })

@@ -67,7 +67,7 @@ describe('api', () => {
 
 describe('what an error leaves in the logs', () => {
   it('never the bound values of a failed query', async () => {
-    const { errorLabel } = await import('../src/app')
+    const { errorLabel } = await import('../src/errors')
     const err = new Error('Failed query: insert into "guests" ("name") values (?)\nparams: Lakshmi Nair', {
       cause: new Error('D1_ERROR: database is locked'),
     })

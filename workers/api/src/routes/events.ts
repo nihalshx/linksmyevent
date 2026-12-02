@@ -19,6 +19,7 @@ import {
   type EventContent,
   isNewDesign,
   todayInIndia,
+  withCurrentOccasion,
 } from '@linksmyevent/content'
 import {
   DbError,
@@ -197,7 +198,7 @@ export async function eventView(
     updatedAt: e.updatedAt,
     url: eventUrl(env, e.slug),
     hasUnpublishedChanges: e.status === 'live' && e.publishedAt !== null && e.updatedAt > e.publishedAt,
-    content: e.draftContent,
+    content: withCurrentOccasion(e.draftContent),
   }
 }
 

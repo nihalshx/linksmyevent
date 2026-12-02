@@ -342,3 +342,11 @@ export function isValidTimeZone(tz: string): boolean {
     return false
   }
 }
+
+/**
+ * Content read without being parsed again (a stored draft, a published snapshot) may still say `festive`, an
+ * occasion we no longer have (owner, 3 Dec 2026). It is read as "something else", as the schema does.
+ */
+export function withCurrentOccasion<C extends { occasion: string }>(content: C): C {
+  return (content.occasion as string) === 'festive' ? { ...content, occasion: 'other' } : content
+}

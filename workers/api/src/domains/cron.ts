@@ -24,7 +24,9 @@ export async function checkPendingDomains(env: Env, deps: DomainDeps, now = Date
   for (const row of await domainsToCheck(createDb(env.DB), PER_RUN)) {
     try {
       const after = await checkDomain(env, deps, client, row, now)
-      if (after.status !== 'active' && now - new Date(row.createdAt).getTime() > STALE_MS) {
+      // Only an address that never went live is taken away: one that was live may just be renewing its lock.
+      const neverLive = !row.liveEmailAt
+      if (neverLive && after.status !== 'active' && now - new Date(row.createdAt).getTime() > STALE_MS) {
         await removeDomain(env, client, row)
         removed++
         continue

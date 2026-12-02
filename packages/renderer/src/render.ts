@@ -7,6 +7,7 @@ import {
   thankYouOf,
   visibleSections,
   wishesOn,
+  withCurrentOccasion,
   type EventContent,
   type EventFunction,
   type MediaRef,
@@ -352,7 +353,8 @@ export function renderSectionsAlone(
 
 export function renderEventPage({ bundle, content: stored, runtime }: RenderInput): string {
   // A design draws only the photos it has room for; the stored content keeps them all (Part 8d).
-  const content = fitToSpots(stored, bundle.manifest.photoSpots ?? DEFAULT_PHOTO_SPOTS)
+  // A snapshot published before festivals went still opens, as "something else".
+  const content = fitToSpots(withCurrentOccasion(stored), bundle.manifest.photoSpots ?? DEFAULT_PHOTO_SPOTS)
   // After the day the page says thank you; it wins over the save-the-date (Part 8).
   if (thankYouOf(content).on) return renderThankYou({ bundle, content, runtime })
   // A save-the-date shows only names, date and the couple's chosen parts, on the same link (Part 5).

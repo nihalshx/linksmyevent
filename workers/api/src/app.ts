@@ -8,7 +8,7 @@ import { registerAdminRoutes } from './admin/routes'
 import { AUTH_BASE_PATH, createAuth } from './auth'
 import { sendWithResend, type SendEmail } from './email'
 import type { Env } from './env'
-import { apiError } from './errors'
+import { apiError, errorLabel } from './errors'
 import { resolveMapsLink, type Fetcher } from './maps'
 import { registerErrorTunnel } from './ops'
 import { registerDomainRoutes } from './routes/domains'
@@ -189,12 +189,4 @@ export function createApp(deps: AppDeps = {}) {
   })
 
   return app
-}
-
-/** What an error is, safe for logs: its name and the database's own reason, never bound values. */
-export function errorLabel(err: unknown): string {
-  if (!(err instanceof Error)) return 'unknown'
-  const cause = err.cause instanceof Error ? err.cause.message : ''
-  const own = /^Failed query/i.test(err.message) ? '' : err.message.split('\n')[0]!.slice(0, 200)
-  return [err.name, own, cause.split('\n')[0]!.slice(0, 200)].filter(Boolean).join(': ')
 }

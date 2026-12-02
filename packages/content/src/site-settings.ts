@@ -96,7 +96,11 @@ export const ReviewSchema = z.object({
   pageUrl: url.nullable(),
   verified: z.boolean(),
   /** Optional details for the Reviews page (build roadmap Part 7): "Wedding · Kochi · Nov 2026". */
-  occasion: z.enum(REVIEW_OCCASIONS).optional(),
+  // A label we no longer use (festivals, owner 3 Dec 2026) is dropped; the review itself stays.
+  occasion: z.preprocess(
+    (v) => ((REVIEW_OCCASIONS as readonly unknown[]).includes(v) ? v : undefined),
+    z.enum(REVIEW_OCCASIONS).optional(),
+  ),
   city: z.string().trim().min(1).max(60).optional(),
   month: z
     .string()

@@ -427,6 +427,9 @@ export function registerAdminRoutes(
     const db = createDb(c.env.DB)
     const event = await getEventRow(db, c.req.param('id'))
     if (!event) return apiError(c, 404, 'not_found', 'No such page.')
+    // Unpublishing would let the couple publish again; only Restore lifts a takedown.
+    if (event.status === 'taken_down')
+      return apiError(c, 409, 'taken_down', 'This page is taken down. Use Restore to lift it.')
     const reason = reasonOf((await body(c)).reason)
     if (!reason) return apiError(c, 400, 'reason_needed', 'Write why, for the audit log.')
     await removeSnapshot(c.env.KV, event.id, event.slug)

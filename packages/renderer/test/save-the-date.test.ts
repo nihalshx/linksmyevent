@@ -65,4 +65,10 @@ describe('the save-the-date', () => {
     expect(html).not.toContain('Save the date')
     expect(html).toContain('<section id="functions">')
   })
+
+  it('still opens for a page stored as a festival, an occasion we no longer have', () => {
+    const html = render(on({}, { occasion: 'festive' as never }))
+    expect(html).toContain('Priya &amp; Rahul')
+    expect(html).not.toContain('undefined')
+  })
 })

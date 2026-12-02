@@ -74,6 +74,36 @@ describe('checkPendingDomains', () => {
     expect(left).toEqual(['www.devi.in', 'www.meera.in'])
   })
 
+  it('never takes away an address that has been live, however long it has been unwell', async () => {
+    const db = createDb(api.env.DB)
+    const owner = await api.signIn('cron@example.com')
+    const res = await owner.post('/v1/events', {
+      occasion: 'wedding',
+      primary: 'Latha',
+      mainDate: '2027-03-01',
+    })
+    const eventId = ((await res.json()) as { event: { id: string } }).event.id
+    const row = await insertDomain(db, { eventId, hostname: 'www.latha.in', cfHostnameId: 'cf_latha' })
+    await api.d1
+      .prepare('UPDATE domains SET live_email_at = ? WHERE id = ?')
+      .bind(new Date().toISOString(), row.id)
+      .run()
+    const deleted: string[] = []
+    const renewing = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === 'DELETE') deleted.push(String(input).split('/').pop()!)
+      return Response.json({
+        success: true,
+        errors: [],
+        result: { id: 'x', status: 'active', ssl: { status: 'pending_validation' } },
+      })
+    }) as typeof fetch
+    const in9Days = Date.now() + 9 * 24 * 60 * 60 * 1000
+    const result = await checkPendingDomains(api.env, { fetch: renewing, sendEmail: async () => {} }, in9Days)
+    expect(result.removed).toBe(0)
+    expect(deleted).toEqual([])
+    expect((await db.query.domains.findMany()).map((d) => d.hostname)).toContain('www.latha.in')
+  })
+
   it('without the token, checks nothing', async () => {
     delete api.env.CF_SAAS_TOKEN
     expect(await checkPendingDomains(api.env, { fetch: cfFetch, sendEmail: async () => {} })).toEqual({
