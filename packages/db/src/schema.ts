@@ -525,3 +525,27 @@ export const offers = sqliteTable('offers', {
   createdBy: text('created_by').notNull(),
   updatedAt: updatedAt(),
 })
+
+// ---------------------------------------------------------------- blog (build roadmap Part 7)
+
+export const ARTICLE_STATUSES = ['draft', 'published'] as const
+export type ArticleStatus = (typeof ARTICLE_STATUSES)[number]
+
+/** Articles for the "Ideas" pages. Staff write them in admin; publishing copies them to KV for the site. */
+export const articles = sqliteTable('articles', {
+  id: text('id').primaryKey(),
+  slug: text('slug').notNull().unique(),
+  title: text('title').notNull(),
+  topic: text('topic').notNull(),
+  /** The article in the small Markdown subset `articleHtml` draws (packages/content/src/article.ts). */
+  body: text('body').notNull(),
+  seoTitle: text('seo_title').notNull().default(''),
+  seoDescription: text('seo_description').notNull().default(''),
+  coverMediaId: text('cover_media_id'),
+  status: text('status', { enum: ARTICLE_STATUSES }).notNull().default('draft'),
+  publishedAt: isoTime('published_at'),
+  /** The staff member who started it. */
+  createdBy: text('created_by').notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+})

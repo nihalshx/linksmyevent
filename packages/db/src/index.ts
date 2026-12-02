@@ -5,6 +5,7 @@ export * from './queries'
 export * from './app-queries'
 export * from './admin-queries'
 export * from './team-queries'
+export * from './blog-queries'
 export { schema }
 
 export function createDb(d1: D1Database) {
