@@ -174,10 +174,34 @@ export function helperInviteEmail(
 /** A reply from the support inbox (build roadmap Part 7): the staff member's words, with reply-to hello@. */
 export function supportReplyEmail(to: string, name: string, subject: string, body: string): Email {
   const first = name.trim().split(/\s+/)[0] ?? ''
-  const email = noteEmail(
-    to,
-    `Re: ${subject || 'Your message to Linksmyevent'}`,
-    [first ? `Thank you for writing to us, ${first}.` : 'Thank you for writing to us.', ...body.split(/\n{2,}/)],
-  )
+  const email = noteEmail(to, `Re: ${subject || 'Your message to Linksmyevent'}`, [
+    first ? `Thank you for writing to us, ${first}.` : 'Thank you for writing to us.',
+    ...body.split(/\n{2,}/),
+  ])
   return { ...email, replyTo: 'hello@linksmyevent.com' }
+}
+
+/** "Download everything" is ready (build roadmap Part 7). The ZIP stays behind sign-in, never in an email. */
+export function exportReadyEmail(to: string, url: string): Email {
+  return noteEmail(
+    to,
+    'Your download is ready',
+    [
+      'The download you asked for is ready: your pages, guest lists, replies and photos in one ZIP file.',
+      'Open Your data in your account to download it. It stays there for 7 days, and only you can open it when you’re signed in.',
+    ],
+    [{ label: 'Open Your data', url }],
+  )
+}
+
+export function exportFailedEmail(to: string, url: string): Email {
+  return noteEmail(
+    to,
+    'We couldn’t prepare your download',
+    [
+      'We tried a few times but couldn’t prepare the download you asked for. Nothing on your pages was changed.',
+      'Please try again from Your data in your account. If it keeps happening, reply to this email and we’ll help.',
+    ],
+    [{ label: 'Open Your data', url }],
+  )
 }

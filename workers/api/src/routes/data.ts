@@ -1,0 +1,82 @@
+import { countRecentExports, createDb, createExport, getExport, latestExport } from '@linksmyevent/db'
+import type { schema } from '@linksmyevent/db'
+import type { Hono } from 'hono'
+import type { AppEnv } from '../app'
+import { apiError } from '../errors'
+
+/**
+ * Your data (build roadmap Part 7, board YourData): ask for a download of everything, see how it's going, and
+ * download it behind sign-in. One at a time, three a day; each is kept 7 days.
+ */
+const HOUR = 60 * 60 * 1000
+const DAY = 24 * HOUR
+/** A job still "preparing" after an hour has died (the queue gave up): it shows as failed. */
+const STALE = HOUR
+const PER_DAY = 3
+
+type Row = typeof schema.dataExports.$inferSelect
+export type ExportStatusView = 'preparing' | 'ready' | 'failed' | 'expired'
+
+function view(row: Row, now: Date) {
+  const status: ExportStatusView =
+    row.status === 'preparing' && now.getTime() - row.createdAt.getTime() > STALE
+      ? 'failed'
+      : row.status === 'ready' && (!row.r2Key || (row.expiresAt && row.expiresAt <= now))
+        ? 'expired'
+        : row.status
+  return {
+    id: row.id,
+    status,
+    createdAt: row.createdAt.toISOString(),
+    readyAt: row.readyAt?.toISOString() ?? null,
+    expiresAt: row.expiresAt?.toISOString() ?? null,
+  }
+}
+
+export function registerDataRoutes(app: Hono<AppEnv>) {
+  app.post('/v1/me/exports', async (c) => {
+    const db = createDb(c.env.DB)
+    const user = c.get('user')
+    const now = new Date()
+    const latest = await latestExport(db, user.id)
+    if (latest && view(latest, now).status === 'preparing') return c.json({ export: view(latest, now) }, 202)
+    const count = await countRecentExports(
+      db,
+      user.id,
+      new Date(now.getTime() - DAY),
+      new Date(now.getTime() - STALE),
+    )
+    if (count >= PER_DAY)
+      return apiError(c, 429, 'too_many', 'You can prepare 3 downloads a day. Please try again tomorrow.')
+    if (!c.env.EXPORTS) return apiError(c, 503, 'unavailable', 'Downloads aren’t switched on here yet.')
+    const row = await createExport(db, user.id)
+    await c.env.EXPORTS.send({ exportId: row.id })
+    return c.json({ export: view(row, now) }, 202)
+  })
+
+  app.get('/v1/me/exports', async (c) => {
+    const row = await latestExport(createDb(c.env.DB), c.get('user').id)
+    return c.json({ export: row ? view(row, new Date()) : null })
+  })
+
+  app.get('/v1/me/exports/:id/download', async (c) => {
+    const row = await getExport(createDb(c.env.DB), c.req.param('id'))
+    // Someone else's download is "not found", never "not yours".
+    if (!row || row.userId !== c.get('user').id)
+      return apiError(c, 404, 'not_found', 'We could not find that download.')
+    const status = view(row, new Date()).status
+    if (status === 'expired')
+      return apiError(c, 410, 'expired', 'This download has expired. Prepare a new one.')
+    if (status !== 'ready') return apiError(c, 409, 'not_ready', 'This download isn’t ready yet.')
+    const file = await c.env.MEDIA.get(row.r2Key!)
+    if (!file) return apiError(c, 410, 'expired', 'This download has expired. Prepare a new one.')
+    return new Response(file.body, {
+      headers: {
+        'Content-Type': 'application/zip',
+        'Content-Disposition': 'attachment; filename="linksmyevent-data.zip"',
+        'Content-Length': String(file.size),
+        'Cache-Control': 'private, no-store',
+      },
+    })
+  })
+}

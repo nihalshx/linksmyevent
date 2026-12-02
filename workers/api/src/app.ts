@@ -25,6 +25,7 @@ import { registerPublicReport } from './routes/public-report'
 import { registerPublicRsvp } from './routes/public-rsvp'
 import { registerStatsRoutes } from './routes/stats'
 import { registerAccountSupport, registerPublicSupport } from './routes/support'
+import { registerDataRoutes } from './routes/data'
 import { verifyTurnstile, type VerifyTurnstile } from './turnstile'
 
 const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
@@ -143,6 +144,7 @@ export function createApp(deps: AppDeps = {}) {
   registerDomainRoutes(app, { fetch: deps.hostnamesFetch ?? fetch, sendEmail })
   registerHelperRoutes(app, { sendEmail })
   registerAccountSupport(app)
+  registerDataRoutes(app)
   registerFeedbackRoutes(app)
   registerMediaRoutes(app)
 

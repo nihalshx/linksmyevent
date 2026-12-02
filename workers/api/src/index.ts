@@ -2,16 +2,25 @@ import * as Sentry from '@sentry/cloudflare'
 import { workerSentryOptions } from '@linksmyevent/monitoring'
 import { createApp } from './app'
 import { checkPendingDomains, DOMAIN_CRON } from './domains/cron'
+import { handleExportBatch, type ExportMessage } from './data/export'
 import { sendWithResend } from './email'
 import type { Env } from './env'
-import { BACKUP_CRON, nightlyBackup } from './ops'
+import { BACKUP_CRON, cleanExports, nightlyBackup } from './ops'
 
 const app = createApp()
 
 export default Sentry.withSentry((env: Env) => workerSentryOptions(env, 'api'), {
   fetch: (request, env, ctx) => app.fetch(request, env, ctx),
   async scheduled(controller, env) {
-    if (controller.cron === BACKUP_CRON) await nightlyBackup(env)
+    if (controller.cron === BACKUP_CRON) {
+      // Both run; a failure of either is thrown afterwards, so Sentry hears about it.
+      const results = await Promise.allSettled([nightlyBackup(env), cleanExports(env)])
+      for (const r of results) if (r.status === 'rejected') throw r.reason
+    }
     if (controller.cron === DOMAIN_CRON) await checkPendingDomains(env, { fetch, sendEmail: sendWithResend })
+  },
+  // "Download everything" jobs (build roadmap Part 7).
+  async queue(batch, env) {
+    await handleExportBatch(batch as MessageBatch<ExportMessage>, env, { sendEmail: sendWithResend })
   },
 } satisfies ExportedHandler<Env>)

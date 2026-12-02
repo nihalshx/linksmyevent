@@ -80,6 +80,17 @@ namespace_id = "1004"
 simple = { limit = 5, period = 60 }
 
 # ---------- staging ----------
+# "Download everything" (build roadmap Part 7): the API sends a job and builds the ZIP in the background.
+# One job at a time; the first try and two retries, then the person is told it failed (src/data/export.ts).
+[[queues.producers]]
+binding = "EXPORTS"
+queue = "lme-exports-dev"
+
+[[queues.consumers]]
+queue = "lme-exports-dev"
+max_batch_size = 1
+max_retries = 2
+
 [env.staging]
 name = "lme-api-staging"
 routes = [{ pattern = "api.staging.linksmyevent.com", custom_domain = true }]
@@ -138,6 +149,17 @@ bucket_name = "lme-backups-staging"
 name = "ERRORS_LIMITER"
 namespace_id = "1002"
 simple = { limit = 30, period = 60 }
+
+# "Download everything" (build roadmap Part 7): the API sends a job and builds the ZIP in the background.
+# One job at a time; the first try and two retries, then the person is told it failed (src/data/export.ts).
+[[env.staging.queues.producers]]
+binding = "EXPORTS"
+queue = "lme-exports-staging"
+
+[[env.staging.queues.consumers]]
+queue = "lme-exports-staging"
+max_batch_size = 1
+max_retries = 2
 
 [env.staging.version_metadata]
 binding = "CF_VERSION_METADATA"
@@ -201,6 +223,17 @@ bucket_name = "lme-backups"
 name = "ERRORS_LIMITER"
 namespace_id = "1002"
 simple = { limit = 30, period = 60 }
+
+# "Download everything" (build roadmap Part 7): the API sends a job and builds the ZIP in the background.
+# One job at a time; the first try and two retries, then the person is told it failed (src/data/export.ts).
+[[env.production.queues.producers]]
+binding = "EXPORTS"
+queue = "lme-exports"
+
+[[env.production.queues.consumers]]
+queue = "lme-exports"
+max_batch_size = 1
+max_retries = 2
 
 [env.production.version_metadata]
 binding = "CF_VERSION_METADATA"

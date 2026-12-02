@@ -1,0 +1,207 @@
+import {
+  createDb,
+  exportData,
+  exportOwnerEmail,
+  getExport,
+  markExportFailed,
+  markExportReady,
+  type ExportData,
+} from '@linksmyevent/db'
+import { accountLink, exportFailedEmail, exportReadyEmail, type SendEmail } from '../email'
+import type { Env } from '../env'
+import { eventUrl } from '../routes/events'
+import { partSink, ZipWriter } from './zip'
+
+/**
+ * "Download everything" (build roadmap Part 7): a queue job puts one ZIP in R2 with every page the person owns,
+ * its guest list, replies and photos, then emails them to come and download it. Nothing of it is logged.
+ */
+export interface ExportMessage {
+  exportId: string
+}
+
+/** The first try and two retries (wrangler.toml: max_retries = 2). */
+export const EXPORT_ATTEMPTS = 3
+export const exportKey = (userId: string, exportId: string) => `exports/${userId}/${exportId}.zip`
+const YOUR_DATA = '/more/data'
+
+// A cell that starts like a formula would run in Excel; a phone number (+91 98765 43210) is left alone.
+const FORMULA = /^[=+\-@\t\r]/
+const PHONE_LIKE = /^[+-]?[\d\s()-]+$/
+function cell(value: unknown): string {
+  let s = value === null || value === undefined ? '' : String(value)
+  if (FORMULA.test(s) && !PHONE_LIKE.test(s)) s = `'${s}`
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+}
+
+/** RFC 4180 CSV with a UTF-8 mark first, so Excel shows Malayalam and Tamil names correctly. */
+export function toCsv(rows: unknown[][]): string {
+  return `\uFEFF${rows.map((r) => r.map(cell).join(',')).join('\r\n')}\r\n`
+}
+
+type Page = ExportData['pages'][number]
+
+const GUEST_STATUS = { waiting: 'Waiting', coming: 'Coming', not_coming: 'Not coming', maybe: 'Maybe' }
+const COMING = { yes: 'Yes', no: 'No', maybe: 'Maybe' }
+
+function guestsCsv(page: Page) {
+  return toCsv([
+    ['Name', 'Phone', 'Group', 'People invited', 'Notes', 'Reply'],
+    ...page.guests.map((g) => [g.name, g.phone, g.group, g.partySize, g.notes, GUEST_STATUS[g.status]]),
+  ])
+}
+
+/** "2026-12-02 18:45" in the page's time zone. */
+function localTime(date: Date, timeZone: string) {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(date)
+      .map((x) => [x.type, x.value]),
+  )
+  return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`
+}
+
+function repliesCsv(page: Page) {
+  const content = page.event.draftContent
+  const names = new Map(content.functions.map((f) => [f.id, f.name]))
+  return toCsv([
+    ['Name', 'Phone', 'Coming', 'People coming', 'Food', 'Message', 'Answers', 'Date'],
+    ...page.replies.map((r) => [
+      r.name,
+      r.phone,
+      COMING[r.attending],
+      r.attending === 'no' ? 0 : r.guestCount,
+      r.food,
+      r.message,
+      r.functions
+        .map((a) => {
+          const name = names.get(a.functionId) ?? 'A function'
+          return a.attending ? `${name}: coming (${a.count})` : `${name}: not coming`
+        })
+        .join('; '),
+      localTime(r.updatedAt, content.timeZone ?? 'Asia/Kolkata'),
+    ]),
+  ])
+}
+
+function readme(data: ExportData, now: Date) {
+  const day = new Intl.DateTimeFormat('en-IN', { dateStyle: 'long', timeZone: 'Asia/Kolkata' }).format(now)
+  const lines = ['Your Linksmyevent data', '', `Prepared on ${day} for ${data.user.email}.`, '']
+  if (data.pages.length === 0)
+    lines.push('You don’t have any pages of your own yet, so there is nothing else in here.')
+  else
+    lines.push(
+      'For each of your pages, in pages/<your link name>/:',
+      '- page.json: everything on your page (words, functions, places, settings), as data.',
+      '- guests.csv: your guest list. It opens in Excel or Google Sheets.',
+      '- replies.csv: every reply from your guests.',
+      '- photos/: your photos.',
+    )
+  lines.push(
+    '',
+    'Pages you help with belong to the couple who made them, so they are not in here.',
+    'Guest names and phone numbers are personal details: keep this file safe and share it only with people you trust.',
+    '',
+    'Questions? Write to hello@linksmyevent.com.',
+  )
+  return lines.join('\r\n')
+}
+
+const text = (s: string) => new TextEncoder().encode(s)
+
+/**
+ * Builds the ZIP for one export into R2 and marks it ready. Returns who to tell, or null when there is
+ * nothing to do (already done, or the account is gone). Throws when it fails, so the queue tries again.
+ */
+export async function buildExport(env: Env, exportId: string, now = new Date()) {
+  const db = createDb(env.DB)
+  const row = await getExport(db, exportId)
+  if (!row || row.status !== 'preparing') return null
+  const data = await exportData(db, row.userId)
+  if (!data) {
+    await markExportFailed(db, exportId)
+    return null
+  }
+  const key = exportKey(row.userId, row.id)
+  const upload = await env.MEDIA.createMultipartUpload(key, {
+    httpMetadata: { contentType: 'application/zip' },
+  })
+  try {
+    const sink = partSink(upload)
+    const zip = new ZipWriter((chunk) => sink.write(chunk), now)
+    await zip.add('README.txt', text(readme(data, now)))
+    for (const page of data.pages) {
+      const base = `pages/${page.event.slug}`
+      const { event } = page
+      const json = {
+        title: event.title,
+        occasion: event.occasion,
+        status: event.status,
+        link: eventUrl(env, event.slug),
+        content: event.draftContent,
+      }
+      await zip.add(`${base}/page.json`, text(JSON.stringify(json, null, 2)))
+      await zip.add(`${base}/guests.csv`, text(guestsCsv(page)))
+      await zip.add(`${base}/replies.csv`, text(repliesCsv(page)))
+      let n = 0
+      for (const m of page.media) {
+        const photo = await env.MEDIA.get(`${m.r2Key}/1600.webp`)
+        if (!photo) continue
+        n++
+        await zip.add(`${base}/photos/${String(n).padStart(3, '0')}.webp`, photo.body)
+      }
+    }
+    await zip.finish()
+    await upload.complete(await sink.close())
+  } catch (error) {
+    await upload.abort().catch(() => {})
+    throw error
+  }
+  await markExportReady(db, exportId, key, now)
+  return { email: data.user.email }
+}
+
+/** The queue consumer. Only export ids are ever logged. */
+export async function handleExportBatch(
+  batch: MessageBatch<ExportMessage>,
+  env: Env,
+  deps: { sendEmail: SendEmail },
+) {
+  const link = accountLink(env, YOUR_DATA)
+  for (const msg of batch.messages) {
+    const { exportId } = msg.body
+    let done: Awaited<ReturnType<typeof buildExport>>
+    try {
+      done = await buildExport(env, exportId)
+    } catch (error) {
+      if (msg.attempts < EXPORT_ATTEMPTS) {
+        console.log('export_retry', exportId, msg.attempts)
+        msg.retry()
+        continue
+      }
+      console.error('export_failed', exportId, error instanceof Error ? error.message : 'unknown')
+      const db = createDb(env.DB)
+      await markExportFailed(db, exportId)
+      const email = await exportOwnerEmail(db, exportId)
+      if (email)
+        await deps
+          .sendEmail(env, exportFailedEmail(email, link))
+          .catch(() => console.log('export_email_failed', exportId))
+      msg.ack()
+      continue
+    }
+    if (done)
+      await deps
+        .sendEmail(env, exportReadyEmail(done.email, link))
+        .catch(() => console.log('export_email_failed', exportId))
+    msg.ack()
+  }
+}

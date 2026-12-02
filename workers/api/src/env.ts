@@ -37,6 +37,8 @@ export interface Env {
   MEDIA: R2Bucket
   /** Nightly database backups (task 1.24). Separate from photos: different access, kept 30 days. */
   BACKUPS?: R2Bucket
+  /** "Download everything" jobs (build roadmap Part 7): the API sends and consumes them. */
+  EXPORTS?: Queue<{ exportId: string }>
 
   // ---- secrets (wrangler secret put / .dev.vars) ----
   BETTER_AUTH_SECRET: string

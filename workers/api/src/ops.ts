@@ -1,5 +1,12 @@
 import { handleTunnelRequest } from '@sentry/cloudflare'
-import { backupDatabase, pruneBackups, type BackupResult } from '@linksmyevent/db'
+import {
+  backupDatabase,
+  clearExportFile,
+  createDb,
+  expiredExports,
+  pruneBackups,
+  type BackupResult,
+} from '@linksmyevent/db'
 import type { Hono } from 'hono'
 import type { AppEnv } from './app'
 import type { Env } from './env'
@@ -40,6 +47,18 @@ export async function nightlyBackup(env: Env, now = new Date()): Promise<BackupS
     await env.KV.put(OPS_KEYS.backup, JSON.stringify(status))
     throw error
   }
+}
+
+/** "Download everything" ZIPs are kept 7 days (build roadmap Part 7): the nightly job removes older ones. */
+export async function cleanExports(env: Env, now = new Date()): Promise<number> {
+  const db = createDb(env.DB)
+  const rows = await expiredExports(db, now)
+  for (const row of rows) {
+    await env.MEDIA.delete(row.r2Key!)
+    await clearExportFile(db, row.id)
+  }
+  if (rows.length) console.log('exports_removed', rows.length)
+  return rows.length
 }
 
 /**

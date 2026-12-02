@@ -593,3 +593,28 @@ export const supportReplies = sqliteTable('support_replies', {
   body: text('body').notNull(),
   createdAt: createdAt(),
 })
+
+// ---------------------------------------------------------------- your data (build roadmap Part 7)
+
+export const EXPORT_STATUSES = ['preparing', 'ready', 'failed'] as const
+export type ExportStatus = (typeof EXPORT_STATUSES)[number]
+
+/**
+ * "Download everything": one ZIP per request, built by a queue job into R2 at exports/<userId>/<id>.zip and
+ * kept 7 days. The row keeps only ids and times; the nightly clean-up removes the ZIP and clears r2Key.
+ */
+export const dataExports = sqliteTable(
+  'exports',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    status: text('status', { enum: EXPORT_STATUSES }).notNull().default('preparing'),
+    r2Key: text('r2_key'),
+    createdAt: createdAt(),
+    readyAt: isoTime('ready_at'),
+    expiresAt: isoTime('expires_at'),
+  },
+  (t) => [index('exports_user_idx').on(t.userId, t.createdAt)],
+)
