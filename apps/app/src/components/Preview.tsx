@@ -17,7 +17,6 @@ export function Preview({
   content: EventContent
   defaultMode?: 'phone' | 'computer'
 }) {
-  const [mode, setMode] = useState(defaultMode)
   const html = useQuery({
     queryKey: ['preview', eventId, JSON.stringify(content)],
     queryFn: () => api<string>(`/v1/events/${eventId}/preview`, { method: 'POST', json: { content } }),
@@ -25,30 +24,57 @@ export function Preview({
     placeholderData: (prev) => prev,
   })
   return (
+    <PreviewFrame
+      html={html.data}
+      error={html.error}
+      retry={() => void html.refetch()}
+      defaultMode={defaultMode}
+    />
+  )
+}
+
+/** The phone or computer frame around a rendered page (the editor's preview and the make page's). */
+export function PreviewFrame({
+  html,
+  error,
+  retry,
+  defaultMode = 'phone',
+  showModes = true,
+}: {
+  html: string | undefined
+  error: unknown
+  retry?: () => void
+  defaultMode?: 'phone' | 'computer'
+  showModes?: boolean
+}) {
+  const [mode, setMode] = useState(defaultMode)
+  return (
     <div className="preview">
-      <div className="row" role="group" aria-label="Preview size" style={{ justifyContent: 'center' }}>
-        <button
-          type="button"
-          className="chip"
-          aria-pressed={mode === 'phone'}
-          onClick={() => setMode('phone')}
-        >
-          <Icon name="phone" size={18} /> Phone
-        </button>
-        <button
-          type="button"
-          className="chip"
-          aria-pressed={mode === 'computer'}
-          onClick={() => setMode('computer')}
-        >
-          <Icon name="desktop" size={18} /> Computer
-        </button>
-      </div>
+      {showModes && (
+        <div className="row" role="group" aria-label="Preview size" style={{ justifyContent: 'center' }}>
+          <button
+            type="button"
+            className="chip"
+            aria-pressed={mode === 'phone'}
+            onClick={() => setMode('phone')}
+          >
+            <Icon name="phone" size={18} /> Phone
+          </button>
+          <button
+            type="button"
+            className="chip"
+            aria-pressed={mode === 'computer'}
+            onClick={() => setMode('computer')}
+          >
+            <Icon name="desktop" size={18} /> Computer
+          </button>
+        </div>
+      )}
       <div className={mode === 'phone' ? 'phone-frame' : 'wide-frame'}>
-        {html.error ? (
-          <ErrorState error={html.error} retry={() => html.refetch()} />
-        ) : html.data ? (
-          <iframe title="Preview of your page" srcDoc={html.data} sandbox="allow-scripts" />
+        {error ? (
+          <ErrorState error={error} retry={retry} />
+        ) : html ? (
+          <iframe title="Preview of your page" srcDoc={html} sandbox="allow-scripts" />
         ) : (
           <div className="skeleton" style={{ height: '100%' }} />
         )}

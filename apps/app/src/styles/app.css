@@ -2178,3 +2178,208 @@
     flex: 1;
   }
 }
+
+/* ---------- try first: make a page signed out (boards MakePage, MakePagePhone) ---------- */
+.make {
+  min-height: 100dvh;
+  background: var(--surface);
+}
+.make-top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid var(--line);
+}
+.make-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 8px 16px;
+  min-height: 60px;
+}
+.make-back-gap {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+.make-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.make-steps {
+  display: none;
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  gap: 4px;
+}
+.make-steps button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.make-steps button:disabled {
+  cursor: default;
+}
+.make-steps button[aria-current='step'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.make-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+.make-dot[data-done] {
+  background: var(--coming-ink);
+}
+.make-steps button[aria-current='step'] .make-dot {
+  background: var(--primary);
+}
+.make-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.make-saved {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--coming-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.make-live-top {
+  display: none;
+}
+.make-main {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+}
+.make-col {
+  display: grid;
+  gap: 14px;
+  max-width: 620px;
+  margin: 0 auto;
+}
+.make-count {
+  margin: 0;
+  font-size: 14px;
+}
+.make-card {
+  display: grid;
+  gap: 20px;
+  padding: 22px 18px;
+  border-radius: 26px;
+  background: var(--white);
+  box-shadow: var(--shadow-float);
+}
+.make-chips {
+  gap: 8px;
+}
+.make-chips .chip {
+  gap: 6px;
+}
+.make-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+.make-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.make-more {
+  justify-self: start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--primary);
+  font-weight: 600;
+}
+.make-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.make-nav .btn {
+  flex: 1;
+}
+.make-nav .btn-primary:only-child {
+  flex: 1;
+}
+.make-check:empty {
+  display: none;
+}
+.make-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.make-aside {
+  position: sticky;
+  top: 84px;
+  height: calc(100dvh - 110px);
+  min-height: 560px;
+}
+.make-aside .preview {
+  height: 100%;
+  /* No size buttons here, so the frame takes the whole column. */
+  grid-template-rows: minmax(0, 1fr);
+}
+@media (min-width: 720px) {
+  .make-card {
+    padding: 30px;
+    border-radius: 30px;
+  }
+  .make-nav .btn {
+    flex: 0 0 auto;
+    min-width: 140px;
+  }
+  .make-nav .btn-primary {
+    margin-left: auto;
+  }
+}
+@media (min-width: 1100px) {
+  .make-back {
+    display: none;
+  }
+  .make-steps {
+    display: flex;
+  }
+  .make-saved,
+  .make-live-top {
+    display: inline-flex;
+  }
+  .make-see {
+    display: none;
+  }
+  .make-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 620px;
+    gap: 40px;
+    align-items: start;
+    padding-top: 28px;
+  }
+  .make-col {
+    margin: 0;
+    max-width: none;
+  }
+}

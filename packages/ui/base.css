@@ -736,7 +736,13 @@ h3 {
 }
 .sheet-wide .sheet-inner {
   height: 100%;
-  grid-template-rows: auto 1fr;
+  /* Grip, heading, then the content takes the rest (computers have no grip). */
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+@media (min-width: 640px) {
+  .sheet-wide .sheet-inner {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
 }
 
 /* spinner / skeleton */

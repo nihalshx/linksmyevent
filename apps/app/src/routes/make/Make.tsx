@@ -1,0 +1,236 @@
+import { ApiError, Icon, Logo, Sheet } from '@linksmyevent/ui'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Navigate, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router'
+import { sortForOccasion } from '../../components/DesignPicker'
+import { PreviewFrame } from '../../components/Preview'
+import {
+  MAKE_STEPS,
+  loadDraft,
+  newDraft,
+  previewDraft,
+  readyDraft,
+  stepPath,
+  stepProblem,
+  storeDraft,
+  type DraftInProgress,
+  type MakeStep,
+} from '../../lib/draft'
+import { useDraftPreview, useMakeDesigns, useMakePass } from '../../lib/make-api'
+import { useMe } from '../../lib/queries'
+import { SITE_URL } from '../../lib/site'
+import { StepBody } from './steps'
+
+/**
+ * Try first (build roadmap Part 4; boards MakePage, MakePagePhone): a visitor makes their whole page here
+ * without an account. The draft stays in this browser; the preview is the real design, drawn by the API
+ * without storing anything. "Make my page live" asks them to sign in, then the draft becomes their page.
+ */
+export default function Make() {
+  return (
+    <Routes>
+      <Route path=":step?" element={<MakeSteps />} />
+    </Routes>
+  )
+}
+
+/** Computers get the preview beside the steps; phones open it with "See my page". */
+function useWide(query = '(min-width: 1100px)') {
+  const [wide, setWide] = useState(() => window.matchMedia(query).matches)
+  useEffect(() => {
+    const m = window.matchMedia(query)
+    const on = () => setWide(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [query])
+  return wide
+}
+
+function MakeSteps() {
+  const { step: param } = useParams()
+  const idx = param === undefined ? 0 : MAKE_STEPS.findIndex((s) => s.path === `/make/${param}`)
+  const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const me = useMe()
+  const wide = useWide()
+  const [draft, setDraft] = useState<DraftInProgress>(() => loadDraft() ?? newDraft())
+  const [saved, setSaved] = useState(false)
+  const [problem, setProblem] = useState<{ step: MakeStep; message: string } | null>(null)
+  const [seeing, setSeeing] = useState(false)
+  const update = (patch: Partial<DraftInProgress>) => setDraft((d) => ({ ...d, ...patch }))
+
+  useEffect(() => setSaved(storeDraft(draft)), [draft])
+
+  const designs = useMakeDesigns()
+  const sorted = useMemo(
+    () => (designs.data ? sortForOccasion(designs.data, draft.occasion) : []),
+    [designs.data, draft.occasion],
+  )
+
+  // "Use it" on the website (?design=), or a saved design that is gone or a colour it no longer offers.
+  const wanted = params.get('design')
+  useEffect(() => {
+    if (!designs.data) return
+    const picked = wanted ? designs.data.find((t) => t.id === wanted) : undefined
+    setDraft((d) => {
+      if (picked && d.look.templateId !== picked.id)
+        return { ...d, look: { templateId: picked.id, palette: picked.palettes[0]!.id } }
+      const current = designs.data.find((t) => t.id === d.look.templateId)
+      const fallback = sortForOccasion(designs.data, d.occasion)[0]
+      if (!current)
+        return fallback ? { ...d, look: { templateId: fallback.id, palette: fallback.palettes[0]!.id } } : d
+      if (!current.palettes.some((p) => p.id === d.look.palette))
+        return { ...d, look: { templateId: current.id, palette: current.palettes[0]!.id } }
+      return d
+    })
+    if (wanted) setParams({}, { replace: true })
+  }, [designs.data, wanted, setParams])
+
+  const box = useRef<HTMLDivElement>(null)
+  const { pass, problem: passProblem, renew } = useMakePass(box)
+  const shown = useMemo(() => previewDraft(draft), [draft])
+  const preview = useDraftPreview(shown, pass, renew)
+  // A refused pass is replaced quietly; other trouble shows only when there is no page to show.
+  const previewError =
+    preview.data || (preview.error instanceof ApiError && preview.error.status === 401) ? null : preview.error
+
+  if (idx < 0) return <Navigate to="/make" replace />
+  const current = MAKE_STEPS[idx]!
+  const last = idx === MAKE_STEPS.length - 1
+
+  function go(i: number) {
+    setProblem(null)
+    navigate(MAKE_STEPS[i]!.path)
+  }
+
+  function next() {
+    const message = stepProblem(current.id, draft)
+    if (message) return setProblem({ step: current.id, message })
+    go(idx + 1)
+  }
+
+  function goLive() {
+    const ready = readyDraft(draft)
+    if (!ready.ok) {
+      setProblem({ step: ready.step, message: ready.message })
+      if (ready.step !== current.id) navigate(stepPath(ready.step))
+      return
+    }
+    navigate(me.data ? '/make/live' : `/signin?next=${encodeURIComponent('/make/live')}`)
+  }
+
+  const frame = (modes: boolean) => (
+    <PreviewFrame
+      html={preview.data}
+      error={previewError}
+      retry={() => void preview.refetch()}
+      showModes={modes}
+    />
+  )
+
+  return (
+    <div className="make">
+      <header className="make-top">
+        <div className="make-bar">
+          {idx > 0 ? (
+            <button
+              type="button"
+              className="icon-btn make-back"
+              aria-label="Back"
+              onClick={() => go(idx - 1)}
+            >
+              <Icon name="back" />
+            </button>
+          ) : (
+            <span className="make-back make-back-gap" aria-hidden="true" />
+          )}
+          <a href={`${SITE_URL}/`} className="make-home" aria-label="Linksmyevent home">
+            <Logo size={28} wordmark />
+          </a>
+          <ol aria-label="Steps" className="make-steps">
+            {MAKE_STEPS.map((s, i) => (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  aria-current={i === idx ? 'step' : undefined}
+                  disabled={i > idx}
+                  onClick={() => go(i)}
+                >
+                  <span className="make-dot" data-done={i < idx ? '' : undefined} aria-hidden="true" />
+                  {s.name}
+                </button>
+              </li>
+            ))}
+          </ol>
+          <span className="make-actions">
+            {saved && (
+              <span className="make-saved">
+                <Icon name="check" size={16} /> Saved on this phone
+              </span>
+            )}
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm make-see"
+              onClick={() => setSeeing(true)}
+            >
+              See my page
+            </button>
+            <button type="button" className="btn btn-primary btn-sm make-live-top" onClick={goLive}>
+              Make my page live
+            </button>
+          </span>
+        </div>
+      </header>
+      <main className="make-main" id="main">
+        <section className="make-col" aria-labelledby="make-title">
+          <p className="muted make-count">
+            Step {idx + 1} of {MAKE_STEPS.length}
+          </p>
+          <div className="make-card" key={current.id}>
+            <StepBody
+              step={current.id}
+              draft={draft}
+              update={update}
+              designs={sorted}
+              designsLoading={designs.isLoading}
+            />
+            {problem?.step === current.id && (
+              <p className="error" role="alert">
+                {problem.message}
+              </p>
+            )}
+            <div className="make-nav">
+              {idx > 0 && (
+                <button type="button" className="btn btn-secondary" onClick={() => go(idx - 1)}>
+                  Back
+                </button>
+              )}
+              {last ? (
+                <button type="button" className="btn btn-primary" onClick={goLive}>
+                  Make my page live
+                </button>
+              ) : (
+                <button type="button" className="btn btn-primary" onClick={next}>
+                  Next
+                </button>
+              )}
+            </div>
+          </div>
+          <div ref={box} className="make-check" />
+          {passProblem && <p className="hint">{passProblem}</p>}
+          <p className="muted make-note">
+            Nothing is shared until you make it live. You can leave and come back; your page waits on this
+            phone or computer.
+          </p>
+        </section>
+        {wide && (
+          <aside className="make-aside" aria-label="Your page so far">
+            {frame(false)}
+          </aside>
+        )}
+      </main>
+      <Sheet open={seeing && !wide} title="Your page so far" onClose={() => setSeeing(false)} wide>
+        {frame(true)}
+      </Sheet>
+    </div>
+  )
+}

@@ -14,6 +14,8 @@ import './styles/app.css'
 
 // Screens load when first opened, so the first screen stays small.
 const Setup = lazy(() => import('./routes/setup/Setup'))
+// Try first: make a page without an account (plan 2026-12-02-try-first).
+const Make = lazy(() => import('./routes/make/Make'))
 const Guests = lazy(() => import('./routes/Guests'))
 const AddGuests = lazy(() => import('./routes/AddGuests'))
 const Headcount = lazy(() => import('./routes/Headcount'))
@@ -25,8 +27,8 @@ const More = lazy(() => import('./routes/More'))
 
 const page = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>
 
-// The website's "Start free" and "Use it" buttons link to /signup (?design=, ?plan=). Signing in
-// and signing up are the same screen, so send them there with the query kept.
+// Old links and the paid plans' buttons use /signup (?design=, ?plan=); "Start free" and "Use it" now go
+// to /make. Signing in and signing up are the same screen, so send /signup there with the query kept.
 function SignUp() {
   const { search } = useLocation()
   return <Navigate to={{ pathname: '/signin', search }} replace />
@@ -41,6 +43,7 @@ const router = createBrowserRouter(
         { path: '/signup', element: <SignUp /> },
         { path: '/signin', element: <SignIn /> },
         { path: '/signin/code', element: <SignInCode /> },
+        { path: '/make/*', element: page(<Make />) },
         {
           element: <RequireAuth />,
           children: [
