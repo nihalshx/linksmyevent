@@ -390,7 +390,14 @@ export const templateVersions = sqliteTable(
 
 // ---------------------------------------------------------------- admin and safety
 
-export const STAFF_ROLES = ['super_admin', 'support', 'designer', 'moderator', 'finance'] as const
+export const STAFF_ROLES = [
+  'super_admin',
+  'support',
+  'designer',
+  'lead_reviewer',
+  'moderator',
+  'finance',
+] as const
 export type StaffRole = (typeof STAFF_ROLES)[number]
 
 export const staff = sqliteTable('staff', {
@@ -631,4 +638,20 @@ export const deletedAccounts = sqliteTable('deleted_accounts', {
   guests: integer('guests').notNull(),
   replies: integer('replies').notNull(),
   photos: integer('photos').notNull(),
+})
+
+/**
+ * The studio's look draft for a design (build roadmap Part 8, board StudioEditor): one per design, always on
+ * the live version it was saved on. "Send for review" turns it into a new version and clears it.
+ */
+export const designLooks = sqliteTable('design_looks', {
+  templateId: text('template_id')
+    .primaryKey()
+    .references(() => templates.id, { onDelete: 'cascade' }),
+  baseVersion: text('base_version').notNull(),
+  look: json<Record<string, unknown>>()('look').notNull(),
+  report: json<Record<string, unknown>>()('report').notNull(),
+  /** Staff id. */
+  updatedBy: text('updated_by').notNull(),
+  updatedAt: updatedAt(),
 })

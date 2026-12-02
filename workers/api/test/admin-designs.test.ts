@@ -9,10 +9,12 @@ const json = async (res: Response) => (await res.json()) as any
 
 let api: Api
 let designer: Awaited<ReturnType<typeof staffClient>>
+let lead: Awaited<ReturnType<typeof staffClient>>
 
 beforeAll(async () => {
   api = await testApi()
   designer = await staffClient(api, 'designer@linksmyevent.com', 'designer')
+  lead = await staffClient(api, 'lead@linksmyevent.com', 'lead_reviewer')
 })
 afterAll(() => api.dispose())
 
@@ -26,19 +28,19 @@ describe('design details in admin', () => {
   })
 
   it('sets the New badge until a day, writes it down, and tells the website', async () => {
-    const res = await designer.patch('/v1/admin/templates/starter', { newUntil: '2027-01-31' })
+    const res = await lead.patch('/v1/admin/templates/starter', { newUntil: '2027-01-31' })
     expect(res.status).toBe(200)
     const audit = await api.db.select().from(schema.auditLog).all()
     expect(audit.at(-1)).toMatchObject({ action: 'template.new_until', targetId: 'starter' })
     const meta = JSON.parse((await api.kv.get('site:designs'))!)
     expect(meta.starter).toMatchObject({ newUntil: '2027-01-31' })
     expect(meta.starter.shows).toEqual(expect.arrayContaining(['Countdown']))
-    expect((await designer.patch('/v1/admin/templates/starter', { newUntil: null })).status).toBe(200)
+    expect((await lead.patch('/v1/admin/templates/starter', { newUntil: null })).status).toBe(200)
     expect(JSON.parse((await api.kv.get('site:designs'))!).starter.newUntil).toBeNull()
   })
 
   it('refuses a date that isn’t one, and staff without design rights', async () => {
-    const bad = await designer.patch('/v1/admin/templates/starter', { newUntil: '31-01-2027' })
+    const bad = await lead.patch('/v1/admin/templates/starter', { newUntil: '31-01-2027' })
     expect(bad.status).toBe(400)
     expect((await json(bad)).error.code).toBe('invalid')
     const support = await staffClient(api, 'support@linksmyevent.com', 'support')
@@ -48,7 +50,7 @@ describe('design details in admin', () => {
 
 describe('designs for couples', () => {
   it('say what each shows and whether it is new', async () => {
-    await designer.patch('/v1/admin/templates/starter', { newUntil: '2999-12-31' })
+    await lead.patch('/v1/admin/templates/starter', { newUntil: '2999-12-31' })
     const couple = await api.signIn('anu@example.com')
     const { templates } = await json(await couple.get('/v1/templates'))
     const simple = templates.find((t: { id: string }) => t.id === 'starter')

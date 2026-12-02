@@ -60,10 +60,11 @@ function designZip(
 
 let api: Api
 let designer: Client
+let lead: Client
 let moderator: Client
 
 /** A staff member signed in to admin with 2-step login done. */
-async function staff(email: string, role: 'designer' | 'moderator', id: string) {
+async function staff(email: string, role: 'designer' | 'lead_reviewer' | 'moderator', id: string) {
   const client = await api.signIn(email, ADMIN)
   const me = (await api.db.select().from(schema.users).all()).find((u) => u.email === email)!
   await api.db.insert(schema.staff).values({ id, userId: me.id, role })
@@ -81,6 +82,8 @@ const upload = (client: Client, zip: Uint8Array, name = 'garden.zip') => {
 beforeAll(async () => {
   api = await testApi()
   designer = await staff('designer@linksmyevent.com', 'designer', 'stf_designer001')
+  // Publishing and design details are for lead reviewers (build roadmap Part 8, board StudioTeam).
+  lead = await staff('lead@linksmyevent.com', 'lead_reviewer', 'stf_leadrevw001')
   moderator = await staff('moderator@linksmyevent.com', 'moderator', 'stf_moderat001')
 })
 afterAll(() => api.dispose())
@@ -147,7 +150,7 @@ describe('design uploads in admin', () => {
   })
 
   it('never replaces a live version', async () => {
-    expect((await designer.post('/v1/admin/templates/garden/publish', { version: '0.1.0' })).status).toBe(200)
+    expect((await lead.post('/v1/admin/templates/garden/publish', { version: '0.1.0' })).status).toBe(200)
     const res = await upload(designer, designZip())
     expect(res.status).toBe(409)
     expect((await json(res)).error.message).toContain("is live on couples' pages")
@@ -190,7 +193,7 @@ describe('design uploads in admin', () => {
   })
 
   it('corrects a design’s name and occasions, and logs it', async () => {
-    const res = await designer.patch('/v1/admin/templates/garden', {
+    const res = await lead.patch('/v1/admin/templates/garden', {
       name: 'Garden party',
       occasions: ['birthday', 'other'],
     })
@@ -201,6 +204,6 @@ describe('design uploads in admin', () => {
       (a) => a.action === 'template.details',
     )
     expect(logged).toHaveLength(1)
-    expect((await designer.patch('/v1/admin/templates/garden', { occasions: ['party'] })).status).toBe(400)
+    expect((await lead.patch('/v1/admin/templates/garden', { occasions: ['party'] })).status).toBe(400)
   })
 })

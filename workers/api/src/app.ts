@@ -1,4 +1,5 @@
 import { createDb, isSuspended, listUserWorkspaces } from '@linksmyevent/db'
+import type { schema } from '@linksmyevent/db'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { secureHeaders } from 'hono/secure-headers'
@@ -39,7 +40,7 @@ export interface SessionUser {
 
 export interface StaffContext {
   id: string
-  role: 'super_admin' | 'support' | 'designer' | 'moderator' | 'finance'
+  role: schema.StaffRole
 }
 
 export type AppEnv = {

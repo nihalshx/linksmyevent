@@ -85,6 +85,13 @@
       "when": 1796218495942,
       "tag": "0011_deleted_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1796221829226,
+      "tag": "0012_design_looks",
+      "breakpoints": true
     }
   ]
 }

@@ -58,6 +58,7 @@ import { OPS_KEYS } from '../ops'
 import { registerBlogRoutes } from './blog'
 import { registerAdminDomainRoutes } from './domains'
 import { registerAdminSupportRoutes } from './support'
+import { registerLookRoutes } from './looks'
 import { showsFor, writeDesignMeta } from '../designs'
 import { registerOfferRoutes } from './offers'
 import { registerSiteMediaRoutes } from './site-media'
@@ -67,7 +68,7 @@ type Role = StaffContext['role']
 
 /** Who may do what (phase 1: admin + moderation). Anything not listed is super_admin only. */
 const PERMISSIONS: Record<string, readonly Role[]> = {
-  'overview.read': ['super_admin', 'support', 'moderator', 'designer', 'finance'],
+  'overview.read': ['super_admin', 'support', 'moderator', 'designer', 'lead_reviewer', 'finance'],
   'users.read': ['super_admin', 'support', 'moderator'],
   'users.suspend': ['super_admin', 'support'],
   'users.view_as': ['super_admin', 'support'],
@@ -76,12 +77,16 @@ const PERMISSIONS: Record<string, readonly Role[]> = {
   'events.take_down': ['super_admin', 'moderator'],
   'events.restore': ['super_admin', 'moderator'],
   'events.transfer': ['super_admin', 'support'],
-  'templates.read': ['super_admin', 'designer'],
-  'templates.publish': ['super_admin', 'designer'],
+  // The design team (build roadmap Part 8, board StudioTeam): designers upload and edit looks; lead
+  // reviewers also publish.
+  'templates.read': ['super_admin', 'designer', 'lead_reviewer'],
+  'templates.upload': ['super_admin', 'designer', 'lead_reviewer'],
+  'templates.look': ['super_admin', 'designer', 'lead_reviewer'],
+  'templates.publish': ['super_admin', 'lead_reviewer'],
   'reports.read': ['super_admin', 'moderator', 'support'],
   'reports.action': ['super_admin', 'moderator'],
   'audit.read': ['super_admin'],
-  'feedback.read': ['super_admin', 'support', 'designer'],
+  'feedback.read': ['super_admin', 'support', 'designer', 'lead_reviewer'],
   'feedback.action': ['super_admin', 'support'],
   // The website, its media and offers (build roadmap Part 2)
   'site.edit': ['super_admin'],
@@ -567,7 +572,7 @@ export function registerAdminRoutes(
   // Spec 2026-11-29-studio-upload: the server runs checks 1-6 and 8; 7, 9 and 10 come from the designer's
   // own pnpm check (check-report.json in the zip). Nothing is saved unless all ten pass.
   app.post('/v1/admin/designs/upload', async (c) => {
-    const denied = guard('templates.publish')(c)
+    const denied = guard('templates.upload')(c)
     if (denied) return denied
     const form = await c.req.formData().catch(() => null)
     const file = form?.get('file')
@@ -764,5 +769,6 @@ export function registerAdminRoutes(
   registerOfferRoutes(app, { guard, audit })
   registerBlogRoutes(app, { guard, audit })
   registerAdminSupportRoutes(app, { guard, audit, sendEmail })
+  registerLookRoutes(app, { guard, audit })
   registerAdminDomainRoutes(app, { guard, audit, deps: { fetch: hostnamesFetch, sendEmail } })
 }

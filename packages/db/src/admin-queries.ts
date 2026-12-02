@@ -550,3 +550,36 @@ export async function setTemplateShows(db: DB, slug: string, version: string, sh
     .set({ shows, showsVersion: version })
     .where(eq(schema.templates.slug, slug))
 }
+
+// ---------------------------------------------------------------- the studio's looks (build roadmap Part 8)
+
+export async function getDesignLook(db: DB, templateId: string) {
+  return (
+    (await db.select().from(schema.designLooks).where(eq(schema.designLooks.templateId, templateId)).get()) ??
+    null
+  )
+}
+
+export async function saveDesignLook(
+  db: DB,
+  row: { templateId: string; baseVersion: string; look: unknown; report: unknown; updatedBy: string },
+) {
+  const values = { ...row, look: row.look as never, report: row.report as never, updatedAt: new Date() }
+  await db
+    .insert(schema.designLooks)
+    .values(values)
+    .onConflictDoUpdate({ target: schema.designLooks.templateId, set: values })
+}
+
+export async function deleteDesignLook(db: DB, templateId: string) {
+  await db.delete(schema.designLooks).where(eq(schema.designLooks.templateId, templateId))
+}
+
+/** Every uploaded version of a design with its stored check report. */
+export async function designVersions(db: DB, templateId: string) {
+  return db
+    .select({ version: schema.templateVersions.version, report: schema.templateVersions.checkReport })
+    .from(schema.templateVersions)
+    .where(eq(schema.templateVersions.templateId, templateId))
+    .all()
+}

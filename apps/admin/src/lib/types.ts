@@ -1,6 +1,6 @@
 /** Shapes returned by /v1/admin/* (workers/api/src/admin/routes.ts). Dates are ISO strings. */
 
-export type Role = 'super_admin' | 'support' | 'designer' | 'moderator' | 'finance'
+export type Role = 'super_admin' | 'support' | 'designer' | 'lead_reviewer' | 'moderator' | 'finance'
 export type Permission =
   | 'overview.read'
   | 'users.read'

@@ -386,7 +386,10 @@ describe('admin panel', () => {
     expect((await support.get('/v1/admin/audit')).status).toBe(403)
     const me = await json(await support.get('/v1/admin/me'))
     expect(me.can).toMatchObject({
-      'templates.publish': true,
+      'templates.upload': true,
+      'templates.look': true,
+      // Designers don't publish; lead reviewers do (build roadmap Part 8, board StudioTeam).
+      'templates.publish': false,
       'users.suspend': false,
       'events.take_down': false,
     })
