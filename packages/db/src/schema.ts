@@ -143,6 +143,32 @@ export const workspaceMembers = sqliteTable(
   (t) => [primaryKey({ columns: [t.workspaceId, t.userId] }), index('members_user_idx').on(t.userId)],
 )
 
+/** Helpers are invited by email (build roadmap Part 6). Only a SHA-256 of the one-time token is kept. */
+export const INVITE_ROLES = ['editor', 'viewer'] as const
+export type InviteRole = (typeof INVITE_ROLES)[number]
+
+export const invites = sqliteTable(
+  'invites',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
+    /** The page the invite was sent from: named in the email, opened after joining. */
+    eventId: text('event_id').notNull(),
+    /** Lower-case. */
+    email: text('email').notNull(),
+    role: text('role', { enum: INVITE_ROLES }).notNull(),
+    tokenHash: text('token_hash').notNull().unique(),
+    invitedBy: text('invited_by').notNull(),
+    sentAt: isoTime('sent_at').notNull(),
+    expiresAt: isoTime('expires_at').notNull(),
+    acceptedAt: isoTime('accepted_at'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('invites_workspace_idx').on(t.workspaceId)],
+)
+
 // ---------------------------------------------------------------- events
 
 export const EVENT_STATUSES = ['draft', 'live', 'unpublished', 'memory', 'taken_down'] as const
@@ -170,6 +196,30 @@ export const events = sqliteTable(
   },
   (t) => [index('events_workspace_idx').on(t.workspaceId)],
 )
+
+/**
+ * A couple's own web address (build roadmap Part 6): a Cloudflare for SaaS custom hostname. When it is
+ * active, KV host:<hostname> points at the event and the page server answers on it.
+ */
+export const DOMAIN_STATUSES = ['pending', 'active', 'failed'] as const
+export type DomainStatus = (typeof DOMAIN_STATUSES)[number]
+
+export const domains = sqliteTable('domains', {
+  id: text('id').primaryKey(),
+  eventId: text('event_id')
+    .notNull()
+    .unique()
+    .references(() => events.id, { onDelete: 'cascade' }),
+  hostname: text('hostname').notNull().unique(),
+  cfHostnameId: text('cf_hostname_id').notNull(),
+  status: text('status', { enum: DOMAIN_STATUSES }).notNull().default('pending'),
+  /** Plain words for the couple and support when the address needs help. */
+  lastError: text('last_error'),
+  lastCheckedAt: isoTime('last_checked_at'),
+  /** Set once, when the "is live" email is sent. */
+  liveEmailAt: isoTime('live_email_at'),
+  createdAt: createdAt(),
+})
 
 // ---------------------------------------------------------------- guests and RSVP
 

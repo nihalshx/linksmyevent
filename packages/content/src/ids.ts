@@ -22,6 +22,8 @@ export const ID_PREFIXES = [
   'fbk',
   'ssv',
   'ofr',
+  'dom',
+  'inv',
 ] as const
 export type IdPrefix = (typeof ID_PREFIXES)[number]
 
