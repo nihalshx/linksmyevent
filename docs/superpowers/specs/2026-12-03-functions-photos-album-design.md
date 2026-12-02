@@ -33,12 +33,17 @@ below). **Nothing here is built until the owner approves the designs.**
 
 | | Free | Plus | Pro |
 | --- | --- | --- | --- |
+| Price | ₹0 | yearly or monthly (sample) | yearly or monthly (sample) |
+| Open to guests | **30 days**, then paused (see 7) | while the plan runs | while the plan runs |
 | Live pages | 1 | 3 | 10 |
+| Designs | free designs | free and premium | free and premium |
 | Functions per page | 2 | unlimited | unlimited |
+| Maps, countdown, replies | yes | yes | yes |
 | Replies per page | **50** (was 100) | unlimited | unlimited |
 | Photos on the page | as many as the design has spots | same | same |
 | Photo album after the wedding | no | no | **10 GB per page, face search** |
-| Premium designs, own domain, password page, badge, helpers | unchanged | unchanged | unchanged |
+| Own domain, password page, badge, helpers | unchanged | unchanged | unchanged |
+| Built for you (our team makes the page) | add-on | add-on | add-on |
 
 The old photo storage (Free 100 photos, Plus 5 GB, Pro 25 GB) goes. Every limit is checked on the server
 (Part 9 enforces them all in one place).
@@ -77,6 +82,30 @@ The old photo storage (Free 100 photos, Plus 5 GB, Pro 25 GB) goes. Every limit 
   address is removed (today it only forwards). `api.` and the staff-only `admin.` and `studio.` stay.
 - Own domains (Plus, Pro) are unchanged.
 
+### 7. Free is open to guests for 30 days (GuestPaused, FreeEnding)
+
+- The 30 days count from the day the page first goes live, once per account (a new page does not restart them).
+- After that the page is **paused for guests**: they see the couple's names, the date and "This invitation is
+  paused", with no details. The couple and their helpers can still open and change it; nothing is lost.
+- The couple sees the days left on Home and gets an email 5 days and 1 day before. Choosing Plus (or Pro) reopens
+  the page at once.
+
+### 8. Built for you (BuiltForYou, BuiltForYouPhone, AdminBuilds, the pricing pages)
+
+- A paid add-on on any plan (₹1,499 once is a sample; the owner sets the price with the others in Part 9).
+- The couple, signed in, sends names, the occasion, functions with dates, times and places, a few lines, a design
+  choice ("Choose for us" allowed) and photos, then pays.
+- Our own staff (never an outside company; `CLAUDE.md`) build the page inside the couple's account. Admin gets a
+  "Built for you" queue: New, Building, With the couple, Done. Only the assigned staff member can open that
+  page, and every opening and change is in the audit log.
+- The couple gets an email when it is ready, checks it and asks for changes, then shares the link as usual.
+
+### 9. "Continue where you left off" (SaasHome2, SaasHome2Mobile)
+
+- When a visitor has a page saved on their phone or computer from "Make your page" (Part 4 keeps drafts on the
+  device), every website page shows a slim bar: "Your page for Anu & Rahul is saved. Continue where you left off."
+  Closing it hides it for that visit. Nothing about the draft is sent to the server for this.
+
 ## Approaches considered
 
 - **Face search:** an outside face service (better matching, selfie search, a new monthly bill, faces leave our
@@ -84,6 +113,10 @@ The old photo storage (Free 100 photos, Plus 5 GB, Pro 25 GB) goes. Every limit 
 - **Album storage:** 25 GB (old Pro) or **10 GB** (about 2,000 full-size photos, roughly ₹13 a month per Pro
   page in storage). Owner chose 10 GB.
 - **Page links:** `linksmyevent.com/name` or **`name.linksmyevent.com`**. Owner chose the subdomain.
+- **Free:** free forever (with the badge) or open for a while then paused. Owner chose **30 days**, free designs
+  only, 2 functions. After the 30 days: paused for guests (owner accepted the proposal; the competitor's "10 more
+  people can open it" was set aside as harder to explain).
+- **Built for you:** included in Pro, its own plan, or **a paid add-on on any plan**. Owner chose the add-on.
 
 ## Not doing
 

@@ -161,7 +161,7 @@ the payment section make last"). Ten parts, in order:
    **Part 8d (owner, 2–3 Dec 2026), waiting for the owner to approve its designs:** a light offer bar and footer,
    functions only (no festivals), Free gets 50 replies, photos follow the design on every plan, a Pro photo album
    after the wedding (10 GB, face search on the couple's device) that the page link opens, page links at
-   `name.linksmyevent.com` and no `app.` address. Spec `docs/superpowers/specs/2026-12-03-functions-photos-album-design.md`;
+   `name.linksmyevent.com` and no `app.` address; Free open to guests for 30 days (free designs, 2 functions), a paid "Built for you" add-on made by our own team, and a "continue where you left off" bar. Spec `docs/superpowers/specs/2026-12-03-functions-photos-album-design.md`;
    roadmap Part 8d; canvas boards AlbumBuilder, GuestAlbumPage, GuestAlbumDesk and the updated pricing, Photos,
    footer and offer-bar boards. **Next: Part 8d once approved, then Part 10, launch readiness; then Part 9,
    payments, last.**

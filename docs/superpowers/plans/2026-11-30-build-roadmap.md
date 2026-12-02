@@ -40,8 +40,9 @@ Every feature those phases listed is in a part below, unless the owner dropped i
   bar and light footer; **functions only**, no festivals; Free gets **50 replies**; on every plan a page holds only
   the photos its design has spots for; **Pro** gets a **photo album after the wedding** (10 GB, face search done on
   the couple's own device, tap a face, no selfie search) that the page's own link opens; pages live at
-  **`name.linksmyevent.com`** and `app.linksmyevent.com` goes. Part 8d builds this once the owner approves its
-  designs.
+  **`name.linksmyevent.com`** and `app.linksmyevent.com` goes. Also (3 Dec): Free is open to guests for
+  **30 days** (free designs, 2 functions), then paused; a paid **Built for you** add-on where our own team makes
+  the page; a **"continue where you left off"** bar. Part 8d builds this once the owner approves its designs.
 
 ## The order
 
@@ -55,7 +56,7 @@ Every feature those phases listed is in a part below, unless the owner dropped i
 | 6 | Sharing and team: own domain, helpers | OwnDomain, AdminDomains, Helpers |
 | 7 | More website pages and admin | WebOccasion, WebCity, WebCompare, WebBlog, WebArticle, AdminBlog, WebReviews, WebStory(Phone), WebGuide(Phone), AdminDesigns, AdminSupport, YourData |
 | 8 | Grow: studio editor, team, extras | StudioEditor, StudioTeam, AfterDay, GuestThanks, WishesInbox, MusicPicker, ReplyEmails, CopyPage, PageHistory, DownloadAll |
-| 8d | Functions only, light bar and footer, photos follow the design, the Pro album, short page links (after the owner approves the designs) | every footer and offer bar, SaasHome2(Mobile), PricingPage, WebPricingPhone, DesignsGallery(Mobile), AppPhotos(Desk), AppMyPage, AlbumBuilder, GuestAlbumPage, GuestAlbumDesk, AfterDay, DownloadAll, MakePage(Phone), AdminWebsite, AdminMedia |
+| 8d | Functions only, light bar and footer, photos follow the design, the Pro album, short page links (after the owner approves the designs) | every footer and offer bar, SaasHome2(Mobile), PricingPage, WebPricingPhone, DesignsGallery(Mobile), AppPhotos(Desk), AppMyPage, AlbumBuilder, GuestAlbumPage, GuestAlbumDesk, AfterDay, DownloadAll, MakePage(Phone), AdminWebsite, AdminMedia, GuestPaused, FreeEnding, BuiltForYou(Phone), AdminBuilds |
 | 10 | Launch readiness | none |
 | 9 | Plans and payments (last) | PlanBilling, AdminPayments, AdminCoupons, the plan parts of PricingPage |
 
@@ -218,8 +219,16 @@ Starts only after the owner approves the designs. Spec: `docs/superpowers/specs/
    first), store face groups only, the consent line, hide a face, delete with the album; guests tap a face.
 7. **Links**: page links become `name.linksmyevent.com` everywhere (emails, share sheet, QR, admin);
    `linksmyevent.com/name` forwards there; remove `app.linksmyevent.com` (staging and production) and its docs.
+8. **Free is open for 30 days** (GuestPaused, FreeEnding): counted from first going live, once per account; then
+   the guest page shows the paused screen while the couple and helpers keep full access; Home shows the days left;
+   reminder emails 5 days and 1 day before; choosing a plan reopens it. Free keeps free designs and 2 functions.
+9. **Built for you** (BuiltForYou, BuiltForYouPhone, AdminBuilds, pricing): the request form (signed in), a
+   `build_requests` table, the admin queue (New, Building, With the couple, Done), staff access limited to the
+   assigned person and audited, ready and change emails. The payment step joins Part 9.
+10. **Continue where you left off**: the bar on website pages when a draft is saved on the device.
 
-**Check:** a Free page refuses the 51st reply; a design with 6 spots refuses a 7th photo and keeps extras when
+**Check:** a Free page pauses for guests on day 31 and reopens when a plan is chosen; only the assigned staff
+member can open a Built-for-you page and the audit log shows it; a Free page refuses the 51st reply; a design with 6 spots refuses a 7th photo and keeps extras when
 switching; a Pro album over 10 GB refuses uploads; publishing the album makes the page link open it and switching
 back restores the page; face search finds a person in the e2e sample set and nothing about faces reaches logs or
 other accounts; guest pages stay within their weight budget.
@@ -227,8 +236,9 @@ other accounts; guest pages stay within their weight budget.
 ## Part 9 · Plans and payments (last)
 
 1. **Plans and limits in one place** (2.1): Free, Plus and Pro with the owner's real prices. Every limit is checked
-   on the server: live pages, replies (Free 50), Plus designs, own domain, password page, helpers, photo spots,
-   the Pro album (10 GB), music. Each limit has a test.
+   on the server: live pages, replies (Free 50), Free's 30 days open, Plus designs, own domain, password page,
+   helpers, photo spots, the Pro album (10 GB), music. Each limit has a test. The Built-for-you add-on is paid
+   for at checkout like a plan.
 2. **Razorpay checkout, yearly** (2.2): hosted checkout, webhooks, GST invoices. The admin offer and **coupons**
    (AdminCoupons, 3.13) apply at checkout.
 3. **Monthly plans with auto-renew** (2.3).
