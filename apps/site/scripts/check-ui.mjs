@@ -706,6 +706,88 @@ check('try-it-live', async () => {
   await page.close()
 })
 
+// ---------------------------------------------------------------- reviews, couples, celebrations, promise (Task 8)
+const couple = (id, permission, over = {}) => ({
+  id,
+  names: `Couple ${id}`,
+  city: 'Kochi',
+  kind: 'page',
+  mediaId: null,
+  pageUrl: `https://linksmyevent.com/${id}`,
+  permission,
+  ...over,
+})
+
+check('reviews-and-couples', async () => {
+  seedPublished(null)
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  if (await page.locator('#reviews').count())
+    fail('reviews-and-couples', 'Reviews show with no verified reviews')
+  if (await page.locator('#couples').count())
+    fail('reviews-and-couples', 'Real couples show with none shared')
+  seedPublished({
+    reviews: [review('a', 5), review('b', 4), review('c', 1, false)],
+    couples: [couple('c1', true), couple('c2', true), couple('c3', true), couple('c4', false)],
+  })
+  try {
+    await page.reload({ waitUntil: 'load' })
+    const reviews = page.locator('#reviews [data-review]')
+    if ((await reviews.count()) !== 2)
+      fail('reviews-and-couples', `${await reviews.count()} reviews show, not the 2 verified`)
+    for (let i = 0; i < (await reviews.count()); i++)
+      if (!(await reviews.nth(i).getByText('Verified', { exact: true }).count()))
+        fail('reviews-and-couples', 'a review has no Verified mark')
+    const couples = page.locator('#couples [data-couple]')
+    if ((await couples.count()) !== 3)
+      fail('reviews-and-couples', `${await couples.count()} couples show, not the 3 with permission`)
+    if (await page.locator('#couples').getByText('Couple c4').count())
+      fail('reviews-and-couples', 'a couple without permission shows')
+  } finally {
+    seedPublished(null)
+    await page.close()
+  }
+})
+
+check('stickers-where-allowed', async () => {
+  // Stored data that tries a sticker in the questions too: it must never draw there.
+  const withStickers = (id, stickers) => ({ id, shown: true, words: {}, photos: [], video: null, stickers })
+  seedPublished({
+    home: {
+      sections: [
+        withStickers('hero', ['med_h1', 'med_h2']),
+        withStickers('celebrations', ['med_c1', 'med_c2']),
+        withStickers('promise', ['med_p1', 'med_p2']),
+        withStickers('faq', ['med_f1']),
+      ],
+    },
+  })
+  try {
+    for (const width of [1280, 390]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } })
+      await page.goto(BASE + '/', { waitUntil: 'load' })
+      const homes = await page.locator('[data-sticker]').evaluateAll((els) =>
+        els.map((el) => {
+          const sec = el.closest('section')
+          return sec?.id || sec?.className.split(' ')[0] || 'none'
+        }),
+      )
+      const where = [...new Set(homes)].sort()
+      if (where.join(',') !== 'celebrations,hero,promise')
+        fail('stickers-where-allowed', `stickers at ${width}px are in: ${where.join(', ') || 'nowhere'}`)
+      const h2 = await page.locator('#promise h2').boundingBox()
+      for (const box of await page
+        .locator('#promise [data-sticker]:visible')
+        .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON())))
+        if (h2 && overlaps(box, h2))
+          fail('stickers-where-allowed', `a promise sticker covers the words at ${width}px`)
+      await page.close()
+    }
+  } finally {
+    seedPublished(null)
+  }
+})
+
 // ---------------------------------------------------------------- offers (build roadmap Part 3)
 // The preview reads the site's local KV (apps/site/.wrangler/state): seed an offer, or remove it.
 const siteDir = new URL('..', import.meta.url).pathname

@@ -122,42 +122,29 @@ export const site = {
   },
 
   /** Sample reviews for the design. Keep `enabled: false` until real reviews from couples replace them. */
+  /** Reviews (board SaasHome2): the title and words come from the website settings; only verified reviews show. */
   reviews: {
-    enabled: false,
-    label: 'Sample reviews, to be replaced with real ones before launch',
-    heading: 'What couples and families say',
-    sub: 'From the first message to the last function, the link does the asking, the directions and the counting.',
-    items: [
-      {
-        quote:
-          'My father made our page on his phone in one evening. He was so proud sending the link to every uncle on WhatsApp.',
-        name: 'Meera and Arjun',
-        meta: 'Wedding, Thrissur',
-        initials: 'MA',
-        bg: '#FCE6CC',
-      },
-      {
-        quote: 'Five functions, five venues, and nobody called to ask where the sangeet was. Not even once.',
-        name: 'Sneha and Karthik',
-        meta: 'Wedding, Bengaluru',
-        initials: 'SK',
-        bg: '#D7ECF0',
-      },
-      {
-        quote:
-          'Replies came in for each function, so the caterer had exact numbers for the haldi and the reception.',
-        name: 'Lakshmi',
-        meta: 'Mother of the bride, Kochi',
-        initials: 'L',
-        bg: '#DDF0E3',
-      },
-      {
-        quote: 'Our grandparents opened it straight from WhatsApp. No app, no password, just one big button.',
-        name: 'Fathima and Imran',
-        meta: 'Nikah, Kozhikode',
-        initials: 'FI',
-        bg: '#EAE2FA',
-      },
+    label: 'From real couples',
+    verified: 'Verified',
+    verifiedOnly: 'Verified couples only',
+    theirPage: 'See their page',
+  },
+
+  /** Real couples (board SaasHome2): shown with their written permission, and only when three or more can show. */
+  couples: {
+    label: 'Real couples',
+    play: 'Play the video from',
+    pause: 'Pause the video from',
+    page: 'See their page',
+  },
+
+  /** The promise (board SaasHome2): the title and line come from the website settings. */
+  promise: {
+    label: 'Our promise',
+    points: [
+      { title: 'Free to start', text: 'No card needed. Make your page and share it.' },
+      { title: 'Cancel any time', text: 'Stop a paid plan whenever you like.' },
+      { title: 'Your page stays', text: 'After the day it stays as a memory page.' },
     ],
   },
 

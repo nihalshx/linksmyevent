@@ -1,0 +1,137 @@
+---
+/**
+ * The promise (board SaasHome2, round 3): "Free to start. Cancel any time." and "Your page stays as a memory."
+ * (from the website settings) above three points, with admin's stickers in the two corners beside the words.
+ */
+import type { HomeSection } from '@linksmyevent/content'
+import { site } from '../../content/site'
+import Stickers from './Stickers.astro'
+
+interface Props {
+  section: HomeSection
+  apiOrigin?: string
+}
+const { section, apiOrigin } = Astro.props
+const w = section.words
+const p = site.promise
+// Room above the label only when stickers sit in the corners.
+const stickers = Boolean(apiOrigin && section.stickers.length)
+---
+
+<section id="promise" class:list={['promise', { 'has-stickers': stickers }]} aria-labelledby="pr-t">
+  <Stickers place="promise" ids={section.stickers} apiOrigin={apiOrigin} />
+  <p class="label">{p.label}</p>
+  <h2 id="pr-t">{w.title}</h2>
+  {w.sub && <p class="sub">{w.sub}</p>}
+  <ul class="points" role="list">
+    {p.points.map((pt) => (
+      <li>
+        <span class="ico" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24">
+            <path
+              d="M5 12.5l4.5 4.5L19 7.5"
+              fill="none"
+              stroke="#1F5A37"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </span>
+        <span class="t">{pt.title}</span>
+        <span class="d">{pt.text}</span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .promise {
+    position: relative;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: clamp(72px, 9vw, 120px) 18px 30px;
+    text-align: center;
+  }
+  /* Room at the top for the corner stickers, so they never sit on the words. */
+  .has-stickers {
+    padding-top: 120px;
+  }
+  @media (min-width: 720px) {
+    .promise {
+      padding-inline: 28px;
+    }
+    .has-stickers {
+      padding-top: 220px;
+    }
+  }
+  .label {
+    position: relative;
+    z-index: 5;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  h2 {
+    position: relative;
+    z-index: 5;
+    max-width: 8.4em;
+    margin: 10px auto 0;
+    text-wrap: balance;
+    font-size: clamp(2.5rem, 1.2rem + 5.4vw, 6rem);
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -0.05em;
+  }
+  .sub {
+    position: relative;
+    z-index: 5;
+    margin: 14px 0 0;
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    color: var(--muted);
+    letter-spacing: -0.02em;
+  }
+  .points {
+    display: grid;
+    gap: 16px;
+    max-width: 1000px;
+    margin: 40px auto 0;
+    padding: 0;
+  }
+  @media (min-width: 720px) {
+    .points {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 22px;
+    border-radius: 26px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    text-align: left;
+  }
+  .ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    background: var(--coming-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .t {
+    margin-top: 14px;
+    font-size: 19px;
+    font-weight: 600;
+  }
+  .d {
+    margin-top: 4px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+</style>

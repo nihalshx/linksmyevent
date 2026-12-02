@@ -1,35 +1,64 @@
 ---
 /**
  * Stickers around a section (board SaasHome2, round 3). Admin picks which stickers; where they sit is fixed
- * here, so a sticker can never land on the words (owner, 30 Nov 2026). They float gently and stand still for
- * visitors who ask for less motion. Decorative only: drawn as backgrounds, so a missing one shows nothing,
- * and the wide-only slots load nothing on phones.
+ * here, so a sticker can never land on the words (owner, 30 Nov 2026). Only the hero, the promise and
+ * celebrations have places. They float gently and stand still for visitors who ask for less motion.
+ * Decorative only: drawn as backgrounds, so a missing one shows nothing, and slots hidden on phones load nothing.
  *
- * Each slot has a place on the wide stage (640 × 740 around the hero phone) and, for the first four, a smaller
- * place on the phone stage (350 × 600). Slots without a phone place hide on phones.
+ * A place is an offset from the left or right edge and from the top or bottom of the section (or, in the hero,
+ * of the stage around the phone), a width and a tilt; one for computers and, where it fits, a smaller one for
+ * phones. Slots with no phone place hide on phones.
  */
 import { siteMediaUrl } from '../../lib/media'
 
+interface Pos {
+  /** From the left edge (or the right, with `right`). */
+  x: string
+  /** From the top edge (or the bottom, with `bottom`). */
+  y: string
+  w: number
+  /** Tilt in degrees. */
+  r: number
+  right?: boolean
+  bottom?: boolean
+}
 interface Slot {
-  /** Wide stage: left, top and width in px, tilt in degrees. */
-  wide: [number, number, number, number]
-  /** Phone stage, or null to hide on phones. */
-  phone: [number, number, number, number] | null
+  wide: Pos
+  phone: Pos | null
   /** Float delay in seconds (negative starts mid-float, so they don't move together). */
   delay: number
 }
 
-const SLOTS: Record<'hero', readonly Slot[]> = {
+const at = (x: number | string, y: number | string, w: number, r: number, more: Partial<Pos> = {}): Pos => ({
+  x: typeof x === 'number' ? `${x}px` : x,
+  y: typeof y === 'number' ? `${y}px` : y,
+  w,
+  r,
+  ...more,
+})
+
+const SLOTS = {
+  // Around the hero phone: a 640 × 740 stage on computers, 350 × 600 on phones.
   hero: [
-    { wide: [30, 40, 120, -8], phone: [-12, 20, 70, -8], delay: 0 },
-    { wide: [430, 0, 200, 0], phone: [236, 0, 120, 0], delay: -4 },
-    { wide: [0, 270, 130, -10], phone: [-16, 250, 80, -10], delay: -2 },
-    { wide: [520, 230, 105, 6], phone: [292, 210, 58, 6], delay: -5 },
-    { wide: [-10, 480, 160, 0], phone: null, delay: -3 },
-    { wide: [450, 500, 190, -3], phone: null, delay: -1 },
-    { wide: [100, 640, 100, 4], phone: null, delay: -2 },
+    { wide: at(30, 40, 120, -8), phone: at(-12, 20, 70, -8), delay: 0 },
+    { wide: at(430, 0, 200, 0), phone: at(236, 0, 120, 0), delay: -4 },
+    { wide: at(0, 270, 130, -10), phone: at(-16, 250, 80, -10), delay: -2 },
+    { wide: at(520, 230, 105, 6), phone: at(292, 210, 58, 6), delay: -5 },
+    { wide: at(-10, 480, 160, 0), phone: null, delay: -3 },
+    { wide: at(450, 500, 190, -3), phone: null, delay: -1 },
+    { wide: at(100, 640, 100, 4), phone: null, delay: -2 },
   ],
-}
+  // The promise's top corners, above its label, so a long promise line can never reach them.
+  promise: [
+    { wide: at('6%', 24, 150, -10), phone: at('2%', 8, 76, -10), delay: -1 },
+    { wide: at('4%', 10, 190, 0, { right: true }), phone: at('2%', 0, 96, 0, { right: true }), delay: -3 },
+  ],
+  // Poking out of the celebrations box: the top-right corner and the bottom edge, clear of the chips.
+  celebrations: [
+    { wide: at('4%', -50, 110, 6, { right: true }), phone: at('6%', -36, 72, 6, { right: true }), delay: -1 },
+    { wide: at('16%', -44, 110, -6, { right: true, bottom: true }), phone: null, delay: -3 },
+  ],
+} as const satisfies Record<string, readonly Slot[]>
 
 interface Props {
   place: keyof typeof SLOTS
@@ -38,19 +67,38 @@ interface Props {
   apiOrigin?: string
 }
 const { place, ids, apiOrigin } = Astro.props
-const shown = apiOrigin ? ids.slice(0, SLOTS[place].length) : []
+const slots: readonly Slot[] = SLOTS[place]
+const shown = apiOrigin ? ids.slice(0, slots.length) : []
 const vars = (s: Slot) => {
-  const [x, y, w, r] = s.wide
-  const [px, py, pw, pr] = s.phone ?? [0, 0, 0, 0]
-  return `--x:${x}px;--y:${y}px;--w:${w}px;--r:${r}deg;--px:${px}px;--py:${py}px;--pw:${pw}px;--pr:${pr}deg;--d:${s.delay}s`
+  const p = s.phone ?? s.wide
+  return [
+    `--x:${s.wide.x}`,
+    `--y:${s.wide.y}`,
+    `--w:${s.wide.w}px`,
+    `--r:${s.wide.r}deg`,
+    `--px:${p.x}`,
+    `--py:${p.y}`,
+    `--pw:${p.w}px`,
+    `--pr:${p.r}deg`,
+    `--d:${s.delay}s`,
+  ].join(';')
 }
 ---
 
 {shown.map((id, i) => {
-  const slot = SLOTS[place][i]!
+  const slot = slots[i]!
   return (
     <span
-      class:list={['st', { 'st-wide-only': !slot.phone }]}
+      class:list={[
+        'st',
+        {
+          'st-wide-only': !slot.phone,
+          'st-r': slot.wide.right,
+          'st-b': slot.wide.bottom,
+          'st-pr': (slot.phone ?? slot.wide).right,
+          'st-pb': (slot.phone ?? slot.wide).bottom,
+        },
+      ]}
       style={`${vars(slot)};background-image:url(${siteMediaUrl(apiOrigin!, id, 'sticker.webp')})`}
       data-sticker
       aria-hidden="true"
@@ -71,15 +119,34 @@ const vars = (s: Slot) => {
     transform: rotate(var(--pr));
     filter: drop-shadow(0 12px 18px rgba(35, 24, 21, 0.14));
   }
+  .st.st-pr {
+    left: auto;
+    right: var(--px);
+  }
+  .st.st-pb {
+    top: auto;
+    bottom: var(--py);
+  }
   .st-wide-only {
     display: none;
   }
+  /* Computers: the wide places (doubled classes so they win over the phone edges above). */
   @media (min-width: 720px) {
-    .st {
+    .st.st {
       left: var(--x);
+      right: auto;
       top: var(--y);
+      bottom: auto;
       width: var(--w);
       transform: rotate(var(--r));
+    }
+    .st.st.st-r {
+      left: auto;
+      right: var(--x);
+    }
+    .st.st.st-b {
+      top: auto;
+      bottom: var(--y);
     }
     .st-wide-only {
       display: block;

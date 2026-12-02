@@ -8,8 +8,8 @@ describe('site content', () => {
     expect(JSON.stringify(site).toLowerCase()).not.toContain('beta')
   })
 
-  it('keeps the sample reviews hidden by default', () => {
-    expect(site.reviews.enabled).toBe(false)
+  it('keeps no sample reviews in the code: real, verified ones come from the website settings', () => {
+    expect(site.reviews).not.toHaveProperty('items')
   })
 
   it('has the three plans, Free at no cost and Plus marked (no Business plan, owner 30 Nov 2026)', () => {

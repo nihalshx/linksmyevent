@@ -3,12 +3,14 @@ import type { SectionId, SiteMediaMap, SiteSettings } from '@linksmyevent/conten
 import { site } from '../../content/site'
 import Faq from '../Faq.astro'
 import Celebrations from './Celebrations.astro'
+import Couples from './Couples.astro'
 import Demo from './Demo.astro'
 import Hero from './Hero.astro'
 import HowItWorks from './HowItWorks.astro'
 import Includes from './Includes.astro'
 import Numbers from './Numbers.astro'
 import PhotoScenes from './PhotoScenes.astro'
+import OurPromise from './OurPromise.astro'
 import Plans from './Plans.astro'
 import Reviews from './Reviews.astro'
 import Showcase from './Showcase.astro'
@@ -41,7 +43,9 @@ const drawn: SectionId[] = [
   'demo',
   'team',
   'reviews',
+  'couples',
   'celebrations',
+  'promise',
   'pricing',
   'faq',
 ]
@@ -60,8 +64,12 @@ const sections = settings.home.sections.filter((s) => s.shown && drawn.includes(
     {s.id === 'photos' && <PhotoScenes section={s} media={media} apiOrigin={apiOrigin} />}
     {s.id === 'demo' && <Demo section={s} />}
     {s.id === 'team' && <Team section={s} media={media} apiOrigin={apiOrigin} />}
-    {s.id === 'reviews' && <Reviews />}
-    {s.id === 'celebrations' && <Celebrations />}
+    {s.id === 'reviews' && <Reviews section={s} reviews={settings.reviews} />}
+    {s.id === 'couples' && (
+      <Couples section={s} couples={settings.couples} media={media} apiOrigin={apiOrigin} />
+    )}
+    {s.id === 'celebrations' && <Celebrations section={s} apiOrigin={apiOrigin} />}
+    {s.id === 'promise' && <OurPromise section={s} apiOrigin={apiOrigin} />}
     {s.id === 'pricing' && <Plans />}
     {s.id === 'faq' && (
       <Faq id="questions" heading="Questions families ask" sub={site.pricing.faqSub} items={settings.faq} />
