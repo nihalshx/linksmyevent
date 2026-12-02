@@ -2,6 +2,7 @@ import {
   DEFAULT_LOOK,
   EventContentSchema,
   OCCASIONS,
+  PagePasswordSchema,
   PageSettingsSchema,
   ReadyDraftSchema,
   applyPageSettings,
@@ -31,11 +32,13 @@ import {
   listEventsForUser,
   listPublishedTemplates,
   saveDraft,
+  setEventPassword,
   setEventSlug,
   setEventStatus,
   type DB,
 } from '@linksmyevent/db'
 import {
+  hashPagePassword,
   kvKeys,
   removeSnapshot,
   renderEventPage,
@@ -163,6 +166,8 @@ async function eventView(env: Env, db: DB, row: NonNullable<Awaited<ReturnType<t
   const e = row.event
   return {
     plusOpen: await plusOpenFor(db, e.workspaceId),
+    // Whether guests are asked for a password. The hash itself never leaves the server.
+    hasPassword: Boolean(e.passwordHash),
     liveTemplateId: await liveTemplateId(env, e.id),
     id: e.id,
     slug: e.slug,
@@ -335,6 +340,23 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     return c.json({ event: await eventView(c.env, db, fresh!) })
   })
 
+  // The page password (board AccountSettings): only the owner sets it. Stored hashed; a live page asks
+  // for it at once. Null removes it.
+  app.put('/v1/events/:id/password', async (c) => {
+    const { db, row } = await eventFor(c, 'owner')
+    if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
+    const parsed = await body(c, PagePasswordSchema)
+    if (!parsed.ok) return parsed.res
+    const hash = parsed.data.password === null ? null : await hashPagePassword(parsed.data.password)
+    await setEventPassword(db, row.event.id, hash)
+    await liveSnapshotPatch(c.env, row.event.id, ({ passwordHash: _old, ...snap }) => ({
+      ...snap,
+      ...(hash ? { passwordHash: hash } : {}),
+    }))
+    const fresh = await getEventForUser(db, row.event.id, c.get('user').id)
+    return c.json({ event: await eventView(c.env, db, fresh!) })
+  })
+
   app.put('/v1/events/:id/slug', async (c) => {
     const { db, row } = await eventFor(c, 'editor')
     if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
@@ -422,6 +444,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       templateVersion: template.version,
       plan,
       publishedAt: now.toISOString(),
+      ...(row.event.passwordHash ? { passwordHash: row.event.passwordHash } : {}),
     })
     await setEventStatus(db, row.event.id, 'live', now)
     await checkForScamWords(db, row.event.id, content)

@@ -1,0 +1,1 @@
+ALTER TABLE `events` ADD `password_hash` text;

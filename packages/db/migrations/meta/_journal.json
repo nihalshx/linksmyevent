@@ -36,6 +36,13 @@
       "when": 1796054914479,
       "tag": "0004_site_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796206150318,
+      "tag": "0005_page_password",
+      "breakpoints": true
     }
   ]
 }

@@ -104,3 +104,60 @@ describe('PUT /v1/events/:id/settings', () => {
     expect(bad.status).toBe(400)
   })
 })
+
+describe('PUT /v1/events/:id/password', () => {
+  const hashOf = async (id: string) =>
+    (await api.db.select().from(schema.events).all()).find((e) => e.id === id)!.passwordHash
+
+  it('stores the password hashed and never sends it back', async () => {
+    const page = await newPage()
+    const res = await couple.put(`/v1/events/${page.id}/password`, { password: 'Marigold' })
+    expect(res.status).toBe(200)
+    const text = await res.text()
+    expect(text).not.toContain('pbkdf2')
+    expect(text.toLowerCase()).not.toContain('marigold')
+    expect(JSON.parse(text).event.hasPassword).toBe(true)
+    expect(await hashOf(page.id)).toMatch(/^pbkdf2\$/)
+    const view = await (await couple.get(`/v1/events/${page.id}`)).text()
+    expect(view).not.toContain('pbkdf2')
+  })
+
+  it('a live page asks for it at once, and a new publish keeps it', async () => {
+    const page = await newPage()
+    await couple.post(`/v1/events/${page.id}/publish`)
+    await couple.put(`/v1/events/${page.id}/password`, { password: 'marigold' })
+    const hash = await hashOf(page.id)
+    expect((await snapshotOf(page.id))!.passwordHash).toBe(hash)
+    await couple.post(`/v1/events/${page.id}/publish`)
+    expect((await snapshotOf(page.id))!.passwordHash).toBe(hash)
+  })
+
+  it('can be removed', async () => {
+    const page = await newPage()
+    await couple.post(`/v1/events/${page.id}/publish`)
+    await couple.put(`/v1/events/${page.id}/password`, { password: 'marigold' })
+    const res = await json(await couple.put(`/v1/events/${page.id}/password`, { password: null }))
+    expect(res.event.hasPassword).toBe(false)
+    expect(await hashOf(page.id)).toBeNull()
+    expect((await snapshotOf(page.id))!.passwordHash).toBeUndefined()
+  })
+
+  it('refuses a short password', async () => {
+    const page = await newPage()
+    const res = await couple.put(`/v1/events/${page.id}/password`, { password: 'abc' })
+    expect(res.status).toBe(400)
+    expect((await json(res)).error.message).toBe('Use at least 4 letters or numbers.')
+  })
+
+  it('only the owner sets it', async () => {
+    const page = await newPage()
+    const helper = await api.signIn('helper@example.com')
+    const users = await api.db.select().from(schema.users).all()
+    const id = users.find((u) => u.email === 'helper@example.com')!.id
+    const event = (await api.db.select().from(schema.events).all()).find((e) => e.id === page.id)!
+    await api.db
+      .insert(schema.workspaceMembers)
+      .values({ workspaceId: event.workspaceId, userId: id, role: 'editor' })
+    expect((await helper.put(`/v1/events/${page.id}/password`, { password: 'marigold' })).status).toBe(404)
+  })
+})

@@ -73,6 +73,9 @@ describe('routeRequest', () => {
     it('sends a page’s own files and replies to the page server', () => {
       expect(r('https://linksmyevent.com/_rsvp')).toEqual({ kind: 'event' })
     })
+    it('sends the page password form to the page server', () => {
+      expect(r('https://linksmyevent.com/_pass')).toEqual({ kind: 'event' })
+    })
     it('only the word account is the account', () => {
       expect(r('https://linksmyevent.com/accounts-team')).toEqual({ kind: 'event' })
       expect(r('https://linksmyevent.com/pricing-old')).toEqual({ kind: 'event' })

@@ -13,7 +13,10 @@ export interface PublishedSnapshot {
   templateId: string
   templateVersion: string
   plan: 'free' | 'plus' | 'pro'
+  /** When what guests see last changed (a publish, or a setting applied to the live page). */
   publishedAt: string
+  /** The page password's hash (Part 5). Read by the page server only; never part of content. */
+  passwordHash?: string
 }
 
 export const kvKeys = {

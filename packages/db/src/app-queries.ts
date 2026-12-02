@@ -530,3 +530,8 @@ export async function feedbackSentToday(db: DB, userId: string) {
     .get()
   return Number(row?.n ?? 0)
 }
+
+/** Sets or removes the page password's hash (plan 2026-12-02-page-features). */
+export async function setEventPassword(db: DB, eventId: string, passwordHash: string | null) {
+  await db.update(schema.events).set({ passwordHash }).where(eq(schema.events.id, eventId))
+}

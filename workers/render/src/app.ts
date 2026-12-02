@@ -1,9 +1,14 @@
 import type { MediaRef } from '@linksmyevent/content'
 import {
+  checkPagePassword,
+  checkPassCookie,
   eventPageHeaders,
   icsFile,
   kvKeys,
+  makePassCookie,
+  passCookieName,
   renderEventPage,
+  renderPasswordPage,
   searchable,
   type PublishedSnapshot,
   type RenderRuntime,
@@ -12,6 +17,7 @@ import {
 import { scrubText } from '@linksmyevent/monitoring'
 import * as Sentry from '@sentry/cloudflare'
 import { Hono, type Context } from 'hono'
+import { getCookie } from 'hono/cookie'
 import type { Env } from './env'
 import { sampleFor, sampleNamed, shiftDates } from './demo'
 import { checkPages } from './health'
@@ -71,6 +77,44 @@ const html = (body: string, status: number, extra: Record<string, string> = {}) 
     status,
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', ...extra },
   })
+
+/** A guest who typed the page password keeps a cookie for 180 days (until the password changes). */
+const PASS_SECONDS = 180 * 24 * 3600
+
+/** True when the page has no password, or this guest's cookie matches the current one. */
+async function passOk(c: C, snapshot: PublishedSnapshot) {
+  if (!snapshot.passwordHash) return true
+  const value = getCookie(c, passCookieName(snapshot.eventId)) ?? ''
+  return checkPassCookie(snapshot.passwordHash, snapshot.eventId, value)
+}
+
+/** The password page (board GuestPassword): never cached, never in search engines. */
+function passwordResponse(
+  bundle: TemplateBundle,
+  snapshot: PublishedSnapshot,
+  status: number,
+  shown: { error?: boolean; noCookie?: boolean; limited?: boolean } = {},
+) {
+  const body = renderPasswordPage({
+    bundle,
+    content: snapshot.content,
+    runtime: {
+      eventId: snapshot.eventId,
+      pageUrl: '',
+      rsvpUrl: '',
+      showBadge: false,
+      now: new Date(),
+      assetBase: '',
+      runtimeBase: '',
+      icsBase: '',
+      reportUrl: '',
+      mediaUrl: () => '',
+      hidden: true,
+    },
+    ...shown,
+  })
+  return new Response(body, { status, headers: { ...eventPageHeaders(), 'Cache-Control': 'no-store' } })
+}
 
 /** How errors are reported (Sentry; tests pass their own). */
 export type Capture = (error: Error, tags: Record<string, string>, context?: Record<string, unknown>) => void
@@ -324,6 +368,14 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
         503,
       )
 
+    // A page with a password takes replies only from guests who typed it.
+    const page = await loadSnapshot(c.env, eventId)
+    if (page && !(await passOk(c, page)))
+      return c.json(
+        { error: { code: 'password', message: 'Please open the page with its password first.' } },
+        403,
+      )
+
     const { eventId: _drop, ...body } = payload
     const upstream = await c.env.API.fetch(`https://api.internal/v1/public/events/${eventId}/rsvp`, {
       method: 'POST',
@@ -430,6 +482,55 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     )
   })
 
+  // The page password (plan 2026-12-02-page-features): a plain form from the password page.
+  app.post('/_pass', async (c) => {
+    let eventId = ''
+    let password = ''
+    try {
+      const form = await c.req.formData()
+      eventId = String(form.get('e') ?? '')
+      password = String(form.get('password') ?? '').slice(0, 200)
+    } catch {
+      return html(notFoundHtml, 400, { 'Cache-Control': 'no-store' })
+    }
+    if (!/^evt_[A-Za-z0-9_-]{4,40}$/.test(eventId))
+      return html(notFoundHtml, 404, { 'Cache-Control': 'no-store' })
+    const snapshot = await loadSnapshot(c.env, eventId)
+    if (!snapshot || snapshot.status !== 'live')
+      return html(notFoundHtml, 404, { 'Cache-Control': 'no-store' })
+    // Back to the page the form was on (same host), else the page's own address.
+    const here = new URL(c.req.url)
+    const referer = c.req.header('referer')
+    let back = eventPageUrl(c, snapshot.slug)
+    try {
+      const from = referer ? new URL(referer) : null
+      if (from && from.origin === here.origin) back = `${from.origin}${from.pathname}`
+    } catch {
+      // keep the page's own address
+    }
+    if (!snapshot.passwordHash) return c.redirect(back, 303)
+    const bundle = await loadBundle(c.env, snapshot.templateId, snapshot.templateVersion)
+    if (!bundle) return html(notFoundHtml, 503)
+    if (c.env.PASS_LIMITER) {
+      const ip = c.req.header('cf-connecting-ip') || 'unknown'
+      const { success } = await c.env.PASS_LIMITER.limit({ key: `${ip}:${eventId}` })
+      if (!success) return passwordResponse(bundle, snapshot, 429, { limited: true })
+    }
+    if (!(await checkPagePassword(password, snapshot.passwordHash)))
+      return passwordResponse(bundle, snapshot, 401, { error: true })
+    const exp = Math.floor(Date.now() / 1000) + PASS_SECONDS
+    const value = await makePassCookie(snapshot.passwordHash, eventId, exp)
+    const secure = here.protocol === 'https:' ? '; Secure' : ''
+    return new Response(null, {
+      status: 303,
+      headers: {
+        Location: `${back}?pw=1`,
+        'Set-Cookie': `${passCookieName(eventId)}=${value}; Path=/; Max-Age=${PASS_SECONDS}; HttpOnly; SameSite=Lax${secure}`,
+        'Cache-Control': 'no-store',
+      },
+    })
+  })
+
   // The event page itself.
   app.get('*', async (c) => {
     const { snapshot, pageUrl } = await snapshotFor(c)
@@ -437,12 +538,26 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     if (snapshot.status === 'taken_down')
       return html(takenDownHtml, 410, { 'Cache-Control': 'public, max-age=60' })
 
+    // A page with a password: ask first. Its page is never kept in the shared cache.
+    const protectedPage = Boolean(snapshot.passwordHash)
+    if (protectedPage && !(await passOk(c, snapshot))) {
+      const gateBundle = await loadBundle(c.env, snapshot.templateId, snapshot.templateVersion)
+      if (!gateBundle) return html(notFoundHtml, 503)
+      return passwordResponse(gateBundle, snapshot, 401, { noCookie: c.req.query('pw') === '1' })
+    }
+    // The cookie was kept: drop ?pw=1, so an address a guest copies and forwards is clean.
+    if (protectedPage && c.req.query('pw') !== undefined) {
+      const clean = new URL(c.req.url)
+      clean.searchParams.delete('pw')
+      return c.redirect(clean.toString(), 302)
+    }
+
     // Edge cache keyed by deployment and publish time: a new publish or deploy never serves an old page.
     const version = c.env.CF_VERSION_METADATA?.id ?? 'dev'
     const cacheKey = new Request(
       `https://render.cache/${version}/${snapshot.eventId}/${encodeURIComponent(snapshot.publishedAt)}/${encodeURIComponent(pageUrl)}`,
     )
-    const cache = typeof caches !== 'undefined' ? caches.default : null
+    const cache = typeof caches !== 'undefined' && !protectedPage ? caches.default : null
     const cached = await cache?.match(cacheKey)
     if (cached) return cached
 
@@ -477,13 +592,14 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
       reportUrl: `/_report?e=${snapshot.eventId}`,
       mediaUrl: mediaPath,
       ogImageUrl,
+      hidden: protectedPage,
     }
     const body = renderEventPage({ bundle, content: snapshot.content, runtime: pageRuntime })
 
     const response = new Response(body, {
       headers: {
         ...eventPageHeaders({ indexable: searchable(snapshot.content, pageRuntime) }),
-        'Cache-Control': 'public, max-age=60, s-maxage=86400',
+        'Cache-Control': protectedPage ? 'private, max-age=60' : 'public, max-age=60, s-maxage=86400',
       },
     })
     if (cache) c.executionCtx.waitUntil(cache.put(cacheKey, response.clone()))

@@ -163,6 +163,8 @@ export const events = sqliteTable(
     publishedAt: isoTime('published_at'),
     /** YYYY-MM-DD, copied from draftContent.mainDate for listing and sorting. */
     mainDate: text('main_date').notNull(),
+    /** The page password as a PBKDF2 hash (never the password; never sent to the app). Part 5. */
+    passwordHash: text('password_hash'),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
