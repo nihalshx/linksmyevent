@@ -30,13 +30,21 @@ export function visitSource(url: URL, headers: Headers): VisitSource {
 const toHex = (buf: ArrayBuffer) =>
   [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
 
+/** Salts this Worker already knows, by day: one KV read per day, not one per visit. */
+const knownSalts = new Map<string, string>()
+
 /** Today's random salt, made by the first visit of the day and gone after two days. */
 export async function dailySalt(kv: KVNamespace, day: string): Promise<string> {
+  const remembered = knownSalts.get(day)
+  if (remembered) return remembered
   const key = `stats:salt:${day}`
-  const known = await kv.get(key)
-  if (known) return known
-  const salt = toHex(crypto.getRandomValues(new Uint8Array(16)).buffer)
-  await kv.put(key, salt, { expirationTtl: 172_800 })
+  let salt = await kv.get(key)
+  if (!salt) {
+    salt = toHex(crypto.getRandomValues(new Uint8Array(16)).buffer)
+    await kv.put(key, salt, { expirationTtl: 172_800 })
+  }
+  knownSalts.clear() // only today's is needed
+  knownSalts.set(day, salt)
   return salt
 }
 

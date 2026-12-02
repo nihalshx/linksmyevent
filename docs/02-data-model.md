@@ -101,7 +101,7 @@ When a couple saves `mapsUrl`, the API:
 ### Events
 | Table | Columns |
 | --- | --- |
-| `events` | id, workspaceId, slug (unique), occasion, title, status (`draft`/`live`/`unpublished`/`memory`/`taken_down`), draftContent (JSON), publishedAt, mainDate, passwordHash (PBKDF2-SHA256, 100,000 rounds; never sent to the app; migration `0005_page_password`), createdAt, updatedAt |
+| `events` | id, workspaceId, slug (unique), occasion, title, status (`draft`/`live`/`unpublished`/`memory`/`taken_down`), draftContent (JSON), publishedAt, mainDate, passwordHash (PBKDF2-SHA256, 10,000 rounds, the count stored in the hash; never sent to the app; migration `0005_page_password`), createdAt, updatedAt |
 | `event_versions` (phase 3) | id, eventId, content (JSON), createdBy, createdAt |
 | `domains` (phase 2) | id, eventId, hostname (unique), cfHostnameId, status (`pending`/`active`/`failed`), lastCheckedAt |
 

@@ -14,10 +14,18 @@ import { bundle, runtime, sample } from './fixtures'
 describe('the page password', () => {
   it('the right password opens, a wrong one does not', async () => {
     const stored = await hashPagePassword('marigold')
-    expect(stored).toMatch(/^pbkdf2\$100000\$[A-Za-z0-9+/=]+\$[A-Za-z0-9+/=]+$/)
+    expect(stored).toMatch(/^pbkdf2\$10000\$[A-Za-z0-9+/=]+\$[A-Za-z0-9+/=]+$/)
     expect(await checkPagePassword(' Marigold ', stored)).toBe(true)
     expect(await checkPagePassword('marigolds', stored)).toBe(false)
     expect(await checkPagePassword('', stored)).toBe(false)
+  })
+
+  it('uses few enough rounds for a Worker on the free plan, and still opens hashes with other counts', async () => {
+    expect(await hashPagePassword('marigold')).toMatch(/^pbkdf2\$10000\$/)
+    const older = await hashPagePassword('marigold', 20_000)
+    expect(older).toMatch(/^pbkdf2\$20000\$/)
+    expect(await checkPagePassword('marigold', older)).toBe(true)
+    expect(await checkPagePassword('marigold', 'pbkdf2$99$c2FsdA==$aGFzaA==')).toBe(false)
   })
 
   it('two hashes of one password differ', async () => {

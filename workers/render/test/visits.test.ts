@@ -67,6 +67,23 @@ describe('the daily salt', () => {
   })
 })
 
+describe('the daily salt costs one KV read per day, not one per visit', () => {
+  it('remembers the salt in memory', async () => {
+    let reads = 0
+    const kv = {
+      get: async () => {
+        reads++
+        return 'a'.repeat(32)
+      },
+      put: async () => {},
+    } as unknown as KVNamespace
+    await dailySalt(kv, '2027-03-01')
+    await dailySalt(kv, '2027-03-01')
+    await dailySalt(kv, '2027-03-01')
+    expect(reads).toBe(1)
+  })
+})
+
 describe('counting page views', () => {
   const root = join(import.meta.dirname, '..', '..', '..')
   const wedding = JSON.parse(

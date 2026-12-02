@@ -3,7 +3,13 @@
  * outside the page's content, so designs never see it. Guests type it once per phone: a cookie signed
  * with the stored hash lets them back in, and changing the password ends every old cookie.
  */
-const ROUNDS = 100_000
+/**
+ * PBKDF2 rounds for new hashes. Kept low enough for a Worker's CPU limit on the free plan (10 ms); the
+ * count is stored in each hash, so it can be raised later without breaking existing passwords.
+ */
+const ROUNDS = 10_000
+const MIN_ROUNDS = 10_000
+const MAX_ROUNDS = 1_000_000
 const enc = new TextEncoder()
 
 const toB64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes))
@@ -24,10 +30,10 @@ async function derive(password: string, salt: Uint8Array<ArrayBuffer>, rounds: n
 }
 
 /** "pbkdf2" + "$" + rounds + "$" + salt + "$" + hash (base64). */
-export async function hashPagePassword(password: string): Promise<string> {
+export async function hashPagePassword(password: string, rounds = ROUNDS): Promise<string> {
   const salt = crypto.getRandomValues(new Uint8Array(16))
-  const hash = await derive(password, salt, ROUNDS)
-  return ['pbkdf2', String(ROUNDS), toB64(salt), toB64(hash)].join('$')
+  const hash = await derive(password, salt, rounds)
+  return ['pbkdf2', String(rounds), toB64(salt), toB64(hash)].join('$')
 }
 
 function sameBytes(a: Uint8Array, b: Uint8Array) {
@@ -38,11 +44,20 @@ function sameBytes(a: Uint8Array, b: Uint8Array) {
 }
 
 export async function checkPagePassword(password: string, stored: string): Promise<boolean> {
-  const [kind, rounds, salt, hash] = stored.split('$')
-  if (kind !== 'pbkdf2' || Number(rounds) !== ROUNDS || !salt || !hash || !normalisePassword(password))
+  const [kind, roundsText, salt, hash] = stored.split('$')
+  const rounds = Number(roundsText)
+  if (
+    kind !== 'pbkdf2' ||
+    !Number.isInteger(rounds) ||
+    rounds < MIN_ROUNDS ||
+    rounds > MAX_ROUNDS ||
+    !salt ||
+    !hash ||
+    !normalisePassword(password)
+  )
     return false
   try {
-    return sameBytes(await derive(password, fromB64(salt), ROUNDS), fromB64(hash))
+    return sameBytes(await derive(password, fromB64(salt), rounds), fromB64(hash))
   } catch {
     return false
   }
