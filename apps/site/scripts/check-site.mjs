@@ -31,12 +31,16 @@ const pages = files
 // The home and pricing pages render on request from the website settings (build roadmap Part 2), so they are
 // not files in dist: render them with `astro preview` (defaults, since no settings are stored locally) and
 // check them like the rest, as if they were /index.html and /pricing.html.
+/** Pages that are noindex until admin publishes something for them (build roadmap Part 7). */
+const MAY_BE_EMPTY = new Set(['/ideas.html', '/reviews.html'])
+
 const RENDERED = {
   '/': 'index.html',
   '/pricing': 'pricing.html',
   '/templates': 'templates.html',
   '/templates/celeste': 'templates/celeste.html',
   '/templates/simple': 'templates/simple.html',
+  '/ideas': 'ideas.html',
 }
 {
   const port = 4329
@@ -129,7 +133,9 @@ for (const { file, html } of pages) {
   if (h1s !== 1) fail(page, `has ${h1s} <h1> (need exactly 1)`)
 
   const noindex = /<meta name="robots" content="noindex/.test(html)
-  if (noindex !== is404) fail(page, is404 ? '404 must be noindex' : 'page is noindex')
+  // Pages drawn from what admin publishes stay out of Google while they are empty (no KV locally, so they are).
+  const emptyAllowed = noindex && MAY_BE_EMPTY.has(page)
+  if (noindex !== is404 && !emptyAllowed) fail(page, is404 ? '404 must be noindex' : 'page is noindex')
 
   if (!is404) {
     const canonical = attr(tags(html, 'link').find((t) => t.includes('rel="canonical"')) ?? '', 'href')

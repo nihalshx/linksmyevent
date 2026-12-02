@@ -291,3 +291,55 @@ p {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Ideas articles (build roadmap Part 7): the body is drawn by articleHtml, so it is styled here, not scoped. */
+.article-body {
+  margin-top: 24px;
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+.article-body h2 {
+  margin: 1.8em 0 0.4em;
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.article-body h3 {
+  margin: 1.4em 0 0.3em;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.article-body p,
+.article-body ul {
+  margin: 0 0 1em;
+}
+.article-body a {
+  color: var(--primary);
+  font-weight: 600;
+}
+.article-body figure {
+  margin: 1.6em 0;
+}
+.article-body figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+}
+.article-try {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin: 1.6em 0;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--section);
+}
+.article-try p {
+  margin: 0;
+}
+.article-try-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+}

@@ -16,13 +16,14 @@ import { breadcrumbs, faqPage, organization } from '../../lib/schema-org'
 
 import { liveOffer } from '@linksmyevent/content'
 import { env } from 'cloudflare:workers'
+import { notFoundResponse } from '../../lib/not-found'
 import { loadSettings, type SiteKv } from '../../lib/settings'
 
 // Rendered on request: the offer bar and pop-up follow admin's offer (build roadmap Part 3).
 export const prerender = false
 
 const found = templates.find((x) => x.slug === Astro.params.slug)
-if (!found) return Astro.rewrite('/404')
+if (!found) return notFoundResponse(env.ASSETS as Parameters<typeof notFoundResponse>[0], Astro.url)
 const t: TemplateCard = found
 const { offers } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
 const offer = liveOffer(offers, new Date())

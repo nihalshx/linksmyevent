@@ -1,0 +1,163 @@
+---
+/**
+ * One article (board WebArticle; build roadmap Part 7), drawn from KV with the shared renderer, which escapes
+ * everything staff typed and adds only its own tags.
+ */
+import { articleExcerpt, articleHtml, liveOffer, TOPIC_NAMES } from '@linksmyevent/content'
+import { env } from 'cloudflare:workers'
+import { site } from '../../content/site'
+import Base from '../../layouts/Base.astro'
+import { loadArticle, loadArticles } from '../../lib/blog'
+import { siteMediaUrl } from '../../lib/media'
+import { breadcrumbs, organization } from '../../lib/schema-org'
+import { notFoundResponse } from '../../lib/not-found'
+import { loadSettings, type SiteKv } from '../../lib/settings'
+
+export const prerender = false
+
+const kv = env.SITE_KV as SiteKv | undefined
+const slug = Astro.params.slug ?? ''
+const [article, all, { offers }] = await Promise.all([
+  loadArticle(kv, slug),
+  loadArticles(kv),
+  loadSettings(kv, Astro.url),
+])
+if (!article) return notFoundResponse(env.ASSETS as Parameters<typeof notFoundResponse>[0], Astro.url)
+const a = article
+const offer = liveOffer(offers, new Date())
+const api = (env.API_ORIGIN as string | undefined) ?? ''
+const photo = (id: string) => siteMediaUrl(api, id, '800.webp')
+const body = articleHtml(a.body, { mediaUrl: photo })
+const day = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+const more = [
+  ...all.filter((x) => x.slug !== a.slug && x.topic === a.topic),
+  ...all.filter((x) => x.slug !== a.slug && x.topic !== a.topic),
+].slice(0, 2)
+const title = a.seoTitle || a.title
+const description = a.seoDescription || articleExcerpt(a.body)
+const cover = a.coverMediaId && api ? a.coverMediaId : null
+const path = `/ideas/${a.slug}`
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: a.title,
+  description,
+  datePublished: a.publishedAt,
+  dateModified: a.updatedAt,
+  mainEntityOfPage: new URL(path, site.brand.url).href,
+  author: { '@type': 'Organization', name: site.brand.name, url: site.brand.url },
+  publisher: { '@type': 'Organization', name: site.brand.name, url: site.brand.url },
+  ...(cover ? { image: siteMediaUrl(api, cover, '1600.webp') } : {}),
+}
+---
+
+<Base
+  title={title.length < 30 ? `${title} | Linksmyevent Ideas` : title}
+  description={description.length >= 70 ? description : `${description} Ideas from Linksmyevent.`}
+  jsonLd={[
+    organization(),
+    breadcrumbs([
+      { name: 'Ideas', path: '/ideas' },
+      { name: TOPIC_NAMES[a.topic], path: `/ideas?topic=${a.topic}` },
+      { name: a.title, path },
+    ]),
+    articleLd,
+  ]}
+  offer={offer}
+  apiOrigin={api || undefined}
+>
+  <article class="container article">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/ideas">Ideas</a> / <a href={`/ideas?topic=${a.topic}`}>{TOPIC_NAMES[a.topic]}</a>
+    </nav>
+    <h1>{a.title}</h1>
+    <p class="meta">
+      <time datetime={a.publishedAt}>{day.format(new Date(a.publishedAt))}</time> · {a.minutes} min read
+    </p>
+    {cover && (
+      <img
+        class="cover"
+        src={siteMediaUrl(api, cover, '800.webp')}
+        srcset={`${siteMediaUrl(api, cover, '800.webp')} 800w, ${siteMediaUrl(api, cover, '1600.webp')} 1600w`}
+        sizes="(min-width: 760px) 720px, 100vw"
+        width="800"
+        height="500"
+        alt=""
+        fetchpriority="high"
+        decoding="async"
+      />
+    )}
+    <div class="article-body" set:html={body} />
+  </article>
+  {more.length > 0 && (
+    <section class="container more" aria-labelledby="more-h">
+      <h2 id="more-h">More ideas</h2>
+      <ul>
+        {more.map((m) => (
+          <li>
+            <a href={`/ideas/${m.slug}`}>{m.title}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>
+
+<style>
+  .article {
+    max-width: 760px;
+    padding-block: clamp(28px, 5vw, 56px) 32px;
+  }
+  .crumbs {
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .crumbs a {
+    color: var(--muted);
+  }
+  h1 {
+    margin: 12px 0 0;
+    font-size: clamp(2.1rem, 1.4rem + 3vw, 3.25rem);
+    line-height: 1.08;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  .meta {
+    margin: 12px 0 0;
+    color: var(--muted);
+  }
+  .cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 24px;
+    border-radius: 24px;
+    aspect-ratio: 8 / 5;
+    object-fit: cover;
+    background: var(--section);
+  }
+  .more {
+    max-width: 760px;
+    padding-bottom: clamp(64px, 9vw, 112px);
+  }
+  .more h2 {
+    font-size: 1.4rem;
+  }
+  .more ul {
+    display: grid;
+    gap: 10px;
+    padding-left: 1.2em;
+  }
+  .more a {
+    display: inline-block;
+    min-height: 44px;
+    padding-block: 10px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+</style>
