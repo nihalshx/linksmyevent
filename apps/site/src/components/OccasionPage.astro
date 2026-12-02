@@ -1,0 +1,92 @@
+---
+/** One occasion page (board WebOccasion; build roadmap Part 7): /wedding-website and the others in content/landing.ts. */
+import type { OccasionPage } from '../content/landing'
+import { CITY_PAGES } from '../content/landing'
+import { templates } from '../content/templates'
+import Base from '../layouts/Base.astro'
+import { breadcrumbs, faqPage, organization } from '../lib/schema-org'
+import Landing from './Landing.astro'
+
+interface Props {
+  page: OccasionPage
+}
+const { page: p } = Astro.props
+const designs = templates.filter((t) => t.occasions.includes(p.occasion))
+const crumbs = [
+  { name: 'Celebrations', path: '/#celebrations' },
+  { name: p.name, path: p.path },
+]
+const word = p.name.toLowerCase()
+---
+
+<Base
+  title={p.title}
+  description={p.description}
+  preloadAccent
+  jsonLd={[organization(), breadcrumbs(crumbs), faqPage(p.faq)]}
+>
+  <Landing
+    crumbs={crumbs}
+    h1={p.h1}
+    sub={p.sub}
+    cta={p.cta}
+    designs={designs}
+    designsHeading={`Designs for ${word}`}
+    features={p.features}
+    faq={p.faq}
+    closing={{
+      title: 'Make your page today',
+      sub: 'Start free with your names and functions. Upgrade only if you want a Plus design or more.',
+    }}
+  />
+  {p.occasion === 'wedding' && (
+    <nav class="container cities" aria-labelledby="cities-h">
+      <h2 id="cities-h">Wedding pages by city</h2>
+      <ul>
+        {CITY_PAGES.map((c) => (
+          <li>
+            <a href={`/wedding-website/${c.slug}`}>{c.city}</a>
+          </li>
+        ))}
+      </ul>
+      <p>
+        <a href="/vs/printed-cards">Wedding website or printed cards?</a>
+      </p>
+    </nav>
+  )}
+</Base>
+
+<style>
+  .cities {
+    padding-bottom: clamp(64px, 9vw, 112px);
+  }
+  .cities h2 {
+    font-size: 1.5rem;
+    font-weight: 500;
+  }
+  .cities ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cities a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1.5px solid #e6ddd6;
+    border-radius: 999px;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .cities p a {
+    border: 0;
+    padding: 0;
+    color: var(--primary);
+    text-decoration: underline;
+  }
+</style>

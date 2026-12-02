@@ -1,0 +1,366 @@
+---
+/**
+ * The page people land on from Google (boards WebOccasion, WebCity; build roadmap Part 7): a breadcrumb, the
+ * promise with a real design in a phone, then what the page needs (features, or a city's timeline and tips),
+ * the real designs for it, three steps, questions and one last button. Built ahead of time: no scripts.
+ */
+import { site } from '../content/site'
+import type { Point, Question } from '../content/landing'
+import type { TemplateCard } from '../content/templates'
+import DesignTile from './DesignTile.astro'
+import Faq from './Faq.astro'
+import RealPhone from './RealPhone.astro'
+import TemplateCover from './TemplateCover.astro'
+
+interface Props {
+  crumbs: readonly { name: string; path: string }[]
+  h1: string
+  sub: string
+  cta: string
+  designs: readonly TemplateCard[]
+  designsHeading: string
+  features?: readonly Point[]
+  timeline?: { heading: string; sub: string; items: readonly { when: string; what: string; note: string }[] }
+  tips?: { heading: string; items: readonly Point[] }
+  faq: readonly Question[]
+  closing: { title: string; sub: string }
+}
+const { crumbs, h1, sub, cta, designs, designsHeading, features, timeline, tips, faq, closing } = Astro.props
+const make = `${site.brand.appUrl}/make`
+const hero = designs[0]
+const steps = [
+  { title: 'Pick a design', text: 'Try any design with your own names first.' },
+  { title: 'Add your functions', text: 'Times, places and map links for each one.' },
+  { title: 'Share one link', text: 'Send it on WhatsApp. Replies come to you.' },
+]
+---
+
+<section class="hero container">
+  <div class="words">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      {crumbs.map((c, i) =>
+        i < crumbs.length - 1 ? (
+          <>
+            <a href={c.path}>{c.name}</a> /{' '}
+          </>
+        ) : (
+          <span aria-current="page">{c.name}</span>
+        ),
+      )}
+    </nav>
+    <h1>{h1}</h1>
+    <p class="sub">{sub}</p>
+    <div class="actions">
+      <a class="btn btn-primary btn-lg" href={make}>
+        {cta}
+      </a>
+      <a class="text-link" href="/pricing">
+        Compare plans
+      </a>
+    </div>
+    <p class="small">Free to start · No app for guests · Hidden from Google</p>
+  </div>
+  {hero && (
+    <div class="phone">
+      <RealPhone
+        kind="front"
+        width={260}
+        bg={hero.look.bg}
+        fg={hero.look.ink}
+        label={`The ${hero.name} design on a phone`}
+      >
+        <TemplateCover id={hero.cover} />
+      </RealPhone>
+    </div>
+  )}
+</section>
+
+{features && (
+  <section class="band" aria-labelledby="features-h">
+    <div class="container">
+      <h2 id="features-h">Everything your guests need, on one link</h2>
+      <ul class="tiles">
+        {features.map((f) => (
+          <li>
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+{timeline && (
+  <section class="band" aria-labelledby="timeline-h">
+    <div class="container">
+      <h2 id="timeline-h">{timeline.heading}</h2>
+      <p class="muted">{timeline.sub}</p>
+      <ol class="timeline">
+        {timeline.items.map((t) => (
+          <li>
+            <span class="when">{t.when}</span>
+            <strong>{t.what}</strong>
+            <span>{t.note}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+)}
+
+{tips && (
+  <section class="container section" aria-labelledby="tips-h">
+    <h2 id="tips-h">{tips.heading}</h2>
+    <ul class="tiles">
+      {tips.items.map((t) => (
+        <li>
+          <h3>{t.title}</h3>
+          <p>{t.text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<section class="container section" aria-labelledby="designs-h">
+  <div class="head">
+    <h2 id="designs-h">{designsHeading}</h2>
+    <a class="text-link" href="/templates">
+      See all designs
+    </a>
+  </div>
+  <div class="designs">
+    {designs.map((t) => (
+      <DesignTile template={t} />
+    ))}
+  </div>
+</section>
+
+<section class="container section" aria-labelledby="how-h">
+  <h2 id="how-h">How it works</h2>
+  <ol class="steps">
+    {steps.map((s, i) => (
+      <li>
+        <span class="num" aria-hidden="true">
+          {i + 1}
+        </span>
+        <h3>{s.title}</h3>
+        <p>{s.text}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<Faq id="landing-questions" heading="Questions couples ask" items={faq} />
+
+<section class="container closing" aria-labelledby="closing-h">
+  <h2 id="closing-h">{closing.title}</h2>
+  <p>{closing.sub}</p>
+  <a class="btn btn-primary btn-lg" href={make}>
+    Make your page, free
+  </a>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    gap: 32px;
+    align-items: center;
+    padding-block: clamp(28px, 5vw, 64px) clamp(32px, 5vw, 56px);
+  }
+  @media (min-width: 900px) {
+    .hero {
+      grid-template-columns: 1.2fr 0.8fr;
+    }
+  }
+  .crumbs {
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .crumbs a {
+    color: var(--muted);
+  }
+  h1 {
+    max-width: 13em;
+    margin: 12px 0 0;
+    font-size: clamp(2.4rem, 1.4rem + 4vw, 4rem);
+    line-height: 1.04;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+  }
+  .sub {
+    max-width: 34em;
+    margin: 16px 0 0;
+    font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem);
+    color: var(--muted);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    margin-top: 24px;
+  }
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .small {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .phone {
+    display: grid;
+    justify-items: center;
+  }
+  .band {
+    padding-block: clamp(44px, 6vw, 72px);
+    background: var(--section);
+  }
+  .section {
+    padding-block: clamp(44px, 6vw, 72px) 0;
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+    line-height: 1.1;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  .muted {
+    margin: 8px 0 0;
+    color: var(--muted);
+  }
+  .tiles {
+    display: grid;
+    gap: 14px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 720px) {
+    .tiles {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1080px) {
+    .tiles {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .tiles li {
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--white);
+  }
+  .tiles h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+  .tiles p {
+    margin: 6px 0 0;
+    color: var(--muted);
+  }
+  .timeline {
+    display: grid;
+    gap: 12px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 900px) {
+    .timeline {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .timeline li {
+    display: grid;
+    gap: 4px;
+    padding: 20px;
+    border-radius: 22px;
+    background: var(--white);
+  }
+  .when {
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .designs {
+    display: grid;
+    gap: 20px;
+    margin-top: 24px;
+  }
+  @media (min-width: 720px) {
+    .designs {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1080px) {
+    .designs {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .steps {
+    display: grid;
+    gap: 14px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 720px) {
+    .steps {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .steps li {
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+  }
+  .num {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    background: var(--section);
+    color: var(--primary);
+    font-weight: 700;
+  }
+  .steps h3 {
+    margin: 10px 0 0;
+    font-size: 1.15rem;
+  }
+  .steps p {
+    margin: 6px 0 0;
+    color: var(--muted);
+  }
+  .closing {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    margin-block: clamp(32px, 5vw, 56px) clamp(64px, 9vw, 112px);
+    padding: clamp(32px, 5vw, 56px) 20px;
+    border-radius: 30px;
+    background: var(--section);
+    text-align: center;
+  }
+  .closing p {
+    margin: 0;
+    color: var(--muted);
+  }
+</style>

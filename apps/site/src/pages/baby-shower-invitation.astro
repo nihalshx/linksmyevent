@@ -1,0 +1,8 @@
+---
+import OccasionPage from '../components/OccasionPage.astro'
+import { OCCASION_PAGES } from '../content/landing'
+
+const page = OCCASION_PAGES.find((p) => p.path === '/baby-shower-invitation')!
+---
+
+<OccasionPage page={page} />

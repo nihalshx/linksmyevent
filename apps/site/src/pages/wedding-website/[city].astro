@@ -1,0 +1,74 @@
+---
+/**
+ * A city's wedding page (board WebCity; build roadmap Part 7; docs/06-seo-performance.md): its own timeline,
+ * tips and questions from content/landing.ts, never a copy with the name swapped.
+ */
+import Landing from '../../components/Landing.astro'
+import { CITY_PAGES, type CityPage } from '../../content/landing'
+import { templates } from '../../content/templates'
+import Base from '../../layouts/Base.astro'
+import { breadcrumbs, faqPage, organization } from '../../lib/schema-org'
+
+export function getStaticPaths() {
+  return CITY_PAGES.map((c) => ({ params: { city: c.slug }, props: { page: c } }))
+}
+
+const { page: c } = Astro.props as { page: CityPage }
+const designs = templates.filter((t) => t.occasions.includes('wedding'))
+const crumbs = [
+  { name: 'Celebrations', path: '/#celebrations' },
+  { name: 'Weddings', path: '/wedding-website' },
+  { name: c.city, path: `/wedding-website/${c.slug}` },
+]
+const others = CITY_PAGES.filter((x) => x.slug !== c.slug)
+---
+
+<Base
+  title={c.title}
+  description={c.description}
+  preloadAccent
+  jsonLd={[organization(), breadcrumbs(crumbs), faqPage(c.faq)]}
+>
+  <Landing
+    crumbs={crumbs}
+    h1={c.h1}
+    sub={c.sub}
+    cta="Make your page, free"
+    designs={designs}
+    designsHeading={`Designs for a ${c.city} wedding`}
+    timeline={{
+      heading: `A ${c.city} wedding page, function by function`,
+      sub: 'An example. Add only the functions you are having.',
+      items: c.timeline,
+    }}
+    tips={{ heading: `Good to know for a ${c.city} wedding`, items: c.tips }}
+    faq={c.faq}
+    closing={{
+      title: `Your ${c.city} wedding, on one link`,
+      sub: 'Free to start. Ready before the first invitation goes out.',
+    }}
+  />
+  <nav class="container others" aria-label="Other cities">
+    <p>
+      Weddings in other cities:{' '}
+      {others.map((o, i) => (
+        <>
+          <a href={`/wedding-website/${o.slug}`}>{o.city}</a>
+          {i < others.length - 1 ? ', ' : '.'}
+        </>
+      ))}
+    </p>
+  </nav>
+</Base>
+
+<style>
+  .others {
+    padding-bottom: clamp(64px, 9vw, 112px);
+    color: var(--muted);
+    line-height: 2;
+  }
+  .others a {
+    color: var(--ink);
+    font-weight: 600;
+  }
+</style>

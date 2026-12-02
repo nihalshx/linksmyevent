@@ -1,0 +1,140 @@
+---
+/** Wedding website or printed cards? (board WebCompare; build roadmap Part 7). An honest comparison, built ahead of time. */
+import { COMPARE } from '../../content/landing'
+import { site } from '../../content/site'
+import Base from '../../layouts/Base.astro'
+import { breadcrumbs, organization } from '../../lib/schema-org'
+
+const crumbs = [
+  { name: 'Ideas', path: '/ideas' },
+  { name: 'Website or printed cards', path: '/vs/printed-cards' },
+]
+---
+
+<Base title={COMPARE.title} description={COMPARE.description} jsonLd={[organization(), breadcrumbs(crumbs)]}>
+  <section class="container intro">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/ideas">Ideas</a> / <span aria-current="page">Website or printed cards</span>
+    </nav>
+    <h1>{COMPARE.h1}</h1>
+    <p class="sub">{COMPARE.sub}</p>
+  </section>
+  <section class="container">
+    <div class="table-wrap">
+      <table>
+        <caption class="sr-only">Printed cards compared with a Linksmyevent page</caption>
+        <thead>
+          <tr>
+            <th scope="col">
+              <span class="sr-only">What</span>
+            </th>
+            <th scope="col">Printed cards</th>
+            <th scope="col">A Linksmyevent page</th>
+          </tr>
+        </thead>
+        <tbody>
+          {COMPARE.rows.map(([label, printed, page]) => (
+            <tr>
+              <th scope="row">{label}</th>
+              <td>{printed}</td>
+              <td>{page}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="container advice" aria-labelledby="advice-h">
+    <h2 id="advice-h">{COMPARE.adviceTitle}</h2>
+    <p>{COMPARE.advice}</p>
+  </section>
+  <section class="container closing" aria-labelledby="closing-h">
+    <h2 id="closing-h">{COMPARE.ctaTitle}</h2>
+    <p>{COMPARE.ctaSub}</p>
+    <a class="btn btn-primary btn-lg" href={`${site.brand.appUrl}/make`}>
+      Make your page, free
+    </a>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    padding-top: clamp(28px, 5vw, 64px);
+  }
+  .crumbs {
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .crumbs a {
+    color: var(--muted);
+  }
+  h1 {
+    max-width: 14em;
+    margin: 12px 0 0;
+    font-size: clamp(2.4rem, 1.4rem + 4vw, 4rem);
+    line-height: 1.04;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+  }
+  .sub {
+    max-width: 34em;
+    margin: 16px 0 28px;
+    font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem);
+    color: var(--muted);
+  }
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+  }
+  table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  thead th {
+    background: var(--section);
+    font-weight: 600;
+  }
+  td:last-child {
+    font-weight: 600;
+  }
+  .advice {
+    max-width: 760px;
+    padding-top: clamp(40px, 6vw, 64px);
+  }
+  h2 {
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  .advice p {
+    font-size: 1.125rem;
+    line-height: 1.7;
+  }
+  .closing {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    margin-block: clamp(32px, 5vw, 56px) clamp(64px, 9vw, 112px);
+    padding: clamp(32px, 5vw, 56px) 20px;
+    border-radius: 30px;
+    background: var(--section);
+    text-align: center;
+  }
+  .closing h2,
+  .closing p {
+    margin: 0;
+  }
+</style>

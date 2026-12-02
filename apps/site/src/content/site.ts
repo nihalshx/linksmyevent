@@ -437,6 +437,17 @@ export const site = {
         ],
       },
       {
+        title: 'Celebrations',
+        links: [
+          { label: 'Wedding websites', href: '/wedding-website' },
+          { label: 'Engagement invitations', href: '/engagement-invitation' },
+          { label: 'Birthday invitations', href: '/birthday-invitation-link' },
+          { label: 'Baby showers', href: '/baby-shower-invitation' },
+          { label: 'Anniversaries', href: '/anniversary-invitation' },
+          { label: 'Website or printed cards?', href: '/vs/printed-cards' },
+        ],
+      },
+      {
         title: 'Plans',
         links: [
           { label: 'Pricing', href: '/pricing' },
