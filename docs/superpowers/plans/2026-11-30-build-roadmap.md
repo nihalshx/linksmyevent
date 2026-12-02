@@ -200,8 +200,9 @@ weight budget with music and wishes on.
 ## Part 8d · Functions, photos, the Pro album and short links (3 Dec 2026)
 
 The owner approved the designs on 3 Dec 2026. Spec: `docs/superpowers/specs/2026-12-03-functions-photos-album-design.md`.
-Three step plans: A `2026-12-03-look-functions-links.md` (steps 1, 2, 4, 7, 10; **done 3 Dec 2026**); B photo
-spots, Free's 30 days and Built for you (steps 3, 8, 9); C the Pro album and face search (steps 5, 6).
+Three step plans: A `2026-12-03-look-functions-links.md` (steps 1, 2, 4, 7, 10; **done 3 Dec 2026**); B
+`2026-12-03-photo-spots-free-built.md`: photo spots, Free's 30 days and Built for you (steps 3, 8, 9; **done 3 Dec
+2026**); C the Pro album and face search (steps 5, 6).
 
 1. **Look**: the light offer bar and the light footer (full and compact) on the website and in the account, with
    the drawn logo and wordmark. `site_settings` still holds the words.
@@ -263,6 +264,10 @@ Invoices are correct. A refund from admin works.
    - the helper invite email: no free text from the inviter, and words that say a helper sees every page of the
      account;
    - the 2-step wrong-code counter (two tries at once can count as one);
+   - small things noted while building Part 8d: add `app` to the page server's list of other Workers; the
+     continue bar's draft checks; `linksmyevent.com/<name>` should forward only for real pages; old words in
+     `HowItWorks.astro`, `guide.ts` and saved website settings that still name old limits; the Free reply limit can
+     let one extra reply in when two arrive at once; Built-for-you requests are not yet in the "Your data" file;
    - a second review of what the first did not read: the React apps in depth, the backup script, `packages/sheets`,
      dependency advisories, and the live deployment's headers.
 2. **Deploy the branch to staging**: database migrations, the `lme-exports-staging` queue (it does not exist yet),

@@ -115,7 +115,10 @@ with the home page under 512 KB.
 | My page (sections list, toggles, design) | Built (phone + three-column computer editor) |
 | Edit a section (form per section type) | Designed for Cover; others follow the same pattern |
 | Functions list + add/edit function | Partly designed (in setup) |
-| Photos (album, upload, order) | Built (new look) |
+| Photos (boards AppPhotos, AppPhotosDesk): "Your design, {name}, has room for {n} photos.", one tile per spot (Cover, Story, Gallery 1…), "{n} of {m} photos added", "Write your story first", and "{n} photos are kept, not shown. They come back if you pick a design with more room." Design cards say "{n} photos" | Built (3 Dec 2026) |
+| Free's days on Home (board FreeEnding): "Open to guests for {n} more days", "Keep it open: choose Plus", "What guests will see", "We email you 5 days and 1 day before."; paused: "Your page is paused for guests", "Open it again: choose Plus"; guests see "This invitation is paused" (board GuestPaused) | Built (3 Dec 2026) |
+| Built for you (boards BuiltForYou, BuiltForYouPhone; More → Built for you, `/more/built-for-you`, open before the first page): the three steps, "Send us your details" (occasion, names, main date, functions as text, a few lines, design or "Choose for us"), "Send to our team" (paying joins in Part 9); then "Thank you. We have your details." with "Add your photos" and "Change what we sent"; "Your page is ready to check" with "Look at my page" and "Ask for changes" | Built (3 Dec 2026) |
+| A team member building a page: only My page and Photos, a note "You are building this page for a couple…", no publish button | Built (3 Dec 2026) |
 | Share & QR | Built (new look) |
 | Page settings (photo album, password, Easy mode, Google; boards AccountSettings, AccountSettingsDesk) | Built (2 Dec 2026) |
 | Save-the-date (board AccountSaveDate) | Built (2 Dec 2026) |
@@ -167,4 +170,5 @@ changed to build it: `docs/design/templates/<id>.md`.
 | Designs (board AdminDesigns): each design's "Shows:" line (worked out from a full sample page) and a "New until" date with Clear | Built (2 Dec 2026) |
 | Studio visual editor (board StudioEditor; Designs → Edit the look): parts on the left, the real page in the middle (Phone, Tablet, Computer; the chosen part outlined), Look (Colours: Background, Words, Accent, Lines; Font; Size; Space around; Line up) and Animation (when switched on) on the right; Undo, Save and check ("N of 10 checks passed"), Send for review | Built (2 Dec 2026) |
 | Design team (board StudioTeam; People → Design team, super admin): Person, Role, Status, Change role (Designer / Lead reviewer / Remove from the team), Cancel invite; "Invite a designer" with Work email and the two role cards; /join accepts an invite | Built (2 Dec 2026) |
+| Built for you (board AdminBuilds): Couple, Paid, Status (New, Building, With the couple, Done), Building it, Due; the request with "What they sent", "Changes they asked for", "Start building it", "Open their page", "Ready: email the couple to check it", "Done" | Built (3 Dec 2026) |
 | Support (board AdminSupport): Open / Waiting / Done tabs with counts, the message with who, page and source, "Open their page", "Send reply" (by email), "Mark done" / "Open again"; a count on the menu | Built (2 Dec 2026) |

@@ -165,7 +165,17 @@ the payment section make last"). Ten parts, in order:
      (`FREE_REPLY_LIMIT`), page links at `name.linksmyevent.com` (`linksmyevent.com/name` forwards in production,
      `PAGE_HOST`; no `app.` address), the continue bar~~ (done 3 Dec 2026, `2026-12-03-look-functions-links.md`).
      **Owner, at the next deploy:** remove the `app.` addresses in Cloudflare (`docs/07-launch.md` E2).
-   - B. Photos follow the design, Free open for 30 days, Built for you.
+   - ~~B. Photos follow the design, Free open for 30 days, Built for you~~ (done 3 Dec 2026,
+     `2026-12-03-photo-spots-free-built.md`):
+     - Photos follow the design: each design says how many photos it shows; the Photos tab has one tile per spot;
+       the server refuses one more; a design with less room keeps the rest (`pnpm e2e:photo-spots`).
+     - Free is open to guests for 30 days from the first time a page goes live, once per account; then guests see
+       "paused" and the couple keeps everything; Home shows the days left; emails 5 days and 1 day before
+       (`pnpm e2e:free-days`). Off while `beta_unlimited` is on.
+     - Built for you: More → Built for you sends the details and makes a draft page; admin → Built for you is the
+       team's list; only the team member who starts a request can open that page (words, design, photos), and it
+       is recorded (`pnpm e2e:built-for-you`). The pricing page has the add-on card with a **sample price
+       (₹1,499)**; paying joins in Part 9, until then the button says "Send to our team".
    - C. The Pro album and face search.
    - D. Launch readiness, first half: security leftovers (roadmap Part 10 step 1), staging deploy, full runs,
      Cloudflare clean-up.

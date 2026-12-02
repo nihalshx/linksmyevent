@@ -48,10 +48,10 @@ export function photosByUse(content: EventContent, s: PhotoSpots): { shown: Medi
 export function fitToSpots<C extends EventContent>(content: C, s: PhotoSpots): C // drops cover/story photo, cuts the gallery; never mutates
 ```
 
-- [ ] Tests first: counts (6 for the default), names, a content with 8 gallery photos shows 4 and keeps 4, `fitToSpots` leaves the input untouched, a design with `gallery: 0` and no cover shows no photo.
-- [ ] `TemplateManifestSchema.photoSpots` is optional (stored bundles without it read as the default); the renderer calls `fitToSpots` on the content it hands to templates and to the save-the-date strip.
-- [ ] Checker (static): a design must declare `photoSpots` ("Say how many photos this design shows: add photoSpots to template.json."). Céleste and Simple declare `{ cover: true, story: true, gallery: 4 }`.
-- [ ] `pnpm verify`, `pnpm template:check templates/celeste`, commit `feat: designs declare their photo spots`.
+- [x] Tests first: counts (6 for the default), names, a content with 8 gallery photos shows 4 and keeps 4, `fitToSpots` leaves the input untouched, a design with `gallery: 0` and no cover shows no photo.
+- [x] `TemplateManifestSchema.photoSpots` is optional (stored bundles without it read as the default); the renderer calls `fitToSpots` on the content it hands to templates and to the save-the-date strip.
+- [x] Checker (static): a design must declare `photoSpots` ("Say how many photos this design shows: add photoSpots to template.json."). Céleste and Simple declare `{ cover: true, story: true, gallery: 4 }`.
+- [x] `pnpm verify`, `pnpm template:check templates/celeste`, commit `feat: designs declare their photo spots`.
 
 ### Task 2: The server keeps photos to the design's spots; the account shows the spots
 
@@ -60,10 +60,10 @@ export function fitToSpots<C extends EventContent>(content: C, s: PhotoSpots): C
 - Modify: `apps/app/src/routes/Photos.tsx`, `apps/app/src/lib/types.ts`, the design picker card, My page's Photos row, `apps/site` design cards and design pages ("6 photos" / "No photos")
 - Test: `workers/api/test/media.test.ts`, `e2e/photo-spots.mjs`
 
-- [ ] Tests first: with a 6-spot design the 7th upload is refused (403 `limit_reached`, the message names the design and its room); deleting one lets the next in; the old "100 photos on Free" rule is gone; the event view returns `photoSpots`.
-- [ ] Photos tab per board AppPhotos: one tile per spot (add or remove), "n of 6 photos added", the kept-not-shown note with the count, the ZIP download stays until plan C moves it to the album.
-- [ ] e2e: fill the spots, the 7th is refused in plain words, switch to a design with fewer spots (a test design with 2), the note shows, switch back, all photos return.
-- [ ] Commit `feat: photos follow the design`.
+- [x] Tests first: with a 6-spot design the 7th upload is refused (403 `limit_reached`, the message names the design and its room); deleting one lets the next in; the old "100 photos on Free" rule is gone; the event view returns `photoSpots`.
+- [x] Photos tab per board AppPhotos: one tile per spot (add or remove), "n of 6 photos added", the kept-not-shown note with the count, the ZIP download stays until plan C moves it to the album.
+- [x] e2e: fill the spots, the 7th is refused in plain words, switch to a design with fewer spots (a test design with 2), the note shows, switch back, all photos return.
+- [x] Commit `feat: photos follow the design`.
 
 ### Task 3: Free is open to guests for 30 days
 
@@ -77,9 +77,9 @@ export function fitToSpots<C extends EventContent>(content: C, s: PhotoSpots): C
 - `syncFreePages(env, deps, now)`: for every Free workspace with live pages, starts the count if missing, writes or removes `freeUntil` on its live snapshots, sends the 5-day and 1-day emails once each. Returns `{ paused, reminded }` counts only.
 - `isPaused(snapshot, now): boolean` in `packages/renderer`.
 
-- [ ] Tests first: day 30 open, day 31 paused; the paused page shows names and date only, `noindex`, `no-store`; `/_m`, `/_ics`, `/_a` answer 404 and replies and wishes are refused (`paused`); a second publish or a second page keeps the first start; with `beta_unlimited` on nothing pauses; on Plus or Pro nothing pauses and a paused page reopens at the next sync; reminders are sent once.
-- [ ] Home card per board FreeEnding ("Open to guests for 5 more days", the end date, "Keep it open: choose Plus", "What guests will see").
-- [ ] Commit `feat: Free pages are open to guests for 30 days`.
+- [x] Tests first: day 30 open, day 31 paused; the paused page shows names and date only, `noindex`, `no-store`; `/_m`, `/_ics`, `/_a` answer 404 and replies and wishes are refused (`paused`); a second publish or a second page keeps the first start; with `beta_unlimited` on nothing pauses; on Plus or Pro nothing pauses and a paused page reopens at the next sync; reminders are sent once.
+- [x] Home card per board FreeEnding ("Open to guests for 5 more days", the end date, "Keep it open: choose Plus", "What guests will see").
+- [x] Commit `feat: Free pages are open to guests for 30 days`.
 
 ### Task 4: Built for you
 
@@ -93,12 +93,12 @@ export function fitToSpots<C extends EventContent>(content: C, s: PhotoSpots): C
 - Admin (`builds.manage`: super admin, support, designer): `GET /admin/builds`, `POST /admin/builds/:id/start` (assigns the caller), `/ready` (emails the couple), `/done`.
 - Access: the assigned staff member, signed in to the account with the same email, is an editor of that one page while the request is `building` or `with_couple`. Every request they make to that page writes an audit row (`build.open` or `build.change`).
 
-- [ ] Tests first: a request makes a draft page in the couple's account; a second open request is refused; staff not assigned get 404 on the page; the assigned one can save the draft and the audit log has rows; after `done` they get 404; the couple's change note moves `with_couple` back to `building`; nothing in logs or audit detail holds names or the couple's words.
-- [ ] Screens per boards BuiltForYou(Phone) and AdminBuilds. The price is a sample from the site's content; the payment button says "Send to our team" until Part 9.
-- [ ] Commit `feat: Built for you`.
+- [x] Tests first: a request makes a draft page in the couple's account; a second open request is refused; staff not assigned get 404 on the page; the assigned one can save the draft and the audit log has rows; after `done` they get 404; the couple's change note moves `with_couple` back to `building`; nothing in logs or audit detail holds names or the couple's words.
+- [x] Screens per boards BuiltForYou(Phone) and AdminBuilds. The price is a sample from the site's content; the payment button says "Send to our team" until Part 9.
+- [x] Commit `feat: Built for you`.
 
 ### Task 5: Docs and full check
 
-- [ ] `pnpm verify`, template checks, `check:ui`, `check:seo`, `check:size`, the new e2e files and `account-shell`, `try-first`.
-- [ ] Update `docs/status.md`, `docs/02-data-model.md`, `docs/03-api.md` if present, `docs/04-design-system.md`, the roadmap (Part 8d steps 3, 8, 9 done).
-- [ ] Commit `docs: Part 8d plan B done` and push.
+- [x] `pnpm verify`, template checks, `check:ui`, `check:seo`, `check:size`, the new e2e files and `account-shell`, `try-first`.
+- [x] Update `docs/status.md`, `docs/02-data-model.md`, `docs/03-api.md` if present, `docs/04-design-system.md`, the roadmap (Part 8d steps 3, 8, 9 done).
+- [x] Commit `docs: Part 8d plan B done` and push.
