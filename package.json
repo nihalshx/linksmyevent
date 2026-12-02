@@ -38,7 +38,8 @@
     "e2e:website": "node e2e/with-stack.mjs node e2e/admin-website.mjs",
     "e2e:try-first": "node e2e/with-stack.mjs node e2e/try-first.mjs",
     "e2e:page-settings": "node e2e/with-stack.mjs node e2e/page-settings.mjs",
-    "e2e:helpers": "node e2e/with-stack.mjs node e2e/helpers.mjs"
+    "e2e:helpers": "node e2e/with-stack.mjs node e2e/helpers.mjs",
+    "e2e:your-data": "node e2e/with-stack.mjs node e2e/your-data.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

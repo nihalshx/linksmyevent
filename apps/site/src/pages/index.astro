@@ -16,6 +16,8 @@ const { settings, offers, media, designs, preview } = await loadSettings(
 )
 const offer = liveOffer(offers, new Date())
 if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
+// After "Delete my account" the account sends people here (build roadmap Part 7).
+const deleted = Astro.url.searchParams.get('account') === 'deleted'
 ---
 
 <Base
@@ -23,11 +25,16 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   description={settings.seo.home.description}
   ogImage="/og/home.png"
   preloadAccent
-  noindex={preview}
+  noindex={preview || deleted}
   offer={offer}
   apiOrigin={env.API_ORIGIN as string | undefined}
   jsonLd={[organization(), website(), softwareApplication(), faqPage(settings.faq)]}
 >
+  {deleted && (
+    <p class="gone" role="status">
+      Your account is deleted. Thank you for celebrating with us.
+    </p>
+  )}
   <HomeSections
     designs={designs}
     settings={settings}
@@ -41,6 +48,17 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
 </Base>
 
 <style>
+  .gone {
+    width: fit-content;
+    max-width: calc(100% - 32px);
+    margin: 16px auto 0;
+    padding: 12px 20px;
+    border-radius: 999px;
+    background: var(--coming-bg);
+    color: var(--coming-ink);
+    font-weight: 600;
+    text-align: center;
+  }
   .end-ticker {
     padding-block: 40px;
   }

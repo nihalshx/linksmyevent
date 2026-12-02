@@ -2721,3 +2721,44 @@ a.domain-address {
   background: var(--coming-bg);
   color: var(--coming-ink);
 }
+
+/* Your data (build roadmap Part 7, board YourData). */
+.data-card {
+  gap: 14px;
+}
+.data-card h2 {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+.data-what {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.data-what li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.data-what .grow {
+  display: grid;
+  gap: 2px;
+}
+.data-what .more-icon {
+  background: var(--surface);
+}
+.data-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--waiting-bg);
+  color: var(--waiting-ink);
+  font-weight: 600;
+}
+.data-warn {
+  margin: 0;
+  color: var(--no-ink);
+  font-weight: 600;
+}

@@ -129,7 +129,12 @@ the payment section make last"). Ten parts, in order:
    - ~~7a, website pages and blog~~ (done 2 Dec 2026, `2026-12-02-website-pages-and-blog.md`): five occasion pages,
      ten city pages with their own local words, `/vs/printed-cards`, the Ideas blog (admin → Blog, D1, published to
      KV), Reviews, Our story and the Invitation guide. **Owner:** `docs/07-launch.md` I.
-   - **Next: 7b, admin designs, support inbox and your data** (write its step plan first).
+   - ~~7b, admin designs, support inbox and your data~~ (done 2 Dec 2026,
+     `2026-12-02-admin-support-and-data.md`): what each design shows and its New badge in admin, the contact form
+     and the account's Help form into an admin support inbox (replies by email), and Your data: download
+     everything (a ZIP prepared in a queue) and delete my account (only counts kept). Tests: `pnpm e2e:your-data`,
+     `check-ui` (`contact`), the API tests for support, exports and deleting. **Owner:** `docs/07-launch.md` J.
+   - **Next: Part 8, Grow** (write its step plan first).
 8. Grow: studio visual editor, design team, thank-you page, wishes, music, reply emails, copy, history, ZIP.
 9. Plans and payments (the last building part; `beta_unlimited` keeps everything open until then).
 10. Launch readiness; then the owner merges to staging and production.

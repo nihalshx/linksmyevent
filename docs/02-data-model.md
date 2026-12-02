@@ -124,7 +124,7 @@ When a couple saves `mapsUrl`, the API:
 ### Templates
 | Table | Columns |
 | --- | --- |
-| `templates` | id, slug, name, occasions (JSON), tags (JSON), tier (`free`/`premium`), status (`draft`/`in_review`/`published`/`retired`), currentVersion, previewImage, createdBy (staff), createdAt |
+| `templates` | id, slug, name, occasions (JSON), tags (JSON), tier (`free`/`premium`), status (`draft`/`in_review`/`published`/`retired`), currentVersion, previewImage, createdBy (staff), createdAt; newUntil (`YYYY-MM-DD` or null: the New badge, set in admin), shows (JSON: the sections the design draws for a full sample page) and showsVersion (the version `shows` was worked out for) (built 2 Dec 2026) |
 | `template_versions` | id, templateId, version, r2Key, manifest (JSON), checkReport (JSON), submittedBy, reviewedBy, reviewNote, createdAt |
 
 ### Billing (phase 2)
@@ -145,6 +145,23 @@ When a couple saves `mapsUrl`, the API:
 | `site_versions` (built 30 Nov 2026) | id (`ssv_`), number (unique), status (`draft`/`published`/`old`), data (JSON: `SiteSettings` from `packages/content/src/site-settings.ts`: brand colour, home sections [{id, shown, words, photos, video, stickers}], reviews, real couples, questions, SEO per page), created_by, created_at, published_at. One draft and one published at a time; "go back" publishes a copy on top. |
 | `site_media` (built 30 Nov 2026) | id (`med_`), kind (`photo`/`video`/`sticker`), name, r2_key, bytes, width, height, seconds, created_by, created_at |
 | `offers` (built 30 Nov 2026) | id (`ofr_`), data (JSON: `Offer`: name, bar line, pop-up title/words/picture, % off Plus and Pro, starts/ends in UTC, ended early, where it shows), created_by, updated_at |
+
+| `articles` (built 2 Dec 2026) | id (`art_`), slug (unique), title, topic, excerpt, body (Markdown subset), coverMediaId, seoTitle, seoDescription, status (`draft`/`published`), publishedAt, createdBy (staff), createdAt, updatedAt. Published ones are copied to KV `blog:index` and `blog:post:<slug>`. |
+| `support_messages` (built 2 Dec 2026) | id (`sup_`), name, email, userId (account form), eventId (the page, only if they can open it), topic (`help`/`feedback`/`report`/`other`), message, status (`open`/`waiting`/`done`), source (`website`/`account`), ipHash (website form; never the IP), createdAt, updatedAt. Never logged. |
+| `support_replies` (built 2 Dec 2026) | id (`rep_`), messageId, staffId, body, createdAt. Sent by email (reply-to hello@). |
+
+### Your data (built 2 Dec 2026)
+| Table | Columns |
+| --- | --- |
+| `exports` | id (`exp_`), userId, status (`preparing`/`ready`/`failed`), r2Key (`exports/<userId>/<id>.zip` in the MEDIA bucket; cleared when the nightly job removes the ZIP), createdAt, readyAt, expiresAt (7 days after ready). One preparing at a time; three a day. |
+| `deleted_accounts` | id (`del_`), day (`YYYY-MM-DD`, India), pages, guests, replies, photos. Only counts: no id, name or email of the person. |
+
+"Delete my account" removes, in this order: own domains at Cloudflare and their KV `host:` keys; live pages
+(`pub:`, `slug:`) and `invite-sends:` counters in KV; `media/<workspace>/` and `exports/<user>/` in R2; then, in one
+D1 batch, the pages (with guests, replies, groups, reminders, photos, domains, reports), the workspaces (with
+members and invites), the person's support messages, invites to their email, pending sign-in codes, and the user
+(with sessions, sign-in accounts, memberships on other pages, feedback and downloads). Photos they added to
+someone else's page stay there without their name. The staff audit log keeps its ids; backups age out in 30 days.
 
 ## Plan limits (enforced in `workers/api/src/entitlements.ts`)
 

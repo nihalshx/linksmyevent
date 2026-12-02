@@ -232,6 +232,15 @@ export default function More() {
           </li>
           <li>
             <Row
+              icon="download"
+              tint="#EAE2FA"
+              label="Your data"
+              hint="Download everything, or delete your account"
+              to="/more/data"
+            />
+          </li>
+          <li>
+            <Row
               icon="shield"
               tint="#F4EEE9"
               label="Privacy"

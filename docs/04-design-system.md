@@ -84,6 +84,7 @@ settings (golden rule 10); layout, CSS and motion stay in code.
 | Designs gallery | Filters by occasion, plan (Free/Plus) and Saved; they read and write `?occasion=` and `?tier=`, and the page applies them on load. | Built |
 | A design's page | Arrows and screen buttons step through its opening, cover, functions, reply and photos (drawn in its own colours); section switches; Save; Try it live loads the real design. | Built |
 | Legal pages, contact, 404 | Plain pages; the 404 is noindex with ways back. | Built |
+| Contact form (board AdminSupport, website side) | "Write to us": name, email, What it’s about (Help with my page / Ideas and feedback / Report a page / Something else; `?topic=` chooses one), message, then the person check once someone starts writing. Sends without leaving the page; without JavaScript it posts and comes back with `?sent=1` or a short error code the page explains in its own words. The three "Email us" cards stay below. | Built (Part 7) |
 
 Rules for the website: stickers only in the hero, promise and celebrations (`Stickers.astro` slots); real numbers
 only; every moving thing stands still with reduced motion (checked: no running animations on `/`); no sideways
@@ -119,6 +120,8 @@ with the home page under 512 KB.
 | Page stats (board PageStats) | Built (2 Dec 2026) |
 | Your own domain (board OwnDomain: address, shop, record, status) | Built (2 Dec 2026) |
 | Helpers and Join (board Helpers; viewers see Home, Guests, Share, More without editing buttons) | Built (2 Dec 2026) |
+| Help (More → Help): "Write to us", topic chips and a message; it says which page it's about and where the reply goes | Built (2 Dec 2026) |
+| Your data (board YourData; More → Your data): Download everything (what's in it, "Prepare my download", "We're preparing it…", then "Download (ready until …)") and Delete my account (a sheet: "Delete everything?", type “delete”, "Keep my account"; helpers are warned). Afterwards the website's home says "Your account is deleted." | Built (2 Dec 2026) |
 | Admin Domains (board AdminDomains) | Built (2 Dec 2026) |
 | Plan & billing | Part 9 |
 
@@ -151,3 +154,5 @@ changed to build it: `docs/design/templates/<id>.md`.
 | Overview (numbers, review queue, needs attention, recent users) | Designed |
 | Website settings (logo, brand colour, featured templates order, homepage sections, announcement, preview/publish/undo) | Designed |
 | Users, user detail, events, templates, moderation, payments, domains, support, settings, team & roles, audit log | To design (same style as overview: table + filters + detail drawer) |
+| Designs (board AdminDesigns): each design's "Shows:" line (worked out from a full sample page) and a "New until" date with Clear | Built (2 Dec 2026) |
+| Support (board AdminSupport): Open / Waiting / Done tabs with counts, the message with who, page and source, "Open their page", "Send reply" (by email), "Mark done" / "Open again"; a count on the menu | Built (2 Dec 2026) |

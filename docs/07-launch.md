@@ -131,6 +131,22 @@ Helpers need nothing by hand. Own domains need Cloudflare for SaaS on the linksm
 3. Read the ten city pages (`/wedding-website/<city>`) once: they are written to be accurate and hedged, but local
    knowledge beats ours. Change any line in `apps/site/src/content/landing.ts`.
 
+## J. The first deploy with support and your data (build roadmap Part 7b)
+
+1. The Deploy workflow applies migrations `0008_design_details` to `0011_deleted_accounts`, and the API's deploy
+   creates its queue when it is missing (`lme-exports-staging`, `lme-exports`). The Cloudflare token the workflow
+   uses needs **Queues: Edit** for that; otherwise create the queue once by hand:
+   `pnpm --filter @linksmyevent/api exec wrangler queues create lme-exports-staging` (and `lme-exports`).
+2. **Workers Paid before launch.** "Download everything" builds a ZIP of up to hundreds of photos in a queue job;
+   the paid plan gives it the time it needs (and includes Queues).
+3. The contact page posts to the API with the same public Turnstile key as the account (`TURNSTILE_SITE_KEY` in
+   `apps/site/wrangler.toml`, already filled in for staging and production).
+4. **Owner, when ready:**
+   - Give support staff the `support` role in admin → Staff; they answer in admin → Support. Replies go out by
+     email with hello@linksmyevent.com as the reply-to address, so answers land in that mailbox.
+   - In admin → Designs, set "New until" on new designs (the website and the account follow it).
+   - Try "Download everything" and "Delete my account" once on staging with a test account.
+
 ## F. The first deploy with admin-controlled website (build roadmap Part 2)
 
 1. The Deploy workflow applies migration `0004_site_settings` before deploying.
