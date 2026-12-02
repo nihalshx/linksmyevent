@@ -3,7 +3,7 @@ import { reportError, startBrowserMonitoring } from '@linksmyevent/monitoring'
 import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Navigate, RouterProvider, useLocation } from 'react-router'
-import { RequireAuth, Shell } from './components/Shell'
+import { EditorOnly, RequireAuth, Shell } from './components/Shell'
 import { Loading, ToastProvider } from '@linksmyevent/ui'
 import { RouteCrash } from './components/RouteCrash'
 import { API_URL, ApiError } from './lib/api'
@@ -29,6 +29,8 @@ const SaveTheDate = lazy(() => import('./routes/SaveTheDate'))
 const Look = lazy(() => import('./routes/Look'))
 const Stats = lazy(() => import('./routes/Stats'))
 const OwnDomain = lazy(() => import('./routes/OwnDomain'))
+const Helpers = lazy(() => import('./routes/Helpers'))
+const Join = lazy(() => import('./routes/Join'))
 
 const page = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>
 
@@ -53,23 +55,31 @@ const router = createBrowserRouter(
           element: <RequireAuth />,
           children: [
             { path: '/setup/*', element: page(<Setup />) },
+            { path: '/join', element: page(<Join />) },
             {
               element: <Shell />,
               children: [
                 { index: true, element: <Home /> },
                 { path: '/guests', element: page(<Guests />) },
-                { path: '/guests/add', element: page(<AddGuests />) },
                 { path: '/guests/headcount', element: page(<Headcount />) },
-                { path: '/page', element: page(<MyPage />) },
-                { path: '/page/settings', element: page(<PageSettings />) },
-                { path: '/page/save-the-date', element: page(<SaveTheDate />) },
-                { path: '/page/look', element: page(<Look />) },
                 { path: '/page/stats', element: page(<Stats />) },
                 { path: '/page/domain', element: page(<OwnDomain />) },
-                { path: '/page/:section', element: page(<EditSection />) },
-                { path: '/photos', element: page(<Photos />) },
                 { path: '/share', element: page(<Share />) },
                 { path: '/more', element: page(<More />) },
+                { path: '/more/helpers', element: page(<Helpers />) },
+                {
+                  // Screens that change the page: not for viewers (Part 6).
+                  element: <EditorOnly />,
+                  children: [
+                    { path: '/guests/add', element: page(<AddGuests />) },
+                    { path: '/page', element: page(<MyPage />) },
+                    { path: '/page/settings', element: page(<PageSettings />) },
+                    { path: '/page/save-the-date', element: page(<SaveTheDate />) },
+                    { path: '/page/look', element: page(<Look />) },
+                    { path: '/page/:section', element: page(<EditSection />) },
+                    { path: '/photos', element: page(<Photos />) },
+                  ],
+                },
               ],
             },
           ],

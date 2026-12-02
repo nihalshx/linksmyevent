@@ -7,6 +7,7 @@ import { PagesSheet, useManyPages } from '../components/PageSwitcher'
 import { api } from '../lib/api'
 import { useSignOut } from '../lib/auth'
 import { useCurrentEventId, useEvent, useMe } from '../lib/queries'
+import { canEdit, isOwner } from '../lib/role'
 
 function Row({
   icon,
@@ -66,6 +67,7 @@ export default function More() {
   const qc = useQueryClient()
   const toast = useToast()
   const [feedbackOpen, setFeedbackOpen] = useState(false)
+  const role = event.data?.role
 
   async function unpublish() {
     if (
@@ -124,53 +126,68 @@ export default function More() {
               to="/page/stats"
             />
           </li>
-          <li>
-            <Row
-              icon="settings"
-              tint="#FCE6CC"
-              label="Page settings"
-              hint="Photos, password, Bigger text, Google"
-              to="/page/settings"
-            />
-          </li>
-          <li>
-            <Row
-              icon="calendar"
-              tint="#DDF0E3"
-              label="Save-the-date"
-              hint="A short page first; the full invitation later"
-              to="/page/save-the-date"
-            />
-          </li>
-          {event.data?.role === 'owner' && (
-            <li>
-              <Row
-                icon="share"
-                tint="#FFF1E6"
-                label="Your own domain"
-                hint="Use a web address you already own"
-                to="/page/domain"
-              />
-            </li>
+          {canEdit(role) && (
+            <>
+              <li>
+                <Row
+                  icon="settings"
+                  tint="#FCE6CC"
+                  label="Page settings"
+                  hint="Photos, password, Bigger text, Google"
+                  to="/page/settings"
+                />
+              </li>
+              <li>
+                <Row
+                  icon="calendar"
+                  tint="#DDF0E3"
+                  label="Save-the-date"
+                  hint="A short page first; the full invitation later"
+                  to="/page/save-the-date"
+                />
+              </li>
+              {isOwner(role) && (
+                <li>
+                  <Row
+                    icon="guests"
+                    tint="#DDF0E3"
+                    label="Helpers"
+                    hint="Family who can help, with their own sign-in"
+                    to="/more/helpers"
+                  />
+                </li>
+              )}
+              {isOwner(role) && (
+                <li>
+                  <Row
+                    icon="share"
+                    tint="#FFF1E6"
+                    label="Your own domain"
+                    hint="Use a web address you already own"
+                    to="/page/domain"
+                  />
+                </li>
+              )}
+              <li>
+                <Row
+                  icon="designs"
+                  tint="#EAE2FA"
+                  label="Colours, fonts and opening"
+                  hint="What your design offers"
+                  to="/page/look"
+                />
+              </li>
+              <li>
+                <Row
+                  icon="edit"
+                  tint="#D7ECF0"
+                  label="Change my link name"
+                  hint={event.data ? event.data.url.replace(/^https?:\/\//, '') : undefined}
+                  to={`/setup/link?e=${id}`}
+                />
+              </li>
+            </>
           )}
-          <li>
-            <Row
-              icon="designs"
-              tint="#EAE2FA"
-              label="Colours, fonts and opening"
-              hint="What your design offers"
-              to="/page/look"
-            />
-          </li>
-          <li>
-            <Row
-              icon="edit"
-              tint="#D7ECF0"
-              label="Change my link name"
-              hint={event.data ? event.data.url.replace(/^https?:\/\//, '') : undefined}
-              to={`/setup/link?e=${id}`}
-            />
-          </li>
           {many && (
             <li>
               <Row

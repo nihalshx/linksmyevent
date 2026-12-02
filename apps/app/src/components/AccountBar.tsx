@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router'
 import { Icon } from '@linksmyevent/ui'
 import { useCurrentEventId, useEvent } from '../lib/queries'
+import { canEdit } from '../lib/role'
 import { shortDate } from '../lib/time'
 import { names, occasionWord } from '../lib/words'
 import { EventBadge } from './EventBadge'
@@ -8,12 +9,12 @@ import { useManyPages } from './PageSwitcher'
 
 /** The account's screens, in plain words (golden rule 8), on phones and computers alike. */
 const TABS = [
-  { to: '/', label: 'Home' },
-  { to: '/guests', label: 'Guests' },
-  { to: '/page', label: 'My page' },
-  { to: '/photos', label: 'Photos' },
-  { to: '/share', label: 'Share' },
-  { to: '/more', label: 'More' },
+  { to: '/', label: 'Home', viewer: true },
+  { to: '/guests', label: 'Guests', viewer: true },
+  { to: '/page', label: 'My page', viewer: false },
+  { to: '/photos', label: 'Photos', viewer: false },
+  { to: '/share', label: 'Share', viewer: true },
+  { to: '/more', label: 'More', viewer: true },
 ]
 
 /** Under the header (boards AppHome, AppHomeDesk). Phones: the six tabs in a strip that scrolls sideways.
@@ -50,7 +51,7 @@ export function AccountBar({ onSwitch }: { onSwitch: () => void }) {
           ))}
       </div>
       <nav className="account-tabs" aria-label="Your account">
-        {TABS.map((t) => (
+        {TABS.filter((t) => t.viewer || !e || canEdit(e.role)).map((t) => (
           <NavLink key={t.to} to={t.to} end={t.to === '/'} className="account-tab">
             {t.label}
           </NavLink>
@@ -61,11 +62,11 @@ export function AccountBar({ onSwitch }: { onSwitch: () => void }) {
           <a className="btn btn-dark btn-sm" href={e.url} target="_blank" rel="noreferrer">
             View my page
           </a>
-        ) : (
+        ) : e && canEdit(e.role) ? (
           <Link className="btn btn-secondary btn-sm" to="/page">
             Preview my page
           </Link>
-        )}
+        ) : null}
       </div>
     </div>
   )

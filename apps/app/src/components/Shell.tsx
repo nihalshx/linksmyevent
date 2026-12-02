@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { ApiError } from '../lib/api'
+import { canEdit } from '../lib/role'
 import { useCurrentEventId, useEvent, useMe } from '../lib/queries'
 import { Loading } from '@linksmyevent/ui'
 import { AccountBar } from './AccountBar'
@@ -15,7 +16,9 @@ export function RequireAuth() {
   if (me.isLoading) return <Loading />
   if (me.error) {
     if (me.error instanceof ApiError && me.error.status === 401) {
-      return <Navigate to={`/signin?next=${encodeURIComponent(location.pathname)}`} replace />
+      return (
+        <Navigate to={`/signin?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
+      )
     }
     return <Navigate to="/signin" replace />
   }
@@ -44,4 +47,13 @@ export function Shell() {
       <PagesSheet open={pagesOpen} onClose={() => setPagesOpen(false)} />
     </div>
   )
+}
+
+/** Screens that change the page. Viewers (helpers who see replies only, Part 6) go back to Home. */
+export function EditorOnly() {
+  const { id } = useCurrentEventId()
+  const event = useEvent(id)
+  if (event.isLoading) return <Loading />
+  if (event.data && !canEdit(event.data.role)) return <Navigate to="/" replace />
+  return <Outlet />
 }

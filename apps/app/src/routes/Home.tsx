@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { errorMessage, ErrorState, Icon, type IconName, Loading, useToast } from '@linksmyevent/ui'
 import { useState } from 'react'
 import { useCurrentEventId, useEvent, useGuests, useMe, usePublish } from '../lib/queries'
+import { canEdit } from '../lib/role'
 import { daysLabel, daysUntil, formatWhen } from '../lib/time'
 import { inviteMessage, occasionWord, whatsappUrl } from '../lib/words'
 
@@ -23,6 +24,7 @@ export default function Home() {
   const e = event.data
   const c = e.content
   const live = e.status === 'live'
+  const editor = canEdit(e.role)
   const days = daysUntil(c.mainDate)
   const problems = publishProblems(c)
   const s = guests.data?.summary
@@ -87,7 +89,12 @@ export default function Home() {
         </div>
       </header>
 
-      {!live && (
+      {!editor && (
+        <section className="card home-alert" aria-label="You are a helper">
+          <p className="small">You can see replies. Ask the page owner if something needs to change.</p>
+        </section>
+      )}
+      {editor && !live && (
         <section className="card card-warn home-alert">
           <h2>Your page isn’t live yet</h2>
           {problems.length ? (
@@ -107,7 +114,7 @@ export default function Home() {
           )}
         </section>
       )}
-      {live && e.hasUnpublishedChanges && (
+      {editor && live && e.hasUnpublishedChanges && (
         <section className="card card-warn home-alert">
           <div className="spread">
             <p className="small" style={{ fontWeight: 600 }}>
@@ -244,7 +251,7 @@ export default function Home() {
         </div>
 
         <div className="home-col">
-          {s && s.waiting > 0 && (
+          {editor && s && s.waiting > 0 && (
             <section className="card card-lilac remind-card" aria-labelledby="remind-h">
               <h2 id="remind-h">
                 {s.waiting} {s.waiting === 1 ? 'person hasn’t' : 'people haven’t'} replied
@@ -256,31 +263,33 @@ export default function Home() {
             </section>
           )}
 
-          <section className="card todo-card" aria-labelledby="todo-h">
-            <div className="spread">
-              <h2 id="todo-h">Finish your page</h2>
-              <span className="small muted">
-                {done} of {todo.length} done
-              </span>
-            </div>
-            <div className="progress" aria-hidden="true">
-              <i style={{ width: `${(done / todo.length) * 100}%` }} />
-            </div>
-            <ul className="list">
-              {todo.map((t) => (
-                <li key={t.label}>
-                  <Link to={t.to} className="list-row todo" data-done={t.done || undefined}>
-                    <span className="todo-mark" aria-hidden="true">
-                      {t.done && <Icon name="check" size={14} />}
-                    </span>
-                    <span className="grow">{t.label}</span>
-                    <Icon name="right" size={18} />
-                    <span className="sr-only">{t.done ? '(done)' : ''}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+          {editor && (
+            <section className="card todo-card" aria-labelledby="todo-h">
+              <div className="spread">
+                <h2 id="todo-h">Finish your page</h2>
+                <span className="small muted">
+                  {done} of {todo.length} done
+                </span>
+              </div>
+              <div className="progress" aria-hidden="true">
+                <i style={{ width: `${(done / todo.length) * 100}%` }} />
+              </div>
+              <ul className="list">
+                {todo.map((t) => (
+                  <li key={t.label}>
+                    <Link to={t.to} className="list-row todo" data-done={t.done || undefined}>
+                      <span className="todo-mark" aria-hidden="true">
+                        {t.done && <Icon name="check" size={14} />}
+                      </span>
+                      <span className="grow">{t.label}</span>
+                      <Icon name="right" size={18} />
+                      <span className="sr-only">{t.done ? '(done)' : ''}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {notes.length > 0 && (
             <section className="card notes-card" aria-labelledby="notes-h">

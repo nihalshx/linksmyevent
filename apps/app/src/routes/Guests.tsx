@@ -14,6 +14,7 @@ import {
 } from '@linksmyevent/ui'
 import { API_URL, api } from '../lib/api'
 import { downloadFile } from '../lib/download'
+import { canEdit } from '../lib/role'
 import { useCurrentEventId, useEvent, useGuests } from '../lib/queries'
 import type { Guest, GuestStatus, Reply } from '../lib/types'
 import { initials, reminderMessage, whatsappUrl } from '../lib/words'
@@ -252,7 +253,9 @@ export default function Guests() {
   const [editing, setEditing] = useState<Partial<Guest> | null>(null)
   const [downloading, setDownloading] = useState(false)
   const [saving, setSaving] = useState(false)
-  const reminding = params.has('remind')
+  // Viewers (helpers who see replies only, Part 6) get the list without the buttons that change it.
+  const editor = canEdit(event.data?.role)
+  const reminding = editor && params.has('remind')
 
   const link = useMutation({
     mutationFn: ({ reply, guestId }: { reply: Reply; guestId?: string }) =>
@@ -302,13 +305,17 @@ export default function Guests() {
           <button type="button" className="btn btn-secondary" onClick={() => setDownloading(true)}>
             <Icon name="download" /> Download
           </button>
-          <Link className="btn btn-secondary" to="/guests/add">
-            <Icon name="upload" /> Add many
-          </Link>
-          <button type="button" className="btn btn-primary add-guest" onClick={() => setEditing({})}>
-            <Icon name="plus" />
-            Add guest
-          </button>
+          {editor && (
+            <>
+              <Link className="btn btn-secondary" to="/guests/add">
+                <Icon name="upload" /> Add many
+              </Link>
+              <button type="button" className="btn btn-primary add-guest" onClick={() => setEditing({})}>
+                <Icon name="plus" />
+                Add guest
+              </button>
+            </>
+          )}
         </div>
       </header>
 
@@ -320,7 +327,7 @@ export default function Guests() {
           <p className="small">Nobody to remind: everyone with a WhatsApp number has replied.</p>
         </section>
       )}
-      {!reminding && waitingWithPhone.length > 0 && (
+      {editor && !reminding && waitingWithPhone.length > 0 && (
         <button type="button" className="btn btn-whatsapp" onClick={() => setParams({ remind: '1' })}>
           <Icon name="chat" /> Remind {waitingWithPhone.length} waiting on WhatsApp
         </button>
@@ -332,7 +339,11 @@ export default function Guests() {
             <h2 id="new-h">New from the page</h2>
             <span className="pill pill-draft">{fromPage.length}</span>
           </div>
-          <p className="small muted">These people replied on your page but aren’t on your list yet.</p>
+          <p className="small muted">
+            {editor
+              ? 'These people replied on your page but aren’t on your list yet.'
+              : 'These people replied on the page but aren’t on the guest list.'}
+          </p>
           <ul className="list">
             {fromPage.map((r) => (
               <li key={r.id} className="list-row" style={{ cursor: 'default', flexWrap: 'wrap' }}>
@@ -350,34 +361,36 @@ export default function Guests() {
                     {r.message ? ` · “${r.message}”` : ''}
                   </span>
                 </span>
-                <div className="row" style={{ width: '100%', paddingLeft: 52 }}>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => link.mutate({ reply: r })}
-                    disabled={link.isPending}
-                  >
-                    <Icon name="plus" /> Add to my list
-                  </button>
-                  {guests.length > 0 && (
-                    <select
-                      className="input"
-                      style={{ minHeight: 46, flex: 1 }}
-                      aria-label={`Same person as someone on my list`}
-                      value=""
-                      onChange={(e) => e.target.value && link.mutate({ reply: r, guestId: e.target.value })}
+                {editor && (
+                  <div className="row" style={{ width: '100%', paddingLeft: 52 }}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => link.mutate({ reply: r })}
+                      disabled={link.isPending}
                     >
-                      <option value="">Same as…</option>
-                      {guests
-                        .filter((g) => g.status === 'waiting')
-                        .map((g) => (
-                          <option key={g.id} value={g.id}>
-                            {g.name}
-                          </option>
-                        ))}
-                    </select>
-                  )}
-                </div>
+                      <Icon name="plus" /> Add to my list
+                    </button>
+                    {guests.length > 0 && (
+                      <select
+                        className="input"
+                        style={{ minHeight: 46, flex: 1 }}
+                        aria-label={`Same person as someone on my list`}
+                        value=""
+                        onChange={(e) => e.target.value && link.mutate({ reply: r, guestId: e.target.value })}
+                      >
+                        <option value="">Same as…</option>
+                        {guests
+                          .filter((g) => g.status === 'waiting')
+                          .map((g) => (
+                            <option key={g.id} value={g.id}>
+                              {g.name}
+                            </option>
+                          ))}
+                      </select>
+                    )}
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -438,9 +451,11 @@ export default function Guests() {
                 <p className="small">
                   Add the people you’re inviting to see who has replied and remind the rest on WhatsApp.
                 </p>
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => setEditing({})}>
-                  <Icon name="plus" /> Add a guest
-                </button>
+                {editor && (
+                  <button type="button" className="btn btn-primary btn-sm" onClick={() => setEditing({})}>
+                    <Icon name="plus" /> Add a guest
+                  </button>
+                )}
               </Empty>
             ) : shown.length === 0 ? (
               <p className="small muted" style={{ padding: '20px 0' }}>
@@ -450,7 +465,12 @@ export default function Guests() {
               <ul className="list">
                 {shown.map((g) => (
                   <li key={g.id}>
-                    <button type="button" className="list-row" onClick={() => setEditing(g)}>
+                    <button
+                      type="button"
+                      className="list-row"
+                      disabled={!editor}
+                      onClick={() => editor && setEditing(g)}
+                    >
                       <span className="avatar" style={{ background: avatarTint(g.name) }} aria-hidden="true">
                         {initials(g.name)}
                       </span>
