@@ -10,6 +10,7 @@ import { scratchedShare } from './scratch'
 import { replyBlocked } from './reply-mode'
 import { rsvpAnswers, type FunctionChoice } from './rsvp-answers'
 import { lookAnimAttrs } from './look'
+import { songLabel } from './song'
 
 interface Runtime {
   eventId: string
@@ -170,18 +171,62 @@ function loadTurnstile(): Promise<void> {
   return turnstileLoading
 }
 
-document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => {
-  const status = form.querySelector<HTMLElement>('[data-rsvp-status]')
-  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')
+/**
+ * The person check (Turnstile) for a form: it loads only once a guest starts filling the form in. Without an
+ * error-callback, every failed check throws an uncaught error. Turnstile retries by itself: stay quiet for two
+ * failures, then tell the guest once (same rule as @linksmyevent/ui).
+ */
+function personCheck(form: HTMLFormElement, say: (text: string, error?: boolean) => void) {
   const box = form.querySelector<HTMLElement>('[data-turnstile]')
-  let token = ''
+  const check = { token: '', start, reset }
   let widget: string | undefined
+  function start() {
+    if (!runtime.turnstileSiteKey || !box || widget !== undefined || runtime.preview || runtime.demo) return
+    let failures = 0
+    loadTurnstile()
+      .then(() => {
+        widget = window.turnstile?.render(box, {
+          sitekey: runtime.turnstileSiteKey!,
+          callback: (t) => {
+            check.token = t
+            failures = 0
+          },
+          'expired-callback': () => (check.token = ''),
+          'error-callback': (code) => {
+            failures++
+            if (!/^(110|400)/.test(String(code)) && failures <= 2) return false
+            if (failures === 3 || /^(110|400)/.test(String(code)))
+              say('We couldn’t check this browser. Refresh the page, or try another browser.', true)
+            return true
+          },
+        })
+      })
+      .catch(() => say('We couldn’t load the spam check. Please check your connection.', true))
+  }
+  function reset() {
+    if (widget === undefined) return
+    window.turnstile?.reset(widget)
+    check.token = ''
+  }
+  form.addEventListener('focusin', start, { once: true })
+  return check
+}
 
-  function say(text: string, error = false) {
+/** Writes a form's status line ("Sending…", the answer, or what to fix). */
+function sayer(status: HTMLElement | null) {
+  return (text: string, error = false) => {
     if (!status) return
     status.textContent = text
     status.dataset.state = error ? 'error' : 'ok'
   }
+}
+
+const NEEDS_CHECK = 'One moment: we’re checking you’re not a robot. Then press the button again.'
+
+document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => {
+  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')
+  const say = sayer(form.querySelector<HTMLElement>('[data-rsvp-status]'))
+  const check = personCheck(form, say)
 
   // Designs that ask "Coming / Can't come" for each function (radios with data-fn).
   const perFunction = () =>
@@ -208,34 +253,6 @@ document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => 
   form.addEventListener('change', sync)
   sync()
 
-  // Turnstile loads only once a guest starts filling in the form.
-  const startTurnstile = () => {
-    if (!runtime.turnstileSiteKey || !box || widget !== undefined || runtime.preview || runtime.demo) return
-    // Without an error-callback, every failed check throws an uncaught error. Turnstile retries by
-    // itself: stay quiet for two failures, then tell the guest once (same rule as @linksmyevent/ui).
-    let failures = 0
-    loadTurnstile()
-      .then(() => {
-        widget = window.turnstile?.render(box, {
-          sitekey: runtime.turnstileSiteKey!,
-          callback: (t) => {
-            token = t
-            failures = 0
-          },
-          'expired-callback': () => (token = ''),
-          'error-callback': (code) => {
-            failures++
-            if (!/^(110|400)/.test(String(code)) && failures <= 2) return false
-            if (failures === 3 || /^(110|400)/.test(String(code)))
-              say('We couldn’t check this browser. Refresh the page, or try another browser.', true)
-            return true
-          },
-        })
-      })
-      .catch(() => say('We couldn’t load the spam check. Please check your connection.', true))
-  }
-  form.addEventListener('focusin', startTurnstile, { once: true })
-
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
     const blocked = replyBlocked(runtime)
@@ -246,9 +263,9 @@ document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => 
       form.querySelector<HTMLInputElement>('input[name="name"]')?.focus()
       return say('Please add your name.', true)
     }
-    if (runtime.turnstileSiteKey && !token) {
-      startTurnstile()
-      return say('One moment: we’re checking you’re not a robot. Then press the button again.', true)
+    if (runtime.turnstileSiteKey && !check.token) {
+      check.start()
+      return say(NEEDS_CHECK, true)
     }
     const choices = perFunction()
     const answers = choices.length ? rsvpAnswers(choices) : null
@@ -265,7 +282,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => 
       guestCount: Number(data.get('guestCount') ?? 1),
       food: data.get('food') ? String(data.get('food')) : undefined,
       message: String(data.get('message') ?? '').trim() || undefined,
-      turnstileToken: token || undefined,
+      turnstileToken: check.token || undefined,
     }
     if (button) button.disabled = true
     say('Sending…')
@@ -287,13 +304,81 @@ document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => 
       say('No internet connection. Please try again when you’re back online.', true)
     } finally {
       if (button) button.disabled = false
-      if (widget !== undefined) {
-        window.turnstile?.reset(widget)
-        token = ''
-      }
+      check.reset()
     }
   })
 })
+
+// ---- "Leave a wish" (build roadmap Part 8): JSON to /_wish, with the person check ----
+document.querySelectorAll<HTMLFormElement>('form[data-wish]').forEach((form) => {
+  form.hidden = false
+  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')
+  const say = sayer(form.querySelector<HTMLElement>('[data-wish-status]'))
+  const check = personCheck(form, say)
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const blocked = replyBlocked(runtime, 'Wishes')
+    if (blocked) return say(blocked)
+    const data = new FormData(form)
+    const name = String(data.get('name') ?? '').trim()
+    const message = String(data.get('message') ?? '').trim()
+    if (!name) {
+      form.querySelector<HTMLInputElement>('input[name="name"]')?.focus()
+      return say('Please add your name.', true)
+    }
+    if (!message) {
+      form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')?.focus()
+      return say('Please write your wish.', true)
+    }
+    if (runtime.turnstileSiteKey && !check.token) {
+      check.start()
+      return say(NEEDS_CHECK, true)
+    }
+    if (button) button.disabled = true
+    say('Sending…')
+    try {
+      const res = await fetch(form.getAttribute('action') || '/_wish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          eventId: runtime.eventId,
+          name,
+          message,
+          turnstileToken: check.token || undefined,
+        }),
+      })
+      const json = (await res.json().catch(() => ({}))) as { message?: string; error?: { message?: string } }
+      if (res.ok) {
+        say(json.message ?? 'Thank you! Your wish is sent.')
+        form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')!.value = ''
+      } else say(json.error?.message ?? 'Something went wrong. Please try again.', true)
+    } catch {
+      say('No internet connection. Please try again when you’re back online.', true)
+    } finally {
+      if (button) button.disabled = false
+      check.reset()
+    }
+  })
+})
+
+// ---- "Play our song": only on a tap; the audio loads nothing before (preload="none") ----
+const songButton = document.querySelector<HTMLButtonElement>('[data-lme-song]')
+const songAudio = document.querySelector<HTMLAudioElement>('[data-lme-song-audio]')
+if (songButton && songAudio) {
+  const label = songButton.querySelector<HTMLElement>('[data-lme-song-label]')
+  const show = (playing: boolean) => {
+    songButton.setAttribute('aria-pressed', String(playing))
+    if (label) label.textContent = songLabel(playing)
+  }
+  songButton.hidden = false
+  songButton.addEventListener('click', () => {
+    if (songAudio.paused) void songAudio.play().catch(() => show(false))
+    else songAudio.pause()
+  })
+  songAudio.addEventListener('play', () => show(true))
+  songAudio.addEventListener('pause', () => show(false))
+  songAudio.addEventListener('ended', () => show(false))
+}
 
 // ---- "Bigger text": the couple shows the button, each guest decides (plan 2026-12-02-page-features) ----
 if (runtime.easyButton) {

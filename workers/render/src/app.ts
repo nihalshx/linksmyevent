@@ -1,4 +1,4 @@
-import type { MediaRef } from '@linksmyevent/content'
+import { musicOf, type MediaRef } from '@linksmyevent/content'
 import {
   checkPagePassword,
   checkPassCookie,
@@ -640,6 +640,9 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
       mediaUrl: mediaPath,
       ogImageUrl,
       hidden: protectedPage,
+      // Part 8: the wishes the couple chose to show, and the song (played from this host after a tap).
+      wishes: snapshot.wishes ?? [],
+      songUrl: musicOf(snapshot.content).song ? `/_a/${snapshot.eventId}/song.mp3` : undefined,
     }
     const body = renderEventPage({ bundle, content: snapshot.content, runtime: pageRuntime })
 

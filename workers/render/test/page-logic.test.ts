@@ -6,6 +6,7 @@ import { easyKey, nextEasy } from '../runtime/easy'
 import { downloadName, photoIndexForSrc } from '../runtime/photos'
 import { scratchedShare } from '../runtime/scratch'
 import { lookAnimAttrs } from '../runtime/look'
+import { songLabel } from '../runtime/song'
 
 describe('rsvpAnswers (Coming / Can’t come for each function)', () => {
   it('sends the functions a guest is coming to', () => {
@@ -123,5 +124,24 @@ describe('lookAnimAttrs (the design’s look animations, Part 8)', () => {
     expect(lookAnimAttrs('[{"part":"names","preset":"evil","delay":0,"strength":"normal"}]')).toEqual([])
     expect(lookAnimAttrs('[{"part":"x\\"]","preset":"float","delay":0,"strength":"normal"}]')).toEqual([])
     expect(lookAnimAttrs('[{"part":"names","preset":"float","delay":"1;x","strength":"loud"}]')).toEqual([])
+  })
+})
+
+describe('songLabel (the song button)', () => {
+  it('says what a tap will do', () => {
+    expect(songLabel(false)).toBe('Play our song')
+    expect(songLabel(true)).toBe('Pause our song')
+  })
+})
+
+describe('replyBlocked for wishes', () => {
+  it('names wishes on sample pages and previews', () => {
+    expect(replyBlocked({ demo: true }, 'Wishes')).toBe(
+      'This is a sample page. Wishes work on your own page.',
+    )
+    expect(replyBlocked({ preview: true }, 'Wishes')).toBe(
+      'This is a preview. Wishes work on your live page.',
+    )
+    expect(replyBlocked({})).toBeNull()
   })
 })

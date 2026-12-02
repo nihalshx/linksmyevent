@@ -2,7 +2,9 @@ import {
   directionsUrl,
   embedQuery,
   saveTheDateOf,
+  thankYouOf,
   visibleSections,
+  wishesOn,
   type EventContent,
   type EventFunction,
   type MediaRef,
@@ -23,8 +25,10 @@ import {
 } from './dates'
 import type { FontChoice, Palette, TemplateBundle } from './manifest'
 import { IMPORT_MAP } from './security'
+import { songButtonHtml, wishesHtml } from './extras'
 import { renderSaveTheDate } from './save-the-date'
 import { SHARED_CSS } from './shared-css'
+import { renderThankYou } from './thank-you'
 
 import { lookAnims, lookCss, lookFontQuery, readLook } from './look'
 /** What the host (render worker, app preview, starter kit) tells the renderer about this request. */
@@ -54,6 +58,10 @@ export interface RenderRuntime {
   demo?: boolean | undefined
   /** Keep the page out of search engines whatever the couple chose (a password page, a sample page). */
   hidden?: boolean | undefined
+  /** The wishes the couple chose to show, newest first (Part 8, from the published snapshot). */
+  wishes?: readonly { name: string; message: string }[] | undefined
+  /** Where the page's song plays from (/_a/<eventId>/song.mp3) when music is on. */
+  songUrl?: string | undefined
 }
 
 export interface RenderInput {
@@ -341,6 +349,8 @@ export function renderSectionsAlone(
 }
 
 export function renderEventPage({ bundle, content, runtime }: RenderInput): string {
+  // After the day the page says thank you; it wins over the save-the-date (Part 8).
+  if (thankYouOf(content).on) return renderThankYou({ bundle, content, runtime })
   // A save-the-date shows only names, date and the couple's chosen parts, on the same link (Part 5).
   if (saveTheDateOf(content).on) return renderSaveTheDate({ bundle, content, runtime })
   const engine = engineFor(bundle)
@@ -373,11 +383,18 @@ export function renderEventPage({ bundle, content, runtime }: RenderInput): stri
     __runtime: runtime,
   }
 
-  const body = sections
-    .map((section, index) =>
-      engine.renderFileSync(`sections/${section.type}`, { ...scope, section: { ...section, index } }),
-    )
-    .join('\n')
+  const drawn = sections.map((section, index) =>
+    engine.renderFileSync(`sections/${section.type}`, { ...scope, section: { ...section, index } }),
+  )
+  // "Leave a wish" goes right after the album, or before the footer when there is no album (Part 8).
+  if (wishesOn(content)) {
+    const types = sections.map((s) => s.type)
+    const album = types.indexOf('album')
+    const footer = types.indexOf('footer')
+    const at = album >= 0 ? album + 1 : footer >= 0 ? footer : drawn.length
+    drawn.splice(at, 0, wishesHtml(content, runtime))
+  }
+  const body = drawn.join('\n') + songButtonHtml(content, runtime)
 
   const scripts = [
     `<script type="module" src="${escapeHtml(runtime.runtimeBase)}/page.js"></script>`,

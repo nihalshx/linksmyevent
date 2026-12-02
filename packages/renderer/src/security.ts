@@ -13,6 +13,8 @@ export const EVENT_PAGE_CSP = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
+  // The page's own song (Part 8), only after the guest taps "Play our song".
+  "media-src 'self'",
   "connect-src 'self' https://challenges.cloudflare.com",
   'frame-src https://www.google.com https://www.youtube-nocookie.com https://www.youtube.com https://challenges.cloudflare.com',
   "manifest-src 'self'",
