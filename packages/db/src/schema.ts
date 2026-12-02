@@ -362,6 +362,11 @@ export const templates = sqliteTable('templates', {
   previewImage: text('preview_image'),
   createdBy: text('created_by'),
   createdAt: createdAt(),
+  /** Shows a New badge until this day (YYYY-MM-DD), set in admin (build roadmap Part 7). */
+  newUntil: text('new_until'),
+  /** What the design shows, in plain words, worked out from its files for `showsVersion`. */
+  shows: json<string[]>()('shows'),
+  showsVersion: text('shows_version'),
 })
 
 export const templateVersions = sqliteTable(

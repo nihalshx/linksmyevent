@@ -88,9 +88,10 @@ export function pickPalette(bundle: TemplateBundle, id: string): Palette {
 // One parsed engine per template version per isolate.
 const engines = new Map<string, Liquid>()
 
-function engineFor(bundle: TemplateBundle): Liquid {
+/** `fresh`: parse this bundle's own files, never a cached copy (a design being checked at upload). */
+function engineFor(bundle: TemplateBundle, { fresh = false }: { fresh?: boolean } = {}): Liquid {
   const key = `${bundle.manifest.id}@${bundle.manifest.version}`
-  const cached = engines.get(key)
+  const cached = fresh ? undefined : engines.get(key)
   if (cached) return cached
 
   const templates: Record<string, string> = {}
@@ -106,7 +107,7 @@ function engineFor(bundle: TemplateBundle): Liquid {
     cache: true,
   })
   registerFilters(engine)
-  engines.set(key, engine)
+  if (!fresh) engines.set(key, engine)
   return engine
 }
 
@@ -279,6 +280,56 @@ export function headHtml(
  * Render an event page. Every section type is rendered by the template's own file; only
  * enabled sections with something to show are drawn, in the couple's order.
  */
+/**
+ * Sections drawn alone, each with the page's scope, with one fresh engine (what a design shows, build roadmap
+ * Part 7). Not for pages: `renderEventPage` draws sections in the couple's order. A section that fails to
+ * draw gives ''.
+ */
+export function renderSectionsAlone(
+  bundle: TemplateBundle,
+  content: EventContent,
+  runtime: RenderRuntime,
+  types: readonly string[],
+): Record<string, string> {
+  const engine = engineFor(bundle, { fresh: true })
+  const palette = pickPalette(bundle, content.look.palette)
+  const scope = {
+    content,
+    sections: content.sections,
+    palette: { id: palette.id, name: palette.name },
+    guest: null,
+    runtime: {
+      rsvpUrl: runtime.rsvpUrl,
+      turnstileSiteKey: runtime.turnstileSiteKey ?? '',
+      showBadge: runtime.showBadge,
+      mapsEmbedKey: runtime.mapsEmbedKey ?? '',
+      now: runtime.now.toISOString(),
+      pageUrl: runtime.pageUrl,
+      reportUrl: runtime.reportUrl,
+      preview: true,
+    },
+    __runtime: runtime,
+  }
+  const out: Record<string, string> = {}
+  for (const type of types) {
+    if (!bundle.files[`sections/${type}.liquid`]) {
+      out[type] = ''
+      continue
+    }
+    const index = Math.max(
+      0,
+      content.sections.findIndex((x) => x.type === type),
+    )
+    const section = content.sections[index] ?? { type, enabled: true }
+    try {
+      out[type] = engine.renderFileSync(`sections/${type}`, { ...scope, section: { ...section, index } })
+    } catch {
+      out[type] = ''
+    }
+  }
+  return out
+}
+
 export function renderEventPage({ bundle, content, runtime }: RenderInput): string {
   // A save-the-date shows only names, date and the couple's chosen parts, on the same link (Part 5).
   if (saveTheDateOf(content).on) return renderSaveTheDate({ bundle, content, runtime })

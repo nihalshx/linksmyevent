@@ -534,3 +534,16 @@ export async function updateTemplateDetails(
   if (Object.keys(set).length)
     await db.update(schema.templates).set(set).where(eq(schema.templates.slug, slug))
 }
+
+/** The New badge's last day (YYYY-MM-DD), or null for no badge (build roadmap Part 7). */
+export async function setTemplateNewUntil(db: DB, slug: string, newUntil: string | null) {
+  await db.update(schema.templates).set({ newUntil }).where(eq(schema.templates.slug, slug))
+}
+
+/** What a design shows, remembered for the version it was worked out from. */
+export async function setTemplateShows(db: DB, slug: string, version: string, shows: string[]) {
+  await db
+    .update(schema.templates)
+    .set({ shows, showsVersion: version })
+    .where(eq(schema.templates.slug, slug))
+}

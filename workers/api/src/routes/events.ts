@@ -39,6 +39,7 @@ import {
 } from '@linksmyevent/db'
 import {
   hashPagePassword,
+  isNewDesign,
   kvKeys,
   removeSnapshot,
   renderEventPage,
@@ -51,6 +52,7 @@ import type { Context, Hono } from 'hono'
 import { accountLink, pageLiveEmail, type SendEmail } from '../email'
 import { z } from 'zod'
 import type { AppEnv } from '../app'
+import { showsFor, todayIndia } from '../designs'
 import type { Env } from '../env'
 import { apiError } from '../errors'
 import { previewExpiry, signMedia } from '../signed'
@@ -530,7 +532,9 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
 
   // Designs for "Pick a design" and "Change design".
   app.get('/v1/templates', async (c) => {
-    const rows = await listPublishedTemplates(createDb(c.env.DB))
+    const db = createDb(c.env.DB)
+    const rows = await listPublishedTemplates(db)
+    const today = todayIndia()
     const templates = await Promise.all(
       rows.map(async (t) => {
         const bundle = t.version ? await loadBundle(c.env, t.id, t.version) : null
@@ -549,6 +553,9 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
             name: f.name,
             hint: f.hint,
           })),
+          // Build roadmap Part 7: the New badge admin sets, and what the design shows.
+          isNew: isNewDesign(t.newUntil, today),
+          shows: await showsFor(c.env, db, { slug: t.id, ...t }),
         }
       }),
     )

@@ -80,6 +80,9 @@ export async function listPublishedTemplates(db: DB) {
       tier: schema.templates.tier,
       occasions: schema.templates.occasions,
       version: schema.templates.currentVersion,
+      newUntil: schema.templates.newUntil,
+      shows: schema.templates.shows,
+      showsVersion: schema.templates.showsVersion,
     })
     .from(schema.templates)
     .where(eq(schema.templates.status, 'published'))

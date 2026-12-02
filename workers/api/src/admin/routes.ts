@@ -32,6 +32,7 @@ import {
   setStaffTotp,
   setSuspended,
   setTemplateStatus,
+  setTemplateNewUntil,
   setTemplateTier,
   userEvents,
   writeAudit,
@@ -56,6 +57,7 @@ import { pageRemovedEmail, pageRestoredEmail, type Email, type SendEmail } from 
 import { OPS_KEYS } from '../ops'
 import { registerBlogRoutes } from './blog'
 import { registerAdminDomainRoutes } from './domains'
+import { showsFor, writeDesignMeta } from '../designs'
 import { registerOfferRoutes } from './offers'
 import { registerSiteMediaRoutes } from './site-media'
 import { registerWebsiteRoutes } from './website'
@@ -501,7 +503,8 @@ export function registerAdminRoutes(
   app.get('/v1/admin/templates', async (c) => {
     const denied = guard('templates.read')(c)
     if (denied) return denied
-    const rows = await listAllTemplates(createDb(c.env.DB))
+    const db = createDb(c.env.DB)
+    const rows = await listAllTemplates(db)
     const ready = async (slug: string, version: string | null) =>
       version ? Boolean(await c.env.KV.get(kvKeys.template(slug, version), { cacheTtl: 60 })) : false
     const templates = await Promise.all(
@@ -513,6 +516,7 @@ export function registerAdminRoutes(
             : null
         return {
           ...t,
+          shows: await showsFor(c.env, db, { ...t, version: t.currentVersion }),
           bundleReady: await ready(t.slug, t.currentVersion),
           pendingVersion,
           pendingReady: await ready(t.slug, pendingVersion),
@@ -539,6 +543,7 @@ export function registerAdminRoutes(
     }
     await setTemplateStatus(db, template.slug, 'published', version)
     await audit(c, 'template.publish', 'template', template.slug, { version })
+    await writeDesignMeta(c.env)
     return c.json({ ok: true })
   })
 
@@ -550,6 +555,7 @@ export function registerAdminRoutes(
     if (!template) return apiError(c, 404, 'not_found', 'No such design.')
     await setTemplateStatus(db, template.slug, 'retired')
     await audit(c, 'template.retire', 'template', template.slug)
+    await writeDesignMeta(c.env)
     return c.json({ ok: true })
   })
 
@@ -636,10 +642,24 @@ export function registerAdminRoutes(
   app.patch('/v1/admin/templates/:slug', async (c) => {
     const denied = guard('templates.publish')(c)
     if (denied) return denied
-    const { name, occasions } = await body<{ name?: unknown; occasions?: unknown }>(c)
+    const raw = await body<{ name?: unknown; occasions?: unknown; newUntil?: unknown }>(c)
+    const { name, occasions } = raw
     const db = createDb(c.env.DB)
     const template = await getTemplateBySlug(db, c.req.param('slug'))
     if (!template) return apiError(c, 404, 'not_found', 'No such design.')
+    // The New badge's last day (build roadmap Part 7, board AdminDesigns).
+    if ('newUntil' in raw) {
+      const until = raw.newUntil
+      if (
+        until !== null &&
+        (typeof until !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(until))
+      )
+        return apiError(c, 400, 'invalid', 'Pick the last day the New badge shows, or clear it.')
+      await setTemplateNewUntil(db, template.slug, until as string | null)
+      await audit(c, 'template.new_until', 'template', template.slug, { newUntil: until })
+      await writeDesignMeta(c.env)
+      if (name === undefined && occasions === undefined) return c.json({ ok: true })
+    }
     const details: { name?: string; occasions?: string[] } = {}
     if (name !== undefined) {
       if (typeof name !== 'string' || !name.trim() || name.trim().length > 40)
