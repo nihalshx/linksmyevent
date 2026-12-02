@@ -48,10 +48,10 @@ describe('PageSettingsSchema', () => {
 })
 
 describe('PagePasswordSchema', () => {
-  it('needs four letters or numbers, trims, and allows removing', () => {
-    const short = PagePasswordSchema.safeParse({ password: 'abc' })
+  it('needs six letters or numbers, trims, and allows removing', () => {
+    const short = PagePasswordSchema.safeParse({ password: 'abcde' })
     expect(short.success).toBe(false)
-    expect(short.error!.issues[0]!.message).toBe('Use at least 4 letters or numbers.')
+    expect(short.error!.issues[0]!.message).toBe('Use at least 6 letters or numbers.')
     expect(PagePasswordSchema.parse({ password: '  marigold ' }).password).toBe('marigold')
     expect(PagePasswordSchema.parse({ password: null }).password).toBeNull()
   })

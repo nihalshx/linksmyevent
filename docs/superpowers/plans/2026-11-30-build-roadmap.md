@@ -253,16 +253,44 @@ Invoices are correct. A refund from admin works.
 
 ## Part 10 · Launch readiness
 
-A security review of the whole branch (event pages on `name.linksmyevent.com`, the account on `linksmyevent.com`;
-see Parts 1 and 8d), legal
-pages reviewed, a load test of event pages and replies, and full runs on staging including payment. Then the
-owner merges to staging and production.
+1. **Security leftovers** from the review of 3 Dec 2026 (done that day: taken-down pages stay down, design files
+   served sandboxed, no query values in logs, the helper ZIP check, staff restore, JSON-LD, page passwords of 6+,
+   own domains that never go live removed after 7 days). Still to do:
+   - a password page must also guard replies, wishes, photos (`/_m`), the calendar file and the album: the page
+     server hands the guest a short signed pass that the API checks;
+   - refuse design uploads whose SVGs carry script, and serve `/_t` and `/_demo` only from page addresses, never
+     from the address the account lives on;
+   - the helper invite email: no free text from the inviter, and words that say a helper sees every page of the
+     account;
+   - the 2-step wrong-code counter (two tries at once can count as one);
+   - a second review of what the first did not read: the React apps in depth, the backup script, `packages/sheets`,
+     dependency advisories, and the live deployment's headers.
+2. **Deploy the branch to staging**: database migrations, the `lme-exports-staging` queue (it does not exist yet),
+   secrets (`pnpm preflight` stops the deploy when one is missing), designs uploaded and approved in admin.
+3. **Full runs on staging**: every e2e, a load test of event pages and replies, speed and SEO checks, payment once.
+4. **Clean Cloudflare**: remove the `app.linksmyevent.com` and `app.staging.linksmyevent.com` addresses and DNS
+   records (with Part 8d step 7; ask the owner first), the coming-soon Worker and its routes at launch, and the
+   leftover `_domainconnect` record.
+5. **Legal pages** reviewed by a lawyer; the licence for the phone photos; real prices, reviews and numbers in
+   admin.
+6. **Production**: create `lme-exports`, set secrets, migrate, deploy, upload designs, remove the coming-soon
+   page. The owner merges to staging and production.
+
+## What is left, in order (3 Dec 2026)
+
+| Phase | What | Plan |
+| --- | --- | --- |
+| A | Part 8d: light bar and footer (done), functions only, Free 50 replies, short page links, continue bar | `2026-12-03-look-functions-links.md` |
+| B | Part 8d: photos follow the design, Free open 30 days, Built for you | written when A is done |
+| C | Part 8d: the Pro album and face search | written when B is done |
+| D | Part 10 steps 1–4: security leftovers, staging deploy, full runs, Cloudflare clean-up | written when C is done |
+| E | Part 9: plans, limits and payments (needs real prices, Razorpay KYC and GSTIN) | written when D is done |
+| F | Part 10 steps 5–6: legal, real words and numbers, production launch | `docs/07-launch.md` |
 
 ## Waiting on the owner
 
 | Needed for | What |
 | --- | --- |
-| Part 8d | Approve the designs on the canvas (plans, Photos tab, the Pro album, footer and offer bar). |
 | Part 2 | Videos: the plan keeps them in our own storage (MP4, up to 20 MB and 60 s), so there is no new bill. Say if you would rather pay for Cloudflare Stream. |
 | Part 3 | Real reviews, couples and numbers, entered in admin (until then those parts stay hidden). The sign-up hand pattern (canvas board "Sign-up hand"). |
 | Part 5 and 8 | Written permission from GSAP for the animation pickers, or the switch to Motion (free, MIT licence). |

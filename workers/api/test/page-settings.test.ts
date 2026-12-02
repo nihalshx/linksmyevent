@@ -146,7 +146,7 @@ describe('PUT /v1/events/:id/password', () => {
     const page = await newPage()
     const res = await couple.put(`/v1/events/${page.id}/password`, { password: 'abc' })
     expect(res.status).toBe(400)
-    expect((await json(res)).error.message).toBe('Use at least 4 letters or numbers.')
+    expect((await json(res)).error.message).toBe('Use at least 6 letters or numbers.')
   })
 
   it('only the owner sets it', async () => {

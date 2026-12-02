@@ -80,7 +80,7 @@ export const PagePasswordSchema = z.object({
   password: z
     .string()
     .trim()
-    .min(4, 'Use at least 4 letters or numbers.')
+    .min(6, 'Use at least 6 letters or numbers.')
     .max(40, 'Use up to 40 letters or numbers.')
     .nullable(),
 })

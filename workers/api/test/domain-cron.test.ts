@@ -43,9 +43,35 @@ describe('checkPendingDomains', () => {
 
   it('checks the waiting addresses, skips live ones, and one failure does not stop the rest', async () => {
     const result = await checkPendingDomains(api.env, { fetch: cfFetch, sendEmail: async () => {} })
-    expect(result).toEqual({ checked: 1, failed: 1 })
+    expect(result).toEqual({ checked: 1, failed: 1, removed: 0 })
     expect(asked.sort()).toEqual(['cf_broken', 'cf_meera'])
     expect(await api.kv.get('host:www.meera.in')).not.toBeNull()
+  })
+
+  it('takes away an address that has waited more than 7 days, and keeps live ones', async () => {
+    const db = createDb(api.env.DB)
+    const removed: string[] = []
+    const fetchAndRemove = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (init?.method === 'DELETE') {
+        removed.push(String(input).split('/').pop()!)
+        return Response.json({ success: true, errors: [], result: { id: 'x' } })
+      }
+      return Response.json({
+        success: true,
+        errors: [],
+        result: { id: 'x', status: 'pending', ssl: { status: 'pending_validation' } },
+      })
+    }) as typeof fetch
+    const in8Days = Date.now() + 8 * 24 * 60 * 60 * 1000
+    const result = await checkPendingDomains(
+      api.env,
+      { fetch: fetchAndRemove, sendEmail: async () => {} },
+      in8Days,
+    )
+    expect(result.removed).toBe(1)
+    expect(removed).toEqual(['cf_broken'])
+    const left = (await db.query.domains.findMany()).map((d) => d.hostname).sort()
+    expect(left).toEqual(['www.devi.in', 'www.meera.in'])
   })
 
   it('without the token, checks nothing', async () => {
@@ -53,6 +79,7 @@ describe('checkPendingDomains', () => {
     expect(await checkPendingDomains(api.env, { fetch: cfFetch, sendEmail: async () => {} })).toEqual({
       checked: 0,
       failed: 0,
+      removed: 0,
     })
   })
 })

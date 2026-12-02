@@ -158,13 +158,24 @@ the payment section make last"). Ten parts, in order:
      Tests: `pnpm e2e:account-tools`, the API tests for each. **Owner:** `docs/07-launch.md` M.
    Grow, from the roadmap: studio visual editor, design team, thank-you page, wishes, music, reply emails, copy, history, ZIP.
    **Part 8 is done (2 Dec 2026).**
-   **Part 8d (owner, 2–3 Dec 2026), waiting for the owner to approve its designs:** a light offer bar and footer,
-   functions only (no festivals), Free gets 50 replies, photos follow the design on every plan, a Pro photo album
-   after the wedding (10 GB, face search on the couple's device) that the page link opens, page links at
-   `name.linksmyevent.com` and no `app.` address; Free open to guests for 30 days (free designs, 2 functions), a paid "Built for you" add-on made by our own team, and a "continue where you left off" bar. Spec `docs/superpowers/specs/2026-12-03-functions-photos-album-design.md`;
-   roadmap Part 8d; canvas boards AlbumBuilder, GuestAlbumPage, GuestAlbumDesk and the updated pricing, Photos,
-   footer and offer-bar boards. **Next: Part 8d once approved, then Part 10, launch readiness; then Part 9,
-   payments, last.**
+   **Part 8d (owner approved the designs 3 Dec 2026), being built:** spec
+   `docs/superpowers/specs/2026-12-03-functions-photos-album-design.md`, roadmap Part 8d.
+   **What is left, in order** (the table "What is left, in order" in the roadmap):
+   - A. Light bar and footer (done), functions only, Free 50 replies, short page links, the continue bar
+     (`2026-12-03-look-functions-links.md`).
+   - B. Photos follow the design, Free open for 30 days, Built for you.
+   - C. The Pro album and face search.
+   - D. Launch readiness, first half: security leftovers (roadmap Part 10 step 1), staging deploy, full runs,
+     Cloudflare clean-up.
+   - E. Plans and payments (Part 9; needs real prices, Razorpay KYC and GSTIN).
+   - F. Legal, real words and numbers, production launch.
+   **Security review, 3 Dec 2026:** nothing serious found. Fixed the same day: a taken-down page could be put
+   back through unpublish; design files could run script on the website's address; failed database queries put
+   their values in logs; a removed helper could fetch the photos ZIP; support staff could restore suspended staff;
+   page passwords are now 6+; an own domain that never goes live is removed after 7 days. The rest is listed in
+   roadmap Part 10 step 1.
+   **Cloudflare account, 3 Dec 2026:** nothing unwanted. Only this project's Workers, two databases, two KV stores
+   and four buckets. To remove later: the `app.` addresses (Part 8d step 7) and the coming-soon Worker (launch).
 9. Plans and payments (the last building part; `beta_unlimited` keeps everything open until then).
 10. Launch readiness; then the owner merges to staging and production.
 
