@@ -35,7 +35,7 @@ export default function Designs() {
             working.
           </p>
         </div>
-        {me.can['templates.publish'] && (
+        {me.can['templates.upload'] && (
           <Link className="btn btn-primary" to="/designs/upload">
             <Icon name="upload" size={18} /> Upload a design
           </Link>
@@ -80,6 +80,11 @@ export default function Designs() {
                   <Icon name={t.bundleReady ? 'check' : 'alert'} size={18} />
                   {t.bundleReady ? 'Files uploaded' : 'Files not uploaded yet'}
                 </p>
+                {me.can['templates.look'] && t.status === 'published' && (
+                  <Link className="btn btn-secondary btn-sm" to={`/designs/${t.slug}/look`}>
+                    <Icon name="edit" size={18} /> Edit the look
+                  </Link>
+                )}
                 {t.pendingVersion && (
                   <p className="small pending">
                     <Icon name="upload" size={18} />

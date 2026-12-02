@@ -20,7 +20,7 @@ export default function DesignUpload() {
   const [busy, setBusy] = useState(false)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
 
-  if (!me.can['templates.publish'])
+  if (!me.can['templates.upload'])
     return (
       <div className="screen">
         <p>Only designers and super admins can upload designs.</p>

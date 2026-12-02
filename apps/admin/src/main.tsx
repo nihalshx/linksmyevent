@@ -18,6 +18,7 @@ const Reports = lazy(() => import('./routes/Reports'))
 const Designs = lazy(() => import('./routes/Designs'))
 const DesignUpload = lazy(() => import('./routes/DesignUpload'))
 const DesignReview = lazy(() => import('./routes/DesignReview'))
+const StudioEditor = lazy(() => import('./routes/StudioEditor'))
 const Audit = lazy(() => import('./routes/Audit'))
 const Website = lazy(() => import('./routes/Website'))
 const Media = lazy(() => import('./routes/Media'))
@@ -46,6 +47,7 @@ const router = createBrowserRouter([
           { path: '/designs', element: page(<Designs />) },
           { path: '/designs/upload', element: page(<DesignUpload />) },
           { path: '/designs/:slug/review', element: page(<DesignReview />) },
+          { path: '/designs/:slug/look', element: page(<StudioEditor />) },
           { path: '/feedback', element: page(<Feedback />) },
           { path: '/domains', element: page(<Domains />) },
           { path: '/blog', element: page(<Blog />) },
