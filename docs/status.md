@@ -163,6 +163,9 @@ the payment section make last"). Ten parts, in order:
 
 Each part's step plan is written when it starts. Phase 4 (`docs/phase-4-scale.md`) comes after launch.
 
+**Production shows a coming-soon page** (owner, 2 Dec 2026): `linksmyevent.com`, `www` and `app.` show only the logo
+and "Coming soon". Remove it at launch (`docs/07-launch.md`, "Coming-soon page on production").
+
 ## Waiting on the owner
 
 - Real plan prices (the website shows samples; a check stops sample prices reaching production).

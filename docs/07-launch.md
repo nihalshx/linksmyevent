@@ -172,6 +172,20 @@ Helpers need nothing by hand. Own domains need Cloudflare for SaaS on the linksm
 4. Check on staging: a live page with a song shows "Play our song" and loads no audio until the tap; a wish waits
    in More → Wishes; "Switch to thank-you page" on Home shows the thank-you page and closes replies.
 
+## Coming-soon page on production (since 2 Dec 2026)
+
+`linksmyevent.com`, `www.linksmyevent.com` and `app.linksmyevent.com` show only the logo and "Coming soon" (owner,
+2 Dec 2026).
+- **How:** the Worker `lme-coming-soon` (`workers/coming-soon/`) is attached by three Worker routes, which answer
+  before the website's and the app's own Workers. Nothing else in production was changed.
+- **Search engines:** every path answers with the page and `noindex`, so the old pages drop out of search.
+- **Not covered:** admin (behind Cloudflare Access) and the API work as before. Staging is behind Access too.
+- **At launch, first:** remove the three routes, in the Cloudflare dashboard under linksmyevent.com → Workers
+  Routes, or with `wrangler delete` in `workers/coming-soon`. The real website answers again at once.
+- **Then:** deploy the new website as usual.
+- **To change the page:** run `node workers/coming-soon/build.mjs` and `node workers/coming-soon/check.mjs`, then
+  `wrangler deploy` in `workers/coming-soon`.
+
 ## M. The first deploy with the account tools (build roadmap Part 8c)
 
 1. The Deploy workflow applies migrations `0015_reply_emails`, `0016_page_versions` and `0017_photo_downloads`.

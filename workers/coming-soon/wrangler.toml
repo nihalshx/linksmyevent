@@ -1,0 +1,13 @@
+# The coming-soon page on production (owner, 2 Dec 2026): linksmyevent.com, www and the old app address show
+# only the logo and "Coming soon". Routes win over the website's own Worker, so nothing else was changed.
+# At launch: remove these three routes (Cloudflare dashboard → Workers Routes, or `wrangler delete` this Worker);
+# the real website answers again at once. Rebuild index.js with `node workers/coming-soon/build.mjs`.
+name = "lme-coming-soon"
+main = "index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+routes = [
+  { pattern = "linksmyevent.com/*", zone_name = "linksmyevent.com" },
+  { pattern = "www.linksmyevent.com/*", zone_name = "linksmyevent.com" },
+  { pattern = "app.linksmyevent.com/*", zone_name = "linksmyevent.com" },
+]
