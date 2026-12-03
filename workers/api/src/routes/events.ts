@@ -427,7 +427,9 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     // The photo album (Part 8d): Pro only, published only after the day and with photos in it.
     const album = parsed.data.photoAlbum
     if (album) {
-      if (!(await albumAllowed(db, e.workspaceId)))
+      // Off is always allowed: a couple no longer on Pro can still take the album and its faces away.
+      const onlyOff = Object.entries(album).every(([key, value]) => key !== 'cover' && value === false)
+      if (!onlyOff && !(await albumAllowed(db, e.workspaceId)))
         return apiError(c, 403, 'plan', 'The photo album is part of Pro.')
       const now = photoAlbumOf(e.draftContent)
       if (album.on && !now.on) {

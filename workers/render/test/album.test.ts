@@ -152,6 +152,8 @@ describe('the page link opens the album', () => {
     const res = await get('/')
     expect(res.status).toBe(200)
     expect(await res.text()).toContain(wedding.functions[0].venueName)
+    // Its photos are closed too (the account is no longer on Pro, or the album is empty).
+    expect((await get(`/_al/${ID}/p/${PHOTO}/600.webp`)).status).toBe(404)
   })
 
   it('serves the list and the photos', async () => {
@@ -217,6 +219,8 @@ describe('the page link opens the album', () => {
       const res = await get(`/_al/${ID}/f/fce_anu00000000001.webp`)
       expect(res.status).toBe(200)
       expect(res.headers.get('content-type')).toBe('image/webp')
+      // Kept only by the guest's own phone, and briefly: a hidden face is gone within minutes.
+      expect(res.headers.get('cache-control')).toBe('private, max-age=300')
       expect(await res.text()).toBe(`media/wsp_test/${ID}/album/faces/fce_anu00000000001.webp`)
       // A hidden person, or one in a single photo, is not in the list: their picture is not served.
       expect((await get(`/_al/${ID}/f/fce_hidden000000001.webp`)).status).toBe(404)

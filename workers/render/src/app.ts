@@ -716,7 +716,8 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     return new Response(object.body, {
       headers: {
         'Content-Type': 'image/webp',
-        'Cache-Control': snapshot.passwordHash ? 'private, max-age=3600' : 'public, max-age=3600',
+        // A face is personal: kept only by the guest's own phone, and briefly, so a hidden face goes soon.
+        'Cache-Control': 'private, max-age=300',
         'X-Content-Type-Options': 'nosniff',
         'X-Robots-Tag': 'noindex, nofollow',
       },
@@ -754,6 +755,8 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
       return c.notFound()
     const snapshot = await albumPage(c, eventId)
     if (!snapshot || (file === 'full' && !snapshot.content.album.allowDownload)) return c.notFound()
+    // The API says whether there is still an album to show (the account may no longer be on Pro).
+    if (!(await albumOf(c, snapshot))) return c.notFound()
     const object = await c.env.MEDIA.get(`media/${snapshot.workspaceId}/${eventId}/album/${photoId}/${file}`)
     if (!object) return c.notFound()
     const type = object.httpMetadata?.contentType ?? 'image/webp'

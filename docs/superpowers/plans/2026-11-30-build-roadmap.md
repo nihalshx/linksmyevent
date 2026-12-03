@@ -267,15 +267,15 @@ Invoices are correct. A refund from admin works.
      the account~~ (done 3 Dec 2026: it names the sender by their sign-in address only);
    - ~~the 2-step wrong-code counter (two tries at once can count as one)~~ (done 3 Dec 2026: counted in the
      database before the code is looked at; migration `0023_staff_code_fails`);
-   - small things from the review of the Pro album (3 Dec 2026): album photo addresses still answer after Pro
-     ends (the page itself goes back to the invitation); a couple who is no longer on Pro cannot switch the album
-     off themselves; a person's small face picture stays when the photo it was cut from is deleted but they are in
-     others; two devices sending one photo's faces at once can count them twice; a guest's browser can keep face
-     pictures up to an hour after they are hidden or turned off; no rate limit on guests' ZIP files; on the guest
-     album "Go to" does nothing while a filter is on, Select stops at 20 without saying so, and the picked-person
-     chips are 40 px; helpers who can only look still see the album's buttons (the server refuses them); a page
-     edit saved during a long album change can be overwritten; face numbers stay in the nightly backups for up to
-     30 days after face search is turned off (say so in the privacy policy);
+   - small things from the review of the Pro album (3 Dec 2026). Done the same day: album photo addresses close
+     when Pro ends; a couple no longer on Pro can still switch the album and faces off; face pictures are kept
+     5 minutes, and only on the guest's phone. Still to do: a person's small face picture stays when the photo
+     it was cut from is deleted but they are in others; two devices sending one photo's faces at once can count
+     them twice; no rate limit on guests' ZIP files; on the guest album "Go to" does nothing while a filter is on,
+     Select stops at 20 without saying so, and the picked-person chips are 40 px; helpers who can only look
+     still see the album's buttons (the server refuses them); a page edit saved during a long album change can
+     be overwritten; face numbers stay in the nightly backups for up to 30 days after face search is turned off
+     (say so in the privacy policy);
    - small things noted while building Part 8d: add `app` to the page server's list of other Workers; the
      continue bar's draft checks; `linksmyevent.com/<name>` should forward only for real pages; old words in
      `HowItWorks.astro`, `guide.ts` and saved website settings that still name old limits; the Free reply limit can

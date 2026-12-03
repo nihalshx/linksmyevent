@@ -386,5 +386,11 @@ describe('what the page server is told', () => {
     await settings(event.id, { on: true, faces: false })
     await setPlan('plus', false)
     expect((await internal(event.id)).status).toBe(404)
+    // The couple can still switch it off themselves, and nothing else.
+    expect((await settings(event.id, { cover: undefined, faces: true })).status).toBe(403)
+    expect((await settings(event.id, { on: true })).status).toBe(403)
+    expect((await settings(event.id, { on: false, faces: false })).status).toBe(200)
+    const now = (await json(await anu.get(`/v1/events/${event.id}`))).event.content.photoAlbum
+    expect(now.on).toBe(false)
   })
 })
