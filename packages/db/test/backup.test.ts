@@ -66,6 +66,19 @@ beforeAll(async () => {
     food: 'Vegetarian',
     message: "Can't wait!\nSee you there.",
   })
+  // Someone is signed in, and a sign-in code is waiting: neither belongs in a backup.
+  await t.db.insert(schema.sessions).values({
+    id: 'ses_a',
+    token: 'live-session-token-abc',
+    userId: 'usr_a',
+    expiresAt: new Date('2027-01-01T00:00:00Z'),
+  })
+  await t.db.insert(schema.verifications).values({
+    id: 'ver_a',
+    identifier: 'sign-in-otp-priya@example.com',
+    value: 'waiting-code-123456',
+    expiresAt: new Date('2027-01-01T00:00:00Z'),
+  })
   empty = new Miniflare({ modules: true, script: 'export default {}', d1Databases: { DB: 'restore' } })
 })
 afterAll(async () => {
@@ -98,7 +111,13 @@ describe('nightly backup (task 1.24)', () => {
 
     const restored = (await empty.getD1Database('DB')) as unknown as D1Database
     await restored.batch(backupStatements(sql).map((s) => restored.prepare(s)))
-    expect(await snapshot(restored)).toEqual(await snapshot(t.d1))
+    // Everything comes back except who was signed in and sign-in codes: those tables come back empty.
+    expect(sql).not.toContain('live-session-token-abc')
+    expect(sql).not.toContain('waiting-code-123456')
+    const back = await snapshot(restored)
+    expect(back.sessions).toEqual([])
+    expect(back.verifications).toEqual([])
+    expect(back).toEqual({ ...(await snapshot(t.d1)), sessions: [], verifications: [] })
     // indexes come back too
     const indexes = async (d1: D1Database) =>
       (

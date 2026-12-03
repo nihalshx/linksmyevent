@@ -129,7 +129,7 @@ Measured: marketing pages score 100/100/100/100 on Lighthouse mobile; Royal and 
 2. `gunzip backup.sql.gz`
 3. Make an EMPTY database: `wrangler d1 create lme-restore-<date>`
 4. `wrangler d1 execute lme-restore-<date> --remote --file backup.sql`
-5. Check it (counts in admin, a few pages), then point `database_id` in `workers/api/wrangler.toml` at it and deploy. For an undo within the last 30 days, D1 Time Travel (`wrangler d1 time-travel restore`) is quicker; backups are for a deleted database or a problem found late.
+5. Check it (counts in admin, a few pages), then point `database_id` in `workers/api/wrangler.toml` at it and deploy. For an undo within the last 30 days, D1 Time Travel (`wrangler d1 time-travel restore`) is quicker; backups are for a deleted database or a problem found late. A backup does not hold who was signed in or sign-in codes waiting to be used (the `sessions` and `verifications` tables come back empty), so after a restore everyone signs in again.
 
 **Admin access (owner, before staging):** in Cloudflare Zero Trust, add a self-hosted Access application for `admin.linksmyevent.com` (and `admin.staging.…`), allowing only team emails. Copy its Application Audience (AUD) tag and the team domain (`<team>.cloudflareaccess.com`) into `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN` in `workers/api/wrangler.toml` (staging and production). Until they're filled in, the API skips the Access check, and the email code plus 2-step login still apply. Set `STAFF_SECRET_KEY` as a Wrangler secret (it encrypts the 2-step secrets). Then add each team member to the `staff` table with their role; they set up 2-step login on first sign-in.
 

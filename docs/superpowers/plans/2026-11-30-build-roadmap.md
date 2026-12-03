@@ -283,17 +283,17 @@ Invoices are correct. A refund from admin works.
      the continue bar leaves out a second name left from another kind of function. Still to do: saved website
      settings on staging and production that still name old limits (look after the staging deploy);
    - from the review of plan B: ~~two change notes sent in the same second can lose one~~ (done 3 Dec 2026).
-     Still to do: after a failed save the last photo spot can look taken for 10 minutes; a paused Free page's
-     photos stay in phones' caches;
+     Left as they are: after a failed save the last photo spot can look taken for up to 10 minutes (it frees
+     itself); a paused Free page's photos stay on phones that already opened them;
    - ~~a second review of what the first did not read~~ (done 3 Dec 2026: the account and admin apps, the backup
      script, `packages/sheets`, dependency advisories, the workflows). Fixed the same day: the admin website's
      way in to the API could pass as the page server and skip a page's password (it now uses its own name and
      never hands on the page server's routes); the guest-list reader refuses files that are too big; the zip
      library is on its fixed version; the sign-in email no longer rides to Sentry in a screen address; the
-     deploy job gives the Cloudflare token only to the steps that deploy. Still to do: the nightly backup holds
-     sign-in sessions as they are (leave the session table out, or keep them scrambled); pin GitHub Actions to
-     exact commits; make "admin is not behind Cloudflare Access" stop a production deploy; the live
-     deployment's headers (after the staging deploy). Advisories left are in tools used only while building.
+     deploy job gives the Cloudflare token only to the steps that deploy. The nightly backup no longer holds who is signed in or
+     waiting sign-in codes, and a production deploy stops when admin is not behind Cloudflare Access. Still to
+     do: pin GitHub Actions to exact commits; the live deployment's headers (after the staging deploy).
+     Advisories left are in tools used only while building.
    Also the SEO launch list in `docs/06-seo-performance.md` ("Research, December 2026"): Search Console and Bing,
    Cloudflare's AI-bot settings, IndexNow.
 2. **Deploy the branch to staging**: database migrations, the `lme-exports-staging` queue (it does not exist yet),

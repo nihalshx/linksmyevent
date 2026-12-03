@@ -50,6 +50,12 @@ async function schemaObjects(d1: D1Database): Promise<SchemaObject[]> {
   return results
 }
 
+/**
+ * Tables whose rows never go into a backup: who is signed in, and sign-in codes waiting to be used. A copy of
+ * these would let its reader in as someone else. After a restore everyone signs in again.
+ */
+const NO_ROWS = new Set(['sessions', 'verifications'])
+
 /** The backup, line by line. `counts` is filled in as it goes. */
 async function* dumpLines(d1: D1Database, at: Date, counts: { tables: number; rows: number }) {
   const objects = await schemaObjects(d1)
@@ -60,6 +66,7 @@ async function* dumpLines(d1: D1Database, at: Date, counts: { tables: number; ro
   for (const t of tables) yield `${oneLine(t.sql)};`
   for (const t of tables) {
     counts.tables++
+    if (NO_ROWS.has(t.name)) continue
     let after = -Infinity
     for (;;) {
       // Page by rowid (every table here has one): stable order, no OFFSET rescans.

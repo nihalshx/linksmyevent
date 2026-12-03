@@ -38,7 +38,8 @@ const WORKERS = [
   { dir: 'apps/app', secrets: [], optional: {} },
 ]
 
-// Placeholders that only weaken something (admin still needs the email code and 2-step login).
+// Placeholders that only weaken something on staging (admin still needs the email code and 2-step login).
+// For production they stop the deploy.
 const SOFT = { ACCESS_: 'the admin panel isn’t behind Cloudflare Access yet' }
 
 const problems = []
@@ -80,7 +81,9 @@ for (const w of WORKERS) {
     if (!m) continue
     const soft = Object.entries(SOFT).find(([prefix]) => m[1].startsWith(prefix))
     const what = `${w.dir}/wrangler.toml [env.${target}] ${m[1]} = "${m[2]}"`
-    if (soft) warnings.push(`${what}: ${soft[1]}`)
+    // On staging this only weakens something. Production never goes out with it missing.
+    if (soft && target !== 'production') warnings.push(`${what}: ${soft[1]}`)
+    else if (soft) problems.push(`${what}: ${soft[1]}`)
     else problems.push(`${what} is a placeholder`)
   }
 }
