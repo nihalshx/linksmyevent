@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { FREE_OPEN_DAYS, FREE_REPLY_LIMIT, freeDaysLeft, freeUntil } from '../src'
+import {
+  FREE_OPEN_DAYS,
+  FREE_REPLY_LIMIT,
+  PLAN_LIMITS,
+  freeDaysLeft,
+  freeUntil,
+  isPlanId,
+  planLimits,
+} from '../src'
 
 describe('Free is open to guests for 30 days (owner, 3 Dec 2026)', () => {
   it('counts 30 days from the day the page first went live', () => {
@@ -17,5 +25,58 @@ describe('Free is open to guests for 30 days (owner, 3 Dec 2026)', () => {
     expect(freeDaysLeft(until, new Date('2026-12-18T18:00:00.000Z'))).toBe(1)
     expect(freeDaysLeft(until, new Date('2026-12-19T10:00:00.000Z'))).toBe(0)
     expect(freeDaysLeft(until, new Date('2027-01-05T00:00:00.000Z'))).toBe(0)
+  })
+})
+
+describe('plan limits live in one table (build roadmap Part 9, step 1)', () => {
+  it('holds the limits the website promises', () => {
+    expect(PLAN_LIMITS.free).toEqual({
+      livePages: 1,
+      functions: 2,
+      replies: 50,
+      openDays: 30,
+      helpers: 0,
+      premiumDesigns: false,
+      ownDomain: false,
+      passwordPage: false,
+      album: false,
+      badge: true,
+    })
+    expect(PLAN_LIMITS.plus).toEqual({
+      livePages: 3,
+      functions: null,
+      replies: null,
+      openDays: null,
+      helpers: 1,
+      premiumDesigns: true,
+      ownDomain: true,
+      passwordPage: true,
+      album: false,
+      badge: false,
+    })
+    expect(PLAN_LIMITS.pro).toEqual({ ...PLAN_LIMITS.plus, livePages: 10, helpers: 5, album: true })
+  })
+
+  it('treats a plan it does not know as Free', () => {
+    for (const p of [undefined, null, '', 'business', 'PRO']) expect(planLimits(p)).toEqual(PLAN_LIMITS.free)
+    expect(isPlanId('plus')).toBe(true)
+    expect(isPlanId('business')).toBe(false)
+    expect(isPlanId('toString')).toBe(false)
+  })
+
+  it('lifts every limit while limits are off, and keeps the badge of the plan', () => {
+    expect(planLimits('free', true)).toEqual({
+      livePages: null,
+      functions: null,
+      replies: null,
+      openDays: null,
+      helpers: null,
+      premiumDesigns: true,
+      ownDomain: true,
+      passwordPage: true,
+      album: true,
+      badge: true,
+    })
+    expect(planLimits('pro', true).badge).toBe(false)
   })
 })

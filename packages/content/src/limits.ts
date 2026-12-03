@@ -1,6 +1,6 @@
 /**
  * Plan limits that more than one part of the product needs to know. The server enforces them (golden rule 3);
- * the website and the account only show them. Part 9 moves every limit here.
+ * the website and the account only show them. `PLAN_LIMITS` below is the one table (Part 9, step 1).
  */
 
 /** Replies a Free page takes (owner, 3 Dec 2026; it was 100). Changing an existing reply always works. */
@@ -19,6 +19,84 @@ export function freeUntil(startedAt: string | Date): string {
 /** Whole days left until then; part of a day counts as a day, and it is never less than none. */
 export function freeDaysLeft(until: string, now: Date = new Date()): number {
   return Math.max(0, Math.ceil((new Date(until).getTime() - now.getTime()) / DAY_MS))
+}
+
+export type PlanId = 'free' | 'plus' | 'pro'
+
+/** What a plan allows. `null` means no limit. */
+export interface PlanLimits {
+  /** Pages live at once in the account. */
+  livePages: number | null
+  /** Functions on one live page. */
+  functions: number | null
+  /** Replies one page takes. */
+  replies: number | null
+  /** Days a page is open to guests, counted from the account's first publish. */
+  openDays: number | null
+  helpers: number | null
+  premiumDesigns: boolean
+  ownDomain: boolean
+  passwordPage: boolean
+  /** The photo album after the wedding. */
+  album: boolean
+  /** The small Linksmyevent badge on the guest page. */
+  badge: boolean
+}
+
+const PLUS: PlanLimits = {
+  livePages: 3,
+  functions: null,
+  replies: null,
+  openDays: null,
+  helpers: 1,
+  premiumDesigns: true,
+  ownDomain: true,
+  passwordPage: true,
+  album: false,
+  badge: false,
+}
+
+/** The one table of plan limits (docs/02-data-model.md, "Plan limits"). */
+export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
+  free: {
+    livePages: 1,
+    functions: 2,
+    replies: FREE_REPLY_LIMIT,
+    openDays: FREE_OPEN_DAYS,
+    helpers: 0,
+    premiumDesigns: false,
+    ownDomain: false,
+    passwordPage: false,
+    album: false,
+    badge: true,
+  },
+  plus: PLUS,
+  pro: { ...PLUS, livePages: 10, helpers: 5, album: true },
+}
+
+export function isPlanId(value: unknown): value is PlanId {
+  return value === 'free' || value === 'plus' || value === 'pro'
+}
+
+/**
+ * The limits for a plan. Anything that is not a plan we know is Free. `limitsOff` (the beta switch) lifts
+ * every limit; the badge still follows the plan.
+ */
+export function planLimits(planId: string | null | undefined, limitsOff = false): PlanLimits {
+  const limits = PLAN_LIMITS[isPlanId(planId) ? planId : 'free']
+  if (!limitsOff) return limits
+  return {
+    livePages: null,
+    functions: null,
+    replies: null,
+    openDays: null,
+    helpers: null,
+    premiumDesigns: true,
+    ownDomain: true,
+    passwordPage: true,
+    album: true,
+    badge: limits.badge,
+  }
 }
 
 /** The Pro photo album (owner, 3 Dec 2026): 10 GB per page, counting everything stored for it. */
