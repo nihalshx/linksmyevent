@@ -51,7 +51,8 @@ export function copyContent(
   return copy
 }
 
-const dayWords = (date: string) =>
+/** "14 February 2027" for a YYYY-MM-DD day. */
+export const dayWords = (date: string) =>
   new Intl.DateTimeFormat('en-IN', {
     day: 'numeric',
     month: 'long',

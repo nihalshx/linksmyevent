@@ -634,6 +634,8 @@ export const dataExports = sqliteTable(
     /** The page, for a photos download. */
     eventId: text('event_id').references(() => events.id, { onDelete: 'cascade' }),
     r2Key: text('r2_key'),
+    /** How many ZIP files it is. An album download has several: <r2Key minus .zip>-<n>.zip, n from 1. */
+    parts: integer('parts').notNull().default(1),
     createdAt: createdAt(),
     readyAt: isoTime('ready_at'),
     expiresAt: isoTime('expires_at'),
@@ -794,4 +796,69 @@ export const buildRequests = sqliteTable(
     index('build_requests_event_idx').on(t.eventId),
     index('build_requests_user_idx').on(t.userId),
   ],
+)
+
+// ---------------------------------------------------------------- the Pro photo album (Part 8d)
+
+/**
+ * One photo of a page's album. The files sit under `r2Key`: `600.webp`, `1600.webp` and `full` (the photo as it
+ * was uploaded, without its location). `bytes` is everything stored for it and counts towards the 10 GB.
+ */
+export const albumPhotos = sqliteTable(
+  'album_photos',
+  {
+    id: text('id').primaryKey(),
+    eventId: text('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    /** The function it belongs to; null (or a function that is gone) shows under "More photos". */
+    functionId: text('function_id'),
+    r2Key: text('r2_key').notNull(),
+    /** The size of the 1600 px copy. */
+    width: integer('width').notNull(),
+    height: integer('height').notNull(),
+    bytes: integer('bytes').notNull(),
+    fullBytes: integer('full_bytes').notNull(),
+    fullMime: text('full_mime').notNull(),
+    uploadedBy: text('uploaded_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('album_photos_event_idx').on(t.eventId)],
+)
+
+/**
+ * One person found in a page's album (face search). `centre` is the average of the face numbers that were
+ * matched to this person: personal data, used only to match the next upload of the same album. It is never
+ * sent to guests, never logged, never exported, and is deleted with the album or when face search goes off.
+ */
+export const albumFaces = sqliteTable(
+  'album_faces',
+  {
+    id: text('id').primaryKey(),
+    eventId: text('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    centre: json<number[]>()('centre').notNull(),
+    /** How many faces made up `centre`. */
+    n: integer('n').notNull().default(1),
+    /** The couple chose to hide this person from guests. */
+    hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false),
+    /** A small picture of the face. */
+    r2Key: text('r2_key').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('album_faces_event_idx').on(t.eventId)],
+)
+
+export const albumFacePhotos = sqliteTable(
+  'album_face_photos',
+  {
+    faceId: text('face_id')
+      .notNull()
+      .references(() => albumFaces.id, { onDelete: 'cascade' }),
+    photoId: text('photo_id')
+      .notNull()
+      .references(() => albumPhotos.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.faceId, t.photoId] }), index('album_face_photos_photo_idx').on(t.photoId)],
 )

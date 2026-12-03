@@ -1,5 +1,8 @@
 import {
   DEFAULT_PHOTO_SPOTS,
+  albumCanPublish,
+  dayWords,
+  photoAlbumOf,
   DEFAULT_LOOK,
   EventContentSchema,
   OCCASIONS,
@@ -44,6 +47,8 @@ import {
   setEventStatus,
   shownWishes,
   addPageVersion,
+  albumUsage,
+  getAlbumPhoto,
   latestPageVersion,
   type DB,
 } from '@linksmyevent/db'
@@ -62,6 +67,7 @@ import { accountLink, pageLiveEmail, type SendEmail } from '../email'
 import { z } from 'zod'
 import type { AppEnv } from '../app'
 import { designOf, showsFor } from '../designs'
+import { albumAllowed } from '../album/access'
 import { eventForBuilder } from '../builds/access'
 import { freeView, startFreeDays } from '../free/days'
 import type { Env } from '../env'
@@ -267,6 +273,15 @@ function keepCoupleChoices(incoming: EventContent, theirs: EventContent): EventC
   }
 }
 
+/**
+ * The photo album's switches are changed only through page settings, where the plan, the date and the photos
+ * are checked: saving the page keeps them as they are.
+ */
+function withStoredAlbum(incoming: EventContent, stored: EventContent): EventContent {
+  const { photoAlbum: _theirs, ...rest } = incoming
+  return { ...rest, ...(stored.photoAlbum ? { photoAlbum: stored.photoAlbum } : {}) }
+}
+
 export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmail: SendEmail }) {
   app.get('/v1/events', async (c) => {
     const db = createDb(c.env.DB)
@@ -348,9 +363,12 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       await saveDraft(
         db,
         row.event.id,
-        row.role === 'builder'
-          ? keepCoupleChoices(parsed.data.content, row.event.draftContent)
-          : parsed.data.content,
+        withStoredAlbum(
+          row.role === 'builder'
+            ? keepCoupleChoices(parsed.data.content, row.event.draftContent)
+            : parsed.data.content,
+          row.event.draftContent,
+        ),
       )
     } catch (err) {
       return dbErrorResponse(c, err)
@@ -405,6 +423,26 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     const parsed = await body(c, PageSettingsSchema)
     if (!parsed.ok) return parsed.res
     const e = row.event
+    // The photo album (Part 8d): Pro only, published only after the day and with photos in it.
+    const album = parsed.data.photoAlbum
+    if (album) {
+      if (!(await albumAllowed(db, e.workspaceId)))
+        return apiError(c, 403, 'plan', 'The photo album is part of Pro.')
+      const now = photoAlbumOf(e.draftContent)
+      if (album.on && !now.on) {
+        if (!albumCanPublish(e.draftContent))
+          return apiError(
+            c,
+            409,
+            'too_early',
+            `You can publish the album after your day, ${dayWords(e.draftContent.mainDate)}.`,
+          )
+        if ((await albumUsage(db, e.id)).photos === 0)
+          return apiError(c, 400, 'no_photos', 'Add photos to your album first.')
+      }
+      if (album.cover && album.cover !== now.cover && !(await getAlbumPhoto(db, e.id, album.cover)))
+        return apiError(c, 400, 'invalid', 'Please choose a photo from this album.')
+    }
     const hadOtherChanges = e.status === 'live' && e.publishedAt !== null && e.updatedAt > e.publishedAt
     try {
       await saveDraft(db, e.id, applyPageSettings(e.draftContent as EventContent, parsed.data))

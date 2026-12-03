@@ -25,6 +25,7 @@ import { registerPublicSite } from './admin/website'
 import { registerPublicReport } from './routes/public-report'
 import { registerPublicRsvp } from './routes/public-rsvp'
 import { registerReplyEmailRoutes } from './replies/emails'
+import { registerAlbumRoutes } from './routes/album'
 import { registerBuildRoutes } from './routes/builds'
 import { registerCopyRoutes } from './routes/copy'
 import { registerPhotosDownloadRoutes } from './routes/photos-download'
@@ -161,6 +162,7 @@ export function createApp(deps: AppDeps = {}) {
   registerDataRoutes(app, { fetch: deps.hostnamesFetch ?? fetch, sendEmail })
   registerFeedbackRoutes(app)
   registerMediaRoutes(app)
+  registerAlbumRoutes(app)
 
   app.post('/v1/maps/resolve', async (c) => {
     const raw = (await c.req.json().catch(() => ({}))) as { url?: unknown }

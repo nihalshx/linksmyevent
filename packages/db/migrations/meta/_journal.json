@@ -148,6 +148,13 @@
       "when": 1796252278364,
       "tag": "0020_build_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1796286586525,
+      "tag": "0021_photo_album",
+      "breakpoints": true
     }
   ]
 }
