@@ -22,6 +22,8 @@ const Headcount = lazy(() => import('./routes/Headcount'))
 const MyPage = lazy(() => import('./routes/MyPage'))
 const EditSection = lazy(() => import('./routes/EditSection'))
 const Photos = lazy(() => import('./routes/Photos'))
+const Album = lazy(() => import('./routes/Album'))
+const AlbumSection = lazy(() => import('./routes/AlbumSection'))
 const Share = lazy(() => import('./routes/Share'))
 const More = lazy(() => import('./routes/More'))
 const PageSettings = lazy(() => import('./routes/PageSettings'))
@@ -94,6 +96,8 @@ const router = createBrowserRouter(
                     { path: '/page/history', element: page(<History />) },
                     { path: '/page/:section', element: page(<EditSection />) },
                     { path: '/photos', element: page(<Photos />) },
+                    { path: '/photos/album', element: page(<Album />) },
+                    { path: '/photos/album/:section', element: page(<AlbumSection />) },
                   ],
                 },
               ],

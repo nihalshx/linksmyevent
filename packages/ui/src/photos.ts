@@ -29,7 +29,7 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality: number) {
  * Resize on the phone before upload (docs/phase-1 task 1.16): three widths, WebP where the browser
  * can make it, JPEG otherwise (older Safari). Re-encoding also drops EXIF, including location.
  */
-export async function preparePhoto(file: File) {
+export async function preparePhoto(file: File, widths: readonly number[] = WIDTHS) {
   let img
   try {
     img = await decode(file)
@@ -39,7 +39,7 @@ export async function preparePhoto(file: File) {
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')!
   const out: Record<number, Blob> = {}
-  for (const w of WIDTHS) {
+  for (const w of widths) {
     const width = Math.min(w, img.w)
     const height = Math.round((img.h / img.w) * width)
     canvas.width = width
