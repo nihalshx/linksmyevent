@@ -1,4 +1,4 @@
-import { freeDaysLeft, freeUntil } from '@linksmyevent/content'
+import { freeDaysLeft, freeUntil, isPlanId, planLimits } from '@linksmyevent/content'
 import {
   createDb,
   getWorkspace,
@@ -24,7 +24,8 @@ type Workspace = { planId: string; freeStartedAt: string | null }
 
 /** What the account shows about the 30 days, or null when they do not apply (a paid plan, or limits off). */
 export function freeView(workspace: Workspace | undefined, limitsOff: boolean, now = new Date()) {
-  if (limitsOff || !workspace || workspace.planId !== 'free' || !workspace.freeStartedAt) return null
+  if (!workspace || planLimits(workspace.planId, limitsOff).openDays === null || !workspace.freeStartedAt)
+    return null
   const until = freeUntil(workspace.freeStartedAt)
   const daysLeft = freeDaysLeft(until, now)
   return { until, daysLeft, paused: now.getTime() > new Date(until).getTime() }
@@ -33,7 +34,8 @@ export function freeView(workspace: Workspace | undefined, limitsOff: boolean, n
 /** At publish: starts the count if it has not started. The page's end date, or null when none applies. */
 export async function startFreeDays(db: DB, workspaceId: string, now = new Date()): Promise<string | null> {
   const workspace = await getWorkspace(db, workspaceId)
-  if (!workspace || workspace.planId !== 'free' || (await isFlagOn(db, 'beta_unlimited'))) return null
+  if (!workspace || planLimits(workspace.planId, await isFlagOn(db, 'beta_unlimited')).openDays === null)
+    return null
   return freeUntil(await startFreeCount(db, workspaceId, now))
 }
 
@@ -57,18 +59,19 @@ export async function syncFreePages(env: Env, deps: { sendEmail: SendEmail }, no
   for (const [workspaceId, rows] of byWorkspace) {
     try {
       const w = rows[0]!
-      const applies = !limitsOff && w.planId === 'free'
+      const applies = planLimits(w.planId, limitsOff).openDays !== null
+      const plan: PublishedSnapshot['plan'] = isPlanId(w.planId) ? w.planId : 'free'
       const until = applies
         ? freeUntil(w.freeStartedAt ?? (await startFreeCount(db, workspaceId, now)))
         : undefined
       for (const row of rows) {
         const snap = await env.KV.get<PublishedSnapshot>(kvKeys.published(row.eventId), 'json')
         if (!snap || snap.status !== 'live') continue
-        if (snap.freeUntil !== until || snap.plan !== w.planId) {
+        if (snap.freeUntil !== until || snap.plan !== plan) {
           const { freeUntil: _old, ...rest } = snap
           const next = {
             ...rest,
-            plan: w.planId as PublishedSnapshot['plan'],
+            plan,
             ...(until ? { freeUntil: until } : {}),
           }
           // publishedAt stays: a paused page is never cached, and an open one is the page that was cached.

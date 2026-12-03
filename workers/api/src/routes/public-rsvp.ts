@@ -1,5 +1,5 @@
 import {
-  FREE_REPLY_LIMIT,
+  planLimits,
   RsvpSubmissionSchema,
   friendlyIssues,
   saveTheDateOf,
@@ -120,10 +120,10 @@ export function registerPublicRsvp(app: Hono<AppEnv>, verify: VerifyTurnstile, s
 
     const db = createDb(c.env.DB)
     // Plan limit, on the server (golden rule 3). Everyone is unlimited during the beta.
-    const limited = snapshot.plan === 'free' && !(await isFlagOn(db, 'beta_unlimited'))
+    const replyLimit = planLimits(snapshot.plan, await isFlagOn(db, 'beta_unlimited')).replies
     const fullMessage = `This page has all the replies it can take. Please tell ${couple} directly.`
-    if (limited) {
-      const full = (await countRsvps(db, eventId)) >= FREE_REPLY_LIMIT
+    if (replyLimit !== null) {
+      const full = (await countRsvps(db, eventId)) >= replyLimit
       const isUpdate = input.phone ? await hasRsvpFromPhone(db, eventId, input.phone) : false
       if (full && !isUpdate) return apiError(c, 403, 'limit_reached', fullMessage)
     }
@@ -145,7 +145,11 @@ export function registerPublicRsvp(app: Hono<AppEnv>, verify: VerifyTurnstile, s
       ipHash: ip ? await hashIp(ip, c.env.IP_HASH_SALT ?? '') : undefined,
     })
     // Two new replies can pass the check above at the same moment: the one saved past the limit goes.
-    if (limited && !saved.updated && (await removeReplyPastLimit(db, eventId, saved.id, FREE_REPLY_LIMIT)))
+    if (
+      replyLimit !== null &&
+      !saved.updated &&
+      (await removeReplyPastLimit(db, eventId, saved.id, replyLimit))
+    )
       return apiError(c, 403, 'limit_reached', fullMessage)
 
     // Emails about replies (Part 8): after the reply is saved, in the background. Only the event id is logged.

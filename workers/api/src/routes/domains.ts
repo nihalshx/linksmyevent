@@ -10,7 +10,6 @@ import {
   getUser,
   getWorkspace,
   insertDomain,
-  isFlagOn,
   markLiveEmailSent,
   updateDomain,
   type DB,
@@ -22,6 +21,7 @@ import type { Hono } from 'hono'
 import { z } from 'zod'
 import type { AppEnv } from '../app'
 import { CfError, domainState, hostnamesClient, type HostnamesClient } from '../domains/cloudflare'
+import { limitsFor } from '../entitlements'
 import { domainLiveEmail, type SendEmail } from '../email'
 import type { Env } from '../env'
 import { apiError } from '../errors'
@@ -61,8 +61,7 @@ export function domainView(env: Env, row: DomainRow) {
 }
 
 async function ownDomainsAllowed(db: DB, workspaceId: string) {
-  const workspace = await getWorkspace(db, workspaceId)
-  return (workspace?.planId ?? 'free') !== 'free' || (await isFlagOn(db, 'beta_unlimited'))
+  return (await limitsFor(db, workspaceId)).ownDomain
 }
 
 /**

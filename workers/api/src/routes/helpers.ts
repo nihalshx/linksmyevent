@@ -8,8 +8,6 @@ import {
   getInvite,
   getInviteByTokenHash,
   getRole,
-  getWorkspace,
-  isFlagOn,
   listMembers,
   listPendingInvites,
   refreshInvite,
@@ -22,6 +20,7 @@ import * as Sentry from '@sentry/cloudflare'
 import type { Context, Hono } from 'hono'
 import { z } from 'zod'
 import type { AppEnv } from '../app'
+import { limitsFor } from '../entitlements'
 import { accountLink, helperInviteEmail, type SendEmail } from '../email'
 import { apiError } from '../errors'
 
@@ -31,7 +30,6 @@ import { apiError } from '../errors'
  * one-time link sent by email; only its SHA-256 is stored. Plus includes 1 helper, Pro 5
  * (docs/02-data-model.md, co-editors). Only the owner manages helpers.
  */
-export const HELPER_LIMIT: Record<string, number> = { free: 0, plus: 1, pro: 5 }
 /** With the beta switch on there is no plan limit, but no account needs more than this. */
 const BETA_HELPER_CAP = 10
 /** Invite emails (new and resent) one account may send a day: our address must never become a spam source. */
@@ -74,9 +72,7 @@ export function maskEmail(email: string) {
 
 /** How many helpers the workspace may have: -1 when unlimited (the beta switch). */
 async function helperLimit(db: DB, workspaceId: string) {
-  if (await isFlagOn(db, 'beta_unlimited')) return -1
-  const workspace = await getWorkspace(db, workspaceId)
-  return HELPER_LIMIT[workspace?.planId ?? 'free'] ?? 0
+  return (await limitsFor(db, workspaceId)).helpers ?? -1
 }
 
 /** Counts one invite email against the account's day; false when the day's sends are used up. */

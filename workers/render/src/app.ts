@@ -1,4 +1,11 @@
-import { DEFAULT_PHOTO_SPOTS, fitToSpots, musicOf, photoAlbumOf, type MediaRef } from '@linksmyevent/content'
+import {
+  DEFAULT_PHOTO_SPOTS,
+  fitToSpots,
+  musicOf,
+  photoAlbumOf,
+  planLimits,
+  type MediaRef,
+} from '@linksmyevent/content'
 import {
   checkPagePassword,
   checkPassCookie,
@@ -901,7 +908,7 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
       rsvpUrl: '/_rsvp',
       turnstileSiteKey: c.env.TURNSTILE_SITE_KEY || undefined,
       mapsEmbedKey: c.env.MAPS_EMBED_KEY || undefined,
-      showBadge: snapshot.plan === 'free',
+      showBadge: planLimits(snapshot.plan).badge,
       now: new Date(),
       assetBase: `/_t/${snapshot.templateId}@${snapshot.templateVersion}`,
       runtimeBase: '/_lme',

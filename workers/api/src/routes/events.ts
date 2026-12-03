@@ -22,6 +22,7 @@ import {
   suggestSlugs,
   type EventContent,
   isNewDesign,
+  isPlanId,
   todayInIndia,
   withCurrentOccasion,
 } from '@linksmyevent/content'
@@ -63,6 +64,7 @@ import {
 } from '@linksmyevent/renderer'
 import * as Sentry from '@sentry/cloudflare'
 import type { Context, Hono } from 'hono'
+import { limitsFor } from '../entitlements'
 import { accountLink, pageLiveEmail, type SendEmail } from '../email'
 import { z } from 'zod'
 import type { AppEnv } from '../app'
@@ -80,7 +82,6 @@ type C = Context<AppEnv>
 export type EventRow = NonNullable<Awaited<ReturnType<typeof getEventForUser>>>
 
 /** Live pages per plan (Free, Plus, Pro; no Business plan, owner 30 Nov 2026). Part 9 moves every limit to one place. */
-export const LIVE_EVENT_LIMIT: Record<string, number> = { free: 1, plus: 3, pro: 10 }
 
 export const eventUrl = (env: Env, slug: string) => env.EVENT_URL.replace('{slug}', slug)
 
@@ -176,8 +177,7 @@ async function body<T>(
 
 /** Plus (premium) designs are open on a paid plan, or to everyone while the beta switch is on. */
 export async function plusOpenFor(db: DB, workspaceId: string) {
-  const workspace = await getWorkspace(db, workspaceId)
-  return (workspace?.planId ?? 'free') !== 'free' || (await isFlagOn(db, 'beta_unlimited'))
+  return (await limitsFor(db, workspaceId)).premiumDesigns
 }
 
 /** The design the live page shows now (from its published snapshot), or null when it is not published. */
@@ -525,10 +525,11 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       return c.json({ error: { code: 'not_ready', message: problems[0]!.message, problems } }, 400)
     }
     const workspace = await getWorkspace(db, row.event.workspaceId)
-    const plan = (workspace?.planId ?? 'free') as PublishedSnapshot['plan']
-    if (row.event.status !== 'live' && !(await isFlagOn(db, 'beta_unlimited'))) {
+    const plan: PublishedSnapshot['plan'] = isPlanId(workspace?.planId) ? workspace.planId : 'free'
+    const limits = await limitsFor(db, row.event.workspaceId)
+    if (row.event.status !== 'live' && limits.livePages !== null) {
       const live = await countLiveEvents(db, row.event.workspaceId)
-      if (live >= (LIVE_EVENT_LIMIT[plan] ?? 1)) {
+      if (live >= limits.livePages) {
         return apiError(
           c,
           403,

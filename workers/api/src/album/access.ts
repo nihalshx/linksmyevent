@@ -1,15 +1,15 @@
 import { photoAlbumOf, type EventContent, type PhotoAlbum } from '@linksmyevent/content'
-import { getEventById, getWorkspace, isFlagOn, saveDraft, setEventStatus, type DB } from '@linksmyevent/db'
+import { getEventById, saveDraft, setEventStatus, type DB } from '@linksmyevent/db'
 import { kvKeys, writeSnapshot, type PublishedSnapshot } from '@linksmyevent/renderer'
+import { limitsFor } from '../entitlements'
 import type { Env } from '../env'
 
 /**
  * The photo album is part of Pro (spec 2026-12-03 section 3): open on the Pro plan, or to everyone while the
- * beta switch keeps plan limits off (until Part 9). Checked on every album route.
+ * beta switch keeps plan limits off. Checked on every album route.
  */
 export async function albumAllowed(db: DB, workspaceId: string) {
-  const workspace = await getWorkspace(db, workspaceId)
-  return workspace?.planId === 'pro' || (await isFlagOn(db, 'beta_unlimited'))
+  return (await limitsFor(db, workspaceId)).album
 }
 
 /** Where an album photo's files are kept. Under the page's own folder, so deleting the account clears them. */
