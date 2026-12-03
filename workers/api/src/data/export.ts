@@ -154,6 +154,8 @@ function readme(data: ExportData, now: Date) {
       '- photos/: your photos.',
       'A photo album you made after the day is not in here: download it from Photos, then Photo album.',
     )
+  if (data.builds.length)
+    lines.push('', '- built-for-you.json: what you sent us when you asked our team to build your page.')
   lines.push(
     '',
     'Pages you help with belong to the couple who made them, so they are not in here.',
@@ -191,6 +193,16 @@ export async function buildExport(env: Env, exportId: string, now = new Date(), 
     const sink = partSink(upload)
     const zip = new ZipWriter((chunk) => sink.write(chunk), now)
     await zip.add('README.txt', text(readme(data, now)))
+    if (data.builds.length) {
+      const builds = data.builds.map((b) => ({
+        askedOn: b.createdAt.toISOString(),
+        status: b.status,
+        page: b.slug,
+        whatYouSent: b.details,
+        changesYouAskedFor: b.changes,
+      }))
+      await zip.add('built-for-you.json', text(JSON.stringify(builds, null, 2)))
+    }
     for (const page of data.pages) {
       const base = `pages/${page.event.slug}`
       const { event } = page

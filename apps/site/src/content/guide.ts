@@ -34,7 +34,7 @@ export const GUIDE = {
     },
     {
       name: 'WhatsApp message',
-      text: 'Namaste! All the details, the map and the reply button are here: linksmyevent.com/anu-rahul',
+      text: 'Namaste! All the details, the map and the reply button are here: anu-rahul.linksmyevent.com',
     },
   ],
   mistakes: [

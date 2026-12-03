@@ -140,8 +140,9 @@ export async function clearExportFile(db: DB, id: string) {
 }
 
 /**
- * Everything a person gave us for the pages they own: each page with its guests, replies and photos. Pages
- * they only help with belong to someone else and are never included.
+ * Everything a person gave us for the pages they own: each page with its guests, replies and photos, and
+ * what they sent when they asked our team to build a page. Pages they only help with belong to someone else
+ * and are never included.
  */
 export async function exportData(db: DB, userId: string) {
   const user = await db.select().from(schema.users).where(eq(schema.users.id, userId)).get()
@@ -179,7 +180,21 @@ export async function exportData(db: DB, userId: string) {
     ])
     pages.push({ event, guests, replies, wishes, media })
   }
-  return { user: { email: user.email, name: user.name, createdAt: user.createdAt }, pages }
+  // What they sent when they asked our team to build a page (Built for you), oldest first.
+  const builds = await db
+    .select({
+      createdAt: schema.buildRequests.createdAt,
+      status: schema.buildRequests.status,
+      details: schema.buildRequests.details,
+      changes: schema.buildRequests.changes,
+      slug: schema.events.slug,
+    })
+    .from(schema.buildRequests)
+    .innerJoin(schema.events, eq(schema.events.id, schema.buildRequests.eventId))
+    .where(eq(schema.buildRequests.userId, userId))
+    .orderBy(asc(schema.buildRequests.createdAt))
+    .all()
+  return { user: { email: user.email, name: user.name, createdAt: user.createdAt }, pages, builds }
 }
 export type ExportData = NonNullable<Awaited<ReturnType<typeof exportData>>>
 

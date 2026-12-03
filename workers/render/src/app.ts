@@ -733,6 +733,16 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
       return c.notFound()
     const snapshot = await albumPage(c, c.req.param('eventId'))
     if (!snapshot || !snapshot.content.album.allowDownload || !c.env.API) return c.notFound()
+    // Each ZIP file is a lot of work: one network gets a few a minute.
+    if (c.env.ZIP_LIMITER) {
+      const ip = c.req.header('cf-connecting-ip') ?? 'unknown'
+      const { success } = await c.env.ZIP_LIMITER.limit({ key: `${ip}:${snapshot.eventId}` })
+      if (!success)
+        return c.text('Too many downloads at once. Please wait a minute and try again.', 429, {
+          'Retry-After': '60',
+          'Cache-Control': 'no-store',
+        })
+    }
     const res = await c.env.API.fetch(
       `https://api.internal/v1/internal/album/${snapshot.eventId}/zip?section=${section}&part=${part}`,
     )

@@ -100,6 +100,24 @@ beforeAll(async () => {
     mime: 'image/webp',
   })
   await api.r2.put(`${r2Key}/1600.webp`, new Uint8Array([1, 2, 3, 4]))
+  // Anu also asked our team to build the page (Built for you).
+  await api.db.insert(schema.buildRequests).values({
+    id: 'bld_export00001',
+    workspaceId: event.workspaceId,
+    eventId: event.id,
+    userId: (await api.db.select().from(schema.users).all()).find((u) => u.email === 'anu@example.com')!.id,
+    status: 'with_couple',
+    details: {
+      occasion: 'wedding',
+      primary: 'Anu',
+      secondary: 'Rahul',
+      date: '2027-02-14',
+      functions: 'Wedding, 14 Feb, 10 am, Kochi',
+      design: 'choose',
+    },
+    changes: [{ at: '2027-01-05T06:00:00.000Z', text: 'Please make the names bigger' }],
+    createdAt: new Date('2027-01-02T06:00:00Z'),
+  })
 })
 afterAll(() => api.dispose())
 
@@ -199,12 +217,24 @@ describe('preparing it in the background', () => {
     const base = `pages/${pageSlug}`
     expect(namesIn(zip)).toEqual([
       'README.txt',
+      'built-for-you.json',
       `${base}/page.json`,
       `${base}/guests.csv`,
       `${base}/replies.csv`,
       `${base}/wishes.csv`,
       `${base}/photos/001.webp`,
     ])
+    const built = JSON.parse(new TextDecoder().decode(fileIn(zip, 'built-for-you.json')))
+    expect(built).toEqual([
+      {
+        askedOn: '2027-01-02T06:00:00.000Z',
+        status: 'with_couple',
+        page: pageSlug,
+        whatYouSent: expect.objectContaining({ primary: 'Anu', functions: 'Wedding, 14 Feb, 10 am, Kochi' }),
+        changesYouAskedFor: [{ at: '2027-01-05T06:00:00.000Z', text: 'Please make the names bigger' }],
+      },
+    ])
+    expect(new TextDecoder().decode(fileIn(zip, 'README.txt'))).toContain('built-for-you.json')
     const page = JSON.parse(new TextDecoder().decode(fileIn(zip, `${base}/page.json`)))
     expect(page).toMatchObject({ status: 'draft', link: expect.stringContaining(pageSlug) })
     expect(page.content.functions[0].name).toBe('Wedding')

@@ -25,6 +25,8 @@ export interface Env {
   VISITS?: AnalyticsEngineDataset
   /** Page password tries (POST /_pass), per IP and page (plan 2026-12-02-page-features). */
   PASS_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> }
+  /** Guests' album ZIP files (GET /_al/…/zip): at most 6 a minute per network and page. */
+  ZIP_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> }
   /** Error reports from guests' phones (POST /_err), per IP. */
   ERRORS_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> }
   /** Sentry project DSN (secret). Without it, nothing is sent to Sentry. */

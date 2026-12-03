@@ -1,12 +1,12 @@
 import { handle } from '@astrojs/cloudflare/handler'
-import { routeRequest, toRender } from './route'
+import { pageIsReal, routeRequest, toRender } from './route'
 
 /**
  * linksmyevent.com serves three things on one host (docs/00-verification.md C3, build roadmap Part 1):
  *   - the static marketing site (served straight from assets, this code never runs for those)
  *   - the couple's account at /account, handed to the account's Worker (APP)
  *   - event pages at linksmyevent.com/<slug>, handed to the render worker (RENDER)
- * In production (PAGE_HOST set) a page path forwards to the page's own address, name.linksmyevent.com.
+ * In production (PAGE_HOST set) a real page's path forwards to the page's own address, name.linksmyevent.com.
  * This Worker only runs when no static file matched; `routeRequest` decides what happens. Anything else goes
  * to Astro (`handle`): the home and pricing pages render on request from the website settings in KV
  * (build roadmap Part 2), and unknown paths get the 404 page.
@@ -27,6 +27,10 @@ export default {
     switch (route.kind) {
       case 'redirect':
         return Response.redirect(route.to, route.status)
+      case 'forward':
+        return (await pageIsReal(env.RENDER, url, route.page))
+          ? Response.redirect(route.to, 301)
+          : handle(request, env as never, ctx)
       case 'account':
         return env.APP.fetch(request)
       case 'event':

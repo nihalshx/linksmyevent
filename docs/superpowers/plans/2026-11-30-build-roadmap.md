@@ -269,17 +269,18 @@ Invoices are correct. A refund from admin works.
      database before the code is looked at; migration `0023_staff_code_fails`);
    - small things from the review of the Pro album (3 Dec 2026). Done the same day: album photo addresses close
      when Pro ends; a couple no longer on Pro can still switch the album and faces off; face pictures are kept
-     5 minutes, and only on the guest's phone. Still to do: a person's small face picture stays when the photo
-     it was cut from is deleted but they are in others; two devices sending one photo's faces at once can count
-     them twice; no rate limit on guests' ZIP files; on the guest album "Go to" does nothing while a filter is on,
-     Select stops at 20 without saying so, and the picked-person chips are 40 px; helpers who can only look
-     still see the album's buttons (the server refuses them); a page edit saved during a long album change can
-     be overwritten; face numbers stay in the nightly backups for up to 30 days after face search is turned off
-     (say so in the privacy policy);
-   - small things noted while building Part 8d: add `app` to the page server's list of other Workers; the
-     continue bar's draft checks; `linksmyevent.com/<name>` should forward only for real pages; old words in
-     `HowItWorks.astro`, `guide.ts` and saved website settings that still name old limits; the Free reply limit can
-     let one extra reply in when two arrive at once; Built-for-you requests are not yet in the "Your data" file;
+     5 minutes, and only on the guest's phone; two devices sending one photo's faces at once count them once; guests'
+     ZIP files are limited to 6 a minute; on the guest album "Go to" works while a filter is on, Select says when
+     it stops at 20, and the picked-person chips are 44 px; the privacy policy names the album, face search and
+     that deleted things can stay in backups for up to 30 days. Still to do: a person's small face picture stays
+     when the photo it was cut from is deleted but they are in others; helpers who can only look still see the
+     album's buttons (the server refuses them); a page edit saved during a long album change can be overwritten;
+   - small things noted while building Part 8d. Done 3 Dec 2026: `app` is in the page server's list of other
+     Workers; `linksmyevent.com/<name>` forwards only when the page server knows the page (otherwise the website's
+     own "not found" page); the old link shape in `HowItWorks.astro` and `guide.ts`; the Free reply limit holds
+     when two replies arrive at once; Built-for-you requests are in the "Your data" file (`built-for-you.json`).
+     Still to do: the continue bar's draft checks; saved website settings on staging and production that still
+     name old limits (look after the staging deploy);
    - from the review of plan B: after a failed save the last photo spot can look taken for 10 minutes; a paused
      Free page's photos stay in phones' caches; two change notes sent in the same second can lose one;
    - a second review of what the first did not read: the React apps in depth, the backup script, `packages/sheets`,

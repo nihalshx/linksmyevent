@@ -122,6 +122,17 @@ describe('faces in the album', () => {
     expect(view.faces[0].photos).toBe(1)
   })
 
+  it('counts a photo once when two devices send its faces at the same moment', async () => {
+    const id = await page()
+    const a = await photo(id)
+    await Promise.all([found(id, a, [person(ANU)]), found(id, a, [person(ANU)])])
+    const rows = await api.d1
+      .prepare('SELECT n FROM album_faces WHERE event_id = ?')
+      .bind(id)
+      .all<{ n: number }>()
+    expect(rows.results).toEqual([{ n: 1 }])
+  })
+
   it('says how many photos have not been looked at yet', async () => {
     const id = await page()
     const a = await photo(id)

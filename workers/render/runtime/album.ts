@@ -379,11 +379,14 @@ view?.addEventListener(
 // ---- every tap ----
 document.addEventListener('click', (e) => {
   const target = e.target as HTMLElement
+  // "Go to" a function while only some photos are shown (favourites, picked people): show them all first.
+  if (target.closest('a[href^="#al-s-"]') && sectionsBox.hidden) showEveryone()
   const pick = target.closest<HTMLElement>('.al-pick')
   if (pick) {
     const id = pick.closest<HTMLElement>('.al-tile')?.dataset.id ?? ''
     if (chosen.has(id)) chosen.delete(id)
     else if (chosen.size < MAX_CHOSEN) chosen.add(id)
+    else if (statusBox) statusBox.textContent = `You can choose up to ${MAX_CHOSEN} photos at a time.`
     pick.setAttribute('aria-pressed', String(chosen.has(id)))
     paintChosen()
     return

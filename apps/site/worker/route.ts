@@ -8,6 +8,8 @@ import { checkSlug } from '@linksmyevent/content'
  */
 export type Route =
   | { kind: 'redirect'; to: string; status: 301 | 302 }
+  /** A page link on the main address: forwards to the page's own address when that page is real. */
+  | { kind: 'forward'; to: string; page: string }
   | { kind: 'account' }
   | { kind: 'event' }
   | { kind: 'notFound' }
@@ -55,11 +57,8 @@ export function routeRequest(url: URL, pageHost?: string): Route {
   if (first && checkSlug(first).ok) {
     if (pageHost && url.hostname === pageHost) {
       const rest = url.pathname.split('/').filter(Boolean).slice(1).join('/')
-      return {
-        kind: 'redirect',
-        status: 301,
-        to: `https://${first.toLowerCase()}.${pageHost}/${rest}${url.search}`,
-      }
+      const page = first.toLowerCase()
+      return { kind: 'forward', page, to: `https://${page}.${pageHost}/${rest}${url.search}` }
     }
     // Guests type "Priya-Rahul" from a printed card; send them to the real link.
     if (first !== first.toLowerCase()) {
@@ -70,6 +69,25 @@ export function routeRequest(url: URL, pageHost?: string): Route {
     return { kind: 'event' }
   }
   return { kind: 'notFound' }
+}
+
+/**
+ * Is there a page with this name? Asked of the page server before `linksmyevent.com/name` forwards, so a
+ * mistyped website address gets the website's own "not found" page and not a forward to nowhere. Only a
+ * clear "not found" counts as no: a page with a password, a paused page or a page server in trouble
+ * still forwards.
+ */
+export async function pageIsReal(
+  render: { fetch: (request: Request) => Promise<Response> },
+  url: URL,
+  page: string,
+): Promise<boolean> {
+  try {
+    const res = await render.fetch(toRender(new Request(`${url.origin}/${page}`, { method: 'HEAD' })))
+    return res.status !== 404
+  } catch {
+    return true
+  }
 }
 
 /**

@@ -207,6 +207,25 @@ describe('public RSVP', () => {
     ).toBe(200)
     await db.update(schema.featureFlags).set({ enabled: true })
   })
+
+  it('takes only one of two replies that reach the last free place at the same moment', async () => {
+    await db.update(schema.featureFlags).set({ enabled: false })
+    await env.DB.prepare(`delete from rsvps where id = 'rsv_fill0000'`).run()
+    const count = async () =>
+      (await db.select().from(schema.rsvps).all()).filter((r) => r.eventId === eventId).length
+    expect(await count()).toBe(FREE_REPLY_LIMIT - 1)
+    const both = await Promise.all([
+      reply({ name: 'Twin One', attending: 'yes', functions: ['fn_wedding001'] }),
+      reply({ name: 'Twin Two', attending: 'yes', functions: ['fn_wedding001'] }),
+    ])
+    expect(both.map((r) => r.status).sort()).toEqual([200, 403])
+    expect(await count()).toBe(FREE_REPLY_LIMIT)
+    const answers = await env.DB.prepare(
+      `select count(*) as n from rsvp_function_answers where rsvp_id not in (select id from rsvps)`,
+    ).first<{ n: number }>()
+    expect(answers?.n).toBe(0)
+    await db.update(schema.featureFlags).set({ enabled: true })
+  })
 })
 
 describe('after the day', () => {

@@ -94,7 +94,7 @@ const CSS = [
   // sections and photos
   '.al-main{max-width:1200px;margin:0 auto;padding:8px 16px 40px}',
   '.al-picked{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:18px 0 0;font-size:14px}',
-  '.al-picked button.al-face{width:40px;height:40px;border-width:2px;border-color:#231815}',
+  '.al-picked button.al-face{width:44px;height:44px;border-width:2px;border-color:#231815}',
   '.al-sec{padding-top:40px;scroll-margin-top:130px}',
   `.al-sec h2{margin:0;text-align:center;font:500 clamp(34px,6vw,44px)/1.1 ${SERIF}}`,
   '.al-count{margin:6px 0 22px;text-align:center;font-size:14px}',

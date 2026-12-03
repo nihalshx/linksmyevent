@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { routeRequest, toRender } from './route'
+import { pageIsReal, routeRequest, toRender } from './route'
 
 const r = (u: string) => routeRequest(new URL(u))
 
@@ -8,20 +8,44 @@ describe('routeRequest', () => {
     const p = (u: string) => routeRequest(new URL(u), 'linksmyevent.com')
     it('forwards a page path to its own address', () => {
       expect(p('https://linksmyevent.com/anu-rahul')).toEqual({
-        kind: 'redirect',
-        status: 301,
+        kind: 'forward',
+        page: 'anu-rahul',
         to: 'https://anu-rahul.linksmyevent.com/',
       })
       expect(p('https://linksmyevent.com/Anu-Rahul/photos?x=1')).toEqual({
-        kind: 'redirect',
-        status: 301,
+        kind: 'forward',
+        page: 'anu-rahul',
         to: 'https://anu-rahul.linksmyevent.com/photos?x=1',
       })
       expect(p('https://linksmyevent.com/anu-rahul/')).toEqual({
-        kind: 'redirect',
-        status: 301,
+        kind: 'forward',
+        page: 'anu-rahul',
         to: 'https://anu-rahul.linksmyevent.com/',
       })
+    })
+    it('asks the page server whether a page is real, marked as coming from the website', async () => {
+      const asked: Request[] = []
+      const render = (status: number) => ({
+        fetch: async (req: Request) => {
+          asked.push(req)
+          return new Response('', { status })
+        },
+      })
+      const url = new URL('https://linksmyevent.com/anu-rahul/photos?x=1')
+      expect(await pageIsReal(render(200), url, 'anu-rahul')).toBe(true)
+      expect(await pageIsReal(render(401), url, 'anu-rahul')).toBe(true)
+      expect(await pageIsReal(render(404), url, 'no-such-page')).toBe(false)
+      expect(asked[0]!.url).toBe('https://linksmyevent.com/anu-rahul')
+      expect(asked[0]!.method).toBe('HEAD')
+      expect(asked[0]!.headers.get('x-lme-site')).toBe('1')
+    })
+    it('treats a page server that fails as a real page, so a guest is never wrongly told "not found"', async () => {
+      const broken = {
+        fetch: async () => {
+          throw new Error('down')
+        },
+      }
+      expect(await pageIsReal(broken, new URL('https://linksmyevent.com/anu-rahul'), 'anu-rahul')).toBe(true)
     })
     it('keeps page files, the account and unknown paths on the website', () => {
       expect(p('https://linksmyevent.com/_demo/celeste')).toEqual({ kind: 'event' })

@@ -265,6 +265,27 @@ export async function saveRsvp(db: DB, input: RsvpInput, now = new Date()) {
   return { id, updated: Boolean(existing) }
 }
 
+/**
+ * Two replies can pass the limit check at the same moment. After saving a new reply, ask where it
+ * stands in the order they were saved: one past the limit is removed again. True when it was removed.
+ */
+export async function removeReplyPastLimit(db: DB, eventId: string, rsvpId: string, limit: number) {
+  const r = schema.rsvps
+  const row = await db
+    .select({
+      place: sql<number>`(select count(*) from rsvps a where a.event_id = ${eventId} and a.rowid <= ${r}.rowid)`,
+    })
+    .from(r)
+    .where(and(eq(r.id, rsvpId), eq(r.eventId, eventId)))
+    .get()
+  if (!row || row.place <= limit) return false
+  await db.batch([
+    db.delete(schema.rsvpFunctionAnswers).where(eq(schema.rsvpFunctionAnswers.rsvpId, rsvpId)),
+    db.delete(r).where(eq(r.id, rsvpId)),
+  ])
+  return true
+}
+
 export interface RsvpSummary {
   replies: number
   /** People, not replies: a "yes" for 4 counts 4. */

@@ -56,6 +56,12 @@ name = "PASS_LIMITER"
 namespace_id = "2002"
 simple = { limit = 10, period = 60 }
 
+# Guests' album ZIP files (GET /_al/…/zip): at most 6 per minute per IP and page.
+[[ratelimits]]
+name = "ZIP_LIMITER"
+namespace_id = "2003"
+simple = { limit = 6, period = 60 }
+
 [[ratelimits]]
 name = "ERRORS_LIMITER"
 namespace_id = "2001"
@@ -83,6 +89,12 @@ dataset = "lme_visits_staging"
 name = "PASS_LIMITER"
 namespace_id = "2002"
 simple = { limit = 10, period = 60 }
+
+# Guests' album ZIP files (GET /_al/…/zip): at most 6 per minute per IP and page.
+[[env.staging.ratelimits]]
+name = "ZIP_LIMITER"
+namespace_id = "2003"
+simple = { limit = 6, period = 60 }
 
 [[env.staging.ratelimits]]
 name = "ERRORS_LIMITER"
@@ -137,6 +149,12 @@ dataset = "lme_visits"
 name = "PASS_LIMITER"
 namespace_id = "2002"
 simple = { limit = 10, period = 60 }
+
+# Guests' album ZIP files (GET /_al/…/zip): at most 6 per minute per IP and page.
+[[env.production.ratelimits]]
+name = "ZIP_LIMITER"
+namespace_id = "2003"
+simple = { limit = 6, period = 60 }
 
 [[env.production.ratelimits]]
 name = "ERRORS_LIMITER"

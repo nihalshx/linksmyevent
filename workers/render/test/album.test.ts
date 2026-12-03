@@ -196,6 +196,14 @@ describe('the page link opens the album', () => {
     expect(res.headers.get('content-disposition')).toBe('attachment; filename="anu-rahul-haldi.zip"')
     expect(res.headers.get('cache-control')).toBe('private, no-store')
     expect(apiCalls).toEqual([`https://api.internal/v1/internal/album/${ID}/zip?section=fn_haldi&part=2`])
+    // One network can ask for a few ZIP files a minute, not more (each is a lot of work).
+    env.ZIP_LIMITER = { limit: async () => ({ success: false }) }
+    const calls = apiCalls.length
+    const busy = await get(zip)
+    expect(busy.status).toBe(429)
+    expect(await busy.text()).toContain('Please wait a minute')
+    expect(apiCalls.length).toBe(calls)
+    delete env.ZIP_LIMITER
     // Only a function's id (or "none") and a number ever reach the API.
     expect((await get(`/_al/${ID}/zip?section=../x&part=1`)).status).toBe(404)
     expect((await get(`/_al/${ID}/zip?section=fn_haldi&part=0`)).status).toBe(404)

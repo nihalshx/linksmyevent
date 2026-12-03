@@ -1,5 +1,5 @@
 import { newId } from '@linksmyevent/content'
-import { and, eq, inArray, notInArray, sql } from 'drizzle-orm'
+import { and, eq, inArray, notInArray, sql, isNull } from 'drizzle-orm'
 import type { DB } from './queries'
 import * as schema from './schema'
 
@@ -151,10 +151,24 @@ export async function linkFace(db: DB, faceId: string, photoId: string) {
   await db.insert(fp).values({ faceId, photoId }).onConflictDoNothing()
 }
 
-export async function markFacesLooked(db: DB, eventId: string, photoId: string, now = new Date()) {
-  await db
+/**
+ * Take a photo for looking at its faces: true for the one caller that gets it. Two devices sending the same
+ * photo's faces at the same moment cannot both count them.
+ */
+export async function claimFacesLook(db: DB, eventId: string, photoId: string, now = new Date()) {
+  const rows = await db
     .update(p)
     .set({ facesAt: now })
+    .where(and(eq(p.eventId, eventId), eq(p.id, photoId), isNull(p.facesAt)))
+    .returning({ id: p.id })
+  return rows.length > 0
+}
+
+/** The look failed half way: the photo can be sent again. */
+export async function unclaimFacesLook(db: DB, eventId: string, photoId: string) {
+  await db
+    .update(p)
+    .set({ facesAt: null })
     .where(and(eq(p.eventId, eventId), eq(p.id, photoId)))
 }
 
