@@ -127,7 +127,7 @@ try {
   await page.getByLabel('Pop-up title').fill(offerName)
   await page.getByLabel('Plus, % off').fill('30')
   await page.getByLabel('Pro, % off').fill('30')
-  if (!(await page.getByText('₹2,093').first().isVisible())) fail('the editor does not show ₹2,093 for Plus')
+  if (!(await page.getByText('₹2,800').first().isVisible())) fail('the editor does not show ₹2,800 for Plus')
   await page.getByRole('button', { name: 'Publish changes' }).click()
   await page.getByText('Offer saved.').waitFor()
   let offers = await (await fetch(`${API}/v1/public/offers`)).json()
@@ -137,7 +137,7 @@ try {
   await page.getByText('Offer ended.').waitFor()
   offers = await (await fetch(`${API}/v1/public/offers`)).json()
   if (offers.live !== null) fail('the offer is still live after End now')
-  step('offer live at ₹2,093 for Plus, then ended')
+  step('offer live at ₹2,800 for Plus, then ended')
 } catch (err) {
   fail(err instanceof Error ? err.message : String(err))
   await page

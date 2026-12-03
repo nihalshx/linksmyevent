@@ -191,8 +191,10 @@ the payment section make last"). Ten parts, in order:
      left on purpose are named in roadmap Part 10 step 1. A second review (the account and admin apps, backups,
      the guest-list reader, dependencies, the workflows) found one real hole, fixed the same day: the admin
      website's way in to the API could pass as the page server and skip a page's password.
-     **Waiting on the owner's "deploy to staging":** staging deploy (migrations up to `0023`, the new
-     `lme-exports-staging` queue), full runs there, then the Cloudflare clean-up.
+     **Staging deployed 3 Dec 2026** (owner said "deploy to staging"; `main` was moved to this branch): migrations
+     up to `0023`, the `lme-exports-staging` queue, Analytics Engine switched on by the owner, and the API on
+     one schedule (the free plan allows 5 per account). Staging is behind Cloudflare Access, so the full runs
+     there need the owner to try it or an Access service token; then the Cloudflare clean-up.
    - E. Plans and payments (Part 9; needs real prices, Razorpay KYC and GSTIN).
    - F. Legal, real words and numbers, production launch.
    **Security review, 3 Dec 2026:** nothing serious found. Fixed the same day: a taken-down page could be put
@@ -212,7 +214,10 @@ and "Coming soon". Remove it at launch (`docs/07-launch.md`, "Coming-soon page o
 
 ## Waiting on the owner
 
-- Real plan prices (the website shows samples; a check stops sample prices reaching production).
+- ~~Real plan prices~~ (owner, 3 Dec 2026): Plus ₹399 a month or ₹4,000 a year, Pro ₹499 a month or ₹5,000 a
+  year, in `apps/site/src/content/site.ts`. Still a sample: the Built-for-you price (₹1,499), so `pricesFinal`
+  stays off and production deploys stay stopped. The owner wrote "Starter: free": ask whether the Free plan is
+  to be renamed Starter.
 - Videos on the home page: the plan keeps them in our own storage (MP4, up to 20 MB and 60 s, no new bill);
   say if Cloudflare Stream (paid) is wanted instead (Part 2).
 - Real reviews, couples and numbers, entered in admin; until then those parts stay hidden (Part 3).
