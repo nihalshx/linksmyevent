@@ -301,7 +301,8 @@ Invoices are correct. A refund from admin works.
 2. **Deploy the branch to staging**: database migrations, the `lme-exports-staging` queue (it does not exist yet),
    secrets (`pnpm preflight` stops the deploy when one is missing), designs uploaded and approved in admin.
 3. **Full runs on staging**: every e2e, a load test of event pages and replies, speed and SEO checks, payment once.
-4. **Clean Cloudflare**: remove the `app.linksmyevent.com` and `app.staging.linksmyevent.com` addresses and DNS
+4. **Clean Cloudflare** (staging's `app.` address and `_domainconnect` removed 3 Dec 2026; the rest waits for
+   the production deploy): remove the `app.linksmyevent.com` and `app.staging.linksmyevent.com` addresses and DNS
    records (with Part 8d step 7; ask the owner first), the coming-soon Worker and its routes at launch, and the
    leftover `_domainconnect` record.
 5. **Legal pages** reviewed by a lawyer; the licence for the phone photos; real prices, reviews and numbers in

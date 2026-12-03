@@ -213,7 +213,10 @@ the payment section make last"). Ten parts, in order:
    page passwords are now 6+; an own domain that never goes live is removed after 7 days. The rest is listed in
    roadmap Part 10 step 1.
    **Cloudflare account, 3 Dec 2026:** nothing unwanted. Only this project's Workers, two databases, two KV stores
-   and four buckets. To remove later: the `app.` addresses (Part 8d step 7) and the coming-soon Worker (launch).
+   and four buckets. Removed 3 Dec 2026 (owner: "complete remain things"): the `app.staging.linksmyevent.com` address (nothing
+   used it; the website reaches the account's Worker directly) and the leftover `_domainconnect` record from the
+   old registrar. To remove at launch, with the production deploy: `app.linksmyevent.com` (today it shows the
+   coming-soon page; removed now it would fall to the old page server) and the coming-soon Worker and its routes.
 9. Plans and payments (the last building part; `beta_unlimited` keeps everything open until then).
 10. Launch readiness; then the owner merges to staging and production.
 
