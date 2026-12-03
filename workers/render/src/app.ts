@@ -1,4 +1,4 @@
-import { DEFAULT_PHOTO_SPOTS, fitToSpots, musicOf, type MediaRef } from '@linksmyevent/content'
+import { DEFAULT_PHOTO_SPOTS, fitToSpots, musicOf, photoAlbumOf, type MediaRef } from '@linksmyevent/content'
 import {
   checkPagePassword,
   checkPassCookie,
@@ -15,6 +15,8 @@ import {
   type PublishedSnapshot,
   type RenderRuntime,
   type TemplateBundle,
+  renderAlbumPage,
+  type AlbumData,
 } from '@linksmyevent/renderer'
 import { scrubText } from '@linksmyevent/monitoring'
 import * as Sentry from '@sentry/cloudflare'
@@ -632,6 +634,79 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
   })
 
   // The event page itself.
+  // ---- the photo album (build roadmap Part 8d): the page link opens it once the couple publishes it ----
+
+  /**
+   * The album's list, from the API (this Worker has no database). Kept for a minute under a key no guest can
+   * ask for, so a busy album costs one read a minute. Null when there is no published album to show.
+   */
+  async function albumOf(c: C, snapshot: PublishedSnapshot): Promise<AlbumData | null> {
+    if (!photoAlbumOf(snapshot.content).on || !c.env.API) return null
+    const key = new Request(
+      `https://render.cache/album/${snapshot.eventId}/${encodeURIComponent(snapshot.publishedAt)}`,
+    )
+    const cache = typeof caches !== 'undefined' ? caches.default : null
+    const hit = await cache?.match(key)
+    if (hit) return (await hit.json()) as AlbumData
+    const res = await c.env.API.fetch(`https://api.internal/v1/internal/album/${snapshot.eventId}`)
+    if (!res.ok) return null
+    const data = (await res.json()) as AlbumData
+    if (cache) {
+      const keep = Response.json(data, { headers: { 'Cache-Control': 'public, max-age=60' } })
+      try {
+        c.executionCtx.waitUntil(cache.put(key, keep))
+      } catch {
+        await cache.put(key, keep)
+      }
+    }
+    return data.total > 0 ? data : null
+  }
+
+  /** The page of a published album this guest may see: not taken down or paused, and past its password. */
+  async function albumPage(c: C, eventId: string) {
+    if (!/^evt_[A-Za-z0-9_-]+$/.test(eventId)) return null
+    const snapshot = await loadSnapshot(c.env, eventId)
+    if (!snapshot || snapshot.status === 'taken_down' || isPaused(snapshot)) return null
+    if (!photoAlbumOf(snapshot.content).on) return null
+    return (await passOk(c, snapshot)) ? snapshot : null
+  }
+
+  app.get('/_al/:eventId/data.json', async (c) => {
+    const snapshot = await albumPage(c, c.req.param('eventId'))
+    const data = snapshot ? await albumOf(c, snapshot) : null
+    if (!snapshot || !data) return c.notFound()
+    return c.json(data, 200, {
+      'Cache-Control': snapshot.passwordHash ? 'private, no-store' : 'public, max-age=60',
+      'X-Robots-Tag': 'noindex, nofollow',
+    })
+  })
+
+  // Album photos: the two small copies for everyone the album is open to; the full photo only when the
+  // couple lets guests download.
+  app.get('/_al/:eventId/p/:photoId/:file', async (c) => {
+    const { eventId, photoId, file } = c.req.param()
+    if (!/^aph_[A-Za-z0-9_-]+$/.test(photoId) || !['600.webp', '1600.webp', 'full'].includes(file))
+      return c.notFound()
+    const snapshot = await albumPage(c, eventId)
+    if (!snapshot || (file === 'full' && !snapshot.content.album.allowDownload)) return c.notFound()
+    const object = await c.env.MEDIA.get(`media/${snapshot.workspaceId}/${eventId}/album/${photoId}/${file}`)
+    if (!object) return c.notFound()
+    const type = object.httpMetadata?.contentType ?? 'image/webp'
+    return new Response(object.body, {
+      headers: {
+        'Content-Type': type,
+        'Cache-Control': snapshot.passwordHash ? 'private, max-age=86400' : ONE_YEAR,
+        'X-Content-Type-Options': 'nosniff',
+        'X-Robots-Tag': 'noindex, nofollow',
+        ...(file === 'full'
+          ? {
+              'Content-Disposition': `attachment; filename="${snapshot.slug}-${photoId.slice(-6).replace(/[^A-Za-z0-9]/g, '')}.${type === 'image/jpeg' ? 'jpg' : 'webp'}"`,
+            }
+          : {}),
+      },
+    })
+  })
+
   app.get('*', async (c) => {
     const { snapshot, pageUrl } = await snapshotFor(c)
     if (!snapshot) return html(notFoundHtml, 404, { 'Cache-Control': 'public, max-age=60' })
@@ -671,6 +746,39 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
       const clean = new URL(c.req.url)
       clean.searchParams.delete('pw')
       return c.redirect(clean.toString(), 302)
+    }
+
+    // The photo album takes the place of the page (and of the thank-you page) once it is published.
+    const album = await albumOf(c, snapshot)
+    if (album) {
+      const visit = countVisit(c.env, snapshot.eventId, c.req.raw).catch(() => {})
+      try {
+        c.executionCtx.waitUntil(visit)
+      } catch {
+        await visit // tests have no execution context
+      }
+      const base = `/_al/${snapshot.eventId}`
+      return new Response(
+        renderAlbumPage({
+          content: snapshot.content,
+          album,
+          runtime: {
+            eventId: snapshot.eventId,
+            pageUrl,
+            runtimeBase: '/_lme',
+            base,
+            ogImageUrl: album.cover
+              ? `${new URL(pageUrl).origin}${base}/p/${album.cover.id}/1600.webp`
+              : undefined,
+          },
+        }),
+        {
+          headers: {
+            ...eventPageHeaders(),
+            'Cache-Control': protectedPage ? 'private, max-age=60' : 'public, max-age=60',
+          },
+        },
+      )
     }
 
     // Edge cache keyed by deployment and publish time: a new publish or deploy never serves an old page.

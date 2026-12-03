@@ -60,6 +60,7 @@ async function page(mainDate = '2027-02-14') {
     name,
     startsAt: `${mainDate}T10:00:00+05:30`,
     venueName: 'Lakeside Hall',
+    rsvpEnabled: true,
   })
   content.functions = [fn('fn_haldi00000000001', 'Haldi'), fn('fn_wedding000000001', 'Wedding')]
   const saved = await anu.put(`/v1/events/${event.id}/content`, { content })
@@ -338,5 +339,52 @@ describe('publishing the album', () => {
     expect(photoAlbumOf((await snapshot(event.id))!.content).on).toBe(false)
     const view = (await json(await anu.get(`/v1/events/${event.id}`))).event
     expect(photoAlbumOf(view.content).on).toBe(false)
+  })
+})
+
+describe('what the page server is told', () => {
+  const internal = (id: string, host = 'https://api.internal') =>
+    api.app.request(`${host}/v1/internal/album/${id}`, {}, api.env)
+
+  it('gets a published album by section, with the chosen cover', async () => {
+    const event = await page('2026-11-20')
+    const a = (await json(await upload(event.id, 'fn_haldi00000000001'))).photo.id
+    const b = (await json(await upload(event.id, 'fn_wedding000000001'))).photo.id
+    const c = (await json(await upload(event.id))).photo.id
+    await anu.post(`/v1/events/${event.id}/publish`)
+    expect((await internal(event.id)).status).toBe(404) // not published yet
+    expect((await settings(event.id, { on: true, faces: false, cover: b })).status).toBe(200)
+
+    const res = await internal(event.id)
+    expect(res.status).toBe(200)
+    const data = await json(res)
+    expect(data.total).toBe(3)
+    expect(data.cover.id).toBe(b)
+    expect(data.sections.map((s: any) => [s.name, s.photos.map((p: any) => p.id)])).toEqual([
+      ['Haldi', [a]],
+      ['Wedding', [b]],
+      ['More photos', [c]],
+    ])
+    expect(JSON.stringify(data)).not.toContain('r2Key')
+  })
+
+  it('answers the page server only', async () => {
+    const event = await page('2026-11-20')
+    await upload(event.id)
+    await anu.post(`/v1/events/${event.id}/publish`)
+    await settings(event.id, { on: true, faces: false })
+    expect((await internal(event.id)).status).toBe(200)
+    expect((await internal(event.id, 'http://localhost:8787')).status).toBe(404)
+    expect((await internal(event.id, 'https://api.linksmyevent.com')).status).toBe(404)
+    expect((await anu.get(`/v1/internal/album/${event.id}`)).status).toBe(404)
+  })
+
+  it('stops when the account is no longer on Pro', async () => {
+    const event = await page('2026-11-20')
+    await upload(event.id)
+    await anu.post(`/v1/events/${event.id}/publish`)
+    await settings(event.id, { on: true, faces: false })
+    await setPlan('plus', false)
+    expect((await internal(event.id)).status).toBe(404)
   })
 })

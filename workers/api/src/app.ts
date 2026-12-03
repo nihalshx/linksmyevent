@@ -26,6 +26,7 @@ import { registerPublicReport } from './routes/public-report'
 import { registerPublicRsvp } from './routes/public-rsvp'
 import { registerReplyEmailRoutes } from './replies/emails'
 import { registerAlbumRoutes } from './routes/album'
+import { registerInternalAlbum } from './routes/internal-album'
 import { registerBuildRoutes } from './routes/builds'
 import { registerCopyRoutes } from './routes/copy'
 import { registerPhotosDownloadRoutes } from './routes/photos-download'
@@ -121,6 +122,7 @@ export function createApp(deps: AppDeps = {}) {
   registerPublicSite(app)
   registerPublicSiteMedia(app)
   registerPublicOffers(app)
+  registerInternalAlbum(app)
 
   app.get('/v1/health', (c) => c.json({ ok: true, service: 'api', env: c.env.ENVIRONMENT }))
 

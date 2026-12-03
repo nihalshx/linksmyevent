@@ -1,6 +1,7 @@
 // Builds the scripts every event page loads, into public/_lme/ (served as static assets). Run by wrangler.
 //   motion.js  the animation presets (templates import it through the page's import map)
 //   page.js    Linksmyevent's page script; imports ./motion.js (the same module), so there is one engine
+//   album.js   the photo album page (see all, the photo viewer, favourites, Select)
 import { build } from 'esbuild'
 
 const out = (f) => new URL(`../public/_lme/${f}`, import.meta.url).pathname
@@ -23,4 +24,10 @@ await build({
   entryPoints: [new URL('../runtime/page.ts', import.meta.url).pathname],
   outfile: out('page.js'),
   plugins: [motionNextToMe],
+})
+// album.js: the guests' photo album (only the album page loads it)
+await build({
+  ...common,
+  entryPoints: [new URL('../runtime/album.ts', import.meta.url).pathname],
+  outfile: out('album.js'),
 })
