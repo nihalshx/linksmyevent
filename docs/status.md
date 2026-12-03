@@ -202,6 +202,10 @@ the payment section make last"). Ten parts, in order:
      password page (Plus and Pro). The beta switch still lifts them all. The payments plan is written
      (`docs/superpowers/plans/2026-12-03-payments.md`, 3 Dec 2026): it waits for the owner to read its
      "Calls made" list, and its real-payment steps need Linksmyevent's own Razorpay test keys.
+     **Paused by the owner (3 Dec 2026):** payments wait until the owner has confirmed things on their side
+     (the Razorpay account is being moved from another shop's website to linksmyevent.com and is under review).
+     Do not build payment steps 2 to 10 until the owner says so; everything else goes on. `payments_on` does
+     not exist yet and `beta_unlimited` stays on, so nothing is limited or charged.
    - F. Legal, real words and numbers, production launch.
    **Security review, 3 Dec 2026:** nothing serious found. Fixed the same day: a taken-down page could be put
    back through unpublish; design files could run script on the website's address; failed database queries put
