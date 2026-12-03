@@ -19,9 +19,6 @@ import { apiError } from './errors'
 /** KV keys the admin Overview reads: when the last backup and the last event page check ran. */
 export const OPS_KEYS = { backup: 'ops:backup', pages: 'ops:pages' } as const
 
-/** Nightly at 01:47 India time (20:17 UTC): after the evening RSVP rush, off the hour. */
-export const BACKUP_CRON = '17 20 * * *'
-
 export type BackupStatus =
   | ({ ok: true; at: string; removed: number } & BackupResult)
   | { ok: false; at: string; error: string; lastGood?: BackupStatus }

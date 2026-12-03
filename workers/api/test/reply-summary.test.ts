@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Email } from '../src/email'
-import { REPLY_SUMMARY_CRON, sendReplySummaries } from '../src/replies/summary'
+import { sendReplySummaries } from '../src/replies/summary'
 import { testApi } from './helpers'
 
 /** The 8 pm summary of replies (plan 2026-12-02-account-tools, Task 3). */
@@ -84,10 +84,6 @@ beforeAll(async () => {
 afterAll(() => api.dispose())
 
 describe('the 8 pm summary', () => {
-  it('runs at 8 pm India time', () => {
-    expect(REPLY_SUMMARY_CRON).toBe('30 14 * * *')
-  })
-
   it('goes only to pages with new replies today that chose "Once a day"', async () => {
     const sent: Email[] = []
     await sendReplySummaries(api.env, { sendEmail: async (_e, m) => void sent.push(m) })

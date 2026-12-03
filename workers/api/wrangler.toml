@@ -46,11 +46,11 @@ enabled = true
 [version_metadata]
 binding = "CF_VERSION_METADATA"
 
-# Nightly database backup to R2, kept 30 days (task 1.24; src/ops.ts BACKUP_CRON), and own domains checked
-# every 10 minutes until they are live (Part 6; src/domains/cron.ts DOMAIN_CRON), and the 8 pm summary of
-# replies (Part 8; src/replies/summary.ts REPLY_SUMMARY_CRON). Inherited by every env.
+# One schedule, every 10 minutes, for every timed job (src/schedule.ts decides what is due): own domains are
+# checked each time (Part 6), the 8 pm summary of replies (Part 8) and the nightly database backup to R2, kept
+# 30 days (task 1.24). One, because a free Cloudflare account has 5 schedules in all. Inherited by every env.
 [triggers]
-crons = ["17 20 * * *", "*/10 * * * *", "30 14 * * *"]
+crons = ["*/10 * * * *"]
 
 [[r2_buckets]]
 binding = "BACKUPS"

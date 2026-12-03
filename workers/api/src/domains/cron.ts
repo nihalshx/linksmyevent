@@ -3,9 +3,6 @@ import * as Sentry from '@sentry/cloudflare'
 import type { Env } from '../env'
 import { checkDomain, clientFor, removeDomain, type DomainDeps } from '../routes/domains'
 
-/** Own domains are checked every 10 minutes until they are live (build roadmap Part 6). */
-export const DOMAIN_CRON = '*/10 * * * *'
-
 /** At most this many Cloudflare reads a run, so one run stays well inside a Worker's limits. */
 const PER_RUN = 50
 

@@ -8,8 +8,6 @@ import { functionsLine, totalsLine } from './emails'
  * The 8 pm summary of replies (build roadmap Part 8, board ReplyEmails): one email for each live page that
  * chose "Once a day" (the default) and had replies in the last 24 hours. Counts only. Only event ids are logged.
  */
-export const REPLY_SUMMARY_CRON = '30 14 * * *' // 8 pm in India
-
 export async function sendReplySummaries(env: Env, deps: { sendEmail: SendEmail }, now = new Date()) {
   const db = createDb(env.DB)
   const counts = await recentReplyCounts(db, new Date(now.getTime() - 24 * 60 * 60 * 1000))

@@ -1,6 +1,6 @@
 import { createDb, insertDomain, updateDomain } from '@linksmyevent/db'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { checkPendingDomains, DOMAIN_CRON } from '../src/domains/cron'
+import { checkPendingDomains } from '../src/domains/cron'
 import { testApi } from './helpers'
 
 /** The 10-minute check of own domains (plan 2026-12-02-sharing-and-team, Task 5). */
@@ -37,10 +37,6 @@ beforeAll(async () => {
 afterAll(() => api.dispose())
 
 describe('checkPendingDomains', () => {
-  it('runs every 10 minutes', () => {
-    expect(DOMAIN_CRON).toBe('*/10 * * * *')
-  })
-
   it('checks the waiting addresses, skips live ones, and one failure does not stop the rest', async () => {
     const result = await checkPendingDomains(api.env, { fetch: cfFetch, sendEmail: async () => {} })
     expect(result).toEqual({ checked: 1, failed: 1, removed: 0 })
