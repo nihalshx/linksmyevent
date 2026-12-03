@@ -12,6 +12,7 @@ import {
   useAlbum,
   type AlbumPhotoInfo,
 } from '../lib/album'
+import { sendFaces, tidyFaces } from '../lib/faces'
 import { useCurrentEventId, useEvent } from '../lib/queries'
 import { useSaveSettings } from '../lib/settings'
 
@@ -79,6 +80,7 @@ export default function AlbumSection() {
       qc.invalidateQueries({ queryKey: ['album', eventId] }),
       qc.invalidateQueries({ queryKey: ['album-photos', eventId, section] }),
       qc.invalidateQueries({ queryKey: ['event', eventId] }),
+      qc.invalidateQueries({ queryKey: ['album-faces', eventId] }),
     ])
 
   async function add(files: File[]) {
@@ -89,8 +91,11 @@ export default function AlbumSection() {
     for (const file of files) {
       if (stop.current) break
       try {
-        await addAlbumPhoto(eventId, sectionId, file)
+        const added = await addAlbumPhoto(eventId, sectionId, file)
         state.done++
+        // Face search: look at the photo here. If that fails the photo is still added, and the album
+        // screen offers to look at it later.
+        if (now.faces) await sendFaces(eventId, added.photo.id, added.large).catch(() => undefined)
       } catch (err) {
         state.failed.push(errorMessage(err))
         // A full album or a plan that ended: the rest would fail the same way.
@@ -105,6 +110,7 @@ export default function AlbumSection() {
     }
     state.total = state.done + state.failed.length
     setProgress({ ...state, failed: [...state.failed] })
+    if (now.faces && state.done) await tidyFaces(eventId)
     await refresh()
   }
 

@@ -3,6 +3,7 @@ import { errorMessage, ErrorState, Icon, Loading, Toggle, useToast } from '@link
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { AlbumDownload } from '../components/AlbumDownload'
+import { AlbumFaces } from '../components/AlbumFaces'
 import { albumPhotoUrl, photosWord, sectionKey, sizeWord, useAlbum } from '../lib/album'
 import { useCurrentEventId, useEvent } from '../lib/queries'
 import { useSaveSettings } from '../lib/settings'
@@ -123,6 +124,8 @@ export default function Album() {
               ))}
             </ul>
           </section>
+
+          <AlbumFaces event={e} />
 
           <section className="card settings-group">
             <Toggle

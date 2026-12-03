@@ -89,5 +89,6 @@ export async function addAlbumPhoto(eventId: string, section: string | null, fil
       data.error?.code ?? 'error',
       data.error?.message ?? 'The upload didn’t work. Please try again.',
     )
-  return data.photo
+  // The large copy too: face search looks at it without fetching the photo again.
+  return { photo: data.photo, large: prepared.blobs[1600]! }
 }

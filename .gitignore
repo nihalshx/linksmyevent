@@ -10,3 +10,4 @@ coverage
 *.log
 .DS_Store
 check-report.json
+apps/app/public/face-models

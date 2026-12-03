@@ -3308,3 +3308,58 @@ a.domain-address {
   margin-left: auto;
   font-weight: 400;
 }
+.album-people {
+  margin: 4px 0 0;
+}
+.album-face-row,
+.album-face-pick {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.album-face-row img,
+.album-face-more {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface-2);
+}
+.album-face-more {
+  display: grid;
+  place-items: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.album-consent {
+  margin: 0;
+}
+.album-face-pick {
+  gap: 12px;
+  margin-top: 12px;
+}
+.album-face-pick button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 4px;
+  min-width: 72px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 14px;
+}
+.album-face-pick img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid transparent;
+}
+.album-face-pick button[aria-pressed='true'] img {
+  opacity: 0.35;
+  border-color: var(--line-strong);
+}
