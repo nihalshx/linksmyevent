@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { scrubEvent, scrubText, workerSentryOptions } from '../src'
+import { scrubBreadcrumb, scrubEvent, scrubText, workerSentryOptions } from '../src'
 
 describe('what reaches Sentry', () => {
   it('blanks out emails and phone numbers, but keeps dates and IDs', () => {
@@ -72,5 +72,13 @@ describe('what reaches Sentry', () => {
       dataCollection: { userInfo: false, cookies: false, httpBodies: [], urlQueryParams: false },
       initialScope: { tags: { service: 'render' } },
     })
+  })
+
+  it('takes the ?query off the addresses in a "moved to another screen" note (the sign-in email is there)', () => {
+    const crumb = scrubBreadcrumb({
+      category: 'navigation',
+      data: { from: '/account/signin', to: '/account/signin/code?email=priya@example.com' },
+    })
+    expect(crumb?.data).toEqual({ from: '/account/signin', to: '/account/signin/code' })
   })
 })

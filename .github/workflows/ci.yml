@@ -45,7 +45,7 @@ jobs:
         working-directory: apps/site
         run: |
           pnpm exec astro preview --port 4321 &
-          npx wait-on -t 30000 http://localhost:4321
+          npx wait-on@9.5.1 -t 30000 http://localhost:4321
           pnpm check:links
           kill %1
       - name: Lighthouse (fails below the budgets in lighthouserc.cjs)

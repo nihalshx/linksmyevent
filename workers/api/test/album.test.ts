@@ -340,6 +340,42 @@ describe('publishing the album', () => {
     const view = (await json(await anu.get(`/v1/events/${event.id}`))).event
     expect(photoAlbumOf(view.content).on).toBe(false)
   })
+
+  it('keeps a page edit saved while photos were being deleted', async () => {
+    const event = await page('2026-11-20')
+    const id = (await json(await upload(event.id))).photo.id
+    await anu.post(`/v1/events/${event.id}/publish`)
+    expect((await settings(event.id, { on: true, faces: false })).status).toBe(200)
+    // While the photo's files are being removed, the couple saves an edit from another screen.
+    const media = api.env.MEDIA
+    let edited = false
+    api.env.MEDIA = new Proxy(media, {
+      get(target, key) {
+        if (key !== 'delete') return Reflect.get(target, key).bind?.(target) ?? Reflect.get(target, key)
+        return async (keys: string | string[]) => {
+          if (!edited) {
+            edited = true
+            const now = (await json(await anu.get(`/v1/events/${event.id}`))).event.content as EventContent
+            const content = {
+              ...now,
+              functions: now.functions.map((f, i) => (i ? f : { ...f, name: 'Edited' })),
+            }
+            expect((await anu.put(`/v1/events/${event.id}/content`, { content })).status).toBe(200)
+          }
+          return target.delete(keys)
+        }
+      },
+    })
+    try {
+      await anu.post(`/v1/events/${event.id}/album/photos/delete`, { ids: [id] })
+    } finally {
+      api.env.MEDIA = media
+    }
+    expect(edited).toBe(true)
+    const view = (await json(await anu.get(`/v1/events/${event.id}`))).event
+    expect(view.content.functions[0].name).toBe('Edited')
+    expect(photoAlbumOf(view.content).on).toBe(false)
+  })
 })
 
 describe('what the page server is told', () => {

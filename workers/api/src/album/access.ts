@@ -1,5 +1,5 @@
 import { photoAlbumOf, type EventContent, type PhotoAlbum } from '@linksmyevent/content'
-import { getWorkspace, isFlagOn, saveDraft, setEventStatus, type DB } from '@linksmyevent/db'
+import { getEventById, getWorkspace, isFlagOn, saveDraft, setEventStatus, type DB } from '@linksmyevent/db'
 import { kvKeys, writeSnapshot, type PublishedSnapshot } from '@linksmyevent/renderer'
 import type { Env } from '../env'
 
@@ -36,10 +36,13 @@ export async function setAlbumSwitches(
   },
   change: (now: PhotoAlbum) => PhotoAlbum,
 ) {
-  const next = change(photoAlbumOf(event.draftContent))
+  // Read the page again: the caller's copy can be old by now (removing many photos takes a while), and a
+  // page edit saved in between must not be written over.
+  const fresh = (await getEventById(db, event.id)) ?? event
+  const next = change(photoAlbumOf(fresh.draftContent))
   const hadOtherChanges =
-    event.status === 'live' && event.publishedAt !== null && event.updatedAt > event.publishedAt
-  await saveDraft(db, event.id, { ...event.draftContent, photoAlbum: next })
+    fresh.status === 'live' && fresh.publishedAt !== null && fresh.updatedAt > fresh.publishedAt
+  await saveDraft(db, event.id, { ...fresh.draftContent, photoAlbum: next })
   const snap = await env.KV.get<PublishedSnapshot>(kvKeys.published(event.id), 'json')
   if (snap?.status === 'live') {
     const now = new Date()

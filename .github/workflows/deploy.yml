@@ -19,7 +19,9 @@ jobs:
     environment: ${{ startsWith(github.ref, 'refs/tags/') && 'production' || 'staging' }}
     env:
       TARGET: ${{ startsWith(github.ref, 'refs/tags/') && 'production' || 'staging' }}
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      # Only "is it set?" is known to every step. The token itself is given to the two steps that use it,
+      # so the install, test and build steps (which run other people's code) never see it.
+      HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -31,18 +33,21 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - name: Skip when Cloudflare is not set up yet
-        if: env.CLOUDFLARE_API_TOKEN == ''
+        if: env.HAS_CLOUDFLARE != 'true'
         run: echo "CLOUDFLARE_API_TOKEN is not set; skipping deploy."
       - name: Check everything is filled in
-        if: env.CLOUDFLARE_API_TOKEN != ''
+        if: env.HAS_CLOUDFLARE == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node scripts/preflight.mjs $TARGET
       # Sample plan prices must never reach production; stop before anything deploys.
       - name: Check the site's plan prices are real
-        if: env.CLOUDFLARE_API_TOKEN != ''
+        if: env.HAS_CLOUDFLARE == 'true'
         run: pnpm --filter @linksmyevent/site run check:prices $TARGET
       - name: Deploy workers
-        if: env.CLOUDFLARE_API_TOKEN != ''
+        if: env.HAS_CLOUDFLARE == 'true'
         env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           VITE_RELEASE: ${{ github.sha }}
         run: |
           pnpm --filter @linksmyevent/api run deploy:$TARGET

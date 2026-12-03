@@ -6,6 +6,9 @@
 export const DRAFT_KEY = 'lme.make'
 export const CLOSED_KEY = 'lme.continue.closed'
 
+/** Functions with one name on the page (the account's draft keeps a second name typed for another kind). */
+const ONE_NAME = new Set(['birthday', 'baby_shower', 'other'])
+
 const name = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, 40) : '')
 
 /** The bar's sentence for a stored draft, or null when there is nothing to continue. */
@@ -21,7 +24,7 @@ export function continueLine(raw: string | null): string | null {
   const d = draft as Record<string, unknown>
   const primary = name(d.primary)
   if (!primary) return null
-  const secondary = name(d.secondary)
+  const secondary = ONE_NAME.has(String(d.occasion)) ? '' : name(d.secondary)
   return `Your page for ${secondary ? `${primary} & ${secondary}` : primary} is saved.`
 }
 

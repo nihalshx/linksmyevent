@@ -13,7 +13,13 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
     if (url.pathname === '/api' || url.pathname.startsWith('/api/')) {
-      const target = new URL(url.pathname.slice(4) || '/', 'https://api.internal')
+      const path = url.pathname.slice(4)
+      // Only this API's /v1 routes, and never the ones kept for the page server (which has already checked
+      // a page's password). "//host" would point the address somewhere else.
+      if (!path.startsWith('/v1/') || path.startsWith('/v1/internal/') || path.includes('//'))
+        return new Response('Not found', { status: 404 })
+      // Its own name, never `api.internal`: that name is how the API knows the page server.
+      const target = new URL(path, 'https://admin.internal')
       target.search = url.search
       return env.API.fetch(new Request(target, request))
     }

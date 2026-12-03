@@ -1,5 +1,5 @@
 import { readCsv } from './csv'
-import { SheetError, type Table } from './table'
+import { MAX_FILE_BYTES, SheetError, type Table } from './table'
 import { readXlsx } from './xlsx-read'
 
 /** UTF-16 text by hand (some runtimes only know utf-8 and utf-16le labels). */
@@ -18,6 +18,7 @@ function utf16(bytes: Uint8Array, littleEndian: boolean): string {
  */
 export function readSheet(_fileName: string, bytes: Uint8Array): Table {
   if (bytes.length === 0) throw new SheetError('empty')
+  if (bytes.length > MAX_FILE_BYTES) throw new SheetError('too_big')
   const [a, b, c, d] = bytes
   let table: Table
   if (a === 0x50 && b === 0x4b && c === 0x03 && d === 0x04) table = readXlsx(bytes)

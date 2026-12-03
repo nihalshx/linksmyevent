@@ -17,7 +17,7 @@
     "@linksmyevent/sheets": "workspace:*",
     "@sentry/cloudflare": "11.19.0",
     "better-auth": "^1.7.28",
-    "fflate": "0.8.2",
+    "fflate": "0.8.3",
     "hono": "^4.13.22",
     "zod": "^4.6.7"
   },

@@ -272,19 +272,28 @@ Invoices are correct. A refund from admin works.
      5 minutes, and only on the guest's phone; two devices sending one photo's faces at once count them once; guests'
      ZIP files are limited to 6 a minute; on the guest album "Go to" works while a filter is on, Select says when
      it stops at 20, and the picked-person chips are 44 px; the privacy policy names the album, face search and
-     that deleted things can stay in backups for up to 30 days. Still to do: a person's small face picture stays
-     when the photo it was cut from is deleted but they are in others; helpers who can only look still see the
-     album's buttons (the server refuses them); a page edit saved during a long album change can be overwritten;
+     that deleted things can stay in backups for up to 30 days. a page edit saved while album photos are
+     being removed is kept. Checked: helpers who can only look cannot open the album screens at all. Left as it
+     is: a person's small face picture stays when the photo it was cut from is deleted but they are in others
+     (a new picture can only be cut in the couple's browser);
    - small things noted while building Part 8d. Done 3 Dec 2026: `app` is in the page server's list of other
      Workers; `linksmyevent.com/<name>` forwards only when the page server knows the page (otherwise the website's
      own "not found" page); the old link shape in `HowItWorks.astro` and `guide.ts`; the Free reply limit holds
      when two replies arrive at once; Built-for-you requests are in the "Your data" file (`built-for-you.json`).
-     Still to do: the continue bar's draft checks; saved website settings on staging and production that still
-     name old limits (look after the staging deploy);
-   - from the review of plan B: after a failed save the last photo spot can look taken for 10 minutes; a paused
-     Free page's photos stay in phones' caches; two change notes sent in the same second can lose one;
-   - a second review of what the first did not read: the React apps in depth, the backup script, `packages/sheets`,
-     dependency advisories, and the live deployment's headers.
+     the continue bar leaves out a second name left from another kind of function. Still to do: saved website
+     settings on staging and production that still name old limits (look after the staging deploy);
+   - from the review of plan B: ~~two change notes sent in the same second can lose one~~ (done 3 Dec 2026).
+     Still to do: after a failed save the last photo spot can look taken for 10 minutes; a paused Free page's
+     photos stay in phones' caches;
+   - ~~a second review of what the first did not read~~ (done 3 Dec 2026: the account and admin apps, the backup
+     script, `packages/sheets`, dependency advisories, the workflows). Fixed the same day: the admin website's
+     way in to the API could pass as the page server and skip a page's password (it now uses its own name and
+     never hands on the page server's routes); the guest-list reader refuses files that are too big; the zip
+     library is on its fixed version; the sign-in email no longer rides to Sentry in a screen address; the
+     deploy job gives the Cloudflare token only to the steps that deploy. Still to do: the nightly backup holds
+     sign-in sessions as they are (leave the session table out, or keep them scrambled); pin GitHub Actions to
+     exact commits; make "admin is not behind Cloudflare Access" stop a production deploy; the live
+     deployment's headers (after the staging deploy). Advisories left are in tools used only while building.
    Also the SEO launch list in `docs/06-seo-performance.md` ("Research, December 2026"): Search Console and Bing,
    Cloudflare's AI-bot settings, IndexNow.
 2. **Deploy the branch to staging**: database migrations, the `lme-exports-staging` queue (it does not exist yet),

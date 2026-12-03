@@ -125,3 +125,39 @@ describe('reading CSV files', () => {
     expect(code(strToU8('\n\n , \n'))).toBe('empty')
   })
 })
+
+describe('files made to be too much (the reader runs in the couple’s browser)', () => {
+  const cell = (ref: string) => `<c r="${ref}" t="inlineStr"><is><t>x</t></is></c>`
+  const tooBig = (make: () => unknown) => {
+    try {
+      make()
+    } catch (err) {
+      return err instanceof SheetError ? err.code : String(err)
+    }
+    return 'read'
+  }
+
+  it('refuses a row numbered far down the sheet instead of filling memory', () => {
+    expect(tooBig(() => readXlsx(workbook(`<row r="999999999">${cell('A999999999')}</row>`)))).toBe('too_big')
+  })
+
+  it('refuses a cell far out to the right', () => {
+    expect(tooBig(() => readXlsx(workbook(`<row r="1">${cell('ZZZZZZ1')}</row>`)))).toBe('too_big')
+  })
+
+  it('refuses a small file that unpacks into a very large one', () => {
+    const bomb = workbook(`<row r="1">${cell('A1')}</row>${' '.repeat(60 * 1024 * 1024)}`)
+    expect(bomb.length).toBeLessThan(1024 * 1024)
+    expect(tooBig(() => readXlsx(bomb))).toBe('too_big')
+  })
+
+  it('refuses a file over 10 MB before reading it', () => {
+    const big = new Uint8Array(10 * 1024 * 1024 + 1).fill(65)
+    expect(tooBig(() => readSheet('guests.csv', big))).toBe('too_big')
+  })
+
+  it('reads a cell with a character number that does not exist', () => {
+    const xml = '<row r="1"><c r="A1" t="inlineStr"><is><t>Anu&#x110000;!</t></is></c></row>'
+    expect(readXlsx(workbook(xml))).toEqual([['Anu!']])
+  })
+})

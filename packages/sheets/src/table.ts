@@ -4,13 +4,19 @@ export type Table = string[][]
 /** Why a file could not be read, for plain-word messages in the app. */
 export class SheetError extends Error {
   constructor(
-    readonly code: 'old_xls' | 'not_a_sheet' | 'empty',
+    readonly code: 'old_xls' | 'not_a_sheet' | 'empty' | 'too_big',
     message = code,
   ) {
     super(message)
     this.name = 'SheetError'
   }
 }
+
+/** The largest file, sheet and unpacked size the reader takes: far above any real guest list. */
+export const MAX_FILE_BYTES = 10 * 1024 * 1024
+export const MAX_UNPACKED_BYTES = 50 * 1024 * 1024
+export const MAX_ROWS = 20_000
+export const MAX_COLUMNS = 200
 
 /** 0 → "A", 27 → "AB". */
 export function columnName(index: number): string {

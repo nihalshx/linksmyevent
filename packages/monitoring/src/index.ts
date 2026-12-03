@@ -47,7 +47,11 @@ export function scrubBreadcrumb<B extends ScrubbableBreadcrumb>(crumb: B): B | n
   // Console lines are ours and say little; dropping them all is the safe default.
   if (crumb.category === 'console') return null
   if (crumb.message) crumb.message = scrubText(crumb.message)
-  if (crumb.data && typeof crumb.data.url === 'string') crumb.data.url = withoutQuery(crumb.data.url)
+  // `url` on a request, `from` and `to` on a move between screens (the sign-in email rides in ?email=).
+  for (const key of ['url', 'from', 'to'] as const) {
+    const value = crumb.data?.[key]
+    if (typeof value === 'string') crumb.data![key] = withoutQuery(value)
+  }
   return crumb
 }
 

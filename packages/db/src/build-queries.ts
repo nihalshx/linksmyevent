@@ -104,16 +104,29 @@ export async function moveBuild(
   return res.meta.changes > 0
 }
 
-/** The couple's change note. A request the couple was checking goes back to "building". */
-export async function addBuildChange(db: DB, build: BuildRow, change: BuildChange) {
+/** How many change notes a request keeps (the newest). */
+const KEEP_CHANGES = 50
+
+/**
+ * The couple's change note. A request the couple was checking goes back to "building". The note is added in
+ * one statement, so two notes sent at the same moment are both kept.
+ */
+export async function addBuildChange(db: DB, build: Pick<BuildRow, 'id'>, change: BuildChange) {
+  const b = schema.buildRequests
   await db
-    .update(schema.buildRequests)
+    .update(b)
     .set({
-      changes: [...build.changes, change].slice(-50),
-      status: build.status === 'with_couple' ? 'building' : build.status,
+      changes: sql`json_insert(${b.changes}, '$[#]', json(${JSON.stringify(change)}))`,
+      status: sql`case when ${b.status} = 'with_couple' then 'building' else ${b.status} end`,
       updatedAt: new Date(),
     })
-    .where(eq(schema.buildRequests.id, build.id))
+    .where(eq(b.id, build.id))
+  const row = await db.select({ changes: b.changes }).from(b).where(eq(b.id, build.id)).get()
+  if (row && row.changes.length > KEEP_CHANGES)
+    await db
+      .update(b)
+      .set({ changes: row.changes.slice(-KEEP_CHANGES) })
+      .where(eq(b.id, build.id))
 }
 
 /**

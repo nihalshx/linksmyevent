@@ -1,6 +1,6 @@
 import { strFromU8, unzipSync } from 'fflate'
 import { trimTable } from './csv'
-import { SheetError, columnIndex, type Table } from './table'
+import { MAX_COLUMNS, MAX_ROWS, MAX_UNPACKED_BYTES, SheetError, columnIndex, type Table } from './table'
 
 const decode = (s: string) =>
   s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (_, e: string) => {
@@ -10,7 +10,9 @@ const decode = (s: string) =>
     if (k === 'gt') return '>'
     if (k === 'quot') return '"'
     if (k === 'apos') return "'"
-    return String.fromCodePoint(k.startsWith('#x') ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10))
+    const code = k.startsWith('#x') ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10)
+    // A number that is no character (a broken or crafted file) is left out.
+    return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : ''
   })
 
 /** All <t> runs of a shared or inline string, phonetic guides (<rPh>) left out. */
@@ -52,11 +54,19 @@ function sheetPath(files: Record<string, Uint8Array>, sheet: number): string | u
 /** The nth sheet (the first by default) of an .xlsx file as text cells, placed by their reference. */
 export function readXlsx(bytes: Uint8Array, sheet = 0): Table {
   let files: Record<string, Uint8Array>
+  // A small file can unpack into a huge one: add up what the zip says before unpacking any of it.
+  let unpacked = 0
   try {
-    files = unzipSync(bytes)
+    files = unzipSync(bytes, {
+      filter: (file) => {
+        unpacked += file.originalSize
+        return unpacked <= MAX_UNPACKED_BYTES
+      },
+    })
   } catch {
     throw new SheetError('not_a_sheet')
   }
+  if (unpacked > MAX_UNPACKED_BYTES) throw new SheetError('too_big')
   const path = sheetPath(files, sheet)
   const xml = path && files[path] ? strFromU8(files[path]) : null
   if (xml === null) throw new SheetError('not_a_sheet')
@@ -71,12 +81,14 @@ export function readXlsx(bytes: Uint8Array, sheet = 0): Table {
   for (const row of xml.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)) {
     const r = Number(attr(row[0].slice(0, row[0].indexOf('>') + 1), 'r'))
     const rowIndex = Number.isFinite(r) && r > 0 ? r - 1 : nextRow
+    if (rowIndex >= MAX_ROWS) throw new SheetError('too_big')
     nextRow = rowIndex + 1
     const cells: string[] = []
     let nextCol = 0
     for (const c of (row[2] ?? '').matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
       const ref = attr(` ${c[1]}`, 'r')?.match(/^([A-Z]+)\d*$/i)?.[1]
       const col = ref ? columnIndex(ref) : nextCol
+      if (col >= MAX_COLUMNS) throw new SheetError('too_big')
       nextCol = col + 1
       const type = attr(` ${c[1]}`, 't')
       const body = c[2] ?? ''

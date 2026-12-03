@@ -248,6 +248,19 @@ describe('the couple checks the page', () => {
     expect(api.outbox[0]!.text).toContain(ADMIN)
   })
 
+  it('keeps both notes when two are sent at the same moment', async () => {
+    const both = await Promise.all([
+      couple.post(`/v1/builds/${buildId}/changes`, { text: 'Note one' }),
+      couple.post(`/v1/builds/${buildId}/changes`, { text: 'Note two' }),
+    ])
+    expect(both.map((r) => r.status)).toEqual([200, 200])
+    const { builds } = await json(await builder.get('/v1/admin/builds'))
+    const texts = builds[0].changes.map((c: { text: string }) => c.text)
+    expect(texts).toEqual(
+      expect.arrayContaining(['Please move the sangeet to 7 pm.', 'Note one', 'Note two']),
+    )
+  })
+
   it('after "Done" the builder gets "not found" on the page, and the couple can ask again', async () => {
     expect((await builder.post(`/v1/admin/builds/${buildId}/ready`)).status).toBe(200)
     expect((await builder.post(`/v1/admin/builds/${buildId}/done`)).status).toBe(200)

@@ -47,6 +47,7 @@ const SHEET_WORDS: Record<SheetError['code'], string> = {
   old_xls: 'This is an old Excel file. Save it as .xlsx or CSV and try again.',
   not_a_sheet: 'This isn’t an Excel or CSV file.',
   empty: 'This file is empty.',
+  too_big: 'This file is too big. Keep only the guest list in it, or split it and add it in parts.',
 }
 const TOO_MANY = 'That’s more than 2000 guests. Split the file and add it in parts.'
 
