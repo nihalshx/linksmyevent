@@ -3,6 +3,8 @@ import { allAlbumPhotos, createDb } from '@linksmyevent/db'
 import { kvKeys, type AlbumData, type PublishedSnapshot } from '@linksmyevent/renderer'
 import type { Context, Hono } from 'hono'
 import { albumAllowed } from '../album/access'
+import { fileSlug, guestZips, zipSections } from '../album/zips'
+import { ZipWriter } from '../data/zip'
 import type { AppEnv } from '../app'
 import { apiError } from '../errors'
 
@@ -44,7 +46,51 @@ export async function albumData(c: C, eventId: string): Promise<AlbumData | null
     total: rows.length,
     sections,
     faces: [],
+    // "Download all photos": offered only while the couple lets guests download.
+    ...(snap.content.album.allowDownload
+      ? { zips: guestZips(zipSections(snap.content, rows)).map(({ entries: _files, ...z }) => z) }
+      : {}),
   }
+}
+
+/** One function's photos in full size, as a ZIP written while it is sent. */
+async function guestZip(c: C, eventId: string) {
+  const found = await publishedAlbum(c, eventId)
+  if (!found || !found.snap.content.album.allowDownload) return null
+  const { snap, db } = found
+  const part = Number(c.req.query('part') ?? 1)
+  const zip = guestZips(zipSections(snap.content, await allAlbumPhotos(db, eventId))).find(
+    (z) => z.section === c.req.query('section') && z.part === part,
+  )
+  if (!zip) return null
+  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>()
+  const out = writable.getWriter()
+  const work = (async () => {
+    try {
+      const writer = new ZipWriter((chunk) => out.write(chunk))
+      for (const entry of zip.entries) {
+        const photo = await c.env.MEDIA.get(`${entry.r2Key}/full`)
+        if (photo) await writer.add(entry.path, photo.body)
+      }
+      await writer.finish()
+      await out.close()
+    } catch (error) {
+      await out.abort(error).catch(() => {})
+    }
+  })()
+  try {
+    c.executionCtx.waitUntil(work)
+  } catch {
+    // no execution context (tests): the response's reader keeps the work going
+  }
+  const name = `${snap.slug}-${fileSlug(zip.name)}${zip.of > 1 ? `-${zip.part}-of-${zip.of}` : ''}.zip`
+  return new Response(readable, {
+    headers: {
+      'Content-Type': 'application/zip',
+      'Content-Disposition': `attachment; filename="${name}"`,
+      'Cache-Control': 'private, no-store',
+    },
+  })
 }
 
 /**
@@ -56,5 +102,10 @@ export function registerInternalAlbum(app: Hono<AppEnv>) {
     const data = fromPageServer(c) ? await albumData(c, c.req.param('eventId')) : null
     if (!data) return apiError(c, 404, 'not_found', 'Not found.')
     return c.json(data)
+  })
+
+  app.get('/v1/internal/album/:eventId/zip', async (c) => {
+    const zip = fromPageServer(c) ? await guestZip(c, c.req.param('eventId')) : null
+    return zip ?? apiError(c, 404, 'not_found', 'Not found.')
   })
 }

@@ -681,6 +681,29 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     })
   })
 
+  // "Download all photos": one function's photos as a ZIP, made by the API while it is sent. Only while the
+  // couple lets guests download.
+  app.get('/_al/:eventId/zip', async (c) => {
+    const section = c.req.query('section') ?? ''
+    const part = Number(c.req.query('part') ?? 1)
+    if (!/^(none|fn_[A-Za-z0-9_-]+)$/.test(section) || !Number.isInteger(part) || part < 1 || part > 99)
+      return c.notFound()
+    const snapshot = await albumPage(c, c.req.param('eventId'))
+    if (!snapshot || !snapshot.content.album.allowDownload || !c.env.API) return c.notFound()
+    const res = await c.env.API.fetch(
+      `https://api.internal/v1/internal/album/${snapshot.eventId}/zip?section=${section}&part=${part}`,
+    )
+    if (!res.ok || !res.body) return c.notFound()
+    return new Response(res.body, {
+      headers: {
+        'Content-Type': 'application/zip',
+        'Content-Disposition': res.headers.get('content-disposition') ?? 'attachment; filename="photos.zip"',
+        'Cache-Control': 'private, no-store',
+        'X-Robots-Tag': 'noindex, nofollow',
+      },
+    })
+  })
+
   // Album photos: the two small copies for everyone the album is open to; the full photo only when the
   // couple lets guests download.
   app.get('/_al/:eventId/p/:photoId/:file', async (c) => {

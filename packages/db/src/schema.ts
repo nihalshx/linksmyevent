@@ -615,7 +615,7 @@ export const supportReplies = sqliteTable('support_replies', {
 export const EXPORT_STATUSES = ['preparing', 'ready', 'failed'] as const
 export type ExportStatus = (typeof EXPORT_STATUSES)[number]
 /** `everything` is Your data (Part 7); `photos` is one page's photos (Part 8, "Download all photos"). */
-export const EXPORT_KINDS = ['everything', 'photos'] as const
+export const EXPORT_KINDS = ['everything', 'photos', 'album'] as const
 export type ExportKind = (typeof EXPORT_KINDS)[number]
 
 /**

@@ -71,6 +71,17 @@ for (const [size, options] of Object.entries(SIZES)) {
     await couple.getByRole('link', { name: 'Photo album' }).click()
     await couple.getByText('3 photos').first().waitFor()
     await shot(couple, `album-${size}`)
+    // Guests may download; the couple asks for the whole album as ZIP files.
+    await couple.getByRole('switch', { name: /Guests can download photos/ }).click()
+    await couple.getByText('Guests can download photos.').waitFor()
+    await couple.getByRole('button', { name: 'Email me the link' }).click()
+    const zipLink = couple.locator('.album-zips a')
+    await zipLink.waitFor({ timeout: 40_000 })
+    const mine = await couple.request.get(await zipLink.getAttribute('href'))
+    if (mine.status() !== 200 || (await mine.body()).subarray(0, 2).toString() !== 'PK')
+      fail(`${size}: the couple's album ZIP did not download`)
+    step(`${size}: the whole album is ready as a ZIP file`)
+
     await couple.getByRole('button', { name: 'Publish album' }).click()
     await couple.getByRole('heading', { name: 'Your link now opens the album.' }).waitFor({ timeout: 15_000 })
 
@@ -86,6 +97,23 @@ for (const [size, options] of Object.entries(SIZES)) {
       .first()
       .evaluate((img) => img.decode().then(() => img.naturalWidth > 0))
     if (!loaded) fail(`${size}: an album photo did not load for a guest`)
+    // "Download all photos": one ZIP for each function.
+    if (!(await guest.locator('[data-al="zips"]:visible').count()))
+      await guest.locator('[data-al="menu"]:visible').first().click()
+    await guest.locator('[data-al="zips"]:visible').first().click()
+    const zips = guest.locator('[data-al-zips] a')
+    await zips.first().waitFor()
+    if ((await zips.count()) !== 2) fail(`${size}: guests are not offered a ZIP for each function`)
+    const theirs = await guest.evaluate(
+      async (href) => {
+        const res = await fetch(href)
+        const bytes = new Uint8Array(await res.arrayBuffer())
+        return `${res.status} ${String.fromCharCode(bytes[0], bytes[1])}`
+      },
+      await zips.first().getAttribute('href'),
+    )
+    if (theirs !== '200 PK') fail(`${size}: a guest's ZIP did not download`)
+    await guest.locator('#al-zips [data-al="close"]').first().click()
     // A photo opens large.
     await guest.locator('.al-tile a').first().click()
     await guest.locator('#al-view[open]').waitFor()

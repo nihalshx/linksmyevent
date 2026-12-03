@@ -1,5 +1,7 @@
 import {
+  allAlbumPhotos,
   createDb,
+  exportFiles,
   exportData,
   exportOwnerEmail,
   exportPage,
@@ -10,8 +12,12 @@ import {
   type ExportData,
   getEventForUser,
 } from '@linksmyevent/db'
+import { albumAllowed } from '../album/access'
+import { albumZipParts, zipSections } from '../album/zips'
 import {
   accountLink,
+  albumFailedEmail,
+  albumReadyEmail,
   exportFailedEmail,
   exportReadyEmail,
   photosFailedEmail,
@@ -29,6 +35,8 @@ import { partSink, ZipWriter } from './zip'
  */
 export interface ExportMessage {
   exportId: string
+  /** Which ZIP file of an album to make (from 1). */
+  part?: number
 }
 
 /** The first try and two retries (wrangler.toml: max_retries = 2). */
@@ -146,11 +154,12 @@ const text = (s: string) => new TextEncoder().encode(s)
  * Builds the ZIP for one export into R2 and marks it ready. Returns who to tell, or null when there is
  * nothing to do (already done, or the account is gone). Throws when it fails, so the queue tries again.
  */
-export async function buildExport(env: Env, exportId: string, now = new Date()) {
+export async function buildExport(env: Env, exportId: string, now = new Date(), part = 1) {
   const db = createDb(env.DB)
   const row = await getExport(db, exportId)
   if (!row || row.status !== 'preparing') return null
   if (row.kind === 'photos') return buildPhotos(env, row, now)
+  if (row.kind === 'album') return buildAlbum(env, row, part, now)
   const data = await exportData(db, row.userId)
   if (!data) {
     await markExportFailed(db, exportId)
@@ -243,18 +252,78 @@ async function buildPhotos(env: Env, row: NonNullable<Awaited<ReturnType<typeof 
   return { email, kind: 'photos' as const }
 }
 
+/**
+ * "Download the whole album" (build roadmap Part 8d): every photo in full size, a folder per function, cut
+ * into ZIP files of at most 300 photos and 1 GB. One run writes one file and asks for the next, so no run
+ * has more to do than a Worker allows; the email goes after the last.
+ */
+async function buildAlbum(
+  env: Env,
+  row: NonNullable<Awaited<ReturnType<typeof getExport>>>,
+  part: number,
+  now: Date,
+) {
+  const db = createDb(env.DB)
+  // Asked for, then removed as a helper (or the plan ended) before the job ran: make nothing.
+  const event = row.eventId ? (await getEventForUser(db, row.eventId, row.userId, 'editor'))?.event : null
+  const email = await exportOwnerEmail(db, row.id)
+  const allowed = event && (await albumAllowed(db, event.workspaceId))
+  const parts = event
+    ? albumZipParts(zipSections(event.draftContent, await allAlbumPhotos(db, event.id)))
+    : []
+  const base = exportKey(row.userId, row.id)
+  const keys = (n: number) => exportFiles({ kind: 'album', r2Key: base, parts: n })
+  if (!event || !email || !allowed || !parts.length) {
+    await env.MEDIA.delete(keys(part - 1))
+    await markExportFailed(db, row.id)
+    return null
+  }
+  // Photos were deleted while the files were being made: what is written is the album.
+  const total = Math.max(part - 1, parts.length)
+  if (part <= parts.length) {
+    const key = keys(part)[part - 1]!
+    const upload = await env.MEDIA.createMultipartUpload(key, {
+      httpMetadata: { contentType: 'application/zip' },
+    })
+    try {
+      const sink = partSink(upload)
+      const zip = new ZipWriter((chunk) => sink.write(chunk), now)
+      for (const entry of parts[part - 1]!) {
+        const photo = await env.MEDIA.get(`${entry.r2Key}/full`)
+        if (photo) await zip.add(entry.path, photo.body)
+      }
+      await zip.finish()
+      await upload.complete(await sink.close())
+    } catch (error) {
+      await upload.abort().catch(() => {})
+      throw error
+    }
+    if (part < parts.length) return { next: part + 1 }
+  }
+  if (!(await getExport(db, row.id))) {
+    await env.MEDIA.delete(keys(total))
+    return null
+  }
+  await markExportReady(db, row.id, base, now, total)
+  return { email, kind: 'album' as const, parts: total }
+}
+
 /** The queue consumer. Only export ids are ever logged. */
 export async function handleExportBatch(
   batch: MessageBatch<ExportMessage>,
   env: Env,
   deps: { sendEmail: SendEmail },
 ) {
-  const links = { everything: accountLink(env, YOUR_DATA), photos: accountLink(env, '/photos') }
+  const links = {
+    everything: accountLink(env, YOUR_DATA),
+    photos: accountLink(env, '/photos'),
+    album: accountLink(env, '/photos/album'),
+  }
   for (const msg of batch.messages) {
-    const { exportId } = msg.body
+    const { exportId, part = 1 } = msg.body
     let done: Awaited<ReturnType<typeof buildExport>>
     try {
-      done = await buildExport(env, exportId)
+      done = await buildExport(env, exportId, new Date(), part)
     } catch (error) {
       if (msg.attempts < EXPORT_ATTEMPTS) {
         console.log('export_retry', exportId, msg.attempts)
@@ -263,7 +332,13 @@ export async function handleExportBatch(
       }
       console.error('export_failed', exportId, errorLabel(error))
       const db = createDb(env.DB)
-      const kind = (await getExport(db, exportId))?.kind ?? 'everything'
+      const failed = await getExport(db, exportId)
+      const kind = failed?.kind ?? 'everything'
+      // An album's earlier ZIP files are of no use without the rest.
+      if (failed?.kind === 'album')
+        await env.MEDIA.delete(
+          exportFiles({ kind: 'album', r2Key: exportKey(failed.userId, failed.id), parts: part }),
+        ).catch(() => {})
       await markExportFailed(db, exportId)
       const email = await exportOwnerEmail(db, exportId)
       if (email)
@@ -272,19 +347,26 @@ export async function handleExportBatch(
             env,
             kind === 'photos'
               ? photosFailedEmail(email, links.photos)
-              : exportFailedEmail(email, links.everything),
+              : kind === 'album'
+                ? albumFailedEmail(email, links.album)
+                : exportFailedEmail(email, links.everything),
           )
           .catch(() => console.log('export_email_failed', exportId))
       msg.ack()
       continue
     }
-    if (done)
+    if (done && 'next' in done) {
+      // The album's next ZIP file, in a run of its own.
+      await env.EXPORTS?.send({ exportId, part: done.next })
+    } else if (done)
       await deps
         .sendEmail(
           env,
           done.kind === 'photos'
             ? photosReadyEmail(done.email, links.photos)
-            : exportReadyEmail(done.email, links.everything),
+            : done.kind === 'album'
+              ? albumReadyEmail(done.email, links.album, done.parts)
+              : exportReadyEmail(done.email, links.everything),
         )
         .catch(() => console.log('export_email_failed', exportId))
     msg.ack()

@@ -2,6 +2,7 @@ import { dayWords, photoAlbumOf } from '@linksmyevent/content'
 import { errorMessage, ErrorState, Icon, Loading, Toggle, useToast } from '@linksmyevent/ui'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { AlbumDownload } from '../components/AlbumDownload'
 import { albumPhotoUrl, photosWord, sectionKey, sizeWord, useAlbum } from '../lib/album'
 import { useCurrentEventId, useEvent } from '../lib/queries'
 import { useSaveSettings } from '../lib/settings'
@@ -136,6 +137,8 @@ export default function Album() {
               }
             />
           </section>
+
+          <AlbumDownload eventId={id} count={a.photos} />
 
           <section className="card stack album-publish" aria-labelledby="album-publish-h">
             {now.on ? (

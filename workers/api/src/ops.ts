@@ -1,5 +1,6 @@
 import { handleTunnelRequest } from '@sentry/cloudflare'
 import {
+  exportFiles,
   backupDatabase,
   clearExportFile,
   createDb,
@@ -54,7 +55,7 @@ export async function cleanExports(env: Env, now = new Date()): Promise<number> 
   const db = createDb(env.DB)
   const rows = await expiredExports(db, now)
   for (const row of rows) {
-    await env.MEDIA.delete(row.r2Key!)
+    await env.MEDIA.delete(exportFiles({ ...row, r2Key: row.r2Key! }))
     await clearExportFile(db, row.id)
   }
   if (rows.length) console.log('exports_removed', rows.length)

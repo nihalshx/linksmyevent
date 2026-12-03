@@ -93,7 +93,15 @@ beforeAll(async () => {
     API: {
       fetch: async (input: RequestInfo | URL) => {
         apiCalls.push(String(input))
-        return apiStatus === 200 ? Response.json(album) : new Response('no', { status: apiStatus })
+        if (apiStatus !== 200) return new Response('no', { status: apiStatus })
+        return String(input).includes('/zip?')
+          ? new Response('zip bytes', {
+              headers: {
+                'Content-Type': 'application/zip',
+                'Content-Disposition': 'attachment; filename="anu-rahul-haldi.zip"',
+              },
+            })
+          : Response.json(album)
       },
     } as unknown as Fetcher,
   }
@@ -171,6 +179,28 @@ describe('the page link opens the album', () => {
     expect(res.headers.get('content-disposition')).toMatch(
       /^attachment; filename="anu-rahul-[A-Za-z0-9]+\.jpg"$/,
     )
+  })
+
+  it('hands guests a function’s ZIP file only when downloads are allowed', async () => {
+    const zip = `/_al/${ID}/zip?section=fn_haldi&part=2`
+    await writeSnapshot(kv, snapshot())
+    expect((await get(zip)).status).toBe(404)
+    expect(apiCalls).toEqual([])
+    await writeSnapshot(kv, snapshot({}, { album: { ...wedding.album, allowDownload: true } }))
+    const res = await get(zip)
+    expect(res.status).toBe(200)
+    expect(await res.text()).toBe('zip bytes')
+    expect(res.headers.get('content-type')).toBe('application/zip')
+    expect(res.headers.get('content-disposition')).toBe('attachment; filename="anu-rahul-haldi.zip"')
+    expect(res.headers.get('cache-control')).toBe('private, no-store')
+    expect(apiCalls).toEqual([`https://api.internal/v1/internal/album/${ID}/zip?section=fn_haldi&part=2`])
+    // Only a function's id (or "none") and a number ever reach the API.
+    expect((await get(`/_al/${ID}/zip?section=../x&part=1`)).status).toBe(404)
+    expect((await get(`/_al/${ID}/zip?section=fn_haldi&part=0`)).status).toBe(404)
+    // Behind the page password like everything else.
+    const passwordHash = await hashPagePassword('marigold')
+    await writeSnapshot(kv, snapshot({ passwordHash }, { album: { ...wedding.album, allowDownload: true } }))
+    expect((await get(zip)).status).toBe(404)
   })
 
   it('keeps everything behind the page password', async () => {

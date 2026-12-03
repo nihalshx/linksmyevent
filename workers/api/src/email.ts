@@ -302,6 +302,33 @@ export function photosFailedEmail(to: string, url: string): Email {
   )
 }
 
+/** "Download the whole album" (build roadmap Part 8d, board DownloadAll). */
+export function albumReadyEmail(to: string, url: string, parts: number): Email {
+  return noteEmail(
+    to,
+    'Your photo album is ready',
+    [
+      parts === 1
+        ? 'The album you asked for is ready: every photo, in full size, in one ZIP file.'
+        : `The album you asked for is ready: every photo, in full size, in ${parts} ZIP files.`,
+      'Open your photo album in your account to download it. It stays there for 7 days, and only you can open it when you’re signed in.',
+    ],
+    [{ label: 'Open your photo album', url }],
+  )
+}
+
+export function albumFailedEmail(to: string, url: string): Email {
+  return noteEmail(
+    to,
+    'We couldn’t prepare your photo album',
+    [
+      'We tried a few times but couldn’t put your album into ZIP files. Nothing in your album was changed.',
+      'Please try again from your photo album in your account. If it keeps happening, reply to this email and we’ll help.',
+    ],
+    [{ label: 'Open your photo album', url }],
+  )
+}
+
 /** The last email, after "Delete my account" (build roadmap Part 7). */
 export function accountDeletedEmail(to: string): Email {
   return noteEmail(to, 'Your Linksmyevent account is deleted', [
