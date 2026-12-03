@@ -216,8 +216,10 @@ and "Coming soon". Remove it at launch (`docs/07-launch.md`, "Coming-soon page o
 
 - ~~Real plan prices~~ (owner, 3 Dec 2026): Plus ₹399 a month or ₹4,000 a year, Pro ₹499 a month or ₹5,000 a
   year, in `apps/site/src/content/site.ts`. Still a sample: the Built-for-you price (₹1,499), so `pricesFinal`
-  stays off and production deploys stay stopped. The owner wrote "Starter: free": ask whether the Free plan is
-  to be renamed Starter.
+  stays off and production deploys stay stopped. The free plan keeps the name Free (owner, 3 Dec 2026).
+- Razorpay: the account connected to Claude on 3 Dec 2026 belongs to another shop (homenhue.com) and is **not**
+  for Linksmyevent (owner, 3 Dec 2026): never read from it or write to it. Linksmyevent needs its own Razorpay
+  account, with test keys first.
 - Videos on the home page: the plan keeps them in our own storage (MP4, up to 20 MB and 60 s, no new bill);
   say if Cloudflare Stream (paid) is wanted instead (Part 2).
 - Real reviews, couples and numbers, entered in admin; until then those parts stay hidden (Part 3).
