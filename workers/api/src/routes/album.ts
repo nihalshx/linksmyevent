@@ -27,6 +27,7 @@ import { z } from 'zod'
 import { ALBUM_FILES, albumAllowed, albumKey, setAlbumSwitches } from '../album/access'
 import type { AppEnv } from '../app'
 import { apiError } from '../errors'
+import { tidyFacesAfterDelete } from './album-faces'
 
 type C = Context<AppEnv>
 
@@ -100,6 +101,7 @@ export async function removeAlbumPhotos(
     event.id,
     rows.map((r) => r.id),
   )
+  await tidyFacesAfterDelete(c.env, db, event.id)
   const album = photoAlbumOf(event.draftContent)
   const left = (await albumUsage(db, event.id)).photos
   const coverGone = album.cover !== undefined && rows.some((r) => r.id === album.cover)

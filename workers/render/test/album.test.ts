@@ -203,6 +203,33 @@ describe('the page link opens the album', () => {
     expect((await get(zip)).status).toBe(404)
   })
 
+  it('serves the small picture of a face guests may pick, and no other', async () => {
+    const withFaces = { ...album, faces: [{ id: 'fce_anu00000000001', n: 2, photos: [PHOTO] }] }
+    const api = env.API
+    env.API = { fetch: async () => Response.json(withFaces) } as unknown as Fetcher
+    const media = env.MEDIA
+    env.MEDIA = {
+      get: async (key: string) =>
+        key.startsWith(`media/wsp_test/${ID}/album/faces/`) ? { body: new Blob([key]).stream() } : null,
+    } as unknown as R2Bucket
+    try {
+      await writeSnapshot(kv, snapshot({}, { photoAlbum: { on: true, faces: true } }))
+      const res = await get(`/_al/${ID}/f/fce_anu00000000001.webp`)
+      expect(res.status).toBe(200)
+      expect(res.headers.get('content-type')).toBe('image/webp')
+      expect(await res.text()).toBe(`media/wsp_test/${ID}/album/faces/fce_anu00000000001.webp`)
+      // A hidden person, or one in a single photo, is not in the list: their picture is not served.
+      expect((await get(`/_al/${ID}/f/fce_hidden000000001.webp`)).status).toBe(404)
+      expect((await get(`/_al/${ID}/f/..%2Fx.webp`)).status).toBe(404)
+      // Faces turned off: none.
+      await writeSnapshot(kv, snapshot())
+      expect((await get(`/_al/${ID}/f/fce_anu00000000001.webp`)).status).toBe(404)
+    } finally {
+      env.API = api
+      env.MEDIA = media
+    }
+  })
+
   it('keeps everything behind the page password', async () => {
     const passwordHash = await hashPagePassword('marigold')
     await writeSnapshot(kv, snapshot({ passwordHash }))

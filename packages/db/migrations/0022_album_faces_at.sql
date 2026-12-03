@@ -1,0 +1,1 @@
+ALTER TABLE `album_photos` ADD `faces_at` text;

@@ -1,5 +1,5 @@
-import { albumSections, photoAlbumOf } from '@linksmyevent/content'
-import { allAlbumPhotos, createDb } from '@linksmyevent/db'
+import { albumSections, FACE_MIN_PHOTOS, photoAlbumOf } from '@linksmyevent/content'
+import { allAlbumPhotos, createDb, faceList, facePhotoLinks } from '@linksmyevent/db'
 import { kvKeys, type AlbumData, type PublishedSnapshot } from '@linksmyevent/renderer'
 import type { Context, Hono } from 'hono'
 import { albumAllowed } from '../album/access'
@@ -26,6 +26,18 @@ async function publishedAlbum(c: C, eventId: string) {
   return (await albumAllowed(db, snap.workspaceId)) ? { snap, db } : null
 }
 
+/** The people guests may pick: not hidden, and in at least two photos. Ids, counts and photos; never numbers. */
+async function guestFaces(db: ReturnType<typeof createDb>, eventId: string): Promise<AlbumData['faces']> {
+  const [people, links] = await Promise.all([faceList(db, eventId), facePhotoLinks(db, eventId)])
+  return people
+    .filter((p) => !p.hidden && Number(p.photos) >= FACE_MIN_PHOTOS)
+    .map((p) => ({
+      id: p.id,
+      n: Number(p.photos),
+      photos: links.filter((l) => l.faceId === p.id).map((l) => l.photoId),
+    }))
+}
+
 /** The album as guests see it: photos by section, in upload order. */
 export async function albumData(c: C, eventId: string): Promise<AlbumData | null> {
   const found = await publishedAlbum(c, eventId)
@@ -45,7 +57,7 @@ export async function albumData(c: C, eventId: string): Promise<AlbumData | null
     cover: cover ? { id: cover.id, w: cover.w, h: cover.h } : null,
     total: rows.length,
     sections,
-    faces: [],
+    faces: photoAlbumOf(snap.content).faces ? await guestFaces(db, eventId) : [],
     // "Download all photos": offered only while the couple lets guests download.
     ...(snap.content.album.allowDownload
       ? { zips: guestZips(zipSections(snap.content, rows)).map(({ entries: _files, ...z }) => z) }

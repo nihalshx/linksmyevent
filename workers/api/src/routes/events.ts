@@ -68,6 +68,7 @@ import { z } from 'zod'
 import type { AppEnv } from '../app'
 import { designOf, showsFor } from '../designs'
 import { albumAllowed } from '../album/access'
+import { removeAllFaces } from './album-faces'
 import { eventForBuilder } from '../builds/access'
 import { freeView, startFreeDays } from '../free/days'
 import type { Env } from '../env'
@@ -449,6 +450,8 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     } catch (err) {
       return dbErrorResponse(c, err)
     }
+    // Face search turned off: every face of this page is deleted (Part 8d).
+    if (album && !album.faces && photoAlbumOf(e.draftContent).faces) await removeAllFaces(c.env, db, e)
     const live = await liveSnapshotPatch(c.env, e.id, (snap) => ({
       ...snap,
       content: applyPageSettings(snap.content, parsed.data),

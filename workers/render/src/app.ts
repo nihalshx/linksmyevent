@@ -681,6 +681,28 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     })
   })
 
+  // The small picture of a person guests may pick ("Find yourself and others"): only those in the album's
+  // list, so a hidden person's picture is never served.
+  app.get('/_al/:eventId/f/:file', async (c) => {
+    const id = /^(fce_[A-Za-z0-9_-]+)\.webp$/.exec(c.req.param('file'))?.[1]
+    const snapshot = id ? await albumPage(c, c.req.param('eventId')) : null
+    if (!id || !snapshot || !photoAlbumOf(snapshot.content).faces) return c.notFound()
+    const data = await albumOf(c, snapshot)
+    if (!data?.faces.some((f) => f.id === id)) return c.notFound()
+    const object = await c.env.MEDIA.get(
+      `media/${snapshot.workspaceId}/${snapshot.eventId}/album/faces/${id}.webp`,
+    )
+    if (!object) return c.notFound()
+    return new Response(object.body, {
+      headers: {
+        'Content-Type': 'image/webp',
+        'Cache-Control': snapshot.passwordHash ? 'private, max-age=3600' : 'public, max-age=3600',
+        'X-Content-Type-Options': 'nosniff',
+        'X-Robots-Tag': 'noindex, nofollow',
+      },
+    })
+  })
+
   // "Download all photos": one function's photos as a ZIP, made by the API while it is sent. Only while the
   // couple lets guests download.
   app.get('/_al/:eventId/zip', async (c) => {

@@ -821,6 +821,8 @@ export const albumPhotos = sqliteTable(
     fullBytes: integer('full_bytes').notNull(),
     fullMime: text('full_mime').notNull(),
     uploadedBy: text('uploaded_by').references(() => users.id, { onDelete: 'set null' }),
+    /** When this photo's faces were looked for; null until then, and again when face search is turned off. */
+    facesAt: isoTime('faces_at'),
     createdAt: createdAt(),
   },
   (t) => [index('album_photos_event_idx').on(t.eventId)],
