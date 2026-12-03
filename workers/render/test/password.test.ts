@@ -1,7 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createTestD1 } from '@linksmyevent/db/testing'
-import { hashPagePassword, kvKeys, writeSnapshot, type PublishedSnapshot } from '@linksmyevent/renderer'
+import {
+  hashPagePassword,
+  kvKeys,
+  makePassCookie,
+  passCookieName,
+  writeSnapshot,
+  type PublishedSnapshot,
+} from '@linksmyevent/renderer'
 import { buildBundle } from '@linksmyevent/template-kit'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '../src/app'
@@ -49,7 +56,10 @@ beforeAll(async () => {
     ENVIRONMENT: 'dev',
     ROOT_DOMAIN: 'localhost',
     KV: t.kv,
-    MEDIA: {} as R2Bucket,
+    MEDIA: {
+      get: async (key: string) => ({ body: new Blob([key]).stream(), httpMetadata: {} }),
+      head: async () => null,
+    } as unknown as R2Bucket,
     PASS_LIMITER: { limit: async () => ({ success: allow }) },
     API: {
       fetch: async (input: RequestInfo | URL) => {
@@ -161,5 +171,20 @@ describe('a page with a password', () => {
     expect(res.status).toBe(403)
     expect(((await res.json()) as { error: { code: string } }).error.code).toBe('password')
     expect(rsvpCalls.length).toBe(before)
+  })
+  it('needs the password for photos and the calendar file too', async () => {
+    const fn = wedding.functions[0].id
+    const paths = [`/_m/evt_anurahul0001/med_cover00000001/800.webp`, `/_ics/evt_anurahul0001/${fn}.ics`]
+    for (const path of paths) expect((await get(`http://anu-rahul.localhost:8788${path}`)).status).toBe(404)
+    const exp = Math.floor(Date.now() / 1000) + 3600
+    const live = (await env.KV.get(kvKeys.published('evt_anurahul0001'), 'json')) as PublishedSnapshot
+    const hash = live.passwordHash!
+    const cookie = `${passCookieName('evt_anurahul0001')}=${await makePassCookie(hash, 'evt_anurahul0001', exp)}`
+    for (const path of paths) {
+      const res = await get(`http://anu-rahul.localhost:8788${path}`, cookie)
+      expect(res.status).toBe(200)
+      // Never kept by a shared cache: the next person there may not have the password.
+      expect(res.headers.get('cache-control')).toMatch(/^private/)
+    }
   })
 })

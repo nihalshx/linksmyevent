@@ -298,12 +298,14 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     if (!width) return c.notFound()
     const snapshot = await loadSnapshot(c.env, eventId)
     if (!snapshot || snapshot.status === 'taken_down' || isPaused(snapshot)) return c.notFound()
+    if (!(await passOk(c, snapshot))) return c.notFound()
     const object = await c.env.MEDIA.get(`media/${snapshot.workspaceId}/${eventId}/${mediaId}/${width}.webp`)
     if (!object) return c.notFound()
     return new Response(object.body, {
       headers: {
         'Content-Type': object.httpMetadata?.contentType ?? 'image/webp',
-        'Cache-Control': ONE_YEAR,
+        // A password page's photos are kept by the guest's own phone only.
+        'Cache-Control': snapshot.passwordHash ? 'private, max-age=86400' : ONE_YEAR,
       },
     })
   })
@@ -314,6 +316,7 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     if (!/^evt_[A-Za-z0-9_-]+$/.test(eventId)) return c.notFound()
     const snapshot = await loadSnapshot(c.env, eventId)
     if (!snapshot || snapshot.status === 'taken_down' || isPaused(snapshot)) return c.notFound()
+    if (!(await passOk(c, snapshot))) return c.notFound()
     const { on, song } = musicOf(snapshot.content)
     if (!on || !song) return c.notFound()
     const key =
@@ -327,7 +330,7 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     const headers: Record<string, string> = {
       'Content-Type': 'audio/mpeg',
       'Accept-Ranges': 'bytes',
-      'Cache-Control': 'public, max-age=86400',
+      'Cache-Control': snapshot.passwordHash ? 'private, max-age=86400' : 'public, max-age=86400',
     }
     const range = songRange(c.req.header('range'), head.size)
     if (range.kind === 'none')
@@ -359,12 +362,13 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     const snapshot = await loadSnapshot(c.env, eventId)
     const fn = snapshot?.content.functions.find((f) => `${f.id}.ics` === file)
     if (!snapshot || !fn || snapshot.status === 'taken_down' || isPaused(snapshot)) return c.notFound()
+    if (!(await passOk(c, snapshot))) return c.notFound()
     const pageUrl = eventPageUrl(c, snapshot.slug)
     const name = fn.name.replace(/[^\w-]+/g, '-').toLowerCase() || 'event'
     return c.body(icsFile(snapshot.content, fn, pageUrl), 200, {
       'Content-Type': 'text/calendar; charset=utf-8',
       'Content-Disposition': `attachment; filename="${name}.ics"`,
-      'Cache-Control': 'public, max-age=300',
+      'Cache-Control': snapshot.passwordHash ? 'private, no-store' : 'public, max-age=300',
     })
   })
 

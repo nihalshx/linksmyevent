@@ -257,8 +257,9 @@ Invoices are correct. A refund from admin works.
 1. **Security leftovers** from the review of 3 Dec 2026 (done that day: taken-down pages stay down, design files
    served sandboxed, no query values in logs, the helper ZIP check, staff restore, JSON-LD, page passwords of 6+,
    own domains that never go live removed after 7 days). Still to do:
-   - a password page must also guard replies, wishes, photos (`/_m`), the calendar file and the album: the page
-     server hands the guest a short signed pass that the API checks;
+   - ~~a password page must also guard replies, wishes, photos (`/_m`), the song, the calendar file and the
+     album~~ (done 3 Dec 2026: the page server checks the password cookie on each, and the API takes replies and
+     wishes for a password page only from the page server);
    - refuse design uploads whose SVGs carry script, and serve `/_t` and `/_demo` only from page addresses, never
      from the address the account lives on;
    - the helper invite email: no free text from the inviter, and words that say a helper sees every page of the

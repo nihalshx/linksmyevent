@@ -73,9 +73,9 @@ beforeEach(() => {
   limiterAllows = true
 })
 
-const wish = (body: Record<string, unknown>, id = eventId) =>
+const wish = (body: Record<string, unknown>, id = eventId, host = 'http://api') =>
   app.request(
-    `http://api/v1/public/events/${id}/wishes`,
+    `${host}/v1/public/events/${id}/wishes`,
     {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.7' },
@@ -186,5 +186,17 @@ describe('pages that aren’t taking wishes', () => {
     expect(res.status).toBe(409)
     expect((await json(res)).error.message).toBe('This page has all the wishes it can take.')
     expect(await wishesOf(full)).toHaveLength(1000)
+  })
+})
+
+describe('a page with a password', () => {
+  it('takes wishes only through the page, which checks the password', async () => {
+    const id = (await createEvent(db, { workspaceId, slug: 'locked-page', content: wedding })).id
+    await writeSnapshot(kv, snapshotFor(id, 'locked-page', { passwordHash: 'pbkdf2$x$y' }))
+    const body = { name: 'Lakshmi', message: 'Wishing you both every happiness.' }
+    const direct = await wish(body, id)
+    expect(direct.status).toBe(403)
+    expect((await json(direct)).error.code).toBe('password')
+    expect((await wish(body, id, 'https://api.internal')).status).toBe(201)
   })
 })

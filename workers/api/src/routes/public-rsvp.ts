@@ -8,6 +8,7 @@ import {
 import { countRsvps, createDb, hasRsvpFromPhone, isFlagOn, saveRsvp } from '@linksmyevent/db'
 import { isPaused, kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
 import type { Hono } from 'hono'
+import { fromPageServer } from './internal-album'
 import type { AppEnv } from '../app'
 import { apiError } from '../errors'
 import type { SendEmail } from '../email'
@@ -70,6 +71,9 @@ export function registerPublicRsvp(app: Hono<AppEnv>, verify: VerifyTurnstile, s
       return apiError(c, 404, 'not_found', 'This page is not taking replies.')
     // A Free page after its 30 days is paused for guests (Part 8d).
     if (isPaused(snapshot)) return apiError(c, 403, 'paused', 'This invitation is paused.')
+    // A page with a password takes replies only through the page itself, which has checked the password.
+    if (snapshot.passwordHash && !fromPageServer(c))
+      return apiError(c, 403, 'password', 'Please open the page with its password first.')
     const content = snapshot.content
     // After the day the page says thank you; it wins over the save-the-date (Part 8).
     if (thankYouOf(content).on) return apiError(c, 409, 'closed', 'Replies are closed now. Thank you!')

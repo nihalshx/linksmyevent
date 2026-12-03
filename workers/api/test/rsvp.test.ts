@@ -66,9 +66,9 @@ beforeEach(() => {
   limiterAllows = true
 })
 
-const reply = (body: Record<string, unknown>, id = eventId) =>
+const reply = (body: Record<string, unknown>, id = eventId, host = 'http://api') =>
   app.request(
-    `http://api/v1/public/events/${id}/rsvp`,
+    `${host}/v1/public/events/${id}/rsvp`,
     {
       method: 'POST',
       headers: {
@@ -242,5 +242,14 @@ describe('after the day', () => {
     await setPage({ ...wedding, thankYou: { on: false } })
     expect((await reply(no)).status).toBe(200)
     await setPage(wedding)
+  })
+  it('takes replies for a password page only through the page, which checks the password', async () => {
+    const snap = (await env.KV.get(kvKeys.published(eventId), 'json')) as PublishedSnapshot
+    await writeSnapshot(env.KV, { ...snap, passwordHash: 'pbkdf2$x$y' })
+    const direct = await reply(no)
+    expect(direct.status).toBe(403)
+    expect(((await direct.json()) as any).error.code).toBe('password')
+    expect((await reply(no, eventId, 'https://api.internal')).status).toBe(200)
+    await writeSnapshot(env.KV, snap)
   })
 })

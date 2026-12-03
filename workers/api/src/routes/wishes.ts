@@ -15,6 +15,7 @@ import type { AppEnv } from '../app'
 import { apiError } from '../errors'
 import { hashIp, type VerifyTurnstile } from '../turnstile'
 import { liveSnapshotPatch, snapshotWishes } from './events'
+import { fromPageServer } from './internal-album'
 
 /**
  * Guests leave a wish (build roadmap Part 8, board GuestThanks). Public, through the page's own address
@@ -59,6 +60,9 @@ export function registerPublicWishes(app: Hono<AppEnv>, verify: VerifyTurnstile)
       return apiError(c, 404, 'not_found', 'This page isn’t taking wishes.')
     // A Free page after its 30 days is paused for guests (Part 8d).
     if (isPaused(snapshot)) return apiError(c, 403, 'paused', 'This invitation is paused.')
+    // A page with a password takes wishes only through the page itself, which has checked the password.
+    if (snapshot.passwordHash && !fromPageServer(c))
+      return apiError(c, 403, 'password', 'Please open the page with its password first.')
 
     const saved = await addWish(createDb(c.env.DB), {
       eventId,
