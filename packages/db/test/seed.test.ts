@@ -6,8 +6,16 @@ import { createTestD1 } from '../src/testing'
 
 const repo = join(import.meta.dirname, '..', '..', '..')
 const templatesDir = join(repo, 'templates')
-const manifest = (dir: string) =>
-  JSON.parse(readFileSync(join(dir, 'template.json'), 'utf8')) as { id: string; version: string }
+/**
+ * A design's manifest, and whether its folder holds a check report for this version. The report is written by
+ * `pnpm check` and is not kept in git, so a fresh checkout (the build server) has none.
+ */
+function manifest(dir: string) {
+  const m = JSON.parse(readFileSync(join(dir, 'template.json'), 'utf8')) as { id: string; version: string }
+  const file = join(dir, 'check-report.json')
+  const report = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
+  return { ...m, checked: report?.template?.id === m.id && report?.template?.version === m.version }
+}
 /** The built-in Simple design (the starter kit) and every design in templates/. */
 const designs = [
   manifest(join(repo, 'packages/template-kit/template')),
@@ -63,6 +71,11 @@ describe('seed', () => {
           )
           .bind(d.id, d.version)
           .first<{ report: string }>()
+        // No report in the folder (a fresh checkout): nothing is stored, and the studio runs the checks itself.
+        if (!d.checked) {
+          expect(row).toBeNull()
+          continue
+        }
         const report = JSON.parse(row!.report)
         expect(report.passed).toBe(true)
         expect(report.checks.map((c: { id: number }) => c.id)).toEqual(expect.arrayContaining([7, 9, 10]))
