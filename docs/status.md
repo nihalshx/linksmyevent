@@ -187,8 +187,12 @@ the payment section make last"). Ten parts, in order:
        to see that person's photos. The couple can hide a face. Turning it off deletes all face data
        (`pnpm e2e:album-faces`). Nothing was added to guest pages besides a 9 KB script on the album.
      To check on staging (phase D): big ZIP files within the Workers limits.
-   - D. Launch readiness, first half: security leftovers (roadmap Part 10 step 1), staging deploy, full runs,
-     Cloudflare clean-up.
+   - D. Launch readiness, first half. **Step 1, security leftovers, is done in code (3 Dec 2026)**; the few things
+     left on purpose are named in roadmap Part 10 step 1. A second review (the account and admin apps, backups,
+     the guest-list reader, dependencies, the workflows) found one real hole, fixed the same day: the admin
+     website's way in to the API could pass as the page server and skip a page's password.
+     **Waiting on the owner's "deploy to staging":** staging deploy (migrations up to `0023`, the new
+     `lme-exports-staging` queue), full runs there, then the Cloudflare clean-up.
    - E. Plans and payments (Part 9; needs real prices, Razorpay KYC and GSTIN).
    - F. Legal, real words and numbers, production launch.
    **Security review, 3 Dec 2026:** nothing serious found. Fixed the same day: a taken-down page could be put
