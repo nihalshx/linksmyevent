@@ -55,6 +55,26 @@ describe('design upload (task 1.25)', () => {
     ).toBeNull()
   })
 
+  it('refuses a design whose SVG picture carries script', () => {
+    const withSvg = (svg: string) => ({
+      ...as('garden', '0.1.0'),
+      assets: { 'assets/flower.svg': { mime: 'image/svg+xml', base64: btoa(svg) } },
+    })
+    const bad = [
+      '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><SCRIPT href="x.js"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><path d="M0 0"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><a href="javascript:alert(1)"><path d="M0 0"/></a></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><foreignObject><iframe src="x"/></foreignObject></svg>',
+    ]
+    for (const svg of bad)
+      expect(uploadProblem(withSvg(svg), undefined, passed)).toMatch(
+        /assets\/flower\.svg has script in it\. Export the picture again as a plain SVG/,
+      )
+    const plain = '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h10" stroke="#C2410C"/></svg>'
+    expect(uploadProblem(withSvg(plain), undefined, passed)).toBeNull()
+  })
+
   it('won’t put a version over 1 MB on a design that is Free in admin', () => {
     const heavy = { ...passed, weightKb: 1500 }
     const live = { status: 'published', current_version: '1.0.0' }
