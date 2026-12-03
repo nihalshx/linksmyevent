@@ -25,6 +25,7 @@ describe('routeRequest', () => {
     })
     it('keeps page files, the account and unknown paths on the website', () => {
       expect(p('https://linksmyevent.com/_demo/celeste')).toEqual({ kind: 'event' })
+      expect(p('https://linksmyevent.com/_al/evt_x/data.json')).toEqual({ kind: 'event' })
       expect(p('https://linksmyevent.com/account/guests')).toEqual({ kind: 'account' })
       expect(p('https://linksmyevent.com/pricing')).toEqual({ kind: 'notFound' })
     })

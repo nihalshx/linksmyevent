@@ -451,7 +451,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       return dbErrorResponse(c, err)
     }
     // Face search turned off: every face of this page is deleted (Part 8d).
-    if (album && !album.faces && photoAlbumOf(e.draftContent).faces) await removeAllFaces(c.env, db, e)
+    if (album?.faces === false && photoAlbumOf(e.draftContent).faces) await removeAllFaces(c.env, db, e)
     const live = await liveSnapshotPatch(c.env, e.id, (snap) => ({
       ...snap,
       content: applyPageSettings(snap.content, parsed.data),

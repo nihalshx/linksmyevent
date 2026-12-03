@@ -127,10 +127,16 @@ export function registerAlbumFaceRoutes(app: Hono<AppEnv>) {
         await c.env.MEDIA.put(r2Key, pictures[i]!, { httpMetadata: { contentType: 'image/webp' } })
         await addFaceGroup(db, { id, eventId: event.id, centre: face.d, r2Key })
         await linkFace(db, id, photo.id)
-        groups.push({ id, centre: face.d, n: 1, r2Key })
+        groups.push({ id, centre: face.d, n: 1, r2Key, hidden: false })
       }
     }
     await markFacesLooked(db, event.id, photo.id)
+    // Face search was turned off from another screen while these were being stored: nothing of them is kept.
+    const after = await getEventForUser(db, event.id, c.get('user').id, 'editor')
+    if (!after || !photoAlbumOf(after.event.draftContent).faces) {
+      await removeAllFaces(c.env, db, event)
+      return apiError(c, 409, 'faces_off', 'Finding faces is turned off for this album.')
+    }
     return c.json({ ok: true, found: parsed.data.length })
   })
 

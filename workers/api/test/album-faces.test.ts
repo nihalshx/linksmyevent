@@ -207,6 +207,70 @@ describe('faces in the album', () => {
     expect((await other.put(`/v1/events/${id}/album/faces/${face}`, { hidden: false })).status).toBe(404)
   })
 
+  it('keeps a hidden person hidden when two groups of them become one', async () => {
+    const id = await page()
+    const [a, b, c, d] = [await photo(id), await photo(id), await photo(id), await photo(id)]
+    await found(id, a, [person(ANU)])
+    await found(id, b, [person(ANU, 0.51)])
+    await found(id, c, [person(ANU, 0.2)])
+    await found(id, d, [person(ANU, 0.3)])
+    const two = (await faces(id)).faces
+    expect(two).toHaveLength(2)
+    // Hide the second group: whichever of the two survives, the person stays hidden.
+    await anu.put(`/v1/events/${id}/album/faces/${two[1].id}`, { hidden: true })
+    await anu.post(`/v1/events/${id}/album/faces/tidy`)
+    const one = (await faces(id)).faces
+    expect(one).toHaveLength(1)
+    expect(one[0].hidden).toBe(true)
+  })
+
+  it('changes one switch at a time: choosing a cover from an old screen deletes no faces', async () => {
+    const id = await page()
+    const a = await photo(id)
+    await found(id, a, [person(ANU), person(RAHUL)])
+    // A screen opened before face search was turned on sends only what it changes.
+    expect((await settings(id, { cover: a })).status).toBe(200)
+    const view = await faces(id)
+    expect(view.on).toBe(true)
+    expect(view.faces).toHaveLength(2)
+    const event = (await json(await anu.get(`/v1/events/${id}`))).event
+    expect(event.content.photoAlbum).toEqual({ on: false, faces: true, cover: a })
+    // Turning it off by name still deletes them.
+    expect((await settings(id, { faces: false })).status).toBe(200)
+    expect((await files('media/')).filter((k) => k.includes(`${id}/album/faces/`))).toEqual([])
+  })
+
+  it('keeps nothing of faces that arrive while face search is being turned off', async () => {
+    const id = await page()
+    const a = await photo(id)
+    const media = api.env.MEDIA
+    let off: Promise<Response> | null = null
+    // Face search is turned off from another screen while this photo's faces are being stored.
+    api.env.MEDIA = new Proxy(media, {
+      get(target, key) {
+        const value = Reflect.get(target, key)
+        if (key !== 'put') return typeof value === 'function' ? value.bind(target) : value
+        return async (...args: Parameters<R2Bucket['put']>) => {
+          if (!off && String(args[0]).includes('/album/faces/')) {
+            off = Promise.resolve(settings(id, { faces: false }))
+            await off
+          }
+          return target.put(...args)
+        }
+      },
+    })
+    const res = await Promise.resolve(found(id, a, [person(ANU)])).finally(() => (api.env.MEDIA = media))
+    expect(off).not.toBeNull()
+    expect((await off!).status).toBe(200)
+    expect(res.status).toBe(409)
+    const rows = await api.d1
+      .prepare('SELECT count(*) AS f FROM album_faces WHERE event_id = ?')
+      .bind(id)
+      .first<{ f: number }>()
+    expect(rows!.f).toBe(0)
+    expect((await files('media/')).filter((k) => k.includes(`${id}/album/faces/`))).toEqual([])
+  })
+
   it('deletes every face when the couple turns it off', async () => {
     const id = await page()
     const a = await photo(id)

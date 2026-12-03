@@ -172,7 +172,7 @@ settings `photoAlbum.faces: false`         → every group, link and face pictur
 
 - [x] `docs/02-data-model.md` (tables, R2 and the internal routes), `docs/01-architecture.md` (storage keys), `docs/04-design-system.md` (screens), `docs/status.md`, the roadmap (plan C done; leftovers under Part 10), the "Download everything" README line (the album is downloaded from Photos).
 - [x] `pnpm verify`; e2e `album`, `album-faces`, `photo-spots`, `guest-extras`, `account-tools`; guest album weight check.
-- [ ] One fresh whole-branch review with this plan's Review Focus; fix Critical and Important findings tests-first; record minors in the roadmap.
+- [x] One fresh whole-branch review with this plan's Review Focus; fix Critical and Important findings tests-first; record minors in the roadmap.
 
 ## Rulings made while building
 
@@ -181,3 +181,11 @@ settings `photoAlbum.faces: false`         → every group, link and face pictur
 - One faces route serves new and stored photos; the upload route takes no faces.
 - Hiding a face reaches guests within about 60 seconds (the album data is cached that long).
 - The face e2e runs the real model in headless Chromium with the library's demo photos.
+
+## Final review (3 Dec 2026)
+
+Fixed, each with a test: a hidden person stays hidden when groups merge; album switches are saved one at a time
+(an old screen cannot delete faces or unpublish); faces that arrive while face search is being turned off are
+not kept; a download's ZIP files follow one fixed list; files of a download that stopped, or whose page was
+deleted, are removed; `/_al` reaches the page server where pages go by path; location is removed from WebP too.
+Minors are listed in the roadmap, Part 10 step 1.

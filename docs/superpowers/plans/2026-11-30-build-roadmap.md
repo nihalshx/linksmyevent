@@ -264,6 +264,15 @@ Invoices are correct. A refund from admin works.
    - the helper invite email: no free text from the inviter, and words that say a helper sees every page of the
      account;
    - the 2-step wrong-code counter (two tries at once can count as one);
+   - small things from the review of the Pro album (3 Dec 2026): album photo addresses still answer after Pro
+     ends (the page itself goes back to the invitation); a couple who is no longer on Pro cannot switch the album
+     off themselves; a person's small face picture stays when the photo it was cut from is deleted but they are in
+     others; two devices sending one photo's faces at once can count them twice; a guest's browser can keep face
+     pictures up to an hour after they are hidden or turned off; no rate limit on guests' ZIP files; on the guest
+     album "Go to" does nothing while a filter is on, Select stops at 20 without saying so, and the picked-person
+     chips are 40 px; helpers who can only look still see the album's buttons (the server refuses them); a page
+     edit saved during a long album change can be overwritten; face numbers stay in the nightly backups for up to
+     30 days after face search is turned off (say so in the privacy policy);
    - small things noted while building Part 8d: add `app` to the page server's list of other Workers; the
      continue bar's draft checks; `linksmyevent.com/<name>` should forward only for real pages; old words in
      `HowItWorks.astro`, `guide.ts` and saved website settings that still name old limits; the Free reply limit can

@@ -140,7 +140,7 @@ export default function AlbumSection() {
     if (!cover) return
     setBusy(true)
     try {
-      await save({ photoAlbum: { ...now, cover } })
+      await save({ photoAlbum: { cover } })
       toast('This photo is now the album’s cover.')
       setChosen([])
       setSelecting(false)

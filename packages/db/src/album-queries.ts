@@ -131,7 +131,7 @@ const fp = schema.albumFacePhotos
 /** Every group of a page, with its numbers: for matching a new face only. */
 export async function faceGroups(db: DB, eventId: string) {
   return db
-    .select({ id: f.id, centre: f.centre, n: f.n, r2Key: f.r2Key })
+    .select({ id: f.id, centre: f.centre, n: f.n, r2Key: f.r2Key, hidden: f.hidden })
     .from(f)
     .where(eq(f.eventId, eventId))
 }
@@ -218,12 +218,19 @@ export async function dropEmptyFaces(db: DB, eventId: string) {
   return gone.map((g) => g.r2Key)
 }
 
-/** One person found twice: `from`'s photos move to `into`, and `from` goes. Returns its picture's key. */
+/**
+ * One person found twice: `from`'s photos move to `into`, and `from` goes. Returns its picture's key. A person
+ * the couple hid stays hidden, whichever of the two groups is kept.
+ */
 export async function mergeFaces(
   db: DB,
-  into: { id: string; centre: number[]; n: number },
-  from: { id: string; r2Key: string },
+  into: { id: string; centre: number[]; n: number; hidden: boolean },
+  from: { id: string; r2Key: string; hidden: boolean },
 ) {
+  if (from.hidden && !into.hidden) {
+    into.hidden = true
+    await db.update(f).set({ hidden: true }).where(eq(f.id, into.id))
+  }
   await db.run(
     sql`insert or ignore into album_face_photos (face_id, photo_id) select ${into.id}, photo_id from album_face_photos where face_id = ${from.id}`,
   )

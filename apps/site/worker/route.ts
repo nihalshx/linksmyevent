@@ -22,6 +22,7 @@ const EVENT_PAGE_PATHS = new Set([
   '_rsvp',
   '_wish',
   '_a',
+  '_al',
   '_pass',
   '_report',
   '_err',

@@ -1,4 +1,4 @@
-import { applyPageSettings, photoAlbumOf, type EventContent, type PhotoAlbum } from '@linksmyevent/content'
+import { photoAlbumOf, type EventContent, type PhotoAlbum } from '@linksmyevent/content'
 import { getWorkspace, isFlagOn, saveDraft, setEventStatus, type DB } from '@linksmyevent/db'
 import { kvKeys, writeSnapshot, type PublishedSnapshot } from '@linksmyevent/renderer'
 import type { Env } from '../env'
@@ -39,13 +39,14 @@ export async function setAlbumSwitches(
   const next = change(photoAlbumOf(event.draftContent))
   const hadOtherChanges =
     event.status === 'live' && event.publishedAt !== null && event.updatedAt > event.publishedAt
-  await saveDraft(db, event.id, applyPageSettings(event.draftContent, { photoAlbum: next }))
+  await saveDraft(db, event.id, { ...event.draftContent, photoAlbum: next })
   const snap = await env.KV.get<PublishedSnapshot>(kvKeys.published(event.id), 'json')
   if (snap?.status === 'live') {
     const now = new Date()
     await writeSnapshot(env.KV, {
       ...snap,
-      content: applyPageSettings(snap.content, { photoAlbum: change(photoAlbumOf(snap.content)) }),
+      // Set whole, so a cover that was taken away goes.
+      content: { ...snap.content, photoAlbum: change(photoAlbumOf(snap.content)) },
       publishedAt: now.toISOString(),
     })
     // Nothing else was waiting, so the page still matches the draft.

@@ -219,3 +219,83 @@ describe('guests download a function’s photos', () => {
     expect(outside.status).toBe(404)
   })
 })
+
+describe('nothing is left behind', () => {
+  const exportFilesOf = async (id: string) =>
+    (await api.env.MEDIA.list({ prefix: 'exports/' })).objects.map((o) => o.key).filter((k) => k.includes(id))
+
+  it(
+    'keeps to the photos it started with when the album changes while the files are made',
+    { timeout: 120_000 },
+    async () => {
+      expect((await anu.post(`/v1/events/${eventId}/album/download`)).status).toBe(202)
+      const first = queued.shift()!
+      queued.push(first)
+      // Only the first ZIP file is made, then ten photos already in it are deleted.
+      const rest: ExportMessage[] = []
+      const send = api.env.EXPORTS!.send
+      api.env.EXPORTS!.send = (async (m: ExportMessage) => void rest.push(m)) as unknown as typeof send
+      await runQueue()
+      api.env.EXPORTS!.send = send
+      const ids = Array.from({ length: 10 }, (_, i) => `aph_h${String(i).padStart(8, '0')}`)
+      expect((await anu.post(`/v1/events/${eventId}/album/photos/delete`, { ids })).status).toBe(200)
+      queued.push(...rest)
+      await runQueue()
+      const body = await json(await download())
+      expect(body.export.status).toBe('ready')
+      const names = new Set<string>()
+      for (const p of body.export.parts) {
+        const zip = await anu.get(`/v1/me/exports/${body.export.id}/download?part=${p.part}`)
+        for (const n of namesIn(new Uint8Array(await zip.arrayBuffer()))) names.add(n)
+      }
+      // Every photo that was there when it was asked for is in one of the files.
+      expect(names.size).toBe(650)
+      // The list the files were cut from is not kept.
+      const left = (await api.env.MEDIA.list({ prefix: 'exports/' })).objects.map((o) => o.key)
+      expect(left.filter((k) => k.includes(body.export.id) && !k.endsWith('.zip'))).toEqual([])
+    },
+  )
+
+  it('removes the files of a download that stopped half way', async () => {
+    const user = (await api.d1.prepare("SELECT id FROM users WHERE email = 'anu@example.com'").first<{
+      id: string
+    }>())!.id
+    const id = 'exp_stale000000000001'
+    const old = new Date(Date.now() - 7 * 3_600_000).toISOString()
+    await api.d1
+      .prepare(
+        "INSERT INTO exports (id, user_id, status, kind, event_id, created_at) VALUES (?, ?, 'preparing', 'album', ?, ?)",
+      )
+      .bind(id, user, eventId, old)
+      .run()
+    await api.env.MEDIA.put(`exports/${user}/${id}-1.zip`, 'x')
+    await api.env.MEDIA.put(`exports/${user}/${id}-plan.json`, '[]')
+    await cleanExports(api.env)
+    expect(await exportFilesOf(id)).toEqual([])
+    const row = await api.d1.prepare('SELECT status FROM exports WHERE id = ?').bind(id).first<{
+      status: string
+    }>()
+    expect(row!.status).toBe('failed')
+  })
+
+  it(
+    'removes the first files when the page is deleted before the last is made',
+    { timeout: 120_000 },
+    async () => {
+      await api.d1.prepare("DELETE FROM exports WHERE kind = 'album'").run()
+      expect((await anu.post(`/v1/events/${eventId}/album/download`)).status).toBe(202)
+      const id = queued[0]!.exportId
+      const rest: ExportMessage[] = []
+      const send = api.env.EXPORTS!.send
+      api.env.EXPORTS!.send = (async (m: ExportMessage) => void rest.push(m)) as unknown as typeof send
+      await runQueue()
+      api.env.EXPORTS!.send = send
+      expect((await exportFilesOf(id)).length).toBeGreaterThan(0)
+      // The page goes, and its download's row with it.
+      await api.d1.prepare('DELETE FROM events WHERE id = ?').bind(eventId).run()
+      queued.push(...rest)
+      await runQueue()
+      expect(await exportFilesOf(id)).toEqual([])
+    },
+  )
+})

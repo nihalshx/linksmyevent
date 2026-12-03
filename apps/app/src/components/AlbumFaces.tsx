@@ -34,7 +34,7 @@ export function AlbumFaces({ event: e }: { event: EventView }) {
     if (!on && !confirm('Turn this off? Every face found in this album is deleted.')) return
     setBusy(true)
     try {
-      await save({ photoAlbum: { ...now, faces: on } })
+      await save({ photoAlbum: { faces: on } })
       toast(on ? 'Faces are found as you add photos.' : 'Face search is off. The faces were deleted.')
       await refresh()
     } catch (err) {

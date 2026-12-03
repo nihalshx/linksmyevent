@@ -120,6 +120,21 @@ export async function expiredExports(db: DB, now = new Date()) {
     .all()
 }
 
+/** Album downloads still being prepared that were asked for before `before`. */
+export async function stuckAlbumExports(db: DB, before: Date) {
+  return db
+    .select({ id: schema.dataExports.id, userId: schema.dataExports.userId })
+    .from(schema.dataExports)
+    .where(
+      and(
+        eq(schema.dataExports.kind, 'album'),
+        eq(schema.dataExports.status, 'preparing'),
+        lt(schema.dataExports.createdAt, before),
+      ),
+    )
+    .all()
+}
+
 export async function clearExportFile(db: DB, id: string) {
   await db.update(schema.dataExports).set({ r2Key: null }).where(eq(schema.dataExports.id, id))
 }

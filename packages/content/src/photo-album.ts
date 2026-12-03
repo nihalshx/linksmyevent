@@ -93,12 +93,45 @@ function blankGps(out: Uint8Array, start: number, end: number) {
   }
 }
 
+const tag = (b: Uint8Array, at: number) => String.fromCharCode(b[at]!, b[at + 1]!, b[at + 2]!, b[at + 3]!)
+const isWebp = (b: Uint8Array) => b.length >= 12 && tag(b, 0) === 'RIFF' && tag(b, 8) === 'WEBP'
+
+/** A WebP without its EXIF and XMP parts (where a location would be). The picture's own parts are not touched. */
+function stripWebp(photo: Uint8Array): Uint8Array {
+  const view = new DataView(photo.buffer, photo.byteOffset, photo.byteLength)
+  const keep: [number, number][] = []
+  let dropped = false
+  let at = 12
+  while (at + 8 <= photo.length) {
+    const size = view.getUint32(at + 4, true)
+    const end = at + 8 + size + (size % 2)
+    if (end > photo.length + (size % 2)) return photo
+    const name = tag(photo, at)
+    if (name === 'EXIF' || name === 'XMP ') dropped = true
+    else keep.push([at, Math.min(end, photo.length)])
+    at = end
+  }
+  if (!dropped) return photo
+  const out = new Uint8Array(12 + keep.reduce((n, [a, b]) => n + (b - a), 0))
+  out.set(photo.subarray(0, 12))
+  let to = 12
+  for (const [a, b] of keep) {
+    out.set(photo.subarray(a, b), to)
+    // The header's switches for "has EXIF" and "has XMP" go off.
+    if (tag(photo, a) === 'VP8X' && b - a > 8) out[to + 8] = out[to + 8]! & ~(0x08 | 0x04)
+    to += b - a
+  }
+  new DataView(out.buffer).setUint32(4, out.length - 8, true)
+  return out
+}
+
 /**
  * A full-size photo without where it was taken: the GPS values in its EXIF are blanked (nothing else moves, so
  * the picture and which way up it is stay exactly the same), and an XMP part that carries a location is left
- * out. Anything that is not a JPEG, or is cut short, comes back as it is.
+ * out. A WebP loses its EXIF and XMP parts whole. Anything else, or a file cut short, comes back as it is.
  */
 export function stripLocation(photo: Uint8Array): Uint8Array {
+  if (isWebp(photo)) return stripWebp(photo)
   if (photo.length < 4 || photo[0] !== 0xff || photo[1] !== 0xd8) return photo
   const out = new Uint8Array(photo)
   const drop: [number, number][] = []

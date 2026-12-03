@@ -35,6 +35,19 @@ describe('photoAlbumOf', () => {
     expect(pageSettingsOf(after).photoAlbum).toEqual({ on: true, faces: true, cover })
   })
 
+  it('changes only the switches that are sent', () => {
+    const cover = newId('aph')
+    const before = applyPageSettings(sample(), { photoAlbum: { on: true, faces: true } })
+    const after = applyPageSettings(before, { photoAlbum: { cover } })
+    expect(photoAlbumOf(after)).toEqual({ on: true, faces: true, cover })
+    expect(photoAlbumOf(applyPageSettings(after, { photoAlbum: { faces: false } }))).toEqual({
+      on: true,
+      faces: false,
+      cover,
+    })
+    expect(PageSettingsSchema.safeParse({ photoAlbum: { cover } }).success).toBe(true)
+  })
+
   it('refuses a cover that is not an album photo id', () => {
     expect(
       PageSettingsSchema.safeParse({ photoAlbum: { on: false, faces: false, cover: 'med_abc' } }).success,
@@ -144,6 +157,29 @@ function exifJpeg({ gps = true, bigEndian = false, xmp = false } = {}) {
 const ascii = (b: Uint8Array) => String.fromCharCode(...b)
 
 describe('stripLocation', () => {
+  it('takes the EXIF and XMP parts out of a WebP', () => {
+    const chunk = (name: string, body: number[]) => {
+      const pad = body.length % 2 ? [0] : []
+      return [...new TextEncoder().encode(name), body.length, 0, 0, 0, ...body, ...pad]
+    }
+    const file = (chunks: number[][]) => {
+      const body = [...new TextEncoder().encode('WEBP'), ...chunks.flat()]
+      return new Uint8Array([...new TextEncoder().encode('RIFF'), body.length, 0, 0, 0, ...body])
+    }
+    const vp8x = (flags: number) => chunk('VP8X', [flags, 0, 0, 0, 9, 0, 0, 9, 0, 0])
+    const picture = chunk('VP8 ', [1, 2, 3])
+    const before = file([
+      vp8x(0x08 | 0x04 | 0x10),
+      picture,
+      chunk('EXIF', [...new TextEncoder().encode('GPSLatitude')]),
+      chunk('XMP ', [...new TextEncoder().encode('<x>GPS</x>')]),
+    ])
+    const after = stripLocation(before)
+    // Only the alpha flag is left, the picture is untouched, and the size in the header is right.
+    expect(after).toEqual(file([vp8x(0x10), picture]))
+    expect(ascii(after)).not.toContain('GPS')
+  })
+
   it('empties the GPS list and its values, and keeps everything else in place', () => {
     for (const bigEndian of [false, true]) {
       const before = exifJpeg({ bigEndian })

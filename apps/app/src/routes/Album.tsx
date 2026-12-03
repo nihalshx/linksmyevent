@@ -48,7 +48,7 @@ export default function Album() {
   }
   const publish = (on: boolean) =>
     change(
-      { photoAlbum: { ...now, on } },
+      { photoAlbum: { on } },
       on ? 'Your link now opens the album.' : 'Your link shows the invitation again.',
     )
 

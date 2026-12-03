@@ -1,3 +1,4 @@
+import { photoAlbumOf } from './photo-album'
 import { z } from 'zod'
 import {
   MusicSchema,
@@ -50,7 +51,8 @@ export const PageSettingsSchema = z
     thankYou: ThankYouSchema,
     music: MusicSchema,
     wishes: z.boolean(),
-    photoAlbum: PhotoAlbumSchema,
+    /** Only the switches sent change: a screen opened earlier never undoes another screen's choice. */
+    photoAlbum: PhotoAlbumSchema.partial(),
   })
   .partial()
   .strict()
@@ -74,7 +76,7 @@ export function applyPageSettings(content: EventContent, s: PageSettings): Event
     ...(s.saveTheDate ? { saveTheDate: s.saveTheDate } : {}),
     ...(s.thankYou ? { thankYou: s.thankYou } : {}),
     ...(s.music ? { music: s.music } : {}),
-    ...(s.photoAlbum ? { photoAlbum: s.photoAlbum } : {}),
+    ...(s.photoAlbum ? { photoAlbum: { ...photoAlbumOf(content), ...s.photoAlbum } } : {}),
   }
 }
 

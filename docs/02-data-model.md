@@ -225,7 +225,7 @@ data": the request's own details (the page they made is).
 
 The content gains `photoAlbum: { on, faces, cover? }` (`packages/content/src/photo-album.ts`): `on` makes the page
 link open the album, `faces` turns face search on, `cover` is an `aph_` id. It is saved through
-`PUT /v1/events/:id/settings`. Guests may download when `album.allowDownload` is on. Only Pro (or
+`PUT /v1/events/:id/settings`, one switch at a time (only the switches sent change). Guests may download when `album.allowDownload` is on. Only Pro (or
 `beta_unlimited`) may use any album route (`albumAllowed`); the album can be published from the day after the
 main day (`albumCanPublish`).
 
@@ -236,7 +236,7 @@ main day (`albumCanPublish`).
 | `album_face_photos` | faceId, photoId (primary key together; deleted with either) |
 
 Limits (`packages/content/src/limits.ts`): 10 GB and 5,000 photos per page, 30 MB per file; a ZIP file holds at
-most 300 photos or 1 GB. Location (GPS) is removed from a full-size JPEG before it is stored.
+most 300 photos or 1 GB. Location (GPS) is removed from a full-size JPEG or WebP before it is stored.
 
 **Faces are personal data.** The face numbers are worked out in the couple's browser (`@vladmandic/face-api`,
 MIT, loaded in the account only when face search is on; nothing is sent to an outside service). The API keeps
@@ -246,7 +246,9 @@ in 2 or more photos and not hidden. Turning face search off deletes both tables'
 pictures in R2 at once. Deleting a photo removes its links and any group left empty.
 
 `exports` gains the kind `album` ("Download the whole album"): files at `exports/<userId>/<id>-<n>.zip`, one queue
-run per file, one email after the last, kept 7 days. "Download everything" (Your data) does not include the album;
+run per file, one email after the last, kept 7 days. The list of photos is fixed with the first file
+(`…/<id>-plan.json`, removed after the last), so changes to the album meanwhile move nothing; files of a download
+that stopped half way are removed by the nightly job. "Download everything" (Your data) does not include the album;
 its README says so.
 
 Routes (all under `/v1/events/:id/album`, editors of the page only): `GET` (sections, counts, bytes),
