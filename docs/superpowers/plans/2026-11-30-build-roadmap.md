@@ -238,7 +238,8 @@ other accounts; guest pages stay within their weight budget.
 
 ## Part 9 · Plans and payments (last)
 
-1. **Plans and limits in one place** (2.1): Free, Plus and Pro with the owner's real prices. Every limit is checked
+1. **Plans and limits in one place** (2.1; done 3 Dec 2026, plan `2026-12-03-plan-limits.md`, except that
+   Built for you is paid at checkout, which joins step 2): Free, Plus and Pro with the owner's real prices. Every limit is checked
    on the server: live pages, replies (Free 50), Free's 30 days open, Plus designs, own domain, password page,
    helpers, photo spots, the Pro album (10 GB), music. Each limit has a test. The Built-for-you add-on is paid
    for at checkout like a plan.

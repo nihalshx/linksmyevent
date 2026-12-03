@@ -212,13 +212,16 @@ export async function eventView(env: Env, db: DB, row: PageRow) {
   const e = row.event
   const design = await designOf(env, db, e.draftContent.look.templateId)
   const workspace = await getWorkspace(db, e.workspaceId)
+  const limits = await limitsFor(db, e.workspaceId)
   return {
+    // What the account's plan allows here, so the screens can show a lock. The server still checks each one.
+    limits: { functions: limits.functions, passwordPage: limits.passwordPage },
     // Free's 30 days open to guests: the end date and the days left, or null when they do not apply.
     free: freeView(workspace, await isFlagOn(db, 'beta_unlimited')),
     // The design's name and its photo spots: the Photos tab shows one tile per spot (Part 8d).
     designName: design.name,
     photoSpots: design.photoSpots,
-    plusOpen: await plusOpenFor(db, e.workspaceId),
+    plusOpen: limits.premiumDesigns,
     // Whether guests are asked for a password. The hash itself never leaves the server.
     hasPassword: Boolean(e.passwordHash),
     liveTemplateId: await liveTemplateId(env, e.id),
@@ -471,6 +474,9 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
     const parsed = await body(c, PagePasswordSchema)
     if (!parsed.ok) return parsed.res
+    // Removing a password always works; setting one needs a plan with the password page.
+    if (parsed.data.password !== null && !(await limitsFor(db, row.event.workspaceId)).passwordPage)
+      return apiError(c, 403, 'plan', 'A password page comes with Plus and Pro.')
     const hash = parsed.data.password === null ? null : await hashPagePassword(parsed.data.password)
     await setEventPassword(db, row.event.id, hash)
     await liveSnapshotPatch(c.env, row.event.id, ({ passwordHash: _old, ...snap }) => ({
@@ -527,6 +533,14 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     const workspace = await getWorkspace(db, row.event.workspaceId)
     const plan: PublishedSnapshot['plan'] = isPlanId(workspace?.planId) ? workspace.planId : 'free'
     const limits = await limitsFor(db, row.event.workspaceId)
+    if (limits.functions !== null && content.functions.length > limits.functions) {
+      return apiError(
+        c,
+        403,
+        'limit_reached',
+        `Free pages have ${limits.functions} functions. Remove one, or choose Plus to keep them all.`,
+      )
+    }
     if (row.event.status !== 'live' && limits.livePages !== null) {
       const live = await countLiveEvents(db, row.event.workspaceId)
       if (live >= limits.livePages) {

@@ -78,12 +78,23 @@ function ListEditor<T>({
   )
 }
 
-function FunctionsForm({ draft, set }: { draft: EventContent; set: Set }) {
+function FunctionsForm({ draft, set, limit }: { draft: EventContent; set: Set; limit: number | null }) {
   const [editing, setEditing] = useState<Partial<EventFunction> | null>(null)
   return (
     <div className="stack">
       {draft.functions.length === 0 && (
         <p className="small muted">No functions yet. Add one so guests know when and where.</p>
+      )}
+      {limit !== null && draft.functions.length > limit && (
+        <div className="card card-lilac plus-notice" role="status">
+          <p className="plus-notice-title">Free pages have {limit} functions</p>
+          <p className="small muted">Remove one, or choose Plus to keep them all.</p>
+          <div className="plus-notice-actions">
+            <a className="btn btn-secondary btn-sm" href="/pricing">
+              See plans
+            </a>
+          </div>
+        </div>
       )}
       <ul className="stack" style={{ gap: 10 }}>
         {draft.functions.map((f) => (
@@ -137,11 +148,13 @@ function SectionForm({
   draft,
   set,
   eventId,
+  functionLimit,
 }: {
   type: SectionType
   draft: EventContent
   set: Set
   eventId: string
+  functionLimit: number | null
 }) {
   const text = (get: (c: EventContent) => string | undefined, put: (c: EventContent, v: string) => void) => ({
     value: get(draft) ?? '',
@@ -273,7 +286,7 @@ function SectionForm({
         </div>
       )
     case 'functions':
-      return <FunctionsForm draft={draft} set={set} />
+      return <FunctionsForm draft={draft} set={set} limit={functionLimit} />
     case 'rsvp':
       return (
         <div className="stack">
@@ -510,7 +523,13 @@ export default function EditSection() {
           </div>
         </header>
         <section className="card">
-          <SectionForm type={type} draft={draft} set={set} eventId={id!} />
+          <SectionForm
+            type={type}
+            draft={draft}
+            set={set}
+            eventId={id!}
+            functionLimit={event.data?.limits.functions ?? null}
+          />
         </section>
         {error && (
           <p className="error" role="alert">

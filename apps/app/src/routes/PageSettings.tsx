@@ -130,24 +130,35 @@ export default function PageSettings() {
       {owner && (
         <section className="card settings-group" aria-labelledby="h-pw">
           <h2 id="h-pw">Password</h2>
-          <Toggle
-            label="Ask guests for a password"
-            hint="They type it once on each phone. Your page stays hidden from Google either way."
-            checked={form.password}
-            onChange={(v) => set({ password: v })}
-          />
-          {form.password && (
-            <TextField
-              label="The password"
-              value={form.newPassword}
-              placeholder={e.hasPassword ? 'A password is set. Type a new one to change it.' : 'marigold'}
-              hint="Send it with your invitation, for example “Password: marigold”. Change it any time."
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              maxLength={40}
-              onChange={(ev) => set({ newPassword: ev.target.value })}
-            />
+          {!e.limits.passwordPage && !e.hasPassword ? (
+            <>
+              <p className="small muted">A password page comes with Plus and Pro.</p>
+              <a className="btn btn-secondary" href="/pricing">
+                See plans
+              </a>
+            </>
+          ) : (
+            <>
+              <Toggle
+                label="Ask guests for a password"
+                hint="They type it once on each phone. Your page stays hidden from Google either way."
+                checked={form.password}
+                onChange={(v) => set({ password: v })}
+              />
+              {form.password && (
+                <TextField
+                  label="The password"
+                  value={form.newPassword}
+                  placeholder={e.hasPassword ? 'A password is set. Type a new one to change it.' : 'marigold'}
+                  hint="Send it with your invitation, for example “Password: marigold”. Change it any time."
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  maxLength={40}
+                  onChange={(ev) => set({ newPassword: ev.target.value })}
+                />
+              )}
+            </>
           )}
         </section>
       )}

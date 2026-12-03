@@ -262,7 +262,11 @@ photo lists) and `GET /v1/internal/album/:eventId/zip?section=&part=` (a functio
 server serves `/_al/:eventId/data.json`, `/p/:photoId/<600.webp|1600.webp|full>`, `/f/<fce>.webp` and `/zip`,
 each behind the page password, and `full` and `zip` only when downloads are allowed.
 
-## Plan limits (enforced in `workers/api/src/entitlements.ts`)
+## Plan limits
+
+One table, `PLAN_LIMITS` in `packages/content/src/limits.ts`. The API reads it only through `limitsFor(db, workspaceId)`
+in `workers/api/src/entitlements.ts` (built 3 Dec 2026). A plan or an account we do not know is Free. A page's
+view carries `limits` (functions, password page) so the account can show a lock; the server still checks.
 
 | Limit | Free | Plus | Pro |
 | --- | --- | --- | --- |
@@ -276,5 +280,9 @@ each behind the page password, and `full` and `zip` only when downloads are allo
 | Badge | shown | hidden | hidden |
 | Password page | no | yes | yes |
 | Co-editors | 0 | 1 | 5 |
+| Photo album after the wedding | no | no | yes |
+
+Functions are counted when a page goes live or is published again (a draft may hold more). A password set
+earlier keeps working and can always be removed. Music is on every plan.
 
 In phase 1 (free beta) every workspace is on `free` with limits relaxed by a feature flag `beta_unlimited`.
