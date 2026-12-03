@@ -199,8 +199,9 @@ the payment section make last"). Ten parts, in order:
      Step 1 is done (3 Dec 2026, plan `2026-12-03-plan-limits.md`): one table of limits
      (`packages/content/src/limits.ts`), one helper every API route asks (`workers/api/src/entitlements.ts`),
      and two limits that were promised but not checked: Free's 2 functions (at go-live and publish) and the
-     password page (Plus and Pro). The beta switch still lifts them all. Next: the payments plan (checkout,
-     auto-renew, plan and billing, admin payments and coupons); it needs Linksmyevent's own Razorpay test keys.
+     password page (Plus and Pro). The beta switch still lifts them all. The payments plan is written
+     (`docs/superpowers/plans/2026-12-03-payments.md`, 3 Dec 2026): it waits for the owner to read its
+     "Calls made" list, and its real-payment steps need Linksmyevent's own Razorpay test keys.
    - F. Legal, real words and numbers, production launch.
    **Security review, 3 Dec 2026:** nothing serious found. Fixed the same day: a taken-down page could be put
    back through unpublish; design files could run script on the website's address; failed database queries put

@@ -243,6 +243,7 @@ other accounts; guest pages stay within their weight budget.
    on the server: live pages, replies (Free 50), Free's 30 days open, Plus designs, own domain, password page,
    helpers, photo spots, the Pro album (10 GB), music. Each limit has a test. The Built-for-you add-on is paid
    for at checkout like a plan.
+   Steps 2 to 5 have a step plan: `2026-12-03-payments.md`.
 2. **Razorpay checkout, yearly** (2.2): hosted checkout, webhooks, GST invoices. The admin offer and **coupons**
    (AdminCoupons, 3.13) apply at checkout.
 3. **Monthly plans with auto-renew** (2.3).
