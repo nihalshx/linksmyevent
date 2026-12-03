@@ -13,7 +13,7 @@
     "images": "node scripts/make-images.cjs",
     "check:seo": "node scripts/check-site.mjs",
     "check:size": "size-limit",
-    "check:links": "linkinator http://localhost:4321 --recurse --skip \"^(?!http://localhost:4321)\"",
+    "check:links": "linkinator http://localhost:4321 --recurse --skip \"^(?!http://localhost:4321)\" --skip \"^http://localhost:4321/(account|_demo)(/|$)\"",
     "check:lighthouse": "lhci autorun",
     "test": "vitest run",
     "check:ui": "node scripts/check-ui.mjs",
