@@ -260,8 +260,9 @@ Invoices are correct. A refund from admin works.
    - ~~a password page must also guard replies, wishes, photos (`/_m`), the song, the calendar file and the
      album~~ (done 3 Dec 2026: the page server checks the password cookie on each, and the API takes replies and
      wishes for a password page only from the page server);
-   - refuse design uploads whose SVGs carry script, and serve `/_t` and `/_demo` only from page addresses, never
-     from the address the account lives on;
+   - ~~refuse design uploads whose SVGs carry script, and keep design files apart from the address the account
+     lives on~~ (done 3 Dec 2026: an SVG with script stops the upload; live samples (`/_demo`) run boxed in, as
+     a stranger to the address, and a design's own files were already served that way);
    - the helper invite email: no free text from the inviter, and words that say a helper sees every page of the
      account;
    - the 2-step wrong-code counter (two tries at once can count as one);

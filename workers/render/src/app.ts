@@ -85,6 +85,10 @@ const html = (body: string, status: number, extra: Record<string, string> = {}) 
   })
 
 /** A guest who typed the page password keeps a cookie for 180 days (until the password changes). */
+/** What a boxed-in sample may still do: run its script, open links and the calendar file, send its (pretend) form. */
+const DEMO_SANDBOX =
+  'sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation allow-downloads allow-modals'
+
 const PASS_SECONDS = 180 * 24 * 3600
 
 /** What a paused page answers to a reply or a wish (Free's 30 days are over). */
@@ -221,7 +225,16 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     })
     // A version in review (admin's private link) is never kept in any cache.
     const cache = link.has('version') ? 'no-store' : 'public, max-age=3600'
-    return new Response(body, { headers: { ...eventPageHeaders(), 'Cache-Control': cache } })
+    const headers = eventPageHeaders()
+    return new Response(body, {
+      headers: {
+        ...headers,
+        // A sample is a design team upload shown on the address the website and the account share. Its
+        // script runs boxed in: it is a stranger to that address (no cookies, no reading the account).
+        'Content-Security-Policy': `${headers['Content-Security-Policy']}; ${DEMO_SANDBOX}`,
+        'Cache-Control': cache,
+      },
+    })
   })
 
   app.get('/_demo/:id/ics/:file', async (c) => {
@@ -276,6 +289,7 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
         'Content-Type': 'text/javascript',
         'Cache-Control': ONE_YEAR,
         'X-Content-Type-Options': 'nosniff',
+        'Access-Control-Allow-Origin': '*',
       })
     }
     const asset = bundle.assets[path]
@@ -288,6 +302,8 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
       'Cache-Control': ONE_YEAR,
       'X-Content-Type-Options': 'nosniff',
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+      // Public files: a boxed-in sample page (a stranger to this address) loads its fonts from here.
+      'Access-Control-Allow-Origin': '*',
     })
   })
 

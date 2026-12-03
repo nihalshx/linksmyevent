@@ -73,6 +73,14 @@ describe('sample pages for the website (Try it live)', () => {
     expect(asked).toContain('/v1/public/designs/starter')
   })
 
+  it('runs the design apart from the website and the account that share its address', async () => {
+    const res = await app.request('https://linksmyevent.com/_demo/starter', {}, env)
+    const csp = res.headers.get('content-security-policy') ?? ''
+    // Scripts run, but as a stranger: no cookies of the account, no reading its pages.
+    expect(csp).toMatch(/(^|; )sandbox allow-scripts /)
+    expect(csp).not.toContain('allow-same-origin')
+  })
+
   it('shows a version in review through a private link from admin, never cached', async () => {
     const res = await app.request(
       'https://linksmyevent.com/_demo/starter?version=0.2.0&exp=1&sig=good',
