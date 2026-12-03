@@ -20,3 +20,13 @@ export function freeUntil(startedAt: string | Date): string {
 export function freeDaysLeft(until: string, now: Date = new Date()): number {
   return Math.max(0, Math.ceil((new Date(until).getTime() - now.getTime()) / DAY_MS))
 }
+
+/** The Pro photo album (owner, 3 Dec 2026): 10 GB per page, counting everything stored for it. */
+export const ALBUM_BYTES = 10 * 1024 ** 3
+/** No album holds more photos than this, whatever their size. */
+export const ALBUM_MAX_PHOTOS = 5000
+/** One full-size photo. */
+export const ALBUM_MAX_FILE = 30 * 1024 * 1024
+/** A download is cut into ZIP files no larger than this, so each one can be made and opened anywhere. */
+export const ALBUM_ZIP_PHOTOS = 300
+export const ALBUM_ZIP_BYTES = 1024 ** 3

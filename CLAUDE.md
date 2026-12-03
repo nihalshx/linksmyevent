@@ -80,7 +80,7 @@ docs/          These documents
 ## Coding conventions
 
 - TypeScript strict everywhere. Zod for every input at API boundaries.
-- IDs: `nanoid` strings with prefixes (`evt_`, `fn_`, `gst_`, `rsv_`, `usr_`, `wsp_`, `tpl_`, `med_`, `bld_`).
+- IDs: `nanoid` strings with prefixes (`evt_`, `fn_`, `gst_`, `rsv_`, `usr_`, `wsp_`, `tpl_`, `med_`, `bld_`, `aph_`, `fce_`).
 - Dates: store ISO strings in UTC plus the event's IANA time zone (default `Asia/Kolkata`); show in local time.
 - Money: integers in paise.
 - API errors: `{ error: { code, message } }` with correct HTTP status.

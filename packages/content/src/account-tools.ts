@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { DEFAULT_LOOK, defaultTitle } from './defaults'
 import { newId } from './ids'
 import { musicOf, saveTheDateOf, thankYouOf, wishesOn, type PageSettings } from './page-settings'
+import { photoAlbumOf } from './photo-album'
 import { OCCASIONS, type EventContent, type Occasion } from './schema'
 
 /**
@@ -21,12 +22,13 @@ export function pageSettingsOf(c: EventContent): Required<PageSettings> {
     thankYou: thankYouOf(c),
     music: musicOf(c),
     wishes: wishesOn(c),
+    photoAlbum: photoAlbumOf(c),
   }
 }
 
 /**
  * A copy for a new page: the same words and functions (with new ids), for another occasion. A copy starts
- * plain: no save-the-date, no thank-you page, and not the couple's own song (it belongs to the old page).
+ * plain: no save-the-date, no thank-you page, no photo album, and not the couple's own song (it belongs to the old page).
  */
 export function copyContent(
   c: EventContent,
@@ -38,6 +40,7 @@ export function copyContent(
   copy.functions = copy.functions.map((f) => ({ ...f, id: newId('fn') }))
   delete copy.saveTheDate
   delete copy.thankYou
+  delete copy.photoAlbum
   if (musicOf(c).song?.kind !== 'library') delete copy.music
   if (!opts.keepDesign) copy.look = { ...DEFAULT_LOOK[opts.occasion] }
   if (!opts.photos) {

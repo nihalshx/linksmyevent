@@ -155,6 +155,19 @@ export type SaveTheDate = z.infer<typeof SaveTheDateSchema>
 export const ThankYouSchema = z.object({ on: z.boolean() })
 export type ThankYou = z.infer<typeof ThankYouSchema>
 
+/**
+ * The Pro photo album (Part 8d): its switches only. The photos themselves are not in the content (an album
+ * holds thousands); they have their own table. `on` means the page link opens the album.
+ */
+export const PhotoAlbumSchema = z.object({
+  on: z.boolean(),
+  /** "Find yourself by face": off unless the couple turns it on. */
+  faces: z.boolean(),
+  /** The album photo on the cover; the first photo when missing. */
+  cover: prefixedId('aph').optional(),
+})
+export type PhotoAlbum = z.infer<typeof PhotoAlbumSchema>
+
 /** A song file id: the couple's own upload (sng_) or one from our library (med_). Never a path. */
 export const SongSchema = z.object({
   kind: z.enum(['own', 'library']),
@@ -264,6 +277,8 @@ export const EventContentSchema = z
     /** Missing on pages made before Part 8: read them with thankYouOf() and musicOf(). */
     thankYou: ThankYouSchema.optional(),
     music: MusicSchema.optional(),
+    /** Missing on pages without a photo album: read it with photoAlbumOf(). */
+    photoAlbum: PhotoAlbumSchema.optional(),
   })
   .superRefine((content, ctx) => {
     const married = content.people.marriedYear

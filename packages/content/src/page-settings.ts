@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import {
   MusicSchema,
+  PhotoAlbumSchema,
   SaveTheDateSchema,
   ThankYouSchema,
   type EventContent,
@@ -12,7 +13,7 @@ import {
 /**
  * Page settings (build roadmap Part 5, board AccountSettings): what guests can do with photos, the
  * "Bigger text" button, "Let Google show my page", the save-the-date, and (Part 8) the thank-you page, the
- * song and wishes. They change a live page at once, without publishing other edits; the page password is set
+ * song and wishes, and (Part 8d) the photo album's switches. They change a live page at once, without publishing other edits; the page password is set
  * separately and stored hashed, never in content.
  */
 
@@ -49,6 +50,7 @@ export const PageSettingsSchema = z
     thankYou: ThankYouSchema,
     music: MusicSchema,
     wishes: z.boolean(),
+    photoAlbum: PhotoAlbumSchema,
   })
   .partial()
   .strict()
@@ -72,6 +74,7 @@ export function applyPageSettings(content: EventContent, s: PageSettings): Event
     ...(s.saveTheDate ? { saveTheDate: s.saveTheDate } : {}),
     ...(s.thankYou ? { thankYou: s.thankYou } : {}),
     ...(s.music ? { music: s.music } : {}),
+    ...(s.photoAlbum ? { photoAlbum: s.photoAlbum } : {}),
   }
 }
 
