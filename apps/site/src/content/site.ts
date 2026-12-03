@@ -3,6 +3,7 @@
  * Shaped like `site_settings.data` so the source can move to KV without touching pages.
  * Layout, CSS and animations stay in code (golden rule 10).
  */
+import { BUILD_PRICE_PAISE, PLAN_PRICES } from '@linksmyevent/content'
 
 export const site = {
   brand: {
@@ -227,8 +228,8 @@ export const site = {
     heading: 'Start free. Upgrade when you need more.',
     sub: 'Every plan includes the invitation, functions, maps, countdown and replies. No card needed to start.',
     billing: { label: 'Billing', monthly: 'Monthly', yearly: 'Yearly', yearlyTag: '2 months free' },
-    /** False while the prices below are samples. Production deploys refuse to run until this is true. */
-    pricesFinal: false,
+    /** True: every price here is the owner's real one (3 Dec 2026). Production deploys refuse to run while false. */
+    pricesFinal: true,
     perMonth: 'a month',
     perYear: 'a year',
     forever: 'forever',
@@ -248,8 +249,8 @@ export const site = {
         name: 'Plus',
         who: 'For most weddings',
         badge: 'Best for weddings',
-        monthlyPaise: 39900,
-        yearlyPaise: 400000,
+        monthlyPaise: PLAN_PRICES.plus.monthly,
+        yearlyPaise: PLAN_PRICES.plus.yearly,
         cta: 'Choose Plus',
         items: [
           '3 live pages',
@@ -263,19 +264,19 @@ export const site = {
         id: 'pro',
         name: 'Pro',
         who: 'For big families and many events',
-        monthlyPaise: 49900,
-        yearlyPaise: 500000,
+        monthlyPaise: PLAN_PRICES.pro.monthly,
+        yearlyPaise: PLAN_PRICES.pro.yearly,
         cta: 'Choose Pro',
         items: ['10 live pages', 'Everything in Plus', '5 helpers'],
       },
     ],
     note: 'Prices in Indian rupees. Pay with UPI, card or net banking. Cancel any time; your page stays as a memory.',
-    /** Built for you (build roadmap Part 8d). The price is a sample like the plans' prices: see pricesFinal. */
+    /** Built for you (build roadmap Part 8d). The owner's real price (3 Dec 2026). */
     addOn: {
       label: 'Add-on, any plan',
       title: 'Built for you: our team makes your page',
       text: 'Busy with the wedding? Send us your details and photos. We set up every function, you check it and ask for changes, then you share your link.',
-      pricePaise: 149900,
+      pricePaise: BUILD_PRICE_PAISE,
       per: 'once, on top of your plan',
       steps: [
         { title: 'Send your details', text: 'Names, functions with dates and places, and your photos.' },

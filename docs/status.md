@@ -221,8 +221,8 @@ and "Coming soon". Remove it at launch (`docs/07-launch.md`, "Coming-soon page o
 ## Waiting on the owner
 
 - ~~Real plan prices~~ (owner, 3 Dec 2026): Plus ₹399 a month or ₹4,000 a year, Pro ₹499 a month or ₹5,000 a
-  year, in `apps/site/src/content/site.ts`. Still a sample: the Built-for-you price (₹1,499), so `pricesFinal`
-  stays off and production deploys stay stopped. The free plan keeps the name Free (owner, 3 Dec 2026).
+  year, in `apps/site/src/content/site.ts`. Built for you is ₹1,499 (owner, 3 Dec 2026), so every price is real and
+  `pricesFinal` is on. Production still deploys only from a `v*` tag, on the owner's go-ahead. The free plan keeps the name Free (owner, 3 Dec 2026).
 - Razorpay: the account connected to Claude on 3 Dec 2026 belongs to another shop (homenhue.com) and is **not**
   for Linksmyevent (owner, 3 Dec 2026): never read from it or write to it. Linksmyevent needs its own Razorpay
   account, with test keys first.
@@ -234,7 +234,8 @@ and "Coming soon". Remove it at launch (`docs/07-launch.md`, "Coming-soon page o
 - The Resend plan: emails about replies add one summary a day per live page with replies (Part 8); the free plan's
   100 a day may be too few (`docs/07-launch.md` M).
 - Licence for the phone photos used on the website.
-- Razorpay KYC and GSTIN; lawyer review of the legal pages.
+- Razorpay KYC on Linksmyevent's own account; lawyer review of the legal pages. The owner has no GST
+  registration (3 Dec 2026): couples get a plain receipt and no GST is shown or charged.
 - The sign-up hand pattern choice (canvas board "Sign-up hand: pick a pattern").
 - A staff account in admin for nihalshx@gmail.com.
 - Merge to staging and production: the owner merges, after the whole product is complete.

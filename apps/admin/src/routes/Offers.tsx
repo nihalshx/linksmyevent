@@ -1,4 +1,4 @@
-import { offerPricePaise, type Offer } from '@linksmyevent/content'
+import { PLAN_PRICES, offerPricePaise, type Offer } from '@linksmyevent/content'
 import { ErrorState, Loading, TextArea, TextField, useToast } from '@linksmyevent/ui'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -6,8 +6,8 @@ import { Confirm } from '../components/Confirm'
 import { api, ApiError } from '../lib/api'
 import { useOffers, useSiteMedia } from '../lib/website'
 
-/** Yearly prices the website shows (owner, 3 Dec 2026). Part 9 moves them to one shared place. */
-const PRICES = { plus: 400000, pro: 500000 }
+/** Yearly prices, from the one shared place (`packages/content/src/prices.ts`). */
+const PRICES = { plus: PLAN_PRICES.plus.yearly, pro: PLAN_PRICES.pro.yearly }
 const IST = 5.5 * 3_600_000
 const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN')}`
 /** A UTC ISO time as the value of a datetime-local box, in India time. */
