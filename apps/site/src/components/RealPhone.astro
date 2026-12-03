@@ -6,6 +6,7 @@
  */
 import { phones, SCREEN, type PhoneKind } from '../content/phones'
 
+import smallInline from '../assets/phone-front-420.webp?inline'
 interface Props {
   kind: PhoneKind
   /** Default width in px; a parent can override it with the CSS variable --phone-w (unitless). */
@@ -31,6 +32,10 @@ const {
   class: cls,
 } = Astro.props
 const f = phones[kind]
+// The first design card's phone is the biggest picture on the designs page. A lighter copy of the photo (420 px
+// wide instead of 790) is written into the page itself, so it shows with the first paint and not after one more
+// download; that keeps the page inside its speed budget. Every other phone loads the shared photo as before.
+const inline = kind === 'front' && priority && width <= 140 ? smallInline : null
 const a11y = interactive
   ? {}
   : label
@@ -70,7 +75,7 @@ const a11y = interactive
     </div>
   </div>
   <img
-    src={f.src}
+    src={inline ?? f.src}
     alt=""
     width={f.w}
     height={f.h}
