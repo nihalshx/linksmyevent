@@ -70,6 +70,12 @@ describe('inviting', () => {
   })
 
   it('emails a join link, and never shows or keeps the token itself', async () => {
+    const me = (await api.db.select().from(schema.users).all()).find((u) => u.email === 'anu@example.com')!
+    const names = { name: me.name, title: (await api.db.select().from(schema.events).all())[0]!.title }
+    const rename = (name: string | null) =>
+      api.d1.prepare("UPDATE users SET name = ? WHERE email = 'anu@example.com'").bind(name).run()
+    await rename('Your bank: open evil.example')
+    await api.db.update(schema.events).set({ title: 'Win a prize at evil.example' })
     const res = await owner.post(helpers(), { email: ' Amma@Example.com ', role: 'viewer' })
     const { invite } = await json(res)
     expect(invite).toEqual({
@@ -80,8 +86,14 @@ describe('inviting', () => {
     })
     const mail = api.outbox.at(-1)!
     expect(mail.to).toBe('amma@example.com')
-    expect(mail.subject).toContain('asked you to help with')
+    expect(mail.subject).toBe('You are asked to help with a page on Linksmyevent')
     expect(mail.text).toContain('see replies')
+    // Only the sender's sign-in address names them: nothing they typed (their name, the page's title) is in it.
+    expect(`${mail.subject} ${mail.text} ${mail.html}`).not.toContain('evil.example')
+    expect(mail.text).toContain('anu@example.com would like your help')
+    expect(mail.text).toContain('every page in their account')
+    await rename(names.name)
+    await api.db.update(schema.events).set({ title: names.title })
     const token = tokenFor('amma@example.com')
     expect(token.length).toBeGreaterThanOrEqual(40)
     const list = await owner.get(helpers())

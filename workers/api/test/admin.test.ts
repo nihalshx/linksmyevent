@@ -203,6 +203,32 @@ describe('admin panel', () => {
     expect((await third.post('/v1/admin/2fa/verify', { code: '111111' })).status).toBe(429)
   })
 
+  it('counts wrong codes sent at the same moment one by one', async () => {
+    const reset = async () => {
+      await api.d1
+        .prepare("UPDATE staff SET code_fails = 0, code_fails_at = NULL WHERE id = 'stf_admin00001'")
+        .run()
+    }
+    await reset()
+    const fourth = await api.signIn('admin@linksmyevent.com', ADMIN)
+    const all = await Promise.all(
+      Array.from({ length: 10 }, () => fourth.post('/v1/admin/2fa/verify', { code: '000000' })),
+    )
+    const statuses = all.map((r) => r.status).sort()
+    expect(statuses.filter((s) => s === 400)).toHaveLength(5)
+    expect(statuses.filter((s) => s === 429)).toHaveLength(5)
+    // A right code is refused too while locked, and works again after the 15 minutes.
+    await api.d1.prepare("UPDATE staff SET totp_last_step = NULL WHERE id = 'stf_admin00001'").run()
+    const good = await code()
+    expect((await fourth.post('/v1/admin/2fa/verify', { code: good })).status).toBe(429)
+    await api.d1
+      .prepare("UPDATE staff SET code_fails_at = ? WHERE id = 'stf_admin00001'")
+      .bind(new Date(Date.now() - 16 * 60_000).toISOString())
+      .run()
+    expect((await fourth.post('/v1/admin/2fa/verify', { code: good })).status).toBe(200)
+    await reset()
+  })
+
   it('shows the overview numbers', async () => {
     const data = await json(await admin.get('/v1/admin/overview'))
     expect(data.stats).toMatchObject({ users: 2, liveEvents: 1, openReports: 0 })

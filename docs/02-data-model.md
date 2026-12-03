@@ -138,7 +138,7 @@ When a couple saves `mapsUrl`, the API:
 ### Admin and safety
 | Table | Columns |
 | --- | --- |
-| `staff` | id, userId, role (`super_admin`/`support`/`designer`/`lead_reviewer`/`moderator`/`finance`), twoFactorEnabled, removedAt, createdAt |
+| `staff` | id, userId, role (`super_admin`/`support`/`designer`/`lead_reviewer`/`moderator`/`finance`), twoFactorEnabled, codeFails and codeFailsAt (wrong 2-step codes: 5 in 15 minutes lock the next tries), removedAt, createdAt |
 | `reports` | id, eventId, reason, details, reporterIpHash, status (`open`/`actioned`/`dismissed`), handledBy, createdAt |
 | `audit_log` | id, staffId, action, targetType, targetId, details (JSON), ip, createdAt |
 | `feature_flags` (phase 2) | key, enabled, rules (JSON) |

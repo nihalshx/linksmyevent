@@ -416,6 +416,9 @@ export const staff = sqliteTable('staff', {
   totpSecret: text('totp_secret'),
   /** Last accepted 30-second step, so a code can't be used twice. */
   totpLastStep: integer('totp_last_step'),
+  /** Wrong 2-step codes in the 15 minutes from `codeFailsAt`; at 5 no code is taken until they pass. */
+  codeFails: integer('code_fails').notNull().default(0),
+  codeFailsAt: isoTime('code_fails_at'),
   /** Removed from the team (build roadmap Part 8): the row stays for the audit log, access ends. */
   removedAt: isoTime('removed_at'),
   createdAt: createdAt(),

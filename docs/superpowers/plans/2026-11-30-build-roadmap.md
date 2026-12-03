@@ -263,9 +263,10 @@ Invoices are correct. A refund from admin works.
    - ~~refuse design uploads whose SVGs carry script, and keep design files apart from the address the account
      lives on~~ (done 3 Dec 2026: an SVG with script stops the upload; live samples (`/_demo`) run boxed in, as
      a stranger to the address, and a design's own files were already served that way);
-   - the helper invite email: no free text from the inviter, and words that say a helper sees every page of the
-     account;
-   - the 2-step wrong-code counter (two tries at once can count as one);
+   - ~~the helper invite email: no free text from the inviter, and words that say a helper sees every page of
+     the account~~ (done 3 Dec 2026: it names the sender by their sign-in address only);
+   - ~~the 2-step wrong-code counter (two tries at once can count as one)~~ (done 3 Dec 2026: counted in the
+     database before the code is looked at; migration `0023_staff_code_fails`);
    - small things from the review of the Pro album (3 Dec 2026): album photo addresses still answer after Pro
      ends (the page itself goes back to the invitation); a couple who is no longer on Pro cannot switch the album
      off themselves; a person's small face picture stays when the photo it was cut from is deleted but they are in

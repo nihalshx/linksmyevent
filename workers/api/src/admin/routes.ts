@@ -3,6 +3,8 @@ import { DAY_PATTERN, isPageRule, OCCASIONS, PAGE_RULES, type EventContent } fro
 import {
   REPORT_REASONS,
   closeReports,
+  claimCodeTry,
+  clearCodeTries,
   createDb,
   eventMedia,
   feedbackRatings,
@@ -111,7 +113,6 @@ const can = (role: Role, action: Permission) => PERMISSIONS[action]?.includes(ro
 
 const VERIFIED_TTL = 12 * 60 * 60 // a staff 2-step check lasts 12 hours
 const verifiedKey = (sessionId: string) => `staff2fa:${sessionId}`
-const failKey = (staffId: string) => `staff2fa-fail:${staffId}`
 const staffKey = (env: Env) => env.STAFF_SECRET_KEY || env.BETTER_AUTH_SECRET
 const accessConfigured = (env: Env) =>
   Boolean(env.ACCESS_TEAM_DOMAIN && env.ACCESS_AUD && !env.ACCESS_TEAM_DOMAIN.startsWith('REPLACE'))
@@ -247,14 +248,13 @@ export function registerAdminRoutes(
         enabling ? '2-step login is already set up.' : 'Set up 2-step login first.',
       )
     }
-    const fails = Number((await c.env.KV.get(failKey(staff.id))) ?? 0)
-    if (fails >= 5)
+    // Every try is counted first, in the database, so many tries at once cannot slip past the limit.
+    if (!(await claimCodeTry(db, staff.id)))
       return apiError(c, 429, 'too_many', 'Too many wrong codes. Wait 15 minutes and try again.')
     const secret = staff.totpSecret ? await open(staffKey(c.env), staff.totpSecret) : null
     const code = String((await body<{ code: string }>(c)).code ?? '')
     const step = secret ? await verifyTotp(secret, code, staff.totpLastStep) : null
     if (step === null) {
-      await c.env.KV.put(failKey(staff.id), String(fails + 1), { expirationTtl: 900 })
       return apiError(
         c,
         400,
@@ -264,7 +264,7 @@ export function registerAdminRoutes(
     }
     if (enabling) await setStaffTotp(db, staff.id, staff.totpSecret, true)
     await setStaffLastStep(db, staff.id, step)
-    await c.env.KV.delete(failKey(staff.id))
+    await clearCodeTries(db, staff.id)
     await c.env.KV.put(verifiedKey(c.get('sessionId')), '1', { expirationTtl: VERIFIED_TTL })
     if (enabling) await audit(c, 'staff.two_step_enabled', 'staff', staff.id)
     return c.json({ ok: true })

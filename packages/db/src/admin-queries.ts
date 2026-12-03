@@ -395,6 +395,33 @@ export async function setStaffTotp(db: DB, staffId: string, sealedSecret: string
     .where(eq(schema.staff.id, staffId))
 }
 
+/** How many wrong 2-step codes lock a staff member out, and for how long. */
+export const CODE_TRIES = 5
+export const CODE_LOCK_MS = 15 * 60 * 1000
+
+/**
+ * Take one try at a 2-step code. Each try is counted before the code is looked at, in one statement, so tries
+ * sent at the same moment cannot share a count. False when the 5 tries of these 15 minutes are used up.
+ */
+export async function claimCodeTry(db: DB, staffId: string, now = new Date()): Promise<boolean> {
+  const at = now.toISOString()
+  const old = new Date(now.getTime() - CODE_LOCK_MS).toISOString()
+  const rows = await db.all<{ id: string }>(
+    sql`update staff set
+          code_fails = case when code_fails_at is null or code_fails_at < ${old} then 1 else code_fails + 1 end,
+          code_fails_at = case when code_fails_at is null or code_fails_at < ${old} then ${at} else code_fails_at end
+        where id = ${staffId}
+          and (code_fails_at is null or code_fails_at < ${old} or code_fails < ${CODE_TRIES})
+        returning id`,
+  )
+  return rows.length > 0
+}
+
+/** The right code: the count starts again. */
+export async function clearCodeTries(db: DB, staffId: string) {
+  await db.update(schema.staff).set({ codeFails: 0, codeFailsAt: null }).where(eq(schema.staff.id, staffId))
+}
+
 export async function setStaffLastStep(db: DB, staffId: string, step: number) {
   await db.update(schema.staff).set({ totpLastStep: step }).where(eq(schema.staff.id, staffId))
 }

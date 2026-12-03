@@ -51,7 +51,7 @@ const sync = async () => {
 }
 const reply = (id = eventId) =>
   api.app.request(
-    `http://localhost:8787/v1/public/events/${id}/rsvp`,
+    `https://api.internal/v1/public/events/${id}/rsvp`,
     {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -61,7 +61,7 @@ const reply = (id = eventId) =>
   )
 const wish = (id = eventId) =>
   api.app.request(
-    `http://localhost:8787/v1/public/events/${id}/wishes`,
+    `https://api.internal/v1/public/events/${id}/wishes`,
     {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

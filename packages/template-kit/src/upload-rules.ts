@@ -40,7 +40,7 @@ const SVG_SCRIPT = /<\s*(script|foreignObject|iframe|embed|object)\b|\son[a-z]+\
 export function svgWithScript(bundle: TemplateBundle): string | null {
   for (const [path, asset] of Object.entries(bundle.assets)) {
     if (asset.mime !== 'image/svg+xml' && !path.toLowerCase().endsWith('.svg')) continue
-    let text = ''
+    let text: string
     try {
       text = atob(asset.base64)
     } catch {

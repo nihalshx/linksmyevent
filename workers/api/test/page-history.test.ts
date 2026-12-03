@@ -91,7 +91,7 @@ describe('page history', () => {
     ).toBe(200)
     await owner.post(`/v1/events/${eventId}/guests`, { name: 'Lakshmi', phone: '+919900000001' })
     const res = await api.app.request(
-      `http://api/v1/public/events/${eventId}/rsvp`,
+      `https://api.internal/v1/public/events/${eventId}/rsvp`,
       {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.5' },

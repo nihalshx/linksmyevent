@@ -103,16 +103,13 @@ export function registerHelperRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEma
   async function send(
     c: Context<AppEnv>,
     invite: { email: string; role: 'editor' | 'viewer' },
-    title: string,
     token: string,
   ) {
-    const user = c.get('user')
     await sendEmail(
       c.env,
       helperInviteEmail(
         invite.email,
-        user.name?.trim() || user.email,
-        title,
+        c.get('user').email,
         invite.role,
         accountLink(c.env, `/join?t=${token}`),
       ),
@@ -170,7 +167,7 @@ export function registerHelperRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEma
         return apiError(c, 429, 'too_soon', 'We just sent it. Try again in a minute.')
       if (!(await claimSend(c, ws, now))) return tooMany(c)
       await refreshInvite(db, pending.id, { tokenHash, sentAt: now, expiresAt, role, eventId: row.event.id })
-      await send(c, { email, role }, row.event.title, token)
+      await send(c, { email, role }, token)
       return c.json({ invite: inviteView({ ...pending, role, sentAt: now }) }, 201)
     }
     const cap = limit === -1 ? BETA_HELPER_CAP : limit
@@ -196,7 +193,7 @@ export function registerHelperRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEma
       expiresAt,
     })
     try {
-      await send(c, invite, row.event.title, token)
+      await send(c, invite, token)
     } catch (error) {
       await deleteInvite(db, invite.id)
       Sentry.captureException(error)
@@ -223,7 +220,7 @@ export function registerHelperRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEma
       sentAt: now,
       expiresAt: new Date(now.getTime() + INVITE_DAYS * DAY),
     })
-    await send(c, invite, row.event.title, token)
+    await send(c, invite, token)
     return c.json({ invite: inviteView({ ...invite, sentAt: now }) })
   })
 

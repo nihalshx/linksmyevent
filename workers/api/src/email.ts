@@ -150,22 +150,25 @@ export function domainLiveEmail(to: string, hostname: string, title: string): Em
 /** A helper's invite (build roadmap Part 6). The link works once, for this email, for 14 days. */
 export function helperInviteEmail(
   to: string,
-  inviterName: string,
-  title: string,
+  inviterEmail: string,
   role: 'editor' | 'viewer',
   link: string,
 ): Email {
   const can =
     role === 'editor'
-      ? 'You’ll be able to change the page: words, functions, photos and guests.'
+      ? 'You’ll be able to change their pages: words, functions, photos and guests.'
       : 'You’ll be able to see replies and the headcount. You won’t be able to change anything.'
+  // Only the sender's sign-in address names them. Nothing they typed (a name, a page title) goes in, so this
+  // email can't be made to carry someone's own message to a stranger.
   return noteEmail(
     to,
-    `${inviterName} asked you to help with ${title}`,
+    'You are asked to help with a page on Linksmyevent',
     [
-      `${inviterName} would like your help with their page “${title}” on Linksmyevent.`,
+      `${inviterEmail} would like your help with their page on Linksmyevent.`,
       can,
+      'As a helper you see every page in their account.',
       'Tap the button and sign in with this email address. The link works for 14 days.',
+      'If you don’t know this person, you can ignore this email.',
     ],
     [{ label: 'Join as a helper', url: link }],
   )
