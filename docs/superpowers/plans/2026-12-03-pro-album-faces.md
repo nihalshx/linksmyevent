@@ -66,8 +66,8 @@ export function zipParts<T extends { bytes: number }>(photos: T[]): T[][] // spl
 export function stripLocation(jpeg: Uint8Array): Uint8Array // empties the GPS part of EXIF; other bytes untouched; non-JPEG returned as is
 ```
 
-- [ ] Tests first: defaults; `albumCanPublish` is false on the day and true the day after (Asia/Kolkata); sections follow function order and end with "More photos"; `zipParts` splits 650 small photos into 300/300/50 and splits by bytes; `stripLocation` on a hand-built JPEG with a GPS IFD leaves no GPS entries, keeps orientation, and returns a WebP or a JPEG without EXIF unchanged; `applyPageSettings({photoAlbum})`; `copyContent` drops it.
-- [ ] Implement, `pnpm --filter @linksmyevent/content test`, commit `feat(content): the photo album's switches and limits`.
+- [x] Tests first: defaults; `albumCanPublish` is false on the day and true the day after (Asia/Kolkata); sections follow function order and end with "More photos"; `zipParts` splits 650 small photos into 300/300/50 and splits by bytes; `stripLocation` on a hand-built JPEG with a GPS IFD leaves no GPS entries, keeps orientation, and returns a WebP or a JPEG without EXIF unchanged; `applyPageSettings({photoAlbum})`; `copyContent` drops it.
+- [x] Implement, `pnpm --filter @linksmyevent/content test`, commit `feat(content): the photo album's switches and limits`.
 
 ### Task 2: Album storage and the couple's album API
 
@@ -82,11 +82,11 @@ export function stripLocation(jpeg: Uint8Array): Uint8Array // empties the GPS p
 - `GET /v1/events/:id/album/photos?section=<fn id|none>&after=<id>` (viewer) → 200 per page `{ photos: [{ id, w, h, fn }], next }`
 - `POST /v1/events/:id/album/photos` (multipart `full`, `w600`, `w1600`, `width`, `height`, `fn`) → 201 `{ photo }`; 403 `limit_reached` past 10 GB or 5,000; 413 over 30 MB; 415 when the bytes are not JPEG/WebP; the full file is stored after `stripLocation`
 - `GET /v1/events/:id/album/photos/:photoId/:file` (`600.webp`, `1600.webp`, `full`) (viewer)
-- `DELETE /v1/events/:id/album/photos` body `{ ids: string[] }` (≤ 100) → files and rows removed
+- `POST /v1/events/:id/album/photos/delete` (built as a `POST`, not the `DELETE` first planned) body `{ ids: string[] }` (≤ 100) → files and rows removed
 - `PUT /v1/events/:id/settings` with `photoAlbum`: `on: true` needs Pro, `albumCanPublish` and a photo (409 `too_early` "You can publish the album after your day, 14 February 2027." / 400 `no_photos`); `cover` must be a photo of this album; `faces` needs Pro. A builder cannot change it.
 
-- [ ] Tests first (`album.test.ts`): upload, list by section, counts and bytes; not Pro with limits on → 403 on every route; over the byte limit → 403 and no row or file left (set a small limit through an env override `ALBUM_BYTES_TEST` read only in tests, or seed rows with large `bytes`); four uploads at once with room for one → one 201; delete removes R2 files; publish before the date → 409; after → the live snapshot's content has `photoAlbum.on`; switching back; another account's editor → 404; a GPS JPEG is stored without GPS.
-- [ ] Implement with the insert-then-rank pattern of `media.ts` for both limits. Commit `feat(api): the Pro album's storage`.
+- [x] Tests first (`album.test.ts`): upload, list by section, counts and bytes; not Pro with limits on → 403 on every route; over the byte limit → 403 and no row or file left (set a small limit through an env override `ALBUM_BYTES_TEST` read only in tests, or seed rows with large `bytes`); four uploads at once with room for one → one 201; delete removes R2 files; publish before the date → 409; after → the live snapshot's content has `photoAlbum.on`; switching back; another account's editor → 404; a GPS JPEG is stored without GPS.
+- [x] Implement with the insert-then-rank pattern of `media.ts` for both limits. Commit `feat(api): the Pro album's storage`.
 
 ### Task 3: The guest album page
 
@@ -112,9 +112,9 @@ GET /_al/:eventId/f/:faceId.webp     (Task 6)
 GET /_al/:eventId/zip?section=&part= (only when downloads are allowed)
 ```
 
-- [ ] Tests first: renderer (names, date, "View the photos", one section per function with at most 12 photos first and "See all N photos", no download controls when the switch is off, no face button without faces, everything escaped, the page under 150 KB with 2,000 photos in the data); page server (album wins over thank-you; off → the page; password page → every `/_al` address 404s without the cookie; taken down → 410/404; `full` 404s when downloads are off; internal route 404s on the public host).
-- [ ] Build per boards GuestAlbumPage and GuestAlbumDesk: cover, sticky toolbar ("Find yourself and others", Go to / tabs, Select, menu with Share, Download all, Favourites), masonry 2/4 columns, viewer with next and previous, hearts in `localStorage`, Select then Download, gentle motion that is off with `prefers-reduced-motion`.
-- [ ] Commit `feat: guests see the photo album at the page link`.
+- [x] Tests first: renderer (names, date, "View the photos", one section per function with at most 12 photos first and "See all N photos", no download controls when the switch is off, no face button without faces, everything escaped, the page under 150 KB with 2,000 photos in the data); page server (album wins over thank-you; off → the page; password page → every `/_al` address 404s without the cookie; taken down → 410/404; `full` 404s when downloads are off; internal route 404s on the public host).
+- [x] Build per boards GuestAlbumPage and GuestAlbumDesk: cover, sticky toolbar ("Find yourself and others", Go to / tabs, Select, menu with Share, Download all, Favourites), masonry 2/4 columns, viewer with next and previous, hearts in `localStorage`, Select then Download, gentle motion that is off with `prefers-reduced-motion`.
+- [x] Commit `feat: guests see the photo album at the page link`.
 
 ### Task 4: The album in the account
 
@@ -123,9 +123,9 @@ GET /_al/:eventId/zip?section=&part= (only when downloads are allowed)
 - Modify: `apps/app/src/routes/Photos.tsx` (album card; the old ZIP card goes), `components/AfterDay.tsx` ("Publish your photo album"), `components/PhotosDownload.tsx` (moves into Album as "Download the whole album"), `App` routes, `lib/role.ts` (builder cannot open the album), `styles/app.css`
 - Test: `e2e/album.mjs` + `e2e:album` script
 
-- [ ] Screens per boards AlbumBuilder, AlbumBuilderDesk, AfterDay: count and "6.8 GB of 10 GB" bar; sections with counts and "Add photos"; the section screen (grid, add many with progress, select and delete, "Use as the album cover"); "Guests can download photos"; Publish card with the link, "Publish album", "See it as a guest", then "Your link now opens the album." / "Open the album" / "Show the invitation again"; before the day "You can publish any time after your wedding day, 14 February 2027."; not Pro → a locked card with what the album is.
-- [ ] e2e: make a page whose day has passed, upload three photos into two functions, publish, the page link shows the album with both sections, switch back, the invitation returns; at 390 px and 1280 px.
-- [ ] Commit `feat(account): build and publish the photo album`.
+- [x] Screens per boards AlbumBuilder, AlbumBuilderDesk, AfterDay: count and "6.8 GB of 10 GB" bar; sections with counts and "Add photos"; the section screen (grid, add many with progress, select and delete, "Use as the album cover"); "Guests can download photos"; Publish card with the link, "Publish album", "See it as a guest", then "Your link now opens the album." / "Open the album" / "Show the invitation again"; before the day "You can publish any time after your wedding day, 14 February 2027."; not Pro → a locked card with what the album is.
+- [x] e2e: make a page whose day has passed, upload three photos into two functions, publish, the page link shows the album with both sections, switch back, the invitation returns; at 390 px and 1280 px.
+- [x] Commit `feat(account): build and publish the photo album`.
 
 ### Task 5: Download the whole album
 
@@ -133,9 +133,9 @@ GET /_al/:eventId/zip?section=&part= (only when downloads are allowed)
 - Modify: `workers/api/src/data/export.ts` (`buildPhotos` → album parts), `workers/api/src/routes/photos-download.ts`, `packages/db` (`exports.parts`, in migration `0021`), `workers/api/src/routes/internal-album.ts` (guest ZIP), `workers/api/src/ops.ts` (clean-up of every part), `workers/api/src/data/delete.ts`
 - Test: `workers/api/test/album-download.test.ts`, the existing photos-download tests updated
 
-- [ ] Tests first: 650 photos → three ZIP parts, each listed with its size; the email goes once, after the last part; the couple's links work 7 days; the guest ZIP for a function holds that function's full files and refuses when downloads are off; the nightly clean-up removes every part.
-- [ ] Account: "Download the whole album" per board DownloadAll ("1,240 photos, 6.8 GB, in full size. We make the ZIP files and email you a link, usually within an hour."), then the list of parts. Guest: "Download all photos" opens a sheet with one button per function (and part).
-- [ ] Commit `feat: download the album as ZIP files`.
+- [x] Tests first: 650 photos → three ZIP parts, each listed with its size; the email goes once, after the last part; the couple's links work 7 days; the guest ZIP for a function holds that function's full files and refuses when downloads are off; the nightly clean-up removes every part.
+- [x] Account: "Download the whole album" per board DownloadAll ("1,240 photos, 6.8 GB, in full size. We make the ZIP files and email you a link, usually within an hour."), then the list of parts. Guest: "Download all photos" opens a sheet with one button per function (and part).
+- [x] Commit `feat: download the album as ZIP files`.
 
 ### Task 6: Face search
 
@@ -162,14 +162,22 @@ POST /v1/events/:id/album/faces/tidy       merges groups closer than FACE_MERGE
 settings `photoAlbum.faces: false`         → every group, link and face picture of the page is deleted
 ```
 
-- [ ] **First:** `pnpm view @vladmandic/face-api license dist.unpackedSize`, read its LICENSE and the model folder's sizes. Go on only if MIT (or as free) and the three models total under 15 MB; else stop and ask the owner.
-- [ ] Tests first: the maths; two photos with near-equal numbers land in one group, a far one makes a second; a group shows to guests only with `FACE_MIN_PHOTOS` photos and when not hidden; deleting a photo removes its links and empty groups; turning faces off empties both tables and R2; guests' data has ids, counts and photo lists only; another page's faces never match; nothing with numbers is logged (`console.log` spy).
-- [ ] Account card per the board: the switch with the consent line, "38 people found", the faces row, "Hide a face", "Find faces in the photos already here". Guest: "Find yourself and others" sheet, pick faces, "Show photos of N people", remove a picked person, "Show everyone".
-- [ ] e2e (`e2e/album-faces.mjs`): with a small set of face photos, the same person in two photos becomes one face a guest can tap, and the filter shows those two photos. If the model cannot run in the test browser, test the flow with numbers injected and say so in the report.
-- [ ] Commit `feat: find yourself by face in the album`.
+- [x] **First:** `pnpm view @vladmandic/face-api license dist.unpackedSize`, read its LICENSE and the model folder's sizes. Go on only if MIT (or as free) and the three models total under 15 MB; else stop and ask the owner.
+- [x] Tests first: the maths; two photos with near-equal numbers land in one group, a far one makes a second; a group shows to guests only with `FACE_MIN_PHOTOS` photos and when not hidden; deleting a photo removes its links and empty groups; turning faces off empties both tables and R2; guests' data has ids, counts and photo lists only; another page's faces never match; nothing with numbers is logged (`console.log` spy).
+- [x] Account card per the board: the switch with the consent line, "38 people found", the faces row, "Hide a face", "Find faces in the photos already here". Guest: "Find yourself and others" sheet, pick faces, "Show photos of N people", remove a picked person, "Show everyone".
+- [x] e2e (`e2e/album-faces.mjs`): with a small set of face photos, the same person in two photos becomes one face a guest can tap, and the filter shows those two photos. If the model cannot run in the test browser, test the flow with numbers injected and say so in the report.
+- [x] Commit `feat: find yourself by face in the album`.
 
 ### Task 7: Docs, full check, review
 
-- [ ] `docs/02-data-model.md` (tables, R2 and the internal routes), `docs/01-architecture.md` (storage keys), `docs/04-design-system.md` (screens), `docs/status.md`, the roadmap (plan C done; leftovers under Part 10), the "Download everything" README line (the album is downloaded from Photos).
-- [ ] `pnpm verify`; e2e `album`, `album-faces`, `photo-spots`, `guest-extras`, `account-tools`; guest album weight check.
+- [x] `docs/02-data-model.md` (tables, R2 and the internal routes), `docs/01-architecture.md` (storage keys), `docs/04-design-system.md` (screens), `docs/status.md`, the roadmap (plan C done; leftovers under Part 10), the "Download everything" README line (the album is downloaded from Photos).
+- [x] `pnpm verify`; e2e `album`, `album-faces`, `photo-spots`, `guest-extras`, `account-tools`; guest album weight check.
 - [ ] One fresh whole-branch review with this plan's Review Focus; fix Critical and Important findings tests-first; record minors in the roadmap.
+
+## Rulings made while building
+
+- The Photos screen keeps its own "Download all photos" card; the album has "Download the whole album".
+- "See it as a guest" was left out: once published, "Open the album" does the same.
+- One faces route serves new and stored photos; the upload route takes no faces.
+- Hiding a face reaches guests within about 60 seconds (the album data is cached that long).
+- The face e2e runs the real model in headless Chromium with the library's demo photos.

@@ -137,6 +137,7 @@ function readme(data: ExportData, now: Date) {
       '- replies.csv: every reply from your guests.',
       '- wishes.csv: the wishes guests left on your page.',
       '- photos/: your photos.',
+      'A photo album you made after the day is not in here: download it from Photos, then Photo album.',
     )
   lines.push(
     '',

@@ -131,6 +131,9 @@ without any button that changes the page.
 | KV | `site:preview:<token>` | a draft of the website settings for a 24-hour preview link (`/?preview=<token>`) |
 | KV | `tpl:<templateId>@<version>` | compiled template bundle |
 | R2 | `media/<workspaceId>/<eventId>/<mediaId>/<size>.webp` | photos (original + 400/800/1600 widths) |
+| R2 | `media/<workspaceId>/<eventId>/album/<aph>/{600.webp,1600.webp,full}` | the Pro album's photos (two sizes and the full file without location) |
+| R2 | `media/<workspaceId>/<eventId>/album/faces/<fce>.webp` | a small picture of each person found by face search |
+| R2 | `exports/<userId>/<id>.zip`, `exports/<userId>/<id>-<n>.zip` | downloads the person asked for (Your data, photos; the album in parts), kept 7 days |
 | R2 | `templates/<templateId>/<version>.zip` | uploaded template package |
 | R2 | `site/<mediaId>/<400\|800\|1600>.webp`, `sticker.webp`, `video.mp4` | the website's own photos, stickers and videos (staff only), served by `/v1/public/site-media/…` |
 

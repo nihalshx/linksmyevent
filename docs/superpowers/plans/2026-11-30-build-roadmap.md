@@ -290,8 +290,8 @@ Invoices are correct. A refund from admin works.
 | Phase | What | Plan |
 | --- | --- | --- |
 | A (done 3 Dec 2026) | Part 8d: light bar and footer, functions only, Free 50 replies, short page links, continue bar | `2026-12-03-look-functions-links.md` |
-| B | Part 8d: photos follow the design, Free open 30 days, Built for you | `2026-12-03-photo-spots-free-built.md` |
-| C | Part 8d: the Pro album and face search | written when B is done |
+| B (done 3 Dec 2026) | Part 8d: photos follow the design, Free open 30 days, Built for you | `2026-12-03-photo-spots-free-built.md` |
+| C (done 3 Dec 2026) | Part 8d: the Pro album and face search | `2026-12-03-pro-album-faces.md` |
 | D | Part 10 steps 1–4: security leftovers, staging deploy, full runs, Cloudflare clean-up | written when C is done |
 | E | Part 9: plans, limits and payments (needs real prices, Razorpay KYC and GSTIN) | written when D is done |
 | F | Part 10 steps 5–6: legal, real words and numbers, production launch | `docs/07-launch.md` |

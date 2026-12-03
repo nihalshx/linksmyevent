@@ -176,7 +176,17 @@ the payment section make last"). Ten parts, in order:
        team's list; only the team member who starts a request can open that page (words, design, photos), and it
        is recorded (`pnpm e2e:built-for-you`). The pricing page has the add-on card with a **sample price
        (₹1,499)**; paying joins in Part 9, until then the button says "Send to our team".
-   - C. The Pro album and face search.
+   - ~~C. The Pro album and face search~~ (done 3 Dec 2026, `2026-12-03-pro-album-faces.md`):
+     - The album (Pro): Photos → Photo album. Up to 10 GB and 5,000 photos, sorted by function. From the day
+       after the main day the couple can publish it: the page link then opens the album, and they can switch back
+       to the invitation (`pnpm e2e:album`).
+     - Downloads: the couple gets the whole album as ZIP files by email link; guests can download photos and a
+       ZIP per function only when the couple allows it. Location is removed from every stored photo.
+     - Face search: off until the couple turns it on. Faces are found on the couple's own device with a free
+       library (MIT; about 13 MB, loaded only in the account and only when face search is on); guests tap a face
+       to see that person's photos. The couple can hide a face. Turning it off deletes all face data
+       (`pnpm e2e:album-faces`). Nothing was added to guest pages besides a 9 KB script on the album.
+     To check on staging (phase D): big ZIP files within the Workers limits.
    - D. Launch readiness, first half: security leftovers (roadmap Part 10 step 1), staging deploy, full runs,
      Cloudflare clean-up.
    - E. Plans and payments (Part 9; needs real prices, Razorpay KYC and GSTIN).

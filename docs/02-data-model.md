@@ -221,6 +221,45 @@ minutes); the rows hold the request id, the method and the route, never the coup
 reply, the save-the-date, the thank-you page and the music. A photo's files stay while the live page shows it. Not yet in "Your
 data": the request's own details (the page they made is).
 
+### The Pro album and face search (built 3 Dec 2026)
+
+The content gains `photoAlbum: { on, faces, cover? }` (`packages/content/src/photo-album.ts`): `on` makes the page
+link open the album, `faces` turns face search on, `cover` is an `aph_` id. It is saved through
+`PUT /v1/events/:id/settings`. Guests may download when `album.allowDownload` is on. Only Pro (or
+`beta_unlimited`) may use any album route (`albumAllowed`); the album can be published from the day after the
+main day (`albumCanPublish`).
+
+| Table | Columns |
+| --- | --- |
+| `album_photos` | id (`aph_`), eventId (deleted with the page), functionId (nullable; a function that is gone shows under "More photos"), r2Key, width, height (of the 1600 px copy), bytes (all three files), fullBytes, fullMime, uploadedBy (user, nullable), facesAt (when its faces were looked for; null until then and after face search is turned off), createdAt |
+| `album_faces` | id (`fce_`), eventId (deleted with the page), centre (JSON: 128 numbers, the average of the faces in the group), n (how many faces made it), hidden (the couple hid this person from guests), r2Key (a small picture of the face), createdAt |
+| `album_face_photos` | faceId, photoId (primary key together; deleted with either) |
+
+Limits (`packages/content/src/limits.ts`): 10 GB and 5,000 photos per page, 30 MB per file; a ZIP file holds at
+most 300 photos or 1 GB. Location (GPS) is removed from a full-size JPEG before it is stored.
+
+**Faces are personal data.** The face numbers are worked out in the couple's browser (`@vladmandic/face-api`,
+MIT, loaded in the account only when face search is on; nothing is sent to an outside service). The API keeps
+them in `album_faces.centre` and never returns them: the couple and guests get ids, counts and photo lists only.
+They are never logged, never in Sentry, never in "Your data" or a ZIP. A person shows to guests only when they are
+in 2 or more photos and not hidden. Turning face search off deletes both tables' rows for the page and the face
+pictures in R2 at once. Deleting a photo removes its links and any group left empty.
+
+`exports` gains the kind `album` ("Download the whole album"): files at `exports/<userId>/<id>-<n>.zip`, one queue
+run per file, one email after the last, kept 7 days. "Download everything" (Your data) does not include the album;
+its README says so.
+
+Routes (all under `/v1/events/:id/album`, editors of the page only): `GET` (sections, counts, bytes),
+`POST photos` (multipart: `600`, `1600`, `full`), `POST photos/delete` (`{ ids }`, at most 100),
+`GET`/`POST download`, `POST photos/:photoId/faces` (multipart: `faces` JSON and `face0…` pictures),
+`GET faces`, `GET faces/:id.webp`, `PUT faces/:faceId` (`{ hidden }`), `POST faces/tidy`.
+
+Internal routes, answered only to the page server over its service binding (host `api.internal`):
+`GET /v1/internal/album/:eventId` (what guests see: cover, sections, photo ids and sizes, faces as ids, counts and
+photo lists) and `GET /v1/internal/album/:eventId/zip?section=&part=` (a function's ZIP, streamed). The page
+server serves `/_al/:eventId/data.json`, `/p/:photoId/<600.webp|1600.webp|full>`, `/f/<fce>.webp` and `/zip`,
+each behind the page password, and `full` and `zip` only when downloads are allowed.
+
 ## Plan limits (enforced in `workers/api/src/entitlements.ts`)
 
 | Limit | Free | Plus | Pro |
@@ -229,7 +268,7 @@ data": the request's own details (the page they made is).
 | Functions per event | 2 | unlimited | unlimited |
 | RSVP replies per event | 50 | unlimited | unlimited |
 | Open to guests | 30 days from first going live | always | always |
-| Photos on the page | as many as the design has room for | the same | the same (the Pro album adds 10 GB, Part 8d plan C) |
+| Photos on the page | as many as the design has room for | the same | the same (the Pro album adds 10 GB and 5,000 photos) |
 | Premium templates | no | yes | yes |
 | Custom domain | no | yes | yes |
 | Badge | shown | hidden | hidden |
