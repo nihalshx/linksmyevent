@@ -91,6 +91,8 @@ export function seedSql({ adminEmail, now }: { adminEmail: string; now: string }
       created_at: now,
     }),
     insert('feature_flags', { key: 'beta_unlimited', enabled: true, rules: '{}' }),
+    // Payments stay hidden until the owner turns this on (plan 2026-12-03-payments).
+    insert('feature_flags', { key: 'payments_on', enabled: false, rules: '{}' }),
     ...launchSet.map(({ id, name, version, occasions, tier, tags }) =>
       upsertTemplate({
         id: templateId(id),

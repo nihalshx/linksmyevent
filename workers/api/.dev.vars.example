@@ -10,3 +10,8 @@ TURNSTILE_SECRET_KEY=
 IP_HASH_SALT=change-me
 # Own domains (Part 6). Leave empty in dev: adding an address says own domains aren't switched on yet.
 CF_SAAS_TOKEN=
+# Payments (Part 9). Leave empty in dev: Plan and billing says payments are not open yet.
+# Only ever TEST keys here (rzp_test_...), from Linksmyevent's own Razorpay account. Never a live key.
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+RAZORPAY_WEBHOOK_SECRET=

@@ -1,4 +1,4 @@
-import type { BuildChange, BuildRequest, EventContent } from '@linksmyevent/content'
+import type { BuildChange, BuildRequest, CouponItem, EventContent } from '@linksmyevent/content'
 import { sql } from 'drizzle-orm'
 import {
   customType,
@@ -125,6 +125,8 @@ export const workspaces = sqliteTable('workspaces', {
   freeStartedAt: text('free_started_at'),
   /** The last "your page will pause" email sent: 0 none, 5 the 5-day one, 1 the 1-day one. */
   freeReminded: integer('free_reminded').notNull().default(0),
+  /** "Had a plan": set the first time a plan starts and never cleared (payments plan). Free + this = memory mode. */
+  paidUntil: text('paid_until'),
   createdAt: createdAt(),
 })
 
@@ -195,6 +197,8 @@ export const events = sqliteTable(
     mainDate: text('main_date').notNull(),
     /** The page password as a PBKDF2 hash (never the password; never sent to the app). Part 5. */
     passwordHash: text('password_hash'),
+    /** Taken offline when the account's plan ended; a new plan brings it back (payments plan). */
+    offlineByPlan: bool('offline_by_plan').notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -222,6 +226,8 @@ export const domains = sqliteTable('domains', {
   lastCheckedAt: isoTime('last_checked_at'),
   /** Set once, when the "is live" email is sent. */
   liveEmailAt: isoTime('live_email_at'),
+  /** The plan ended, so the page no longer answers on this address; a new plan turns it back on. */
+  pausedByPlan: bool('paused_by_plan').notNull().default(false),
   createdAt: createdAt(),
 })
 
@@ -867,3 +873,142 @@ export const albumFacePhotos = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.faceId, t.photoId] }), index('album_face_photos_photo_idx').on(t.photoId)],
 )
+
+// ---------------------------------------------------------------- plans and payments (build roadmap Part 9)
+
+/**
+ * Payments (plan 2026-12-03-payments). We never store card numbers, UPI ids, bank names or the body of a
+ * Razorpay request or webhook: only Razorpay's ids, amounts in paise and a status.
+ */
+export const BILLING_PLANS = ['plus', 'pro'] as const
+export const BILLING_PERIODS = ['yearly', 'monthly', 'gift'] as const
+export type BillingPeriod = (typeof BILLING_PERIODS)[number]
+export const SUBSCRIPTION_STATUSES = ['active', 'past_due', 'cancelled', 'ended'] as const
+export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number]
+
+/** The account's plan period: one row per account, kept when the plan ends. */
+export const billingSubscriptions = sqliteTable('billing_subscriptions', {
+  id: text('id').primaryKey(),
+  workspaceId: text('workspace_id')
+    .notNull()
+    .unique()
+    .references(() => workspaces.id, { onDelete: 'cascade' }),
+  plan: text('plan', { enum: BILLING_PLANS }).notNull(),
+  period: text('period', { enum: BILLING_PERIODS }).notNull(),
+  status: text('status', { enum: SUBSCRIPTION_STATUSES }).notNull(),
+  /** Razorpay's subscription id (monthly auto-renew only). */
+  razorpaySubscriptionId: text('razorpay_subscription_id').unique(),
+  /** ISO time the paid period ends. */
+  currentPeriodEnd: text('current_period_end').notNull(),
+  /** Auto-renew was stopped: the plan runs to `currentPeriodEnd`, then ends. */
+  cancelAtEnd: bool('cancel_at_end').notNull().default(false),
+  /** A monthly payment failed: the plan stays until this moment. */
+  graceUntil: text('grace_until'),
+  /** The last "your plan ends soon" email: 0 none, 14 or 3 (days before). */
+  reminded: integer('reminded').notNull().default(0),
+  /** A Pro album after the plan ended: its photos are deleted at this moment. */
+  albumDeleteAt: text('album_delete_at'),
+  /** The last album warning: 0 none, 90 (at the end), 14 or 3 (days before the delete). */
+  albumWarned: integer('album_warned').notNull().default(0),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+})
+
+export const PAYMENT_KINDS = ['plan', 'build'] as const
+export const PAYMENT_STATUSES = ['created', 'paid', 'refunded', 'failed'] as const
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number]
+
+/** A copy made at payment time, so a later change of name never changes an old receipt. */
+export interface InvoiceCopy {
+  number: string
+  /** ISO time. */
+  date: string
+  buyerName: string
+  buyerEmail: string
+  line: string
+  amountPaise: number
+  seller: { name: string; address: string }
+}
+
+/**
+ * One payment, from the moment the couple taps Pay. The account link (`workspaceId`, `userId`) is cleared when
+ * the account is deleted; the receipt row itself is kept 8 years, as account books must be.
+ */
+export const billingPayments = sqliteTable(
+  'billing_payments',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').references(() => workspaces.id, { onDelete: 'set null' }),
+    userId: text('user_id').references(() => users.id, { onDelete: 'set null' }),
+    kind: text('kind', { enum: PAYMENT_KINDS }).notNull(),
+    plan: text('plan', { enum: BILLING_PLANS }),
+    period: text('period', { enum: ['yearly', 'monthly'] }),
+    buildRequestId: text('build_request_id').references(() => buildRequests.id, { onDelete: 'set null' }),
+    /** What is paid, worked out on the server. */
+    amountPaise: integer('amount_paise').notNull(),
+    /** The price before any offer, coupon or credit. */
+    listPaise: integer('list_paise').notNull(),
+    couponId: text('coupon_id'),
+    offerId: text('offer_id'),
+    /** Unused days of the old yearly plan, taken off this one. */
+    creditPaise: integer('credit_paise').notNull().default(0),
+    status: text('status', { enum: PAYMENT_STATUSES }).notNull().default('created'),
+    razorpayOrderId: text('razorpay_order_id').unique(),
+    razorpaySubscriptionId: text('razorpay_subscription_id'),
+    razorpayPaymentId: text('razorpay_payment_id').unique(),
+    razorpayRefundId: text('razorpay_refund_id'),
+    invoiceNumber: text('invoice_number').unique(),
+    invoice: json<InvoiceCopy>()('invoice'),
+    paidAt: isoTime('paid_at'),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('billing_payments_workspace_idx').on(t.workspaceId, t.createdAt),
+    index('billing_payments_status_idx').on(t.status, t.createdAt),
+    index('billing_payments_subscription_idx').on(t.razorpaySubscriptionId),
+  ],
+)
+
+/** A code our team makes in admin (CouponSchema in packages/content). */
+export const coupons = sqliteTable('coupons', {
+  id: text('id').primaryKey(),
+  /** Stored in capital letters. */
+  code: text('code').notNull().unique(),
+  pct: integer('pct'),
+  offPaise: integer('off_paise'),
+  plans: json<CouponItem[]>()('plans').notNull(),
+  startsAt: text('starts_at').notNull(),
+  endsAt: text('ends_at').notNull(),
+  maxUses: integer('max_uses'),
+  used: integer('used').notNull().default(0),
+  endedAt: text('ended_at'),
+  createdBy: text('created_by').notNull(),
+  createdAt: createdAt(),
+})
+
+/** One account uses a code once. */
+export const couponUses = sqliteTable(
+  'coupon_uses',
+  {
+    couponId: text('coupon_id')
+      .notNull()
+      .references(() => coupons.id, { onDelete: 'cascade' }),
+    workspaceId: text('workspace_id').notNull(),
+    paymentId: text('payment_id').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.couponId, t.workspaceId] })],
+)
+
+/** Razorpay's event ids we have seen, so a webhook that arrives twice changes nothing. Never the body. */
+export const webhookEvents = sqliteTable('webhook_events', {
+  id: text('id').primaryKey(),
+  type: text('type').notNull(),
+  receivedAt: isoTime('received_at').notNull(),
+  done: bool('done').notNull().default(false),
+})
+
+/** The last receipt number given in each financial year (April to March, India time). */
+export const invoiceCounters = sqliteTable('invoice_counters', {
+  year: text('year').primaryKey(),
+  next: integer('next').notNull(),
+})

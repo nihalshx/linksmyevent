@@ -1,0 +1,366 @@
+import { newId } from '@linksmyevent/content'
+import { and, desc, eq, gt, isNotNull, lt, lte, sql } from 'drizzle-orm'
+import type { DB } from './queries'
+import * as schema from './schema'
+import type { InvoiceCopy, PaymentStatus } from './schema'
+
+/**
+ * Every query for plans and payments (plan 2026-12-03-payments). Money is paise; nothing here holds a card
+ * number, a UPI id or anything Razorpay sent besides its ids.
+ */
+
+export type PaymentRow = typeof schema.billingPayments.$inferSelect
+export type SubscriptionRow = typeof schema.billingSubscriptions.$inferSelect
+export type CouponRow = typeof schema.coupons.$inferSelect
+
+/** The D1 database under Drizzle, for the few statements that must run as one batch (a transaction). */
+const client = (db: DB) => (db as unknown as { $client: D1Database }).$client
+
+// ---------------------------------------------------------------- receipt numbers
+
+/** India's financial year for a moment: "2026-27" from 1 April 2026 to 31 March 2027, India time. */
+export function financialYear(now: Date): string {
+  const india = new Date(now.getTime() + 5.5 * 60 * 60 * 1000)
+  const start = india.getUTCMonth() >= 3 ? india.getUTCFullYear() : india.getUTCFullYear() - 1
+  return `${start}-${String((start + 1) % 100).padStart(2, '0')}`
+}
+
+/** The next receipt number, `LME/2026-27/000001`. One statement, so two payments never share a number. */
+export async function nextInvoiceNumber(db: DB, now: Date): Promise<string> {
+  const year = financialYear(now)
+  const row = await db.get<{ next: number }>(sql`
+    INSERT INTO invoice_counters (year, next) VALUES (${year}, 1)
+    ON CONFLICT(year) DO UPDATE SET next = next + 1
+    RETURNING next`)
+  return `LME/${year}/${String(row.next).padStart(6, '0')}`
+}
+
+// ---------------------------------------------------------------- payments
+
+export async function createPayment(
+  db: DB,
+  row: Omit<typeof schema.billingPayments.$inferInsert, 'id'> & { id?: string },
+): Promise<PaymentRow> {
+  return db
+    .insert(schema.billingPayments)
+    .values({ id: newId('bpy'), ...row })
+    .returning()
+    .get()
+}
+
+export async function getPayment(db: DB, id: string) {
+  return db.select().from(schema.billingPayments).where(eq(schema.billingPayments.id, id)).get()
+}
+
+export async function getPaymentByOrder(db: DB, orderId: string) {
+  return db
+    .select()
+    .from(schema.billingPayments)
+    .where(eq(schema.billingPayments.razorpayOrderId, orderId))
+    .get()
+}
+
+export async function getPaymentByRazorpayPayment(db: DB, razorpayPaymentId: string) {
+  return db
+    .select()
+    .from(schema.billingPayments)
+    .where(eq(schema.billingPayments.razorpayPaymentId, razorpayPaymentId))
+    .get()
+}
+
+/** The payment waiting for a monthly subscription's first charge. */
+export async function getCreatedPaymentBySubscription(db: DB, razorpaySubscriptionId: string) {
+  return db
+    .select()
+    .from(schema.billingPayments)
+    .where(
+      and(
+        eq(schema.billingPayments.razorpaySubscriptionId, razorpaySubscriptionId),
+        eq(schema.billingPayments.status, 'created'),
+      ),
+    )
+    .orderBy(schema.billingPayments.createdAt)
+    .get()
+}
+
+/** Sets Razorpay's order or subscription id on a payment we just made. */
+export async function setPaymentRazorpayIds(
+  db: DB,
+  id: string,
+  ids: { razorpayOrderId?: string; razorpaySubscriptionId?: string },
+) {
+  await db.update(schema.billingPayments).set(ids).where(eq(schema.billingPayments.id, id))
+}
+
+/**
+ * Marks a payment paid. True only for the call that changed it: a second call, or a Razorpay payment that
+ * already paid another of our payments, gets false and changes nothing.
+ */
+export async function markPaid(
+  db: DB,
+  id: string,
+  paid: { razorpayPaymentId: string; paidAt: Date; invoiceNumber: string; invoice: InvoiceCopy },
+): Promise<boolean> {
+  try {
+    const res = await db
+      .update(schema.billingPayments)
+      .set({ status: 'paid', ...paid })
+      .where(and(eq(schema.billingPayments.id, id), eq(schema.billingPayments.status, 'created')))
+      .run()
+    return res.meta.changes > 0
+  } catch {
+    // The unique index on Razorpay's payment id: that payment is already ours, on another row.
+    return false
+  }
+}
+
+export async function setPaymentStatus(
+  db: DB,
+  id: string,
+  from: PaymentStatus,
+  to: PaymentStatus,
+  extra: { razorpayRefundId?: string } = {},
+): Promise<boolean> {
+  const res = await db
+    .update(schema.billingPayments)
+    .set({ status: to, ...extra })
+    .where(and(eq(schema.billingPayments.id, id), eq(schema.billingPayments.status, from)))
+    .run()
+  return res.meta.changes > 0
+}
+
+export async function deletePayment(db: DB, id: string) {
+  await db
+    .delete(schema.billingPayments)
+    .where(and(eq(schema.billingPayments.id, id), eq(schema.billingPayments.status, 'created')))
+}
+
+/** An account's paid and refunded payments, newest first (its receipts). */
+export async function listPaidPayments(db: DB, workspaceId: string) {
+  return db
+    .select()
+    .from(schema.billingPayments)
+    .where(and(eq(schema.billingPayments.workspaceId, workspaceId), isNotNull(schema.billingPayments.paidAt)))
+    .orderBy(desc(schema.billingPayments.paidAt))
+    .all()
+}
+
+/** The newest paid plan payment of an account: what the running period was bought with. */
+export async function latestPlanPayment(db: DB, workspaceId: string) {
+  return db
+    .select()
+    .from(schema.billingPayments)
+    .where(
+      and(
+        eq(schema.billingPayments.workspaceId, workspaceId),
+        eq(schema.billingPayments.kind, 'plan'),
+        eq(schema.billingPayments.status, 'paid'),
+      ),
+    )
+    .orderBy(desc(schema.billingPayments.paidAt))
+    .get()
+}
+
+/** Payments still waiting: made between `from` and `to`. For the daily check. */
+export async function createdPaymentsBetween(db: DB, from: Date, to: Date) {
+  return db
+    .select()
+    .from(schema.billingPayments)
+    .where(
+      and(
+        eq(schema.billingPayments.status, 'created'),
+        gt(schema.billingPayments.createdAt, from),
+        lte(schema.billingPayments.createdAt, to),
+      ),
+    )
+    .all()
+}
+
+export async function createdPaymentsBefore(db: DB, before: Date) {
+  return db
+    .select()
+    .from(schema.billingPayments)
+    .where(and(eq(schema.billingPayments.status, 'created'), lte(schema.billingPayments.createdAt, before)))
+    .all()
+}
+
+// ---------------------------------------------------------------- the plan period
+
+export async function getSubscription(db: DB, workspaceId: string) {
+  return db
+    .select()
+    .from(schema.billingSubscriptions)
+    .where(eq(schema.billingSubscriptions.workspaceId, workspaceId))
+    .get()
+}
+
+export async function getSubscriptionByRazorpayId(db: DB, razorpaySubscriptionId: string) {
+  return db
+    .select()
+    .from(schema.billingSubscriptions)
+    .where(eq(schema.billingSubscriptions.razorpaySubscriptionId, razorpaySubscriptionId))
+    .get()
+}
+
+type SubscriptionWrite = Omit<
+  typeof schema.billingSubscriptions.$inferInsert,
+  'id' | 'createdAt' | 'updatedAt'
+>
+
+/** One row per account: made the first time, changed after. Fields left out keep their value. */
+export async function upsertSubscription(db: DB, row: SubscriptionWrite): Promise<void> {
+  const { workspaceId: _workspaceId, ...rest } = row
+  await db
+    .insert(schema.billingSubscriptions)
+    .values({ id: newId('bsb'), ...row })
+    .onConflictDoUpdate({
+      target: schema.billingSubscriptions.workspaceId,
+      set: { ...rest, updatedAt: new Date() },
+    })
+}
+
+export async function updateSubscription(
+  db: DB,
+  workspaceId: string,
+  set: Partial<Omit<SubscriptionWrite, 'workspaceId'>>,
+) {
+  await db
+    .update(schema.billingSubscriptions)
+    .set({ ...set, updatedAt: new Date() })
+    .where(eq(schema.billingSubscriptions.workspaceId, workspaceId))
+}
+
+/** Plan periods that are not ended yet, for the daily job. */
+export async function openSubscriptions(db: DB) {
+  return db
+    .select()
+    .from(schema.billingSubscriptions)
+    .where(sql`${schema.billingSubscriptions.status} != 'ended'`)
+    .all()
+}
+
+/** Ended Pro accounts whose album is waiting to be deleted. */
+export async function subscriptionsWithAlbumDelete(db: DB) {
+  return db
+    .select()
+    .from(schema.billingSubscriptions)
+    .where(isNotNull(schema.billingSubscriptions.albumDeleteAt))
+    .all()
+}
+
+/** Sets the account's plan; `paidUntil` (when given) marks "had a plan" and is never cleared. */
+export async function setWorkspacePlan(
+  db: DB,
+  workspaceId: string,
+  planId: 'free' | 'plus' | 'pro',
+  paidUntil?: string,
+) {
+  await db
+    .update(schema.workspaces)
+    .set(paidUntil ? { planId, paidUntil } : { planId })
+    .where(eq(schema.workspaces.id, workspaceId))
+}
+
+// ---------------------------------------------------------------- coupons
+
+export async function getCouponByCode(db: DB, code: string) {
+  return db.select().from(schema.coupons).where(eq(schema.coupons.code, code.trim().toUpperCase())).get()
+}
+
+export async function getCoupon(db: DB, id: string) {
+  return db.select().from(schema.coupons).where(eq(schema.coupons.id, id)).get()
+}
+
+export async function listCoupons(db: DB) {
+  return db.select().from(schema.coupons).orderBy(desc(schema.coupons.createdAt)).all()
+}
+
+export async function hasUsedCoupon(db: DB, couponId: string, workspaceId: string) {
+  const row = await db
+    .select({ p: schema.couponUses.paymentId })
+    .from(schema.couponUses)
+    .where(and(eq(schema.couponUses.couponId, couponId), eq(schema.couponUses.workspaceId, workspaceId)))
+    .get()
+  return Boolean(row)
+}
+
+/**
+ * Takes one use of a code for an account. One batch (a transaction): the use is written only while the code
+ * has uses left and is not ended, and the count goes up only for the use this call wrote. False, and no use
+ * row, when the code is used up, ended, or this account has used it before.
+ */
+export async function claimCoupon(
+  db: DB,
+  couponId: string,
+  workspaceId: string,
+  paymentId: string,
+): Promise<boolean> {
+  const d1 = client(db)
+  try {
+    const [insert] = await d1.batch([
+      d1
+        .prepare(
+          `INSERT INTO coupon_uses (coupon_id, workspace_id, payment_id)
+           SELECT ?1, ?2, ?3
+           WHERE EXISTS (
+             SELECT 1 FROM coupons
+             WHERE id = ?1 AND ended_at IS NULL AND (max_uses IS NULL OR used < max_uses)
+           )`,
+        )
+        .bind(couponId, workspaceId, paymentId),
+      d1
+        .prepare(
+          `UPDATE coupons SET used = used + 1
+           WHERE id = ?1 AND EXISTS (
+             SELECT 1 FROM coupon_uses WHERE coupon_id = ?1 AND workspace_id = ?2 AND payment_id = ?3
+           )`,
+        )
+        .bind(couponId, workspaceId, paymentId),
+    ])
+    return (insert?.meta.changes ?? 0) > 0
+  } catch {
+    // This account already has a use of this code.
+    return false
+  }
+}
+
+/** Gives a use back when the payment was never made. Nothing changes when there was no use. */
+export async function releaseCoupon(db: DB, couponId: string, workspaceId: string): Promise<void> {
+  const d1 = client(db)
+  await d1.batch([
+    d1
+      .prepare(
+        `UPDATE coupons SET used = MAX(0, used - 1)
+         WHERE id = ?1 AND EXISTS (SELECT 1 FROM coupon_uses WHERE coupon_id = ?1 AND workspace_id = ?2)`,
+      )
+      .bind(couponId, workspaceId),
+    d1
+      .prepare('DELETE FROM coupon_uses WHERE coupon_id = ?1 AND workspace_id = ?2')
+      .bind(couponId, workspaceId),
+  ])
+}
+
+// ---------------------------------------------------------------- webhooks
+
+/**
+ * Notes that a Razorpay event arrived. False when the same event was already handled to the end; an event
+ * whose first try stopped half way may be tried again (the work itself is safe to repeat).
+ */
+export async function claimWebhook(db: DB, id: string, type: string): Promise<boolean> {
+  await db.insert(schema.webhookEvents).values({ id, type, receivedAt: new Date() }).onConflictDoNothing()
+  const row = await db
+    .select({ done: schema.webhookEvents.done })
+    .from(schema.webhookEvents)
+    .where(eq(schema.webhookEvents.id, id))
+    .get()
+  return !row?.done
+}
+
+export async function webhookDone(db: DB, id: string): Promise<void> {
+  await db.update(schema.webhookEvents).set({ done: true }).where(eq(schema.webhookEvents.id, id))
+}
+
+/** Old event ids are no use after Razorpay stops retrying (a day); the nightly clean-up drops them. */
+export async function pruneWebhookEvents(db: DB, before: Date) {
+  await db.delete(schema.webhookEvents).where(lt(schema.webhookEvents.receivedAt, before))
+}

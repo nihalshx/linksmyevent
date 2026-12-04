@@ -72,4 +72,17 @@ export interface Env {
   DOMAIN_TARGET?: string
   /** Most own addresses on the zone (default 100, the free custom hostnames), so nothing is billed by surprise. */
   DOMAIN_CAP?: string
+
+  // ---- payments (plan 2026-12-03-payments). Without the keys, payments say they are not open yet. ----
+  /** Razorpay's key id and secret, and the secret Razorpay signs webhooks with. Secrets, all three. */
+  RAZORPAY_KEY_ID?: string
+  RAZORPAY_KEY_SECRET?: string
+  RAZORPAY_WEBHOOK_SECRET?: string
+  /** Razorpay plan ids for the monthly plans (not secret), made once per account by scripts/razorpay-plans.mjs. */
+  RAZORPAY_PLAN_PLUS_MONTHLY?: string
+  RAZORPAY_PLAN_PRO_MONTHLY?: string
+  /** Who a receipt is from, as JSON `{ "name": "...", "address": "..." }` (not secret). */
+  BILLING_SELLER?: string
+  /** Checkout starts per account (10 a minute). */
+  BILLING_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> }
 }
