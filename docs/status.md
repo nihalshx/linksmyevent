@@ -201,7 +201,18 @@ the payment section make last"). Ten parts, in order:
      375 px with no sideways scroll and no script errors, every linked file loads, the safety headers and file
      caching are right, and pages load fast. Found: `/_demo/celeste` is 404 because no design is uploaded on
      staging yet; the account's rules block Cloudflare's own visitor-count script (harmless console line).
-     Not checked: anything behind sign-in (the bot check and email code stop an automatic browser) and admin.
+     **Signed-in run on staging, 4 Dec 2026** (owner: "fix everything on staging first"): staging now uses
+     Cloudflare's test bot-check key (`wrangler.toml` staging vars, the two `deploy:staging` scripts, and the
+     test secret on `lme-api-staging`; production keeps the real key and `pnpm preflight production` refuses
+     the test key). The cloud environment allows `challenges.cloudflare.com`; sign-in codes for
+     `delivered+…@resend.dev` test addresses are read from Resend. Passed: email sign-in, setup, go live,
+     guest page, guest reply, calendar file, report page, Home and Guests show the reply, photo upload,
+     edit and publish (guests see it within seconds), preview, Share with the WhatsApp link.
+     Fixed: pressing "Send me a code" before the bot check finished left the message on screen for ever;
+     it now sends by itself. Open: staging's database still holds the first designs (Royal 1.0.0 and
+     "Starter" 1.0.0) and has no Céleste, so `/_demo/celeste` is 404 there; uploading Simple 1.2.0 and
+     Céleste 1.2.0 needs Wrangler with a Cloudflare API token (the Céleste file is 1.3 MB, too big for the
+     Cloudflare connection). Not checked yet: Google sign-in, admin, own domain, helpers, album, exports.
    - E. Plans and payments (Part 9; needs real prices, Razorpay KYC and GSTIN).
      Step 1 is done (3 Dec 2026, plan `2026-12-03-plan-limits.md`): one table of limits
      (`packages/content/src/limits.ts`), one helper every API route asks (`workers/api/src/entitlements.ts`),
