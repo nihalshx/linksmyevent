@@ -19,6 +19,11 @@ describe('what is due at a tick', () => {
     expect(at('2026-12-03T14:20:00Z')).toEqual(['domains'])
     expect(at('2026-12-03T14:40:00Z')).toEqual(['domains'])
   })
+  it('looks after plans and payments at 8:30 pm in India, once', () => {
+    expect(at('2026-12-03T15:00:00Z')).toEqual(['domains', 'billing'])
+    expect(at('2026-12-03T15:10:00Z')).toEqual(['domains'])
+    expect(at('2026-12-03T03:00:00Z')).toEqual(['domains'])
+  })
   it('backs up at 1:50 am in India, once', () => {
     expect(at('2026-12-03T20:20:00Z')).toEqual(['domains', 'backup'])
     expect(at('2026-12-03T20:10:00Z')).toEqual(['domains'])

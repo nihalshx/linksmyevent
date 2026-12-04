@@ -379,18 +379,29 @@ export async function claimCoupon(
 }
 
 /** Gives a use back when the payment was never made. Nothing changes when there was no use. */
-export async function releaseCoupon(db: DB, couponId: string, workspaceId: string): Promise<void> {
+export async function releaseCoupon(
+  db: DB,
+  couponId: string,
+  workspaceId: string,
+  /** Only when this payment holds the use (a newer try may have taken it over). */
+  paymentId: string | null = null,
+): Promise<void> {
   const d1 = client(db)
   await d1.batch([
     d1
       .prepare(
         `UPDATE coupons SET used = MAX(0, used - 1)
-         WHERE id = ?1 AND EXISTS (SELECT 1 FROM coupon_uses WHERE coupon_id = ?1 AND workspace_id = ?2)`,
+         WHERE id = ?1 AND EXISTS (
+           SELECT 1 FROM coupon_uses
+           WHERE coupon_id = ?1 AND workspace_id = ?2 AND (?3 IS NULL OR payment_id = ?3)
+         )`,
       )
-      .bind(couponId, workspaceId),
+      .bind(couponId, workspaceId, paymentId),
     d1
-      .prepare('DELETE FROM coupon_uses WHERE coupon_id = ?1 AND workspace_id = ?2')
-      .bind(couponId, workspaceId),
+      .prepare(
+        'DELETE FROM coupon_uses WHERE coupon_id = ?1 AND workspace_id = ?2 AND (?3 IS NULL OR payment_id = ?3)',
+      )
+      .bind(couponId, workspaceId, paymentId),
   ])
 }
 

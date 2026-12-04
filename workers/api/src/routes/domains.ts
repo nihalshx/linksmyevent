@@ -4,6 +4,7 @@ import {
   countWorkspaceDomains,
   createDb,
   deleteDomain,
+  getEventById,
   getDomainByHostname,
   getDomainForEvent,
   getEventForUser,
@@ -80,7 +81,11 @@ export async function checkDomain(
   const checkedAt = new Date(now)
   await updateDomain(db, row.id, { status: state.status, lastError: state.error, lastCheckedAt: checkedAt })
   if (state.status === 'active') {
-    await env.KV.put(kvKeys.host(row.hostname), row.eventId)
+    // The page answers on its own address only while its account's plan has own domains (an ended plan keeps
+    // the address, switched off, until a new plan turns it back on).
+    const event = await getEventById(db, row.eventId)
+    const allowed = event ? (await limitsFor(db, event.workspaceId)).ownDomain : false
+    if (allowed && !row.pausedByPlan) await env.KV.put(kvKeys.host(row.hostname), row.eventId)
     if (await markLiveEmailSent(db, row.id, checkedAt)) await sendLiveEmail(env, deps, db, row)
   }
   return { ...row, status: state.status, lastError: state.error, lastCheckedAt: checkedAt }

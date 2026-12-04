@@ -46,6 +46,7 @@ import {
   setEventPassword,
   setEventSlug,
   setEventStatus,
+  setOfflineByPlan,
   shownWishes,
   addPageVersion,
   albumUsage,
@@ -594,6 +595,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       wishes: await snapshotWishes(db, row.event.id),
     })
     await setEventStatus(db, row.event.id, 'live', now)
+    if (row.event.offlineByPlan) await setOfflineByPlan(db, row.event.id, false)
     // Page history (Part 8): what guests see now, with what changed in plain words.
     const prev = await latestPageVersion(db, row.event.id)
     await addPageVersion(db, {

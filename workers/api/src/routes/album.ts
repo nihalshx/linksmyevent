@@ -26,6 +26,7 @@ import type { Context, Hono } from 'hono'
 import { z } from 'zod'
 import { ALBUM_FILES, albumAllowed, albumKey, setAlbumSwitches } from '../album/access'
 import type { AppEnv } from '../app'
+import type { Env } from '../env'
 import { apiError } from '../errors'
 import { tidyFacesAfterDelete } from './album-faces'
 
@@ -88,25 +89,25 @@ export async function sectionCounts(db: DB, eventId: string, content: EventConte
 
 /** Remove album photos: their files, then their rows. An empty album cannot stay published. */
 export async function removeAlbumPhotos(
-  c: C,
+  env: Env,
   db: DB,
   event: Parameters<typeof setAlbumSwitches>[2] & { workspaceId: string },
   ids: string[],
 ) {
   const rows = await getAlbumPhotos(db, event.id, ids)
   if (!rows.length) return 0
-  await c.env.MEDIA.delete(rows.flatMap((r) => ALBUM_FILES.map((f) => `${r.r2Key}/${f}`)))
+  await env.MEDIA.delete(rows.flatMap((r) => ALBUM_FILES.map((f) => `${r.r2Key}/${f}`)))
   await deleteAlbumPhotos(
     db,
     event.id,
     rows.map((r) => r.id),
   )
-  await tidyFacesAfterDelete(c.env, db, event.id)
+  await tidyFacesAfterDelete(env, db, event.id)
   const album = photoAlbumOf(event.draftContent)
   const left = (await albumUsage(db, event.id)).photos
   const coverGone = album.cover !== undefined && rows.some((r) => r.id === album.cover)
   if ((album.on && left === 0) || coverGone)
-    await setAlbumSwitches(c.env, db, event, ({ cover, ...now }) => ({
+    await setAlbumSwitches(env, db, event, ({ cover, ...now }) => ({
       ...now,
       on: now.on && left > 0,
       ...(cover && !rows.some((r) => r.id === cover) ? { cover } : {}),
@@ -284,7 +285,7 @@ export function registerAlbumRoutes(app: Hono<AppEnv>) {
       })
       .safeParse(await c.req.json().catch(() => null))
     if (!parsed.success) return apiError(c, 400, 'invalid', 'Please choose up to 50 photos at a time.')
-    const removed = await removeAlbumPhotos(c, db, row.event, parsed.data.ids)
+    const removed = await removeAlbumPhotos(c.env, db, row.event, parsed.data.ids)
     return c.json({ ok: true, removed })
   })
 }
