@@ -55,6 +55,21 @@ describe('draftToContent', () => {
     expect(content.functions[0]!.startsAt).toBe('2027-03-10T10:00:00+05:30')
     expect(content.functions[0]!.venueName).toBe('Venue to follow')
   })
+
+  it('keeps the year an anniversary couple married', () => {
+    const content = draftToContent({
+      ...draft,
+      occasion: 'anniversary',
+      functions: ['Anniversary'],
+      marriedYear: 2002,
+    })
+    expect(content.people.marriedYear).toBe(2002)
+    expect(() => EventContentSchema.parse(content)).not.toThrow()
+  })
+
+  it('leaves a married year out of a page that is not an anniversary', () => {
+    expect(draftToContent({ ...draft, marriedYear: 2002 }).people.marriedYear).toBeUndefined()
+  })
 })
 
 describe('MakeDraftSchema', () => {
@@ -72,6 +87,24 @@ describe('MakeDraftSchema', () => {
 
   it('accepts the full draft', () => {
     expect(MakeDraftSchema.safeParse(draft).success).toBe(true)
+  })
+
+  const anniversary: MakeDraft = { ...draft, occasion: 'anniversary', functions: ['Anniversary'] }
+  const messages = (input: unknown) => MakeDraftSchema.safeParse(input).error?.issues.map((i) => i.message)
+
+  it('accepts the year an anniversary couple married', () => {
+    expect(MakeDraftSchema.safeParse({ ...anniversary, marriedYear: 2002 }).success).toBe(true)
+    expect(MakeDraftSchema.safeParse({ ...anniversary, marriedYear: 2027 }).success).toBe(true)
+  })
+
+  it.each([1800, 2002.5, 3000])('asks to check a married year of %s', (marriedYear) => {
+    expect(messages({ ...anniversary, marriedYear })?.[0]).toBe('Please check the year you married.')
+  })
+
+  it('explains a married year after the celebration', () => {
+    expect(messages({ ...anniversary, marriedYear: 2030 })).toEqual([
+      'The year you married can’t be after the celebration.',
+    ])
   })
 })
 
@@ -92,5 +125,12 @@ describe('ReadyDraftSchema', () => {
 
   it('accepts a finished draft', () => {
     expect(ReadyDraftSchema.safeParse(draft).success).toBe(true)
+  })
+
+  it('refuses a married year after the celebration', () => {
+    const result = ReadyDraftSchema.safeParse({ ...draft, occasion: 'anniversary', marriedYear: 2030 })
+    expect(result.error?.issues.map((i) => [i.path.join('.'), i.message])).toEqual([
+      ['marriedYear', 'The year you married can’t be after the celebration.'],
+    ])
   })
 })

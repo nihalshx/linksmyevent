@@ -199,6 +199,16 @@ export const SectionSchema = z.object({
 export type Section = z.infer<typeof SectionSchema>
 
 const MARRIED_YEAR_MESSAGE = 'Please check the year you married.'
+/** Anniversary pages: the year the couple married ("Which year did you marry?"). */
+export const MarriedYearSchema = z
+  .number({ error: MARRIED_YEAR_MESSAGE })
+  .int(MARRIED_YEAR_MESSAGE)
+  .min(1900, MARRIED_YEAR_MESSAGE)
+  .max(2100, MARRIED_YEAR_MESSAGE)
+export const MARRIED_AFTER_MESSAGE = 'The year you married can’t be after the celebration.'
+/** A married year after the year of the main day can't be right. */
+export const marriedAfter = (marriedYear: number | undefined, mainDate: string) =>
+  marriedYear !== undefined && marriedYear > Number(mainDate.slice(0, 4))
 
 // ---------- the whole page ----------
 
@@ -216,12 +226,7 @@ export const EventContentSchema = z
       secondary: optionalText('the second name', 80),
       hosts: optionalText('the hosts line', 200),
       /** Anniversary pages: the year the couple married ("Which year did you marry?"). */
-      marriedYear: z
-        .number()
-        .int(MARRIED_YEAR_MESSAGE)
-        .min(1900, MARRIED_YEAR_MESSAGE)
-        .max(2100, MARRIED_YEAR_MESSAGE)
-        .optional(),
+      marriedYear: MarriedYearSchema.optional(),
     }),
     mainDate: isoDate,
     timeZone: TimeZoneSchema.default('Asia/Kolkata'),
@@ -281,13 +286,8 @@ export const EventContentSchema = z
     photoAlbum: PhotoAlbumSchema.optional(),
   })
   .superRefine((content, ctx) => {
-    const married = content.people.marriedYear
-    if (married !== undefined && married > Number(content.mainDate.slice(0, 4))) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['people', 'marriedYear'],
-        message: 'The year you married can’t be after the celebration.',
-      })
+    if (marriedAfter(content.people.marriedYear, content.mainDate)) {
+      ctx.addIssue({ code: 'custom', path: ['people', 'marriedYear'], message: MARRIED_AFTER_MESSAGE })
     }
     // Every section type appears exactly once. This is what makes switching templates lossless.
     const seen = new Set<string>()
