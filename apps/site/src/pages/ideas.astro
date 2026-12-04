@@ -13,7 +13,10 @@ import { loadSettings, type SiteKv } from '../lib/settings'
 export const prerender = false
 
 const kv = env.SITE_KV as SiteKv | undefined
-const [{ offers }, articles] = await Promise.all([loadSettings(kv, Astro.url), loadArticles(kv)])
+const [{ settings, offers, media }, articles] = await Promise.all([
+  loadSettings(kv, Astro.url),
+  loadArticles(kv),
+])
 const offer = liveOffer(offers, new Date())
 const asked = Astro.url.searchParams.get('topic')
 const topic = (ARTICLE_TOPICS as readonly string[]).includes(asked ?? '') ? (asked as Topic) : null
@@ -28,6 +31,8 @@ const shown = topic ? articles.filter((a) => a.topic === topic) : articles
   jsonLd={[organization(), breadcrumbs([{ name: 'Ideas', path: '/ideas' }])]}
   offer={offer}
   apiOrigin={env.API_ORIGIN as string | undefined}
+  settings={settings}
+  media={media}
 >
   <section class="intro container">
     <h1>Ideas for your celebration</h1>

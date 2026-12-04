@@ -6,12 +6,16 @@
  * No social or WhatsApp links here (owner, 30 Nov 2026); Help in the header keeps the email.
  */
 import { site } from '../content/site'
+import { logoBox, type SiteLogo } from '../lib/chrome'
 import Wordmark from './Wordmark.astro'
 
 interface Props {
   variant?: 'full' | 'compact'
+  /** Admin's uploaded logo (Website → Logo and colour); without it, the drawn mark and name. */
+  logo?: SiteLogo | null
 }
-const { variant = 'compact' } = Astro.props
+const { variant = 'compact', logo = null } = Astro.props
+const box = logo ? logoBox(logo, variant === 'full' ? 40 : 32, 200) : null
 const f = site.footer
 const year = new Date().getFullYear()
 ---
@@ -22,8 +26,22 @@ const year = new Date().getFullYear()
       <div class="container top">
         <div class="brand">
           <a class="home" href="/" aria-label="Linksmyevent home">
-            <img src="/favicon.svg" alt="" width="70" height="40" loading="lazy" decoding="async" />
-            <Wordmark height={24} />
+            {logo && box ? (
+              <img
+                class="own"
+                src={logo.src}
+                alt=""
+                width={box.width}
+                height={box.height}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <>
+                <img src="/favicon.svg" alt="" width="70" height="40" loading="lazy" decoding="async" />
+                <Wordmark height={24} />
+              </>
+            )}
           </a>
           <p class="line">{f.line}</p>
           <p class="acts">
@@ -61,8 +79,22 @@ const year = new Date().getFullYear()
   ) : (
     <div class="container row">
       <a class="home" href="/" aria-label="Linksmyevent home">
-        <img src="/favicon.svg" alt="" width="56" height="32" loading="lazy" decoding="async" />
-        <Wordmark height={20} />
+        {logo && box ? (
+          <img
+            class="own"
+            src={logo.src}
+            alt=""
+            width={box.width}
+            height={box.height}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <>
+            <img src="/favicon.svg" alt="" width="56" height="32" loading="lazy" decoding="async" />
+            <Wordmark height={20} />
+          </>
+        )}
       </a>
       <nav class="short" aria-label="Linksmyevent">
         {f.compact.map((l) => (
@@ -124,6 +156,9 @@ const year = new Date().getFullYear()
   }
   .home img {
     object-fit: cover;
+  }
+  .home img.own {
+    object-fit: contain;
   }
   .line {
     margin: 0;

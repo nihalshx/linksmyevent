@@ -1,6 +1,6 @@
 # Where we are (read this after CLAUDE.md)
 
-Updated 3 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
+Updated 4 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
 **Templates are stopped** (owner, 29 Nov 2026: "Let's stop the templates right now. Can we build the remaining
 section of our project"). Work moves on to "Next, in this order" below. The designs built so far stay
@@ -53,6 +53,37 @@ it from `apps/site/src/components/covers/<id>.html` with the same `srcset` as th
 designs in `apps/site/scripts/check-ui.mjs`. Also take its page picture for the cards (the long page, 300 px
 wide) from a site that serves its demo:
 `node scripts/design-shots.mjs https://linksmyevent.com <design id>:<cover name>` in `apps/site`.
+
+The home page (strip, cards, "open any design") shows the designs admin ticks in admin → Website → Designs and
+top line, in admin's order (4 Dec 2026); none ticked means every design in the order of `templates.ts`. It
+draws at most eight (`HOME_DESIGNS_MAX`); the gallery (`/templates`) always shows them all. The website still
+draws only designs that are in `templates.ts`: a ticked design that is not there (or is retired) is skipped, so
+a new design needs the steps above before ticking it does anything.
+
+### Website: logo, small icon, designs on the home page and the line at the top (done 4 Dec 2026)
+
+Admin → Website can now do three more things; all are website settings (`packages/content/src/site-settings.ts`),
+saved in the draft and published like the rest. No database migration (settings are JSON; a media kind is text).
+
+- **Logo and small icon** (tab "Logo and colour"; also Media → Logos, Small icons): `brand.logo` and
+  `brand.favicon` are media ids, null = our drawn logo and icon. Pictures only, never SVG: admin's browser draws
+  the chosen file (an SVG too) into a WebP logo (at most 800 × 240 px, 100 KB) or a 192 px PNG icon (60 KB); the
+  API checks the file's first bytes, reads its real size from the file and serves media with `nosniff`. The
+  header and footer draw the logo with its width and height set (no jump), named "Linksmyevent".
+  **Only pages rendered on request wear them** (home, pricing, designs and each design, reviews, our story,
+  ideas, contact). Pages built ahead of time (the occasion pages, city pages, invitation guide, privacy, terms,
+  printed cards, 404) keep the drawn logo and icon and show no line, because the Worker never runs for them. The
+  couple's account and emails also keep the drawn logo. Changing that is a choice for the owner.
+- **Designs on the home page** (tab "Designs and top line"): tick and order with up/down buttons; see above.
+- **Line at the top of the website** (same tab): `announcement` with a switch, words, a link (a page on the
+  website or https only) and an optional start and end, typed in India time and stored in UTC. The website checks
+  the dates on every request (`siteChrome` in `apps/site/src/lib/chrome.ts`; these pages are not cached), so a
+  start or end is honoured to the second; a change admin publishes shows within a minute (the settings' edge
+  cache). While an offer's top bar shows, the offer wins and the line is hidden.
+
+Tests: `packages/content/test/site-brand.test.ts`, `workers/api/test/site-brand.test.ts`,
+`apps/site/src/lib/chrome.test.ts`, `apps/admin/test/website-controls.test.tsx` (admin's first unit tests:
+`pnpm --filter @linksmyevent/admin test`). `pnpm e2e:website` does not cover the three new controls yet.
 
 ## Now, in this order (the owner finished templates on 29 Nov 2026)
 

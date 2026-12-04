@@ -8,6 +8,7 @@
 import { countdown, type Offer } from '@linksmyevent/content'
 import { site } from '../content/site'
 import { occasionFilters, templates } from '../content/templates'
+import type { SiteLine, SiteLogo } from '../lib/chrome'
 import { countdownText, offerEndIso } from '../lib/offer'
 import Icon from './Icon.astro'
 import Logo from './Logo.astro'
@@ -16,8 +17,12 @@ import TemplateCover from './TemplateCover.astro'
 interface Props {
   /** The live offer, shown in the Plans menu. */
   offer?: Offer | null
+  /** Admin's uploaded logo (Website → Logo and colour); without it, the drawn mark and name. */
+  logo?: SiteLogo | null
+  /** The line at the top (Website → Line at the top), already checked against its dates and the offer bar. */
+  announcement?: SiteLine | null
 }
-const { offer = null } = Astro.props
+const { offer = null, logo = null, announcement = null } = Astro.props
 const signUp = `${site.brand.appUrl}/make`
 const signIn = `${site.brand.appUrl}/signin`
 const occasions = occasionFilters.filter((f) => f.id !== 'all')
@@ -43,16 +48,16 @@ const chevron =
   '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 ---
 
-{site.announcement.enabled && (
-  <div class="announce">
+{announcement && (
+  <div class="announce" role="region" aria-label="Announcement" data-announce>
     <p class="container">
-      {site.announcement.text} <a href={site.announcement.link}>{site.announcement.linkText}</a>
+      {announcement.text} {announcement.link && <a href={announcement.link}>{announcement.linkText}</a>}
     </p>
   </div>
 )}
 <header class="header" data-header>
   <div class="bar">
-    <Logo link wordmark size={34} />
+    <Logo link wordmark size={34} custom={logo} maxWidth={180} />
     <nav class="nav" aria-label="Main">
       <ul role="list">
         <li>
@@ -264,6 +269,9 @@ const chevron =
     padding: 10px 20px;
   }
   .announce a {
+    display: inline-block;
+    padding-block: 12px;
+    margin-block: -12px;
     font-weight: 600;
   }
   .header {

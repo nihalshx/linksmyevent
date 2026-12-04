@@ -131,8 +131,61 @@ export type Story = z.infer<typeof StorySchema>
 
 const Seo = z.object({ title: z.string().min(1).max(70), description: z.string().min(1).max(160) })
 
+/** A design's id, as in `templates/<id>` ("celeste", "starter"). */
+const designId = z.string().regex(/^[a-z0-9-]{2,40}$/)
+/** How many designs admin may tick for the home page, and how many of them the home page draws. */
+export const FEATURED_DESIGNS_MAX = 24
+export const HOME_DESIGNS_MAX = 8
+
+/**
+ * Where the line at the top may lead: a page on this website ("/pricing", "/#how") or an https address.
+ * Never script, data, plain http or another site written as "//host". Empty means no link.
+ */
+export const isSafeSiteLink = (v: string) => {
+  if (v === '') return true
+  // No spaces, backslashes or control characters anywhere: browsers read some of them as "/".
+  // eslint-disable-next-line no-control-regex
+  if (/[\s\\\u0000-\u001f]/.test(v)) return false
+  if (v.startsWith('/')) return !v.startsWith('//')
+  if (!/^https:\/\/[^/]/i.test(v)) return false
+  try {
+    return new URL(v).protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+/** The line at the top of the website. The two times are UTC; null means "no start" or "no end". */
+export const AnnouncementSchema = z
+  .object({
+    enabled: z.boolean(),
+    text: z.string().max(140),
+    link: z.string().max(300).refine(isSafeSiteLink, {
+      message: 'Use a page on the website (like /pricing) or an address starting with https://',
+    }),
+    linkText: z.string().max(40),
+    startsAt: z.string().datetime().nullable(),
+    endsAt: z.string().datetime().nullable(),
+  })
+  .refine((a) => !a.startsAt || !a.endsAt || Date.parse(a.endsAt) > Date.parse(a.startsAt), {
+    message: 'The end must be after the start.',
+    path: ['endsAt'],
+  })
+export type Announcement = z.infer<typeof AnnouncementSchema>
+
 export const SiteSettingsSchema = z.object({
-  brand: z.object({ colour: z.enum(BRAND_COLOURS) }),
+  brand: z.object({
+    colour: z.enum(BRAND_COLOURS),
+    /** Admin's own logo and small browser-tab icon (media ids); null draws the built-in ones. */
+    logo: mediaId.nullable(),
+    favicon: mediaId.nullable(),
+  }),
+  /** Designs on the home page, in order. Empty: every design, in the usual order. */
+  featuredDesigns: z
+    .array(designId)
+    .max(FEATURED_DESIGNS_MAX)
+    .refine((list) => new Set(list).size === list.length, { message: 'Each design once' }),
+  announcement: AnnouncementSchema,
   home: z.object({
     sections: z
       .array(SectionSchema)
@@ -206,12 +259,22 @@ export function resolveSiteSettings(stored: unknown): SiteSettings {
   }
   const colour = obj(s.brand).colour
   const couples = obj(s.stats).couples
+  const media = (v: unknown) => (mediaId.safeParse(v).success ? (v as string) : null)
+  const featured = Array.isArray(s.featuredDesigns)
+    ? [...new Set(s.featuredDesigns.filter((x): x is string => designId.safeParse(x).success))]
+    : []
+  const line = AnnouncementSchema.safeParse(s.announcement)
   return {
     brand: {
       colour: (BRAND_COLOURS as readonly unknown[]).includes(colour)
         ? (colour as SiteSettings['brand']['colour'])
         : d.brand.colour,
+      logo: media(obj(s.brand).logo),
+      favicon: media(obj(s.brand).favicon),
     },
+    featuredDesigns: featured.slice(0, FEATURED_DESIGNS_MAX),
+    // One bad value (a script link, a broken date) and the whole line stays off: it is never half drawn.
+    announcement: line.success ? line.data : d.announcement,
     home: { sections },
     reviews: list(s.reviews, ReviewSchema, d.reviews).slice(0, REVIEWS_MAX),
     couples: list(s.couples, CoupleSchema, d.couples).slice(0, 12),
@@ -223,6 +286,49 @@ export function resolveSiteSettings(stored: unknown): SiteSettings {
     stats: { couples: Number.isInteger(couples) && (couples as number) >= 0 ? (couples as number) : null },
     story: StorySchema.safeParse(s.story).success ? StorySchema.parse(s.story) : d.story,
   }
+}
+
+/**
+ * Is the line at the top showing at this moment? Switched on, with words, and inside its dates
+ * (from the start up to, not including, the end; no date means no limit on that side).
+ */
+export function announcementLive(s: Pick<SiteSettings, 'announcement'>, now: Date): boolean {
+  const a = s.announcement
+  if (!a.enabled || !a.text.trim()) return false
+  const t = now.getTime()
+  if (a.startsAt && t < Date.parse(a.startsAt)) return false
+  if (a.endsAt && t >= Date.parse(a.endsAt)) return false
+  return true
+}
+
+/**
+ * Admin types the line's start and end in India time (Asia/Kolkata, always UTC+5:30); they are stored in UTC.
+ * `toIndiaInput` gives the value for a date-and-time box ("2026-12-10T09:30", or "" for no date);
+ * `fromIndiaInput` reads it back (null when the box is empty or unreadable).
+ */
+const INDIA_OFFSET_MS = 5.5 * 3_600_000
+export const toIndiaInput = (iso: string | null): string => {
+  const t = iso ? Date.parse(iso) : NaN
+  return Number.isFinite(t) ? new Date(t + INDIA_OFFSET_MS).toISOString().slice(0, 16) : ''
+}
+export const fromIndiaInput = (local: string): string | null => {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(local)) return null
+  const t = Date.parse(`${local}:00+05:30`)
+  return Number.isFinite(t) ? new Date(t).toISOString() : null
+}
+
+/**
+ * The designs the home page draws, from all the designs the website has: admin's chosen ones in admin's order
+ * (unknown and retired ids are skipped), or every design when none is chosen or none of the chosen ones is
+ * left. Never more than HOME_DESIGNS_MAX; the designs page shows them all.
+ */
+export function homeDesigns<T extends { id: string }>(
+  s: Pick<SiteSettings, 'featuredDesigns'>,
+  all: readonly T[],
+): T[] {
+  const byId = new Map(all.map((t) => [t.id, t]))
+  const chosen = s.featuredDesigns.flatMap((id) => byId.get(id) ?? [])
+  return (chosen.length ? chosen : [...all]).slice(0, HOME_DESIGNS_MAX)
 }
 
 /** The story's parts that have words: the owner's own parts stay hidden until they are written. */
@@ -248,7 +354,7 @@ export function shownCouples(couples: Couple[]): Couple[] {
  * the caption and the alt text, and its shape. Written beside the settings when they are published or previewed. */
 export interface SiteMediaInfo {
   name: string
-  kind: 'photo' | 'video' | 'sticker'
+  kind: 'photo' | 'video' | 'sticker' | 'logo' | 'favicon'
   width: number
   height: number
 }
@@ -262,6 +368,8 @@ export function mediaIdsIn(s: SiteSettings): string[] {
     if (sec.video) ids.add(sec.video)
   }
   for (const c of s.couples) if (c.mediaId) ids.add(c.mediaId)
+  // The logo and the small browser-tab icon.
+  for (const id of [s.brand.logo, s.brand.favicon]) if (id) ids.add(id)
   return [...ids]
 }
 

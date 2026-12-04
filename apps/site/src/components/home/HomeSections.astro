@@ -1,5 +1,12 @@
 ---
-import type { Offer, SectionId, SiteMediaMap, SiteSettings } from '@linksmyevent/content'
+import {
+  homeDesigns,
+  type Offer,
+  type SectionId,
+  type SiteMediaMap,
+  type SiteSettings,
+} from '@linksmyevent/content'
+import { templates } from '../../content/templates'
 import Faq from '../Faq.astro'
 import Celebrations from './Celebrations.astro'
 import Couples from './Couples.astro'
@@ -56,19 +63,22 @@ const drawn: SectionId[] = [
   'seo',
 ]
 const sections = settings.home.sections.filter((s) => s.shown && drawn.includes(s.id))
+// Designs on the home page: admin's chosen ones in admin's order, or every design; never more than eight.
+// The designs page (/templates) always shows them all.
+const featured = homeDesigns(settings, templates)
 ---
 
 {sections.map((s) => (
   <div class="sec" data-section={s.id}>
     {s.id === 'hero' && <Hero section={s} settings={settings} apiOrigin={apiOrigin} />}
-    {s.id === 'strip' && <Strip section={s} />}
-    {s.id === 'designs' && <Showcase section={s} designs={Astro.props.designs} />}
+    {s.id === 'strip' && <Strip section={s} list={featured} />}
+    {s.id === 'designs' && <Showcase section={s} designs={Astro.props.designs} list={featured} />}
     {s.id === 'how' && <HowItWorks section={s} />}
     {s.id === 'includes' && <Includes section={s} />}
     {s.id === 'numbers' && <Numbers section={s} settings={settings} />}
     {s.id === 'quote' && <Statement section={s} />}
     {s.id === 'photos' && <PhotoScenes section={s} media={media} apiOrigin={apiOrigin} />}
-    {s.id === 'demo' && <Demo section={s} />}
+    {s.id === 'demo' && <Demo section={s} list={featured} />}
     {s.id === 'team' && <Team section={s} media={media} apiOrigin={apiOrigin} />}
     {s.id === 'reviews' && <Reviews section={s} reviews={settings.reviews} />}
     {s.id === 'couples' && (

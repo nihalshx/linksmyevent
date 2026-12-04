@@ -22,17 +22,53 @@ import type { Audit, Guard } from './website'
  * still never upload video. Photos arrive as 400/800/1600 px WebP made in the browser, like couples' photos;
  * stickers as one small WebP; videos as an already-compressed MP4 of up to 60 seconds; (Part 8) library songs
  * as an MP3 of up to 10 MB, with a name and no size.
+ *
+ * The logo and the small browser-tab icon are pictures only, never SVG: an SVG can carry script, and a
+ * picture cannot. Admin's browser draws whatever staff choose (an SVG too) into a WebP logo or a PNG icon
+ * before upload; the server checks the file's first bytes and reads its real size from the file itself.
  */
 const PHOTO_SIZES = [400, 800, 1600] as const
 const STICKER_MAX = 300 * 1024
 const VIDEO_MAX = 20 * 1024 * 1024
 const VIDEO_SECONDS = 60
 const PHOTO_MAX = 4 * 1024 * 1024
+/** A logo: WebP, at most 800 × 240 px and 100 KB, as wide as it is tall up to 8 times as wide. */
+const LOGO = { bytes: 100 * 1024, width: 800, height: 240, widest: 8 }
+/** The small icon in the browser tab: a square PNG, 48 to 512 px, at most 60 KB. */
+const ICON = { bytes: 60 * 1024, min: 48, max: 512 }
 
 const ascii = (b: Uint8Array, from: number, to: number) => String.fromCharCode(...b.slice(from, to))
 const isWebp = (b: Uint8Array) => b.length > 12 && ascii(b, 0, 4) === 'RIFF' && ascii(b, 8, 12) === 'WEBP'
 const isJpeg = (b: Uint8Array) => b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff
 const isMp4 = (b: Uint8Array) => b.length > 8 && ascii(b, 4, 8) === 'ftyp'
+
+type Size = { width: number; height: number }
+const sane = (width: number, height: number): Size | null =>
+  width > 0 && height > 0 ? { width, height } : null
+
+/** A PNG's size, from its first chunk; null when the bytes are not a PNG. */
+export function pngSize(b: Uint8Array): Size | null {
+  const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
+  if (b.length < 24 || sig.some((v, i) => b[i] !== v) || ascii(b, 12, 16) !== 'IHDR') return null
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength)
+  return sane(v.getUint32(16), v.getUint32(20))
+}
+
+/** A WebP's size, from whichever of its three kinds of first chunk it has; null when it cannot be read. */
+export function webpSize(b: Uint8Array): Size | null {
+  if (!isWebp(b) || b.length < 30) return null
+  const kind = ascii(b, 12, 16)
+  const u24 = (at: number) => b[at]! | (b[at + 1]! << 8) | (b[at + 2]! << 16)
+  if (kind === 'VP8X') return sane(u24(24) + 1, u24(27) + 1)
+  if (kind === 'VP8L' && b[20] === 0x2f) {
+    const bits = b[21]! | (b[22]! << 8) | (b[23]! << 16) | (b[24]! << 24)
+    return sane((bits & 0x3fff) + 1, ((bits >>> 14) & 0x3fff) + 1)
+  }
+  if (kind === 'VP8 ' && b[23] === 0x9d && b[24] === 0x01 && b[25] === 0x2a) {
+    return sane((b[26]! | (b[27]! << 8)) & 0x3fff, (b[28]! | (b[29]! << 8)) & 0x3fff)
+  }
+  return null
+}
 
 const FILES: Record<string, { type: string }> = {
   '400.webp': { type: 'image/webp' },
@@ -41,6 +77,8 @@ const FILES: Record<string, { type: string }> = {
   'sticker.webp': { type: 'image/webp' },
   'video.mp4': { type: 'video/mp4' },
   'song.mp3': { type: 'audio/mpeg' },
+  'logo.webp': { type: 'image/webp' },
+  'favicon.png': { type: 'image/png' },
 }
 
 const intField = (v: File | string | null) => {
@@ -63,6 +101,8 @@ async function usedIn(env: Env, id: string): Promise<string[]> {
       if (sec.photos.includes(id) || sec.video === id || sec.stickers.includes(id)) places.add(sec.id)
     }
     if (s.couples.some((c) => c.mediaId === id)) places.add('couples')
+    if (s.brand.logo === id) places.add('Logo')
+    if (s.brand.favicon === id) places.add('Small icon in the browser tab')
   }
   for (const o of (await listOffers(db)) as Offer[]) if (o.popupMediaId === id) places.add(`Offer: ${o.name}`)
   // A library song couples chose for their page (Part 8).
@@ -83,9 +123,10 @@ export function registerSiteMediaRoutes(app: Hono<AppEnv>, { guard, audit }: { g
     const name = String(form.get('name') ?? '')
       .trim()
       .slice(0, 80)
-    // A song has no picture size.
-    const width = kind === 'song' ? 0 : intField(form.get('width'))
-    const height = kind === 'song' ? 0 : intField(form.get('height'))
+    // A song has no picture size; a logo's or small icon's size is read from the file below.
+    const sizeless = kind === 'song' || kind === 'logo' || kind === 'favicon'
+    let width = sizeless ? 0 : intField(form.get('width'))
+    let height = sizeless ? 0 : intField(form.get('height'))
     if (!name) return apiError(c, 400, 'invalid', 'Give it a name.')
     if (width === null || height === null || width > 4000 || height > 4000)
       return apiError(c, 400, 'invalid', 'Give it a name, and check the picture’s size.')
@@ -125,8 +166,42 @@ export function registerSiteMediaRoutes(app: Hono<AppEnv>, { guard, audit }: { g
       const b = await bytesOf(file)
       if (!b || !isMp3(b)) return apiError(c, 400, 'invalid', 'Use an MP3 song.')
       puts = [{ key: `${base}/song.mp3`, bytes: b, type: 'audio/mpeg' }]
+    } else if (kind === 'logo') {
+      const b = await bytesOf(form.get('file'))
+      const size = b && webpSize(b)
+      if (!b || !size)
+        return apiError(c, 400, 'invalid', 'Use a WebP picture (admin turns your logo into WebP for you).')
+      if (b.length > LOGO.bytes) return apiError(c, 400, 'invalid', 'A logo must be 100 KB or smaller.')
+      if (size.width > LOGO.width || size.height > LOGO.height)
+        return apiError(c, 400, 'invalid', 'A logo can be at most 800 px wide and 240 px tall.')
+      if (size.width < size.height || size.width > size.height * LOGO.widest)
+        return apiError(
+          c,
+          400,
+          'invalid',
+          'A logo must be at least as wide as it is tall, and at most 8 times as wide.',
+        )
+      ;({ width, height } = size)
+      puts = [{ key: `${base}/logo.webp`, bytes: b, type: 'image/webp' }]
+    } else if (kind === 'favicon') {
+      const b = await bytesOf(form.get('file'))
+      const size = b && pngSize(b)
+      if (!b || !size)
+        return apiError(c, 400, 'invalid', 'Use a PNG picture (admin turns your icon into PNG for you).')
+      if (b.length > ICON.bytes)
+        return apiError(c, 400, 'invalid', 'The small icon must be 60 KB or smaller.')
+      if (size.width !== size.height) return apiError(c, 400, 'invalid', 'The small icon must be square.')
+      if (size.width < ICON.min || size.width > ICON.max)
+        return apiError(c, 400, 'invalid', 'The small icon must be between 48 and 512 px on each side.')
+      ;({ width, height } = size)
+      puts = [{ key: `${base}/favicon.png`, bytes: b, type: 'image/png' }]
     } else {
-      return apiError(c, 400, 'invalid', 'Choose a photo, a video, a sticker or a song.')
+      return apiError(
+        c,
+        400,
+        'invalid',
+        'Choose a photo, a video, a sticker, a song, a logo or a small icon.',
+      )
     }
 
     await Promise.all(
@@ -195,6 +270,8 @@ export function registerPublicSiteMedia(app: Hono<AppEnv>) {
       headers: {
         'content-type': obj.httpMetadata?.contentType ?? file.type,
         'cache-control': 'public, max-age=31536000, immutable',
+        // Served as exactly what it is (a picture, a video, a song): a browser never guesses it into a page.
+        'x-content-type-options': 'nosniff',
       },
     })
   })

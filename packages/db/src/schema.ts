@@ -523,7 +523,9 @@ export const siteVersions = sqliteTable(
   ],
 )
 
-export const SITE_MEDIA_KINDS = ['photo', 'video', 'sticker', 'song'] as const
+// 'logo' and 'favicon': the website's own logo and small browser-tab icon. The column is plain text, so a new
+// kind needs no migration.
+export const SITE_MEDIA_KINDS = ['photo', 'video', 'sticker', 'song', 'logo', 'favicon'] as const
 
 /**
  * The website's own photos, videos and stickers (staff only), stored in R2 under `site/<id>/`, and (Part 8) the

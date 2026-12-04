@@ -13,7 +13,7 @@ import { loadSettings, type SiteKv } from '../lib/settings'
 export const prerender = false
 
 const p = site.pricing
-const { settings, offers, preview } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
+const { settings, offers, media, preview } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
 const offer = liveOffer(offers, new Date())
 if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
 ---
@@ -24,6 +24,8 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   noindex={preview}
   offer={offer}
   apiOrigin={env.API_ORIGIN as string | undefined}
+  settings={settings}
+  media={media}
   ogImage="/og/pricing.png"
   jsonLd={[organization(), softwareApplication(), faqPage(p.faq)]}
 >

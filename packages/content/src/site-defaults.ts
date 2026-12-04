@@ -78,7 +78,19 @@ const HIDDEN: SectionId[] = ['celebrations', 'promise']
 
 export function defaultSiteSettings(): SiteSettings {
   return {
-    brand: { colour: '#C2410C' },
+    // No uploaded logo or small icon: the drawn ones.
+    brand: { colour: '#C2410C', logo: null, favicon: null },
+    // No chosen designs: the home page shows every design in the usual order.
+    featuredDesigns: [],
+    // The line at the top of the website starts switched off.
+    announcement: {
+      enabled: false,
+      text: '',
+      link: '/pricing',
+      linkText: 'See plans',
+      startsAt: null,
+      endsAt: null,
+    },
     home: {
       sections: ORDER.map((id) => ({
         id,

@@ -4,12 +4,15 @@ import Icon from '../components/Icon.astro'
 import { site } from '../content/site'
 import Base from '../layouts/Base.astro'
 import { organization } from '../lib/schema-org'
+import { loadSettings, type SiteKv } from '../lib/settings'
 
 // Rendered on request (build roadmap Part 7): the form posts to the API of this stage, with this stage's
 // Turnstile key, and the API sends people back here with ?sent=1 or ?error=<code>.
 export const prerender = false
 
 const apiOrigin = (env.API_ORIGIN as string | undefined) ?? ''
+// Admin's logo, small icon and line at the top, like every page rendered on request.
+const { settings, media } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
 const siteKey = (env.TURNSTILE_SITE_KEY as string | undefined) ?? ''
 const sent = Astro.url.searchParams.get('sent') === '1'
 // Only these codes are shown, in our own words: never text taken from the link.
@@ -57,6 +60,9 @@ const options = [
   title="Contact | Linksmyevent"
   description="Get help with your Linksmyevent page, share feedback or report a page. We reply within one working day."
   noindex={sent || code !== null}
+  apiOrigin={apiOrigin || undefined}
+  settings={settings}
+  media={media}
   jsonLd={[organization()]}
 >
   <section class="container contact">

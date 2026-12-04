@@ -3,13 +3,14 @@ import interUrl from '@fontsource-variable/inter-tight/files/inter-tight-latin-w
 import cormorantItalicUrl from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2?url'
 import cormorantUrl from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2?url'
 import cormorantBoldUrl from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-700-normal.woff2?url'
-import type { Offer } from '@linksmyevent/content'
+import type { Offer, SiteMediaMap, SiteSettings } from '@linksmyevent/content'
 import ContinueBar from '../components/ContinueBar.astro'
 import Footer from '../components/Footer.astro'
 import OfferBar from '../components/OfferBar.astro'
 import OfferPopup from '../components/OfferPopup.astro'
 import Header from '../components/Header.astro'
 import { site } from '../content/site'
+import { siteChrome } from '../lib/chrome'
 import { cleanPath } from '../lib/path'
 import '../styles/global.css'
 
@@ -24,8 +25,13 @@ interface Props {
   preloadAccent?: boolean
   /** The live offer (build roadmap Part 3): its top bar and first-visit pop-up, each if switched on. */
   offer?: Offer | null
-  /** The API's address, for the offer's own picture. */
+  /** The API's address, for the offer's own picture and admin's logo and small icon. */
   apiOrigin?: string
+  /** Admin's website settings and the pictures they use (pages rendered on request): the uploaded logo, the
+   * small browser-tab icon and the line at the top. Pages built ahead of time have none and wear the built-in
+   * logo and icon, with no line. */
+  settings?: SiteSettings
+  media?: SiteMediaMap
   /** The full footer on the home page, reviews, our story and the invitation guide; compact elsewhere. */
   footer?: 'full' | 'compact'
 }
@@ -40,7 +46,11 @@ const {
   offer = null,
   apiOrigin,
   footer = 'compact',
+  settings,
+  media,
 } = Astro.props
+// Worked out on every request: the line's start and end are honoured to the second, and an offer bar wins.
+const chrome = siteChrome({ settings, media, apiOrigin, offer, now: new Date() })
 const path = cleanPath(Astro.url.pathname)
 const canonical = new URL(path, site.brand.url).href
 const image = new URL(ogImage, site.brand.url).href
@@ -72,9 +82,23 @@ const fontCss = `
     {preloadAccent && <link rel="preload" href={cormorantUrl} as="font" type="font/woff2" crossorigin />}
     <style is:inline set:html={fontCss} />
 
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {chrome.favicon ? (
+      <>
+        <link
+          rel="icon"
+          href={chrome.favicon.src}
+          type="image/png"
+          sizes={`${chrome.favicon.size}x${chrome.favicon.size}`}
+        />
+        <link rel="apple-touch-icon" href={chrome.favicon.src} />
+      </>
+    ) : (
+      <>
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+      </>
+    )}
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
@@ -102,11 +126,11 @@ const fontCss = `
     </a>
     {offer?.show.bar && <OfferBar offer={offer} />}
     <ContinueBar />
-    <Header offer={offer} />
+    <Header offer={offer} logo={chrome.logo} announcement={chrome.announcement} />
     <main id="main">
       <slot />
     </main>
-    <Footer variant={footer} />
+    <Footer variant={footer} logo={chrome.logo} />
     {offer && <OfferPopup offer={offer} apiOrigin={apiOrigin} />}
   </body>
 </html>

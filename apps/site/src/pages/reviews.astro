@@ -13,7 +13,7 @@ import { OCCASION_NAMES, reviewLine } from '../lib/story'
 
 export const prerender = false
 
-const { settings, offers, preview } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
+const { settings, offers, media, preview } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
 const offer = liveOffer(offers, new Date())
 const reviews = settings.reviews
 const rating = ratingLine(reviews)
@@ -32,6 +32,8 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   jsonLd={[organization(), breadcrumbs([{ name: 'Reviews', path: '/reviews' }])]}
   offer={offer}
   apiOrigin={env.API_ORIGIN as string | undefined}
+  settings={settings}
+  media={media}
 >
   <section class="container intro">
     <p class="label">Only couples who made a page can write one</p>

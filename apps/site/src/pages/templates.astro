@@ -15,7 +15,7 @@ import { organization } from '../lib/schema-org'
  * itself, so a link from the header's menu opens already filtered, even without JavaScript.
  */
 export const prerender = false
-const { settings, offers, designs, preview } = await loadSettings(
+const { settings, offers, media, designs, preview } = await loadSettings(
   env.SITE_KV as SiteKv | undefined,
   Astro.url,
 )
@@ -46,6 +46,8 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   jsonLd={[organization()]}
   offer={offer}
   apiOrigin={env.API_ORIGIN as string | undefined}
+  settings={settings}
+  media={media}
 >
   <section class="intro container">
     <h1>{p.heading}</h1>

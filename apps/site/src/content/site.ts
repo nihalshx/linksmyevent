@@ -19,13 +19,6 @@ export const site = {
   /** Legal pages show a review notice until a lawyer has signed them off. */
   legalDraft: true,
 
-  announcement: {
-    enabled: false,
-    text: '',
-    link: '/pricing',
-    linkText: 'See plans',
-  },
-
   cta: {
     primary: 'Create your page, free',
     short: 'Start free',
