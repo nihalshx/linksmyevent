@@ -1,6 +1,6 @@
 import { reportError, startBrowserMonitoring } from '@linksmyevent/monitoring'
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { Loading, ToastProvider } from '@linksmyevent/ui'
+import { Loading, reloadWhenUpdated, ToastProvider } from '@linksmyevent/ui'
 import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
@@ -86,6 +86,9 @@ const queryClient = new QueryClient({
     },
   },
 })
+
+// We published a new version while this was open: load it, instead of "Something went wrong".
+reloadWhenUpdated()
 
 startBrowserMonitoring({
   load: () => import('./lib/sentry'),

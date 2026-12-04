@@ -4,7 +4,7 @@ import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Navigate, RouterProvider, useLocation } from 'react-router'
 import { EditorOnly, RequireAuth, Shell } from './components/Shell'
-import { Loading, ToastProvider } from '@linksmyevent/ui'
+import { Loading, reloadWhenUpdated, ToastProvider } from '@linksmyevent/ui'
 import { RouteCrash } from './components/RouteCrash'
 import { API_URL, ApiError } from './lib/api'
 import Home from './routes/Home'
@@ -127,6 +127,9 @@ const queryClient = new QueryClient({
     },
   },
 })
+
+// We published a new version while this was open: load it, instead of "Something went wrong".
+reloadWhenUpdated()
 
 startBrowserMonitoring({
   load: () => import('./lib/sentry'),
