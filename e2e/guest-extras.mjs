@@ -27,7 +27,7 @@ try {
   // ---- a page whose day has passed (two weeks ago) ----
   const day = new Date(Date.now() - 14 * 86_400_000).toISOString().slice(0, 10)
   await signIn(couple, `extras-${Date.now()}@example.com`, LOG)
-  await couple.waitForURL(/\/setup/)
+  await couple.waitForURL(/\/make/)
   await makePage(couple, 'Wedding', ['Anu', 'Rahul'], day, 'Wedding')
   const pageUrl = await couple.locator('.link-url').getAttribute('href')
   step(`a live page whose day was ${day}`)

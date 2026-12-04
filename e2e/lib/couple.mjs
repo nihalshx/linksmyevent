@@ -1,6 +1,6 @@
 /**
  * Couple steps shared by the e2e scripts: sign in with an email code read from the API log, and make a
- * page through setup. Moved from e2e/page-switcher.mjs (plan 2026-11-30-one-website, Task 6).
+ * page through the design-first steps. Moved from e2e/page-switcher.mjs (plan 2026-11-30-one-website, Task 6).
  */
 import { readFileSync } from 'node:fs'
 import { APP } from './urls.mjs'
@@ -31,25 +31,37 @@ export async function signIn(page, email, log, start = APP) {
   await page.fill('input[autocomplete="one-time-code"]', await latestCode(log, logStart))
 }
 
-/** Setup from "What are you celebrating?" to "Your page is ready". */
+/**
+ * Makes a page the way a new person does (design first, owner 4 Dec 2026): pick the celebration on the design
+ * step, names, the day, then the link and "go live", ending on "Your page is ready". Nothing asks for
+ * functions at the start any more, so a test that needs another first function (`fn`) puts it in the saved
+ * draft, as if it had been picked.
+ */
 export async function makePage(page, occasion, [first, second], date, fn) {
-  await page.click(`button:has-text("${occasion}")`)
-  await page.click('button:has-text("Next")')
-  const [a, b] = occasion === 'Wedding' ? ['Bride’s name', 'Groom’s name'] : ['First name', 'Second name']
-  await page.fill(`label:has-text("${a}") input`, first)
-  await page.fill(`label:has-text("${b}") input`, second)
-  await page.fill('label:has-text("The main day") input', date)
-  await page.click('button:has-text("Continue")')
-  await page.waitForURL(/\/setup\/functions/)
-  await page.click(`.chip-add:has-text("${fn}")`)
-  await page.fill('label:has-text("Starts") input', '18:00')
-  await page.fill('label:has-text("Venue name") input', 'Temple Hall')
-  await page.click('button:has-text("Add function")')
-  await page.waitForSelector(`.fn-card:has-text("${fn}")`)
-  await page.click('button:has-text("Continue")')
-  await page.waitForURL(/\/setup\/link/)
+  await page.waitForURL(/\/make/)
+  await page.click(`.make-chips .chip:has-text("${occasion}")`)
+  if (fn && fn !== occasion) {
+    await page.waitForFunction(
+      (o) => JSON.parse(localStorage.getItem('lme.make') ?? '{}').occasion === o,
+      occasion.toLowerCase().replace(' ', '_'),
+    )
+    await page.evaluate((name) => {
+      const d = JSON.parse(localStorage.getItem('lme.make'))
+      localStorage.setItem('lme.make', JSON.stringify({ ...d, functions: [name] }))
+    }, fn)
+    await page.reload()
+  }
+  await page.click('.make-nav button:has-text("Next")')
+  await page.fill('label:has-text("First name") input', first)
+  await page.fill('label:has-text("Second name") input', second)
+  await page.click('.make-nav button:has-text("Next")')
+  await page.fill('label:has-text("Date") input', date)
+  await page.fill('label:has-text("Time") input', '18:00')
+  await page.fill('label:has-text("Place") input', 'Temple Hall')
+  await page.click('.make-nav button:has-text("Make my page live")')
+  await page.waitForURL(/\/make\/link/)
   await page.click('text=Use this link')
-  await page.waitForURL(/\/setup\/design/)
-  await page.getByRole('button', { name: 'Make my page live' }).click()
+  await page.waitForURL(/\/make\/go-live/)
+  await page.getByRole('button', { name: /Make my page live|Go live/ }).click()
   await page.waitForURL(/\/setup\/ready/)
 }

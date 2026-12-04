@@ -38,7 +38,7 @@ async function switchTo(title) {
 
 try {
   await signIn(page, email, LOG)
-  await page.waitForURL(/\/setup/)
+  await page.waitForURL(/\/make/)
   await makePage('Wedding', ['Meera', 'Arjun'], '2027-03-10', 'Wedding')
   await page.goto(APP)
   await page.getByRole('heading', { name: 'Your wedding page' }).waitFor()
@@ -48,7 +48,7 @@ try {
   // ---- a second page ----
   await page.goto(`${APP}/more`)
   await page.getByRole('link', { name: /Make another page/ }).click()
-  await page.waitForURL(/\/setup/)
+  await page.waitForURL(/\/make/)
   await makePage('Engagement', ['Meera', 'Arjun'], '2027-01-12', 'Engagement')
   await page.goto(APP)
   await pill().waitFor({ timeout: 5000 })

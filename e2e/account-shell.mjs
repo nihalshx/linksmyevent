@@ -28,7 +28,7 @@ const pageWidth = () => page.evaluate(() => document.documentElement.scrollWidth
 
 try {
   await signIn(page, email, LOG)
-  await page.waitForURL(/\/setup/)
+  await page.waitForURL(/\/make/)
   await makePage(page, 'Wedding', ['Anu', 'Rahul'], '2027-02-14', 'Wedding')
 
   // ---- a phone ----

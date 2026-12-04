@@ -42,7 +42,7 @@ async function guestReplies(url, name) {
 
 try {
   await signIn(couple, `tools-${Date.now()}@example.com`, LOG)
-  await couple.waitForURL(/\/setup/)
+  await couple.waitForURL(/\/make/)
   await makePage(couple, 'Wedding', ['Anu', 'Rahul'], '2027-02-14', 'Wedding')
   const pageUrl = await couple.locator('.link-url').getAttribute('href')
   step('a live wedding page')

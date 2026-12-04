@@ -56,7 +56,7 @@ try {
   const ctx = await browser.newContext({ ...PHONE, acceptDownloads: true })
   const page = await ctx.newPage()
   await signIn(page, email, LOG)
-  await page.waitForURL(/\/setup/)
+  await page.waitForURL(/\/make/)
   await makePage(page, 'Wedding', ['Anu', 'Rahul'], '2027-02-14', 'Wedding')
   step('a live page')
 
@@ -110,7 +110,7 @@ try {
   // ---- 5. signing in again starts fresh ----
   const again = await browser.newPage(PHONE)
   await signIn(again, email, LOG)
-  await again.waitForURL(/\/setup/)
+  await again.waitForURL(/\/make/)
   step('signing in again starts at setup')
 } catch (e) {
   fail(e instanceof Error ? e.message : String(e))

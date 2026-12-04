@@ -71,7 +71,7 @@ const startedDaysAgo = (days) =>
 try {
   limits(true)
   await signIn(couple, email, LOG)
-  await couple.waitForURL(/\/setup/)
+  await couple.waitForURL(/\/make/)
   await makePage(couple, 'Wedding', ['Anu', 'Rahul'], '2027-02-14', 'Wedding')
   const pageUrl = await couple.locator('.link-url').getAttribute('href')
   await couple.goto(`${APP}/`)

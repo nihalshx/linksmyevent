@@ -33,7 +33,7 @@ couple.on('dialog', (d) => void d.accept())
 
 try {
   await signIn(couple, `faces-${Date.now()}@example.com`, LOG)
-  await couple.waitForURL(/\/setup/)
+  await couple.waitForURL(/\/make/)
   await makePage(couple, 'Wedding', ['Anu', 'Rahul'], '2026-02-14', 'Haldi')
   const pageUrl = await couple.locator('.link-url').getAttribute('href')
 

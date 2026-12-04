@@ -77,7 +77,7 @@ const changeDesign = async (name) => {
 
 try {
   await signIn(couple, `spots-${Date.now()}@example.com`, LOG)
-  await couple.waitForURL(/\/setup/)
+  await couple.waitForURL(/\/make/)
   await makePage(couple, 'Wedding', ['Anu', 'Rahul'], '2027-02-14', 'Wedding')
   await couple.goto(`${APP}/page?design=1`)
   const first = (await couple.locator('.design-card[aria-pressed="true"] strong').textContent()).trim()

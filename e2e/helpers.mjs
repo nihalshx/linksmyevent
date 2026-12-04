@@ -40,7 +40,7 @@ try {
   // ---- the owner makes a page ----
   const owner = await browser.newPage(PHONE)
   await signIn(owner, `owner-${Date.now()}@example.com`, LOG)
-  await owner.waitForURL(/\/setup/)
+  await owner.waitForURL(/\/make/)
   await makePage(owner, 'Wedding', ['Anu', 'Rahul'], '2027-02-14', 'Wedding')
   step('the owner has a live page')
 

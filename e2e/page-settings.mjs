@@ -28,7 +28,7 @@ try {
   // ---- the couple makes a page with a photo ----
   const couple = await browser.newPage(PHONE)
   await signIn(couple, `settings-${Date.now()}@example.com`, LOG)
-  await couple.waitForURL(/\/setup/)
+  await couple.waitForURL(/\/make/)
   await makePage(couple, 'Wedding', ['Anu', 'Rahul'], '2027-02-14', 'Wedding')
   const pageUrl = await couple.locator('.link-url').getAttribute('href')
   await couple.goto(`${APP}/photos`)
