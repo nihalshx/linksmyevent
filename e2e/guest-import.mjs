@@ -63,6 +63,10 @@ try {
   await page.click('text=Send me a code')
   await page.waitForURL(/\/signin\/code/)
   await page.fill('input[autocomplete="one-time-code"]', await latestCode(logStart))
+  await page.waitForURL(/\/make/)
+  // New people now start at the designs (owner, 4 Dec 2026). This script still walks the older step-by-step
+  // screens at /setup to make its page; moving it to the new steps is on the list in docs/status.md.
+  await page.goto(`${APP}/setup`)
   await page.waitForURL(/\/setup/)
   await page.click('button:has-text("Wedding")')
   await page.click('button:has-text("Next")')
