@@ -128,7 +128,7 @@ try {
   await owner.getByText(/can no longer open your page here/).waitFor()
   await amma.goto(`${APP}/`)
   await amma
-    .waitForURL(/\/setup/, { timeout: 10_000 })
+    .waitForURL(/\/make/, { timeout: 10_000 })
     .catch(() => fail('the removed helper still has the page'))
   step('the owner removed the helper; the page is gone from their account')
 

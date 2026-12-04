@@ -80,7 +80,7 @@ beforeAll(async () => {
   const gone = await livePage(meera, 'meera@example.com', 'Gone')
   for (const id of [every, off, gone]) await reply(id, 'Guest', 'yes')
   await meera.post(`/v1/events/${gone}/unpublish`)
-})
+}, 30_000) // many sign-ins and replies: slow when every test file runs at once
 afterAll(() => api.dispose())
 
 describe('the 8 pm summary', () => {
