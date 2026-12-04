@@ -7,6 +7,9 @@ import Legal from '../layouts/Legal.astro'
  * what the product does (a refund is always the whole payment and ends the plan at once), not given by the
  * owner. The owner and a lawyer must read it before live payments are turned on (docs/status.md).
  */
+
+// Rendered on request, so it wears admin's logo, top line and offer.
+export const prerender = false
 ---
 
 <Legal

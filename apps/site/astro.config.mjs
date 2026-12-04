@@ -54,6 +54,7 @@ export default defineConfig({
         '/vs/printed-cards',
         '/privacy',
         '/terms',
+        '/refunds',
       ].map((path) => `https://linksmyevent.com${path === '/' ? '/' : path}`),
     }),
   ],
