@@ -326,6 +326,14 @@ and "Coming soon". Remove it at launch (`docs/07-launch.md`, "Coming-soon page o
 
 ## Known small issues (left on purpose)
 
+- **TEMPORARY: staging test door for admin (owner said yes, 4 Dec 2026). Remove after the admin check.** On
+  staging only, the Cloudflare Access test pass counts as the test account `delivered+admin-door@resend.dev`
+  in the admin panel (`ACCESS_TEST_CLIENT_ID` and `ACCESS_TEST_EMAIL` in `workers/api/wrangler.toml`, code in
+  `workers/api/src/admin/access.ts`). The account must still be on the staff list and pass 2-step login. To
+  remove: delete the two settings, `accessTestDoor`, the `testDoor` option and its two tests; run
+  `pnpm staff remove delivered+admin-door@resend.dev --env staging`; the owner deletes the network secret for
+  `admin.staging.linksmyevent.com` in the cloud environment's settings.
+
 - The couple app's design picker draws every design's names in a serif font except the starter.
 - After the event day, a cached page may say "Today is the day" for up to a day before "Thank you".
 - Without JavaScript the countdown shows the days and 00 for hours, minutes and seconds.

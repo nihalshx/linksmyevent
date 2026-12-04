@@ -50,7 +50,7 @@ import type { AppEnv, StaffContext } from '../app'
 import type { Env } from '../env'
 import { apiError } from '../errors'
 import { signPreview } from '../signed'
-import { verifyAccessJwt } from './access'
+import { accessTestDoor, verifyAccessJwt } from './access'
 import { mergeDesignerReport, type MergedCheck } from './designer-report'
 import { LIMITS as UPLOAD_LIMITS, unzipDesign } from './unzip'
 import { open, seal } from './secrets'
@@ -189,6 +189,7 @@ export function registerAdminRoutes(
         teamDomain: c.env.ACCESS_TEAM_DOMAIN!,
         audience: c.env.ACCESS_AUD!,
         fetcher: accessFetch,
+        testDoor: accessTestDoor(c.env),
       })
       if (!id || id.email !== user.email.toLowerCase()) {
         return apiError(c, 403, 'access_required', 'Open the admin panel through admin.linksmyevent.com.')

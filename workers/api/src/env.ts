@@ -10,6 +10,9 @@ export interface Env {
   /** Cloudflare Access team domain and audience tag. When both are set, admin routes need a valid Access token. */
   ACCESS_TEAM_DOMAIN?: string
   ACCESS_AUD?: string
+  /** TEMPORARY staging test door (admin/access.ts). Never set in production. */
+  ACCESS_TEST_CLIENT_ID?: string
+  ACCESS_TEST_EMAIL?: string
   /** This API's own origin, e.g. https://api.linksmyevent.com (Better Auth base URL). */
   API_ORIGIN: string
   /** ".linksmyevent.com" so the session works on app. and api. (empty in dev: host-only cookie). */

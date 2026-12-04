@@ -1,7 +1,7 @@
 import { schema } from '@linksmyevent/db'
 import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { clearAccessKeys, verifyAccessJwt } from '../src/admin/access'
+import { accessTestDoor, clearAccessKeys, verifyAccessJwt } from '../src/admin/access'
 import { open, seal } from '../src/admin/secrets'
 import { base32Encode, otpauthUri, stepAt, totpCode, verifyTotp } from '../src/admin/totp'
 import { ADMIN, testApi } from './helpers'
@@ -93,6 +93,28 @@ describe('Cloudflare Access tokens', () => {
     const forged = `${h}.${b64url(JSON.stringify({ aud: 'aud-123', exp: exp(), email: 'boss@b.c' }))}.${s}`
     expect(await verifyAccessJwt(forged, opts())).toBeNull()
     expect(await verifyAccessJwt(undefined, opts())).toBeNull()
+  })
+  // TEMPORARY (owner, 4 Dec 2026): the staging test door. Remove with the door.
+  it('test door: a named test pass counts as one test email, and nothing else does', async () => {
+    const door = { clientId: 'pass-1.access', email: 'tester@resend.dev' }
+    const pass = await sign({ aud: 'aud-123', exp: exp(), common_name: 'pass-1.access' })
+    expect(await verifyAccessJwt(pass, opts())).toBeNull()
+    expect(await verifyAccessJwt(pass, { ...opts(), testDoor: door })).toEqual({ email: 'tester@resend.dev' })
+    const other = await sign({ aud: 'aud-123', exp: exp(), common_name: 'pass-2.access' })
+    expect(await verifyAccessJwt(other, { ...opts(), testDoor: door })).toBeNull()
+    const person = await sign({ aud: 'aud-123', exp: exp(), email: 'a@b.c' })
+    expect(await verifyAccessJwt(person, { ...opts(), testDoor: door })).toEqual({ email: 'a@b.c' })
+  })
+  it('test door: exists on staging only, and only when both settings are there', () => {
+    const set = { ACCESS_TEST_CLIENT_ID: 'pass-1.access', ACCESS_TEST_EMAIL: 'Tester@Resend.dev' }
+    expect(accessTestDoor({ ENVIRONMENT: 'staging', ...set })).toEqual({
+      clientId: 'pass-1.access',
+      email: 'tester@resend.dev',
+    })
+    expect(accessTestDoor({ ENVIRONMENT: 'production', ...set })).toBeUndefined()
+    expect(accessTestDoor({ ENVIRONMENT: 'dev', ...set })).toBeUndefined()
+    expect(accessTestDoor({ ENVIRONMENT: 'staging', ACCESS_TEST_CLIENT_ID: 'pass-1.access' })).toBeUndefined()
+    expect(accessTestDoor({ ENVIRONMENT: 'staging' })).toBeUndefined()
   })
 })
 

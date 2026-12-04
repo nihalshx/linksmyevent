@@ -41,6 +41,25 @@ async function teamKeys(teamDomain: string, fetcher: typeof fetch): Promise<Map<
   return map
 }
 
+/**
+ * TEMPORARY (owner, 4 Dec 2026): the staging test door, so the admin panel can be tested on staging by
+ * machine. One named Cloudflare Access pass counts as one test email. That account must still be on the
+ * staff list and pass 2-step login. Staging only; remove after the check (docs/status.md).
+ */
+export interface AccessTestDoor {
+  clientId: string
+  email: string
+}
+
+export function accessTestDoor(env: {
+  ENVIRONMENT: string
+  ACCESS_TEST_CLIENT_ID?: string
+  ACCESS_TEST_EMAIL?: string
+}): AccessTestDoor | undefined {
+  if (env.ENVIRONMENT !== 'staging' || !env.ACCESS_TEST_CLIENT_ID || !env.ACCESS_TEST_EMAIL) return undefined
+  return { clientId: env.ACCESS_TEST_CLIENT_ID, email: env.ACCESS_TEST_EMAIL.toLowerCase() }
+}
+
 export interface AccessIdentity {
   email: string
 }
@@ -48,7 +67,13 @@ export interface AccessIdentity {
 /** Returns the signed-in Access identity, or null if the token is missing or not valid. */
 export async function verifyAccessJwt(
   token: string | undefined,
-  opts: { teamDomain: string; audience: string; now?: number; fetcher?: typeof fetch },
+  opts: {
+    teamDomain: string
+    audience: string
+    now?: number
+    fetcher?: typeof fetch
+    testDoor?: AccessTestDoor
+  },
 ): Promise<AccessIdentity | null> {
   if (!token) return null
   const parts = token.split('.')
@@ -61,6 +86,7 @@ export async function verifyAccessJwt(
       nbf?: number
       email?: string
       iss?: string
+      common_name?: string
     }
     if (header.alg !== 'RS256') return null
     const key = (await teamKeys(opts.teamDomain, opts.fetcher ?? fetch)).get(header.kid)
@@ -76,7 +102,10 @@ export async function verifyAccessJwt(
     const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud]
     if (!aud.includes(opts.audience) || claims.exp < now || (claims.nbf && claims.nbf > now + 60)) return null
     if (claims.iss && claims.iss !== `https://${opts.teamDomain}`) return null
-    return claims.email ? { email: claims.email.toLowerCase() } : null
+    if (claims.email) return { email: claims.email.toLowerCase() }
+    // TEMPORARY test door: a pass (service token) has no email, only its own ID.
+    const door = opts.testDoor
+    return door && claims.common_name === door.clientId ? { email: door.email } : null
   } catch {
     return null
   }
