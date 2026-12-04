@@ -355,3 +355,24 @@ export function staffInviteEmail(to: string, role: 'designer' | 'lead_reviewer',
     [{ label: 'Join the design team', url }],
   )
 }
+
+// ---------------------------------------------------------------- plans and payments (build roadmap Part 9)
+
+/**
+ * The receipt for a payment (plan 2026-12-03-payments). It carries what was bought, the amount and the receipt
+ * number only: no name, no address, nothing about how it was paid.
+ */
+export function receiptEmail(
+  to: string,
+  receipt: { line: string; amount: string; number: string; url: string },
+): Email {
+  return noteEmail(
+    to,
+    'Your Linksmyevent receipt',
+    [
+      `Thank you. We received ${receipt.amount} for ${receipt.line}.`,
+      `Your receipt number is ${receipt.number}. You can open it any time from Plan and billing in your account, and print it or save it as PDF.`,
+    ],
+    [{ label: 'Open your receipt', url: receipt.url }],
+  )
+}

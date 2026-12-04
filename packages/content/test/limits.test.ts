@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  MEMORY_LIMITS,
   FREE_OPEN_DAYS,
   FREE_REPLY_LIMIT,
   PLAN_LIMITS,
@@ -79,6 +80,22 @@ describe('plan limits live in one table (build roadmap Part 9, step 1)', () => {
       badge: true,
     })
     expect(planLimits('pro', true).badge).toBe(false)
+  })
+})
+
+describe('memory mode: Free after a plan (payments plan)', () => {
+  it('is Free’s limits without the 30 days', () => {
+    expect(MEMORY_LIMITS).toEqual({ ...PLAN_LIMITS.free, openDays: null })
+    expect(planLimits('free', false, true)).toEqual(MEMORY_LIMITS)
+    expect(planLimits('business', false, true)).toEqual(MEMORY_LIMITS)
+  })
+  it('changes nothing for a paid plan, or an account that never paid', () => {
+    expect(planLimits('plus', false, true)).toEqual(PLAN_LIMITS.plus)
+    expect(planLimits('pro', false, true)).toEqual(PLAN_LIMITS.pro)
+    expect(planLimits('free', false, false)).toEqual(PLAN_LIMITS.free)
+  })
+  it('the beta switch still lifts every limit', () => {
+    expect(planLimits('free', true, true)).toEqual(planLimits('free', true))
   })
 })
 

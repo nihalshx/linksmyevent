@@ -20,11 +20,15 @@ import type { Env } from '../env'
  * Nothing is deleted: the couple and their helpers still open and change the page.
  */
 
-type Workspace = { planId: string; freeStartedAt: string | null }
+type Workspace = { planId: string; freeStartedAt: string | null; paidUntil?: string | null }
 
 /** What the account shows about the 30 days, or null when they do not apply (a paid plan, or limits off). */
 export function freeView(workspace: Workspace | undefined, limitsOff: boolean, now = new Date()) {
-  if (!workspace || planLimits(workspace.planId, limitsOff).openDays === null || !workspace.freeStartedAt)
+  if (
+    !workspace ||
+    planLimits(workspace.planId, limitsOff, Boolean(workspace.paidUntil)).openDays === null ||
+    !workspace.freeStartedAt
+  )
     return null
   const until = freeUntil(workspace.freeStartedAt)
   const daysLeft = freeDaysLeft(until, now)
@@ -34,8 +38,12 @@ export function freeView(workspace: Workspace | undefined, limitsOff: boolean, n
 /** At publish: starts the count if it has not started. The page's end date, or null when none applies. */
 export async function startFreeDays(db: DB, workspaceId: string, now = new Date()): Promise<string | null> {
   const workspace = await getWorkspace(db, workspaceId)
-  if (!workspace || planLimits(workspace.planId, await isFlagOn(db, 'beta_unlimited')).openDays === null)
-    return null
+  const limits = planLimits(
+    workspace?.planId,
+    await isFlagOn(db, 'beta_unlimited'),
+    Boolean(workspace?.paidUntil),
+  )
+  if (!workspace || limits.openDays === null) return null
   return freeUntil(await startFreeCount(db, workspaceId, now))
 }
 
@@ -59,7 +67,8 @@ export async function syncFreePages(env: Env, deps: { sendEmail: SendEmail }, no
   for (const [workspaceId, rows] of byWorkspace) {
     try {
       const w = rows[0]!
-      const applies = planLimits(w.planId, limitsOff).openDays !== null
+      // An account that once had a plan is in memory mode: its page is never paused.
+      const applies = planLimits(w.planId, limitsOff, Boolean(w.paidUntil)).openDays !== null
       const plan: PublishedSnapshot['plan'] = isPlanId(w.planId) ? w.planId : 'free'
       const until = applies
         ? freeUntil(w.freeStartedAt ?? (await startFreeCount(db, workspaceId, now)))

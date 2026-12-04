@@ -1,5 +1,5 @@
 import { newId } from '@linksmyevent/content'
-import { and, desc, eq, gt, isNotNull, lt, lte, sql } from 'drizzle-orm'
+import { and, desc, eq, gt, inArray, isNotNull, lt, lte, sql } from 'drizzle-orm'
 import type { DB } from './queries'
 import * as schema from './schema'
 import type { InvoiceCopy, PaymentStatus } from './schema'
@@ -94,7 +94,8 @@ export async function setPaymentRazorpayIds(
 
 /**
  * Marks a payment paid. True only for the call that changed it: a second call, or a Razorpay payment that
- * already paid another of our payments, gets false and changes nothing.
+ * already paid another of our payments, gets false and changes nothing. A payment we gave up waiting for
+ * (`failed`, after 3 days) can still be paid: the money came, so the couple gets what they paid for.
  */
 export async function markPaid(
   db: DB,
@@ -105,7 +106,9 @@ export async function markPaid(
     const res = await db
       .update(schema.billingPayments)
       .set({ status: 'paid', ...paid })
-      .where(and(eq(schema.billingPayments.id, id), eq(schema.billingPayments.status, 'created')))
+      .where(
+        and(eq(schema.billingPayments.id, id), inArray(schema.billingPayments.status, ['created', 'failed'])),
+      )
       .run()
     return res.meta.changes > 0
   } catch {
@@ -127,6 +130,14 @@ export async function setPaymentStatus(
     .where(and(eq(schema.billingPayments.id, id), eq(schema.billingPayments.status, from)))
     .run()
   return res.meta.changes > 0
+}
+
+/** A paid payment whose plan could not be started goes back to waiting, so the next try does all of it. */
+export async function revertPaid(db: DB, id: string): Promise<void> {
+  await db
+    .update(schema.billingPayments)
+    .set({ status: 'created', razorpayPaymentId: null, paidAt: null, invoiceNumber: null, invoice: null })
+    .where(and(eq(schema.billingPayments.id, id), eq(schema.billingPayments.status, 'paid')))
 }
 
 export async function deletePayment(db: DB, id: string) {
@@ -363,4 +374,52 @@ export async function webhookDone(db: DB, id: string): Promise<void> {
 /** Old event ids are no use after Razorpay stops retrying (a day); the nightly clean-up drops them. */
 export async function pruneWebhookEvents(db: DB, before: Date) {
   await db.delete(schema.webhookEvents).where(lt(schema.webhookEvents.receivedAt, before))
+}
+
+// ---------------------------------------------------------------- pages, addresses and requests of an account
+
+/** Every page of an account, newest publish first: what a plan change has to look at. Ids and states only. */
+export async function planPages(db: DB, workspaceId: string) {
+  return db
+    .select({
+      id: schema.events.id,
+      slug: schema.events.slug,
+      status: schema.events.status,
+      publishedAt: schema.events.publishedAt,
+      offlineByPlan: schema.events.offlineByPlan,
+      passwordHash: schema.events.passwordHash,
+    })
+    .from(schema.events)
+    .where(eq(schema.events.workspaceId, workspaceId))
+    .orderBy(desc(schema.events.publishedAt))
+    .all()
+}
+
+export async function setOfflineByPlan(db: DB, eventId: string, offlineByPlan: boolean) {
+  await db.update(schema.events).set({ offlineByPlan }).where(eq(schema.events.id, eventId))
+}
+
+/** The own addresses of an account's pages. */
+export async function planDomains(db: DB, workspaceId: string) {
+  return db
+    .select({
+      id: schema.domains.id,
+      eventId: schema.domains.eventId,
+      hostname: schema.domains.hostname,
+      status: schema.domains.status,
+      pausedByPlan: schema.domains.pausedByPlan,
+    })
+    .from(schema.domains)
+    .innerJoin(schema.events, eq(schema.events.id, schema.domains.eventId))
+    .where(eq(schema.events.workspaceId, workspaceId))
+    .all()
+}
+
+export async function setDomainPaused(db: DB, id: string, pausedByPlan: boolean) {
+  await db.update(schema.domains).set({ pausedByPlan }).where(eq(schema.domains.id, id))
+}
+
+/** Built for you: paid for (our team's queue shows it), or back to unpaid after a refund. */
+export async function setBuildPaid(db: DB, buildId: string, paidAt: Date | null) {
+  await db.update(schema.buildRequests).set({ paidAt }).where(eq(schema.buildRequests.id, buildId))
 }

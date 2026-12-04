@@ -97,6 +97,7 @@ export async function liveEventsWithWorkspace(db: DB) {
       planId: schema.workspaces.planId,
       freeStartedAt: schema.workspaces.freeStartedAt,
       freeReminded: schema.workspaces.freeReminded,
+      paidUntil: schema.workspaces.paidUntil,
     })
     .from(schema.events)
     .innerJoin(schema.workspaces, eq(schema.workspaces.id, schema.events.workspaceId))
