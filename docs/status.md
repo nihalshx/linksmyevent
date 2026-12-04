@@ -209,10 +209,13 @@ the payment section make last"). Ten parts, in order:
      guest page, guest reply, calendar file, report page, Home and Guests show the reply, photo upload,
      edit and publish (guests see it within seconds), preview, Share with the WhatsApp link.
      Fixed: pressing "Send me a code" before the bot check finished left the message on screen for ever;
-     it now sends by itself. Open: staging's database still holds the first designs (Royal 1.0.0 and
-     "Starter" 1.0.0) and has no Céleste, so `/_demo/celeste` is 404 there; uploading Simple 1.2.0 and
-     Céleste 1.2.0 needs Wrangler with a Cloudflare API token (the Céleste file is 1.3 MB, too big for the
-     Cloudflare connection). Not checked yet: Google sign-in, admin, own domain, helpers, album, exports.
+     it now sends by itself. Designs on staging put right the same day: Simple 1.2.0 and Céleste 1.2.0
+     uploaded with `pnpm template:upload … --env staging` (checker passed, Lighthouse 98 and 91), made the
+     published ones by SQL with `site:designs` rewritten, and Royal retired (done outside admin, so staging's
+     audit log has no entry). `/_demo/celeste` opens and the account offers Simple and Céleste. Wrangler
+     works in the cloud environment through the owner's API token `claude-staging` (a network secret for
+     `api.cloudflare.com`, expires 3 Jan 2027; it can reach production too, so staging only until "go live").
+     Not checked yet: Google sign-in, admin, own domain, helpers, album, exports.
    - E. Plans and payments (Part 9; needs real prices, Razorpay KYC and GSTIN).
      Step 1 is done (3 Dec 2026, plan `2026-12-03-plan-limits.md`): one table of limits
      (`packages/content/src/limits.ts`), one helper every API route asks (`workers/api/src/entitlements.ts`),
