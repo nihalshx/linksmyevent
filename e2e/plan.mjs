@@ -148,6 +148,35 @@ try {
   await fits(owner, 'Plan and billing at 1280 px')
   await shot(owner, 'plan-desktop')
 
+  // ---- 7. monthly, and stopping auto-renew (only when this machine has the two monthly plan ids) ----
+  const second = await browser.newContext(PHONE).then((c) => c.newPage())
+  await stubCheckout(second)
+  await signIn(second, `plan-monthly-${Date.now()}@example.com`, LOG)
+  await second.waitForURL(/\/make/)
+  await makePage(second, 'Wedding', ['Meera', 'Arjun'], '2027-03-01', 'Wedding')
+  await second.goto(`${APP}/more/plan`)
+  await second.getByRole('heading', { name: 'Plan and billing', level: 1 }).waitFor()
+  await second.getByRole('button', { name: 'Choose Plus' }).waitFor()
+  if (await second.getByRole('radio', { name: 'Monthly' }).count()) {
+    await second.getByRole('radio', { name: 'Monthly' }).check({ force: true })
+    await second.getByText('every month').first().waitFor()
+    await second.getByRole('button', { name: 'Choose Plus' }).click()
+    await second.getByText('You’re on Plus. Thank you.').waitFor()
+    await second.getByText(/^Renews on \d{1,2} \w+ \d{4}\.$/).waitFor()
+    await second.getByRole('button', { name: 'Stop auto-renew' }).click()
+    await second.getByText(/Your plan stays until .* After that your page stays as a memory\./).waitFor()
+    await shot(second, 'plan-stop')
+    await second.getByRole('dialog').getByRole('button', { name: 'Stop auto-renew' }).click()
+    await second.getByText(/^Ends on \d{1,2} \w+ \d{4}\.$/).waitFor()
+    if (await second.getByRole('button', { name: 'Stop auto-renew' }).count())
+      fail('"Stop auto-renew" is still there after stopping')
+    step('monthly: paid, renews, and auto-renew stops')
+  } else {
+    step(
+      'monthly skipped: set RAZORPAY_PLAN_PLUS_MONTHLY and RAZORPAY_PLAN_PRO_MONTHLY in workers/api/.dev.vars',
+    )
+  }
+
   if (!process.exitCode) console.log('plan e2e passed')
 } finally {
   payments(false)

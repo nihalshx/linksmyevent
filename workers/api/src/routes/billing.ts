@@ -29,6 +29,7 @@ import {
   releaseCoupon,
   releaseWaitingCoupon,
   setPaymentRazorpayIds,
+  updateSubscription,
   type CouponRow,
   type DB,
   type PaymentRow,
@@ -40,7 +41,13 @@ import { z } from 'zod'
 import type { AppEnv } from '../app'
 import { paymentLine, planName } from '../billing/apply'
 import { dayWords, invoicePage } from '../billing/invoice'
-import { RazorpayError, razorpayFor, validOrderSignature, type Razorpay } from '../billing/razorpay'
+import {
+  RazorpayError,
+  razorpayFor,
+  validOrderSignature,
+  validSubscriptionSignature,
+  type Razorpay,
+} from '../billing/razorpay'
 import { settle, type SettleDeps } from '../billing/settle'
 import { apiError } from '../errors'
 
@@ -71,11 +78,16 @@ const QuoteSchema = z.object({
   coupon: z.string().trim().max(40).optional(),
   workspace: z.string().max(60).optional(),
 })
+const WorkspaceSchema = z.object({ workspace: z.string().max(60).optional() })
+/** Razorpay wants a number of charges for a subscription: five years of months, then the couple picks again. */
+const MONTHLY_CYCLES = 60
 const CheckoutSchema = QuoteSchema.extend({ buildRequestId: z.string().max(60).optional() })
 const ConfirmSchema = z.object({
   paymentId: z.string().max(60),
   razorpayPaymentId: z.string().min(1).max(60),
   razorpaySignature: z.string().min(1).max(200),
+  /** Monthly: sent by the checkout window. The signature is checked against the id we stored, not this. */
+  razorpaySubscriptionId: z.string().max(60).optional(),
   workspace: z.string().max(60).optional(),
 })
 
@@ -196,6 +208,9 @@ function haveIt(sub: SubscriptionRow | null, plan: PaidPlan, period: 'yearly' | 
   const lastDays = Date.parse(sub.currentPeriodEnd) - now.getTime() <= RENEW_DAYS * DAY_MS
   const autoRenews = sub.period === 'monthly' && !sub.cancelAtEnd
   if (period === 'yearly' && !autoRenews && lastDays) return null
+  // Auto-renew was stopped: a stopped subscription cannot be started again at Razorpay, so the couple picks
+  // the monthly plan again. The new month is added after the one they have paid for.
+  if (period === 'monthly' && sub.period === 'monthly' && sub.cancelAtEnd) return null
   return `You already have ${planName(plan)} ${until}`
 }
 
@@ -339,6 +354,14 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
       now,
     })
     if (price.couponError) return apiError(c, 400, price.couponError, COUPON_ERRORS[price.couponError])
+    // Monthly: Razorpay charges its own plan each month, made once for this environment (scripts/razorpay-plans.mjs).
+    const monthlyPlanId =
+      period === 'monthly' && item !== 'build'
+        ? item === 'pro'
+          ? c.env.RAZORPAY_PLAN_PRO_MONTHLY
+          : c.env.RAZORPAY_PLAN_PLUS_MONTHLY
+        : undefined
+    if (period === 'monthly' && !monthlyPlanId) return notReady(c)
 
     const payment = await createPayment(db, {
       workspaceId: account.workspaceId,
@@ -377,6 +400,15 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
       prefill: { email: user.email },
     }
     try {
+      if (period === 'monthly' && item !== 'build') {
+        const subscription = await razorpay.createSubscription({
+          planId: monthlyPlanId!,
+          totalCount: MONTHLY_CYCLES,
+          notes: { payment: payment.id },
+        })
+        await setPaymentRazorpayIds(db, payment.id, { razorpaySubscriptionId: subscription.id })
+        return c.json({ ...common, subscriptionId: subscription.id })
+      }
       const order = await razorpay.createOrder({
         amountPaise: payment.amountPaise,
         receipt: payment.id,
@@ -419,8 +451,92 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
     const secret = c.env.RAZORPAY_KEY_SECRET
     const razorpay = razorpayFor(c.env, deps.fetch)
     if (!secret || !razorpay) return notReady(c)
-    return confirmOrder(c, db, razorpay, secret, payment, parsed.data)
+    return payment.razorpaySubscriptionId
+      ? confirmSubscription(c, db, razorpay, secret, payment, parsed.data)
+      : confirmOrder(c, db, razorpay, secret, payment, parsed.data)
   })
+
+  /** Monthly: the checkout window's answer for the first charge of a subscription. */
+  async function confirmSubscription(
+    c: C,
+    db: DB,
+    razorpay: Razorpay,
+    secret: string,
+    payment: PaymentRow,
+    sent: z.infer<typeof ConfirmSchema>,
+  ) {
+    const subscriptionId = payment.razorpaySubscriptionId!
+    // Signed by Razorpay over the payment and the subscription id we stored: proof this payment is for it.
+    if (
+      !(await validSubscriptionSignature(
+        sent.razorpayPaymentId,
+        subscriptionId,
+        sent.razorpaySignature,
+        secret,
+      ))
+    )
+      return apiError(c, 400, 'bad_signature', 'We could not confirm that payment. Please write to us.')
+    if (payment.status === 'paid') return c.json({ plan: await planOf(db, payment) })
+    let paid: Awaited<ReturnType<Razorpay['fetchPayment']>>
+    try {
+      paid = await razorpay.fetchPayment(sent.razorpayPaymentId)
+    } catch (error) {
+      if (!(error instanceof RazorpayError)) throw error
+      return tryAgain(c)
+    }
+    if (!['captured', 'authorized'].includes(paid.status))
+      return apiError(c, 400, 'not_paid', 'That payment has not gone through yet.')
+    const result = await settle(c.env, db, deps, {
+      payment,
+      razorpayPaymentId: paid.id,
+      amountPaise: paid.amount,
+      now: new Date(),
+      razorpaySubscriptionId: subscriptionId,
+    })
+    if (result === 'amount_mismatch')
+      return apiError(
+        c,
+        409,
+        'needs_look',
+        'Something does not add up with that payment. Our team will look.',
+      )
+    return c.json({ plan: await planOf(db, payment) })
+  }
+
+  /** Stop auto-renew: Razorpay takes no more payments, and the plan runs to the end of the month paid for. */
+  app.post('/v1/billing/cancel', async (c) => {
+    const parsed = WorkspaceSchema.safeParse(await c.req.json().catch(() => ({})))
+    if (!parsed.success) return invalid(c)
+    const db = createDb(c.env.DB)
+    const account = await accountFor(c, db, parsed.data.workspace)
+    if (!account) return apiError(c, 404, 'not_found', 'We could not find that account.')
+    if (account.role !== 'owner') return ownerOnly(c)
+    const sub = runningPlan(await getSubscription(db, account.workspaceId))
+    if (!sub || sub.period !== 'monthly' || !sub.razorpaySubscriptionId)
+      return apiError(
+        c,
+        409,
+        'no_auto_renew',
+        'This plan does not renew by itself. There is nothing to stop.',
+      )
+    if (sub.cancelAtEnd) return c.json({ endsOn: sub.currentPeriodEnd })
+    const razorpay = razorpayFor(c.env, deps.fetch)
+    if (!razorpay) return notReady(c)
+    try {
+      await razorpay.cancelSubscription(sub.razorpaySubscriptionId, true)
+    } catch (error) {
+      if (!(error instanceof RazorpayError)) throw error
+      console.error('billing_cancel_failed', error.status)
+      return apiError(c, 502, 'try_again', 'We could not reach Razorpay to stop it. Please try again.')
+    }
+    await updateSubscription(db, account.workspaceId, { cancelAtEnd: true })
+    return c.json({ endsOn: sub.currentPeriodEnd })
+  })
+
+  /** A stopped subscription cannot be started again at Razorpay: the screen offers the plan again. */
+  app.post('/v1/billing/resume', (c) =>
+    apiError(c, 409, 'pick_again', 'Auto-renew cannot be turned back on. Please choose your plan again.'),
+  )
 
   async function confirmOrder(
     c: C,

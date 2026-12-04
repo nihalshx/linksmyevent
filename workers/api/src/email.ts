@@ -362,6 +362,20 @@ export function staffInviteEmail(to: string, role: 'designer' | 'lead_reviewer',
  * The receipt for a payment (plan 2026-12-03-payments). It carries what was bought, the amount and the receipt
  * number only: no name, no address, nothing about how it was paid.
  */
+/** A monthly payment did not go through (plan 2026-12-03-payments, Task 6). Sent once for each miss. */
+export function missedPaymentEmail(to: string, plan: { until: string; url: string }): Email {
+  return noteEmail(
+    to,
+    'We could not take this month’s payment',
+    [
+      'This month’s payment for your Linksmyevent plan did not go through. Razorpay will try again in the next few days.',
+      `Your plan stays as it is until ${plan.until}. If the payment still has not gone through by then, your plan ends and your page stays online as a memory. Nothing is deleted.`,
+      'If your card or UPI mandate has changed, you can choose your plan again from Plan and billing.',
+    ],
+    [{ label: 'Open Plan and billing', url: plan.url }],
+  )
+}
+
 export function receiptEmail(
   to: string,
   receipt: { line: string; amount: string; number: string; url: string },

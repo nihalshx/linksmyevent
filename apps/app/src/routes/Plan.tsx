@@ -260,10 +260,14 @@ export default function Plan() {
               const list = data.prices[p.id][shown]
               const payPaise = quote?.payPaise ?? (shown === 'yearly' ? data.prices[p.id].yearlyNow : list)
               const mine = data.plan === p.id
+              // Auto-renew was stopped: it cannot be turned back on, so the monthly plan is offered again.
+              const stopped = data.period === 'monthly' && data.cancelAtEnd
               const label = mine
                 ? lastDays && shown === 'yearly'
                   ? `Add a year of ${p.name}`
-                  : null
+                  : stopped && shown === 'monthly'
+                    ? `Choose ${p.name} again`
+                    : null
                 : data.plan === 'pro'
                   ? null
                   : data.plan === 'plus'

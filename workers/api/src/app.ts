@@ -28,6 +28,7 @@ import { registerReplyEmailRoutes } from './replies/emails'
 import { registerAlbumRoutes } from './routes/album'
 import { registerAlbumFaceRoutes } from './routes/album-faces'
 import { registerInternalAlbum } from './routes/internal-album'
+import { subscriptionEvents } from './billing/subscription-events'
 import { registerBillingRoutes } from './routes/billing'
 import { registerBuildRoutes } from './routes/builds'
 import { registerRazorpayWebhook, WEBHOOK_PATH } from './routes/razorpay-webhook'
@@ -131,7 +132,7 @@ export function createApp(deps: AppDeps = {}) {
   registerPublicOffers(app)
   registerInternalAlbum(app)
   const billing = { sendEmail, fetch: deps.billingFetch ?? fetch }
-  registerRazorpayWebhook(app, billing)
+  registerRazorpayWebhook(app, billing, subscriptionEvents)
 
   app.get('/v1/health', (c) => c.json({ ok: true, service: 'api', env: c.env.ENVIRONMENT }))
 

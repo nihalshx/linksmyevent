@@ -1,5 +1,5 @@
 import { newId } from '@linksmyevent/content'
-import { and, desc, eq, gt, inArray, isNotNull, lt, lte, sql } from 'drizzle-orm'
+import { and, desc, eq, gt, inArray, isNotNull, isNull, lt, lte, sql } from 'drizzle-orm'
 import type { DB } from './queries'
 import * as schema from './schema'
 import type { InvoiceCopy, PaymentStatus } from './schema'
@@ -77,9 +77,21 @@ export async function getCreatedPaymentBySubscription(db: DB, razorpaySubscripti
       and(
         eq(schema.billingPayments.razorpaySubscriptionId, razorpaySubscriptionId),
         eq(schema.billingPayments.status, 'created'),
+        // A waiting payment that already carries a Razorpay payment is one our team must look at, not this.
+        isNull(schema.billingPayments.razorpayPaymentId),
       ),
     )
     .orderBy(schema.billingPayments.createdAt)
+    .get()
+}
+
+/** The newest payment of ours, in any state, for a Razorpay subscription: whose it is and for which plan. */
+export async function latestPaymentBySubscription(db: DB, razorpaySubscriptionId: string) {
+  return db
+    .select()
+    .from(schema.billingPayments)
+    .where(eq(schema.billingPayments.razorpaySubscriptionId, razorpaySubscriptionId))
+    .orderBy(desc(schema.billingPayments.createdAt))
     .get()
 }
 

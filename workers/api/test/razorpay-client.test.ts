@@ -43,20 +43,20 @@ describe('the Razorpay client', () => {
     await razorpayFor(env({ RAZORPAY_API_URL: standIn }), dev.fetchImpl)!.createOrder({
       amountPaise: 100,
       receipt: 'bpy_1',
-      notes: {},
+      notes: { payment: 'bpy_1' },
     })
     expect(dev.calls[0]!.url).toBe('http://localhost:8799/v1/orders')
     const staging = fake()
     await razorpayFor(
       env({ ENVIRONMENT: 'staging', RAZORPAY_API_URL: standIn }),
       staging.fetchImpl,
-    )!.createOrder({ amountPaise: 100, receipt: 'bpy_1', notes: {} })
+    )!.createOrder({ amountPaise: 100, receipt: 'bpy_1', notes: { payment: 'bpy_1' } })
     expect(staging.calls[0]!.url).toBe('https://api.razorpay.com/v1/orders')
     const production = fake()
     await razorpayFor(
       env({ ENVIRONMENT: 'production', RAZORPAY_KEY_ID: 'rzp_live_abc', RAZORPAY_API_URL: standIn }),
       production.fetchImpl,
-    )!.createOrder({ amountPaise: 100, receipt: 'bpy_1', notes: {} })
+    )!.createOrder({ amountPaise: 100, receipt: 'bpy_1', notes: { payment: 'bpy_1' } })
     expect(production.calls[0]!.url).toBe('https://api.razorpay.com/v1/orders')
   })
 

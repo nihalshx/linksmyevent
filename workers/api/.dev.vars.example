@@ -17,3 +17,5 @@ RAZORPAY_KEY_SECRET=
 RAZORPAY_WEBHOOK_SECRET=
 # The e2e scripts only (e2e/lib/razorpay.mjs): a pretend Razorpay on this machine. Ignored on staging and production.
 # RAZORPAY_API_URL=http://localhost:8799/v1
+# RAZORPAY_PLAN_PLUS_MONTHLY=plan_e2eplus
+# RAZORPAY_PLAN_PRO_MONTHLY=plan_e2epro
