@@ -40,7 +40,11 @@ const WORKERS = [
 
 // Placeholders that only weaken something on staging (admin still needs the email code and 2-step login).
 // For production they stop the deploy.
-const SOFT = { ACCESS_: 'the admin panel isn’t behind Cloudflare Access yet' }
+const SOFT = {
+  ACCESS_: 'the admin panel isn’t behind Cloudflare Access yet',
+  // Staging uses Cloudflare's always-pass test key so automatic tests can sign in (owner, 4 Dec 2026).
+  TURNSTILE_SITE_KEY: 'the bot check is Cloudflare’s test key, which lets everyone through',
+}
 
 const problems = []
 const warnings = []
