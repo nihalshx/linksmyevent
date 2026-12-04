@@ -326,7 +326,9 @@ and "Coming soon". Remove it at launch (`docs/07-launch.md`, "Coming-soon page o
 
 ## Known small issues (left on purpose)
 
-- **TEMPORARY: staging test door for admin (owner said yes, 4 Dec 2026). Remove after the admin check.** On
+- **TEMPORARY: staging test door for admin (owner said yes, 4 Dec 2026). The owner wants it kept until after
+  the production launch, then removed (owner, 4 Dec 2026); do not remove it earlier.** It never works in
+  production (the code checks for staging). On
   staging only, the Cloudflare Access test pass counts as the test account `delivered+admin-door@resend.dev`
   in the admin panel (`ACCESS_TEST_CLIENT_ID` and `ACCESS_TEST_EMAIL` in `workers/api/wrangler.toml`, code in
   `workers/api/src/admin/access.ts`). The account must still be on the staff list and pass 2-step login. To
