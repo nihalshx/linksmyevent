@@ -13,10 +13,8 @@ export function shouldReloadForUpdate(last: string | null, now: number): boolean
 /** Call once when the app starts. Vite tells us when a screen's file fails to load. */
 export function reloadWhenUpdated(win: Window = window): void {
   win.addEventListener('vite:preloadError', (event) => {
-    let last: string | null = null
     try {
-      last = win.sessionStorage.getItem(KEY)
-      if (!shouldReloadForUpdate(last, Date.now())) return
+      if (!shouldReloadForUpdate(win.sessionStorage.getItem(KEY), Date.now())) return
       win.sessionStorage.setItem(KEY, String(Date.now()))
     } catch {
       // Storage is blocked: we could not remember the reload, so show the error screen instead of looping.
