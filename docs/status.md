@@ -215,7 +215,27 @@ the payment section make last"). Ten parts, in order:
      audit log has no entry). `/_demo/celeste` opens and the account offers Simple and Céleste. Wrangler
      works in the cloud environment through the owner's API token `claude-staging` (a network secret for
      `api.cloudflare.com`, expires 3 Jan 2027; it can reach production too, so staging only until "go live").
-     Not checked yet: Google sign-in, admin, own domain, helpers, album, exports.
+     **Second run on staging, 4 Dec 2026** (owner: "continue"). Passed: Céleste from envelope to reply;
+     making a page from the website before signing in (the draft survives a reload, sign-in, link, go live,
+     one page only); 21 account screens at phone size; every plan lock with the beta switch off (2 functions,
+     50 replies, 30 days and the pause for couple and guests, Plus designs, password, own domain, helpers,
+     album), then the switch back on; song and guest wishes; "Download everything"; "Delete my account";
+     a helper invited by email who can look but not change; album upload, faces found, guest album, face
+     search and the photo viewer. Fixed:
+     - Staging showed production's old page files, so Céleste replies failed: the zone route
+       `*.linksmyevent.com/*` runs before custom domains. `apps/site/wrangler.toml` staging now has its own
+       route `staging.linksmyevent.com/*`.
+     - "Choose your link" showed the address the wrong way round on staging (`linkAround` in
+       `packages/content/src/links.ts`).
+     - A screen opened just after a deploy said "Something went wrong": the account and admin now reload
+       once when a file of the old version is gone (`packages/ui/src/update.ts`).
+     - The couple was not told when a Free page had all its 50 replies: Home now says so, and warns for the
+       last ten (`replyRoom` in `packages/content/src/limits.ts`).
+     - Emails, the plain guest pages (not found, report, reply) and the tab icon still wore the old green
+       look: they wear the new one, and guest pages use `/_lme/icon.svg`.
+     Left as it is: a helper's invite email names the owner by email address when the owner has no name;
+     own domain says "not switched on yet" until Cloudflare for SaaS is set up at launch.
+     Not checked (needs a person): Google sign-in and the admin panel on staging.
    - E. Plans and payments (Part 9; needs real prices, Razorpay KYC and GSTIN).
      Step 1 is done (3 Dec 2026, plan `2026-12-03-plan-limits.md`): one table of limits
      (`packages/content/src/limits.ts`), one helper every API route asks (`workers/api/src/entitlements.ts`),
