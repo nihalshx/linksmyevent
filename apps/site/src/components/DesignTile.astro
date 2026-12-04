@@ -3,11 +3,11 @@
  * A design's card (boards SaasHome2 and DesignsGallery, round 3), the same on the home page, the gallery and a
  * design's page: the phone with its opening screen (Céleste loops its envelope) lying on soft paper in a hint of
  * the design's colour, the design's page beside it at the same size (scripts/design-shots.mjs; it glides up on hover), a New
- * badge, a heart remembered in this browser (scripts/hearts.ts), the name with a quiet "Plus" tag, one line and
- * what the design shows. The whole card opens the design's page.
+ * badge, a heart remembered in this browser (scripts/hearts.ts), the name with a quiet "Plus" tag, and one short
+ * line about it (owner, 4 Dec 2026: no list of what it shows). The whole card opens the design's page.
  */
 import { site } from '../content/site'
-import { designPath, showsLine, type TemplateCard } from '../content/templates'
+import { designPath, type TemplateCard } from '../content/templates'
 import RealPhone from './RealPhone.astro'
 import TemplateCover from './TemplateCover.astro'
 
@@ -64,9 +64,6 @@ const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 1
       {t.tier === 'premium' && <span class="tag t-plus">{s.premium}</span>}
     </span>
     <span class="line">{t.blurb}</span>
-    <span class="shows" data-shows>
-      {showsLine(t)}
-    </span>
   </a>
 </article>
 
@@ -180,12 +177,6 @@ const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 1
     margin-top: 4px;
     font-size: 15px;
     color: var(--muted);
-  }
-  .shows {
-    display: block;
-    margin-top: 6px;
-    font-size: 13px;
-    color: #6e625b;
   }
   .link:hover .name {
     color: var(--primary);

@@ -1,16 +1,15 @@
 ---
 /**
  * The strip (boards SaasHome2 and SaasHome2Mobile, round 3): a label and title, then a row of the real designs
- * moving slowly left, then the "every page includes" band. Each design shows as its phone, then its countdown,
- * functions and reply screens as tall rounded covers (pictures from scripts/design-shots.mjs), at two heights;
- * each one opens the design's page. The row is a real sideways scroller: a finger swipes it, a mouse drags it,
- * and when motion is allowed a script repeats the row and keeps it moving, stopping while someone touches it
- * (scripts/drift.ts). With reduced motion it stands still and can still be swiped.
+ * moving slowly left, then the "every page includes" band. One tall rounded cover for each design, with its
+ * name under it, at two heights in turn; no phone frames (owner, 4 Dec 2026). Each cover opens the design's
+ * page. The row is a real sideways scroller: a finger swipes it, a mouse drags it, and when motion is allowed
+ * a script repeats the row and keeps it moving, stopping while someone touches it (scripts/drift.ts). With
+ * reduced motion it stands still and can still be swiped.
  */
 import type { HomeSection } from '@linksmyevent/content'
 import { site } from '../../content/site'
 import { designPath, templates } from '../../content/templates'
-import RealPhone from '../RealPhone.astro'
 import TemplateCover from '../TemplateCover.astro'
 import Ticker from './Ticker.astro'
 
@@ -18,16 +17,8 @@ interface Props {
   section: HomeSection
 }
 const w = Astro.props.section.words
-const PARTS = [
-  { kind: 'phone', part: '' },
-  { kind: 'countdown', part: 'Countdown' },
-  { kind: 'functions', part: 'Functions' },
-  { kind: 'rsvp', part: 'Replies' },
-] as const
-// Tall covers at two heights in turn, like cards laid on a table.
-const items = templates
-  .flatMap((t) => PARTS.map((p) => ({ t, ...p })))
-  .map((it, i) => ({ ...it, dy: i % 2 ? 0 : 56 }))
+// One tall cover for each design, at two heights in turn, like cards laid on a table.
+const items = templates.map((t, i) => ({ t, dy: i % 2 ? 0 : 56 }))
 const names = templates.map((t) => t.name).join(', ')
 ---
 
@@ -42,34 +33,18 @@ const names = templates.map((t) => t.name).join(', ')
   <div class="view" data-drift-view tabindex="0" role="group" aria-label={`Our designs: ${names}`}>
     <div class="drift" data-drift>
       <div class="copy">
-        {items.map(({ t, kind, part, dy }) => (
+        {items.map(({ t, dy }) => (
           <a
             class="it"
             href={designPath(t)}
             style={`--dy:${dy}px`}
             data-strip-design={t.id}
-            aria-label={part ? `${t.name}: ${part}` : t.name}
             draggable="false"
           >
-            {kind === 'phone' ? (
-              <RealPhone kind="front" width={170} bg={t.look.bg} fg={t.look.ink}>
-                <TemplateCover id={t.cover} sizes="190px" />
-              </RealPhone>
-            ) : (
-              <span class="flat">
-                <img
-                  src={`/designs/${t.cover}-${kind}.webp`}
-                  alt=""
-                  width="300"
-                  height="650"
-                  loading="lazy"
-                  decoding="async"
-                  draggable="false"
-                />
-              </span>
-            )}
+            <span class="flat">
+              <TemplateCover id={t.cover} sizes="190px" />
+            </span>
             <span class="nm">{t.name}</span>
-            {part && <span class="pt">{part}</span>}
           </a>
         ))}
       </div>
@@ -121,7 +96,7 @@ const names = templates.map((t) => t.name).join(', ')
     scrollbar-width: none;
     /* The row fades out at both sides. */
     mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
-    --phone-w: 150;
+    --phone-w: 170;
   }
   .view::-webkit-scrollbar {
     display: none;
@@ -161,6 +136,7 @@ const names = templates.map((t) => t.name).join(', ')
   .flat {
     display: block;
     width: calc(var(--phone-w) * 0.94px);
+    position: relative;
     aspect-ratio: 393 / 852;
     border-radius: calc(var(--phone-w) * 0.1px);
     background: var(--white);
@@ -169,25 +145,10 @@ const names = templates.map((t) => t.name).join(', ')
       0 20px 34px rgba(60, 40, 25, 0.18);
     overflow: hidden;
   }
-  .flat img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
-  }
-  .it :global(.phone) {
-    filter: drop-shadow(0 20px 18px rgba(60, 40, 25, 0.2));
-  }
   .nm {
     margin-top: 14px;
     font-size: 15px;
     font-weight: 600;
-  }
-  .pt {
-    margin-top: 2px;
-    font-size: 13px;
-    color: var(--muted);
   }
   .it:hover .nm {
     color: var(--primary);
@@ -197,7 +158,7 @@ const names = templates.map((t) => t.name).join(', ')
   }
   @media (min-width: 720px) {
     .view {
-      --phone-w: 190;
+      --phone-w: 210;
     }
   }
 </style>

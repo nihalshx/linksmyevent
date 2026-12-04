@@ -1,10 +1,7 @@
 /**
  * Photographs each design's sample page for the design cards on the website:
- *   public/designs/<cover>-page.webp       the long page from the top (the "sheet" beside the phone)
- *   public/designs/<cover>-countdown.webp  the countdown screen
- *   public/designs/<cover>-functions.webp  the functions screen
- *   public/designs/<cover>-rsvp.webp       the reply screen
- * All 300 px wide. Run after adding or changing a design, against a site that serves /_demo/<id>:
+ *   public/designs/<cover>-page.webp   the long page from the top, 300 px wide (beside the phone on a card)
+ * Run after adding or changing a design, against a site that serves /_demo/<id>:
  *   node scripts/design-shots.mjs https://linksmyevent.com celeste:celeste starter:simple
  * (each pair is <design id>:<cover name>). Set DEMO_HEADER="Name: value" to send one extra header.
  */
@@ -82,13 +79,6 @@ for (const pair of pairs) {
   const cut = (top, h) =>
     page.screenshot({ fullPage: true, clip: { x: 0, y: top, width: W, height: Math.min(h, height - top) } })
   await save(await cut(0, SHEET), `${cover}-page.webp`)
-  for (const part of ['countdown', 'functions', 'rsvp']) {
-    const top = await page.evaluate((p) => {
-      const el = document.getElementById(p)
-      return el ? el.getBoundingClientRect().top + scrollY : -1
-    }, part)
-    if (top >= 0) await save(await cut(top, SCREEN), `${cover}-${part}.webp`)
-  }
   await ctx.close()
 }
 await browser.close()

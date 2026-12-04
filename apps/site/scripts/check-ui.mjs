@@ -623,8 +623,14 @@ check('design-cards', async () => {
   for (const word of ['New', 'Plus'])
     if (!(await celeste.getByText(word, { exact: true }).isVisible()))
       fail('design-cards', `Céleste has no ${word} tag`)
-  if (!/^Shows /.test(((await celeste.locator('[data-shows]').textContent()) ?? '').trim()))
-    fail('design-cards', 'Céleste has no "Shows …" line')
+  // Owner, 4 Dec 2026: a card is the name and one short line; no list of what the design shows.
+  if (
+    await page
+      .locator('#designs')
+      .getByText(/^Shows /)
+      .count()
+  )
+    fail('design-cards', 'a card lists what the design shows')
   if (await page.locator('#designs [data-design-card="starter"]').getByText('Plus', { exact: true }).count())
     fail('design-cards', 'Simple (free) carries a Plus tag')
   if (!(await page.locator('#designs').getByRole('link', { name: 'See all designs' }).count()))

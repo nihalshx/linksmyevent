@@ -23,12 +23,13 @@ Built so far: **Céleste** (29 Nov 2026, premium; notes in `docs/design/template
 
 Agreed with the owner after their reference video (29 Nov 2026), one at a time, in this order (2–4 parked
 when the owner stopped templates the same day):
+
 1. Céleste: the reply card comes out of the mailbox; Add to calendar offers Google, Apple, Outlook (done).
 2. Dress-code colours: couples pick a few colours per function; guests see swatches.
 3. Where to stay (hotel cards) and getting there (shuttle or travel times): new sections for every design.
 4. More reply questions: each guest's name, food needs per guest, "Do you need the shuttle?"; couples choose.
-Each of 2–4 changes the content schema first, then the app, then the designs. Gifts: words only (no payments).
-Music (phase 3, 3.11) and the guest language switch (phase 4, 4.2) stay in their phases.
+   Each of 2–4 changes the content schema first, then the app, then the designs. Gifts: words only (no payments).
+   Music (phase 3, 3.11) and the guest language switch (phase 4, 4.2) stay in their phases.
 
 Premium designs may weigh up to 2 MB, free designs 1 MB (owner, 29 Nov 2026), and a design may bring its
 own animation code in `script.js` if the checker passes it. Owners' packages often arrive with large images:
@@ -49,8 +50,8 @@ as `apps/site/public/designs/<id>.webp`, run `pnpm --filter @linksmyevent/site c
 it from `apps/site/src/components/covers/<id>.html` with the same `srcset` as the others (registered in
 `TemplateCover.astro`; an opening drawing goes in `covers/<id>-opening.html`), regenerate the sharing pictures
 (`node scripts/make-images.cjs` in `apps/site`), and update the `gallery` and `strip` checks' list of real
-designs in `apps/site/scripts/check-ui.mjs`. Also take its page pictures for the cards and the strip (long page,
-countdown, functions, replies; 300 px wide) from a site that serves its demo:
+designs in `apps/site/scripts/check-ui.mjs`. Also take its page picture for the cards (the long page, 300 px
+wide) from a site that serves its demo:
 `node scripts/design-shots.mjs https://linksmyevent.com <design id>:<cover name>` in `apps/site`.
 
 ## Now, in this order (the owner finished templates on 29 Nov 2026)
@@ -157,12 +158,12 @@ the payment section make last"). Ten parts, in order:
      - Page history (My page → Page history), with "Go back to this", which keeps today's settings, guests and
        replies.
      - Download all photos (Photos): one ZIP, emailed as a link.
-     Tests: `pnpm e2e:account-tools`, the API tests for each. **Owner:** `docs/07-launch.md` M.
-   Grow, from the roadmap: studio visual editor, design team, thank-you page, wishes, music, reply emails, copy, history, ZIP.
-   **Part 8 is done (2 Dec 2026).**
-   **Part 8d (owner approved the designs 3 Dec 2026), being built:** spec
-   `docs/superpowers/specs/2026-12-03-functions-photos-album-design.md`, roadmap Part 8d.
-   **What is left, in order** (the table "What is left, in order" in the roadmap):
+       Tests: `pnpm e2e:account-tools`, the API tests for each. **Owner:** `docs/07-launch.md` M.
+       Grow, from the roadmap: studio visual editor, design team, thank-you page, wishes, music, reply emails, copy, history, ZIP.
+       **Part 8 is done (2 Dec 2026).**
+       **Part 8d (owner approved the designs 3 Dec 2026), being built:** spec
+       `docs/superpowers/specs/2026-12-03-functions-photos-album-design.md`, roadmap Part 8d.
+       **What is left, in order** (the table "What is left, in order" in the roadmap):
    - ~~A. Light bar and footer, functions only (no festive occasion; migration `0018_no_festive`), Free 50 replies
      (`FREE_REPLY_LIMIT`), page links at `name.linksmyevent.com` (`linksmyevent.com/name` forwards in production,
      `PAGE_HOST`; no `app.` address), the continue bar~~ (done 3 Dec 2026, `2026-12-03-look-functions-links.md`).
@@ -188,7 +189,7 @@ the payment section make last"). Ten parts, in order:
        library (MIT; about 13 MB, loaded only in the account and only when face search is on); guests tap a face
        to see that person's photos. The couple can hide a face. Turning it off deletes all face data
        (`pnpm e2e:album-faces`). Nothing was added to guest pages besides a 9 KB script on the album.
-     To check on staging (phase D): big ZIP files within the Workers limits.
+       To check on staging (phase D): big ZIP files within the Workers limits.
    - D. Launch readiness, first half. **Step 1, security leftovers, is done in code (3 Dec 2026)**; the few things
      left on purpose are named in roadmap Part 10 step 1. A second review (the account and admin apps, backups,
      the guest-list reader, dependencies, the workflows) found one real hole, fixed the same day: the admin
@@ -235,9 +236,9 @@ the payment section make last"). Ten parts, in order:
        last ten (`replyRoom` in `packages/content/src/limits.ts`).
      - Emails, the plain guest pages (not found, report, reply) and the tab icon still wore the old green
        look: they wear the new one, and guest pages use `/_lme/icon.svg`.
-     Left as it is: a helper's invite email names the owner by email address when the owner has no name;
-     own domain says "not switched on yet" until Cloudflare for SaaS is set up at launch.
-     **Later on 4 Dec 2026 (owner tried Google sign-in on staging):**
+       Left as it is: a helper's invite email names the owner by email address when the owner has no name;
+       own domain says "not switched on yet" until Cloudflare for SaaS is set up at launch.
+       **Later on 4 Dec 2026 (owner tried Google sign-in on staging):**
      - Google sign-in is set up on staging (the owner made the Google client; `GOOGLE_CLIENT_ID` and
        `GOOGLE_CLIENT_SECRET` are secrets on `lme-api-staging`). Production needs the same two secrets at launch.
      - Signing in on staging looped back to sign-in: production's cookie (set for `.linksmyevent.com`) is also
@@ -255,16 +256,16 @@ the payment section make last"). Ten parts, in order:
        page includes" list on computers are closed (`home/Includes.astro`).
      - **Designs shown better (owner, 4 Dec 2026, from the owner's reference pictures):** a design's card is the
        phone and the design's page lying side by side on soft paper in a hint of the design's colour (the page
-       glides up on hover). The strip is a real sideways scroller of tall rounded covers at two heights (each
-       design's phone, countdown, functions and replies): it keeps moving by itself, and a finger swipes it or
-       a mouse drags it (`scripts/drift.ts`); each cover opens the design's page. Pictures come from
-       `scripts/design-shots.mjs`.
-     All four checked on staging with a new test page (`nila-arun`).
-     Still to do: `e2e/couple-flow.mjs`, `anniversary-setup.mjs`, `guest-import.mjs` and `plus-lock.mjs` make
-     their page through the old screens at `/account/setup`, which people no longer reach; move them to the
-     new steps, then remove those screens (the link and "ready" screens stay). `docs/04-design-system.md` and
-     the canvas still show the old six steps.
-     Not checked (needs a person): the owner's own Google sign-in after the cookie fix, and the admin panel.
+       glides up on hover). The strip is a real sideways scroller with one tall rounded cover for each design, at
+       two heights and with no phone frames: it keeps moving by itself, and a finger swipes it or a mouse drags
+       it (`scripts/drift.ts`); each cover opens the design's page. Cards show the name and one short line (no
+       "Shows …" list). The card's page picture comes from `scripts/design-shots.mjs`.
+       All four checked on staging with a new test page (`nila-arun`).
+       Still to do: `e2e/couple-flow.mjs`, `anniversary-setup.mjs`, `guest-import.mjs` and `plus-lock.mjs` make
+       their page through the old screens at `/account/setup`, which people no longer reach; move them to the
+       new steps, then remove those screens (the link and "ready" screens stay). `docs/04-design-system.md` and
+       the canvas still show the old six steps.
+       Not checked (needs a person): the owner's own Google sign-in after the cookie fix, and the admin panel.
    - E. Plans and payments (Part 9; needs real prices, Razorpay KYC and GSTIN).
      Step 1 is done (3 Dec 2026, plan `2026-12-03-plan-limits.md`): one table of limits
      (`packages/content/src/limits.ts`), one helper every API route asks (`workers/api/src/entitlements.ts`),
@@ -277,16 +278,16 @@ the payment section make last"). Ten parts, in order:
      Do not build payment steps 2 to 10 until the owner says so; everything else goes on. `payments_on` does
      not exist yet and `beta_unlimited` stays on, so nothing is limited or charged.
    - F. Legal, real words and numbers, production launch.
-   **Security review, 3 Dec 2026:** nothing serious found. Fixed the same day: a taken-down page could be put
-   back through unpublish; design files could run script on the website's address; failed database queries put
-   their values in logs; a removed helper could fetch the photos ZIP; support staff could restore suspended staff;
-   page passwords are now 6+; an own domain that never goes live is removed after 7 days. The rest is listed in
-   roadmap Part 10 step 1.
-   **Cloudflare account, 3 Dec 2026:** nothing unwanted. Only this project's Workers, two databases, two KV stores
-   and four buckets. Removed 3 Dec 2026 (owner: "complete remain things"): the `app.staging.linksmyevent.com` address (nothing
-   used it; the website reaches the account's Worker directly) and the leftover `_domainconnect` record from the
-   old registrar. To remove at launch, with the production deploy: `app.linksmyevent.com` (today it shows the
-   coming-soon page; removed now it would fall to the old page server) and the coming-soon Worker and its routes.
+     **Security review, 3 Dec 2026:** nothing serious found. Fixed the same day: a taken-down page could be put
+     back through unpublish; design files could run script on the website's address; failed database queries put
+     their values in logs; a removed helper could fetch the photos ZIP; support staff could restore suspended staff;
+     page passwords are now 6+; an own domain that never goes live is removed after 7 days. The rest is listed in
+     roadmap Part 10 step 1.
+     **Cloudflare account, 3 Dec 2026:** nothing unwanted. Only this project's Workers, two databases, two KV stores
+     and four buckets. Removed 3 Dec 2026 (owner: "complete remain things"): the `app.staging.linksmyevent.com` address (nothing
+     used it; the website reaches the account's Worker directly) and the leftover `_domainconnect` record from the
+     old registrar. To remove at launch, with the production deploy: `app.linksmyevent.com` (today it shows the
+     coming-soon page; removed now it would fall to the old page server) and the coming-soon Worker and its routes.
 9. Plans and payments (the last building part; `beta_unlimited` keeps everything open until then).
 10. Launch readiness; then the owner merges to staging and production.
 
