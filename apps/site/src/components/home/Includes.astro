@@ -257,7 +257,7 @@ const screens = ['cover', 'countdown', 'functions', 'dress', 'reply', 'photos', 
       --phone-w: 330;
     }
   }
-  /* With motion on computers the phone stays in place and the list spreads out to be read part by part. */
+  /* With motion on computers the phone stays in place and follows the part being read. */
   .inc:global(.is-pinned) .phone-stick {
     position: sticky;
     top: 120px;
@@ -265,10 +265,12 @@ const screens = ['cover', 'countdown', 'functions', 'dress', 'reply', 'photos', 
   .inc:global(.is-pinned) .phone-col {
     align-self: stretch;
   }
+  /* A little air between the parts, so each has its turn in the middle of the screen; more than this read as
+     an empty, broken page (owner, 4 Dec 2026). */
   .inc:global(.is-pinned) .parts li {
-    padding-block: 7vh;
+    padding-block: 10px;
   }
   .inc:global(.is-pinned) .parts li:first-child {
-    padding-top: 2vh;
+    padding-top: 0;
   }
 </style>
