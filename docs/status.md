@@ -235,7 +235,25 @@ the payment section make last"). Ten parts, in order:
        look: they wear the new one, and guest pages use `/_lme/icon.svg`.
      Left as it is: a helper's invite email names the owner by email address when the owner has no name;
      own domain says "not switched on yet" until Cloudflare for SaaS is set up at launch.
-     Not checked (needs a person): Google sign-in and the admin panel on staging.
+     **Later on 4 Dec 2026 (owner tried Google sign-in on staging):**
+     - Google sign-in is set up on staging (the owner made the Google client; `GOOGLE_CLIENT_ID` and
+       `GOOGLE_CLIENT_SECRET` are secrets on `lme-api-staging`). Production needs the same two secrets at launch.
+     - Signing in on staging looped back to sign-in: production's cookie (set for `.linksmyevent.com`) is also
+       sent to staging and had the same name. Staging's cookie is now `lme-stg…` (`cookiePrefix` in
+       `workers/api/src/auth.ts`).
+     - The website did not know who was signed in. The account now leaves the note `lme.in` in the browser
+       (`packages/ui/src/signed-in.ts`); the website header shows "My account" in place of "Sign in" and
+       "Start free", and the sign-in screen sends a signed-in person to their account.
+     - **Design first (owner, 4 Dec 2026):** making a page is now Design → Names → When, for people signed in
+       or not (`apps/app/src/lib/draft.ts`, `routes/make/steps.tsx`). The kind of celebration and the colours
+       are chosen on the design step; nothing asks for functions at the start (the page begins with the main
+       one). New signed-in people and "Make another page" open `/account/make`.
+     All four checked on staging with a new test page (`nila-arun`).
+     Still to do: `e2e/couple-flow.mjs`, `anniversary-setup.mjs`, `guest-import.mjs` and `plus-lock.mjs` make
+     their page through the old screens at `/account/setup`, which people no longer reach; move them to the
+     new steps, then remove those screens (the link and "ready" screens stay). `docs/04-design-system.md` and
+     the canvas still show the old six steps.
+     Not checked (needs a person): the owner's own Google sign-in after the cookie fix, and the admin panel.
    - E. Plans and payments (Part 9; needs real prices, Razorpay KYC and GSTIN).
      Step 1 is done (3 Dec 2026, plan `2026-12-03-plan-limits.md`): one table of limits
      (`packages/content/src/limits.ts`), one helper every API route asks (`workers/api/src/entitlements.ts`),
