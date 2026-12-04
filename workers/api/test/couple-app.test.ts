@@ -382,7 +382,8 @@ describe('photos in the editor preview', () => {
 describe('Premium designs (premium lock)', () => {
   let plus: Api
   let meera: Client
-  const LOCKED = 'Deluxe is a premium design. Pick a free design to go live now, or upgrade to Plus to use it.'
+  const LOCKED =
+    'Deluxe is a premium design. Pick a free design to go live now, or upgrade to Plus to use it.'
   const betaSwitch = (on: boolean) =>
     plus.d1
       .prepare('UPDATE feature_flags SET enabled = ? WHERE key = ?')
