@@ -33,7 +33,7 @@ const ROLES: [Role, string][] = [
   ['moderator', 'Looks at reports; unpublishes and takes down pages'],
   ['designer', 'Uploads and edits designs; can’t publish'],
   ['lead_reviewer', 'Reviews and publishes designs'],
-  ['finance', 'Sees the overview only, for now'],
+  ['finance', 'Payments, refunds, free plans and coupons'],
 ]
 const message = (e: unknown) => (e instanceof Error ? e.message : 'That didn’t work. Please try again.')
 const nameOf = (m: StaffMember) => m.name || m.email

@@ -217,7 +217,7 @@ export const site = {
     seo: {
       title: 'Pricing: start free, upgrade any time | Linksmyevent',
       description:
-        'Start free with one page. Paid plans add every design, unlimited replies, your own domain and helpers. Pay by UPI, card or net banking.',
+        'Start free with one page. Paid plans add every design, unlimited replies, your own domain and helpers. No card needed to start.',
     },
     heading: 'Start free. Upgrade when you need more.',
     sub: 'Every plan includes the invitation, functions, maps, countdown and replies. No card needed to start.',
@@ -264,7 +264,8 @@ export const site = {
         items: ['10 live pages', 'Everything in Plus', '5 helpers'],
       },
     ],
-    note: 'Prices in Indian rupees. Pay with UPI, card or net banking. Cancel any time; your page stays as a memory.',
+    // True whether payments are open or not (payments plan, Task 9): nothing here names a way to pay.
+    note: 'Prices in Indian rupees. Start free, with no card. When a paid plan ends, your page stays as a memory.',
     /** Built for you (build roadmap Part 8d). The owner's real price (3 Dec 2026). */
     addOn: {
       label: 'Add-on, any plan',
@@ -300,19 +301,19 @@ export const site = {
     faq: [
       {
         q: 'Can I pay once for the year?',
-        a: 'Yes. Yearly plans are paid once with UPI, card or net banking. We remind you by email before it ends.',
+        a: 'Yes. A yearly plan is paid once and never renews by itself. We remind you by email before it ends.',
       },
       {
         q: 'What happens when my plan ends?',
-        a: 'Your page stays online as a read-only memory page. Extra pages are hidden, never deleted, until you renew.',
+        a: 'Your page stays online as a memory. Extra pages are hidden, never deleted, until you choose a plan again.',
       },
       {
-        q: 'Do you give GST invoices?',
-        a: 'Yes. Every payment comes with a GST invoice you can download.',
+        q: 'Do I get a receipt?',
+        a: 'Yes. Every payment comes with a receipt you can open and print from your account. It is a plain receipt, not a GST invoice.',
       },
       {
         q: 'Can I get a refund?',
-        a: 'Yes, in the cases our refund policy lists. Write to us and a real person will help.',
+        a: 'Yes, in the cases our refund policy lists (the Refunds link at the foot of the home page). Write to us and a real person will help.',
       },
       {
         q: 'Do you take a cut of gifts or payments?',
@@ -473,6 +474,7 @@ export const site = {
           { label: 'Reviews', href: '/reviews' },
           { label: 'Privacy', href: '/privacy' },
           { label: 'Terms', href: '/terms' },
+          { label: 'Refunds', href: '/refunds' },
         ],
       },
     ],

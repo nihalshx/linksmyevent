@@ -8,6 +8,7 @@ import { albumPhotoUrl, photosWord, sectionKey, sizeWord, useAlbum } from '../li
 import { useCurrentEventId, useEvent } from '../lib/queries'
 import { useSaveSettings } from '../lib/settings'
 import { occasionWord } from '../lib/words'
+import { PlansLink } from '../components/PlansLink'
 
 /**
  * The photo album (build roadmap Part 8d, boards AlbumBuilder and AlbumBuilderDesk): every photo of the
@@ -76,9 +77,9 @@ export default function Album() {
             <li>After the day, your page link opens the album.</li>
             <li>Guests find their own photos by face, and download them if you allow it.</li>
           </ul>
-          <a className="btn btn-primary" href="/pricing">
+          <PlansLink className="btn btn-primary" plan="pro">
             See the plans
-          </a>
+          </PlansLink>
         </section>
       ) : (
         <>

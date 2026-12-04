@@ -1,5 +1,5 @@
 import { BUILD_DAYS } from '@linksmyevent/content'
-import { createDb, getBuildForAdmin, listBuilds, moveBuild } from '@linksmyevent/db'
+import { createDb, getBuildForAdmin, isFlagOn, listBuilds, moveBuild } from '@linksmyevent/db'
 import type { Context, Hono } from 'hono'
 import type { AppEnv } from '../app'
 import { accountLink, buildReadyEmail, type SendEmail } from '../email'
@@ -41,16 +41,23 @@ export function registerAdminBuildRoutes(
   const find = async (c: C) => {
     const denied = guard('builds.manage')(c)
     if (denied) return { denied }
-    const row = await getBuildForAdmin(createDb(c.env.DB), c.req.param('id') ?? '')
-    return row ? { row } : { denied: apiError(c, 404, 'not_found', 'No such request.') }
+    const db = createDb(c.env.DB)
+    const row = await getBuildForAdmin(db, c.req.param('id') ?? '')
+    return row && (row.paidAt || !(await paidOnly(db)))
+      ? { row }
+      : { denied: apiError(c, 404, 'not_found', 'No such request.') }
   }
+  /** With payments on, a request reaches the queue once it is paid for (payments plan). Off: as before. */
+  const paidOnly = (db: ReturnType<typeof createDb>) => isFlagOn(db, 'payments_on')
   const moved = (c: C) => apiError(c, 409, 'moved', 'This request has moved on. Reload the list.')
 
   app.get('/v1/admin/builds', async (c) => {
     const denied = guard('builds.manage')(c)
     if (denied) return denied
-    const rows = await listBuilds(createDb(c.env.DB))
-    return c.json({ builds: rows.map((r) => view(c, r)) })
+    const db = createDb(c.env.DB)
+    const rows = await listBuilds(db)
+    const paid = await paidOnly(db)
+    return c.json({ builds: rows.filter((r) => r.paidAt || !paid).map((r) => view(c, r)) })
   })
 
   app.post('/v1/admin/builds/:id/start', async (c) => {

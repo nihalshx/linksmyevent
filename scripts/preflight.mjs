@@ -8,6 +8,7 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { razorpayKeyProblems } from './razorpay-keys.mjs'
 
 const target = process.argv[2]
 if (target !== 'staging' && target !== 'production') {
@@ -30,6 +31,9 @@ const WORKERS = [
       SENTRY_DSN: 'errors won’t reach Sentry',
       GOOGLE_CLIENT_ID: 'no “Continue with Google”',
       GOOGLE_CLIENT_SECRET: 'no “Continue with Google”',
+      RAZORPAY_KEY_ID: 'payments stay closed',
+      RAZORPAY_KEY_SECRET: 'payments stay closed',
+      RAZORPAY_WEBHOOK_SECRET: 'a payment made after the window is closed starts the plan up to a day late',
     },
   },
   { dir: 'workers/render', secrets: [], optional: { SENTRY_DSN: 'errors won’t reach Sentry' } },
@@ -110,6 +114,12 @@ if (process.env.CLOUDFLARE_API_TOKEN) {
 } else {
   warnings.push('CLOUDFLARE_API_TOKEN isn’t set here, so secrets weren’t checked')
 }
+
+// Payments: production never runs with a test key, staging never with a live one. The key id is the public
+// half of the key; give it to this check as RAZORPAY_KEY_ID (the API itself refuses the wrong kind too).
+if (process.env.RAZORPAY_KEY_ID)
+  problems.push(...razorpayKeyProblems(target, process.env.RAZORPAY_KEY_ID).map((p) => `workers/api: ${p}`))
+else warnings.push('RAZORPAY_KEY_ID isn’t given here, so the kind of Razorpay key wasn’t checked')
 
 for (const w of warnings) console.log(`warning  ${w}`)
 for (const p of problems) console.log(`PROBLEM  ${p}`)

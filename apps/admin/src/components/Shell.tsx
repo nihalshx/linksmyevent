@@ -16,6 +16,8 @@ const NAV: { to: string; label: string; icon: IconName; perm: Permission }[] = [
   { to: '/support', label: 'Support', icon: 'chat', perm: 'support.read' },
   { to: '/builds', label: 'Built for you', icon: 'edit', perm: 'builds.manage' },
   { to: '/domains', label: 'Domains', icon: 'share', perm: 'domains.read' },
+  { to: '/payments', label: 'Payments', icon: 'log', perm: 'payments.read' },
+  { to: '/coupons', label: 'Coupons', icon: 'star', perm: 'coupons.write' },
   { to: '/offers', label: 'Offers', icon: 'star', perm: 'site.edit' },
   { to: '/website', label: 'Website', icon: 'page', perm: 'site.edit' },
   { to: '/blog', label: 'Blog', icon: 'edit', perm: 'site.edit' },

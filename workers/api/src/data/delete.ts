@@ -1,6 +1,13 @@
 import { todayInIndia } from '@linksmyevent/content'
-import { accountFootprint, createDb, eraseAccount, photoExportKeys } from '@linksmyevent/db'
+import {
+  accountFootprint,
+  createDb,
+  eraseAccount,
+  photoExportKeys,
+  updateSubscription,
+} from '@linksmyevent/db'
 import { kvKeys, removeSnapshot } from '@linksmyevent/renderer'
+import { razorpayFor } from '../billing/razorpay'
 import { accountDeletedEmail, type SendEmail } from '../email'
 import type { Env } from '../env'
 import { clientFor } from '../routes/domains'
@@ -30,10 +37,14 @@ async function deleteKvPrefix(kv: KVNamespace, prefix: string) {
  * Delete my account (build roadmap Part 7). Things outside the database go first (Cloudflare hostnames, KV,
  * R2), so a failure there stops before any row is touched and trying again finishes the job. Then every row
  * in one batch, then a last email. Only counts are kept; nothing about the person is logged.
+ *
+ * A monthly plan is stopped at Razorpay before anything else (payments plan, Task 9): an account that is gone
+ * must never be charged again. If Razorpay cannot be told, nothing is deleted and the person tries again.
+ * Receipts stay, without the account link (see `eraseAccount`).
  */
 export async function deleteAccount(
   env: Env,
-  deps: { fetch: typeof fetch; sendEmail: SendEmail },
+  deps: { fetch: typeof fetch; sendEmail: SendEmail; billingFetch?: typeof fetch },
   userId: string,
   now = new Date(),
 ) {
@@ -41,6 +52,14 @@ export async function deleteAccount(
   const f = await accountFootprint(db, userId)
   if (!f) return { pages: 0, guests: 0, replies: 0, photos: 0 }
   if (f.isStaff) throw new StaffAccountError()
+
+  for (const sub of f.autoRenew) {
+    const razorpay = razorpayFor(env, deps.billingFetch ?? fetch)
+    if (!razorpay) throw new Error('auto-renew cannot be stopped: Razorpay is not set up')
+    await razorpay.cancelSubscription(sub.razorpaySubscriptionId!, false)
+    // Remembered, so trying again after a later step failed does not ask Razorpay twice.
+    await updateSubscription(db, sub.workspaceId, { cancelAtEnd: true })
+  }
 
   if (f.domains.length) {
     const client = clientFor(env, deps.fetch)

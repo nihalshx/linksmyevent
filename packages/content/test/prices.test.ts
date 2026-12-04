@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  rupees,
   BUILD_PRICE_PAISE,
   CouponSchema,
   PLAN_PRICES,
@@ -152,5 +153,14 @@ describe('CouponSchema', () => {
     expect(CouponSchema.safeParse({ ...base, plans: [] }).success).toBe(false)
     expect(CouponSchema.safeParse({ ...base, endsAt: base.startsAt }).success).toBe(false)
     expect(CouponSchema.safeParse({ ...base, maxUses: 0 }).success).toBe(false)
+  })
+})
+
+describe('rupees', () => {
+  it('writes paise the way people in India read money', () => {
+    expect(rupees(400000)).toBe('₹4,000')
+    expect(rupees(14990000)).toBe('₹1,49,900')
+    expect(rupees(33450)).toBe('₹334.50')
+    expect(rupees(0)).toBe('₹0')
   })
 })

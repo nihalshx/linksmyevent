@@ -40,6 +40,8 @@ const view = (b: BuildRow) => ({
   status: b.status,
   details: b.details,
   changes: b.changes,
+  /** Paid for. Only matters while payments are on: then our team starts once this is true. */
+  paid: Boolean(b.paidAt),
   createdAt: b.createdAt,
 })
 

@@ -3363,3 +3363,213 @@ a.domain-address {
   opacity: 0.35;
   border-color: var(--line-strong);
 }
+
+/* ---------- Plan and billing (payments plan, Task 5; board PlanBilling) ---------- */
+.plan-screen h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.plan-now {
+  display: grid;
+  gap: 8px;
+}
+.plan-screen .plan-label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.plan-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.plan-name strong {
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.plan-stop {
+  justify-self: start;
+  min-height: 46px;
+  margin-top: 6px;
+}
+.plan-done,
+.plan-warn {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--coming-bg);
+  color: var(--coming-ink);
+  font-weight: 600;
+}
+.plan-wait,
+.plan-warn {
+  background: var(--waiting-bg);
+  color: var(--waiting-ink);
+}
+.plan-memory ul,
+.plan-items {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+.plan-memory {
+  display: grid;
+  gap: 10px;
+}
+.plan-choose {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.plan-offer {
+  margin: 0;
+  font-weight: 600;
+  color: var(--primary);
+}
+.plan-period {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.plan-period label {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+.plan-period input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.plan-period span {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.plan-period input:checked + span {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgb(35 24 21 / 0.12);
+}
+.plan-period input:focus-visible + span {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.plan-cards {
+  display: grid;
+  gap: 14px;
+}
+@media (min-width: 720px) {
+  .plan-cards {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+.plan-card {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.plan-card-on {
+  border-color: var(--primary);
+}
+.plan-card h3 {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.plan-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+}
+.plan-price strong {
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.plan-price s {
+  color: var(--muted);
+}
+.plan-credit {
+  margin: 0;
+  color: var(--coming-ink);
+}
+.plan-mine {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-weight: 600;
+}
+.plan-code {
+  display: grid;
+  gap: 10px;
+  max-width: 360px;
+}
+.plan-code .btn {
+  min-height: 46px;
+  justify-self: start;
+}
+.plan-code-open {
+  justify-self: start;
+  min-height: 44px;
+}
+.plan-receipts {
+  display: grid;
+  gap: 6px;
+}
+.plan-receipts ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plan-receipts li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+}
+.plan-receipts li + li {
+  border-top: 1px solid var(--line);
+}
+.plan-receipt-what {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.plan-receipt-amount {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.plan-receipts .btn {
+  min-height: 44px;
+}
+.built-pay {
+  display: grid;
+  gap: 10px;
+}

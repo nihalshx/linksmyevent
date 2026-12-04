@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { EventView } from '../lib/types'
 import { names } from '../lib/words'
+import { PlansLink } from './PlansLink'
 
 const dayMonth = (iso: string) =>
   new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' }).format(
@@ -33,9 +34,9 @@ export function FreeDays({ event: e }: { event: EventView }) {
           : `On the Free plan your page is open to every guest for 30 days from the day it went live, until ${until}. After that guests see that it is paused. Nothing is lost: you and your helpers can still open and change it.`}
       </p>
       <div className="free-days-actions">
-        <a className="btn btn-primary" href="/pricing">
+        <PlansLink className="btn btn-primary" plan="plus">
           {free.paused ? 'Open it again: choose Plus' : 'Keep it open: choose Plus'}
-        </a>
+        </PlansLink>
         <button
           type="button"
           className="btn btn-white"

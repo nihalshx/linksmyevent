@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/cloudflare'
 import { workerSentryOptions } from '@linksmyevent/monitoring'
 import { createApp } from './app'
+import { runBillingDaily } from './billing/daily'
 import { checkPendingDomains } from './domains/cron'
 import { handleExportBatch, type ExportMessage } from './data/export'
 import { sendWithResend } from './email'
@@ -26,6 +27,11 @@ export default Sentry.withSentry((env: Env) => workerSentryOptions(env, 'api'), 
       jobs.push(
         sendReplySummaries(env, { sendEmail: sendWithResend }),
         syncFreePages(env, { sendEmail: sendWithResend }),
+      )
+    // Plans and payments (build roadmap Part 9): reminders, plans that ended, payments Razorpay never told us of.
+    if (due.includes('billing'))
+      jobs.push(
+        runBillingDaily(env, { sendEmail: sendWithResend, fetch }, new Date(controller.scheduledTime)),
       )
     const results = await Promise.allSettled(jobs)
     for (const r of results) if (r.status === 'rejected') throw r.reason

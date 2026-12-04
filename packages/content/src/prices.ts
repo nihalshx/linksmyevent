@@ -103,3 +103,12 @@ export function upgradeCredit(
   const credit = Math.floor((paidPaise * left) / (end - start) / 100) * 100
   return Math.max(0, Math.min(credit, newPricePaise - MIN_PAY_PAISE))
 }
+
+/** Paise as the couple reads it: ₹4,000, or ₹334.50 when there are paise. */
+export function rupees(paise: number): string {
+  const whole = paise % 100 === 0
+  return `₹${(paise / 100).toLocaleString('en-IN', {
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: whole ? 0 : 2,
+  })}`
+}

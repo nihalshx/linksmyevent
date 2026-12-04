@@ -1,8 +1,8 @@
 import { spotCount, type EventContent } from '@linksmyevent/content'
 import type { EventView, TemplateInfo } from '../lib/types'
-import { SITE_URL } from '../lib/site'
 import { names } from '../lib/words'
 import { Icon } from '@linksmyevent/ui'
+import { PlansLink } from './PlansLink'
 
 /** A premium design this page can't go live with: Plus is locked, and the live page isn't already on it. */
 export function isLocked(template: TemplateInfo, event: Pick<EventView, 'plusOpen' | 'liveTemplateId'>) {
@@ -24,9 +24,7 @@ export function PlusNotice({ name, onUseFree }: { name: string; onUseFree: () =>
       <p className="plus-notice-title">{name} is a premium design</p>
       <p className="small muted">Pick a free design to go live now, or upgrade to Plus to use it.</p>
       <div className="plus-notice-actions">
-        <a className="btn btn-secondary btn-sm" href={`${SITE_URL}/pricing`} target="_blank" rel="noreferrer">
-          See plans
-        </a>
+        <PlansLink className="btn btn-secondary btn-sm" plan="plus" newTab />
         <button type="button" className="btn btn-primary btn-sm" onClick={onUseFree}>
           Use a free design
         </button>

@@ -14,6 +14,7 @@ import {
 } from '@linksmyevent/db'
 import { albumAllowed } from '../album/access'
 import { albumZipParts, zipSections } from '../album/zips'
+import { paymentLine } from '../billing/apply'
 import {
   accountLink,
   albumFailedEmail,
@@ -156,6 +157,12 @@ function readme(data: ExportData, now: Date) {
     )
   if (data.builds.length)
     lines.push('', '- built-for-you.json: what you sent us when you asked our team to build your page.')
+  if (data.payments.length)
+    lines.push(
+      '',
+      '- payments.json: what you paid us: the day, what it was for, the amount and the receipt number.',
+      '  How you paid (card, UPI or bank) is not in here: we never have it. Razorpay, who takes the payment, keeps that.',
+    )
   lines.push(
     '',
     'Pages you help with belong to the couple who made them, so they are not in here.',
@@ -202,6 +209,16 @@ export async function buildExport(env: Env, exportId: string, now = new Date(), 
         changesYouAskedFor: b.changes,
       }))
       await zip.add('built-for-you.json', text(JSON.stringify(builds, null, 2)))
+    }
+    if (data.payments.length) {
+      const payments = data.payments.map((p) => ({
+        date: p.paidAt?.toISOString() ?? null,
+        what: paymentLine(p),
+        amountRupees: p.amountPaise / 100,
+        receiptNumber: p.invoiceNumber,
+        status: p.status,
+      }))
+      await zip.add('payments.json', text(JSON.stringify(payments, null, 2)))
     }
     for (const page of data.pages) {
       const base = `pages/${page.event.slug}`

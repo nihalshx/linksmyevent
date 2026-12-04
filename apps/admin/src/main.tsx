@@ -24,6 +24,8 @@ const Audit = lazy(() => import('./routes/Audit'))
 const Website = lazy(() => import('./routes/Website'))
 const Media = lazy(() => import('./routes/Media'))
 const Offers = lazy(() => import('./routes/Offers'))
+const Payments = lazy(() => import('./routes/Payments'))
+const Coupons = lazy(() => import('./routes/Coupons'))
 const Feedback = lazy(() => import('./routes/Feedback'))
 const Domains = lazy(() => import('./routes/Domains'))
 const Blog = lazy(() => import('./routes/Blog'))
@@ -62,6 +64,8 @@ const router = createBrowserRouter([
           { path: '/website', element: page(<Website />) },
           { path: '/media', element: page(<Media />) },
           { path: '/offers', element: page(<Offers />) },
+          { path: '/payments', element: page(<Payments />) },
+          { path: '/coupons', element: page(<Coupons />) },
           { path: '*', element: <Overview /> },
         ],
       },

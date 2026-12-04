@@ -1,5 +1,5 @@
 import { newId } from '@linksmyevent/content'
-import { and, asc, count, desc, eq, gte, inArray, isNotNull, lt, or, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lt, ne, or, sql } from 'drizzle-orm'
 import { guestsWithReplies, listReplies } from './app-queries'
 import type { DB } from './queries'
 import * as schema from './schema'
@@ -194,7 +194,35 @@ export async function exportData(db: DB, userId: string) {
     .where(eq(schema.buildRequests.userId, userId))
     .orderBy(asc(schema.buildRequests.createdAt))
     .all()
-  return { user: { email: user.email, name: user.name, createdAt: user.createdAt }, pages, builds }
+  // What they paid us, oldest first. Only our own receipt: nothing of Razorpay's is read here.
+  const payments = await db
+    .select({
+      paidAt: schema.billingPayments.paidAt,
+      kind: schema.billingPayments.kind,
+      plan: schema.billingPayments.plan,
+      period: schema.billingPayments.period,
+      amountPaise: schema.billingPayments.amountPaise,
+      invoiceNumber: schema.billingPayments.invoiceNumber,
+      status: schema.billingPayments.status,
+    })
+    .from(schema.billingPayments)
+    .where(
+      and(
+        inArray(schema.billingPayments.status, ['paid', 'refunded']),
+        spaces.length
+          ? or(
+              eq(schema.billingPayments.userId, userId),
+              inArray(
+                schema.billingPayments.workspaceId,
+                spaces.map((s) => s.id),
+              ),
+            )
+          : eq(schema.billingPayments.userId, userId),
+      ),
+    )
+    .orderBy(asc(schema.billingPayments.paidAt), asc(schema.billingPayments.createdAt))
+    .all()
+  return { user: { email: user.email, name: user.name, createdAt: user.createdAt }, pages, builds, payments }
 }
 export type ExportData = NonNullable<Awaited<ReturnType<typeof exportData>>>
 
@@ -242,6 +270,24 @@ export async function accountFootprint(db: DB, userId: string) {
         .all()
     : []
   const ids = events.map((e) => e.id)
+  // Monthly plans Razorpay still charges by itself: they are stopped before anything is deleted.
+  const autoRenew = spaces.length
+    ? await db
+        .select({
+          workspaceId: schema.billingSubscriptions.workspaceId,
+          razorpaySubscriptionId: schema.billingSubscriptions.razorpaySubscriptionId,
+        })
+        .from(schema.billingSubscriptions)
+        .where(
+          and(
+            inArray(schema.billingSubscriptions.workspaceId, spaces),
+            isNotNull(schema.billingSubscriptions.razorpaySubscriptionId),
+            ne(schema.billingSubscriptions.status, 'ended'),
+            eq(schema.billingSubscriptions.cancelAtEnd, false),
+          ),
+        )
+        .all()
+    : []
   const none = [{ n: 0 }]
   const [domains, guests, replies, photos] = await Promise.all([
     ids.length
@@ -267,6 +313,7 @@ export async function accountFootprint(db: DB, userId: string) {
     workspaceIds: spaces,
     events,
     domains,
+    autoRenew,
     counts: {
       pages: events.length,
       guests: guests[0]?.n ?? 0,
@@ -282,6 +329,10 @@ export type AccountFootprint = NonNullable<Awaited<ReturnType<typeof accountFoot
  * removes their guests, replies, groups, reminders, photos, domains and reports; deleting the workspaces removes
  * their members and invites; deleting the user removes sessions, sign-in accounts, memberships elsewhere,
  * feedback and downloads. Photos the person added to someone else's page stay there, without their name.
+ *
+ * Receipts stay: a paid or refunded payment keeps its row (account books are kept 8 years) and only loses its
+ * link to the account, which the database clears as the workspace and the user go. Payment windows that were
+ * opened and never paid are removed.
  */
 export async function eraseAccount(db: DB, f: AccountFootprint, day: string) {
   const { id: userId, email } = f.user
@@ -298,6 +349,18 @@ export async function eraseAccount(db: DB, f: AccountFootprint, day: string) {
       .update(schema.workspaceMembers)
       .set({ invitedBy: null })
       .where(eq(schema.workspaceMembers.invitedBy, userId)),
+    ...(f.workspaceIds.length
+      ? [
+          db.delete(schema.billingPayments).where(
+            and(
+              inArray(schema.billingPayments.workspaceId, f.workspaceIds),
+              inArray(schema.billingPayments.status, ['created', 'failed']),
+              // Money Razorpay took that we could not match stays for our team to look at.
+              isNull(schema.billingPayments.razorpayPaymentId),
+            ),
+          ),
+        ]
+      : []),
     ...(ids.length ? [db.delete(schema.events).where(inArray(schema.events.id, ids))] : []),
     ...(f.workspaceIds.length
       ? [db.delete(schema.workspaces).where(inArray(schema.workspaces.id, f.workspaceIds))]

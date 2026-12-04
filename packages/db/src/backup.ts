@@ -52,9 +52,10 @@ async function schemaObjects(d1: D1Database): Promise<SchemaObject[]> {
 
 /**
  * Tables whose rows never go into a backup: who is signed in, and sign-in codes waiting to be used. A copy of
- * these would let its reader in as someone else. After a restore everyone signs in again.
+ * these would let its reader in as someone else. After a restore everyone signs in again. Razorpay's event
+ * ids (`webhook_events`) are left out too: they are only a one-day memory of what has been handled.
  */
-const NO_ROWS = new Set(['sessions', 'verifications'])
+const NO_ROWS = new Set(['sessions', 'verifications', 'webhook_events'])
 
 /** The backup, line by line. `counts` is filled in as it goes. */
 async function* dumpLines(d1: D1Database, at: Date, counts: { tables: number; rows: number }) {

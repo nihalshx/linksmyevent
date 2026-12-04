@@ -40,6 +40,12 @@ export const SWITCHES: readonly { key: string; label: string; description: strin
     label: 'Animations in the design studio',
     description: 'While this is on the design team can add animations to the parts of a design.',
   },
+  {
+    key: 'payments_on',
+    label: 'Payments open',
+    description:
+      'While this is on couples can pay for Plus, Pro and Built for you. It needs the Razorpay keys to be set.',
+  },
 ]
 
 const AddSchema = z.object({

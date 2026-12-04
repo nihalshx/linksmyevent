@@ -276,6 +276,7 @@ describe('switches', () => {
       },
       // Known in code, no row in the table yet: off.
       expect.objectContaining({ key: 'studio_animations', enabled: false }),
+      expect.objectContaining({ key: 'payments_on', label: 'Payments open', enabled: false }),
     ])
   })
 
@@ -301,6 +302,7 @@ describe('switches', () => {
     expect(flags.map((f: { key: string; enabled: boolean }) => [f.key, f.enabled])).toEqual([
       ['beta_unlimited', false],
       ['studio_animations', true],
+      ['payments_on', false],
     ])
   })
 

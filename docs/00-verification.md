@@ -138,3 +138,32 @@ Measured: marketing pages score 100/100/100/100 on Lighthouse mobile; Royal and 
 3. Real services to connect before staging: Cloudflare (D1/KV/R2 IDs in the wrangler files), Google OAuth client, Resend domain, Turnstile site and secret keys, Google Maps Embed key.
 
 Next: the launch itself, from `docs/07-launch.md` (needs your accounts), and 1.19 launch templates (design team). Then phase 2. The studio (`apps/studio`, template upload and review) is phase 2 task 2.14; until then designers upload with the template kit and publish from admin.
+
+## Payments: Razorpay shapes checked (plan 2026-12-03-payments)
+
+Checked 4 Dec 2026, before Task 2 and Task 6. **Nothing here was tried against Razorpay itself: there are no keys yet. Task 10 (paying for real once on staging) is still to do.**
+
+**What could and could not be read.** Razorpay's own documentation site (`razorpay.com/docs`) could not be opened from the build session (the host is not in the session's allowed network). So the shapes below were checked two ways only: (a) Razorpay's official Node SDK on GitHub (`razorpay/razorpay-node`: `documents/order.md`, `documents/subscription.md`, `documents/refund.md`, `documents/paymentVerfication.md` and `lib/utils/razorpay-utils.js`), which was read directly; (b) web search summaries of the docs pages, which are second-hand. Lines marked **not checked** come from memory of the API and must be looked at in Task 10.
+
+| What our code sends or expects | Checked against | Result |
+| --- | --- | --- |
+| `POST /v1/orders` with `{ amount (paise), currency: 'INR', receipt, notes }`; answer has `id` | SDK `order.md` | matches; `receipt` is at most 40 characters (ours is our payment id, 20) |
+| `GET /v1/orders/:id/payments` answers `{ entity: 'collection', count, items: [{ id, status, amount, order_id … }] }` | SDK `order.md` | matches |
+| `POST /v1/subscriptions` with `{ plan_id, total_count, customer_notify, notes }`; answer has `id` | SDK `subscription.md`, search summary of the docs page | matches; `total_count` is required. That 60 monthly cycles is allowed: **not checked** |
+| `POST /v1/subscriptions/:id/cancel` with `{ cancel_at_cycle_end: true or false }` | SDK `subscription.md` | matches (a boolean; false cancels at once) |
+| `POST /v1/payments/:id/refund` with `{ amount }`; answer has `id` (`rfnd_…`) | SDK `refund.md` | parameters match; the REST path itself is the SDK's and was **not checked** on the docs page |
+| `GET /v1/payments/:id` answers `id`, `status`, `amount`, `order_id` | SDK `order.md` (payment objects) | field names match; the path was **not checked** |
+| Basic auth: key id as the user, key secret as the password | search summary (curl `-u key:secret`) | matches |
+| Checkout answer for an order: HMAC-SHA256 hex of `order_id + "|" + razorpay_payment_id` with the key secret, using **our stored** order id | SDK `razorpay-utils.js` | matches |
+| Checkout answer for a subscription: HMAC-SHA256 hex of `razorpay_payment_id + "|" + subscription_id` with the key secret, using **our stored** subscription id | SDK `razorpay-utils.js`, search summary of the integration guide | matches (the payment id comes first here) |
+| Webhook: header `X-Razorpay-Signature` = HMAC-SHA256 hex of the raw body with the webhook secret (not the key secret) | SDK `razorpay-utils.js`, search summary of "Validate and test webhooks" | matches; we compare in constant time (the SDK uses `===`) |
+| Webhook: header `x-razorpay-event-id` is the same for a repeat of the same event | search summary | matches; we also do not depend on it (the work itself is safe to repeat) |
+| Webhook body: `{ event, payload: { payment: { entity: { id, order_id, amount, status } } } }` for `payment.captured` and `order.paid` (which also has `payload.order.entity.id`) | none | **not checked** (from memory) |
+| Webhook body for `subscription.activated`, `.charged`, `.pending`, `.halted`, `.cancelled`, `.completed`: `payload.subscription.entity { id, notes }` and, for a charge, `payload.payment.entity { id, amount }` | none | **not checked** (from memory) |
+| Checkout script `https://checkout.razorpay.com/v1/checkout.js`, options `key`, `order_id` or `subscription_id`, `amount`, `name`, `description`, `prefill.email`, `theme.color`, `handler`, `modal.ondismiss`; the handler gets `razorpay_payment_id`, `razorpay_order_id` or `razorpay_subscription_id`, `razorpay_signature` | search summary (the three returned fields) | the returned fields match; the options are **not checked** |
+
+**Tried again before Task 6 and at the end of Task 9 (4 Dec 2026):** `razorpay.com` still could not be opened from the build session. Also **not checked**: the body of `POST /v1/plans` that `scripts/razorpay-plans.mjs` sends (from memory); run it with `--dry-run` first and compare with Razorpay's "Create a plan" page. And the wait for a refund that the refund policy page names (5 to 7 working days) is Razorpay's usual figure from memory, not read from their page.
+
+**Before Task 10, someone with a browser should open these Razorpay pages and compare them with the "not checked" rows above:** Webhooks (the payload of `payment.captured`, `order.paid` and the six `subscription.*` events), Subscriptions (the largest `total_count` for a monthly plan), Standard Checkout (the options list), Plans API, Refunds API, Payments API (fetch a payment).
+
+The code reads Razorpay's answers loosely on purpose: a field that is missing makes the event ignored (answered 200, nothing changed) rather than half-applied, and the daily job picks up any payment a webhook did not start.

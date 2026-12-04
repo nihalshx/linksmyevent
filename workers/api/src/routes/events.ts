@@ -46,6 +46,7 @@ import {
   setEventPassword,
   setEventSlug,
   setEventStatus,
+  setOfflineByPlan,
   shownWishes,
   addPageVersion,
   albumUsage,
@@ -215,6 +216,8 @@ export async function eventView(env: Env, db: DB, row: PageRow) {
   const limits = await limitsFor(db, e.workspaceId)
   return {
     // What the account's plan allows here, so the screens can show a lock. The server still checks each one.
+    // The account the page belongs to: Plan and billing shows that account's plan (a helper reads it too).
+    workspaceId: e.workspaceId,
     limits: { functions: limits.functions, passwordPage: limits.passwordPage, replies: limits.replies },
     // Free's 30 days open to guests: the end date and the days left, or null when they do not apply.
     free: freeView(workspace, await isFlagOn(db, 'beta_unlimited')),
@@ -592,6 +595,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       wishes: await snapshotWishes(db, row.event.id),
     })
     await setEventStatus(db, row.event.id, 'live', now)
+    if (row.event.offlineByPlan) await setOfflineByPlan(db, row.event.id, false)
     // Page history (Part 8): what guests see now, with what changed in plain words.
     const prev = await latestPageVersion(db, row.event.id)
     await addPageVersion(db, {

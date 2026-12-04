@@ -79,6 +79,24 @@ beforeAll(async () => {
     value: 'waiting-code-123456',
     expiresAt: new Date('2027-01-01T00:00:00Z'),
   })
+  // A payment and a coupon are backed up; Razorpay's event ids are not.
+  await t.db.insert(schema.billingPayments).values({
+    id: 'bpy_a',
+    workspaceId: wsp,
+    userId: 'usr_a',
+    kind: 'plan',
+    plan: 'plus',
+    period: 'yearly',
+    amountPaise: 400000,
+    listPaise: 400000,
+    status: 'paid',
+    invoiceNumber: 'LME/2026-27/000001',
+  })
+  await t.db.insert(schema.webhookEvents).values({
+    id: 'razorpay-event-abc',
+    type: 'payment.captured',
+    receivedAt: new Date('2026-11-27T10:00:00Z'),
+  })
   empty = new Miniflare({ modules: true, script: 'export default {}', d1Databases: { DB: 'restore' } })
 })
 afterAll(async () => {
@@ -117,7 +135,9 @@ describe('nightly backup (task 1.24)', () => {
     const back = await snapshot(restored)
     expect(back.sessions).toEqual([])
     expect(back.verifications).toEqual([])
-    expect(back).toEqual({ ...(await snapshot(t.d1)), sessions: [], verifications: [] })
+    expect(sql).not.toContain('razorpay-event-abc')
+    expect(back.billing_payments).toHaveLength(1)
+    expect(back).toEqual({ ...(await snapshot(t.d1)), sessions: [], verifications: [], webhook_events: [] })
     // indexes come back too
     const indexes = async (d1: D1Database) =>
       (

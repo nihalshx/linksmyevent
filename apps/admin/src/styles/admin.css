@@ -1918,3 +1918,23 @@ q {
   opacity: 0.3;
   cursor: default;
 }
+
+/* ---------- Payments and Coupons (payments plan, Task 8) ---------- */
+.give-plan,
+.coupon-form {
+  max-width: 640px;
+}
+.give-plan-find {
+  align-items: end;
+  gap: 12px;
+}
+.give-plan-find .field {
+  flex: 1 1 240px;
+}
+.coupon-live p {
+  margin: 0;
+  font-weight: 600;
+}
+.coupon-live p + p {
+  margin-top: 4px;
+}

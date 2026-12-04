@@ -74,16 +74,27 @@ export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
   pro: { ...PLUS, livePages: 10, helpers: 5, album: true },
 }
 
+/**
+ * "Memory mode": a Free account that once had a plan (payments plan). Free's limits, but its page is never
+ * paused: the website promises "your page stays as a memory".
+ */
+export const MEMORY_LIMITS: PlanLimits = { ...PLAN_LIMITS.free, openDays: null }
+
 export function isPlanId(value: unknown): value is PlanId {
   return value === 'free' || value === 'plus' || value === 'pro'
 }
 
 /**
  * The limits for a plan. Anything that is not a plan we know is Free. `limitsOff` (the beta switch) lifts
- * every limit; the badge still follows the plan.
+ * every limit; the badge still follows the plan. `hadPlan` (the account paid once) turns Free into memory mode.
  */
-export function planLimits(planId: string | null | undefined, limitsOff = false): PlanLimits {
-  const limits = PLAN_LIMITS[isPlanId(planId) ? planId : 'free']
+export function planLimits(
+  planId: string | null | undefined,
+  limitsOff = false,
+  hadPlan = false,
+): PlanLimits {
+  const plan = isPlanId(planId) ? planId : 'free'
+  const limits = plan === 'free' && hadPlan ? MEMORY_LIMITS : PLAN_LIMITS[plan]
   if (!limitsOff) return limits
   return {
     livePages: null,

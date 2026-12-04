@@ -213,3 +213,43 @@ Helpers need nothing by hand. Own domains need Cloudflare for SaaS on the linksm
 4. Until someone publishes in admin → Website, the site shows the designed defaults. Publish once on staging and
    check the home page within a minute; then Go back to see it return.
 
+## N. Turning payments on (build roadmap Part 9; plan `2026-12-03-payments`, Task 10)
+
+Everything about paying is built and hidden behind the switch `payments_on`, which is **off**. With it off the
+account and the website behave exactly as before. Do staging first, with **test** keys; production only after
+every line of the plan's Task 10 has passed on staging and the owner says go.
+
+1. **Read first:** the refund policy (`/refunds`), the "Plans and payments" part of the terms and the payments
+   parts of the privacy policy are drafts. The owner and a lawyer read them before live keys go in. Razorpay
+   asks for a refund policy page before it turns on live payments.
+2. **Razorpay's pages** in `docs/00-verification.md` (the "not checked" rows): open them in a browser and compare.
+3. **Keys, as secrets, never in a file or in chat.** In `workers/api`:
+   `pnpm exec wrangler secret put RAZORPAY_KEY_ID --env staging`, then `RAZORPAY_KEY_SECRET`, then
+   `RAZORPAY_WEBHOOK_SECRET` (a long random text you make up; the same text goes into Razorpay's webhook form).
+   Staging takes only test keys and production only live keys: the API refuses the wrong kind, and
+   `scripts/preflight.mjs` stops a deploy that has it wrong.
+4. **The two monthly plans at Razorpay.** With the same keys in your shell (`RAZORPAY_KEY_ID`,
+   `RAZORPAY_KEY_SECRET`): `pnpm exec tsx scripts/razorpay-plans.mjs --dry-run`, read what it would send, then
+   run it without `--dry-run`. It prints two plan ids; put them in `workers/api/wrangler.toml` for that
+   environment as `RAZORPAY_PLAN_PLUS_MONTHLY` and `RAZORPAY_PLAN_PRO_MONTHLY` and deploy. Until both are set,
+   only yearly plans are offered. Test mode and live mode have different plan ids.
+5. **The seller on the receipt:** `BILLING_SELLER` in `workers/api/wrangler.toml` (JSON with `name` and
+   `address`). Put the real business name and address.
+6. **The webhook in Razorpay's dashboard** (in the same mode as the keys):
+   staging `https://api.staging.linksmyevent.com/v1/webhooks/razorpay`, production
+   `https://api.linksmyevent.com/v1/webhooks/razorpay`. The secret from step 3. Tick these events only:
+   `payment.captured`, `order.paid`, `subscription.activated`, `subscription.charged`, `subscription.pending`,
+   `subscription.halted`, `subscription.cancelled`, `subscription.completed`.
+7. **The switches:** `pnpm flag set payments_on on --env staging` and
+   `pnpm flag set beta_unlimited off --env staging` (with `beta_unlimited` on, every limit is lifted and nobody
+   has a reason to pay).
+8. **Never run by anyone yet:** `pnpm e2e:plan` and `pnpm e2e:admin-billing` (written 4 Dec 2026; they use a
+   pretend Razorpay on the local stack and need the lines listed at the top of `e2e/lib/razorpay.mjs` in
+   `workers/api/.dev.vars`). Run both once before paying for real.
+9. **Pay for real once**, the plan's Task 10 list, and write what happened in `docs/00-verification.md`.
+10. A finance person in admin: add them to the team with the role Finance (they refund, give a plan and make
+    codes; support can read payments with emails half hidden).
+
+To turn payments off again: `pnpm flag set payments_on off --env <env>`. Paid plans keep running and end by
+themselves; nobody can start a new payment; Razorpay's webhooks are still taken.
+
