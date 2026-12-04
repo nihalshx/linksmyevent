@@ -246,7 +246,7 @@ export default function More() {
               tint="#FFF1B8"
               label="Make another page"
               hint="Engagement, reception, a birthday…"
-              to="/setup"
+              to="/make"
             />
           </li>
         </ul>

@@ -9,7 +9,7 @@ import { PagePill, PagesSheet } from './PageSwitcher'
 import { SiteFooter } from './SiteFooter'
 import { SiteHeader } from './SiteHeader'
 
-/** Signed-in screens. Sends signed-out people to sign in, and new couples to setup. */
+/** Signed-in screens. Sends signed-out people to sign in, and new couples to make their page (design first). */
 export function RequireAuth() {
   const me = useMe()
   const location = useLocation()
@@ -37,7 +37,7 @@ export function Shell() {
   // Wait for the page itself: until then nobody knows whether this is its owner or our team's builder.
   if (loading || opening || (id && event.isLoading)) return <Loading />
   // Built for you is open before the first page: the page is made when the details are sent.
-  if (!id && pathname !== '/more/built-for-you') return <Navigate to="/setup" replace />
+  if (!id && pathname !== '/more/built-for-you') return <Navigate to="/make" replace />
   // Our team's builder reaches the page's words, design and photos only (Built for you, Part 8d).
   const builder = isBuilder(event.data?.role)
   if (builder && !builderMayOpen(pathname)) return <Navigate to="/page" replace />

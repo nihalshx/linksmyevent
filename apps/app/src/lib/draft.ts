@@ -19,15 +19,17 @@ const KEY = 'lme.make'
 /** The draft for this visit when storage is blocked (kept across sign-in by email code, which stays in the app). */
 let memory: DraftInProgress | null = null
 
-export type MakeStep = 'what' | 'names' | 'functions' | 'when' | 'design' | 'colours'
+export type MakeStep = 'design' | 'names' | 'when'
 
+/**
+ * Design first (owner, 4 Dec 2026): people pick a design freely, then add their names and the day. The kind of
+ * celebration and the colours are chosen on the design step; functions start with the main one and are
+ * changed later in My page.
+ */
 export const MAKE_STEPS: readonly { id: MakeStep; name: string; path: string }[] = [
-  { id: 'what', name: 'What', path: '/make' },
+  { id: 'design', name: 'Design', path: '/make' },
   { id: 'names', name: 'Names', path: '/make/names' },
-  { id: 'functions', name: 'Functions', path: '/make/functions' },
   { id: 'when', name: 'When', path: '/make/when' },
-  { id: 'design', name: 'Design', path: '/make/design' },
-  { id: 'colours', name: 'Colours', path: '/make/colours' },
 ]
 
 export const stepPath = (id: MakeStep) => MAKE_STEPS.find((s) => s.id === id)!.path
@@ -81,6 +83,17 @@ export function newDraft(occasion: Occasion = 'wedding'): DraftInProgress {
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '')
 
+/** The functions a saved draft holds; with none, the main one (no step asks for functions any more). */
+function savedFunctions(value: unknown, occasion: Occasion): string[] {
+  const kept = Array.isArray(value)
+    ? value
+        .filter((f): f is string => typeof f === 'string' && f.trim() !== '')
+        .map((f) => f.slice(0, 60))
+        .slice(0, MAKE_FUNCTION_LIMIT)
+    : []
+  return kept.length ? kept : [mainFunction(occasion)]
+}
+
 /** The saved draft, or null when there is none or it can't be read (an old or broken one starts fresh). */
 export function loadDraft(): DraftInProgress | null {
   let raw: unknown
@@ -102,12 +115,7 @@ export function loadDraft(): DraftInProgress | null {
     occasion,
     primary: str(d.primary, 80),
     secondary: str(d.secondary, 80),
-    functions: Array.isArray(d.functions)
-      ? d.functions
-          .filter((f): f is string => typeof f === 'string' && f.trim() !== '')
-          .map((f) => f.slice(0, 60))
-          .slice(0, MAKE_FUNCTION_LIMIT)
-      : [],
+    functions: savedFunctions(d.functions, occasion),
     date: /^\d{4}-\d{2}-\d{2}$/.test(str(d.date, 10)) ? str(d.date, 10) : '',
     time: /^\d{2}:\d{2}$/.test(str(d.time, 5)) ? str(d.time, 5) : '',
     place: str(d.place, 120),
@@ -155,10 +163,10 @@ export function previewDraft(d: DraftInProgress): MakeDraft {
 }
 
 const STEP_OF: Record<string, MakeStep> = {
-  occasion: 'what',
+  occasion: 'design',
   primary: 'names',
   secondary: 'names',
-  functions: 'functions',
+  functions: 'design',
   date: 'when',
   time: 'when',
   place: 'when',
@@ -175,8 +183,6 @@ export function stepProblem(step: MakeStep, d: DraftInProgress): string | null {
       if (!d.primary.trim()) return 'Please add a name.'
       if (PAIRS.has(d.occasion) && !d.secondary.trim()) return 'Please add the second name.'
       return null
-    case 'functions':
-      return d.functions.length ? null : 'Pick at least one function.'
     case 'when':
       if (!d.date) return 'Please pick the date.'
       if (!d.time) return 'Please pick the time.'
@@ -210,5 +216,5 @@ export function readyDraft(
   })
   if (parsed.success) return { ok: true, draft: parsed.data }
   const issue = parsed.error.issues[0]!
-  return { ok: false, step: STEP_OF[String(issue.path[0])] ?? 'what', message: issue.message }
+  return { ok: false, step: STEP_OF[String(issue.path[0])] ?? 'design', message: issue.message }
 }

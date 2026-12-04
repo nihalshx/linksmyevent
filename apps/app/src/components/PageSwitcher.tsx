@@ -72,7 +72,7 @@ export function PagesSheet({ open, onClose }: { open: boolean; onClose: () => vo
             )
           })}
         </ul>
-        <Link className="btn btn-secondary btn-block" to="/setup" onClick={onClose}>
+        <Link className="btn btn-secondary btn-block" to="/make" onClick={onClose}>
           <Icon name="plus" /> Make another page
         </Link>
       </div>
