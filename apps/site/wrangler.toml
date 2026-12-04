@@ -33,8 +33,12 @@ id = "00000000000000000000000000000000"
 
 [env.staging]
 name = "lme-site-staging"
+# The second line matters: production's page server owns *.linksmyevent.com/*, and Cloudflare runs routes
+# before Custom Domains. Without a closer route of its own, staging would get production's page files
+# (/_lme/page.js, /_demo/…) instead of staging's (found 4 Dec 2026: guest replies failed on staging).
 routes = [
   { pattern = "staging.linksmyevent.com", custom_domain = true },
+  { pattern = "staging.linksmyevent.com/*", zone_name = "linksmyevent.com" },
 ]
 services = [
   { binding = "RENDER", service = "lme-render-staging" },
