@@ -240,12 +240,12 @@ every line of the plan's Task 10 has passed on staging and the owner says go.
    `https://api.linksmyevent.com/v1/webhooks/razorpay`. The secret from step 3. Tick these events only:
    `payment.captured`, `order.paid`, `subscription.activated`, `subscription.charged`, `subscription.pending`,
    `subscription.halted`, `subscription.cancelled`, `subscription.completed`.
-7. **The switches:** `pnpm flag set payments_on on --env staging` and
-   `pnpm flag set beta_unlimited off --env staging` (with `beta_unlimited` on, every limit is lifted and nobody
-   has a reason to pay).
-8. **Never run by anyone yet:** `pnpm e2e:plan` and `pnpm e2e:admin-billing` (written 4 Dec 2026; they use a
-   pretend Razorpay on the local stack and need the lines listed at the top of `e2e/lib/razorpay.mjs` in
-   `workers/api/.dev.vars`). Run both once before paying for real.
+7. **The switches:** `pnpm flag set payments_on on --env staging`. On staging `beta_unlimited` stays **on**
+   (owner, 4 Dec 2026: everything open while we test); paying still works with it on. In production turn
+   `beta_unlimited` off at launch, or nobody has a reason to pay.
+8. **Browser tests with a pretend Razorpay:** `pnpm e2e:plan` and `pnpm e2e:admin-billing` use the local
+   stack and need the lines listed at the top of `e2e/lib/razorpay.mjs` in `workers/api/.dev.vars`. Both
+   passed on 4 Dec 2026 (yearly, monthly with auto-renew stopped, receipt, helper view, coupon, refund).
 9. **Pay for real once**, the plan's Task 10 list, and write what happened in `docs/00-verification.md`.
 10. A finance person in admin: add them to the team with the role Finance (they refund, give a plan and make
     codes; support can read payments with emails half hidden).
