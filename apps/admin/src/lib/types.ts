@@ -27,6 +27,10 @@ export type Permission =
   | 'support.read'
   | 'support.reply'
   | 'builds.manage'
+  | 'payments.read'
+  | 'payments.refund'
+  | 'payments.extend'
+  | 'coupons.write'
 
 export interface Me {
   user: { id: string; email: string; name: string | null }

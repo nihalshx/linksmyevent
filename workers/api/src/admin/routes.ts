@@ -63,6 +63,7 @@ import { registerBlogRoutes } from './blog'
 import { registerAdminDomainRoutes } from './domains'
 import { registerAdminSupportRoutes } from './support'
 import { registerAdminBuildRoutes } from './builds'
+import { registerAdminBillingRoutes } from './billing-routes'
 import { registerLookRoutes } from './looks'
 import { registerTeamRoutes, TEAM_ACCEPT_PATH } from './team'
 import { showsFor, writeDesignMeta } from '../designs'
@@ -106,6 +107,11 @@ const PERMISSIONS: Record<string, readonly Role[]> = {
   'support.reply': ['super_admin', 'support'],
   // Built for you (build roadmap Part 8d): the people who build couples' pages
   'builds.manage': BUILD_ROLES,
+  // Payments and coupons (build roadmap Part 9)
+  'payments.read': ['super_admin', 'finance', 'support'],
+  'payments.refund': ['super_admin', 'finance'],
+  'payments.extend': ['super_admin', 'finance'],
+  'coupons.write': ['super_admin', 'finance'],
 }
 export type Permission = keyof typeof PERMISSIONS
 
@@ -165,7 +171,13 @@ export function registerAdminRoutes(
     accessFetch,
     sendEmail,
     hostnamesFetch = fetch,
-  }: { accessFetch?: typeof fetch; sendEmail: SendEmail; hostnamesFetch?: typeof fetch },
+    billingFetch = fetch,
+  }: {
+    accessFetch?: typeof fetch
+    sendEmail: SendEmail
+    hostnamesFetch?: typeof fetch
+    billingFetch?: typeof fetch
+  },
 ) {
   /** Tell the page's owner. A failed email never undoes the action; staff are told to write instead. */
   async function emailOwner(c: C, eventId: string, make: (to: string, title: string) => Email) {
@@ -790,4 +802,5 @@ export function registerAdminRoutes(
   registerLookRoutes(app, { guard, audit })
   registerTeamRoutes(app, { guard, audit, sendEmail })
   registerAdminDomainRoutes(app, { guard, audit, deps: { fetch: hostnamesFetch, sendEmail } })
+  registerAdminBillingRoutes(app, { guard, audit, deps: { fetch: billingFetch, sendEmail } })
 }

@@ -159,7 +159,12 @@ export function createApp(deps: AppDeps = {}) {
     await next()
   })
 
-  registerAdminRoutes(app, { accessFetch: deps.accessFetch, sendEmail, hostnamesFetch: deps.hostnamesFetch })
+  registerAdminRoutes(app, {
+    accessFetch: deps.accessFetch,
+    sendEmail,
+    hostnamesFetch: deps.hostnamesFetch,
+    billingFetch: deps.billingFetch,
+  })
   registerEventRoutes(app, { sendEmail })
   registerGuestRoutes(app)
   registerWishRoutes(app)

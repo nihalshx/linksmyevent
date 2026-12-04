@@ -477,3 +477,81 @@ export async function setDomainPaused(db: DB, id: string, pausedByPlan: boolean)
 export async function setBuildPaid(db: DB, buildId: string, paidAt: Date | null) {
   await db.update(schema.buildRequests).set({ paidAt }).where(eq(schema.buildRequests.id, buildId))
 }
+
+// ---------------------------------------------------------------- admin: Payments and Coupons
+
+export type AdminPaymentFilter = 'paid' | 'refunded' | 'created' | 'failed' | 'needs_look'
+
+/**
+ * Payments for admin, newest first, 50 a page, with the buyer's email. `q` finds by part of an email or a
+ * receipt number. "Needs a look" is a payment that still waits although Razorpay took money for it.
+ */
+export async function adminPayments(
+  db: DB,
+  filter: { status?: AdminPaymentFilter; q?: string; page?: number },
+) {
+  const p = schema.billingPayments
+  const where = []
+  if (filter.status === 'needs_look') where.push(eq(p.status, 'created'), isNotNull(p.razorpayPaymentId))
+  else if (filter.status) where.push(eq(p.status, filter.status))
+  const q = filter.q?.trim().toLowerCase()
+  if (q) {
+    const term = `%${q}%`
+    where.push(
+      sql`(lower(${schema.users.email}) LIKE ${term} OR lower(coalesce(${p.invoiceNumber}, '')) LIKE ${term})`,
+    )
+  }
+  const size = 50
+  return db
+    .select({ payment: p, email: schema.users.email })
+    .from(p)
+    .leftJoin(schema.users, eq(schema.users.id, p.userId))
+    .where(where.length ? and(...where) : undefined)
+    .orderBy(desc(p.createdAt), desc(sql`${p}.rowid`))
+    .limit(size)
+    .offset(Math.max(0, filter.page ?? 0) * size)
+    .all()
+}
+
+/** The account a person owns (their own personal account), for giving a plan by email. */
+export async function ownedWorkspace(db: DB, userId: string) {
+  return db
+    .select()
+    .from(schema.workspaces)
+    .where(eq(schema.workspaces.ownerUserId, userId))
+    .orderBy(schema.workspaces.createdAt)
+    .get()
+}
+
+type CouponWrite = Pick<
+  typeof schema.coupons.$inferInsert,
+  'pct' | 'offPaise' | 'plans' | 'startsAt' | 'endsAt' | 'maxUses'
+>
+
+/** Makes a code. Undefined when the code is already taken. */
+export async function insertCoupon(
+  db: DB,
+  row: CouponWrite & { code: string; createdBy: string },
+): Promise<CouponRow | undefined> {
+  return db
+    .insert(schema.coupons)
+    .values({ id: newId('cpn'), ...row })
+    .onConflictDoNothing()
+    .returning()
+    .get()
+}
+
+/** Changes a code's terms. The code itself, and how often it was used, never change. */
+export async function updateCoupon(db: DB, id: string, set: CouponWrite) {
+  return db.update(schema.coupons).set(set).where(eq(schema.coupons.id, id)).returning().get()
+}
+
+/** Ends a code now: checkout refuses it at once. Uses already made stay. */
+export async function endCoupon(db: DB, id: string, at: Date) {
+  return db
+    .update(schema.coupons)
+    .set({ endedAt: at.toISOString() })
+    .where(and(eq(schema.coupons.id, id), isNull(schema.coupons.endedAt)))
+    .returning()
+    .get()
+}

@@ -1,0 +1,443 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { runBillingDaily } from '../src/billing/daily'
+import {
+  captureLogs,
+  DAY,
+  fakeRazorpay,
+  json,
+  makePage,
+  openPayments,
+  orderSignature,
+  paymentRows,
+  subscriptionRow,
+  subscriptionSignature,
+  workspaceOf,
+  workspaceRow,
+  type Api,
+  type Client,
+  type FakeRazorpay,
+} from './billing-helpers'
+import { staffClient, testApi } from './helpers'
+
+/** Admin: Payments and Coupons (plan 2026-12-03-payments, Task 8). Razorpay is a fake. */
+
+let api: Api
+let rzp: FakeRazorpay
+let owner: Client
+let ws: { id: string; userId: string }
+let finance: Client
+let support: Client
+let designer: Client
+let paymentId: string
+let razorpayPaymentId: string
+
+const audits = async (action: string) =>
+  (
+    await api.d1
+      .prepare(
+        'SELECT target_type AS targetType, target_id AS targetId, details FROM audit_log WHERE action = ?',
+      )
+      .bind(action)
+      .all<{ targetType: string; targetId: string; details: string }>()
+  ).results
+const day = (ms: number) => new Date(ms).toISOString().slice(0, 10)
+
+/** A couple pays for a yearly plan through the real checkout routes. */
+async function payYear(who: Client, item: 'plus' | 'pro' = 'plus', coupon?: string) {
+  const body = await json(
+    await who.post('/v1/billing/checkout', { item, period: 'yearly', ...(coupon ? { coupon } : {}) }),
+  )
+  const paid = rzp.pay(body.orderId, body.amountPaise)
+  const res = await who.post('/v1/billing/confirm', {
+    paymentId: body.paymentId,
+    razorpayPaymentId: paid,
+    razorpaySignature: orderSignature(body.orderId, paid),
+  })
+  expect(res.status).toBe(200)
+  return {
+    paymentId: body.paymentId as string,
+    razorpayPaymentId: paid,
+    amountPaise: body.amountPaise as number,
+  }
+}
+
+beforeAll(async () => {
+  rzp = fakeRazorpay()
+  api = await testApi({ billingFetch: rzp.fetch })
+  await openPayments(api)
+  owner = await api.signIn('anu@example.com')
+  await makePage(owner, 'Anu')
+  ws = await workspaceOf(api, 'anu@example.com')
+  finance = await staffClient(api, 'finance@linksmyevent.com', 'finance')
+  support = await staffClient(api, 'support@linksmyevent.com', 'support')
+  designer = await staffClient(api, 'designer@linksmyevent.com', 'designer')
+  ;({ paymentId, razorpayPaymentId } = await payYear(owner))
+})
+afterAll(() => api.dispose())
+
+describe('who may do what', () => {
+  it('a designer reaches none of it', async () => {
+    const calls: [string, () => Response | Promise<Response>][] = [
+      ['list', () => designer.get('/v1/admin/payments')],
+      ['refund', () => designer.post(`/v1/admin/payments/${paymentId}/refund`, { reason: 'x' })],
+      ['account', () => designer.get('/v1/admin/billing/account?email=anu@example.com')],
+      [
+        'extend',
+        () =>
+          designer.post(`/v1/admin/workspaces/${ws.id}/plan`, {
+            plan: 'plus',
+            until: day(Date.now() + 500 * DAY),
+            reason: 'x',
+          }),
+      ],
+      ['coupons', () => designer.get('/v1/admin/coupons')],
+      ['coupon create', () => designer.post('/v1/admin/coupons', {})],
+      ['coupon change', () => designer.put('/v1/admin/coupons/cpn_x', {})],
+      ['coupon end', () => designer.post('/v1/admin/coupons/cpn_x/end')],
+    ]
+    for (const [name, call] of calls) {
+      const res = await call()
+      expect(res.status, name).toBe(403)
+      expect((await json(res)).error.code, name).toBe('not_allowed')
+    }
+    expect(rzp.state.refunds).toHaveLength(0)
+  })
+
+  it('support reads payments, with the email half hidden, and can change nothing', async () => {
+    const list = await json(await support.get('/v1/admin/payments'))
+    expect(list.payments).toHaveLength(1)
+    expect(list.payments[0].email).not.toBe('anu@example.com')
+    expect(list.payments[0].email).toMatch(/^a\*+@example\.com$/)
+    for (const res of [
+      await support.post(`/v1/admin/payments/${paymentId}/refund`, { reason: 'asked' }),
+      await support.post(`/v1/admin/workspaces/${ws.id}/plan`, {
+        plan: 'plus',
+        until: day(Date.now() + 500 * DAY),
+        reason: 'x',
+      }),
+      await support.post('/v1/admin/coupons', {}),
+    ])
+      expect(res.status).toBe(403)
+  })
+
+  it('me says what finance can do', async () => {
+    const me = await json(await finance.get('/v1/admin/me'))
+    expect(me.can).toMatchObject({
+      'payments.read': true,
+      'payments.refund': true,
+      'payments.extend': true,
+      'coupons.write': true,
+    })
+  })
+})
+
+describe('the payments list', () => {
+  it('shows what was bought, the amount, the receipt number and nothing from Razorpay', async () => {
+    const res = await finance.get('/v1/admin/payments')
+    expect(res.status).toBe(200)
+    const text = await res.text()
+    expect(text).not.toMatch(/pay_T|order_T|someone@upi/)
+    const { payments } = JSON.parse(text)
+    expect(payments[0]).toMatchObject({
+      id: paymentId,
+      email: 'anu@example.com',
+      what: 'Linksmyevent Plus, one year',
+      amountPaise: 400000,
+      status: 'paid',
+      needsLook: false,
+      workspaceId: ws.id,
+    })
+    expect(payments[0].invoiceNumber).toMatch(/^LME\//)
+  })
+
+  it('finds by email or receipt number, and by status', async () => {
+    const number = (await paymentRows(api))[0]!.invoiceNumber!
+    const find = async (query: string) =>
+      (await json(await finance.get(`/v1/admin/payments?${query}`))).payments.length
+    expect(await find('q=anu@')).toBe(1)
+    expect(await find(`q=${encodeURIComponent(number)}`)).toBe(1)
+    expect(await find('q=nobody')).toBe(0)
+    expect(await find('status=paid')).toBe(1)
+    expect(await find('status=refunded')).toBe(0)
+    expect(await find('status=needs_look')).toBe(0)
+    expect((await finance.get('/v1/admin/payments?status=everything')).status).toBe(400)
+  })
+
+  it('a payment whose amount did not add up is marked "needs a look"', async () => {
+    const stranger = await api.signIn('meera@example.com')
+    await makePage(stranger, 'Meera')
+    const body = await json(await stranger.post('/v1/billing/checkout', { item: 'plus', period: 'yearly' }))
+    const odd = rzp.pay(body.orderId, 100)
+    await stranger.post('/v1/billing/confirm', {
+      paymentId: body.paymentId,
+      razorpayPaymentId: odd,
+      razorpaySignature: orderSignature(body.orderId, odd),
+    })
+    const { payments } = await json(await finance.get('/v1/admin/payments?status=needs_look'))
+    expect(payments).toHaveLength(1)
+    expect(payments[0]).toMatchObject({ id: body.paymentId, needsLook: true, email: 'meera@example.com' })
+    // It cannot be refunded from here: no money of ours was taken for it.
+    const res = await finance.post(`/v1/admin/payments/${body.paymentId}/refund`, { reason: 'odd' })
+    expect(res.status).toBe(409)
+  })
+})
+
+describe('a refund', () => {
+  it('needs a reason', async () => {
+    const res = await finance.post(`/v1/admin/payments/${paymentId}/refund`, { reason: ' ' })
+    expect(res.status).toBe(400)
+    expect((await json(res)).error.code).toBe('reason_needed')
+  })
+
+  it('Razorpay failing: a plain message and nothing changed', async () => {
+    rzp.state.down = true
+    const { result: res, logs } = await captureLogs(() =>
+      finance.post(`/v1/admin/payments/${paymentId}/refund`, { reason: 'asked by the couple' }),
+    )
+    rzp.state.down = false
+    expect(res.status).toBe(502)
+    expect((await json(res)).error.code).toBe('try_again')
+    expect(logs).not.toMatch(/gateway down|4111|anu@example\.com/)
+    expect((await paymentRows(api)).find((p) => p.id === paymentId)?.status).toBe('paid')
+    expect((await workspaceRow(api, ws.id)).planId).toBe('plus')
+    expect(await audits('payment.refund')).toHaveLength(0)
+  })
+
+  it('asks Razorpay once for the full amount, marks it refunded, ends the plan, and writes it down', async () => {
+    const mails = api.outbox.length
+    const res = await finance.post(`/v1/admin/payments/${paymentId}/refund`, {
+      reason: 'asked by the couple',
+    })
+    expect(res.status).toBe(200)
+    expect(rzp.state.refunds).toEqual([{ paymentId: razorpayPaymentId, amount: 400000 }])
+    expect((await paymentRows(api)).find((p) => p.id === paymentId)?.status).toBe('refunded')
+    expect((await workspaceRow(api, ws.id)).planId).toBe('free')
+    expect((await subscriptionRow(api, ws.id))?.status).toBe('ended')
+    expect(api.outbox.slice(mails).map((m) => m.subject)).toEqual(['Your plan has ended'])
+    const rows = await audits('payment.refund')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ targetType: 'payment', targetId: paymentId })
+    expect(JSON.parse(rows[0]!.details)).toEqual({
+      plan: 'plus',
+      amountPaise: 400000,
+      reason: 'asked by the couple',
+    })
+    expect(rows[0]!.details).not.toMatch(/anu@example\.com|pay_T|rfnd_/)
+    // The couple still sees the receipt, marked refunded.
+    const view = await json(await owner.get('/v1/billing'))
+    expect(view.invoices[0]).toMatchObject({ refunded: true })
+  })
+
+  it('a second refund is refused', async () => {
+    const res = await finance.post(`/v1/admin/payments/${paymentId}/refund`, { reason: 'again' })
+    expect(res.status).toBe(409)
+    expect((await json(res)).error.code).toBe('already_refunded')
+    expect(rzp.state.refunds).toHaveLength(1)
+    expect(await audits('payment.refund')).toHaveLength(1)
+  })
+
+  it('refunding an older receipt does not end the plan that is running now', async () => {
+    const first = await payYear(owner)
+    // Renewed early (inside the last 30 days), so there are two paid years.
+    await api.d1
+      .prepare('UPDATE billing_subscriptions SET current_period_end = ? WHERE workspace_id = ?')
+      .bind(new Date(Date.now() + 10 * DAY).toISOString(), ws.id)
+      .run()
+    await payYear(owner)
+    const res = await finance.post(`/v1/admin/payments/${first.paymentId}/refund`, { reason: 'paid twice' })
+    expect(res.status).toBe(200)
+    expect((await workspaceRow(api, ws.id)).planId).toBe('plus')
+  })
+
+  it('while a monthly plan renews, the refund also stops it at Razorpay at once', async () => {
+    const devi = await api.signIn('devi@example.com')
+    await makePage(devi, 'Devi')
+    const acct = await workspaceOf(api, 'devi@example.com')
+    const body = await json(await devi.post('/v1/billing/checkout', { item: 'plus', period: 'monthly' }))
+    const paid = rzp.pay(null, body.amountPaise)
+    await devi.post('/v1/billing/confirm', {
+      paymentId: body.paymentId,
+      razorpayPaymentId: paid,
+      razorpaySubscriptionId: body.subscriptionId,
+      razorpaySignature: subscriptionSignature(paid, body.subscriptionId),
+    })
+    expect((await workspaceRow(api, acct.id)).planId).toBe('plus')
+    const cancels = rzp.state.cancels.length
+    const res = await finance.post(`/v1/admin/payments/${body.paymentId}/refund`, { reason: 'mistake' })
+    expect(res.status).toBe(200)
+    expect(rzp.state.cancels.slice(cancels)).toEqual([{ id: body.subscriptionId, atCycleEnd: false }])
+    expect((await workspaceRow(api, acct.id)).planId).toBe('free')
+  })
+})
+
+describe('giving a plan', () => {
+  let gift: { id: string; userId: string }
+  const until = day(Date.now() + 60 * DAY)
+
+  beforeAll(async () => {
+    const who = await api.signIn('gift@example.com')
+    await makePage(who, 'Gift')
+    gift = await workspaceOf(api, 'gift@example.com')
+  })
+
+  it('the account is found by its email', async () => {
+    const res = await finance.get('/v1/admin/billing/account?email=GIFT@example.com')
+    expect(res.status).toBe(200)
+    expect(await json(res)).toMatchObject({ workspaceId: gift.id, plan: 'free' })
+    expect((await finance.get('/v1/admin/billing/account?email=nobody@example.com')).status).toBe(404)
+  })
+
+  it('needs a plan, a day in the future and a reason', async () => {
+    const send = (body: Record<string, unknown>) => finance.post(`/v1/admin/workspaces/${gift.id}/plan`, body)
+    expect((await send({ plan: 'plus', until, reason: '' })).status).toBe(400)
+    expect((await send({ plan: 'free', until, reason: 'x' })).status).toBe(400)
+    expect((await send({ plan: 'plus', until: 'soon', reason: 'x' })).status).toBe(400)
+    expect((await send({ plan: 'plus', until: day(Date.now() - DAY), reason: 'x' })).status).toBe(400)
+    expect(
+      (await finance.post('/v1/admin/workspaces/wsp_nosuch/plan', { plan: 'plus', until, reason: 'x' }))
+        .status,
+    ).toBe(404)
+    expect((await workspaceRow(api, gift.id)).planId).toBe('free')
+  })
+
+  it('sets Plus until that day, with no payment and no receipt', async () => {
+    const rows = (await paymentRows(api)).length
+    const res = await finance.post(`/v1/admin/workspaces/${gift.id}/plan`, {
+      plan: 'plus',
+      until,
+      reason: 'a thank-you for the feedback',
+    })
+    expect(res.status).toBe(200)
+    expect((await workspaceRow(api, gift.id)).planId).toBe('plus')
+    const sub = await subscriptionRow(api, gift.id)
+    expect(sub).toMatchObject({ plan: 'plus', period: 'gift', status: 'active' })
+    expect(sub!.currentPeriodEnd.slice(0, 10)).toBe(until)
+    expect(await paymentRows(api)).toHaveLength(rows)
+    const audit = (await audits('plan.extend')).at(-1)!
+    expect(audit).toMatchObject({ targetType: 'workspace', targetId: gift.id })
+    expect(JSON.parse(audit.details)).toEqual({ plan: 'plus', until, reason: 'a thank-you for the feedback' })
+  })
+
+  it('never shortens', async () => {
+    const res = await finance.post(`/v1/admin/workspaces/${gift.id}/plan`, {
+      plan: 'plus',
+      until: day(Date.now() + 30 * DAY),
+      reason: 'oops',
+    })
+    expect(res.status).toBe(400)
+    expect((await json(res)).error.code).toBe('shorter')
+    expect((await subscriptionRow(api, gift.id))!.currentPeriodEnd.slice(0, 10)).toBe(until)
+  })
+
+  it('lasts through the daily job until that day, then ends like any plan', async () => {
+    const end = Date.parse((await subscriptionRow(api, gift.id))!.currentPeriodEnd)
+    const deps = { sendEmail: async () => {}, fetch: rzp.fetch }
+    await runBillingDaily(api.env, deps, new Date(end - DAY))
+    expect((await workspaceRow(api, gift.id)).planId).toBe('plus')
+    await runBillingDaily(api.env, deps, new Date(end + DAY))
+    expect((await workspaceRow(api, gift.id)).planId).toBe('free')
+  })
+
+  it('an account that pays monthly is not given one over it', async () => {
+    const who = await api.signIn('monthly@example.com')
+    await makePage(who, 'Monthly')
+    const acct = await workspaceOf(api, 'monthly@example.com')
+    const body = await json(await who.post('/v1/billing/checkout', { item: 'plus', period: 'monthly' }))
+    const paid = rzp.pay(null, body.amountPaise)
+    await who.post('/v1/billing/confirm', {
+      paymentId: body.paymentId,
+      razorpayPaymentId: paid,
+      razorpaySubscriptionId: body.subscriptionId,
+      razorpaySignature: subscriptionSignature(paid, body.subscriptionId),
+    })
+    const res = await finance.post(`/v1/admin/workspaces/${acct.id}/plan`, {
+      plan: 'pro',
+      until: day(Date.now() + 90 * DAY),
+      reason: 'x',
+    })
+    expect(res.status).toBe(409)
+    expect((await subscriptionRow(api, acct.id))?.period).toBe('monthly')
+  })
+})
+
+describe('coupons', () => {
+  const body = (over: Record<string, unknown> = {}) => ({
+    code: 'plus50',
+    pct: 50,
+    offPaise: null,
+    plans: ['plus'],
+    startsAt: '2026-01-01T00:00:00.000Z',
+    endsAt: '2099-01-01T00:00:00.000Z',
+    maxUses: null,
+    ...over,
+  })
+  let id: string
+
+  it('a code typed in small letters is stored in capitals', async () => {
+    const res = await finance.post('/v1/admin/coupons', body())
+    expect(res.status).toBe(200)
+    const { coupon } = await json(res)
+    expect(coupon).toMatchObject({ code: 'PLUS50', pct: 50, used: 0, endedAt: null })
+    id = coupon.id
+    expect(id).toMatch(/^cpn_/)
+    expect(JSON.parse((await audits('coupon.create'))[0]!.details)).toEqual({ code: 'PLUS50' })
+  })
+
+  it('the same code twice is refused', async () => {
+    const res = await finance.post('/v1/admin/coupons', body({ code: 'PLUS50' }))
+    expect(res.status).toBe(409)
+    expect((await json(res)).error.code).toBe('code_taken')
+  })
+
+  it('a code that makes no sense is refused in plain words', async () => {
+    for (const bad of [
+      body({ code: 'a b' }),
+      body({ code: 'BOTH', offPaise: 10000 }),
+      body({ code: 'NONE', pct: null }),
+      body({ code: 'BACK', endsAt: '2025-01-01T00:00:00.000Z' }),
+      body({ code: 'WHAT', plans: [] }),
+    ]) {
+      const res = await finance.post('/v1/admin/coupons', bad)
+      expect(res.status, String(bad.code)).toBe(400)
+      expect((await json(res)).error.message).toBeTruthy()
+    }
+  })
+
+  it('the list shows it, and it can be changed (not its code)', async () => {
+    const res = await finance.put(`/v1/admin/coupons/${id}`, body({ code: 'OTHER', pct: 25, maxUses: 5 }))
+    expect(res.status).toBe(200)
+    const { coupons } = await json(await finance.get('/v1/admin/coupons'))
+    expect(coupons.find((c: { id: string }) => c.id === id)).toMatchObject({
+      code: 'PLUS50',
+      pct: 25,
+      maxUses: 5,
+    })
+    expect(await audits('coupon.update')).toHaveLength(1)
+  })
+
+  it('a couple pays with it, and the list counts the use', async () => {
+    const who = await api.signIn('coupon@example.com')
+    await makePage(who, 'Coupon')
+    const paid = await payYear(who, 'plus', 'plus50')
+    expect(paid.amountPaise).toBe(300000)
+    const { coupons } = await json(await finance.get('/v1/admin/coupons'))
+    expect(coupons.find((c: { id: string }) => c.id === id).used).toBe(1)
+  })
+
+  it('ending it stops it at checkout at once', async () => {
+    const res = await finance.post(`/v1/admin/coupons/${id}/end`)
+    expect(res.status).toBe(200)
+    expect((await json(res)).coupon.endedAt).toBeTruthy()
+    const who = await api.signIn('late@example.com')
+    await makePage(who, 'Late')
+    const checkout = await who.post('/v1/billing/checkout', {
+      item: 'plus',
+      period: 'yearly',
+      coupon: 'PLUS50',
+    })
+    expect(checkout.status).toBe(400)
+    expect((await json(checkout)).error.code).toBe('coupon_ended')
+    expect(await audits('coupon.end')).toHaveLength(1)
+    expect((await finance.post('/v1/admin/coupons/cpn_nosuch/end')).status).toBe(404)
+  })
+})
