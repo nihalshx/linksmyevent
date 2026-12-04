@@ -81,6 +81,15 @@ function MakeSteps() {
     [designs.data, draft.occasion],
   )
 
+  // They already chose on the website ("Use it"), so don't show the designs again: straight to their names
+  // (owner, 4 Dec 2026). The Design step stays one tap back.
+  const [cameWithDesign] = useState(() => /^[a-z0-9-]{2,40}$/.test(params.get('design') ?? ''))
+  useEffect(() => {
+    if (cameWithDesign && idx === 0) navigate(stepPath('names'), { replace: true })
+    // Only on arrival: going back to Design later must stay there.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // "Use it" on the website (?design=), or a saved design that is gone or a colour it no longer offers.
   const wanted = params.get('design')
   useEffect(() => {
@@ -97,7 +106,10 @@ function MakeSteps() {
         return { ...d, look: { templateId: current.id, palette: current.palettes[0]!.id } }
       return d
     })
-    if (wanted) setParams({}, { replace: true })
+    // On arrival with "Use it" the jump to the names already drops ?design=; a second redirect here could
+    // land first and send them back to the designs.
+    if (wanted && !(cameWithDesign && idx === 0)) setParams({}, { replace: true })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [designs.data, wanted, setParams])
 
   const box = useRef<HTMLDivElement>(null)
