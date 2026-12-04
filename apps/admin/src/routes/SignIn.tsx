@@ -44,7 +44,7 @@ export default function SignIn() {
     const clean = email.trim().toLowerCase()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return setError('Please check your email address.')
     if (TURNSTILE_SITE_KEY && !token && step === 'email')
-      return setError('One moment: we’re checking you’re not a robot.')
+      return setError('One moment: we’re checking you’re not a robot. Then press the button again.')
     setBusy(true)
     setError(null)
     try {

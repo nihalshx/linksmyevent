@@ -51,6 +51,8 @@ export default function SignIn() {
     params.get('error') ? 'That sign-in didn’t work. Please try again.' : null,
   )
   const [token, setToken] = useState('')
+  // Pressed "Send me a code" before the spam check finished: send as soon as it does.
+  const [waiting, setWaiting] = useState(false)
   const box = useRef<HTMLDivElement>(null)
 
   // "Use it" on the website: keep the design for setup's design step (it survives Google's round trip).
@@ -104,11 +106,24 @@ export default function SignIn() {
     }
   }
 
-  async function sendCode(e: FormEvent) {
-    e.preventDefault()
+  useEffect(() => {
+    if (waiting && token) void sendCode()
+    // Only the spam check finishing should send; typing in the email box must not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, token])
+
+  async function sendCode(e?: FormEvent) {
+    e?.preventDefault()
     const clean = email.trim().toLowerCase()
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return setError('Please check your email address.')
-    if (TURNSTILE_SITE_KEY && !token) return setError('One moment: we’re checking you’re not a robot.')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
+      setWaiting(false)
+      return setError('Please check your email address.')
+    }
+    if (TURNSTILE_SITE_KEY && !token) {
+      setWaiting(true)
+      return setError('One moment: we’re checking you’re not a robot.')
+    }
+    setWaiting(false)
     setBusy('email')
     setError(null)
     try {
