@@ -195,6 +195,13 @@ the payment section make last"). Ten parts, in order:
      up to `0023`, the `lme-exports-staging` queue, Analytics Engine switched on by the owner, and the API on
      one schedule (the free plan allows 5 per account). Staging is behind Cloudflare Access, so the full runs
      there need the owner to try it or an Access service token; then the Cloudflare clean-up.
+     **Staging checked 4 Dec 2026** with the owner's Access service token `claude-staging-tests` (policy
+     "Staging tests" on the staging lock; its secret is a network secret of the cloud environment, for
+     `staging.linksmyevent.com` only). Without sign-in: all 28 sitemap pages and 16 more linked pages open at
+     375 px with no sideways scroll and no script errors, every linked file loads, the safety headers and file
+     caching are right, and pages load fast. Found: `/_demo/celeste` is 404 because no design is uploaded on
+     staging yet; the account's rules block Cloudflare's own visitor-count script (harmless console line).
+     Not checked: anything behind sign-in (the bot check and email code stop an automatic browser) and admin.
    - E. Plans and payments (Part 9; needs real prices, Razorpay KYC and GSTIN).
      Step 1 is done (3 Dec 2026, plan `2026-12-03-plan-limits.md`): one table of limits
      (`packages/content/src/limits.ts`), one helper every API route asks (`workers/api/src/entitlements.ts`),
