@@ -15,7 +15,7 @@ import { storyNumbers } from '../lib/story'
 
 export const prerender = false
 
-const { settings, offers, preview } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
+const { settings, offers, media, preview } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
 const offer = liveOffer(offers, new Date())
 const parts = storyParts(settings)
 const numbers = storyNumbers(settings, templates.length)
@@ -30,6 +30,8 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   jsonLd={[organization(), breadcrumbs([{ name: 'Our story', path: '/our-story' }])]}
   offer={offer}
   apiOrigin={env.API_ORIGIN as string | undefined}
+  settings={settings}
+  media={media}
 >
   <section class="container intro">
     <p class="label">Our story</p>

@@ -84,7 +84,7 @@ const isInfo = (v: unknown): v is SiteMediaInfo => {
   return (
     !!m &&
     typeof m.name === 'string' &&
-    ['photo', 'video', 'sticker'].includes(m.kind as string) &&
+    ['photo', 'video', 'sticker', 'logo', 'favicon'].includes(m.kind as string) &&
     Number.isFinite(m.width) &&
     Number.isFinite(m.height)
   )

@@ -2,8 +2,11 @@ import { BRAND_COLOURS, type SectionId, type SiteSettings } from '@linksmyevent/
 import { ErrorState, Loading, TextArea, TextField, useToast } from '@linksmyevent/ui'
 import { useState } from 'react'
 import { Confirm } from '../components/Confirm'
+import { BrandPicture } from '../components/website/BrandPicture'
+import { FeaturedDesigns } from '../components/website/FeaturedDesigns'
 import { SectionEditor } from '../components/website/SectionEditor'
 import { SectionList } from '../components/website/SectionList'
+import { TopLine } from '../components/website/TopLine'
 import { ApiError } from '../lib/api'
 import {
   useSite,
@@ -15,9 +18,10 @@ import {
   type SiteVersion,
 } from '../lib/website'
 
-type Tab = 'home' | 'colour' | 'pages' | 'google'
+type Tab = 'home' | 'top' | 'colour' | 'pages' | 'google'
 const TABS: [Tab, string][] = [
   ['home', 'Home page'],
+  ['top', 'Designs and top line'],
   ['colour', 'Logo and colour'],
   ['pages', 'Other pages'],
   ['google', 'Google'],
@@ -96,8 +100,9 @@ export default function Website() {
         <div>
           <h1>Website: home page</h1>
           <p className="muted">
-            Everything on the home page: words, order, pictures, videos, stickers, reviews and real couples.
-            Layout and animations stay in code, so nothing here can break the page or slow it down.
+            Everything on the home page: words, order, pictures, videos, stickers, reviews and real couples;
+            and the logo, the designs it shows and the line at the top. Layout and animations stay in code, so
+            nothing here can break the page or slow it down.
           </p>
         </div>
         <div className="row">
@@ -167,6 +172,29 @@ export default function Website() {
         </div>
       )}
 
+      {tab === 'top' && [
+        <FeaturedDesigns
+          key="featured"
+          value={s.featuredDesigns}
+          onChange={(featuredDesigns) => draft.update((now) => ({ ...now, featuredDesigns }))}
+        />,
+        <TopLine
+          key="line"
+          value={s.announcement}
+          onChange={(announcement) => draft.update((now) => ({ ...now, announcement }))}
+        />,
+      ]}
+      {tab === 'colour' &&
+        (['logo', 'favicon'] as const).map((kind) => (
+          <BrandPicture
+            key={kind}
+            kind={kind}
+            value={s.brand[kind]}
+            media={media.data ?? []}
+            // An upload takes a moment: change the settings as they are when it finishes.
+            onChange={(id) => draft.update((now) => ({ ...now, brand: { ...now.brand, [kind]: id } }))}
+          />
+        ))}
       {tab === 'colour' && (
         <section className="panel stack" aria-labelledby="colour-h">
           <h2 id="colour-h">Brand colour</h2>
@@ -178,7 +206,7 @@ export default function Website() {
                   type="radio"
                   name="brand-colour"
                   checked={s.brand.colour === c}
-                  onChange={() => draft.change({ ...s, brand: { colour: c } })}
+                  onChange={() => draft.change({ ...s, brand: { ...s.brand, colour: c } })}
                 />
                 <span style={{ background: c }} aria-hidden="true" />
                 <span className="sr-only">{c}</span>

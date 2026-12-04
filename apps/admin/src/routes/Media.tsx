@@ -2,6 +2,8 @@ import {
   ErrorState,
   Icon,
   Loading,
+  prepareIcon,
+  prepareLogo,
   preparePhoto,
   prepareSticker,
   TextField,
@@ -19,6 +21,8 @@ const TABS: [Kind, string][] = [
   ['photo', 'Photos'],
   ['video', 'Videos'],
   ['song', 'Songs'],
+  ['logo', 'Logos'],
+  ['favicon', 'Small icons'],
 ]
 const VIDEO_MAX = 20 * 1024 * 1024
 const SONG_MAX = 10 * 1024 * 1024
@@ -78,6 +82,10 @@ export default function Media() {
         form.set('width', String(s.w))
         form.set('height', String(s.h))
         form.set('file', s.blob, 'sticker.webp')
+      } else if (tab === 'logo' || tab === 'favicon') {
+        // Drawn into a plain picture in this browser first (an SVG too); the server reads its real size.
+        const p = tab === 'logo' ? await prepareLogo(file) : await prepareIcon(file)
+        form.set('file', p.blob, tab === 'logo' ? 'logo.webp' : 'favicon.png')
       } else if (tab === 'photo') {
         const p = await preparePhoto(file)
         form.set('width', String(p.w))
@@ -113,12 +121,16 @@ export default function Media() {
     photo: 'image/*',
     video: 'video/mp4',
     song: 'audio/mpeg,.mp3',
+    logo: 'image/png,image/webp,image/svg+xml,image/jpeg',
+    favicon: 'image/png,image/webp,image/svg+xml',
   }
   const ADD: Record<Kind, string> = {
     sticker: 'Add a sticker',
     photo: 'Add a photo',
     video: 'Add a video',
     song: 'Add a song',
+    logo: 'Add a logo',
+    favicon: 'Add a small icon',
   }
   const NOTE: Record<Kind, string> = {
     sticker: 'PNG with a clear background. We shrink it for phones, usually under 60 KB.',
@@ -126,6 +138,9 @@ export default function Media() {
     video:
       'Short videos only, up to 60 seconds and 20 MB, already compressed. They play muted and only when on screen.',
     song: 'Songs couples can choose for the “Play our song” button. MP3, up to 10 MB. Add only songs we have the right to use.',
+    logo: 'The logo in the website’s header and footer. PNG, WebP or SVG, wider than it is tall; we turn it into a small picture. Choose which one shows in Website → Logo and colour.',
+    favicon:
+      'The small icon in the browser tab. A square PNG or SVG; we make it 192 px. Choose which one shows in Website → Logo and colour.',
   }
   const accept = ACCEPT[tab]
   const addLabel = ADD[tab]

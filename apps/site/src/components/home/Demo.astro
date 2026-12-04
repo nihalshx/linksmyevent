@@ -6,17 +6,20 @@
  */
 import type { HomeSection } from '@linksmyevent/content'
 import { site } from '../../content/site'
-import { templates, useItUrl } from '../../content/templates'
+import { templates, useItUrl, type TemplateCard } from '../../content/templates'
 import RealPhone from '../RealPhone.astro'
 import TemplateCover from '../TemplateCover.astro'
 
 interface Props {
   section: HomeSection
+  /** The designs to pick from (admin's choice and order); every design when left out. */
+  list?: readonly TemplateCard[]
 }
+const list = Astro.props.list?.length ? Astro.props.list : templates
 const w = Astro.props.section.words
 const d = site.demo
-const first = templates[0]!
-const tier = (t: (typeof templates)[number]) => (t.tier === 'premium' ? site.showcase.premium : 'Free')
+const first = list[0]!
+const tier = (t: TemplateCard) => (t.tier === 'premium' ? site.showcase.premium : 'Free')
 ---
 
 <section id="demo" class="demo" aria-labelledby="demo-h" data-demo>
@@ -29,7 +32,7 @@ const tier = (t: (typeof templates)[number]) => (t.tier === 'premium' ? site.sho
         bg={first.look.bg}
         fg={first.look.ink}
       >
-        {templates.map((t, i) => (
+        {list.map((t, i) => (
           <div class="dcover" data-demo-cover={t.id} hidden={i !== 0}>
             <TemplateCover id={t.cover} sizes="(min-width: 900px) 290px, 170px" />
           </div>
@@ -42,7 +45,7 @@ const tier = (t: (typeof templates)[number]) => (t.tier === 'premium' ? site.sho
       {w.sub && <p class="sub">{w.sub}</p>}
       <fieldset class="chips">
         <legend class="sr-only">Designs</legend>
-        {templates.map((t, i) => (
+        {list.map((t, i) => (
           <>
             <input
               class="sr-only"

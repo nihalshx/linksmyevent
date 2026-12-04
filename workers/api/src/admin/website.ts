@@ -103,8 +103,19 @@ export function registerWebsiteRoutes(app: Hono<AppEnv>, { guard, audit }: { gua
         issue ? `${issue.path.join(' › ')}: ${issue.message}` : 'These settings look wrong.',
       )
     }
+    const db = createDb(c.env.DB)
+    // The logo must be a logo from Media and the small icon a small icon: nothing else is drawn in their place.
+    const { logo, favicon } = parsed.data.brand
+    const chosen = await siteMediaByIds(
+      db,
+      [logo, favicon].filter((x): x is string => x !== null),
+    )
+    const is = (id: string | null, kind: 'logo' | 'favicon') =>
+      id === null || chosen.some((m) => m.id === id && m.kind === kind)
+    if (!is(logo, 'logo')) return apiError(c, 400, 'invalid', 'Choose a logo you added in Media.')
+    if (!is(favicon, 'favicon')) return apiError(c, 400, 'invalid', 'Choose a small icon you added in Media.')
     const base = typeof body.base === 'number' ? body.base : null
-    const saved = await saveSiteDraft(createDb(c.env.DB), parsed.data, c.get('staff').id, base)
+    const saved = await saveSiteDraft(db, parsed.data, c.get('staff').id, base)
     if (saved === 'stale')
       return apiError(c, 409, 'stale', 'Someone else changed the website. Reload to see their changes.')
     return c.json(saved)

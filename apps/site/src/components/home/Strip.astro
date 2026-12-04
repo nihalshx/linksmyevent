@@ -9,17 +9,20 @@
  */
 import type { HomeSection } from '@linksmyevent/content'
 import { site } from '../../content/site'
-import { designPath, templates } from '../../content/templates'
+import { designPath, templates, type TemplateCard } from '../../content/templates'
 import TemplateCover from '../TemplateCover.astro'
 import Ticker from './Ticker.astro'
 
 interface Props {
   section: HomeSection
+  /** The designs to show (admin's choice and order); every design when left out. */
+  list?: readonly TemplateCard[]
 }
 const w = Astro.props.section.words
+const list = Astro.props.list ?? templates
 // One tall cover for each design, at two heights in turn, like cards laid on a table.
-const items = templates.map((t, i) => ({ t, dy: i % 2 ? 0 : 56 }))
-const names = templates.map((t) => t.name).join(', ')
+const items = list.map((t, i) => ({ t, dy: i % 2 ? 0 : 56 }))
+const names = list.map((t) => t.name).join(', ')
 ---
 
 <section class="strip" data-strip aria-labelledby="strip-t">

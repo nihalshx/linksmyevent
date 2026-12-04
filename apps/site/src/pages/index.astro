@@ -29,6 +29,8 @@ const deleted = Astro.url.searchParams.get('account') === 'deleted'
   noindex={preview || deleted}
   offer={offer}
   apiOrigin={env.API_ORIGIN as string | undefined}
+  settings={settings}
+  media={media}
   jsonLd={[organization(), website(), softwareApplication(), faqPage(settings.faq)]}
 >
   {deleted && (

@@ -17,7 +17,7 @@ export type SiteVersion = {
 }
 export type SiteMedia = {
   id: string
-  kind: 'photo' | 'video' | 'sticker' | 'song'
+  kind: 'photo' | 'video' | 'sticker' | 'song' | 'logo' | 'favicon'
   name: string
   bytes: number
   width: number
@@ -69,6 +69,8 @@ const FILE: Record<SiteMedia['kind'], string> = {
   sticker: 'sticker.webp',
   video: 'video.mp4',
   song: 'song.mp3',
+  logo: 'logo.webp',
+  favicon: 'favicon.png',
 }
 
 const SITE = ['admin', 'site'] as const
@@ -101,12 +103,15 @@ export function useSiteDraft(view: SiteView | undefined) {
   const [state, setState] = useState<SaveState>('idle')
   const base = useRef<number | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // The newest settings, for a change that finishes later (an upload): see `update`.
+  const latest = useRef<SiteSettings | null>(null)
   const qc = useQueryClient()
 
   useEffect(() => {
     if (!view || settings) return
     const from = view.draft ?? view.published
-    setSettings(from?.settings ?? view.defaults)
+    latest.current = from?.settings ?? view.defaults
+    setSettings(latest.current)
     base.current = from?.number ?? null
   }, [view, settings])
 
@@ -126,6 +131,7 @@ export function useSiteDraft(view: SiteView | undefined) {
   }
 
   function change(next: SiteSettings) {
+    latest.current = next
     setSettings(next)
     setState('saving')
     if (timer.current) clearTimeout(timer.current)
@@ -143,7 +149,19 @@ export function useSiteDraft(view: SiteView | undefined) {
     setState('idle')
   }
 
-  return { settings, change, state, reset, pending: () => Boolean(timer.current) && state === 'saving' }
+  /** Change the settings as they are now, not as they were when the screen was last drawn. */
+  function update(fn: (now: SiteSettings) => SiteSettings) {
+    if (latest.current) change(fn(latest.current))
+  }
+
+  return {
+    settings,
+    change,
+    update,
+    state,
+    reset,
+    pending: () => Boolean(timer.current) && state === 'saving',
+  }
 }
 
 export function useSiteAction() {

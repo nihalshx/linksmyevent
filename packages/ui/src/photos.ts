@@ -83,3 +83,63 @@ export async function prepareSticker(file: File): Promise<{ blob: Blob; w: numbe
   if (blob.size > 300 * 1024) throw new Error('This sticker is still over 300 KB. Use a simpler picture.')
   return { blob, w, h }
 }
+
+/**
+ * The website's own logo (admin → Website → Logo and colour): one WebP that fits in 800 × 240 px, keeping a
+ * clear background. Whatever is chosen (PNG, WebP, JPEG or SVG) is drawn into a plain picture here, so an SVG's
+ * script or links never leave this browser. A drawing (SVG) is made 160 px tall so it stays sharp.
+ */
+export async function prepareLogo(file: File): Promise<{ blob: Blob; w: number; h: number }> {
+  let img
+  try {
+    img = await decode(file)
+  } catch {
+    throw new Error('This picture can’t be opened here. Use a PNG, WebP or SVG logo.')
+  }
+  if (!img.w || !img.h) throw new Error('This picture has no size. Save the logo as a PNG and try again.')
+  const fit = Math.min(800 / img.w, 240 / img.h)
+  const scale = file.type === 'image/svg+xml' ? Math.min(fit, 160 / img.h) : Math.min(1, fit)
+  const w = Math.max(1, Math.round(img.w * scale))
+  const h = Math.max(1, Math.round(img.h * scale))
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')!
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(img.source, 0, 0, w, h)
+  for (const quality of [0.92, 0.8]) {
+    const blob = await toBlob(canvas, 'image/webp', quality)
+    if (!blob || blob.type !== 'image/webp')
+      throw new Error('This browser can’t make WebP pictures. Try Chrome.')
+    if (blob.size <= 100 * 1024) return { blob, w, h }
+  }
+  throw new Error('This logo is still over 100 KB. Use a simpler picture.')
+}
+
+/**
+ * The small icon in the browser tab: a square 192 px PNG. A picture that is not square is centred on a clear
+ * square, never stretched. Like the logo, an SVG is drawn into a plain picture first.
+ */
+export async function prepareIcon(file: File): Promise<{ blob: Blob; w: number; h: number }> {
+  let img
+  try {
+    img = await decode(file)
+  } catch {
+    throw new Error('This picture can’t be opened here. Use a square PNG or SVG.')
+  }
+  if (!img.w || !img.h) throw new Error('This picture has no size. Save the icon as a PNG and try again.')
+  const side = 192
+  const scale = Math.min(side / img.w, side / img.h)
+  const w = Math.round(img.w * scale)
+  const h = Math.round(img.h * scale)
+  const canvas = document.createElement('canvas')
+  canvas.width = side
+  canvas.height = side
+  const ctx = canvas.getContext('2d')!
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(img.source, (side - w) / 2, (side - h) / 2, w, h)
+  const blob = await toBlob(canvas, 'image/png', 1)
+  if (!blob) throw new Error('This picture couldn’t be prepared. Please try another.')
+  if (blob.size > 60 * 1024) throw new Error('This icon is still over 60 KB. Use a simpler picture.')
+  return { blob, w: side, h: side }
+}

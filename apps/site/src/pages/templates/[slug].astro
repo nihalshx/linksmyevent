@@ -25,7 +25,7 @@ export const prerender = false
 const found = templates.find((x) => x.slug === Astro.params.slug)
 if (!found) return notFoundResponse(env.ASSETS as Parameters<typeof notFoundResponse>[0], Astro.url)
 const t: TemplateCard = found
-const { offers, designs } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
+const { settings, offers, media, designs } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
 const offer = liveOffer(offers, new Date())
 const w = site.designPage
 const name = (s: string) => s.replaceAll('{name}', t.name)
@@ -71,6 +71,8 @@ const crumbs = [
   jsonLd={[organization(), breadcrumbs(crumbs), faqPage(faq)]}
   offer={offer}
   apiOrigin={env.API_ORIGIN as string | undefined}
+  settings={settings}
+  media={media}
 >
   <nav class="container crumbs" aria-label="Breadcrumb">
     <ol>
