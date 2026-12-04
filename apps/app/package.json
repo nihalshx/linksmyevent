@@ -7,6 +7,7 @@
     "build": "rm -rf dist && vite build && node scripts/finish-build.mjs dev && node scripts/check-dist.mjs",
     "preview": "vite preview --port 5173",
     "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
     "fonts": "cp ../site/node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2 public/fonts/ && cp ../site/node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2 public/fonts/",
     "deploy:staging": "rm -rf dist && VITE_API_URL=https://api.staging.linksmyevent.com VITE_SITE_URL=https://staging.linksmyevent.com VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA VITE_SENTRY_DSN=https://87dad53a5b4f4fe0e5e4558010b55b87@o4512502315876352.ingest.de.sentry.io/4512502331932752 vite build --mode staging && node scripts/finish-build.mjs staging && node scripts/check-dist.mjs && wrangler deploy --env staging",
     "deploy:production": "rm -rf dist && VITE_API_URL=https://api.linksmyevent.com VITE_SITE_URL=https://linksmyevent.com VITE_TURNSTILE_SITE_KEY=0x4AAAAAAGVTTbqKEpvFOiPJ VITE_SENTRY_DSN=https://87dad53a5b4f4fe0e5e4558010b55b87@o4512502315876352.ingest.de.sentry.io/4512502331932752 vite build --mode production && node scripts/finish-build.mjs production && node scripts/check-dist.mjs && wrangler deploy --env production",

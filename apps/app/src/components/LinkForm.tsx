@@ -14,8 +14,8 @@ interface SlugCheck {
 }
 
 /**
- * "Choose your link name", checked as they type, with free suggestions when it is taken. Used by setup's
- * link step and by try first after sign-in (plan 2026-12-02-try-first).
+ * "Choose your link name", checked as they type, with free suggestions when it is taken. Used after sign-in
+ * while making a page (/make/link) and by More → Change my link name (/more/link).
  */
 export function LinkForm({
   event,

@@ -198,7 +198,7 @@ export const SectionSchema = z.object({
 })
 export type Section = z.infer<typeof SectionSchema>
 
-const MARRIED_YEAR_MESSAGE = 'Please check the year you married.'
+export const MARRIED_YEAR_MESSAGE = 'Please check the year you married.'
 /** Anniversary pages: the year the couple married ("Which year did you marry?"). */
 export const MarriedYearSchema = z
   .number({ error: MARRIED_YEAR_MESSAGE })

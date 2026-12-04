@@ -58,7 +58,8 @@ export function useCurrentEventId(): { id: string | null; loading: boolean } {
   const events = useEvents()
   const remembered = useRememberedEvent()
   const list = events.data ?? []
-  // An empty list from before setup may be cached; wait for the refresh rather than send them back to setup.
+  // An empty list from before their first page may be cached; wait for the refresh rather than send them
+  // back to /make.
   if (events.isLoading || (events.isFetching && list.length === 0)) return { id: null, loading: true }
   const id = list.find((e) => e.id === remembered)?.id ?? list[0]?.id ?? null
   return { id, loading: false }

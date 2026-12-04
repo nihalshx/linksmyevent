@@ -291,7 +291,7 @@ function ViewAsSheet({ id, onClose }: { id: string; onClose: () => void }) {
       ) : error ? (
         <ErrorState error={error} />
       ) : data.events.length === 0 ? (
-        <p className="muted">They haven’t made a page yet, so they see the setup steps.</p>
+        <p className="muted">They haven’t made a page yet, so they see the steps to make one.</p>
       ) : (
         <div className="stack">
           {data.events.map((e) => (

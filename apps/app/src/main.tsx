@@ -7,14 +7,14 @@ import { EditorOnly, RequireAuth, Shell } from './components/Shell'
 import { Loading, reloadWhenUpdated, ToastProvider } from '@linksmyevent/ui'
 import { RouteCrash } from './components/RouteCrash'
 import { API_URL, ApiError } from './lib/api'
+import { oldSetupTarget } from './lib/moved'
 import Home from './routes/Home'
 import SignIn from './routes/SignIn'
 import SignInCode from './routes/SignInCode'
 import './styles/app.css'
 
 // Screens load when first opened, so the first screen stays small.
-const Setup = lazy(() => import('./routes/setup/Setup'))
-// Try first: make a page without an account (plan 2026-12-02-try-first).
+// Try first: make a page without an account (plan 2026-12-02-try-first); design first since 4 Dec 2026.
 const Make = lazy(() => import('./routes/make/Make'))
 const Guests = lazy(() => import('./routes/Guests'))
 const AddGuests = lazy(() => import('./routes/AddGuests'))
@@ -42,6 +42,7 @@ const Pages = lazy(() => import('./routes/Pages'))
 const History = lazy(() => import('./routes/History'))
 const BuiltForYou = lazy(() => import('./routes/BuiltForYou'))
 const Plan = lazy(() => import('./routes/Plan'))
+const LinkName = lazy(() => import('./routes/LinkName'))
 
 const page = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>
 
@@ -50,6 +51,12 @@ const page = (el: React.ReactNode) => <Suspense fallback={<Loading />}>{el}</Sus
 function SignUp() {
   const { search } = useLocation()
   return <Navigate to={{ pathname: '/signin', search }} replace />
+}
+
+// The old step-by-step setup is gone (4 Dec 2026): its links and bookmarks go on to the new places.
+function SetupMoved() {
+  const { pathname, search } = useLocation()
+  return <Navigate to={oldSetupTarget(pathname, search)} replace />
 }
 
 // One boundary for every screen: a crash shows a calm page and is reported (task 1.24).
@@ -65,7 +72,7 @@ const router = createBrowserRouter(
         {
           element: <RequireAuth />,
           children: [
-            { path: '/setup/*', element: page(<Setup />) },
+            { path: '/setup/*', element: <SetupMoved /> },
             { path: '/join', element: page(<Join />) },
             {
               element: <Shell />,
@@ -90,6 +97,7 @@ const router = createBrowserRouter(
                   element: <EditorOnly />,
                   children: [
                     { path: '/guests/add', element: page(<AddGuests />) },
+                    { path: '/more/link', element: page(<LinkName />) },
                     { path: '/page', element: page(<MyPage />) },
                     { path: '/page/settings', element: page(<PageSettings />) },
                     { path: '/page/save-the-date', element: page(<SaveTheDate />) },

@@ -47,6 +47,18 @@ function Names({ draft, update }: StepProps) {
             maxLength={80}
           />
         )}
+        {draft.occasion === 'anniversary' && (
+          <TextField
+            label="Which year did you marry? (optional)"
+            hint="Your page will say how many years you have been together."
+            placeholder="2002"
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={4}
+            value={draft.marriedYear}
+            onChange={(e) => update({ marriedYear: e.target.value })}
+          />
+        )}
       </div>
     </>
   )

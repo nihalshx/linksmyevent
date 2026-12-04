@@ -301,8 +301,8 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     return c.json({ events: [...rows, ...building].map((e) => ({ ...e, url: eventUrl(c.env, e.slug) })) })
   })
 
-  // Setup step 2: the page is created once we know who and when. A link name is picked for now;
-  // the couple can change it in step 4.
+  // A new page from who and when, with a free link name for now. The account makes pages from a draft
+  // (/v1/events/from-draft) since the old setup steps were retired (4 Dec 2026); the API tests use this.
   app.post('/v1/events', async (c) => {
     const parsed = await body(c, NewEventSchema)
     if (!parsed.ok) return parsed.res

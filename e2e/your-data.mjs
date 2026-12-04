@@ -111,7 +111,7 @@ try {
   const again = await browser.newPage(PHONE)
   await signIn(again, email, LOG)
   await again.waitForURL(/\/make/)
-  step('signing in again starts at setup')
+  step('signing in again starts at the steps to make a page')
 } catch (e) {
   fail(e instanceof Error ? e.message : String(e))
 } finally {

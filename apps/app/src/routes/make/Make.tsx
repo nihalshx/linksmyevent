@@ -6,6 +6,7 @@ import { PreviewFrame } from '../../components/Preview'
 import { RequireAuth } from '../../components/Shell'
 import {
   MAKE_STEPS,
+  arrivingDesign,
   loadDraft,
   newDraft,
   previewDraft,
@@ -17,9 +18,10 @@ import {
   type MakeStep,
 } from '../../lib/draft'
 import { useDraftPreview, useMakeDesigns, useMakePass } from '../../lib/make-api'
+import { forgetPickedDesign, pickedDesign } from '../../lib/picked-design'
 import { useMe } from '../../lib/queries'
 import { SITE_URL } from '../../lib/site'
-import { GoLive, ImportDraft, MakeLink } from './Live'
+import { GoLive, ImportDraft, MakeLink, Ready } from './Live'
 import { StepBody } from './steps'
 
 /**
@@ -34,6 +36,7 @@ export default function Make() {
         <Route path="live" element={<ImportDraft />} />
         <Route path="link" element={<MakeLink />} />
         <Route path="go-live" element={<GoLive />} />
+        <Route path="ready" element={<Ready />} />
       </Route>
       <Route path=":step?" element={<MakeSteps />} />
     </Routes>
@@ -59,15 +62,18 @@ function MakeSteps() {
   const [params, setParams] = useSearchParams()
   const me = useMe()
   const wide = useWide()
-  // "Use it" (?design=) goes into the draft at once, so moving on before the designs arrive can't lose it;
-  // its colour is settled when they arrive (an unknown design falls back below).
+  // "Use it" (?design=, or an older /signup?design= link kept through sign-in) goes into the draft at once, so
+  // moving on before the designs arrive can't lose it; its colour is settled when they arrive (an unknown
+  // design falls back below).
+  const [arrived] = useState(() => arrivingDesign(params.get('design'), pickedDesign()))
   const [draft, setDraft] = useState<DraftInProgress>(() => {
     const d = loadDraft() ?? newDraft()
-    const id = params.get('design')
-    return id && /^[a-z0-9-]{2,40}$/.test(id) && id !== d.look.templateId
-      ? { ...d, look: { templateId: id, palette: 'default' } }
+    return arrived && arrived !== d.look.templateId
+      ? { ...d, look: { templateId: arrived, palette: 'default' } }
       : d
   })
+  // The kept one is used once: it is in the draft now.
+  useEffect(() => forgetPickedDesign(), [])
   const [saved, setSaved] = useState(false)
   const [problem, setProblem] = useState<{ step: MakeStep; message: string } | null>(null)
   const [seeing, setSeeing] = useState(false)
@@ -83,7 +89,7 @@ function MakeSteps() {
 
   // They already chose on the website ("Use it"), so don't show the designs again: straight to their names
   // (owner, 4 Dec 2026). The Design step stays one tap back.
-  const [cameWithDesign] = useState(() => /^[a-z0-9-]{2,40}$/.test(params.get('design') ?? ''))
+  const cameWithDesign = arrived !== null
   useEffect(() => {
     if (cameWithDesign && idx === 0) navigate(stepPath('names'), { replace: true })
     // Only on arrival: going back to Design later must stay there.

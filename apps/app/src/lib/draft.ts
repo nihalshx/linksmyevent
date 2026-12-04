@@ -4,8 +4,12 @@ import {
   MAKE_FUNCTION_LIMIT,
   OCCASION_LABELS,
   OCCASIONS,
+  MARRIED_AFTER_MESSAGE,
+  MARRIED_YEAR_MESSAGE,
+  MarriedYearSchema,
   ReadyDraftSchema,
   isGoogleMapsUrl,
+  marriedAfter,
   type MakeDraft,
   type Occasion,
 } from '@linksmyevent/content'
@@ -51,6 +55,8 @@ export interface DraftInProgress {
   occasion: Occasion
   primary: string
   secondary: string
+  /** Anniversaries: the year they married as typed ('' when not given); the page counts the years. */
+  marriedYear: string
   functions: string[]
   /** YYYY-MM-DD, or '' */
   date: string
@@ -72,6 +78,7 @@ export function newDraft(occasion: Occasion = 'wedding'): DraftInProgress {
     occasion,
     primary: '',
     secondary: '',
+    marriedYear: '',
     functions: [mainFunction(occasion)],
     date: '',
     time: '',
@@ -115,6 +122,7 @@ export function loadDraft(): DraftInProgress | null {
     occasion,
     primary: str(d.primary, 80),
     secondary: str(d.secondary, 80),
+    marriedYear: /^\d{0,4}$/.test(str(d.marriedYear, 5)) ? str(d.marriedYear, 4) : '',
     functions: savedFunctions(d.functions, occasion),
     date: /^\d{4}-\d{2}-\d{2}$/.test(str(d.date, 10)) ? str(d.date, 10) : '',
     time: /^\d{2}:\d{2}$/.test(str(d.time, 5)) ? str(d.time, 5) : '',
@@ -146,14 +154,36 @@ export function forgetDraft() {
 
 const inSixMonths = () => new Date(Date.now() + 180 * 86_400_000).toISOString().slice(0, 10)
 
+/**
+ * The design picked on a design's page ("Use it"): `?design=` in the address, or else the one an older "Use it"
+ * link (/signup?design=) kept through sign-in. Only a design's name, never anything else.
+ */
+export function arrivingDesign(param: string | null, kept: string | null): string | null {
+  const ok = (id: string | null) => (id && /^[a-z0-9-]{2,40}$/.test(id) ? id : null)
+  return ok(param) ?? ok(kept)
+}
+
+/** The married year as a number when it is a real year (anniversaries only); otherwise a problem, or nothing. */
+function marriedYearOf(d: DraftInProgress): { year?: number; problem?: string } {
+  const typed = d.marriedYear.trim()
+  if (d.occasion !== 'anniversary' || !typed) return {}
+  const year = /^\d{4}$/.test(typed) ? Number(typed) : NaN
+  if (!MarriedYearSchema.safeParse(year).success) return { problem: MARRIED_YEAR_MESSAGE }
+  if (d.date && marriedAfter(year, d.date)) return { problem: MARRIED_AFTER_MESSAGE }
+  return { year }
+}
+
 /** What the preview draws: the draft so far, with stand-ins only for names and a date not given yet. */
 export function previewDraft(d: DraftInProgress): MakeDraft {
   const pair = PAIRS.has(d.occasion)
+  const date = d.date || inSixMonths()
+  const { year } = marriedYearOf(d)
   return {
     occasion: d.occasion,
     primary: d.primary.trim() || 'Your name',
     ...(pair ? { secondary: d.secondary.trim() || 'Partner’s name' } : {}),
-    date: d.date || inSixMonths(),
+    ...(year !== undefined && !marriedAfter(year, date) ? { marriedYear: year } : {}),
+    date,
     ...(/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time) ? { time: d.time } : {}),
     ...(d.place.trim() ? { place: d.place.trim() } : {}),
     ...(d.mapsUrl.trim() && isGoogleMapsUrl(d.mapsUrl) ? { mapsUrl: d.mapsUrl.trim() } : {}),
@@ -166,6 +196,7 @@ const STEP_OF: Record<string, MakeStep> = {
   occasion: 'design',
   primary: 'names',
   secondary: 'names',
+  marriedYear: 'names',
   functions: 'design',
   date: 'when',
   time: 'when',
@@ -182,7 +213,7 @@ export function stepProblem(step: MakeStep, d: DraftInProgress): string | null {
     case 'names':
       if (!d.primary.trim()) return 'Please add a name.'
       if (PAIRS.has(d.occasion) && !d.secondary.trim()) return 'Please add the second name.'
-      return null
+      return marriedYearOf(d).problem ?? null
     case 'when':
       if (!d.date) return 'Please pick the date.'
       if (!d.time) return 'Please pick the time.'
@@ -202,11 +233,14 @@ export function readyDraft(
     const message = stepProblem(id, d)
     if (message) return { ok: false, step: id, message }
   }
+  const { year } = marriedYearOf(d)
   const parsed = ReadyDraftSchema.safeParse({
     occasion: d.occasion,
     primary: d.primary,
-    // A second name typed for a wedding stays out of a birthday page, where it can't be seen or changed.
+    // A second name typed for a wedding stays out of a birthday page, where it can't be seen or changed;
+    // the married year likewise stays with anniversaries.
     ...(PAIRS.has(d.occasion) && d.secondary.trim() ? { secondary: d.secondary } : {}),
+    ...(year !== undefined ? { marriedYear: year } : {}),
     date: d.date,
     ...(d.time ? { time: d.time } : {}),
     ...(d.place.trim() ? { place: d.place } : {}),

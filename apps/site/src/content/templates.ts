@@ -13,7 +13,7 @@ export type Ornament =
 export type CoverId = string
 
 export interface TemplateCard {
-  /** The design's id in the app (setup's ?design=), e.g. "starter" for Simple. */
+  /** The design's id in the app (/account/make?design=), e.g. "starter" for Simple. */
   id: CoverId
   /** Its page on the website: /templates/<slug>. */
   slug: string
@@ -126,7 +126,7 @@ export const showsLine = (t: TemplateCard) => {
 /** A design's page on the website. */
 export const designPath = (t: TemplateCard) => `/templates/${t.slug}`
 
-/** "Use it": sign up, and setup starts on this design (by its real id). */
+/** "Use it": make a page on this design (by its real id), starting at the names. */
 export const useItUrl = (t: TemplateCard) => `${site.brand.appUrl}/make?design=${t.id}`
 
 /** Up to three other designs, those for the same occasions first. */

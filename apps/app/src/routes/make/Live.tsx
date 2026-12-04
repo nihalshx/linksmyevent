@@ -1,16 +1,18 @@
-import { OCCASION_LABELS } from '@linksmyevent/content'
-import { ApiError, errorMessage, ErrorState, Loading, Logo, useToast } from '@linksmyevent/ui'
+import { OCCASION_LABELS, shortLink } from '@linksmyevent/content'
+import { ApiError, errorMessage, ErrorState, Icon, Loading, Logo, useToast } from '@linksmyevent/ui'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
+import { Confetti } from '../../components/Confetti'
 import { firstFreeDesign, isLocked } from '../../components/DesignPicker'
+import { FeedbackForm } from '../../components/Feedback'
 import { LinkForm } from '../../components/LinkForm'
 import { api } from '../../lib/api'
 import { forgetDraft, KIND, loadDraft, mainFunction, readyDraft, stepPath } from '../../lib/draft'
 import { rememberEvent, useEvent, usePublish, useSaveContent, useTemplates } from '../../lib/queries'
-import { SITE_URL } from '../../lib/site'
+import { asset, SITE_URL } from '../../lib/site'
 import type { EventView } from '../../lib/types'
-import { names } from '../../lib/words'
+import { inviteMessage, names, whatsappUrl } from '../../lib/words'
 
 /**
  * Try first, after sign-in (plan 2026-12-02-try-first; boards MakePage, MakePagePhone): the draft
@@ -162,7 +164,7 @@ export function GoLive() {
     try {
       if (look) await save.mutateAsync({ ...content, look: { ...content.look, ...look } })
       await publish.mutateAsync()
-      navigate(`/setup/ready?e=${id}`, { replace: true })
+      navigate(`/make/ready?e=${id}`, { replace: true })
     } catch (e) {
       toast(e instanceof ApiError ? e.message : errorMessage(e), 'error')
     }
@@ -245,5 +247,84 @@ export function GoLive() {
         </button>
       )}
     </LiveFrame>
+  )
+}
+
+/** /make/ready: the page is live. Confetti, the link to copy, the WhatsApp share and a quick word for us. */
+export function Ready() {
+  const [params] = useSearchParams()
+  const id = params.get('e')
+  const event = useEvent(id)
+  const navigate = useNavigate()
+  const toast = useToast()
+  // Home opens on this page, even with several pages.
+  useEffect(() => {
+    if (id && event.data) rememberEvent(id)
+  }, [id, event.data])
+  if (!id) return <Navigate to="/" replace />
+  if (event.isLoading) return <Loading />
+  if (!event.data) return <ErrorState error={event.error} retry={() => void event.refetch()} />
+  const { url, content } = event.data
+  return (
+    <div className="setup">
+      <Confetti />
+      <main className="setup-main screen ready" id="main">
+        <picture className="ready-logo">
+          {/* The logo draws itself once; with reduced motion it is simply there. */}
+          <source media="(prefers-reduced-motion: reduce)" srcSet={asset('brand/me-logo.svg')} />
+          <img
+            src={asset('brand/me-logo-toplight-draw-once.svg')}
+            alt=""
+            width="120"
+            height="69"
+            loading="lazy"
+          />
+        </picture>
+        <div className="stack" style={{ gap: 8, textAlign: 'center' }}>
+          <h1>Your page is ready</h1>
+          <p className="muted">{names(content)}, share this link with your family and friends.</p>
+        </div>
+        <div className="link-card ready-link">
+          <a href={url} target="_blank" rel="noreferrer" className="link-url">
+            {shortLink(url)}
+          </a>
+          <button
+            type="button"
+            className="btn btn-white btn-sm"
+            onClick={() =>
+              navigator.clipboard?.writeText(url).then(
+                () => toast('Link copied'),
+                () => toast('Copy didn’t work. Press and hold the link instead.', 'error'),
+              )
+            }
+          >
+            <Icon name="copy" /> Copy
+          </button>
+        </div>
+        <a
+          className="btn btn-whatsapp btn-lg btn-block"
+          href={whatsappUrl(inviteMessage(content, url))}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <Icon name="chat" /> Share on WhatsApp
+        </a>
+        <div className="row" style={{ width: '100%' }}>
+          <a className="btn btn-secondary btn-block" href={url} target="_blank" rel="noreferrer">
+            <Icon name="eye" /> See my page
+          </a>
+          <button
+            type="button"
+            className="btn btn-dark btn-block"
+            onClick={() => navigate('/', { replace: true })}
+          >
+            Go to Home
+          </button>
+        </div>
+        <section className="card ready-feedback" aria-label="Your feedback">
+          <FeedbackForm source="ready" eventId={id} />
+        </section>
+      </main>
+    </div>
   )
 }

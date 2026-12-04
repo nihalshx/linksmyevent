@@ -207,7 +207,7 @@ export default function More() {
                   tint="#D7ECF0"
                   label="Change my link name"
                   hint={event.data ? shortLink(event.data.url) : undefined}
-                  to={`/setup/link?e=${id}`}
+                  to="/more/link"
                 />
               </li>
             </>
