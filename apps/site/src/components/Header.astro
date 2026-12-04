@@ -102,6 +102,9 @@ const chevron =
       <a class="btn btn-primary btn-sm start" href={signUp}>
         {site.cta.short}
       </a>
+      <a class="btn btn-primary btn-sm account" href={site.brand.appUrl}>
+        {site.cta.account}
+      </a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="phone-menu" data-menu-btn>
         <span class="sr-only">Menu</span>
         <Icon name="menu" size={20} class="i-open" />
@@ -232,16 +235,25 @@ const chevron =
       <li>
         <a href="/contact">Contact</a>
       </li>
-      <li>
+      <li class="signed-out">
         <a href={signIn}>{site.cta.signIn}</a>
       </li>
     </ul>
-    <a class="btn btn-primary phone-start" href={signUp}>
+    <a class="btn btn-primary phone-start signed-out" href={signUp}>
       {site.cta.primary}
+    </a>
+    <a class="btn btn-primary phone-start account" href={site.brand.appUrl}>
+      {site.cta.account}
     </a>
   </nav>
 </header>
 
+<!-- Signed in on this device (the account leaves the note `lme.in`): show "My account" before the page paints. -->
+<script is:inline>
+  try {
+    if (localStorage.getItem('lme.in')) document.documentElement.classList.add('signed-in')
+  } catch (e) {}
+</script>
 <script>
   import { initHeader } from '../scripts/header'
   initHeader()
@@ -355,8 +367,21 @@ const chevron =
   .signin:hover {
     color: var(--primary);
   }
-  .start {
+  .start,
+  .account {
     --h: 46px;
+  }
+  /* Signed in on this device: "My account" takes the place of "Sign in" and "Start free". */
+  .account {
+    display: none;
+  }
+  :global(html.signed-in) .account {
+    display: inline-flex;
+  }
+  :global(html.signed-in) .signin,
+  :global(html.signed-in) .start,
+  :global(html.signed-in) .signed-out {
+    display: none;
   }
   .menu-btn {
     display: none;

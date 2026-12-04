@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import { Icon } from '@linksmyevent/ui'
 import { SignInFrame } from '../components/SignInArt'
 import { api, ApiError } from '../lib/api'
 import { rememberDesign } from '../lib/picked-design'
+import { useMe } from '../lib/queries'
 import { accountUrl } from '../lib/site'
 import { loadTurnstile, TURNSTILE_FAILED, TURNSTILE_SITE_KEY, turnstileErrors } from '../lib/turnstile'
 
@@ -83,6 +84,9 @@ export default function SignIn() {
     }
   }, [step])
 
+  // Already signed in (they came back from the website's "Sign in"): straight to their account.
+  const me = useMe()
+
   async function google() {
     setBusy('google')
     setError(null)
@@ -140,6 +144,8 @@ export default function SignIn() {
       window.turnstile?.reset()
     }
   }
+
+  if (me.data) return <Navigate to={next.startsWith('/') && !next.startsWith('//') ? next : '/'} replace />
 
   if (step === 'email')
     return (

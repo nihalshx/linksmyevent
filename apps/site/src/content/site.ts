@@ -30,6 +30,7 @@ export const site = {
     primary: 'Create your page, free',
     short: 'Start free',
     signIn: 'Sign in',
+    account: 'My account',
     designs: 'See the designs',
   },
 
