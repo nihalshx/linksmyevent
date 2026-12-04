@@ -6,6 +6,7 @@ import { api } from '../lib/api'
 import { useCurrentEventId, useEvent } from '../lib/queries'
 import { SHOPS, type ShopId } from '../lib/shops'
 import type { DomainView } from '../lib/types'
+import { PlansLink } from '../components/PlansLink'
 
 /**
  * Your own domain (board OwnDomain; build roadmap Part 6). The couple types an address they already own,
@@ -301,9 +302,7 @@ export default function OwnDomain() {
       ) : !allowed ? (
         <section className="card settings-group">
           <h2>Your own domain comes with Plus and Pro.</h2>
-          <a className="btn btn-primary" href="/pricing">
-            See plans
-          </a>
+          <PlansLink className="btn btn-primary" plan="plus" />
         </section>
       ) : !owner ? (
         <p className="card settings-group muted">Only the page owner can add an address.</p>

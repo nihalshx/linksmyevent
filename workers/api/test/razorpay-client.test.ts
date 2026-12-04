@@ -37,6 +37,29 @@ describe('the Razorpay client', () => {
     expect(razorpayFor({ ENVIRONMENT: 'dev', RAZORPAY_KEY_ID: 'rzp_test_x' } as Env, fetch)).toBeNull()
   })
 
+  it('a stand-in address is used on a developer’s machine only, never on staging or production', async () => {
+    const standIn = 'http://localhost:8799/v1'
+    const dev = fake()
+    await razorpayFor(env({ RAZORPAY_API_URL: standIn }), dev.fetchImpl)!.createOrder({
+      amountPaise: 100,
+      receipt: 'bpy_1',
+      notes: {},
+    })
+    expect(dev.calls[0]!.url).toBe('http://localhost:8799/v1/orders')
+    const staging = fake()
+    await razorpayFor(
+      env({ ENVIRONMENT: 'staging', RAZORPAY_API_URL: standIn }),
+      staging.fetchImpl,
+    )!.createOrder({ amountPaise: 100, receipt: 'bpy_1', notes: {} })
+    expect(staging.calls[0]!.url).toBe('https://api.razorpay.com/v1/orders')
+    const production = fake()
+    await razorpayFor(
+      env({ ENVIRONMENT: 'production', RAZORPAY_KEY_ID: 'rzp_live_abc', RAZORPAY_API_URL: standIn }),
+      production.fetchImpl,
+    )!.createOrder({ amountPaise: 100, receipt: 'bpy_1', notes: {} })
+    expect(production.calls[0]!.url).toBe('https://api.razorpay.com/v1/orders')
+  })
+
   it('refuses test keys in production and live keys anywhere else', () => {
     expect(razorpayFor(env({ ENVIRONMENT: 'production' }), fetch)).toBeNull()
     expect(razorpayFor(env({ ENVIRONMENT: 'staging', RAZORPAY_KEY_ID: 'rzp_live_abc' }), fetch)).toBeNull()

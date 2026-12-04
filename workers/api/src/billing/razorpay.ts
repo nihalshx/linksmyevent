@@ -48,11 +48,13 @@ export function razorpayFor(env: Env, fetchImpl: typeof fetch): Razorpay | null 
   const keySecret = env.RAZORPAY_KEY_SECRET
   if (!keyId || !keySecret || !keysFit(env)) return null
   const auth = `Basic ${btoa(`${keyId}:${keySecret}`)}`
+  // Razorpay itself, always, except on a developer's machine, where the e2e's pretend Razorpay may stand in.
+  const base = env.ENVIRONMENT === 'dev' && env.RAZORPAY_API_URL ? env.RAZORPAY_API_URL : BASE
 
   async function call(method: 'GET' | 'POST', path: string, body?: unknown): Promise<unknown> {
     let res: Response
     try {
-      res = await fetchImpl(`${BASE}${path}`, {
+      res = await fetchImpl(`${base}${path}`, {
         method,
         headers: {
           Authorization: auth,

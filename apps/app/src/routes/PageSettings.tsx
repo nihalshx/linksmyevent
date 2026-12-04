@@ -5,6 +5,7 @@ import { api } from '../lib/api'
 import { useCurrentEventId, useEvent } from '../lib/queries'
 import type { EventView } from '../lib/types'
 import { names } from '../lib/words'
+import { PlansLink } from '../components/PlansLink'
 
 /**
  * Page settings (boards AccountSettings, AccountSettingsDesk; plan 2026-12-02-page-features): what guests
@@ -133,9 +134,7 @@ export default function PageSettings() {
           {!e.limits.passwordPage && !e.hasPassword ? (
             <>
               <p className="small muted">A password page comes with Plus and Pro.</p>
-              <a className="btn btn-secondary" href="/pricing">
-                See plans
-              </a>
+              <PlansLink className="btn btn-secondary" plan="plus" />
             </>
           ) : (
             <>

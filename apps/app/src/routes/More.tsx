@@ -7,6 +7,7 @@ import { FeedbackSheet } from '../components/Feedback'
 import { PagesSheet, useManyPages } from '../components/PageSwitcher'
 import { api } from '../lib/api'
 import { useSignOut } from '../lib/auth'
+import { usePaymentsOn } from '../lib/billing'
 import { useCurrentEventId, useEvent, useMe } from '../lib/queries'
 import { canEdit, isOwner } from '../lib/role'
 
@@ -69,6 +70,8 @@ export default function More() {
   const toast = useToast()
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const role = event.data?.role
+  // Hidden until payments are open (the `payments_on` switch): with it off, More is exactly as before.
+  const paymentsOn = usePaymentsOn()
 
   async function unpublish() {
     if (
@@ -253,6 +256,17 @@ export default function More() {
       </section>
       <section className="card more-group">
         <ul className="list">
+          {paymentsOn && (
+            <li>
+              <Row
+                icon="star"
+                tint="#FCE6CC"
+                label="Plan and billing"
+                hint="Your plan, receipts and auto-renew"
+                to="/more/plan"
+              />
+            </li>
+          )}
           <li>
             <Row
               icon="star"

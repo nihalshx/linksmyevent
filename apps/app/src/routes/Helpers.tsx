@@ -5,6 +5,7 @@ import { Navigate } from 'react-router'
 import { api } from '../lib/api'
 import { useCurrentEventId, useEvent } from '../lib/queries'
 import { isOwner } from '../lib/role'
+import { PlansLink } from '../components/PlansLink'
 
 /**
  * Helpers (board Helpers; build roadmap Part 6): family or friends who help with the page, each with their
@@ -220,9 +221,7 @@ export default function Helpers() {
       {noHelpers ? (
         <section className="card settings-group">
           <h2>Helpers come with Plus and Pro.</h2>
-          <a className="btn btn-primary" href="/pricing">
-            See plans
-          </a>
+          <PlansLink className="btn btn-primary" plan="plus" />
         </section>
       ) : (
         <form className="card settings-group" onSubmit={invite} noValidate aria-labelledby="invite-h">

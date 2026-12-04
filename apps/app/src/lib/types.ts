@@ -30,6 +30,8 @@ export interface EventView {
   updatedAt: string
   url: string
   hasUnpublishedChanges: boolean
+  /** The account the page belongs to (Plan and billing shows its plan). */
+  workspaceId: string
   content: EventContent
   /** Plus (premium) designs are open: a paid plan, or the beta switch is on (the server decides). */
   plusOpen: boolean

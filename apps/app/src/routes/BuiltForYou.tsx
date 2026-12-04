@@ -1,5 +1,6 @@
 import {
   BUILD_DAYS,
+  rupees,
   BuildChangeSchema,
   BuildRequestSchema,
   friendlyIssues,
@@ -11,15 +12,19 @@ import {
   type Occasion,
 } from '@linksmyevent/content'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { errorMessage, ErrorState, Icon, Loading, TextArea, TextField } from '@linksmyevent/ui'
 import { api } from '../lib/api'
+import { useBilling } from '../lib/billing'
+import { pay } from '../lib/pay'
 import { rememberEvent, useMe, useTemplates } from '../lib/queries'
 
 /**
  * Built for you (build roadmap Part 8d; boards BuiltForYou, BuiltForYouPhone): the couple sends their details and
- * our own team makes the page in their account. Paying joins with Part 9; until then the button only sends.
+ * our own team makes the page in their account. While payments are on (plan 2026-12-03-payments, Task 5) the
+ * couple pays right after sending, and our team starts once it is paid; with payments off the button only
+ * sends, as before.
  */
 interface Build {
   id: string
@@ -27,6 +32,8 @@ interface Build {
   status: BuildStatus
   details: BuildRequest
   changes: BuildChange[]
+  /** Paid for (only asked while payments are on). */
+  paid: boolean
   createdAt: string
 }
 
@@ -44,9 +51,12 @@ const useBuilds = () =>
 
 export default function BuiltForYou() {
   const builds = useBuilds()
-  if (builds.isLoading) return <Loading />
+  const billing = useBilling()
+  if (builds.isLoading || billing.isLoading) return <Loading />
   if (builds.error || !builds.data) return <ErrorState error={builds.error} retry={() => builds.refetch()} />
   const open = builds.data.find((b) => b.status !== 'done')
+  // Only the owner pays; with payments off nobody is asked.
+  const needsPay = (b: Build) => billing.data?.canPay === true && !b.paid && b.status === 'new'
   const latest = open ?? builds.data[0]
   return (
     <div className="screen settings-screen built">
@@ -57,7 +67,7 @@ export default function BuiltForYou() {
           and ask for changes, then you share your link.
         </p>
       </header>
-      {latest ? <Sent build={latest} /> : <Ask />}
+      {latest ? needsPay(latest) ? <PayStep build={latest} /> : <Sent build={latest} /> : <Ask />}
     </div>
   )
 }
@@ -89,6 +99,9 @@ function Ask() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const email = me.data?.user.email
+  const billing = useBilling()
+  // Payments on: sending is followed by paying (the next screen opens the payment window).
+  const price = billing.data?.canPay ? rupees(billing.data.prices.build.now) : ''
   const designs = (templates.data ?? []).filter((t) => t.occasions.includes(occasion))
 
   async function send(e: FormEvent) {
@@ -225,10 +238,68 @@ function Ask() {
           </p>
         )}
         <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy}>
-          {busy ? 'Sending…' : 'Send to our team'}
+          {busy ? 'Sending…' : price ? `Pay ${price} and send to our team` : 'Send to our team'}
         </button>
       </form>
     </>
+  )
+}
+
+/** Payments on: the details are with us, and our team starts once this is paid. */
+function PayStep({ build }: { build: Build }) {
+  const billing = useBilling()
+  const qc = useQueryClient()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [slow, setSlow] = useState(false)
+  const price = billing.data ? rupees(billing.data.prices.build.now) : ''
+
+  // Paid, but our answer was slow: look again every 5 seconds, for a minute.
+  useEffect(() => {
+    if (!slow) return
+    let tries = 0
+    const timer = setInterval(() => {
+      tries += 1
+      void qc.invalidateQueries({ queryKey: ['builds'] })
+      if (tries >= 12) clearInterval(timer)
+    }, 5000)
+    return () => clearInterval(timer)
+  }, [slow, qc])
+
+  async function payNow() {
+    setBusy(true)
+    setError(null)
+    try {
+      const answer = await pay({ item: 'build', buildRequestId: build.id })
+      if (answer.result === 'paid') await qc.invalidateQueries()
+      else if (answer.result === 'slow') setSlow(true)
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="card built-sent built-pay" data-build-status="unpaid">
+      <h2>One step left: pay and we start</h2>
+      <p className="muted">
+        We have your details. Our team starts as soon as this is paid. Payments are handled by Razorpay; we
+        never see your card or UPI details.
+      </p>
+      {slow ? (
+        <p role="status">Your payment went through. This will show here in a minute.</p>
+      ) : (
+        <button type="button" className="btn btn-primary btn-lg btn-block" disabled={busy} onClick={payNow}>
+          {busy ? 'Opening the payment window…' : `Pay ${price} and send to our team`}
+        </button>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </section>
   )
 }
 

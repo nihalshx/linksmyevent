@@ -1,4 +1,4 @@
-import { saveOffer, schema } from '@linksmyevent/db'
+import { claimCoupon, createPayment, saveOffer, schema } from '@linksmyevent/db'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   captureLogs,
@@ -216,7 +216,37 @@ describe('with payments on', () => {
     await endOffer()
   })
 
+  it('closing the payment window and trying again with the same code works, and takes one use', async () => {
+    // HALF50 is held by the payment above, which was never paid.
+    const again = await checkout(owner, { coupon: 'HALF50' })
+    expect(again.status).toBe(200)
+    expect((await json(again)).amountPaise).toBe(200000)
+    expect(await couponUsed('HALF50')).toBe(1)
+    const quote = await json(
+      await owner.post('/v1/billing/quote', { item: 'plus', period: 'yearly', coupon: 'HALF50' }),
+    )
+    expect(quote).toMatchObject({ payPaise: 200000, from: 'coupon' })
+    expect(quote.couponError).toBeUndefined()
+  })
+
   it('coupon problems are said in plain words', async () => {
+    // A code this account has paid with once.
+    await coupon('ONCE50')
+    const paid = await createPayment(api.db, {
+      workspaceId: ws.id,
+      userId: ws.userId,
+      kind: 'plan',
+      plan: 'plus',
+      period: 'yearly',
+      buildRequestId: null,
+      amountPaise: 200000,
+      listPaise: 400000,
+      couponId: 'cpn_once50',
+      offerId: null,
+      creditPaise: 0,
+    })
+    expect(await claimCoupon(api.db, 'cpn_once50', ws.id, paid.id)).toBe(true)
+    await api.d1.prepare("UPDATE billing_payments SET status = 'paid' WHERE id = ?").bind(paid.id).run()
     await coupon('OLDONE', { endsAt: '2026-02-01T00:00:00.000Z' })
     await coupon('STOPPED', { endedAt: '2026-06-01T00:00:00.000Z' })
     await coupon('BUILDONLY', { plans: ['build'] })
@@ -226,7 +256,7 @@ describe('with payments on', () => {
       ['OLDONE', 'coupon_ended', 'That code has ended.'],
       ['STOPPED', 'coupon_ended', 'That code has ended.'],
       ['GONE', 'coupon_ended', 'That code has ended.'],
-      ['HALF50', 'coupon_used', 'You have already used that code.'],
+      ['ONCE50', 'coupon_used', 'You have already used that code.'],
       ['BUILDONLY', 'coupon_not_for', 'That code is not for this.'],
     ]
     for (const [code, error, message] of cases) {

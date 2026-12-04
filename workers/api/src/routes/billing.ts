@@ -27,6 +27,7 @@ import {
   listOffers,
   listPaidPayments,
   releaseCoupon,
+  releaseWaitingCoupon,
   setPaymentRazorpayIds,
   type CouponRow,
   type DB,
@@ -357,6 +358,8 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
       if (price.coupon) await releaseCoupon(db, price.coupon.id, account.workspaceId)
       await deletePayment(db, payment.id)
     }
+    // A try that was never paid gives its use of the code to this one.
+    if (price.coupon) await releaseWaitingCoupon(db, price.coupon.id, account.workspaceId)
     if (price.coupon && !(await claimCoupon(db, price.coupon.id, account.workspaceId, payment.id))) {
       await deletePayment(db, payment.id)
       // Someone took the last use, or this account used it, since we looked.

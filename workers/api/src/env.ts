@@ -78,6 +78,8 @@ export interface Env {
   RAZORPAY_KEY_ID?: string
   RAZORPAY_KEY_SECRET?: string
   RAZORPAY_WEBHOOK_SECRET?: string
+  /** A developer's machine only (the e2e's pretend Razorpay): ignored on staging and production. */
+  RAZORPAY_API_URL?: string
   /** Razorpay plan ids for the monthly plans (not secret), made once per account by scripts/razorpay-plans.mjs. */
   RAZORPAY_PLAN_PLUS_MONTHLY?: string
   RAZORPAY_PLAN_PRO_MONTHLY?: string

@@ -301,13 +301,29 @@ export async function listCoupons(db: DB) {
   return db.select().from(schema.coupons).orderBy(desc(schema.coupons.createdAt)).all()
 }
 
-export async function hasUsedCoupon(db: DB, couponId: string, workspaceId: string) {
-  const row = await db
-    .select({ p: schema.couponUses.paymentId })
+/** The payment status behind this account's use of a code: undefined when it has no use. */
+async function couponUseStatus(db: DB, couponId: string, workspaceId: string) {
+  return db
+    .select({ status: schema.billingPayments.status })
     .from(schema.couponUses)
+    .leftJoin(schema.billingPayments, eq(schema.billingPayments.id, schema.couponUses.paymentId))
     .where(and(eq(schema.couponUses.couponId, couponId), eq(schema.couponUses.workspaceId, workspaceId)))
     .get()
-  return Boolean(row)
+}
+
+/**
+ * This account has paid with the code before. A use held by a payment that still waits (the couple closed
+ * the payment window) does not count: they may try again with the same code.
+ */
+export async function hasUsedCoupon(db: DB, couponId: string, workspaceId: string) {
+  const use = await couponUseStatus(db, couponId, workspaceId)
+  return Boolean(use) && use!.status !== 'created'
+}
+
+/** Gives back a use that a still-waiting payment holds, so a new try with the same code can take it. */
+export async function releaseWaitingCoupon(db: DB, couponId: string, workspaceId: string): Promise<void> {
+  const use = await couponUseStatus(db, couponId, workspaceId)
+  if (use?.status === 'created') await releaseCoupon(db, couponId, workspaceId)
 }
 
 /**

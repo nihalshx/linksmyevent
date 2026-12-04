@@ -27,6 +27,7 @@ import { SectionNav, useWide } from '../components/SectionList'
 import { mediaUrl } from '../lib/api'
 import { useCurrentEventId, useEvent, useSaveContent } from '../lib/queries'
 import { formatWhen } from '../lib/time'
+import { PlansLink } from '../components/PlansLink'
 
 type Set = (fn: (c: EventContent) => void) => void
 
@@ -90,9 +91,7 @@ function FunctionsForm({ draft, set, limit }: { draft: EventContent; set: Set; l
           <p className="plus-notice-title">Free pages have {limit} functions</p>
           <p className="small muted">Remove one, or choose Plus to keep them all.</p>
           <div className="plus-notice-actions">
-            <a className="btn btn-secondary btn-sm" href="/pricing">
-              See plans
-            </a>
+            <PlansLink className="btn btn-secondary btn-sm" plan="plus" />
           </div>
         </div>
       )}

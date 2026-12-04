@@ -4,6 +4,7 @@ import { Icon } from '@linksmyevent/ui'
 import { SignInFrame } from '../components/SignInArt'
 import { api, ApiError } from '../lib/api'
 import { rememberDesign } from '../lib/picked-design'
+import { rememberPlan } from '../lib/picked-plan'
 import { useMe } from '../lib/queries'
 import { accountUrl } from '../lib/site'
 import { loadTurnstile, TURNSTILE_FAILED, TURNSTILE_SITE_KEY, turnstileErrors } from '../lib/turnstile'
@@ -58,6 +59,8 @@ export default function SignIn() {
 
   // "Use it" on the website: keep the design for setup's design step (it survives Google's round trip).
   useEffect(() => rememberDesign(params.get('design')), [params])
+  // "Choose Plus" on the website: kept the same way, for Plan and billing (only used while payments are on).
+  useEffect(() => rememberPlan(params.get('plan')), [params])
 
   // The spam check lives on the email step, so it loads only for people who choose email.
   useEffect(() => {

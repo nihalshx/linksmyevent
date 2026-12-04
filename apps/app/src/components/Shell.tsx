@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router'
 import { ApiError } from '../lib/api'
 import { builderMayOpen, canEdit, isBuilder } from '../lib/role'
+import { usePickedPlan } from '../lib/picked-plan'
 import { rememberEvent, useCurrentEventId, useEvent, useEvents, useMe } from '../lib/queries'
 import { Loading } from '@linksmyevent/ui'
 import { AccountBar } from './AccountBar'
@@ -34,6 +35,7 @@ export function Shell() {
   const [pagesOpen, setPagesOpen] = useState(false)
   const { pathname } = useLocation()
   const opening = useOpenPage()
+  usePickedPlan()
   // Wait for the page itself: until then nobody knows whether this is its owner or our team's builder.
   if (loading || opening || (id && event.isLoading)) return <Loading />
   // Built for you is open before the first page: the page is made when the details are sent.

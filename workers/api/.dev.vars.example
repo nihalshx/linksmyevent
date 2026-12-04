@@ -15,3 +15,5 @@ CF_SAAS_TOKEN=
 RAZORPAY_KEY_ID=
 RAZORPAY_KEY_SECRET=
 RAZORPAY_WEBHOOK_SECRET=
+# The e2e scripts only (e2e/lib/razorpay.mjs): a pretend Razorpay on this machine. Ignored on staging and production.
+# RAZORPAY_API_URL=http://localhost:8799/v1

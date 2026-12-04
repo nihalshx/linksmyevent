@@ -16,14 +16,23 @@ const target = process.argv[2] ?? 'dev'
 const t = TARGETS[target]
 if (!t) throw new Error(`Unknown target "${target}". Use dev, staging or production.`)
 
+// Razorpay's payment window (plan 2026-12-03-payments, Task 5): its script is added only when a couple taps
+// Pay on Plan and billing. These hosts are allowed in the account only; the website and guest pages never
+// load Razorpay.
+const RAZORPAY = {
+  script: 'https://checkout.razorpay.com',
+  frame: 'https://checkout.razorpay.com https://api.razorpay.com',
+  connect: 'https://api.razorpay.com https://lumberjack.razorpay.com',
+}
+
 const csp = [
   "default-src 'self'",
-  `script-src 'self' ${t.pages} '${IMPORT_MAP_HASH}' https://challenges.cloudflare.com`,
+  `script-src 'self' ${t.pages} '${IMPORT_MAP_HASH}' https://challenges.cloudflare.com ${RAZORPAY.script}`,
   `style-src 'self' 'unsafe-inline' ${t.pages} https://fonts.googleapis.com`,
   `font-src 'self' ${t.pages} https://fonts.gstatic.com`,
   `img-src 'self' data: blob: ${t.api} ${t.pages}`,
-  `connect-src 'self' ${t.api} https://challenges.cloudflare.com`,
-  'frame-src https://challenges.cloudflare.com https://www.google.com https://www.youtube-nocookie.com https://www.youtube.com',
+  `connect-src 'self' ${t.api} https://challenges.cloudflare.com ${RAZORPAY.connect}`,
+  `frame-src https://challenges.cloudflare.com https://www.google.com https://www.youtube-nocookie.com https://www.youtube.com ${RAZORPAY.frame}`,
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "base-uri 'none'",

@@ -1,0 +1,156 @@
+/**
+ * Plan and billing (plan 2026-12-03-payments, Tasks 5 and 6; board PlanBilling), with the local stack:
+ *   pnpm e2e:plan   (node e2e/with-stack.mjs node e2e/plan.mjs)
+ * Razorpay is never called: e2e/lib/razorpay.mjs stands in for it (its header lists the four lines that
+ * workers/api/.dev.vars needs). The switch `payments_on` is turned on for the run and put back off at the end.
+ *
+ * A Free owner at 390 px opens More, then Plan and billing, chooses Plus for a year, the stub "pays", the
+ * screen says "You're on Plus" and a receipt opens with its number. A helper sees the plan and no buttons.
+ * With payments off the More row is not there.
+ */
+import { execFileSync } from 'node:child_process'
+import { join } from 'node:path'
+import { chromium } from 'playwright'
+import { makePage, signIn } from './lib/couple.mjs'
+import { pretendRazorpay, stubCheckout } from './lib/razorpay.mjs'
+import { APP } from './lib/urls.mjs'
+
+const LOG = process.env.API_LOG
+const root = new URL('..', import.meta.url).pathname
+const PHONE = { viewport: { width: 390, height: 844 } }
+
+const started = Date.now()
+const step = (msg) => console.log(`${((Date.now() - started) / 1000).toFixed(1).padStart(5)}s  ${msg}`)
+const fail = (msg) => {
+  console.error(`FAIL: ${msg}`)
+  process.exitCode = 1
+}
+const shot = (page, name) =>
+  process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true }) : null
+const sql = (command) =>
+  execFileSync(
+    'pnpm',
+    [
+      'exec',
+      'wrangler',
+      'd1',
+      'execute',
+      'DB',
+      '--command',
+      command,
+      '--local',
+      '--persist-to',
+      join(root, '.wrangler/state'),
+    ],
+    { cwd: join(root, 'workers/api'), stdio: ['ignore', 'pipe', 'ignore'] },
+  )
+const payments = (on) =>
+  sql(
+    `INSERT INTO feature_flags (key, enabled, rules) VALUES ('payments_on', ${on ? 1 : 0}, '{}') ON CONFLICT(key) DO UPDATE SET enabled = ${on ? 1 : 0}`,
+  )
+/** No sideways scroll at this width. */
+const fits = async (page, name) => {
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
+  if (wide) fail(`${name} scrolls sideways`)
+}
+
+const razorpay = await pretendRazorpay()
+const browser = await chromium.launch()
+try {
+  // ---- 0. payments off: the account is as it always was ----
+  payments(false)
+  const owner = await browser.newPage(PHONE)
+  await stubCheckout(owner)
+  const email = `plan-${Date.now()}@example.com`
+  await signIn(owner, email, LOG)
+  await owner.waitForURL(/\/make/)
+  await makePage(owner, 'Wedding', ['Anu', 'Rahul'], '2027-02-14', 'Wedding')
+  await owner.goto(`${APP}/more`)
+  await owner.getByRole('heading', { name: 'More', level: 1 }).waitFor()
+  if (await owner.getByRole('link', { name: /Plan and billing/ }).count())
+    fail('with payments off, More shows "Plan and billing"')
+  await owner.goto(`${APP}/more/plan`)
+  await owner.waitForURL((u) => u.pathname.replace(/\/$/, '').endsWith('/more'))
+  step('payments off: no row in More, and the screen is not there')
+
+  // ---- 1. payments on: the row, the screen, the prices ----
+  payments(true)
+  await owner.reload()
+  const row = owner.getByRole('link', { name: /Plan and billing/ })
+  await row.waitFor().catch(() => {
+    throw new Error(
+      'Payments did not open. workers/api/.dev.vars needs the four lines listed in e2e/lib/razorpay.mjs.',
+    )
+  })
+  await row.click()
+  await owner.getByRole('heading', { name: 'Plan and billing', level: 1 }).waitFor()
+  await owner.getByText('Free. One live page, 2 functions and 50 replies.').waitFor()
+  await owner.getByRole('button', { name: 'Choose Plus' }).waitFor()
+  await owner.getByRole('button', { name: 'Choose Pro' }).waitFor()
+  await fits(owner, 'Plan and billing at 390 px')
+  for (const button of await owner.getByRole('button').all()) {
+    const box = await button.boundingBox()
+    if (box && box.height < 44) fail(`a button is ${box.height}px tall: ${await button.innerText()}`)
+  }
+  await shot(owner, 'plan-free')
+  step('payments on: Plan and billing shows Free and both plans')
+
+  // ---- 2. closing the payment window changes nothing ----
+  await owner.evaluate(() => (window.__e2eClose = true))
+  await owner.getByRole('button', { name: 'Choose Plus' }).click()
+  await owner.getByRole('button', { name: 'Choose Plus' }).waitFor()
+  if (await owner.getByText(/You’re on/).count()) fail('closing the window started a plan')
+  await owner.evaluate(() => (window.__e2eClose = false))
+  step('closing the payment window leaves the plan as it was')
+
+  // ---- 3. choose Plus for a year; the stub pays ----
+  await owner.getByRole('button', { name: 'Choose Plus' }).click()
+  await owner.getByText('You’re on Plus. Thank you.').waitFor()
+  await owner.getByText(/^Ends on \d{1,2} \w+ \d{4}\.$/).waitFor()
+  await owner.locator('[data-plan="plus"]').getByText('Your plan', { exact: true }).waitFor()
+  await owner.getByRole('button', { name: 'Go up to Pro' }).waitFor()
+  await shot(owner, 'plan-plus')
+  step('paid: the screen says Plus, with its end date')
+
+  // ---- 4. the receipt opens in a new tab, with its number ----
+  const [receipt] = await Promise.all([
+    owner.context().waitForEvent('page'),
+    owner.getByRole('link', { name: /Open receipt LME\// }).click(),
+  ])
+  await receipt.waitForLoadState()
+  const words = await receipt.locator('body').innerText()
+  if (!/LME\//.test(words)) fail('the receipt does not show its number')
+  if (!/Linksmyevent Plus, one year/.test(words)) fail('the receipt does not say what was bought')
+  await receipt.close()
+  step('the receipt opens with its number')
+
+  // ---- 5. a helper sees the plan and no buttons ----
+  const helper = await browser.newContext(PHONE).then((c) => c.newPage())
+  const helperEmail = `plan-helper-${Date.now()}@example.com`
+  await signIn(helper, helperEmail, LOG)
+  await helper.waitForURL(/\/make/)
+  sql(
+    `INSERT INTO workspace_members (workspace_id, user_id, role, created_at) SELECT w.id, u.id, 'editor', '${new Date().toISOString()}' FROM workspaces w, users u WHERE w.owner_user_id = (SELECT id FROM users WHERE email = '${email}') AND u.email = '${helperEmail}'`,
+  )
+  await helper.goto(`${APP}/more/plan`)
+  await helper.getByRole('heading', { name: 'Plan and billing', level: 1 }).waitFor()
+  await helper.locator('.plan-name').getByText('Plus').waitFor()
+  await helper.getByText('Only the owner of this account can change the plan or pay.').waitFor()
+  if (await helper.getByRole('button', { name: /Choose|Go up|Stop/ }).count())
+    fail('a helper sees a pay button')
+  if (await helper.getByRole('link', { name: /Open receipt/ }).count()) fail('a helper sees receipts')
+  step('a helper sees the plan and nothing to pay with')
+
+  // ---- 6. a computer: two cards side by side, nothing cut off ----
+  await owner.setViewportSize({ width: 1280, height: 900 })
+  await owner.reload()
+  await owner.getByRole('heading', { name: 'Plan and billing', level: 1 }).waitFor()
+  await fits(owner, 'Plan and billing at 1280 px')
+  await shot(owner, 'plan-desktop')
+
+  if (!process.exitCode) console.log('plan e2e passed')
+} finally {
+  payments(false)
+  await browser.close()
+  await razorpay.close()
+}

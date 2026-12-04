@@ -9,6 +9,7 @@ import { useCurrentEventId, useEvent, useGuests, useMe, usePublish } from '../li
 import { canEdit } from '../lib/role'
 import { daysLabel, daysUntil, formatWhen } from '../lib/time'
 import { inviteMessage, names, occasionWord, whatsappUrl } from '../lib/words'
+import { PlansLink } from '../components/PlansLink'
 
 /** Soft tints for the function letters, in order (board AppHome). */
 const TINTS = ['#FFF1B8', '#E3F1DF', '#E7E0FA', '#FCE6CC', '#D7ECF0']
@@ -227,9 +228,7 @@ export default function Home() {
                     </p>
                     {editor && (
                       <div className="plus-notice-actions">
-                        <a className="btn btn-secondary btn-sm" href="/pricing">
-                          See plans
-                        </a>
+                        <PlansLink className="btn btn-secondary btn-sm" plan="plus" />
                       </div>
                     )}
                   </div>
