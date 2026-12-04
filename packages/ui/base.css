@@ -409,11 +409,19 @@ h3 {
   box-shadow: none !important;
   min-width: 0;
 }
-.prefix-input .suffix {
+.prefix-input .suffix,
+.prefix-input .prefix {
   padding: 0 14px 0 0;
   color: var(--muted);
   font-weight: 600;
   white-space: nowrap;
+}
+/* The address before the name (pages on a path): it sits tight against what they type. */
+.prefix-input .prefix {
+  padding: 0 0 0 14px;
+}
+.prefix-input .prefix + input {
+  padding-left: 0;
 }
 
 /* toggle switch: 52 x 32 track inside a 44 px tall tap area */

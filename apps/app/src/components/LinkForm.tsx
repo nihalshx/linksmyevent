@@ -1,3 +1,4 @@
+import { linkAround } from '@linksmyevent/content'
 import { errorMessage, Icon } from '@linksmyevent/ui'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type FormEvent } from 'react'
@@ -65,12 +66,13 @@ export function LinkForm({
     }
   }
 
-  const host = event.url.replace(/^https?:\/\/[^.]+\./, '').replace(/\/$/, '')
+  const around = linkAround(event.url, event.slug)
   return (
     <form className="stack" onSubmit={submit} noValidate>
       <label className="field">
         <span>Your link</span>
         <span className="prefix-input">
+          {around.before && <span className="prefix">{around.before}</span>}
           <input
             value={value}
             onChange={(e) => {
@@ -83,7 +85,7 @@ export function LinkForm({
             maxLength={40}
             aria-describedby="slug-status"
           />
-          <span className="suffix">.{host}</span>
+          {around.after && <span className="suffix">{around.after}</span>}
         </span>
       </label>
       <div id="slug-status" aria-live="polite">
