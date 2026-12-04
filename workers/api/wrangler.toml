@@ -117,7 +117,10 @@ VISITS_DATASET = "lme_visits_staging"
 CF_ZONE_ID = "f4a2def0e8be10a085e0b74dca794984"
 DOMAIN_TARGET = "pages.linksmyevent.com"
 COOKIE_DOMAIN = ".staging.linksmyevent.com"
-TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ"
+# Staging uses Cloudflare's test bot-check key (always passes) so automatic tests can sign in; staging is
+# behind Cloudflare Access. The matching test secret is set as TURNSTILE_SECRET_KEY on lme-api-staging.
+# Production keeps the real key (owner, 4 Dec 2026).
+TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
 
 [[env.staging.ratelimits]]
 name = "MAKE_LIMITER"

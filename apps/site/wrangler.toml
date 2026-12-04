@@ -41,7 +41,7 @@ services = [
   { binding = "APP", service = "lme-app-staging" },
 ]
 kv_namespaces = [{ binding = "SITE_KV", id = "680838ed55344c6f8880710f94474c62" }]
-vars = { API_ORIGIN = "https://api.staging.linksmyevent.com", TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ" }
+vars = { API_ORIGIN = "https://api.staging.linksmyevent.com", TURNSTILE_SITE_KEY = "1x00000000000000000000AA" }
 
 [env.production]
 name = "lme-site"

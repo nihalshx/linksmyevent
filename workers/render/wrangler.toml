@@ -106,7 +106,7 @@ ENVIRONMENT = "staging"
 ROOT_DOMAIN = "staging.linksmyevent.com"
 EVENT_URL = "https://staging.linksmyevent.com/{slug}"
 MAPS_EMBED_KEY = ""
-TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ"
+TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
 IMAGE_RESIZING = "on"
 
 [[env.staging.services]]
