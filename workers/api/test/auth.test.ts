@@ -1,6 +1,7 @@
 import { createTestD1 } from '@linksmyevent/db/testing'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createApp } from '../src/app'
+import { cookiePrefix } from '../src/auth'
 import type { Email } from '../src/email'
 import type { Env } from '../src/env'
 
@@ -158,5 +159,17 @@ describe('email code sign-in', () => {
       env,
     )
     expect(bad.headers.get('access-control-allow-origin')).not.toBe('https://evil.example')
+  })
+})
+
+describe('the session cookie has its own name on staging', () => {
+  // Production's cookie is set for .linksmyevent.com, so a browser sends it to api.staging too. With one
+  // shared name the old production cookie hid the fresh staging one and sign-in looped (4 Dec 2026).
+  it('keeps the name on production and on a developer machine', () => {
+    expect(cookiePrefix('production')).toBe('lme')
+    expect(cookiePrefix('dev')).toBe('lme')
+  })
+  it('uses a different name on staging', () => {
+    expect(cookiePrefix('staging')).toBe('lme-stg')
   })
 })

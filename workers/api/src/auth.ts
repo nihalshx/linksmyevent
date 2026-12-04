@@ -17,6 +17,15 @@ const ID_PREFIX: Record<string, IdPrefix> = {
 }
 
 /**
+ * The name the session cookie starts with. Production's cookie is set for `.linksmyevent.com`, so browsers
+ * send it to `api.staging.linksmyevent.com` too; staging needs its own name or the older production cookie
+ * hides the fresh staging one and nobody can sign in there.
+ */
+export function cookiePrefix(environment: Env['ENVIRONMENT']): string {
+  return environment === 'staging' ? 'lme-stg' : 'lme'
+}
+
+/**
  * Sign-in (phase 1 task 1.4): Google, or a 6-digit email code (10 minutes, 5 tries).
  * Created per request because Worker bindings only exist inside a request.
  */
@@ -75,7 +84,7 @@ export function createAuth(env: Env, send: SendEmail = sendWithResend) {
         : []),
     ],
     advanced: {
-      cookiePrefix: 'lme',
+      cookiePrefix: cookiePrefix(env.ENVIRONMENT),
       useSecureCookies: secure,
       defaultCookieAttributes: { sameSite: 'lax', httpOnly: true, secure },
       crossSubDomainCookies: env.COOKIE_DOMAIN
