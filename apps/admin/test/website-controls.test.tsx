@@ -20,7 +20,14 @@ function draw(node: ReactNode, data: { templates?: unknown[]; offers?: Offer[] }
     </QueryClientProvider>,
   )
 }
-const design = (id: string, name: string, status = 'published', tier = 'free') => ({ id, name, status, tier })
+// As the API sends them: the website knows a design by its slug (`starter`), not by the row's id (`tpl_starter`).
+const design = (slug: string, name: string, status = 'published', tier = 'free') => ({
+  id: `tpl_${slug}`,
+  slug,
+  name,
+  status,
+  tier,
+})
 const rows = (html: string) => [...html.matchAll(/<li[^>]*data-id="([^"]+)"/g)].map((m) => m[1])
 const noop = () => {}
 

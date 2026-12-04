@@ -15,8 +15,9 @@ export function FeaturedDesigns({
 }) {
   const designs = useTemplates()
   const published = (designs.data?.templates ?? []).filter((t) => t.status === 'published')
-  const byId = new Map(published.map((t) => [t.id, t]))
-  const rest = published.filter((t) => !value.includes(t.id))
+  // The website knows a design by its slug (`starter`), not by the row's id (`tpl_starter`): save the slug.
+  const byId = new Map(published.map((t) => [t.slug, t]))
+  const rest = published.filter((t) => !value.includes(t.slug))
   const full = value.length >= FEATURED_DESIGNS_MAX
 
   const move = (from: number, to: number) => {
@@ -87,13 +88,13 @@ export function FeaturedDesigns({
           )
         })}
         {rest.map((t) => (
-          <li key={t.id} className="featured-row" data-id={t.id}>
+          <li key={t.slug} className="featured-row" data-id={t.slug}>
             <label className="featured-tick">
               <input
                 type="checkbox"
                 checked={false}
                 disabled={full}
-                onChange={() => onChange([...value, t.id])}
+                onChange={() => onChange([...value, t.slug])}
               />
               <span>
                 <strong>{t.name}</strong>
