@@ -62,7 +62,7 @@ export const site = {
     allLink: 'See all designs',
     preview: 'Preview',
     use: 'Use it',
-    premium: 'Plus',
+    premium: 'Premium',
   },
 
   /** Try it live (board SaasHome2): the title and words come from the website settings. */
@@ -335,14 +335,14 @@ export const site = {
         'Browse designs for weddings, engagements, birthdays, baby showers and anniversaries. Each one works with your own words and photos.',
     },
     heading: 'Designs for every celebration',
-    sub: 'Try any design with your own names, free. You only need a plan to make a Plus design live.',
+    sub: 'Try any design with your own names, free. You only need a plan to make a premium design live.',
     count: '{n} designs',
     occasionLabel: 'Occasion',
     tierLabel: 'Plan',
     tiers: [
       { id: 'all', label: 'All plans' },
       { id: 'free', label: 'Free' },
-      { id: 'plus', label: 'Plus' },
+      { id: 'plus', label: 'Premium' },
     ],
     saved: 'Saved',
     none: 'No designs match yet.',
@@ -412,7 +412,7 @@ export const site = {
     priceQuestion: 'Is {name} free?',
     price: {
       free: 'Yes. {name} is free on every plan, including the Free plan.',
-      plus: '{name} is a Plus design. Try it with your own names for free; to make your page live with it you need a paid plan (Plus or Pro).',
+      plus: '{name} is a premium design. Try it with your own names for free; to make your page live with it you need a paid plan (Plus or Pro).',
     },
     related: 'More designs',
   },
@@ -441,40 +441,19 @@ export const site = {
       { label: 'Privacy', href: '/privacy' },
       { label: 'Terms', href: '/terms' },
     ],
+    // Only what a visitor needs (owner, 4 Dec 2026): no list of celebrations or of designs by occasion.
     columns: [
       {
-        title: 'Designs',
+        title: 'Product',
         links: [
-          { label: 'All designs', href: '/templates' },
-          { label: 'Weddings', href: '/templates?occasion=wedding' },
-          { label: 'Engagements', href: '/templates?occasion=engagement' },
-          { label: 'Birthdays', href: '/templates?occasion=birthday' },
-          { label: 'Baby showers', href: '/templates?occasion=baby_shower' },
-          { label: 'Anniversaries', href: '/templates?occasion=anniversary' },
-        ],
-      },
-      {
-        title: 'Celebrations',
-        links: [
-          { label: 'Wedding websites', href: '/wedding-website' },
-          { label: 'Engagement invitations', href: '/engagement-invitation' },
-          { label: 'Birthday invitations', href: '/birthday-invitation-link' },
-          { label: 'Baby showers', href: '/baby-shower-invitation' },
-          { label: 'Anniversaries', href: '/anniversary-invitation' },
-          { label: 'Website or printed cards?', href: '/vs/printed-cards' },
-        ],
-      },
-      {
-        title: 'Plans',
-        links: [
+          { label: 'Designs', href: '/templates' },
           { label: 'Pricing', href: '/pricing' },
-          { label: 'Paying and plans', href: '/pricing#paying' },
+          { label: 'How it works', href: '/#how' },
         ],
       },
       {
         title: 'Help',
         links: [
-          { label: 'How it works', href: '/#how' },
           { label: 'Questions', href: '/#questions' },
           { label: 'Invitation guide', href: '/invitation-guide' },
           { label: 'Ideas', href: '/ideas' },

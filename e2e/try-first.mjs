@@ -6,7 +6,7 @@
  * names, and the draft survives a reload, a junk pass, a junk saved draft and blocked storage.
  * Part 2: "Make my page live" asks for sign-in; the draft becomes the page, with the same names, date,
  * functions and design, exactly once.
- * Part 3: signed in, with the beta switch off, a Plus design follows the plan lock (no sign-in screen).
+ * Part 3: signed in, with the beta switch off, a premium design follows the plan lock (no sign-in screen).
  * Turns the beta switch off with `pnpm flag` for part 3 and always turns it back on.
  */
 import { spawnSync } from 'node:child_process'
@@ -180,7 +180,7 @@ try {
   if ((await events(page)).length !== 1) fail('a second page was made')
   step('back to /make/live: still one page')
 
-  // ---- Part 3: signed in, beta off, a Plus design follows the plan lock ----
+  // ---- Part 3: signed in, beta off, a premium design follows the plan lock ----
   // Free has one live page once the beta switch is off, so take Meera's page down first.
   const down = await page.evaluate(
     async ([api, id]) =>
@@ -209,7 +209,7 @@ try {
   step('signed in: "Make my page live" skips sign-in')
   await page.getByRole('button', { name: 'Use this link' }).click()
   await page.waitForURL(/\/make\/go-live/)
-  await page.getByText('Céleste is a Plus design. Choose how to go live:').waitFor({ timeout: 10_000 })
+  await page.getByText('Céleste is a premium design. Choose how to go live:').waitFor({ timeout: 10_000 })
   if (process.env.SHOTS)
     await page.screenshot({ path: `${process.env.SHOTS}/golive-locked.png`, fullPage: true })
   const plans = await page.getByRole('link', { name: 'See Plus plans' }).getAttribute('href')

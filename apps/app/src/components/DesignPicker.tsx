@@ -4,7 +4,7 @@ import { SITE_URL } from '../lib/site'
 import { names } from '../lib/words'
 import { Icon } from '@linksmyevent/ui'
 
-/** A Plus design this page can't go live with: Plus is locked, and the live page isn't already on it. */
+/** A premium design this page can't go live with: Plus is locked, and the live page isn't already on it. */
 export function isLocked(template: TemplateInfo, event: Pick<EventView, 'plusOpen' | 'liveTemplateId'>) {
   return template.tier === 'premium' && !event.plusOpen && template.id !== event.liveTemplateId
 }
@@ -17,11 +17,11 @@ export function firstFreeDesign(templates: TemplateInfo[], occasion: string) {
   )[0]
 }
 
-/** Shown under the designs when a locked Plus design is picked. */
+/** Shown under the designs when a locked premium design is picked. */
 export function PlusNotice({ name, onUseFree }: { name: string; onUseFree: () => void }) {
   return (
     <div className="card card-lilac plus-notice" role="status">
-      <p className="plus-notice-title">{name} is a Plus design</p>
+      <p className="plus-notice-title">{name} is a premium design</p>
       <p className="small muted">Pick a free design to go live now, or upgrade to Plus to use it.</p>
       <div className="plus-notice-actions">
         <a className="btn btn-secondary btn-sm" href={`${SITE_URL}/pricing`} target="_blank" rel="noreferrer">
@@ -51,7 +51,7 @@ export function DesignCard({
   palette: string
   content: EventContent
   selected: boolean
-  /** A Plus design this page can't go live with yet (see isLocked). */
+  /** A premium design this page can't go live with yet (see isLocked). */
   locked?: boolean
   onSelect: () => void
 }) {
@@ -87,7 +87,7 @@ export function DesignCard({
                   <Icon name="lock" size={12} />
                 </span>
               )}
-              Plus
+              Premium
               {locked && <span className="sr-only"> (locked)</span>}
             </span>
           )}

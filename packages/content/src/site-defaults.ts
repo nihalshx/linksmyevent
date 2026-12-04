@@ -73,13 +73,16 @@ const ORDER: SectionId[] = [
   'seo',
 ]
 
+/** Sections that start hidden; staff can show them in admin (owner, 4 Dec 2026: not on the home page). */
+const HIDDEN: SectionId[] = ['celebrations', 'promise']
+
 export function defaultSiteSettings(): SiteSettings {
   return {
     brand: { colour: '#C2410C' },
     home: {
       sections: ORDER.map((id) => ({
         id,
-        shown: true,
+        shown: !HIDDEN.includes(id),
         words: { ...WORDS[id] },
         photos: [],
         video: null,

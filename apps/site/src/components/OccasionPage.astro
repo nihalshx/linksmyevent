@@ -13,7 +13,7 @@ interface Props {
 const { page: p } = Astro.props
 const designs = templates.filter((t) => t.occasions.includes(p.occasion))
 const crumbs = [
-  { name: 'Celebrations', path: '/#celebrations' },
+  { name: 'Designs', path: '/templates' },
   { name: p.name, path: p.path },
 ]
 const word = p.name.toLowerCase()
@@ -36,7 +36,7 @@ const word = p.name.toLowerCase()
     faq={p.faq}
     closing={{
       title: 'Make your page today',
-      sub: 'Start free with your names and functions. Upgrade only if you want a Plus design or more.',
+      sub: 'Start free with your names and functions. Upgrade only if you want a premium design or more.',
     }}
   />
   {p.occasion === 'wedding' && (

@@ -379,10 +379,10 @@ describe('photos in the editor preview', () => {
   })
 })
 
-describe('Plus designs (premium lock)', () => {
+describe('Premium designs (premium lock)', () => {
   let plus: Api
   let meera: Client
-  const LOCKED = 'Deluxe is a Plus design. Pick a free design to go live now, or upgrade to Plus to use it.'
+  const LOCKED = 'Deluxe is a premium design. Pick a free design to go live now, or upgrade to Plus to use it.'
   const betaSwitch = (on: boolean) =>
     plus.d1
       .prepare('UPDATE feature_flags SET enabled = ? WHERE key = ?')
@@ -429,7 +429,7 @@ describe('Plus designs (premium lock)', () => {
     await plus.d1.prepare("UPDATE templates SET status = 'published' WHERE slug = 'starter'").run()
   })
 
-  it('refuses a Plus design on Free while the beta switch is off', async () => {
+  it('refuses a premium design on Free while the beta switch is off', async () => {
     await betaSwitch(false)
     const page = await readyPage('deluxe')
     const res = await meera.post(`/v1/events/${page.id}/publish`)
@@ -438,12 +438,12 @@ describe('Plus designs (premium lock)', () => {
     await betaSwitch(true)
   })
 
-  it('lets everyone use Plus designs while the beta switch is on', async () => {
+  it('lets everyone use Premium designs while the beta switch is on', async () => {
     const page = await readyPage('deluxe', 'Anu')
     expect((await meera.post(`/v1/events/${page.id}/publish`)).status).toBe(200)
   })
 
-  it('lets a paid plan use Plus designs', async () => {
+  it('lets a paid plan use Premium designs', async () => {
     await betaSwitch(false)
     const page = await readyPage('deluxe', 'Lakshmi')
     await plus.d1.prepare("UPDATE workspaces SET plan_id = 'plus'").run()
@@ -452,7 +452,7 @@ describe('Plus designs (premium lock)', () => {
     await betaSwitch(true)
   })
 
-  it('keeps a live page on its Plus design', async () => {
+  it('keeps a live page on its premium design', async () => {
     let page = await readyPage('deluxe', 'Diya')
     expect((await meera.post(`/v1/events/${page.id}/publish`)).status).toBe(200)
     await betaSwitch(false)

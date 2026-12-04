@@ -1,7 +1,7 @@
 ---
 /**
  * The website's header (boards SaasHome2, HeaderStates; build roadmap Part 3): the logo and name, menus for
- * Designs, Plans and Help (full-width panels), Celebrations, Sign in and Start free. After a little scroll the name
+ * Designs, Plans and Help (full-width panels), Sign in and Start free. After a little scroll the name
  * folds into the mark. On phones: the logo, Start free and a menu with everything.
  * Links to pages that don't exist yet (ideas, reviews, our story, the invitation guide) arrive with them (Part 7).
  */
@@ -30,7 +30,7 @@ const designs = {
   occasions: occasions.map((o) => ({ label: o.label, href: `/templates?occasion=${o.id}` })),
   collections: [
     { label: 'Free designs', href: '/templates?tier=free' },
-    { label: 'Plus designs', href: '/templates?tier=plus' },
+    { label: 'Premium designs', href: '/templates?tier=plus' },
   ],
 }
 const help = [
@@ -76,11 +76,6 @@ const chevron =
           >
             Plans <Fragment set:html={chevron} />
           </button>
-        </li>
-        <li>
-          <a class="nav-link" href="/#celebrations">
-            Celebrations
-          </a>
         </li>
         <li>
           <button
@@ -224,9 +219,7 @@ const chevron =
       <li>
         <a href="/pricing">Pricing</a>
       </li>
-      <li>
-        <a href="/#celebrations">Celebrations</a>
-      </li>
+      <li></li>
       {help.map((l) => (
         <li>
           <a href={l.href}>{l.label}</a>

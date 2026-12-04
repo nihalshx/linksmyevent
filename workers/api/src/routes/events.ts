@@ -126,7 +126,7 @@ export async function loadBundle(env: Env, id: string, version: string) {
 
 /** The design a new page starts with: the occasion's default if it is published, else the first that fits. */
 export async function startingLook(db: DB, occasion: (typeof OCCASIONS)[number], plusOpen: boolean) {
-  // While Plus is locked, a new page never starts on a Plus design it could not publish.
+  // While Plus is locked, a new page never starts on a premium design it could not publish.
   const published = (await listPublishedTemplates(db)).filter((t) => plusOpen || t.tier !== 'premium')
   const preferred = DEFAULT_LOOK[occasion]
   if (published.some((t) => t.id === preferred.templateId)) return preferred
@@ -207,7 +207,7 @@ export async function snapshotWishes(db: DB, eventId: string) {
   return (await shownWishes(db, eventId, 60)).map((w) => ({ name: w.name, message: w.message }))
 }
 
-/** A page as the app sees it, with whether Plus designs are open to it and which design is live. */
+/** A page as the app sees it, with whether Premium designs are open to it and which design is live. */
 export async function eventView(env: Env, db: DB, row: PageRow) {
   const e = row.event
   const design = await designOf(env, db, e.draftContent.look.templateId)
@@ -553,7 +553,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       }
     }
     const template = await getPublishedTemplate(db, content.look.templateId)
-    // Plus designs need a paid plan (or the beta switch). A live page keeps the design it already has.
+    // Premium designs need a paid plan (or the beta switch). A live page keeps the design it already has.
     if (
       template?.tier === 'premium' &&
       (await liveTemplateId(c.env, row.event.id)) !== template.id &&
@@ -563,7 +563,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
         c,
         403,
         'premium_design',
-        `${template.name} is a Plus design. Pick a free design to go live now, or upgrade to Plus to use it.`,
+        `${template.name} is a premium design. Pick a free design to go live now, or upgrade to Plus to use it.`,
       )
     }
     if (!template?.version || !(await loadBundle(c.env, template.id, template.version))) {

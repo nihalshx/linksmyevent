@@ -260,7 +260,12 @@ the payment section make last"). Ten parts, in order:
        two heights and with no phone frames: it keeps moving by itself, and a finger swipes it or a mouse drags
        it (`scripts/drift.ts`); each cover opens the design's page. Cards show the name and one short line (no
        "Shows …" list). The card's page picture comes from `scripts/design-shots.mjs`.
-       All four checked on staging with a new test page (`nila-arun`).
+       - **Leaner website (owner, 4 Dec 2026):** the home page no longer shows "Not a wedding?" and "Our promise"
+       (they start hidden in `packages/content/src/site-defaults.ts`; admin can show them again). The header
+       has no "Celebrations" item, and the footer keeps three short columns (Product, Help, Company).
+     - **Designs are "Premium", not "Plus" (owner, 4 Dec 2026):** a paid design is called a premium design on
+       the website, in the account and in the API's messages. The plans are still Free, Plus and Pro.
+     All four checked on staging with a new test page (`nila-arun`).
        Still to do: `e2e/couple-flow.mjs`, `anniversary-setup.mjs`, `guest-import.mjs` and `plus-lock.mjs` make
        their page through the old screens at `/account/setup`, which people no longer reach; move them to the
        new steps, then remove those screens (the link and "ready" screens stay). `docs/04-design-system.md` and

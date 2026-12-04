@@ -118,7 +118,7 @@ describe('POST /v1/public/make/preview', () => {
     expect((await api.kv.list()).keys.map((k) => k.name).sort()).toEqual(keysBefore)
   })
 
-  it('anyone may try a Plus design', async () => {
+  it('anyone may try a premium design', async () => {
     await api.db.update(schema.featureFlags).set({ enabled: false })
     const res = await preview({ pass: await getPass(), draft })
     expect(res.status).toBe(200)
@@ -193,7 +193,7 @@ describe('POST /v1/events/from-draft', () => {
     expect(event.slug).toContain('meera')
   })
 
-  it('a Plus design is kept but follows the plan lock', async () => {
+  it('a premium design is kept but follows the plan lock', async () => {
     await api.db.update(schema.featureFlags).set({ enabled: false })
     const couple = await api.signIn('riya@example.com')
     const res = await couple.post('/v1/events/from-draft', {

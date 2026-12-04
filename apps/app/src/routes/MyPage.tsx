@@ -73,7 +73,7 @@ export default function MyPage() {
     // The server refuses it too; say why here instead of trying (the design sheet offers a free one).
     if (template && isLocked(template, e)) {
       toast(
-        `${template.name} is a Plus design. Pick a free design to go live now, or upgrade to Plus to use it.`,
+        `${template.name} is a premium design. Pick a free design to go live now, or upgrade to Plus to use it.`,
         'error',
       )
       setDesignOpen(true)

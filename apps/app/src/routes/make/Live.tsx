@@ -14,7 +14,7 @@ import { names } from '../../lib/words'
 
 /**
  * Try first, after sign-in (plan 2026-12-02-try-first; boards MakePage, MakePagePhone): the draft
- * becomes the account's page, they choose the link, then go live. A Plus design while Plus is locked
+ * becomes the account's page, they choose the link, then go live. A premium design while Plus is locked
  * gets the plan choice; until payments arrive (build roadmap Part 9) the Plus choice links to the plans.
  */
 
@@ -127,7 +127,7 @@ export function MakeLink() {
 const listed = (items: string[]) =>
   items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
 
-/** /make/go-live: go live, with the plan choice when a Plus design is locked. */
+/** /make/go-live: go live, with the plan choice when a premium design is locked. */
 export function GoLive() {
   const [params] = useSearchParams()
   const id = params.get('e')
@@ -180,7 +180,7 @@ export function GoLive() {
                 {' '}
                 in {current.name}{' '}
                 <span className={current.tier === 'premium' ? 'pill pill-draft' : 'pill'}>
-                  {current.tier === 'premium' ? 'Plus' : 'Free'}
+                  {current.tier === 'premium' ? 'Premium' : 'Free'}
                 </span>
               </>
             )}
@@ -200,7 +200,7 @@ export function GoLive() {
     )
 
   return (
-    <LiveFrame title="Ready to go live" sub={`${current.name} is a Plus design. Choose how to go live:`}>
+    <LiveFrame title="Ready to go live" sub={`${current.name} is a premium design. Choose how to go live:`}>
       <div className="golive-options" role="radiogroup" aria-label="How to go live">
         <button
           type="button"
@@ -210,7 +210,7 @@ export function GoLive() {
           onClick={() => setChoice('plus')}
         >
           <span className="golive-name">
-            Go live with {current.name} <span className="pill pill-draft">Plus</span>
+            Go live with {current.name} <span className="pill pill-draft">Premium</span>
           </span>
           <span className="small muted">Plus opens every design, including this one.</span>
         </button>

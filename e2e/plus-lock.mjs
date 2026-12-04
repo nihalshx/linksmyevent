@@ -1,5 +1,5 @@
 /**
- * Plus designs and "Use it" (plan 2026-11-29-plus-lock). Needs the local stack:
+ * Premium designs and "Use it" (plan 2026-11-29-plus-lock). Needs the local stack:
  *   node e2e/with-stack.mjs node e2e/plus-lock.mjs
  * Turns the beta switch off with `pnpm flag` for part of the run and always turns it back on.
  */
@@ -12,7 +12,7 @@ const LOG = process.env.API_LOG
 const root = new URL('..', import.meta.url).pathname
 const email = `plus-${Date.now()}@example.com`
 const LOCK_WORDS =
-  'Céleste is a Plus design. Pick a free design to go live now, or upgrade to Plus to use it.'
+  'Céleste is a premium design. Pick a free design to go live now, or upgrade to Plus to use it.'
 
 const started = Date.now()
 const step = (msg) => console.log(`${((Date.now() - started) / 1000).toFixed(1).padStart(5)}s  ${msg}`)
@@ -44,7 +44,7 @@ const pressed = (card) => card.getAttribute('aria-pressed')
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
 const card = (name) => page.locator('.design-card', { hasText: name })
-const notice = () => page.getByText('Céleste is a Plus design', { exact: true })
+const notice = () => page.getByText('Céleste is a premium design', { exact: true })
 
 try {
   // ---- "Use it" on the website: the design travels through sign-in ----
@@ -91,7 +91,7 @@ try {
   if (!(await card('Céleste').locator('.lock').count())) fail('Céleste has no lock')
   await notice()
     .waitFor({ timeout: 5000 })
-    .catch(() => fail('no "Céleste is a Plus design" notice'))
+    .catch(() => fail('no "Céleste is a premium design" notice'))
   if (process.env.SHOTS)
     await page.screenshot({ path: `${process.env.SHOTS}/plus-setup.png`, fullPage: true })
   const live = page.getByRole('button', { name: 'Make my page live' })
