@@ -1,7 +1,9 @@
 # Staff-only panel: never framed, never indexed, no third-party scripts except Turnstile. It may frame the
-# page server's sample pages, to review an uploaded design (spec 2026-11-29-studio-upload).
+# page server's sample pages, to review an uploaded design (spec 2026-11-29-studio-upload). The look editor's
+# preview is drawn inside this panel, so pictures and fonts from the page server (and Google Fonts) are
+# allowed; the page's scripts stay blocked on purpose.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com https://linksmyevent.com https://staging.linksmyevent.com http://localhost:8788; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com https://linksmyevent.com https://staging.linksmyevent.com http://localhost:8788; connect-src 'self'; img-src 'self' data: https://linksmyevent.com https://staging.linksmyevent.com http://localhost:8788; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com https://linksmyevent.com https://staging.linksmyevent.com http://localhost:8788; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: same-origin
