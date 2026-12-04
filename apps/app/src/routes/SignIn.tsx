@@ -57,7 +57,7 @@ export default function SignIn() {
   const [waiting, setWaiting] = useState(false)
   const box = useRef<HTMLDivElement>(null)
 
-  // "Use it" on the website: keep the design for setup's design step (it survives Google's round trip).
+  // An older "Use it" link (/signup?design=): keep the design for /make (it survives Google's round trip).
   useEffect(() => rememberDesign(params.get('design')), [params])
   // "Choose Plus" on the website: kept the same way, for Plan and billing (only used while payments are on).
   useEffect(() => rememberPlan(params.get('plan')), [params])

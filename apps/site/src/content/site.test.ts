@@ -43,7 +43,7 @@ describe('designs (fresh start: the new designs are added as they are built)', (
     expect(designPath(templateById('starter'))).toBe('/templates/simple')
   })
 
-  it('starts setup on a design’s real id (Simple is starter)', () => {
+  it('starts a page on a design’s real id (Simple is starter)', () => {
     expect(useItUrl(templateById('starter'))).toBe('/account/make?design=starter')
     expect(useItUrl(templateById('celeste'))).toBe('/account/make?design=celeste')
   })

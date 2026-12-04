@@ -10,6 +10,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
+import { makePage, signIn } from './lib/couple.mjs'
 import { checkLook } from './lib/look.mjs'
 import { APP } from './lib/urls.mjs'
 
@@ -28,61 +29,15 @@ const fail = (msg) => {
   console.error(`FAIL: ${msg}`)
   process.exitCode = 1
 }
-async function latestCode(after) {
-  for (let i = 0; i < 40; i++) {
-    const m = [
-      ...readFileSync(LOG, 'utf8')
-        .slice(after)
-        .matchAll(/sign-in code is (\d{3}) (\d{3})/g),
-    ].at(-1)
-    if (m) return m[1] + m[2]
-    await new Promise((r) => setTimeout(r, 250))
-  }
-  throw new Error('no sign-in code in the API log')
-}
 
 const browser = await chromium.launch()
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true })
 const page = await context.newPage()
 
-async function addFunction(name, time) {
-  await page.click(`.chip-add:has-text("${name}")`)
-  await page.fill('label:has-text("Starts") input', time)
-  await page.fill('label:has-text("Venue name") input', 'Temple Hall')
-  await page.click('button:has-text("Add function")')
-  await page.waitForSelector(`.fn-card:has-text("${name}")`)
-}
-
 try {
-  // ---- sign up and make a page live with two functions ----
-  await page.goto(APP)
-  await page.waitForURL(/\/signin/)
-  const logStart = readFileSync(LOG, 'utf8').length
-  await page.click('text=Continue with email')
-  await page.fill('input[type=email]', email)
-  await page.click('text=Send me a code')
-  await page.waitForURL(/\/signin\/code/)
-  await page.fill('input[autocomplete="one-time-code"]', await latestCode(logStart))
-  await page.waitForURL(/\/make/)
-  // New people now start at the designs (owner, 4 Dec 2026). This script still walks the older step-by-step
-  // screens at /setup to make its page; moving it to the new steps is on the list in docs/status.md.
-  await page.goto(`${APP}/setup`)
-  await page.waitForURL(/\/setup/)
-  await page.click('button:has-text("Wedding")')
-  await page.click('button:has-text("Next")')
-  await page.fill('label:has-text("Bride’s name") input', 'Meera')
-  await page.fill('label:has-text("Groom’s name") input', 'Arjun')
-  await page.fill('label:has-text("The main day") input', '2027-03-10')
-  await page.click('button:has-text("Continue")')
-  await page.waitForURL(/\/setup\/functions/)
-  await addFunction('Haldi', '09:00')
-  await addFunction('Wedding', '10:30')
-  await page.click('button:has-text("Continue")')
-  await page.waitForURL(/\/setup\/link/)
-  await page.click('text=Use this link')
-  await page.waitForURL(/\/setup\/design/)
-  await page.getByRole('button', { name: 'Make my page live' }).click()
-  await page.waitForURL(/\/setup\/ready/)
+  // ---- sign up and make a page live with two functions (the design-first steps) ----
+  await signIn(page, email, LOG)
+  await makePage(page, 'Wedding', ['Meera', 'Arjun'], '2027-03-10', ['Haldi', 'Wedding'])
   const pageUrl = await page.locator('.link-url').getAttribute('href')
   step('signed up and made a page live with two functions')
 

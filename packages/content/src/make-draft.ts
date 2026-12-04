@@ -2,22 +2,31 @@ import { z } from 'zod'
 import { defaultContent } from './defaults'
 import { newId } from './ids'
 import { isGoogleMapsUrl } from './maps'
-import { OCCASIONS, type EventContent } from './schema'
+import {
+  MARRIED_AFTER_MESSAGE,
+  MarriedYearSchema,
+  OCCASIONS,
+  marriedAfter,
+  type EventContent,
+} from './schema'
 import { toIso } from './time'
 
 /**
  * Try first (build roadmap Part 4): the small page a visitor makes at /account/make before they have an
  * account. The browser keeps it; the API renders it for the preview and turns it into a real page after
- * sign-in. Narrow on purpose: names, the main day, function names and the design, nothing else.
+ * sign-in. Narrow on purpose: names (and an anniversary's married year), the main day, function names and
+ * the design, nothing else.
  */
 export const MAKE_FUNCTION_LIMIT = 12
 
 const name = (max: number, message: string) => z.string({ error: message }).trim().min(1, message).max(max)
 
-export const MakeDraftSchema = z.object({
+const MakeDraftFields = z.object({
   occasion: z.enum(OCCASIONS, { error: 'Please choose what you are celebrating.' }),
   primary: name(80, 'Please add a name.'),
   secondary: z.string().trim().max(80).optional(),
+  /** Anniversaries: "Which year did you marry?" (the page counts the years together). */
+  marriedYear: MarriedYearSchema.optional(),
   date: z.iso.date({ error: 'Please pick the date.' }),
   time: z
     .string()
@@ -37,16 +46,24 @@ export const MakeDraftSchema = z.object({
     palette: z.string().regex(/^[a-z0-9-]{1,40}$/, 'Unknown colour choice.'),
   }),
 })
+
+/** The same rule as the page itself (EventContentSchema): they can't have married after the celebration. */
+const marriedBeforeTheDay = (d: { marriedYear?: number | undefined; date: string }, ctx: z.RefinementCtx) => {
+  if (marriedAfter(d.marriedYear, d.date))
+    ctx.addIssue({ code: 'custom', path: ['marriedYear'], message: MARRIED_AFTER_MESSAGE })
+}
+
+export const MakeDraftSchema = MakeDraftFields.superRefine(marriedBeforeTheDay)
 export type MakeDraft = z.infer<typeof MakeDraftSchema>
 
 /** What "Make my page live" needs: at least one function, and the main day's time and place. */
-export const ReadyDraftSchema = MakeDraftSchema.extend({
-  functions: MakeDraftSchema.shape.functions.min(1, 'Pick at least one function.'),
+export const ReadyDraftSchema = MakeDraftFields.extend({
+  functions: MakeDraftFields.shape.functions.min(1, 'Pick at least one function.'),
   time: z
     .string({ error: 'Please pick the time.' })
     .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Please pick the time.'),
   place: name(120, 'Please add the place.'),
-})
+}).superRefine(marriedBeforeTheDay)
 
 /**
  * The page a draft becomes. Every function starts on the main day's time and place; the couple gives each
@@ -57,6 +74,8 @@ export function draftToContent(draft: MakeDraft): EventContent {
   const content = defaultContent(draft.occasion, {
     primary: draft.primary,
     secondary: draft.secondary,
+    // Only an anniversary page shows it (and can change it later).
+    marriedYear: draft.occasion === 'anniversary' ? draft.marriedYear : undefined,
     mainDate: draft.date,
   })
   content.functions = draft.functions.map((fnName) => ({

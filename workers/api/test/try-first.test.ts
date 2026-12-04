@@ -226,6 +226,21 @@ describe('POST /v1/events/from-draft', () => {
     expect(nope.event.content.look.palette).toBe(simple.palettes[0].id)
   })
 
+  it('an anniversary keeps the year they married, and a year after the celebration is explained', async () => {
+    const couple = await api.signIn('joseph@example.com')
+    const anniversary = { ...draft, occasion: 'anniversary', primary: 'Joseph', secondary: 'Mary' }
+    const after = await couple.post('/v1/events/from-draft', { draft: { ...anniversary, marriedYear: 2030 } })
+    expect(after.status).toBe(400)
+    expect((await json(after)).error.message).toBe('The year you married can’t be after the celebration.')
+    const res = await couple.post('/v1/events/from-draft', { draft: { ...anniversary, marriedYear: 2002 } })
+    expect(res.status).toBe(201)
+    expect((await json(res)).event.content.people).toEqual({
+      primary: 'Joseph',
+      secondary: 'Mary',
+      marriedYear: 2002,
+    })
+  })
+
   it('an unfinished draft is refused', async () => {
     const couple = await api.signIn('dev@example.com')
     const res = await couple.post('/v1/events/from-draft', { draft: { ...draft, functions: [] } })

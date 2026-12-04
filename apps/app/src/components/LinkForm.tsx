@@ -14,8 +14,8 @@ interface SlugCheck {
 }
 
 /**
- * "Choose your link name", checked as they type, with free suggestions when it is taken. Used by setup's
- * link step and by try first after sign-in (plan 2026-12-02-try-first).
+ * "Choose your link name", checked as they type, with free suggestions when it is taken. Used after sign-in
+ * while making a page (/make/link) and by More → Change my link name (/more/link).
  */
 export function LinkForm({
   event,
@@ -29,18 +29,21 @@ export function LinkForm({
   const qc = useQueryClient()
   const id = event.id
   const [value, setValue] = useState(event.slug)
-  const [check, setCheck] = useState<SlugCheck | null>(null)
+  // The answer for what was typed (`for`): until the answer for the text now in the box arrives, nothing
+  // shows and the button waits, so a quick tap can't save the name that was there before.
+  const [answer, setAnswer] = useState<(SlugCheck & { for: string }) | null>(null)
+  const check = answer?.for === value ? answer : null
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!value) return setCheck(null)
+    if (!value) return setAnswer(null)
     const ctrl = new AbortController()
     const t = setTimeout(() => {
       api<SlugCheck>(`/v1/slugs/${encodeURIComponent(value.toLowerCase())}?eventId=${id}`, {
         signal: ctrl.signal,
       })
-        .then(setCheck)
+        .then((res) => setAnswer({ ...res, for: value }))
         .catch(() => {})
     }, 350)
     return () => {

@@ -487,10 +487,6 @@ h3 {
   border-color: var(--ink);
   color: var(--white);
 }
-.chip-add {
-  border-style: dashed;
-  color: var(--muted);
-}
 .chips {
   display: flex;
   gap: 8px;
@@ -612,25 +608,6 @@ h3 {
   background: var(--surface);
   font-weight: 600;
   color: var(--ink);
-}
-
-/* progress dots (setup) */
-.dots {
-  display: flex;
-  gap: 6px;
-}
-.dots i {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--line);
-  transition: width 0.3s var(--ease-out);
-}
-.dots i[data-on] {
-  background: var(--primary);
-}
-.dots i[data-current] {
-  width: 26px;
 }
 
 /* empty state */

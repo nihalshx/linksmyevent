@@ -119,77 +119,63 @@ try {
   await shot(page, '02-code')
   await look(page, 'code')
   await page.fill('input[autocomplete="one-time-code"]', await latestCode(logStart))
-  await page.waitForURL(/\/make/)
-  // New people now start at the designs (owner, 4 Dec 2026). This script still walks the older step-by-step
-  // screens at /setup to make its page; moving it to the new steps is on the list in docs/status.md.
-  await page.goto(`${APP}/setup`)
-  await page.waitForURL(/\/setup/)
-  step('signed in, sent to setup')
+  // New people start at the designs (design first, owner 4 Dec 2026).
+  await page.waitForURL(/\/make$/)
+  step('signed in, sent to make a page')
 
-  // ---- 1.12 setup ----
-  await shot(page, '03-occasion')
-  await look(page, 'setup start')
+  // ---- 1.12 making the page: design, names, when and where; then the link and going live ----
+  await page.locator('.design-card').first().waitFor()
+  await shot(page, '03-design')
+  await look(page, 'make: design')
   if (
     !(await page
-      .getByText('1 of 5', { exact: true })
+      .getByText('Step 1 of 3', { exact: true })
       .waitFor({ timeout: 5000 })
       .then(
         () => true,
         () => false,
       ))
   )
-    fail('setup: "1 of 5" is missing')
-  await page.click('button:has-text("Wedding")')
-  const picked = await page.locator('button:has-text("Wedding")').evaluate((el) => ({
+    fail('make: "Step 1 of 3" is missing')
+  const wedding = page.locator('.make-chips').getByRole('button', { name: 'Wedding', exact: true })
+  await wedding.click()
+  const picked = await wedding.evaluate((el) => ({
     pressed: el.getAttribute('aria-pressed'),
-    border: getComputedStyle(el).borderTopColor,
+    background: getComputedStyle(el).backgroundColor,
   }))
-  if (picked.pressed !== 'true' || picked.border !== 'rgb(194, 65, 12)')
-    fail(`setup: picked Wedding card looks wrong ${JSON.stringify(picked)}`)
-  await page.click('button:has-text("Next")')
-  await page.fill('label:has-text("Bride’s name") input', 'Anjali')
-  await page.fill('label:has-text("Groom’s name") input', 'Vishnu')
-  await page.fill('label:has-text("The main day") input', '2027-05-07')
-  await page.fill('label:has-text("City") input', 'Thrissur')
+  if (picked.pressed !== 'true' || picked.background !== 'rgb(35, 24, 21)')
+    fail(`make: picked Wedding chip looks wrong ${JSON.stringify(picked)}`)
+  if (!(await page.locator('.design-card[aria-pressed="true"]').count())) fail('make: no design is picked')
+  await page.locator('.make-nav').getByRole('button', { name: 'Next', exact: true }).click()
+  await page.getByRole('heading', { name: 'Whose wedding is it?', level: 1 }).waitFor()
+  await page.fill('label:has-text("First name") input', 'Anjali')
+  await page.fill('label:has-text("Second name") input', 'Vishnu')
   await shot(page, '04-names')
-  await page.click('button:has-text("Continue")')
-  await page.waitForURL(/\/setup\/functions/)
-  step('page created')
-
-  for (const [name, time, venue, maps] of [
-    ['Haldi', '09:00', 'Anjali’s home', ''],
-    [
-      'Wedding',
-      '10:30',
-      'Guruvayur Temple Hall',
-      'https://www.google.com/maps/place/Guruvayur+Temple/@10.5946,76.0411,17z',
-    ],
-  ]) {
-    await page.click(`.chip-add:has-text("${name}")`)
-    await page.fill('label:has-text("Starts") input', time)
-    await page.fill('label:has-text("Venue name") input', venue)
-    if (maps) {
-      await page.fill('label:has-text("Google Maps link") input', maps)
-      await page.locator('label:has-text("Venue name") input').focus()
-      await page.waitForSelector('text=Map and directions added')
-    }
-    await page.click('button:has-text("Add function")')
-    await page.waitForSelector(`.fn-card:has-text("${name}")`)
-  }
-  await shot(page, '05-functions')
-  await look(page, 'setup functions')
-  await page.click('button:has-text("Continue")')
-  await page.waitForURL(/\/setup\/link/)
+  await look(page, 'make: names')
+  await page.locator('.make-nav').getByRole('button', { name: 'Next', exact: true }).click()
+  await page.getByRole('heading', { name: 'When and where is the wedding?', level: 1 }).waitFor()
+  await page.fill('label:has-text("Date") input', '2027-05-07')
+  await page.fill('label:has-text("Time") input', '10:30')
+  await page.fill('label:has-text("Place") input', 'Guruvayur Temple Hall')
+  await page.fill(
+    'label:has-text("Google Maps link") input',
+    'https://www.google.com/maps/place/Guruvayur+Temple/@10.5946,76.0411,17z',
+  )
+  await shot(page, '05-when')
+  await look(page, 'make: when')
+  await page.locator('.make-nav').getByRole('button', { name: 'Make my page live' }).click()
+  await page.waitForURL(/\/make\/link/)
   await page.waitForSelector('text=That link is yours.')
   await shot(page, '06-link')
-  await look(page, 'setup link')
+  await look(page, 'make: link')
   await page.click('text=Use this link')
-  await page.waitForURL(/\/setup\/design/)
-  await page.waitForSelector('.design-card')
-  await shot(page, '07-design')
-  await look(page, 'setup design')
-  await page.click('text=Make my page live')
-  await page.waitForURL(/\/setup\/ready/)
+  await page.waitForURL(/\/make\/go-live/)
+  await page.getByRole('heading', { name: 'Ready to go live', level: 1 }).waitFor()
+  await shot(page, '07-go-live')
+  await look(page, 'make: go live')
+  await page.getByRole('button', { name: 'Make my page live' }).click()
+  await page.waitForURL(/\/make\/ready/)
+  step('page made: design, names, when and where, link, live')
   const url = await page.locator('.link-url').getAttribute('href')
   await shot(page, '08-ready')
   await look(page, 'ready')
@@ -311,9 +297,27 @@ try {
   if (photoLook.radius < 18 || !photoLook.note) fail(`photos: ${JSON.stringify(photoLook)}`)
   step('photo resized, uploaded and set as cover')
 
-  // ---- 1.15 My page: toggle a section, preview, publish ----
+  // ---- 1.15 My page: add a function, toggle a section, preview, publish ----
   await page.getByRole('navigation', { name: 'Your account' }).getByRole('link', { name: 'My page' }).click()
   await page.waitForSelector('.section-row')
+  // The steps start the page with its main function; more are added here, each with its own time and map.
+  await page.click('.section-link:has-text("Functions")')
+  await page.waitForSelector('.fn-card:has-text("Wedding")')
+  await page.getByRole('button', { name: 'Add a function' }).click()
+  await page.fill('dialog[open] label:has-text("Name") input', 'Haldi')
+  await page.fill('dialog[open] label:has-text("Starts") input', '09:00')
+  await page.fill('dialog[open] label:has-text("Venue name") input', 'Anjali’s home')
+  await page.fill(
+    'dialog[open] label:has-text("Google Maps link") input',
+    'https://www.google.com/maps/place/Thrissur/@10.5276,76.2144,13z',
+  )
+  await page.locator('dialog[open] label:has-text("Venue name") input').focus()
+  await page.waitForSelector('text=Map and directions added')
+  await page.click('dialog[open] button:has-text("Add function")')
+  await page.waitForSelector('.fn-card:has-text("Haldi")')
+  await shot(page, '12a-functions')
+  await page.click('button:has-text("Save")')
+  await page.waitForURL(/\/page$/)
   await page.click('[aria-label="Show Questions on my page"]')
   await page.click('.section-link:has-text("Questions")')
   await page.click('text=Add a question')
@@ -359,15 +363,18 @@ try {
   // Pages are cached at the edge; a publish reaches everyone within about a minute (KV read cache).
   const check = await context.newPage()
   let live = ''
-  for (let i = 0; i < 16 && !live.includes('Is there parking?'); i++) {
+  for (let i = 0; i < 16 && !(live.includes('Is there parking?') && live.includes('Haldi')); i++) {
     if (i) await check.waitForTimeout(5000)
     await check.goto(url)
     live = await check.content()
   }
   await check.close()
   if (!live.includes('Is there parking?')) fail('published change is not on the live page')
+  if (!live.includes('Haldi')) fail('the function added in My page is not on the live page')
+  // The Google Maps link typed on the "when and where" step reaches the live page (as given, or as its place).
+  if (!live.includes('10.5946,76.0411')) fail('the map link from the steps is not on the live page')
   if (!/\/_m\/evt_[^/]+\/med_/.test(live)) fail('cover photo is not on the live page')
-  step('section edited, previewed and published; live page updated')
+  step('function added, section edited, previewed and published; live page updated')
 
   // ---- 1.18 Share & QR ----
   await page.goto(`${APP}/share`)

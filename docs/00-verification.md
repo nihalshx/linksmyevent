@@ -53,7 +53,7 @@ Done in order from `phase-1-mvp.md` (schema approved by the owner after the firs
 | 1.9 RSVP | `POST /_rsvp` on the event host → API: Turnstile, rate limit, validation against the published page, duplicate rule, thank-you | submit the form on the Royal page |
 | 1.10 App shell | `apps/app`: React 19, Vite, React Router, TanStack Query; bottom tabs on phones, sidebar on desktop; toasts, loading and error states | `pnpm --filter @linksmyevent/app dev` |
 | 1.11 Sign-in | Google, or a 6-digit email code (Turnstile when configured) | `/signin` |
-| 1.12 Setup | occasion → names and date → functions → link name → design → "Your page is ready" with confetti and WhatsApp share; saved at every step | `/setup` |
+| 1.12 Setup | occasion → names and date → functions → link name → design → "Your page is ready" with confetti and WhatsApp share; saved at every step (replaced on 4 Dec 2026 by the design-first steps; `/setup` now forwards) | `/make` |
 | 1.13 Maps links | `POST /v1/maps/resolve`: Google hosts only, one redirect hop, never blocks saving | add a function with a Maps link |
 | 1.14 Home | link card, replies bar, remind, headcount per function, food, to-do, notes from guests | `/` |
 | 1.15 My page | drag to reorder (touch and keyboard), show/hide, a form per section, change design and colours, live preview, publish | `/page` |

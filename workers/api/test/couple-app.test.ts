@@ -32,7 +32,7 @@ beforeAll(async () => {
 })
 afterAll(() => api.dispose())
 
-describe('creating a page (setup steps 1-2)', () => {
+describe('creating a page from who and when', () => {
   it('creates a draft with a free link name and a published design', async () => {
     const res = await priya.post('/v1/events', {
       occasion: 'wedding',

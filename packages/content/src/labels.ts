@@ -23,7 +23,7 @@ export const OCCASION_LABELS: Record<Occasion, string> = {
   other: 'Something else',
 }
 
-/** The "+ Add haldi, mehendi, reception…" quick-add chips in setup. */
+/** Function ideas per occasion; a new page starts with the one named like the occasion (or the first). */
 export const FUNCTION_SUGGESTIONS: Record<Occasion, readonly string[]> = {
   wedding: [
     'Haldi',

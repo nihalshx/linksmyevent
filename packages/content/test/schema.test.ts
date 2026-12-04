@@ -84,7 +84,7 @@ describe('the year a couple married (anniversary pages)', () => {
       expect(firstIssue(year)?.message).toBe('Please check the year you married.')
   })
 
-  it('a new anniversary page keeps the year from setup', () => {
+  it('a new anniversary page keeps the year they married', () => {
     const c = defaultContent('anniversary', {
       primary: 'Joseph',
       secondary: 'Mary',

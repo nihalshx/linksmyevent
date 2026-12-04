@@ -7,7 +7,7 @@ import {
   type SectionType,
 } from './schema'
 
-/** Which design a new page starts with. The couple changes it in step 5 of setup. */
+/** Which design a new page starts with. The couple picks another on the design step or in My page. */
 export const DEFAULT_LOOK: Record<Occasion, { templateId: string; palette: string }> = {
   // The built-in Simple design until the owner's new designs arrive (docs/status.md).
   wedding: { templateId: 'starter', palette: 'light' },
@@ -69,7 +69,7 @@ export interface NewPageInput {
   timeZone?: string | undefined
 }
 
-/** A complete, valid page for a new event (functions are added in setup step 3). */
+/** A complete, valid page for a new event, with no functions yet (draftToContent adds them). */
 export function defaultContent(occasion: Occasion, input: NewPageInput): EventContent {
   const askFood = FOOD_OCCASIONS.has(occasion)
   return {
