@@ -441,7 +441,7 @@ export const site = {
       { label: 'Privacy', href: '/privacy' },
       { label: 'Terms', href: '/terms' },
     ],
-    // Only what a visitor needs (owner, 4 Dec 2026): no list of celebrations or of designs by occasion.
+    // Only what a visitor needs (owner, 4 Dec 2026): no list of designs by occasion.
     columns: [
       {
         title: 'Product',
@@ -449,6 +449,19 @@ export const site = {
           { label: 'Designs', href: '/templates' },
           { label: 'Pricing', href: '/pricing' },
           { label: 'How it works', href: '/#how' },
+        ],
+      },
+      // Kept for Google (owner, 4 Dec 2026: ranking comes first): each celebration's own page is linked from
+      // every page's footer.
+      {
+        title: 'Celebrations',
+        links: [
+          { label: 'Wedding websites', href: '/wedding-website' },
+          { label: 'Engagement invitations', href: '/engagement-invitation' },
+          { label: 'Birthday invitations', href: '/birthday-invitation-link' },
+          { label: 'Baby showers', href: '/baby-shower-invitation' },
+          { label: 'Anniversaries', href: '/anniversary-invitation' },
+          { label: 'Website or printed cards?', href: '/vs/printed-cards' },
         ],
       },
       {
