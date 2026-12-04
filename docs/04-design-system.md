@@ -43,9 +43,9 @@ Type scale: 13 / 15 / 17 / 20 / 28 / 40 / 58 / 82 px. Headings weight 500, lette
 
 All values come from `packages/ui/tokens.css` (one source for the site, the couple app and admin); `packages/ui/base.css` holds the shared pieces:
 
-Button — pills: primary (orange), dark (ink), secondary (warm grey), white, WhatsApp green, ghost, danger; 52 px tall, `btn-sm` 44 px, `btn-lg` 56 px · Input, Select, Textarea with the label above (52 px, 18 px corners) · Switch (52 × 32 track inside a 44 px tap area, green when on) · Chip / filter pill (44 px, ink when picked) · Card (white, 24 px corners; `card-warn` amber, `card-lilac`, `card-mint`) · Status pill (Coming, Waiting, Not coming, Maybe, Live, Draft) · Progress dots (setup) · Empty state · Toast (ink pill) · Sheet (bottom sheet with a grab handle on phones, dialog on computers) · Logo (the hand-drawn "me" mark plus the Fraunces wordmark as one SVG, `Logo({ size, label })`).
+Button — pills: primary (orange), dark (ink), secondary (warm grey), white, WhatsApp green, ghost, danger; 52 px tall, `btn-sm` 44 px, `btn-lg` 56 px · Input, Select, Textarea with the label above (52 px, 18 px corners) · Switch (52 × 32 track inside a 44 px tap area, green when on) · Chip / filter pill (44 px, ink when picked) · Card (white, 24 px corners; `card-warn` amber, `card-lilac`, `card-mint`) · Status pill (Coming, Waiting, Not coming, Maybe, Live, Draft) · Empty state · Toast (ink pill) · Sheet (bottom sheet with a grab handle on phones, dialog on computers) · Logo (the hand-drawn "me" mark plus the Fraunces wordmark as one SVG, `Logo({ size, label })`).
 
-App-only pieces (`apps/app`, the account at `/account`): the website's header (logo with the drawn name, the website's links on computers, the account's initial, a menu on phones), the account bar (six tab pills; on computers also the page's badge and "View my page") and the website's footer · Sign-in frame with the dotted hand and two real phones (computers only download the phone picture) · Home link card, reply tiles, reminder card, function rows, "Finish your page" list · Guest rows with soft initials and the floating "Add guest" · Section rows (drag, tinted tile with a count, status, switch) · Three-column editor on computers (sections, form, live preview).
+App-only pieces (`apps/app`, the account at `/account`): the website's header (logo with the drawn name, the website's links on computers, the account's initial, a menu on phones), the account bar (six tab pills; on computers also the page's badge and "View my page") and the website's footer · Sign-in frame with the dotted hand and two real phones (computers only download the phone picture) · Home link card, reply tiles, reminder card, function rows, "Finish your page" list · Guest rows with soft initials and the floating "Add guest" · Section rows (drag, tinted tile with a count, status, switch) · Three-column editor on computers (sections, form, live preview) · The steps for making a page (`.make-*`: the step list with dots on wide computers, "Step 1 of 3" above one card per step, Back and Next).
 
 Motion in the app UI (not templates): fade-and-rise on screen load, the hand and phones floating on sign-in, the logo drawing itself on "Your page is ready", confetti. Always off with reduced motion.
 
@@ -99,13 +99,10 @@ with the home page under 512 KB.
 | --- | --- |
 | Sign in (Google, email code) | Built (new look) |
 | Email code entry | Built (new look) |
-| Make a page without an account (`/make`: what, names, functions, when and where, design, colours; the real page beside it on computers, "See my page" on phones; boards MakePage, MakePagePhone) | Built (2 Dec 2026) |
-| After sign-in: choose your link, ready to go live (the plan choice for a locked Plus design) | Built (2 Dec 2026) |
-| Choose your link name | Built (setup and try first) |
-| What are you celebrating? | Built (new look) |
-| Names + functions (with Google Maps link field) | Designed |
-| Pick a design | Designed |
-| Your page is ready (confetti, share) | Built (new look) |
+| Make a page, signed in or not (`/make`, design first, owner 4 Dec 2026; boards MakePage, MakePagePhone): **Design** ("Pick a design": what it's for as chips, the designs with their names on them, colours), **Names** ("Whose wedding is it?": first name, second name for two people; for an anniversary also "Which year did you marry? (optional)", with "Please check the year you married." or "The year you married can’t be after the celebration."), **When** (date, time, place, Google Maps link). The real page beside it on computers, "See my page" on phones. "Use it" on a design's page (`/make?design=`, or an older `/signup?design=` link kept through sign-in) starts on Names. Functions are not asked: the page starts with the main one, and more are added in My page → Functions | Built (2 Dec 2026; design first 4 Dec 2026) |
+| After sign-in: "Choose your link" (`/make/link`), "Ready to go live" (`/make/go-live`; the plan choice for a locked premium design), then "Your page is ready" (`/make/ready`: confetti, the link to copy, Share on WhatsApp, See my page, Go to Home, a quick feedback card) | Built (new look) |
+| Change my link name (More → Change my link name, `/more/link`): the same live check and suggestions; on a live page it first says the old link stops working | Built (4 Dec 2026) |
+| The old step-by-step setup (`/setup`: what, names, functions, link, design; board AppSetup) | Retired 4 Dec 2026: `/setup/ready` opens `/make/ready`, `/setup/link` opens `/more/link`, every other `/setup` address opens Home, which sends someone without a page to `/make` |
 | Home (link, replies, remind, to-do) | Built (phone + computer) |
 | Guests (filters, search, status, groups) | Built (phone + computer); Add many and Download in the header (30 Nov 2026) |
 | Add / edit guest | Built (sheet, with a group) |
@@ -114,7 +111,7 @@ with the home page under 512 KB.
 | Your pages (switch between pages: pill on phones, the badge in the account bar on computers; only with 2+ pages) | Built (30 Nov 2026) |
 | My page (sections list, toggles, design) | Built (phone + three-column computer editor) |
 | Edit a section (form per section type) | Designed for Cover; others follow the same pattern |
-| Functions list + add/edit function | Partly designed (in setup) |
+| Functions list + add/edit function (My page → Functions; each with its own time, place and Google Maps link) | Built |
 | Photos (boards AppPhotos, AppPhotosDesk): "Your design, {name}, has room for {n} photos.", one tile per spot (Cover, Story, Gallery 1…), "{n} of {m} photos added", "Write your story first", and "{n} photos are kept, not shown. They come back if you pick a design with more room." Design cards say "{n} photos" | Built (3 Dec 2026) |
 | Free's days on Home (board FreeEnding): "Open to guests for {n} more days", "Keep it open: choose Plus", "What guests will see", "We email you 5 days and 1 day before."; paused: "Your page is paused for guests", "Open it again: choose Plus"; guests see "This invitation is paused" (board GuestPaused) | Built (3 Dec 2026) |
 | Built for you (boards BuiltForYou, BuiltForYouPhone; More → Built for you, `/more/built-for-you`, open before the first page): the three steps, "Send us your details" (occasion, names, main date, functions as text, a few lines, design or "Choose for us"), "Send to our team" (paying joins in Part 9); then "Thank you. We have your details." with "Add your photos" and "Change what we sent"; "Your page is ready to check" with "Look at my page" and "Ask for changes" | Built (3 Dec 2026) |

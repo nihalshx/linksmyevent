@@ -297,11 +297,21 @@ the payment section make last"). Ten parts, in order:
      - **Designs are "Premium", not "Plus" (owner, 4 Dec 2026):** a paid design is called a premium design on
        the website, in the account and in the API's messages. The plans are still Free, Plus and Pro.
      All four checked on staging with a new test page (`nila-arun`).
-       Still to do: `e2e/couple-flow.mjs`, `anniversary-setup.mjs`, `guest-import.mjs` and `plus-lock.mjs` make
-       their page through the old screens at `/account/setup`, which people no longer reach; move them to the
-       new steps, then remove those screens (the link and "ready" screens stay). `docs/04-design-system.md` and
-       the canvas still show the old six steps.
        Not checked (needs a person): the owner's own Google sign-in after the cookie fix, and the admin panel.
+     - **The old setup screens are gone (4 Dec 2026, local only, not deployed):** the four e2e scripts that
+       still made their page at `/account/setup` (`couple-flow`, `anniversary-setup`, `guest-import`,
+       `plus-lock`) now use the design-first steps, and `routes/setup/Setup.tsx` is deleted. What the new
+       steps lacked and now have: an anniversary's "Which year did you marry? (optional)" on Names, with the
+       same rule and words as the page (`marriedYear` in the draft schema, `packages/content/src/make-draft.ts`);
+       an older "Use it" link (`/signup?design=`) keeping its design through sign-in into `/make`. Moved:
+       "Your page is ready" to `/make/ready`, and More → Change my link name to its own screen at `/more/link`
+       (the same link form), which now says a live page's old link stops working. Every `/setup` address goes
+       on (`apps/app/src/lib/moved.ts`): ready and link to their new places, the rest to Home (with `?open=`
+       for the page), which sends someone without a page to `/make`. Fixed on the way: the link form saved
+       the old name when "Use this link" was tapped before the new name's check came back. Not brought back
+       on purpose: the blessings line and the city (both in My page → Cover), and functions at the start (My
+       page → Functions). The account has unit tests now (`pnpm --filter @linksmyevent/app test`). The canvas
+       copy (`docs/design/canvas/AppSetup.dc.html`) still shows the old steps; it stays as the approved board.
    - E. Plans and payments (Part 9; needs real prices, Razorpay KYC and GSTIN).
      Step 1 is done (3 Dec 2026, plan `2026-12-03-plan-limits.md`): one table of limits
      (`packages/content/src/limits.ts`), one helper every API route asks (`workers/api/src/entitlements.ts`),

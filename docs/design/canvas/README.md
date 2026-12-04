@@ -10,7 +10,7 @@ sheet, the sign-in email and code steps) work.
 | Board | Screen |
 | --- | --- |
 | `SignIn.dc.html`, `SignInMobile.dc.html` | Sign in and sign up (computer, phone) |
-| `AppSetup.dc.html` | Setup, 5 steps (tap Next) |
+| `AppSetup.dc.html` | Setup, 5 steps (tap Next). Retired in the app on 4 Dec 2026: making a page is design first at `/make` (boards MakePage, MakePagePhone) |
 | `AppHome.dc.html`, `AppHomeDesktop.dc.html` | Home (phone, computer) |
 | `AppGuests.dc.html` | Guests and the add-guest sheet |
 | `AppMyPage.dc.html`, `AppEditorDesktop.dc.html` | My page (phone), section editor (computer) |
