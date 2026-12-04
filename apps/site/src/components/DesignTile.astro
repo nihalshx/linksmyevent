@@ -1,7 +1,8 @@
 ---
 /**
  * A design's card (boards SaasHome2 and DesignsGallery, round 3), the same on the home page, the gallery and a
- * design's page: the phone with its opening screen (Céleste loops its envelope), the flat card beside it, a New
+ * design's page: the phone with its opening screen (Céleste loops its envelope) lying on soft paper in a hint of
+ * the design's colour, the design's page beside it at the same size (scripts/design-shots.mjs; it glides up on hover), a New
  * badge, a heart remembered in this browser (scripts/hearts.ts), the name with a quiet "Plus" tag, one line and
  * what the design shows. The whole card opens the design's page.
  */
@@ -47,10 +48,15 @@ const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 1
           <TemplateCover id={t.cover} loopOpening sizes="140px" />
         </RealPhone>
       </span>
-      <span class="flat" aria-hidden="true">
-        <span class="flat-in">
-          <TemplateCover id={t.cover} sizes="140px" />
-        </span>
+      <span class="sheet" aria-hidden="true">
+        <img
+          src={`/designs/${t.cover}-page.webp`}
+          alt=""
+          width="300"
+          height="1832"
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+        />
       </span>
     </span>
     <span class="title">
@@ -79,7 +85,7 @@ const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 1
     width: 44px;
     height: 44px;
     border: 0;
-    border-radius: 50%;
+    border-radius: 14px;
     background: rgba(255, 255, 255, 0.94);
     display: flex;
     align-items: center;
@@ -97,15 +103,21 @@ const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 1
     color: var(--ink);
     text-decoration: none;
   }
+  /* A soft paper table in a hint of the design's colour; the phone and its page lie on it side by side. */
   .stage {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    height: clamp(320px, 30vw, 360px);
-    border-radius: 28px;
-    background: var(--tint);
+    gap: 16px;
+    padding-top: 44px;
+    aspect-ratio: 1 / 1.1;
+    border-radius: 26px;
+    background:
+      radial-gradient(120% 90% at 30% 10%, rgba(255, 255, 255, 0.75), transparent 62%),
+      color-mix(in srgb, var(--tint) 42%, #ece4d8);
     overflow: hidden;
+    --phone-w: 124;
   }
   .tag {
     display: inline-flex;
@@ -131,23 +143,26 @@ const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 1
   .ph {
     position: relative;
     z-index: 1;
-    margin-right: 18px;
+    margin-top: 12px;
+    filter: drop-shadow(0 18px 16px rgba(60, 40, 25, 0.22));
   }
-  .flat {
+  .sheet {
+    flex: none;
     display: block;
-    width: 104px;
-    padding: 8px;
-    border-radius: 10px;
-    background: var(--white);
-    box-shadow: 0 16px 30px rgba(35, 24, 21, 0.16);
-    transform: translateY(16px);
-  }
-  .flat-in {
-    position: relative;
-    display: block;
+    width: 114px;
     aspect-ratio: 393 / 852;
+    margin-top: -12px;
+    border-radius: 16px;
+    background: var(--white);
+    box-shadow:
+      0 1px 2px rgba(60, 40, 25, 0.1),
+      0 18px 28px rgba(60, 40, 25, 0.2);
     overflow: hidden;
-    border-radius: 6px;
+  }
+  .sheet img {
+    display: block;
+    width: 100%;
+    height: auto;
   }
   .title {
     display: flex;
@@ -179,8 +194,17 @@ const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 1
     .stage :global(.phone) {
       transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
+    .sheet img {
+      transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
     .link:hover .stage :global(.phone) {
-      transform: translateY(-8px) rotate(-1.5deg);
+      transform: translateY(-6px);
+    }
+    /* The long page glides up, as if a guest scrolled it. */
+    .link:hover .sheet img {
+      transform: translateY(-62%);
+      transition-duration: 5s;
+      transition-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
     }
   }
 </style>

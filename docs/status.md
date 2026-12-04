@@ -49,7 +49,9 @@ as `apps/site/public/designs/<id>.webp`, run `pnpm --filter @linksmyevent/site c
 it from `apps/site/src/components/covers/<id>.html` with the same `srcset` as the others (registered in
 `TemplateCover.astro`; an opening drawing goes in `covers/<id>-opening.html`), regenerate the sharing pictures
 (`node scripts/make-images.cjs` in `apps/site`), and update the `gallery` and `strip` checks' list of real
-designs in `apps/site/scripts/check-ui.mjs`.
+designs in `apps/site/scripts/check-ui.mjs`. Also take its page pictures for the cards and the strip (long page,
+countdown, functions, replies; 300 px wide) from a site that serves its demo:
+`node scripts/design-shots.mjs https://linksmyevent.com <design id>:<cover name>` in `apps/site`.
 
 ## Now, in this order (the owner finished templates on 29 Nov 2026)
 
@@ -248,6 +250,15 @@ the payment section make last"). Ten parts, in order:
        or not (`apps/app/src/lib/draft.ts`, `routes/make/steps.tsx`). The kind of celebration and the colours
        are chosen on the design step; nothing asks for functions at the start (the page begins with the main
        one). New signed-in people and "Make another page" open `/account/make`.
+     - **"Use it" goes straight to names (owner, 4 Dec 2026):** arriving at `/account/make?design=<id>` from a
+       design's page skips the design step (`routes/make/Make.tsx`). The gaps in the home page's "what your
+       page includes" list on computers are closed (`home/Includes.astro`).
+     - **Designs shown better (owner, 4 Dec 2026, from the owner's reference pictures):** a design's card is the
+       phone and the design's page lying side by side on soft paper in a hint of the design's colour (the page
+       glides up on hover). The strip is a real sideways scroller of tall rounded covers at two heights (each
+       design's phone, countdown, functions and replies): it keeps moving by itself, and a finger swipes it or
+       a mouse drags it (`scripts/drift.ts`); each cover opens the design's page. Pictures come from
+       `scripts/design-shots.mjs`.
      All four checked on staging with a new test page (`nila-arun`).
      Still to do: `e2e/couple-flow.mjs`, `anniversary-setup.mjs`, `guest-import.mjs` and `plus-lock.mjs` make
      their page through the old screens at `/account/setup`, which people no longer reach; move them to the

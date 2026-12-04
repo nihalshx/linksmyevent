@@ -597,12 +597,17 @@ check('strip', async () => {
     if (!ids.length) fail('strip', 'no design covers in the strip')
     const fake = ids.filter((id) => !(id in REAL_DESIGNS))
     if (fake.length) fail('strip', `the strip shows designs that don't exist: ${fake.join(', ')}`)
-    const anim = await page
-      .locator('[data-strip] [data-drift]')
-      .evaluate((el) => getComputedStyle(el).animationName)
-      .catch(() => '')
-    if (reduced && anim !== 'none') fail('strip', 'the strip drifts with reduced motion')
-    if (!reduced && (anim === 'none' || !anim)) fail('strip', 'the strip does not drift')
+    // The row moves by itself (not with reduced motion) and is a real sideways scroller a finger can swipe.
+    const view = page.locator('[data-strip] [data-drift-view]')
+    await view.scrollIntoViewIfNeeded()
+    await page.waitForTimeout(400)
+    const before = await view.evaluate((el) => el.scrollLeft)
+    await page.waitForTimeout(700)
+    const after = await view.evaluate((el) => el.scrollLeft)
+    if (reduced && after !== before) fail('strip', 'the strip moves with reduced motion')
+    if (!reduced && after <= before) fail('strip', 'the strip does not move by itself')
+    const swipe = await view.evaluate((el) => getComputedStyle(el).overflowX)
+    if (swipe !== 'auto' && swipe !== 'scroll') fail('strip', 'the strip cannot be swiped sideways')
     await ctx.close()
   }
 })
