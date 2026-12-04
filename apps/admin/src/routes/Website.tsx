@@ -105,7 +105,7 @@ export default function Website() {
             nothing here can break the page or slow it down.
           </p>
         </div>
-        <div className="row">
+        <div className="row-wrap page-head-acts">
           <span className="muted small" role="status">
             {SAVE_WORDS[draft.state]}
           </span>

@@ -1,9 +1,14 @@
 ---
-/** Wedding website or printed cards? (board WebCompare; build roadmap Part 7). An honest comparison, built ahead of time. */
+/** Wedding website or printed cards? (board WebCompare; build roadmap Part 7). An honest comparison. */
 import { COMPARE } from '../../content/landing'
 import { site } from '../../content/site'
 import Base from '../../layouts/Base.astro'
+import { livePage } from '../../lib/live'
 import { breadcrumbs, organization } from '../../lib/schema-org'
+
+// Rendered on request, so it wears admin's logo, top line and offer.
+export const prerender = false
+const live = await livePage(Astro)
 
 const crumbs = [
   { name: 'Ideas', path: '/ideas' },
@@ -11,7 +16,12 @@ const crumbs = [
 ]
 ---
 
-<Base title={COMPARE.title} description={COMPARE.description} jsonLd={[organization(), breadcrumbs(crumbs)]}>
+<Base
+  {...live}
+  title={COMPARE.title}
+  description={COMPARE.description}
+  jsonLd={[organization(), breadcrumbs(crumbs)]}
+>
   <section class="container intro">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a href="/ideas">Ideas</a> / <span aria-current="page">Website or printed cards</span>

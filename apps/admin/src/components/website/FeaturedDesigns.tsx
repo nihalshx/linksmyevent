@@ -25,7 +25,7 @@ export function FeaturedDesigns({
     next.splice(to, 0, next.splice(from, 1)[0]!)
     onChange(next)
   }
-  const tier = (id: string) => (byId.get(id)?.tier === 'premium' ? 'Plus' : 'Free')
+  const tier = (id: string) => (byId.get(id)?.tier === 'premium' ? 'Premium' : 'Free')
 
   return (
     <section className="panel stack" aria-labelledby="featured-h">
@@ -97,7 +97,7 @@ export function FeaturedDesigns({
               />
               <span>
                 <strong>{t.name}</strong>
-                <span className="muted small"> {t.tier === 'premium' ? 'Plus' : 'Free'}</span>
+                <span className="muted small"> {t.tier === 'premium' ? 'Premium' : 'Free'}</span>
               </span>
             </label>
           </li>

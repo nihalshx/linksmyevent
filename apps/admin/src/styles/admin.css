@@ -213,9 +213,35 @@ q {
 /* ---------- page head ---------- */
 .page-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
+}
+.page-head > div:first-child {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.page-head-acts {
+  align-items: center;
+}
+/* Two fields side by side on a computer, one under the other on a phone. */
+.field-pair {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+}
+.field-pair > * {
+  min-width: 0;
+}
+.field-pair input {
+  max-width: 100%;
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  .field-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .page-head h1 {
   font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem);

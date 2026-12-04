@@ -86,7 +86,7 @@ export function TopLine({
         value={value.text}
         onChange={(e) => onChange({ ...value, text: e.target.value })}
       />
-      <div className="row">
+      <div className="field-pair">
         <TextField
           label="Link"
           placeholder="/templates"
@@ -110,7 +110,7 @@ export function TopLine({
           onChange={(e) => onChange({ ...value, linkText: e.target.value })}
         />
       </div>
-      <div className="row">
+      <div className="field-pair">
         <TextField
           label="Starts (India time)"
           type="datetime-local"
@@ -128,7 +128,7 @@ export function TopLine({
         />
       </div>
       {(start || end) && (
-        <div className="row">
+        <div className="row-wrap">
           {start && (
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setDates('', end)}>
               Remove the start

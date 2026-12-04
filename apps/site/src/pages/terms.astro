@@ -1,6 +1,9 @@
 ---
 import { site } from '../content/site'
 import Legal from '../layouts/Legal.astro'
+
+// Rendered on request, so it wears admin's logo, top line and offer.
+export const prerender = false
 ---
 
 <Legal

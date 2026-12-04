@@ -9,11 +9,17 @@ import { templates } from '../../content/templates'
 import Base from '../../layouts/Base.astro'
 import { breadcrumbs, faqPage, organization } from '../../lib/schema-org'
 
-export function getStaticPaths() {
-  return CITY_PAGES.map((c) => ({ params: { city: c.slug }, props: { page: c } }))
-}
+import { env } from 'cloudflare:workers'
+import { livePage } from '../../lib/live'
+import { notFoundResponse } from '../../lib/not-found'
 
-const { page: c } = Astro.props as { page: CityPage }
+// Rendered on request, so it wears admin's logo, top line and offer.
+export const prerender = false
+
+const found = CITY_PAGES.find((x) => x.slug === Astro.params.city)
+if (!found) return notFoundResponse(env.ASSETS as Parameters<typeof notFoundResponse>[0], Astro.url)
+const c: CityPage = found
+const live = await livePage(Astro)
 const designs = templates.filter((t) => t.occasions.includes('wedding'))
 const crumbs = [
   { name: 'Celebrations', path: '/#celebrations' },
@@ -24,6 +30,7 @@ const others = CITY_PAGES.filter((x) => x.slug !== c.slug)
 ---
 
 <Base
+  {...live}
   title={c.title}
   description={c.description}
   preloadAccent

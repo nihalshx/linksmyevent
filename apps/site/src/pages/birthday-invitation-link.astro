@@ -2,6 +2,9 @@
 import OccasionPage from '../components/OccasionPage.astro'
 import { OCCASION_PAGES } from '../content/landing'
 
+// Rendered on request, so it wears admin's logo, top line and offer.
+export const prerender = false
+
 const page = OCCASION_PAGES.find((p) => p.path === '/birthday-invitation-link')!
 ---
 

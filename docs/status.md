@@ -70,10 +70,10 @@ saved in the draft and published like the rest. No database migration (settings 
   the chosen file (an SVG too) into a WebP logo (at most 800 × 240 px, 100 KB) or a 192 px PNG icon (60 KB); the
   API checks the file's first bytes, reads its real size from the file and serves media with `nosniff`. The
   header and footer draw the logo with its width and height set (no jump), named "Linksmyevent".
-  **Only pages rendered on request wear them** (home, pricing, designs and each design, reviews, our story,
-  ideas, contact). Pages built ahead of time (the occasion pages, city pages, invitation guide, privacy, terms,
-  printed cards, 404) keep the drawn logo and icon and show no line, because the Worker never runs for them. The
-  couple's account and emails also keep the drawn logo. Changing that is a choice for the owner.
+  **Every website page wears them** (4 Dec 2026): the occasion pages, city pages, invitation guide, privacy,
+  terms and printed cards now render on request too (`livePage` in `apps/site/src/lib/live.ts`), and are listed
+  in the sitemap by `astro.config.mjs`. Only the 404 page is still built ahead of time and keeps the drawn logo.
+  The couple's account and emails also keep the drawn logo. Changing that is a choice for the owner.
 - **Designs on the home page** (tab "Designs and top line"): tick and order with up/down buttons; see above.
 - **Line at the top of the website** (same tab): `announcement` with a switch, words, a link (a page on the
   website or https only) and an optional start and end, typed in India time and stored in UTC. The website checks

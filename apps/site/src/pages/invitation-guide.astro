@@ -1,6 +1,6 @@
 ---
 /**
- * The invitation guide (board WebGuide; build roadmap Part 7). Built ahead of time. "Save as PDF" opens the
+ * The invitation guide (board WebGuide; build roadmap Part 7). "Save as PDF" opens the
  * browser's print menu; the print styles leave out the header, footer and buttons. The only script (well under
  * 1 KB) runs that button and the Copy buttons.
  */
@@ -10,7 +10,12 @@ import { GUIDE } from '../content/guide'
 import { site } from '../content/site'
 import { templates } from '../content/templates'
 import Base from '../layouts/Base.astro'
+import { livePage } from '../lib/live'
 import { breadcrumbs, organization } from '../lib/schema-org'
+
+// Rendered on request, so it wears admin's logo, top line and offer.
+export const prerender = false
+const live = await livePage(Astro)
 
 const toc = [
   ['checklist', 'Details checklist'],
@@ -22,6 +27,7 @@ const toc = [
 ---
 
 <Base
+  {...live}
   footer="full"
   title={GUIDE.seoTitle}
   description={GUIDE.description}

@@ -4,6 +4,7 @@ import type { OccasionPage } from '../content/landing'
 import { CITY_PAGES } from '../content/landing'
 import { templates } from '../content/templates'
 import Base from '../layouts/Base.astro'
+import { livePage } from '../lib/live'
 import { breadcrumbs, faqPage, organization } from '../lib/schema-org'
 import Landing from './Landing.astro'
 
@@ -17,9 +18,11 @@ const crumbs = [
   { name: p.name, path: p.path },
 ]
 const word = p.name.toLowerCase()
+const live = await livePage(Astro)
 ---
 
 <Base
+  {...live}
   title={p.title}
   description={p.description}
   preloadAccent
