@@ -1,0 +1,72 @@
+---
+import { site } from '../content/site'
+import Legal from '../layouts/Legal.astro'
+
+/**
+ * Refund policy (plan 2026-12-03-payments, Task 9). A DRAFT: the days and the cases below were written to match
+ * what the product does (a refund is always the whole payment and ends the plan at once), not given by the
+ * owner. The owner and a lawyer must read it before live payments are turned on (docs/status.md).
+ */
+---
+
+<Legal
+  title="Refund policy | Linksmyevent"
+  description="When Linksmyevent gives your money back, how to ask, and how long it takes. Written in plain words."
+  heading="Refund policy"
+  updated="4 December 2026"
+>
+  <p>
+    The Free plan costs nothing, so there is nothing to refund. This page is about the paid plans (Plus and
+    Pro) and “Built for you”. Payments are taken by Razorpay, a payment company.
+  </p>
+
+  <h2>When we give your money back</h2>
+  <ul>
+    <li>
+      <strong>You were charged by mistake:</strong> charged twice, charged a wrong amount, or you paid and the
+      plan did not start. We refund it in full, whenever you tell us.
+    </li>
+    <li>
+      <strong>You changed your mind:</strong> write to us within 7 days of paying for a plan and we refund
+      that payment in full.
+    </li>
+    <li>
+      <strong>Built for you:</strong> we refund it in full if you ask before our team has started building
+      your page. Once we have sent you the page to check, we keep making your changes until it is right, but
+      we don’t refund it.
+    </li>
+  </ul>
+
+  <h2>What a refund does</h2>
+  <p>
+    A refund is always the whole payment, never a part of it. When we refund the payment for the plan you have
+    now, the plan ends at once and your account goes back to Free. Your page stays online as a memory; nothing
+    is deleted.
+  </p>
+
+  <h2>Monthly plans</h2>
+  <p>
+    You can stop a monthly plan at any time in your account: open More, then Plan and billing, and press “Stop
+    auto-renew”. You are not charged again, and the plan runs to the end of the month you already paid for.
+    Months already paid are not refunded after the 7 days above.
+  </p>
+
+  <h2>How to ask</h2>
+  <p>
+    Write to <a href={`mailto:${site.brand.email}`}>{site.brand.email}</a> from the email address of your
+    account, with the receipt number if you have it (it is on the receipt in More, then Plan and billing). A
+    real person replies within 2 working days.
+  </p>
+
+  <h2>How the money comes back</h2>
+  <p>
+    The money goes back the same way you paid, through Razorpay. It usually reaches you in 5 to 7 working
+    days; the exact time depends on your bank. We can’t send a refund to a different card, account or UPI ID.
+  </p>
+
+  <h2>Gifts and guests</h2>
+  <p>
+    We never take money from guests and never put payment links on event pages, so there are no guest payments
+    to refund.
+  </p>
+</Legal>

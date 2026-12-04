@@ -152,7 +152,7 @@ export function defaultSiteSettings(): SiteSettings {
       pricing: {
         title: 'Pricing: start free, upgrade any time | Linksmyevent',
         description:
-          'Start free with one page. Paid plans add every design, unlimited replies, your own domain and helpers. Pay by UPI, card or net banking.',
+          'Start free with one page. Paid plans add every design, unlimited replies, your own domain and helpers. No card needed to start.',
       },
       templates: {
         title: 'Wedding and event website designs | Linksmyevent',

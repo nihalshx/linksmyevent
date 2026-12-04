@@ -51,7 +51,10 @@ export function exportView(row: Row, now: Date) {
 /** The person types the word, so a stray tap never deletes an account. */
 const DeleteSchema = z.object({ confirm: z.string().trim().toLowerCase().pipe(z.literal('delete')) })
 
-export function registerDataRoutes(app: Hono<AppEnv>, deps: { fetch: typeof fetch; sendEmail: SendEmail }) {
+export function registerDataRoutes(
+  app: Hono<AppEnv>,
+  deps: { fetch: typeof fetch; sendEmail: SendEmail; billingFetch?: typeof fetch },
+) {
   app.post('/v1/me/exports', async (c) => {
     const db = createDb(c.env.DB)
     const user = c.get('user')

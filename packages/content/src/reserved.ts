@@ -29,6 +29,7 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   'privacy',
   'terms',
   'refund-policy',
+  'refunds',
   'legal',
   'careers',
   'press',

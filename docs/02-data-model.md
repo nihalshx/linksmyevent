@@ -131,9 +131,14 @@ When a couple saves `mapsUrl`, the API:
 | Table | Columns |
 | --- | --- |
 | `plans` | id (`free`/`plus`/`pro`; Business dropped by the owner, 30 Nov 2026), name, limits (Free takes 50 replies, `FREE_REPLY_LIMIT` in `packages/content/src/limits.ts`; JSON: maxLiveEvents, maxFunctions, maxRsvps, storageMb, coEditors, premiumTemplates, customDomain, badge, password, languages) |
-| `subscriptions` | id, workspaceId, planId, period (`yearly`/`monthly`), status (`trialing`/`active`/`past_due`/`cancelled`/`expired`), razorpaySubscriptionId or razorpayOrderId, currentPeriodEnd, cancelAt, createdAt |
-| `payments` | id, workspaceId, razorpayPaymentId, amountPaise, gstPaise, status, invoiceNumber, invoiceR2Key, createdAt |
-| `coupons` (phase 3) | code, percentOff / amountOffPaise, maxUses, usedCount, expiresAt |
+| `billing_subscriptions` (built 4 Dec 2026, migration `0024_payments`) | One row per account: id, workspaceId (unique; deleted with the workspace), plan (`plus`/`pro`), period, status, razorpaySubscriptionId (monthly auto-renew only), currentPeriodEnd, cancelAtEnd, graceUntil (7 days after a failed monthly payment), reminded (0/14/3), albumDeleteAt and albumWarned (a Pro album after the plan ended: kept 90 days) |
+| `billing_payments` | One row per payment, from the moment the couple taps Pay: id, workspaceId and userId (both cleared, not the row, when the account is deleted: receipts are kept 8 years), kind (`plan`/`build`), plan, period, buildRequestId, amountPaise (worked out on the server), listPaise, couponId, offerId, creditPaise, status (`created`/`paid`/`refunded`/`failed`), razorpayOrderId, razorpaySubscriptionId, razorpayPaymentId, razorpayRefundId, invoiceNumber (unique, numbered within the financial year), invoice (JSON copy made at payment time: number, date, buyer name and email, line, amount, seller), paidAt, createdAt. **Never** a card number, UPI id, bank name or any part of a Razorpay body. No GST column: the owner is not registered (3 Dec 2026), so it is a plain receipt. A `created` row that has a razorpayPaymentId is what admin shows as "Needs a look". |
+| `coupons` | id, code (capital letters, unique), pct or offPaise, plans (JSON: which yearly plans and/or Built for you), startsAt, endsAt, maxUses, used, endedAt, createdBy, createdAt |
+| `coupon_uses` | couponId, workspaceId, paymentId (one account uses a code once) |
+| `webhook_events` | id (Razorpay's event id), type, receivedAt, done. Never the body. Old rows are pruned by the daily job. |
+| `invoice_counters` | year (financial year, April to March, India time), next |
+
+Also for billing: `workspaces.plan_id` and `paid_until` (what every limit reads, through `workers/api/src/entitlements.ts`), `events.offline_by_plan` (a page taken offline because the plan ended; a new plan brings it back), `domains.paused_by_plan`, `build_requests.paid_at`. The switch `payments_on` (table `feature_flags`, off by default) hides all of it.
 
 ### Admin and safety
 | Table | Columns |

@@ -278,10 +278,20 @@ the payment section make last"). Ten parts, in order:
      password page (Plus and Pro). The beta switch still lifts them all. The payments plan is written
      (`docs/superpowers/plans/2026-12-03-payments.md`, 3 Dec 2026): it waits for the owner to read its
      "Calls made" list, and its real-payment steps need Linksmyevent's own Razorpay test keys.
-     **Paused by the owner (3 Dec 2026):** payments wait until the owner has confirmed things on their side
-     (the Razorpay account is being moved from another shop's website to linksmyevent.com and is under review).
-     Do not build payment steps 2 to 10 until the owner says so; everything else goes on. `payments_on` does
-     not exist yet and `beta_unlimited` stays on, so nothing is limited or charged.
+     **Built, hidden and never tried with real money (4 Dec 2026; payments plan Tasks 2 to 9):** the switch
+     `payments_on` (off), yearly and monthly plans, Built for you payment, receipts, coupons, the daily job that
+     ends plans, admin Payments and Coupons, payments in "Your data". Razorpay was a pretend one in every test:
+     there are no keys yet, and Razorpay's own documentation could not be opened from the build session
+     (`docs/00-verification.md` lists what was and was not checked). With `payments_on` off nothing is charged
+     and the account behaves as before. What is left is Task 10, with the owner: `docs/07-launch.md` section N.
+     **Must be read by the owner and a lawyer before live payments:** the refund policy page
+     (`apps/site/src/pages/refunds.astro`). It is a DRAFT. Its numbers were written to fit what the product
+     does, not given by the owner: 7 days to change your mind, no refund of Built for you once the page was
+     sent to check, a reply in 2 working days, money back in 5 to 7 working days. Also new words in the terms
+     ("Plans and payments") and the privacy policy (Razorpay named; receipts kept 8 years).
+     The pricing page's words about paying were made true with payments on or off (no "pay by UPI, card or net
+     banking", no GST invoice: a plain receipt). When payments are open the owner may want the ways to pay
+     named again; that is a word change in `apps/site/src/content/site.ts`.
    - F. Legal, real words and numbers, production launch.
      **Security review, 3 Dec 2026:** nothing serious found. Fixed the same day: a taken-down page could be put
      back through unpublish; design files could run script on the website's address; failed database queries put
@@ -293,7 +303,9 @@ the payment section make last"). Ten parts, in order:
      used it; the website reaches the account's Worker directly) and the leftover `_domainconnect` record from the
      old registrar. To remove at launch, with the production deploy: `app.linksmyevent.com` (today it shows the
      coming-soon page; removed now it would fall to the old page server) and the coming-soon Worker and its routes.
-9. Plans and payments (the last building part; `beta_unlimited` keeps everything open until then).
+9. Plans and payments (the last building part; `beta_unlimited` keeps everything open until then). Steps 1 to 4
+   are built (4 Dec 2026) and hidden behind `payments_on`; step 5, paying for real once on staging, needs the
+   owner's Razorpay test keys (`docs/07-launch.md` section N).
 10. Launch readiness; then the owner merges to staging and production.
 
 Each part's step plan is written when it starts. Phase 4 (`docs/phase-4-scale.md`) comes after launch.
@@ -317,6 +329,8 @@ and "Coming soon". Remove it at launch (`docs/07-launch.md`, "Coming-soon page o
 - The Resend plan: emails about replies add one summary a day per live page with replies (Part 8); the free plan's
   100 a day may be too few (`docs/07-launch.md` M).
 - Licence for the phone photos used on the website.
+- Razorpay test keys for staging, and everything in `docs/07-launch.md` section N. Read the draft refund policy
+  (`/refunds`) and say what the real rules are.
 - Razorpay KYC on Linksmyevent's own account; lawyer review of the legal pages. The owner has no GST
   registration (3 Dec 2026): couples get a plain receipt and no GST is shown or charged.
 - The sign-up hand pattern choice (canvas board "Sign-up hand: pick a pattern").

@@ -2,6 +2,7 @@ import { errorMessage, Icon, type IconName, Sheet } from '@linksmyevent/ui'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { api, API_URL } from '../lib/api'
+import { usePaymentsOn } from '../lib/billing'
 import { useEvents, useMe } from '../lib/queries'
 import { SITE_URL } from '../lib/site'
 
@@ -115,6 +116,7 @@ function Delete() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const wordId = useId()
+  const paymentsOn = usePaymentsOn()
   // Helpers share the account's pages: ask once the dialog opens.
   const helpers = useQuery({
     queryKey: ['helpers', owned[0]?.id],
@@ -168,6 +170,13 @@ function Delete() {
             undone.
           </p>
           {Boolean(helpers.data) && <p className="data-warn">Your helpers lose these pages too.</p>}
+          {paymentsOn && (
+            <p className="muted small">
+              If you pay every month, we stop that first, so you are not charged again. Receipts for what you
+              already paid are kept for 8 years, as the law asks. They hold your name, email, the amount and
+              the day, and nothing else.
+            </p>
+          )}
           <label className="field" htmlFor={wordId}>
             <span>Type “delete” to confirm</span>
             <input

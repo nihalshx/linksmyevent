@@ -178,7 +178,7 @@ export function createApp(deps: AppDeps = {}) {
   registerDomainRoutes(app, { fetch: deps.hostnamesFetch ?? fetch, sendEmail })
   registerHelperRoutes(app, { sendEmail })
   registerAccountSupport(app)
-  registerDataRoutes(app, { fetch: deps.hostnamesFetch ?? fetch, sendEmail })
+  registerDataRoutes(app, { fetch: deps.hostnamesFetch ?? fetch, sendEmail, billingFetch: billing.fetch })
   registerFeedbackRoutes(app)
   registerMediaRoutes(app)
   registerAlbumFaceRoutes(app)
