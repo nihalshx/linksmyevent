@@ -127,9 +127,13 @@ describe('the password page comes with Plus and Pro', () => {
 describe('the account is told its limits', () => {
   it('shows Free its limits, and none while the beta switch is on', async () => {
     const page = await newPage(1)
-    expect((await view(couple, page.id)).limits).toEqual({ functions: 2, passwordPage: false })
+    expect((await view(couple, page.id)).limits).toEqual({ functions: 2, passwordPage: false, replies: 50 })
     await setPlan('free', true)
-    expect((await view(couple, page.id)).limits).toEqual({ functions: null, passwordPage: true })
+    expect((await view(couple, page.id)).limits).toEqual({
+      functions: null,
+      passwordPage: true,
+      replies: null,
+    })
   })
 
   it('shows a helper the limits of the account the page belongs to', async () => {
@@ -148,6 +152,10 @@ describe('the account is told its limits', () => {
     const all = await api.db.select().from(schema.events).all()
     const ownerWs = all.find((e) => e.id === page.id)!.workspaceId
     await api.d1.prepare("UPDATE workspaces SET plan_id = 'plus' WHERE id = ?").bind(ownerWs).run()
-    expect((await view(helper, page.id)).limits).toEqual({ functions: null, passwordPage: true })
+    expect((await view(helper, page.id)).limits).toEqual({
+      functions: null,
+      passwordPage: true,
+      replies: null,
+    })
   })
 })

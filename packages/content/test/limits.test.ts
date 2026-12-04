@@ -7,6 +7,7 @@ import {
   freeUntil,
   isPlanId,
   planLimits,
+  replyRoom,
 } from '../src'
 
 describe('Free is open to guests for 30 days (owner, 3 Dec 2026)', () => {
@@ -78,5 +79,22 @@ describe('plan limits live in one table (build roadmap Part 9, step 1)', () => {
       badge: true,
     })
     expect(planLimits('pro', true).badge).toBe(false)
+  })
+})
+
+describe('replyRoom: how close a page is to the replies its plan takes', () => {
+  it('is open with no limit, however many replies', () => {
+    expect(replyRoom(null, 900)).toEqual({ state: 'open', left: null })
+  })
+  it('is open while more than ten replies are left', () => {
+    expect(replyRoom(50, 39)).toEqual({ state: 'open', left: 11 })
+  })
+  it('is nearly full for the last ten', () => {
+    expect(replyRoom(50, 40)).toEqual({ state: 'nearly_full', left: 10 })
+    expect(replyRoom(50, 49)).toEqual({ state: 'nearly_full', left: 1 })
+  })
+  it('is full at the limit and past it', () => {
+    expect(replyRoom(50, 50)).toEqual({ state: 'full', left: 0 })
+    expect(replyRoom(50, 53)).toEqual({ state: 'full', left: 0 })
   })
 })

@@ -215,7 +215,7 @@ export async function eventView(env: Env, db: DB, row: PageRow) {
   const limits = await limitsFor(db, e.workspaceId)
   return {
     // What the account's plan allows here, so the screens can show a lock. The server still checks each one.
-    limits: { functions: limits.functions, passwordPage: limits.passwordPage },
+    limits: { functions: limits.functions, passwordPage: limits.passwordPage, replies: limits.replies },
     // Free's 30 days open to guests: the end date and the days left, or null when they do not apply.
     free: freeView(workspace, await isFlagOn(db, 'beta_unlimited')),
     // The design's name and its photo spots: the Photos tab shows one tile per spot (Part 8d).

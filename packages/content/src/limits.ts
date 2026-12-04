@@ -108,3 +108,19 @@ export const ALBUM_MAX_FILE = 30 * 1024 * 1024
 /** A download is cut into ZIP files no larger than this, so each one can be made and opened anywhere. */
 export const ALBUM_ZIP_PHOTOS = 300
 export const ALBUM_ZIP_BYTES = 1024 ** 3
+
+/** A page is "nearly full" when this many replies or fewer are left. */
+const REPLIES_NEARLY_FULL = 10
+
+/**
+ * How close a page is to the replies its plan takes, so the account can warn the couple before guests
+ * are turned away. `limit` null means no limit.
+ */
+export function replyRoom(
+  limit: number | null,
+  replies: number,
+): { state: 'open' | 'nearly_full' | 'full'; left: number | null } {
+  if (limit === null) return { state: 'open', left: null }
+  const left = Math.max(0, limit - replies)
+  return { state: left === 0 ? 'full' : left <= REPLIES_NEARLY_FULL ? 'nearly_full' : 'open', left }
+}

@@ -36,7 +36,7 @@ export interface EventView {
   /** The design the live page shows now; it stays usable even when Plus is locked. */
   liveTemplateId: string | null
   /** What the account's plan allows here (null: no limit). The screens show locks; the server checks. */
-  limits: { functions: number | null; passwordPage: boolean }
+  limits: { functions: number | null; passwordPage: boolean; replies: number | null }
   /** Guests are asked for a password (Part 5). The password itself is never sent to the app. */
   hasPassword: boolean
   /** The design's name and how many photos it shows: photos follow the design (Part 8d). */

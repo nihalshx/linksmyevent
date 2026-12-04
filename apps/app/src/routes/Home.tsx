@@ -1,4 +1,4 @@
-import { shortLink } from '@linksmyevent/content'
+import { replyRoom, shortLink } from '@linksmyevent/content'
 import { publishProblems } from '@linksmyevent/content/readiness'
 import { Link } from 'react-router'
 import { errorMessage, ErrorState, Icon, type IconName, Loading, useToast } from '@linksmyevent/ui'
@@ -72,6 +72,8 @@ export default function Home() {
   ]
   const done = todo.filter((t) => t.done).length
   const total = s ? s.coming + s.notComing + s.waiting : 0
+  // Free takes 50 replies: tell the couple before (and when) guests are turned away.
+  const room = replyRoom(e.limits.replies, s?.replies ?? 0)
   const notes = guests.data
     ? [...guests.data.guests.map((g) => g.reply), ...guests.data.fromPage]
         .filter((r) => r?.message)
@@ -210,6 +212,28 @@ export default function Home() {
                     <strong>{s.notComing}</strong> Not coming
                   </li>
                 </ul>
+                {room.state !== 'open' && (
+                  <div className="card card-lilac plus-notice" role="status">
+                    <p className="plus-notice-title">
+                      {room.state === 'full'
+                        ? `Your page has all ${e.limits.replies} replies it can take`
+                        : `Your page can take ${room.left} more ${room.left === 1 ? 'reply' : 'replies'}`}
+                    </p>
+                    <p className="small muted">
+                      {room.state === 'full'
+                        ? 'New guests can’t reply now. Guests who gave their phone number can still change their reply.'
+                        : `Free pages take ${e.limits.replies} replies. After that, new guests can’t reply.`}{' '}
+                      Plus has no limit.
+                    </p>
+                    {editor && (
+                      <div className="plus-notice-actions">
+                        <a className="btn btn-secondary btn-sm" href="/pricing">
+                          See plans
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                )}
               </>
             ) : (
               <p className="small muted">No replies yet. Share your link and they’ll show up here.</p>
