@@ -1,13 +1,15 @@
 /**
- * Premium designs and "Use it" (plan 2026-11-29-plus-lock). Needs the local stack:
+ * Premium designs and "Use it" (plan 2026-11-29-plus-lock), on the design-first steps. Needs the local stack:
  *   node e2e/with-stack.mjs node e2e/plus-lock.mjs
  * Turns the beta switch off with `pnpm flag` for part of the run and always turns it back on.
  */
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
+import { latestCode } from './lib/couple.mjs'
 import { APP } from './lib/urls.mjs'
 
+const API = (process.env.API_URL ?? 'http://localhost:8787').replace(/\/$/, '')
 const LOG = process.env.API_LOG
 const root = new URL('..', import.meta.url).pathname
 const email = `plus-${Date.now()}@example.com`
@@ -27,27 +29,25 @@ function betaSwitch(on) {
   })
   if (r.status !== 0) throw new Error(`pnpm flag failed: ${r.stderr}`)
 }
-async function latestCode(after) {
-  for (let i = 0; i < 40; i++) {
-    const m = [
-      ...readFileSync(LOG, 'utf8')
-        .slice(after)
-        .matchAll(/sign-in code is (\d{3}) (\d{3})/g),
-    ].at(-1)
-    if (m) return m[1] + m[2]
-    await new Promise((r) => setTimeout(r, 250))
-  }
-  throw new Error('no sign-in code in the API log')
-}
 const pressed = (card) => card.getAttribute('aria-pressed')
 
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
 const card = (name) => page.locator('.design-card', { hasText: name })
 const notice = () => page.getByText('Céleste is a premium design', { exact: true })
+const heading = (text) => page.getByRole('heading', { name: text, level: 1 }).waitFor({ timeout: 10_000 })
+const next = () => page.locator('.make-nav').getByRole('button', { name: 'Next', exact: true }).click()
+const back = () => page.locator('.make-nav').getByRole('button', { name: 'Back', exact: true }).click()
+/** The signed-in person's page, as the API has it. */
+async function ourPage() {
+  const get = (path) =>
+    page.evaluate(async (url) => (await fetch(url, { credentials: 'include' })).json(), API + path)
+  const { events } = await get('/v1/events')
+  return events[0] ? (await get(`/v1/events/${events[0].id}`)).event : null
+}
 
 try {
-  // ---- "Use it" on the website: the design travels through sign-in ----
+  // ---- an older "Use it" link (/signup?design=): the design travels through sign-in into the steps ----
   await page.goto(`${APP}/signup?design=celeste`)
   await page.waitForURL(/\/signin/)
   const logStart = readFileSync(LOG, 'utf8').length
@@ -55,54 +55,51 @@ try {
   await page.fill('input[type=email]', email)
   await page.click('text=Send me a code')
   await page.waitForURL(/\/signin\/code/)
-  await page.fill('input[autocomplete="one-time-code"]', await latestCode(logStart))
-  await page.waitForURL(/\/make/)
-  // New people now start at the designs (owner, 4 Dec 2026). This script still walks the older step-by-step
-  // screens at /setup to make its page; moving it to the new steps is on the list in docs/status.md.
-  await page.goto(`${APP}/setup`)
-  await page.waitForURL(/\/setup/)
-  await page.click('button:has-text("Wedding")')
-  await page.click('button:has-text("Next")')
-  await page.fill('label:has-text("Bride’s name") input', 'Meera')
-  await page.fill('label:has-text("Groom’s name") input', 'Arjun')
-  await page.fill('label:has-text("The main day") input', '2027-03-10')
-  await page.click('button:has-text("Continue")')
-  await page.waitForURL(/\/setup\/functions/)
-  await page.click('.chip-add:has-text("Wedding")')
-  await page.fill('label:has-text("Starts") input', '10:30')
-  await page.fill('label:has-text("Venue name") input', 'Temple Hall')
-  await page.click('button:has-text("Add function")')
-  await page.waitForSelector('.fn-card:has-text("Wedding")')
-  await page.click('button:has-text("Continue")')
-  await page.waitForURL(/\/setup\/link/)
-  await page.click('text=Use this link')
-  await page.waitForURL(/\/setup\/design/)
+  await page.fill('input[autocomplete="one-time-code"]', await latestCode(LOG, logStart))
+  // They already chose, so the steps start at the names; the designs are one step back.
+  await page.waitForURL(/\/make\/names/)
+  await heading('Whose wedding is it?')
+  await back()
+  await heading('Pick a design')
   await card('Céleste').waitFor()
   await page.locator('.design-card[aria-pressed="true"]').waitFor()
-  if ((await pressed(card('Céleste'))) !== 'true') fail('setup did not start on Céleste after "Use it"')
-  if (await notice().count()) fail('the Plus notice shows while the beta switch is on')
-  step('"Use it" picked Céleste in setup; open while the beta switch is on')
+  if ((await pressed(card('Céleste'))) !== 'true') fail('the steps did not start on Céleste after "Use it"')
+  await next()
+  await page.getByLabel('First name', { exact: true }).fill('Meera')
+  await page.getByLabel('Second name', { exact: true }).fill('Arjun')
+  await next()
+  await page.getByLabel('Date', { exact: true }).fill('2027-03-10')
+  await page.getByLabel('Time', { exact: true }).fill('10:30')
+  await page.getByLabel('Place', { exact: true }).fill('Temple Hall')
+  await page.locator('.make-nav').getByRole('button', { name: 'Make my page live' }).click()
+  await page.waitForURL(/\/make\/link/)
+  await page.getByRole('button', { name: 'Use this link' }).click()
+  await page.waitForURL(/\/make\/go-live/)
+  await heading('Ready to go live')
+  await page.locator('.make-card p.muted', { hasText: 'in Céleste' }).waitFor({ timeout: 10_000 })
+  if (await page.getByText('Céleste is a premium design. Choose how to go live:').count())
+    fail('the plan choice shows while the beta switch is on')
+  if (!(await page.getByRole('button', { name: 'Make my page live' }).count()))
+    fail('no "Make my page live" while the beta switch is on')
+  step('"Use it" picked Céleste through sign-in; open while the beta switch is on')
 
-  // ---- the beta switch off: Céleste is locked ----
+  // ---- the beta switch off: Céleste is locked at go-live ----
   betaSwitch(false)
   await page.reload()
-  await card('Céleste').waitFor()
-  await card('Céleste').click()
-  if (!(await card('Céleste').locator('.lock').count())) fail('Céleste has no lock')
-  await notice()
-    .waitFor({ timeout: 5000 })
-    .catch(() => fail('no "Céleste is a premium design" notice'))
+  await page.getByText('Céleste is a premium design. Choose how to go live:').waitFor({ timeout: 10_000 })
   if (process.env.SHOTS)
-    await page.screenshot({ path: `${process.env.SHOTS}/plus-setup.png`, fullPage: true })
-  const live = page.getByRole('button', { name: 'Make my page live' })
-  if (!(await live.isDisabled())) fail('"Make my page live" works with a locked design')
-  if (!(await page.getByRole('link', { name: 'See plans' }).getAttribute('href'))?.endsWith('/pricing'))
-    fail('"See plans" does not go to the pricing page')
-  await page.getByRole('button', { name: 'Use a free design' }).click()
-  if ((await pressed(card('Simple'))) !== 'true') fail('"Use a free design" did not pick Simple')
-  await live.click()
-  await page.waitForURL(/\/setup\/ready/)
-  step('locked: notice, button waits, a free design goes live')
+    await page.screenshot({ path: `${process.env.SHOTS}/plus-golive.png`, fullPage: true })
+  if (await page.getByRole('button', { name: 'Make my page live' }).count())
+    fail('"Make my page live" offered with a locked design')
+  if (!(await page.getByRole('link', { name: 'See Plus plans' }).getAttribute('href'))?.endsWith('/pricing'))
+    fail('"See Plus plans" does not go to the pricing page')
+  await page.getByRole('radio', { name: /Go live free with Simple/ }).click()
+  await page.getByRole('button', { name: 'Go live free' }).click()
+  await page.waitForURL(/\/make\/ready/)
+  const live = await ourPage()
+  if (live?.content.look.templateId !== 'starter' || live?.status !== 'live')
+    fail(`the free choice went ${live?.status} on ${live?.content.look.templateId}`)
+  step('locked: the plan choice, then "Go live free" went live on Simple')
 
   // ---- My page: changing to Céleste explains instead of publishing ----
   await page.goto(`${APP}/page?design=1`)
@@ -122,8 +119,14 @@ try {
   // ---- a design that does not exist is ignored ----
   betaSwitch(true)
   await page.goto(`${APP}/signup?design=nope`)
-  await page.waitForURL(/\/(signin|setup|$)/).catch(() => {})
-  if (await page.getByText('Something went wrong').count()) fail('?design=nope crashed')
+  await page.waitForURL((u) => !/\/sign(up|in)/.test(u.pathname)).catch(() => {})
+  if (await page.getByText('Something went wrong').count()) fail('/signup?design=nope crashed')
+  await page.goto(`${APP}/make?design=nope`)
+  await heading('Whose wedding is it?')
+  await back()
+  await heading('Pick a design')
+  await page.locator('.design-card[aria-pressed="true"]').waitFor({ timeout: 10_000 })
+  if (await page.getByText('Something went wrong').count()) fail('/make?design=nope crashed')
   step('an unknown design is ignored')
 } catch (err) {
   fail(err instanceof Error ? err.message : String(err))

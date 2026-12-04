@@ -29,18 +29,21 @@ export function LinkForm({
   const qc = useQueryClient()
   const id = event.id
   const [value, setValue] = useState(event.slug)
-  const [check, setCheck] = useState<SlugCheck | null>(null)
+  // The answer for what was typed (`for`): until the answer for the text now in the box arrives, nothing
+  // shows and the button waits, so a quick tap can't save the name that was there before.
+  const [answer, setAnswer] = useState<(SlugCheck & { for: string }) | null>(null)
+  const check = answer?.for === value ? answer : null
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!value) return setCheck(null)
+    if (!value) return setAnswer(null)
     const ctrl = new AbortController()
     const t = setTimeout(() => {
       api<SlugCheck>(`/v1/slugs/${encodeURIComponent(value.toLowerCase())}?eventId=${id}`, {
         signal: ctrl.signal,
       })
-        .then(setCheck)
+        .then((res) => setAnswer({ ...res, for: value }))
         .catch(() => {})
     }, 350)
     return () => {

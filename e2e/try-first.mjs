@@ -161,7 +161,7 @@ try {
   if (process.env.SHOTS)
     await page.screenshot({ path: `${process.env.SHOTS}/golive-open.png`, fullPage: true })
   await page.getByRole('button', { name: 'Make my page live' }).click()
-  await page.waitForURL(/\/setup\/ready/)
+  await page.waitForURL(/\/make\/ready/)
   const made = await events(page)
   if (made.length !== 1) fail(`expected one page, found ${made.length}`)
   const c = made[0]?.content
@@ -216,7 +216,7 @@ try {
   if (!plans?.endsWith('/pricing')) fail(`"See Plus plans" goes to ${plans}`)
   await page.getByRole('radio', { name: /Go live free with Simple/ }).click()
   await page.getByRole('button', { name: 'Go live free' }).click()
-  await page.waitForURL(/\/setup\/ready/)
+  await page.waitForURL(/\/make\/ready/)
   const riya = (await events(page)).find((e) => e.content.people.primary === 'Riya')
   if (riya?.content.look.templateId !== 'starter')
     fail(`the locked page went live on ${riya?.content.look.templateId}`)

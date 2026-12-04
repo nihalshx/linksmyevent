@@ -1,16 +1,19 @@
 /**
- * Anniversary setup: "Which year did you marry?" (Forever's big number). Needs the dev servers running,
- * like couple-flow.mjs:  node e2e/with-stack.mjs node e2e/anniversary-setup.mjs
+ * Anniversary: "Which year did you marry?" (Forever's big number), on the design-first steps, and the old
+ * /setup addresses going on to the new places. Needs the dev servers running, like couple-flow.mjs:
+ *   node e2e/with-stack.mjs node e2e/anniversary-setup.mjs
  */
-import { mkdirSync, readFileSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
+import { signIn } from './lib/couple.mjs'
 import { APP } from './lib/urls.mjs'
 
 const API = process.env.API_URL ?? 'http://localhost:8787'
 const LOG = process.env.API_LOG
 const email = `anniversary-${Date.now()}@example.com`
 const YEAR_LABEL = /Which year did you marry\?/
+const AFTER = 'The year you married can’t be after the celebration.'
 const SHOTS = process.env.SHOTS
 if (SHOTS) mkdirSync(SHOTS, { recursive: true })
 
@@ -21,19 +24,6 @@ const fail = (msg) => {
   process.exitCode = 1
 }
 
-async function latestCode(after) {
-  for (let i = 0; i < 40; i++) {
-    const m = [
-      ...readFileSync(LOG, 'utf8')
-        .slice(after)
-        .matchAll(/sign-in code is (\d{3}) (\d{3})/g),
-    ].at(-1)
-    if (m) return m[1] + m[2]
-    await new Promise((r) => setTimeout(r, 250))
-  }
-  throw new Error('no sign-in code in the API log')
-}
-
 const browser = await chromium.launch()
 const context = await browser.newContext({
   viewport: { width: 390, height: 844 },
@@ -41,65 +31,88 @@ const context = await browser.newContext({
   hasTouch: true,
 })
 const page = await context.newPage()
-const getEvent = (id) =>
-  page.evaluate(
-    async (url) => (await fetch(url, { credentials: 'include' })).json(),
-    `${API}/v1/events/${id}`,
-  )
+const api = (path) =>
+  page.evaluate(async (url) => (await fetch(url, { credentials: 'include' })).json(), `${API}${path}`)
+const getEvent = (id) => api(`/v1/events/${id}`)
+const heading = (text) => page.getByRole('heading', { name: text, level: 1 }).waitFor({ timeout: 10_000 })
+const nav = (name) => page.locator('.make-nav').getByRole('button', { name, exact: true })
+const shows = (text) =>
+  page
+    .getByText(text, { exact: true })
+    .waitFor({ timeout: 5000 })
+    .then(
+      () => true,
+      () => false,
+    )
+/** Opens an old address and waits until the app has sent it on. */
+async function oldAddress(path, where) {
+  await page.goto(`${APP}${path}`)
+  await page.waitForURL((u) => !u.pathname.includes('/setup'))
+  await page.waitForURL(where)
+  if (await page.getByText('Something went wrong').count()) fail(`${path} crashed`)
+}
 
 try {
-  await page.goto(`${APP}/signin`)
-  const logStart = readFileSync(LOG, 'utf8').length
-  await page.click('text=Continue with email')
-  await page.fill('input[type=email]', email)
-  await page.click('text=Send me a code')
-  await page.waitForURL(/\/signin\/code/)
-  await page.fill('input[autocomplete="one-time-code"]', await latestCode(logStart))
+  await signIn(page, email, LOG)
   await page.waitForURL(/\/make/)
-  // New people now start at the designs (owner, 4 Dec 2026). This script still walks the older step-by-step
-  // screens at /setup to make its page; moving it to the new steps is on the list in docs/status.md.
-  await page.goto(`${APP}/setup`)
-  await page.waitForURL(/\/setup/)
   step('signed in')
 
-  // Only anniversaries are asked the year.
-  await page.goto(`${APP}/setup/names?o=wedding`)
-  await page.getByLabel('The main day').waitFor()
-  if (await page.getByLabel(YEAR_LABEL).count()) fail('a wedding was asked which year they married')
+  // ---- old /setup addresses, before there is a page: the new steps ----
+  for (const path of ['/setup', '/setup/names?o=anniversary', '/setup/design?e=evt_notours'])
+    await oldAddress(path, (u) => u.pathname === '/account/make')
+  await heading('Pick a design')
+  step('old /setup addresses open the new steps when there is no page yet')
 
-  await page.goto(`${APP}/setup`)
-  await page.getByRole('button', { name: 'Anniversary' }).click()
-  await page.getByRole('button', { name: 'Next' }).click()
-  await page.getByLabel('First name').fill('Joseph')
-  await page.getByLabel('Second name').fill('Mary')
-  await page.getByLabel('The main day').fill('2027-05-01')
+  // ---- only anniversaries are asked the year ----
+  await nav('Next').click()
+  await heading('Whose wedding is it?')
+  if (await page.getByLabel(YEAR_LABEL).count()) fail('a wedding was asked which year they married')
+  await nav('Back').click()
+  await page.getByRole('button', { name: 'Anniversary', exact: true }).click()
+  await nav('Next').click()
+  await heading('Whose anniversary is it?')
+  await page.getByLabel('First name', { exact: true }).fill('Joseph')
+  await page.getByLabel('Second name', { exact: true }).fill('Mary')
   const year = page.getByLabel(YEAR_LABEL)
+  await year.fill('19')
+  await nav('Next').click()
+  if (!(await shows('Please check the year you married.'))) fail('no message for a year that is not a year')
+  if (!page.url().includes('/make/names')) fail('the steps moved on with a year that is not a year')
+
+  // A year after the celebration is explained once the date is known.
   await year.fill('2030')
-  await page.getByRole('button', { name: 'Continue' }).click()
-  if (
-    !(await page
-      .getByText('The year you married can’t be after the celebration.')
-      .waitFor({ timeout: 5000 })
-      .then(
-        () => true,
-        () => false,
-      ))
-  )
-    fail('no message for a year after the celebration')
-  if (!page.url().includes('/setup/names')) fail('setup moved on with a year after the celebration')
+  await nav('Next').click()
+  await heading('When and where is the anniversary?')
+  await page.getByLabel('Date', { exact: true }).fill('2027-05-01')
+  await page.getByLabel('Time', { exact: true }).fill('18:00')
+  await page.getByLabel('Place', { exact: true }).fill('St Mary’s Hall')
+  await nav('Make my page live').click()
+  if (!(await shows(AFTER))) fail('no message for a year after the celebration')
+  if (!page.url().includes('/make/names'))
+    fail('"Make my page live" went on with a year after the celebration')
+  if ((await api('/v1/events')).events?.length) fail('a page was made with a year after the celebration')
   if (SHOTS) await page.screenshot({ path: join(SHOTS, 'anniversary-names.png'), fullPage: true })
-  step('a year after the celebration is explained')
+  await nav('Next').click()
+  if (!(await shows(AFTER))) fail('Next went on with a year after the celebration')
+  step('a year after the celebration is explained, on the names')
 
   await year.fill('2002')
-  await page.getByRole('button', { name: 'Continue' }).click()
-  await page.waitForURL(/\/setup\/functions\?e=/)
+  await nav('Next').click()
+  await heading('When and where is the anniversary?')
+  await nav('Make my page live').click()
+  await page.waitForURL(/\/make\/link/)
+  await page.getByRole('button', { name: 'Use this link' }).click()
+  await page.waitForURL(/\/make\/go-live/)
+  await page.getByRole('button', { name: 'Make my page live' }).click()
+  await page.waitForURL(/\/make\/ready\?e=/)
+  await heading('Your page is ready')
   const id = new URL(page.url()).searchParams.get('e')
   const created = await getEvent(id)
   if (created.event?.content.people.marriedYear !== 2002)
     fail(`page saved without the year: ${JSON.stringify(created.event?.content.people)}`)
-  step('page created with the year 2002')
+  step('page made live with the year 2002')
 
-  // The cover editor shows the year and keeps it when the names change.
+  // ---- the cover editor shows the year and keeps it when the names change ----
   await page.goto(`${APP}/page/cover`)
   const editorYear = page.getByLabel(YEAR_LABEL)
   await editorYear.waitFor()
@@ -113,6 +126,35 @@ try {
   if (people?.primary !== 'Joseph K' || people?.marriedYear !== 2002)
     fail(`after editing the cover: ${JSON.stringify(people)}`)
   step('cover editor keeps the year')
+
+  // ---- old /setup addresses, with a page: Home, the ready screen, the link screen ----
+  for (const path of ['/setup', `/setup/names?e=${id}`, `/setup/functions?e=${id}`, `/setup/design?e=${id}`])
+    await oldAddress(path, (u) => /^\/account\/?$/.test(u.pathname))
+  await page.getByRole('navigation', { name: 'Your account' }).waitFor()
+  await oldAddress(`/setup/ready?e=${id}`, (u) => u.pathname === '/account/make/ready')
+  await heading('Your page is ready')
+  await oldAddress(`/setup/link?e=${id}`, (u) => u.pathname === '/account/more/link')
+  await heading('Change my link name')
+  step('old /setup addresses open Home, the ready screen and the link screen')
+
+  // ---- More → Change my link name: a live page warns that the old link stops working ----
+  await page.goto(`${APP}/more`)
+  await page.getByRole('link', { name: /Change my link name/ }).click()
+  await page.waitForURL(/\/more\/link$/)
+  await heading('Change my link name')
+  if (!(await page.getByText(/the old link stops working/).count())) fail('no word that the old link stops')
+  const slug = `joseph-mary-${Date.now().toString(36)}`
+  await page.getByLabel('Your link').fill(slug)
+  await page.getByText('That link is yours.').waitFor({ timeout: 10_000 })
+  if (SHOTS) await page.screenshot({ path: join(SHOTS, 'change-link.png'), fullPage: true })
+  await page.getByRole('button', { name: 'Use this link' }).click()
+  await page.waitForURL(/\/more$/)
+  if (!(await shows('Your link is changed.'))) fail('no word that the link changed')
+  const moved = await getEvent(id)
+  if (moved.event?.slug !== slug) fail(`the link is ${moved.event?.slug}, not ${slug}`)
+  if (!(await page.getByRole('link', { name: new RegExp(`Change my link name.*${slug}`) }).count()))
+    fail('More does not show the new link')
+  step('More → Change my link name moved the live page to its new link')
 } catch (e) {
   fail(e.message)
 } finally {

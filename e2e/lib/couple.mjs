@@ -33,22 +33,25 @@ export async function signIn(page, email, log, start = APP) {
 
 /**
  * Makes a page the way a new person does (design first, owner 4 Dec 2026): pick the celebration on the design
- * step, names, the day, then the link and "go live", ending on "Your page is ready". Nothing asks for
- * functions at the start any more, so a test that needs another first function (`fn`) puts it in the saved
- * draft, as if it had been picked.
+ * step, names, the day, then the link and "go live", ending on "Your page is ready" (/make/ready). Nothing
+ * asks for functions at the start any more (they are added in My page), so a test that needs other functions
+ * (`fn`: a name or a list of names) puts them in the saved draft, as if they had been picked.
  */
 export async function makePage(page, occasion, [first, second], date, fn) {
   await page.waitForURL(/\/make/)
   await page.click(`.make-chips .chip:has-text("${occasion}")`)
-  if (fn && fn !== occasion) {
+  const fns = [fn ?? []].flat()
+  if (fns.length && fns.join() !== occasion) {
+    // Once the designs are in, nothing rewrites the saved draft before the reload.
+    await page.locator('.design-card').first().waitFor()
     await page.waitForFunction(
       (o) => JSON.parse(localStorage.getItem('lme.make') ?? '{}').occasion === o,
       occasion.toLowerCase().replace(' ', '_'),
     )
-    await page.evaluate((name) => {
+    await page.evaluate((names) => {
       const d = JSON.parse(localStorage.getItem('lme.make'))
-      localStorage.setItem('lme.make', JSON.stringify({ ...d, functions: [name] }))
-    }, fn)
+      localStorage.setItem('lme.make', JSON.stringify({ ...d, functions: names }))
+    }, fns)
     await page.reload()
   }
   await page.click('.make-nav button:has-text("Next")')
@@ -63,5 +66,5 @@ export async function makePage(page, occasion, [first, second], date, fn) {
   await page.click('text=Use this link')
   await page.waitForURL(/\/make\/go-live/)
   await page.getByRole('button', { name: /Make my page live|Go live/ }).click()
-  await page.waitForURL(/\/setup\/ready/)
+  await page.waitForURL(/\/make\/ready/)
 }
