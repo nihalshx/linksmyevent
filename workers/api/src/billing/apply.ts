@@ -8,6 +8,7 @@ import {
   latestPageVersion,
   markPaid,
   nextInvoiceNumber,
+  noteRazorpayPayment,
   planDomains,
   planPages,
   revertPaid,
@@ -104,6 +105,8 @@ export async function applyPayment(
   if (!payment || payment.status === 'paid' || payment.status === 'refunded') return 'already'
   if (input.amountPaise !== payment.amountPaise) {
     console.error('billing_amount_mismatch', payment.id)
+    // Razorpay's payment id on a payment that still waits is what admin shows as "Needs a look".
+    await noteRazorpayPayment(db, payment.id, input.razorpayPaymentId)
     return 'amount_mismatch'
   }
   const buyer = payment.userId ? await getUser(db, payment.userId) : undefined

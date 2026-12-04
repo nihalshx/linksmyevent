@@ -132,6 +132,21 @@ export async function setPaymentStatus(
   return res.meta.changes > 0
 }
 
+/**
+ * Notes Razorpay's payment id on a payment that stays waiting (the amounts did not match). Admin lists these
+ * as "Needs a look". Does nothing if that Razorpay payment is already on another row.
+ */
+export async function noteRazorpayPayment(db: DB, id: string, razorpayPaymentId: string): Promise<void> {
+  try {
+    await db
+      .update(schema.billingPayments)
+      .set({ razorpayPaymentId })
+      .where(and(eq(schema.billingPayments.id, id), eq(schema.billingPayments.status, 'created')))
+  } catch {
+    // the unique index: already noted elsewhere
+  }
+}
+
 /** A paid payment whose plan could not be started goes back to waiting, so the next try does all of it. */
 export async function revertPaid(db: DB, id: string): Promise<void> {
   await db

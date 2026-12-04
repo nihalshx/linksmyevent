@@ -264,7 +264,7 @@ export const paymentRows = async (api: Api) =>
  * Everything written to the console while `work` runs, as one string. Payment code may log our own ids only:
  * tests check that no email address, signature or Razorpay body ever shows up here.
  */
-export async function captureLogs<T>(work: () => Promise<T>): Promise<{ result: T; logs: string }> {
+export async function captureLogs<T>(work: () => T | Promise<T>): Promise<{ result: T; logs: string }> {
   const lines: string[] = []
   const spies = (['log', 'info', 'warn', 'error'] as const).map((level) =>
     vi.spyOn(console, level).mockImplementation((...args: unknown[]) => {

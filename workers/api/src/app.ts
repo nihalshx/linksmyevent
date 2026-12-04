@@ -28,7 +28,9 @@ import { registerReplyEmailRoutes } from './replies/emails'
 import { registerAlbumRoutes } from './routes/album'
 import { registerAlbumFaceRoutes } from './routes/album-faces'
 import { registerInternalAlbum } from './routes/internal-album'
+import { registerBillingRoutes } from './routes/billing'
 import { registerBuildRoutes } from './routes/builds'
+import { registerRazorpayWebhook, WEBHOOK_PATH } from './routes/razorpay-webhook'
 import { registerCopyRoutes } from './routes/copy'
 import { registerPhotosDownloadRoutes } from './routes/photos-download'
 import { registerMusicRoutes } from './routes/music'
@@ -68,6 +70,8 @@ export interface AppDeps {
   accessFetch?: typeof fetch
   /** Used to call Cloudflare's custom hostnames API for own domains (tests pass a fake). */
   hostnamesFetch?: typeof fetch
+  /** Used to call Razorpay (tests pass a fake; nothing in a test reaches Razorpay). */
+  billingFetch?: typeof fetch
 }
 
 export function createApp(deps: AppDeps = {}) {
@@ -100,6 +104,8 @@ export function createApp(deps: AppDeps = {}) {
   // Public routes (/v1/public/*) are protected by Turnstile + rate limits instead.
   // Admin routes only accept the admin panel; sign-in accepts both.
   app.use('/v1/*', async (c, next) => {
+    // Razorpay's webhook has no origin and no session: its signature is checked instead (razorpay-webhook.ts).
+    if (c.req.path === WEBHOOK_PATH) return next()
     if (WRITE_METHODS.has(c.req.method) && !c.req.path.startsWith('/v1/public/')) {
       const origin = c.req.header('origin')
       const path = c.req.path
@@ -124,6 +130,8 @@ export function createApp(deps: AppDeps = {}) {
   registerPublicSiteMedia(app)
   registerPublicOffers(app)
   registerInternalAlbum(app)
+  const billing = { sendEmail, fetch: deps.billingFetch ?? fetch }
+  registerRazorpayWebhook(app, billing)
 
   app.get('/v1/health', (c) => c.json({ ok: true, service: 'api', env: c.env.ENVIRONMENT }))
 
@@ -133,6 +141,7 @@ export function createApp(deps: AppDeps = {}) {
   // Everything below needs a signed-in person.
   app.use('/v1/*', async (c, next) => {
     if (c.req.path.startsWith('/v1/public/') || c.req.path.startsWith(AUTH_BASE_PATH)) return next()
+    if (c.req.path === WEBHOOK_PATH && c.req.method === 'POST') return next()
     const session = await createAuth(c.env, sendEmail).api.getSession({ headers: c.req.raw.headers })
     if (!session) return apiError(c, 401, 'signed_out', 'Please sign in again.')
     const u = session.user as SessionUser & { image?: string | null }
@@ -157,6 +166,7 @@ export function createApp(deps: AppDeps = {}) {
   registerReplyEmailRoutes(app)
   registerCopyRoutes(app)
   registerBuildRoutes(app, { sendEmail })
+  registerBillingRoutes(app, billing)
   registerPhotosDownloadRoutes(app)
   registerStatsRoutes(app, { statsFetch: deps.statsFetch })
   registerDomainRoutes(app, { fetch: deps.hostnamesFetch ?? fetch, sendEmail })
