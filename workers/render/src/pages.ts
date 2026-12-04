@@ -4,9 +4,9 @@ const shell = (title: string, body: string) => `<!doctype html>
 <html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>${title}</title>
 <style>
-body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#F6F7F6;color:#0B0F0D;font:400 17px/1.6 system-ui,sans-serif}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#FBF8F5;color:#231815;font:400 17px/1.6 system-ui,sans-serif}
 main{max-width:440px;padding:32px 20px}h1{font-size:30px;line-height:1.15;letter-spacing:-.03em;margin:0 0 12px}
-p{margin:0 0 20px;color:#56605B}a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:14px;background:#0E7A55;color:#fff;font-weight:700;text-decoration:none}
+p{margin:0 0 20px;color:#5F534D}a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;background:#C2410C;color:#fff;font-weight:700;text-decoration:none}
 </style></head><body><main>${body}</main></body></html>`
 
 export const notFoundHtml = shell(
@@ -60,22 +60,22 @@ const reportShell = (title: string, body: string, head = '') => `<!doctype html>
 <html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><title>${title}</title>${head}
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#F6F7F6;color:#0B0F0D;font:400 17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:#FBF8F5;color:#231815;font:400 17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:480px;margin:0 auto;padding:32px 16px 48px}
 h1{font-size:28px;line-height:1.15;letter-spacing:-.03em;font-weight:800;margin:0 0 8px}
-.lead{margin:0 0 24px;color:#56605B}
+.lead{margin:0 0 24px;color:#5F534D}
 fieldset{border:0;margin:0 0 20px;padding:0}legend{font-weight:700;margin-bottom:10px}
-.choice{display:flex;gap:12px;align-items:center;min-height:56px;padding:12px 16px;margin-bottom:8px;background:#fff;border:1.5px solid #E6EAE8;border-radius:16px;cursor:pointer}
-.choice:has(input:checked){border-color:#0E7A55;background:#E9F6F0}
-.choice input{width:22px;height:22px;margin:0;accent-color:#0E7A55;flex:none}
-label.field{display:block;font-weight:700;margin-bottom:8px}.hint{font-weight:400;color:#56605B}
-textarea{width:100%;min-height:110px;padding:12px 14px;border:1.5px solid #E6EAE8;border-radius:14px;font:inherit;background:#fff;color:inherit;resize:vertical}
+.choice{display:flex;gap:12px;align-items:center;min-height:56px;padding:12px 16px;margin-bottom:8px;background:#fff;border:1.5px solid #E4D9D3;border-radius:16px;cursor:pointer}
+.choice:has(input:checked){border-color:#C2410C;background:#FFF1E6}
+.choice input{width:22px;height:22px;margin:0;accent-color:#C2410C;flex:none}
+label.field{display:block;font-weight:700;margin-bottom:8px}.hint{font-weight:400;color:#5F534D}
+textarea{width:100%;min-height:110px;padding:12px 14px;border:1.5px solid #E4D9D3;border-radius:14px;font:inherit;background:#fff;color:inherit;resize:vertical}
 textarea:focus,.choice:focus-within{outline:3px solid #7FD9B0;outline-offset:2px}
 .ts{margin:20px 0 4px;min-height:65px}
-button,.btn{display:inline-flex;justify-content:center;align-items:center;width:100%;min-height:54px;padding:0 20px;border:0;border-radius:14px;background:#0E7A55;color:#fff;font:inherit;font-weight:700;line-height:1;text-decoration:none;cursor:pointer}
+button,.btn{display:inline-flex;justify-content:center;align-items:center;width:100%;min-height:54px;padding:0 20px;border:0;border-radius:999px;background:#C2410C;color:#fff;font:inherit;font-weight:700;line-height:1;text-decoration:none;cursor:pointer}
 button:hover,.btn:hover{background:#0B5E41}
 .error{padding:12px 16px;margin:0 0 20px;border-radius:14px;background:#FEF3E7;color:#7A3A06;font-weight:600}
-.small{margin-top:20px;font-size:14px;color:#56605B}
+.small{margin-top:20px;font-size:14px;color:#5F534D}
 .small a{color:#0B5E41}
 </style></head><body><main>${body}</main></body></html>`
 

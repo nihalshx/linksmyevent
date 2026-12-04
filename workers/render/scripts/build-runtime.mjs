@@ -2,6 +2,8 @@
 //   motion.js  the animation presets (templates import it through the page's import map)
 //   page.js    Linksmyevent's page script; imports ./motion.js (the same module), so there is one engine
 //   album.js   the photo album page (see all, the photo viewer, favourites, Select)
+//   icon.svg   the browser-tab icon of every event page (the website's own icon)
+import { copyFileSync } from 'node:fs'
 import { build } from 'esbuild'
 
 const out = (f) => new URL(`../public/_lme/${f}`, import.meta.url).pathname
@@ -31,3 +33,6 @@ await build({
   entryPoints: [new URL('../runtime/album.ts', import.meta.url).pathname],
   outfile: out('album.js'),
 })
+
+// icon.svg: the same logo mark the website uses
+copyFileSync(new URL('../../../apps/site/public/favicon.svg', import.meta.url).pathname, out('icon.svg'))

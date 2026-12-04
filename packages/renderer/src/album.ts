@@ -53,8 +53,6 @@ export interface AlbumRuntime {
 /** How many photos of each section the page itself carries. */
 export const ALBUM_FIRST = 12
 
-const FAVICON =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12.5' cy='16' r='6' fill='none' stroke='%230E7A55' stroke-width='2.8'/%3E%3Ccircle cx='19.5' cy='16' r='6' fill='none' stroke='%237FD9B0' stroke-width='2.8'/%3E%3C/svg%3E"
 const FONTS =
   'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter+Tight:wght@400;600&display=swap'
 
@@ -211,7 +209,7 @@ export function renderAlbumPage({
     // An album is for the people who were given the link: never for search engines.
     '<meta name="robots" content="noindex, nofollow">',
     '<meta name="theme-color" content="#ffffff">',
-    `<link rel="icon" href="${FAVICON}">`,
+    `<link rel="icon" type="image/svg+xml" href="${escapeHtml(runtime.runtimeBase)}/icon.svg">`,
     `<meta property="og:title" content="${escapeHtml(title)}">`,
     `<meta property="og:description" content="${escapeHtml(meta)}">`,
     `<meta property="og:url" content="${escapeHtml(runtime.pageUrl)}">`,

@@ -488,7 +488,7 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     const safe = message.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`)
     const safeBack = /^https?:\/\//.test(back) ? back.replace(/"/g, '%22') : '/'
     return html(
-      `<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Your reply</title><style>body{margin:0;min-height:100dvh;display:grid;place-items:center;font:17px/1.6 system-ui,sans-serif;background:#F6F7F6;color:#0B0F0D}main{max-width:420px;padding:24px}a{display:inline-flex;min-height:48px;align-items:center;padding:0 20px;border-radius:14px;background:#0E7A55;color:#fff;font-weight:700;text-decoration:none}</style></head><body><main><p>${safe}</p><a href="${safeBack}">Back to the invitation</a></main></body></html>`,
+      `<!doctype html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Your reply</title><style>body{margin:0;min-height:100dvh;display:grid;place-items:center;font:17px/1.6 system-ui,sans-serif;background:#FBF8F5;color:#231815}main{max-width:420px;padding:24px}a{display:inline-flex;min-height:48px;align-items:center;padding:0 20px;border-radius:999px;background:#C2410C;color:#fff;font-weight:700;text-decoration:none}</style></head><body><main><p>${safe}</p><a href="${safeBack}">Back to the invitation</a></main></body></html>`,
       upstream.ok ? 200 : upstream.status,
       { 'Cache-Control': 'no-store' },
     )

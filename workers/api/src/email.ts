@@ -43,13 +43,13 @@ export function signInCodeEmail(to: string, code: string): Email {
     to,
     subject: `${spaced} is your Linksmyevent code`,
     text: `Your sign-in code is ${spaced}.\n\nIt works for 10 minutes. If you didn't ask for it, you can ignore this email.`,
-    html: `<!doctype html><html><body style="margin:0;background:#F3F5F4;font-family:Arial,sans-serif;color:#0B0F0D">
+    html: `<!doctype html><html><body style="margin:0;background:#FBF8F5;font-family:Arial,sans-serif;color:#231815">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" style="max-width:440px;background:#fff;border-radius:20px" cellpadding="0" cellspacing="0"><tr><td style="padding:32px">
-<p style="margin:0 0 8px;font-size:15px;font-weight:bold;color:#0E7A55">linksmyevent</p>
+<p style="margin:0 0 8px;font-family:Georgia,serif;font-size:19px;font-weight:bold;color:#5A2A10">links<i style="color:#E04500">my</i>event</p>
 <p style="margin:0 0 20px;font-size:17px">Your sign-in code is</p>
 <p style="margin:0 0 20px;font-size:40px;font-weight:bold;letter-spacing:6px">${spaced}</p>
-<p style="margin:0;font-size:15px;color:#56605B">It works for 10 minutes. If you didn't ask for it, you can ignore this email.</p>
+<p style="margin:0;font-size:15px;color:#5F534D">It works for 10 minutes. If you didn't ask for it, you can ignore this email.</p>
 </td></tr></table></td></tr></table></body></html>`,
   }
 }
@@ -63,8 +63,8 @@ const escapeHtml = (s: string) =>
 interface EmailButton {
   label: string
   url: string
-  /** green (main action) or dark */
-  tone?: 'green' | 'dark'
+  /** main (the orange button) or dark */
+  tone?: 'main' | 'dark'
 }
 
 /** The same card as the sign-in email, for short notes from the team. Paragraphs are plain text. */
@@ -75,7 +75,7 @@ function noteEmail(to: string, subject: string, paragraphs: string[], buttons: E
   const actions = buttons
     .map(
       (b) =>
-        `<p style="margin:0 0 12px"><a href="${escapeHtml(b.url)}" style="display:inline-block;padding:14px 22px;border-radius:12px;background:${b.tone === 'dark' ? '#0B0F0D' : '#0E7A55'};color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none">${escapeHtml(b.label)}</a></p>`,
+        `<p style="margin:0 0 12px"><a href="${escapeHtml(b.url)}" style="display:inline-block;padding:14px 22px;border-radius:999px;background:${b.tone === 'dark' ? '#231815' : '#C2410C'};color:#ffffff;font-size:16px;font-weight:bold;text-decoration:none">${escapeHtml(b.label)}</a></p>`,
     )
     .join('')
   const buttonText = buttons.map((b) => `${b.label}: ${b.url}`).join('\n')
@@ -83,12 +83,12 @@ function noteEmail(to: string, subject: string, paragraphs: string[], buttons: E
     to,
     subject,
     text: `Hello,\n\n${paragraphs.join('\n\n')}${buttonText ? `\n\n${buttonText}` : ''}\n\nThe Linksmyevent team`,
-    html: `<!doctype html><html><body style="margin:0;background:#F3F5F4;font-family:Arial,sans-serif;color:#0B0F0D">
+    html: `<!doctype html><html><body style="margin:0;background:#FBF8F5;font-family:Arial,sans-serif;color:#231815">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" style="max-width:480px;background:#fff;border-radius:20px" cellpadding="0" cellspacing="0"><tr><td style="padding:32px">
-<p style="margin:0 0 16px;font-size:15px;font-weight:bold;color:#0E7A55">linksmyevent</p>
+<p style="margin:0 0 16px;font-family:Georgia,serif;font-size:19px;font-weight:bold;color:#5A2A10">links<i style="color:#E04500">my</i>event</p>
 <p style="margin:0 0 16px;font-size:16px">Hello,</p>${body}${actions ? `<div style="margin:4px 0 16px">${actions}</div>` : ''}
-<p style="margin:0;font-size:16px;color:#56605B">The Linksmyevent team</p>
+<p style="margin:0;font-size:16px;color:#5F534D">The Linksmyevent team</p>
 </td></tr></table></td></tr></table></body></html>`,
   }
 }

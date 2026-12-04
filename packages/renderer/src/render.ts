@@ -75,9 +75,6 @@ export interface RenderInput {
 
 const IMAGE_WIDTHS = [400, 800, 1600] as const
 
-const FAVICON =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12.5' cy='16' r='6' fill='none' stroke='%230E7A55' stroke-width='2.8'/%3E%3Ccircle cx='19.5' cy='16' r='6' fill='none' stroke='%237FD9B0' stroke-width='2.8'/%3E%3C/svg%3E"
-
 const INTRO_COVER_CSS =
   '@media (prefers-reduced-motion:no-preference){body[data-intro]::before{content:"";position:fixed;inset:0;z-index:9998;' +
   'background:var(--curtain,var(--accent));animation:lme-unveil 0s 2.5s forwards}body.lme-ready::before{display:none}}' +
@@ -270,8 +267,8 @@ export function headHtml(
     // Hidden from search engines unless the couple turns on "Let Google show my page" (Part 5).
     `<meta name="robots" content="${searchable(content, runtime) ? 'index, follow' : 'noindex, nofollow'}">`,
     `<meta name="theme-color" content="${escapeHtml(palette.vars['--bg'] ?? '#ffffff')}">`,
-    // An inline icon, so browsers never ask the event host for /favicon.ico.
-    `<link rel="icon" href="${FAVICON}">`,
+    // Our own icon file, so browsers never ask the event host for /favicon.ico.
+    `<link rel="icon" type="image/svg+xml" href="${escapeHtml(runtime.runtimeBase)}/icon.svg">`,
     '<meta property="og:type" content="website">',
     `<meta property="og:title" content="${escapeHtml(content.title)}">`,
     `<meta property="og:description" content="${escapeHtml(description)}">`,

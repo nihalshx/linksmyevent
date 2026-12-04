@@ -77,7 +77,9 @@ export async function startPreview(dir: string, port = 5190, options: { quiet?: 
       const bundle = buildBundle(dir)
       if (url.pathname === '/')
         return send(200, 'text/html; charset=utf-8', shell(bundle.manifest.name, bundle.manifest.palettes))
-      if (url.pathname === '/favicon.ico') return send(204, 'image/x-icon', '')
+      // The tab icon: live pages get the real file from the page server; the preview needs none.
+      if (url.pathname === '/favicon.ico' || url.pathname === '/_lme/icon.svg')
+        return send(204, 'image/x-icon', '')
       if (url.pathname === '/__version') return send(200, 'text/plain', String(latestChange(dir)))
       if (url.pathname === '/render') {
         const content = loadSample(url.searchParams.get('sample') ?? 'wedding-5-functions.json')
