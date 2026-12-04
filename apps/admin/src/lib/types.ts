@@ -16,6 +16,8 @@ export type Permission =
   | 'templates.look'
   | 'templates.publish'
   | 'team.manage'
+  | 'staff.manage'
+  | 'flags.manage'
   | 'reports.read'
   | 'reports.action'
   | 'audit.read'

@@ -20,6 +20,7 @@ const NAV: { to: string; label: string; icon: IconName; perm: Permission }[] = [
   { to: '/website', label: 'Website', icon: 'page', perm: 'site.edit' },
   { to: '/blog', label: 'Blog', icon: 'edit', perm: 'site.edit' },
   { to: '/media', label: 'Photos and videos', icon: 'photos', perm: 'site.edit' },
+  { to: '/team', label: 'Team and switches', icon: 'shield', perm: 'staff.manage' },
   { to: '/audit', label: 'Audit log', icon: 'log', perm: 'audit.read' },
 ]
 

@@ -65,6 +65,7 @@ import { registerAdminSupportRoutes } from './support'
 import { registerAdminBuildRoutes } from './builds'
 import { registerLookRoutes } from './looks'
 import { registerTeamRoutes, TEAM_ACCEPT_PATH } from './team'
+import { registerStaffAndFlagRoutes } from './team-admin'
 import { showsFor, writeDesignMeta } from '../designs'
 import { registerOfferRoutes } from './offers'
 import { registerSiteMediaRoutes } from './site-media'
@@ -94,6 +95,9 @@ const PERMISSIONS: Record<string, readonly Role[]> = {
   'audit.read': ['super_admin'],
   // Invite, change and remove designers and lead reviewers (build roadmap Part 8, board StudioTeam).
   'team.manage': ['super_admin'],
+  // The whole team (any role) and the switches (team-admin.ts)
+  'staff.manage': ['super_admin'],
+  'flags.manage': ['super_admin'],
   'feedback.read': ['super_admin', 'support', 'designer', 'lead_reviewer'],
   'feedback.action': ['super_admin', 'support'],
   // The website, its media and offers (build roadmap Part 2)
@@ -789,5 +793,6 @@ export function registerAdminRoutes(
   registerAdminBuildRoutes(app, { guard, audit, sendEmail })
   registerLookRoutes(app, { guard, audit })
   registerTeamRoutes(app, { guard, audit, sendEmail })
+  registerStaffAndFlagRoutes(app, { guard, audit })
   registerAdminDomainRoutes(app, { guard, audit, deps: { fetch: hostnamesFetch, sendEmail } })
 }

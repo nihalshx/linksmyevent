@@ -3,7 +3,8 @@ import { Link, useSearchParams } from 'react-router'
 import { Ago } from '../components/bits'
 import { useAudit } from '../lib/queries'
 import type { AuditEntry } from '../lib/types'
-import { actionLabel, when } from '../lib/words'
+import type { Role } from '../lib/types'
+import { actionLabel, ROLE_LABELS, when } from '../lib/words'
 
 const FILTERS: [string, string][] = [
   ['', 'Everything'],
@@ -12,6 +13,7 @@ const FILTERS: [string, string][] = [
   ['report', 'Reports'],
   ['template', 'Designs'],
   ['staff', 'Team'],
+  ['flag', 'Switches'],
 ]
 
 function Target({ e }: { e: AuditEntry }) {
@@ -26,6 +28,8 @@ function Details({ e }: { e: AuditEntry }) {
   if (typeof d.reason === 'string') return <q>{d.reason}</q>
   if (typeof d.version === 'string') return <span>Version {d.version}</span>
   if (e.action === 'event.transfer') return <span>To {String(d.toUser)}</span>
+  if (e.targetType === 'staff' && typeof d.role === 'string')
+    return <span>{ROLE_LABELS[d.role as Role] ?? d.role}</span>
   return <span className="muted">—</span>
 }
 

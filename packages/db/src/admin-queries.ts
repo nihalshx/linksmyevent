@@ -340,6 +340,8 @@ export async function closeReports(
 
 const targetUser = alias(schema.users, 'target_user')
 const targetEvent = alias(schema.events, 'target_event')
+const targetStaff = alias(schema.staff, 'target_staff')
+const targetStaffUser = alias(schema.users, 'target_staff_user')
 
 export async function listAudit(
   db: DB,
@@ -357,8 +359,10 @@ export async function listAudit(
       details: schema.auditLog.details,
       createdAt: schema.auditLog.createdAt,
       staffEmail: schema.users.email,
-      // what staff recognise: the person's email or the page's link name
-      targetLabel: sql<string | null>`coalesce(${targetUser.email}, ${targetEvent.slug})`,
+      // what staff recognise: the person's email (a couple or a team member) or the page's link name
+      targetLabel: sql<
+        string | null
+      >`coalesce(${targetUser.email}, ${targetEvent.slug}, ${targetStaffUser.email})`,
     })
     .from(schema.auditLog)
     .innerJoin(schema.staff, eq(schema.staff.id, schema.auditLog.staffId))
@@ -371,6 +375,11 @@ export async function listAudit(
       targetEvent,
       and(eq(schema.auditLog.targetType, 'event'), eq(targetEvent.id, schema.auditLog.targetId)),
     )
+    .leftJoin(
+      targetStaff,
+      and(eq(schema.auditLog.targetType, 'staff'), eq(targetStaff.id, schema.auditLog.targetId)),
+    )
+    .leftJoin(targetStaffUser, eq(targetStaffUser.id, targetStaff.userId))
     .where(where.length ? and(...where) : undefined)
     .orderBy(desc(schema.auditLog.createdAt))
     .limit(filter.limit ?? 100)

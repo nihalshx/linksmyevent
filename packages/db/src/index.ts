@@ -13,6 +13,7 @@ export * from './reply-queries'
 export * from './version-queries'
 export * from './build-queries'
 export * from './album-queries'
+export * from './staff-queries'
 export { schema }
 
 export function createDb(d1: D1Database) {

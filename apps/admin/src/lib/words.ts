@@ -28,6 +28,12 @@ export const REPORT_REASONS: Record<ReportReason, string> = {
 
 const ACTIONS: Record<string, string> = {
   'staff.two_step_enabled': 'Set up 2-step login',
+  'staff.add': 'Added a person to the team',
+  'staff.role': 'Changed a team member’s role',
+  'staff.remove': 'Removed a person from the team',
+  'staff.reset_two_step': 'Reset a team member’s 2-step login',
+  'flag.on': 'Turned a switch on',
+  'flag.off': 'Turned a switch off',
   'user.view_as': 'Looked at what a person sees',
   'user.suspend': 'Suspended a person',
   'user.restore': 'Restored a person',

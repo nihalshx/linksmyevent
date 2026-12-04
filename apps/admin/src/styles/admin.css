@@ -1719,6 +1719,54 @@ q {
   display: grid;
 }
 
+/* Team and switches (routes/Team.tsx). */
+.team-screen .person {
+  min-width: 0;
+}
+.team-screen .person > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.switch-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.switch-row {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+.switch-words {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.switch-words code {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.switch-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .switch-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+@media (max-width: 759px) {
+  .team-screen .table td.team-action {
+    grid-column: 1 / -1;
+  }
+  .team-screen .team-action .btn {
+    width: 100%;
+  }
+}
+
 /* Built for you (board AdminBuilds). */
 .link-btn {
   padding: 0;
