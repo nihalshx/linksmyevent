@@ -312,6 +312,23 @@ the payment section make last"). Ten parts, in order:
        on purpose: the blessings line and the city (both in My page → Cover), and functions at the start (My
        page → Functions). The account has unit tests now (`pnpm --filter @linksmyevent/app test`). The canvas
        copy (`docs/design/canvas/AppSetup.dc.html`) still shows the old steps; it stays as the approved board.
+     - **Launch readiness, 5 Dec 2026** (owner: "continue next phase"). GitHub Actions are pinned to exact
+       commits. Staging has no saved website words with old limits (production is looked at on launch day).
+       The live headers are right on the website, account, admin, API and a guest page. IndexNow is built:
+       publishing an article, the website settings or a design tells Bing at once (production only;
+       `docs/07-launch.md` section O has the owner's Search Console, Bing and Cloudflare AI steps).
+       **Load test on staging** (a test account's Pro page, fake names, through the test door, so times include
+       this machine's proxy): 600 guest-page loads, 30 at once, all 200 (160 a second, half under 141 ms, 95% under
+       684 ms); the page script 200 times, all 200; 38 replies, all saved, none lost. The reply limit (10 a minute
+       per connection and page) held: through the page the most from one address was exactly 10, and straight to
+       the API the 12th and 14th were refused (Cloudflare's counter is approximate, so one extra can pass). The
+       test replies were deleted afterwards. **Lighthouse on staging** (phone, slow 4G): home 97 speed / 100 SEO /
+       100 accessibility, pricing 100/100/100, designs 100/100/100, a guest page 99 speed and 100 accessibility
+       (its SEO is 60 only because guest pages are hidden from Google unless the couple turns it on). Largest
+       paint 1.0 to 1.8 s, no layout shift, guest page 50 KB. Fixed: Cloudflare's visitor-stats script (Web
+       Analytics, the one outside script `docs/06-seo-performance.md` allows) was blocked on guest pages, so
+       real guests' load times never reached the owner; guest pages now allow it. Left as it is: the account and
+       admin still block it (a harmless console line; they are not for Google).
    - E. Plans and payments (Part 9; needs real prices, Razorpay KYC and GSTIN).
      Step 1 is done (3 Dec 2026, plan `2026-12-03-plan-limits.md`): one table of limits
      (`packages/content/src/limits.ts`), one helper every API route asks (`workers/api/src/entitlements.ts`),

@@ -180,6 +180,27 @@ describe('security headers', () => {
     expect(EVENT_PAGE_CSP).toContain("default-src 'none'")
     expect(EVENT_PAGE_CSP).not.toContain('unsafe-eval')
   })
+  // Cloudflare adds its Web Analytics beacon to every page of the zone: the one outside script the speed
+  // rules allow (docs/06-seo-performance.md), so real guests' load times show up there. Nothing else.
+  it('lets only Cloudflare Web Analytics in beside our own scripts', () => {
+    const directive = (name: string) =>
+      EVENT_PAGE_CSP.split(';')
+        .map((d) => d.trim())
+        .find((d) => d.startsWith(name + ' '))!
+        .split(/\s+/)
+        .slice(1)
+    expect(directive('script-src')).toEqual([
+      "'self'",
+      `'${IMPORT_MAP_HASH}'`,
+      'https://challenges.cloudflare.com',
+      'https://static.cloudflareinsights.com',
+    ])
+    expect(directive('connect-src')).toEqual([
+      "'self'",
+      'https://challenges.cloudflare.com',
+      'https://cloudflareinsights.com',
+    ])
+  })
   // The account shares linksmyevent.com with event pages by path (build roadmap Part 1), so a page must
   // never run inline or eval'd script.
   it('never lets a page run inline or eval-ed script', () => {

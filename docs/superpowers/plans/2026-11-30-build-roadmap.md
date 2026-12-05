@@ -305,6 +305,9 @@ Invoices are correct. A refund from admin works.
 2. **Deploy the branch to staging**: database migrations, the `lme-exports-staging` queue (it does not exist yet),
    secrets (`pnpm preflight` stops the deploy when one is missing), designs uploaded and approved in admin.
 3. **Full runs on staging**: every e2e, a load test of event pages and replies, speed and SEO checks, payment once.
+   Done 4 to 5 Dec 2026: the signed-in runs, payments paid for real in test mode, the load test (600 page loads
+   and 38 replies, nothing lost, the reply limit holding) and Lighthouse (website 97 to 100, a guest page 99);
+   results in `docs/status.md` (phase D).
 4. **Clean Cloudflare** (staging's `app.` address and `_domainconnect` removed 3 Dec 2026; the rest waits for
    the production deploy): remove the `app.linksmyevent.com` and `app.staging.linksmyevent.com` addresses and DNS
    records (with Part 8d step 7; ask the owner first), the coming-soon Worker and its routes at launch, and the

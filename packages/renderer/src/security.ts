@@ -9,13 +9,15 @@ export const IMPORT_MAP_HASH = 'sha256-RVyIqD6hyIRJ+WFlmwvLfD2j6pFg9Y6g3tdF+kywz
 
 export const EVENT_PAGE_CSP = [
   "default-src 'none'",
-  `script-src 'self' '${IMPORT_MAP_HASH}' https://challenges.cloudflare.com`,
+  // Cloudflare Web Analytics (its beacon is added to every page of the zone): the one outside script the
+  // speed rules allow (docs/06-seo-performance.md), so real guests' load times can be watched.
+  `script-src 'self' '${IMPORT_MAP_HASH}' https://challenges.cloudflare.com https://static.cloudflareinsights.com`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
   // The page's own song (Part 8), only after the guest taps "Play our song".
   "media-src 'self'",
-  "connect-src 'self' https://challenges.cloudflare.com",
+  "connect-src 'self' https://challenges.cloudflare.com https://cloudflareinsights.com",
   'frame-src https://www.google.com https://www.youtube-nocookie.com https://www.youtube.com https://challenges.cloudflare.com',
   "manifest-src 'self'",
   "base-uri 'none'",
