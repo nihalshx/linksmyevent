@@ -136,14 +136,17 @@ const srcset = (id: string) =>
     .n-1 .ph {
       max-height: 620px;
     }
-    /* Photos after the third: rows of three, and a short last row stretches to fill the width. */
+    /* Photos after the third: rows of three; a short last row takes up to half the width each, centred,
+       so a lone photo is not cropped to a thin strip. */
     .more {
       display: flex;
       flex-wrap: wrap;
+      justify-content: center;
     }
     .more .ph {
       flex: 1 1 calc((100% - 32px) / 3);
-      height: 300px;
+      max-width: calc((100% - 16px) / 2);
+      height: 340px;
     }
   }
   figcaption {
