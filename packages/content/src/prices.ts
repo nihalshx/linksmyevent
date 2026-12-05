@@ -101,8 +101,12 @@ export function upgradeCredit(
   const end = Date.parse(periodEnd)
   const left = end - Math.max(now.getTime(), start)
   if (!(end > start) || left <= 0) return 0
-  const credit = Math.floor((paidPaise * left) / (end - start) / 100) * 100
-  return Math.max(0, Math.min(credit, newPricePaise))
+  const credit = Math.max(
+    0,
+    Math.min(Math.floor((paidPaise * left) / (end - start) / 100) * 100, newPricePaise),
+  )
+  // Razorpay takes nothing under ₹1: when only a few paise would be left, the days cover those too.
+  return newPricePaise - credit < MIN_PAY_PAISE ? newPricePaise : credit
 }
 
 /** Paise as the couple reads it: ₹4,000, or ₹334.50 when there are paise. */

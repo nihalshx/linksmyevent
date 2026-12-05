@@ -131,6 +131,11 @@ describe('upgradeCredit', () => {
     expect(upgradeCredit(900000, start, end, new Date(start), 500000)).toBe(500000)
     expect(upgradeCredit(400000, start, end, new Date(start), 375000)).toBe(375000)
   })
+  // Razorpay takes nothing under ₹1: a few paise left (a price that is not whole rupees) are covered too.
+  it('never leaves less than ₹1 to pay', () => {
+    expect(upgradeCredit(375000, start, end, new Date(start), 375050)).toBe(375050)
+    expect(upgradeCredit(375000, start, end, new Date(start), 375100)).toBe(375000)
+  })
 })
 
 describe('CouponSchema', () => {
