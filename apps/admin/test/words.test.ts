@@ -10,6 +10,7 @@ import {
   firstName,
   nameOrEmail,
   paymentNote,
+  refundWords,
 } from '../src/lib/words'
 
 /** Every `audit(c, 'action', 'targetType', …)` the API writes, plus the few it builds from a variable. */
@@ -128,6 +129,22 @@ describe('names and dates on admin screens', () => {
     expect(paymentNote(p(0, 350000))).toBe(
       'Upgrade: ₹5,000 less ₹1,500 offer or coupon and ₹3,500 for days left on the old plan',
     )
+  })
+
+  // Nothing was paid when the unused days of Plus covered all of Pro: our team undoes it, no money moves.
+  it('a payment of nothing is undone, not refunded', () => {
+    expect(refundWords({ amountPaise: 400000 })).toEqual({
+      button: 'Refund',
+      title: 'Refund ₹4,000?',
+      action: 'Refund in full',
+      done: 'Refunded',
+    })
+    expect(refundWords({ amountPaise: 0 })).toEqual({
+      button: 'Undo',
+      title: 'Undo this upgrade?',
+      action: 'Undo the upgrade',
+      done: 'Upgrade undone',
+    })
   })
 
   it('shows the New badge’s last day as a date people read', () => {

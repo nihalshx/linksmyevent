@@ -53,6 +53,7 @@ const ACTIONS: Record<string, string> = {
   'template.look_save': 'Saved changes to a design’s look',
   'template.look_submit': 'Sent a design’s look for review',
   'payment.refund': 'Refunded a payment',
+  'payment.undo': 'Undid an upgrade that cost nothing',
   'plan.extend': 'Gave a plan',
   'coupon.create': 'Made a coupon',
   'coupon.update': 'Changed a coupon',
@@ -211,4 +212,19 @@ export function paymentNote(p: {
   if (p.creditPaise > 0)
     return `Upgrade: ${rupees(p.listPaise)} less ${off > 0 ? `${rupees(off)} offer or coupon and ` : ''}${rupees(p.creditPaise)} for days left on the old plan`
   return off > 0 ? `Offer or coupon, from ${rupees(p.listPaise)}` : null
+}
+
+/**
+ * The words around a refund. An upgrade the unused days of the old plan covered in full cost nothing: it is
+ * undone instead, and no money moves.
+ */
+export function refundWords(p: { amountPaise: number }) {
+  return p.amountPaise === 0
+    ? { button: 'Undo', title: 'Undo this upgrade?', action: 'Undo the upgrade', done: 'Upgrade undone' }
+    : {
+        button: 'Refund',
+        title: `Refund ${rupees(p.amountPaise)}?`,
+        action: 'Refund in full',
+        done: 'Refunded',
+      }
 }

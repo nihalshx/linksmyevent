@@ -72,21 +72,18 @@ export function paymentLine(payment: Pick<PaymentRow, 'kind' | 'plan' | 'period'
 }
 
 /**
- * When a plan payment's period ends. Yearly: a year from now, or from the current end when the same plan is
- * renewed early. Monthly: a month after the later of now and the current end. Going up with nothing to pay is
- * a switch, never a renewal: it always runs from now, so two taps at once cannot add a second free year.
+ * When a plan payment's period ends, from `replaced` (the plan it took over, as it was before the first try).
+ * Yearly: a year from now, or from that plan's end when the same plan is renewed early. Monthly: a month after
+ * the later of now and that end. Never read from the account as it is now: a try that stopped half way has
+ * already written its new end there, and a second try would add a second year. Going up with nothing to pay
+ * is a switch, never a renewal: it always runs from now, so two taps at once cannot add a second free year.
  */
-async function periodEnd(db: DB, payment: PaymentRow, now: Date): Promise<string> {
-  const sub = payment.workspaceId ? await getSubscription(db, payment.workspaceId) : undefined
-  const running =
-    payment.amountPaise > 0 &&
-    sub &&
-    sub.status !== 'ended' &&
-    sub.plan === payment.plan &&
-    Date.parse(sub.currentPeriodEnd) > +now
-      ? new Date(sub.currentPeriodEnd)
+function periodEnd(payment: PaymentRow, replaced: ReplacedPlan | null, now: Date): string {
+  const from =
+    payment.amountPaise > 0 && replaced?.plan === payment.plan && Date.parse(replaced.until) > +now
+      ? new Date(replaced.until)
       : now
-  return (payment.period === 'monthly' ? addMonths(running, 1) : addYear(running)).toISOString()
+  return (payment.period === 'monthly' ? addMonths(from, 1) : addYear(from)).toISOString()
 }
 
 /** The plan a plan payment takes over from: the account's plan while it still has days left. */
@@ -146,12 +143,9 @@ export async function applyPayment(
       amountPaise: payment.amountPaise,
       seller: sellerOf(env),
     }
-    await setInvoice(db, payment.id, {
-      invoiceNumber: number,
-      invoice,
-      // A retry (the payment kept its number) keeps what the first try saw: by now the plan may be half started.
-      replaced: payment.invoiceNumber ? payment.replaced : await runningPlanOf(db, payment, now),
-    })
+    // A retry (the payment kept its number) keeps what the first try saw: by now the plan may be half started.
+    const replaced = payment.invoiceNumber ? payment.replaced : await runningPlanOf(db, payment, now)
+    await setInvoice(db, payment.id, { invoiceNumber: number, invoice, replaced })
     if (payment.kind === 'build') {
       if (payment.buildRequestId) await setBuildPaid(db, payment.buildRequestId, now)
     } else if (payment.workspaceId && payment.plan && payment.period) {
@@ -161,7 +155,7 @@ export async function applyPayment(
         payment.workspaceId,
         payment.plan,
         payment.period,
-        await periodEnd(db, payment, now),
+        periodEnd(payment, replaced, now),
         now,
         payment.period === 'monthly'
           ? { razorpaySubscriptionId: input.razorpaySubscriptionId ?? payment.razorpaySubscriptionId }

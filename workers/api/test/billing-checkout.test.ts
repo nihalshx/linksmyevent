@@ -5,6 +5,7 @@ import {
   fakeRazorpay,
   json,
   KEY_ID,
+  kvFailsOnce,
   makePage,
   openPayments,
   orderSignature,
@@ -472,13 +473,38 @@ describe('with payments on', () => {
       const billing = await json(await owner.get('/v1/billing'))
       expect(billing.plan).toBe('pro')
       expect(billing.invoices[0]).toMatchObject({ id: body.paymentId, amountPaise: 0 })
-      // Going up again is refused: Pro is there.
+      // Going up again is refused: Pro is there. (Undoing it is admin's: admin-billing.test.ts.)
       expect((await checkout(owner, { item: 'pro' })).status).toBe(409)
-      // Nothing was paid, so there is nothing to refund.
-      const finance = await staffClient(api, 'fin@linksmyevent.com', 'finance')
-      const refund = await finance.post(`/v1/admin/payments/${body.paymentId}/refund`, { reason: 'Asked' })
-      expect(refund.status).toBe(409)
       await endOffer()
+    })
+
+    // The switch stopped half way (the daily job finishes it): the couple is told in words about their plan,
+    // never about a payment window that was not opened.
+    it('a switch with nothing to pay that fails says so plainly, and that nothing was charged', async () => {
+      const ravi = await api.signIn('ravi@example.com')
+      const page = await makePage(ravi, 'Ravi')
+      expect((await ravi.post(`/v1/events/${page}/publish`)).status).toBe(200)
+      const plus = await json(await checkout(ravi))
+      const paid = rzp.pay(plus.orderId, plus.amountPaise)
+      const confirmed = await ravi.post('/v1/billing/confirm', {
+        paymentId: plus.paymentId,
+        razorpayPaymentId: paid,
+        razorpaySignature: orderSignature(plus.orderId, paid),
+      })
+      expect(confirmed.status).toBe(200)
+      await offer({ proPct: 30 })
+      const kv = api.env.KV
+      api.env.KV = kvFailsOnce(kv)
+      const { result: res, logs } = await captureLogs(() => checkout(ravi, { item: 'pro' }))
+      api.env.KV = kv
+      await endOffer()
+      expect(res.status).toBe(502)
+      expect((await json(res)).error).toEqual({
+        code: 'try_again',
+        message:
+          'Something went wrong while switching your plan. Nothing was charged. Please try again in a minute.',
+      })
+      expect(logs).not.toMatch(/ravi@example\.com/)
     })
   })
 

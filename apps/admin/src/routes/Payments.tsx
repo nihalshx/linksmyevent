@@ -7,7 +7,7 @@ import { Locked, Pill, SearchBox, useSearch } from '../components/bits'
 import { Confirm } from '../components/Confirm'
 import { api } from '../lib/api'
 import type { Me } from '../lib/types'
-import { paymentNote } from '../lib/words'
+import { paymentNote, refundWords } from '../lib/words'
 
 /**
  * Payments (build roadmap Part 9; plan 2026-12-03-payments, Task 8; board AdminPayments). Finance and super
@@ -158,13 +158,13 @@ export default function Payments() {
                   <td data-label="Receipt">{p.invoiceNumber ?? <span className="muted">None</span>}</td>
                   {canRefund && (
                     <td className="actions">
-                      {p.status === 'paid' && p.amountPaise > 0 && (
+                      {p.status === 'paid' && (
                         <button
                           type="button"
                           className="btn btn-danger btn-sm"
                           onClick={() => setRefunding(p)}
                         >
-                          Refund
+                          {refundWords(p).button}
                         </button>
                       )}
                     </td>
@@ -195,19 +195,21 @@ export default function Payments() {
 
       <Confirm
         open={refunding !== null}
-        title={`Refund ${refunding ? rupees(refunding.amountPaise) : ''}?`}
-        action="Refund in full"
+        title={refunding ? refundWords(refunding).title : ''}
+        action={refunding ? refundWords(refunding).action : ''}
         reason={{ hint: 'Saved in the audit log with your name. The couple does not see it.' }}
         onConfirm={async (reason) => {
           await api(`/v1/admin/payments/${refunding!.id}/refund`, { method: 'POST', json: { reason } })
-          toast('Refunded')
+          toast(refundWords(refunding!).done)
           await qc.invalidateQueries({ queryKey: ['admin', 'payments'] })
         }}
         onClose={() => setRefunding(null)}
       >
         <p>
-          {refunding?.what} for {refunding?.email ?? 'a deleted account'}. The full amount goes back the way
-          it was paid, through Razorpay.{' '}
+          {refunding?.what} for {refunding?.email ?? 'a deleted account'}.{' '}
+          {refunding?.amountPaise === 0
+            ? 'Nothing was paid: the days they had not used of their old plan covered it, so no money moves.'
+            : 'The full amount goes back the way it was paid, through Razorpay.'}{' '}
           {refunding?.backTo
             ? `If this payment bought the plan they have now, it ends at once and they go back to the plan they had before: ${PLAN_NAMES[refunding.backTo.plan]} until ${day(refunding.backTo.until)}.`
             : 'If this payment bought the plan they have now, the plan ends at once and their page stays as a memory.'}

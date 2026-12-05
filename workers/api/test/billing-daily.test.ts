@@ -12,6 +12,7 @@ import {
   DAY,
   fakeRazorpay,
   json,
+  kvFailsOnce,
   makePage,
   openPayments,
   paymentRows,
@@ -455,5 +456,91 @@ describe('a Pro album after the plan ends', () => {
     expect((await subscriptionRow(api, acct.id))?.albumDeleteAt).toBeNull()
     expect(await daily(new Date(until.getTime() + 95 * DAY))).toEqual(NOTHING)
     expect(await albumRows()).toBe(1)
+  })
+})
+
+// Going up with nothing to pay got its receipt number, then stopped (review, 5 Dec 2026). No Razorpay order
+// to ask about: the job finishes it, so the couple gets the receipt and no number is skipped.
+describe('a switch with nothing to pay that stopped half way', () => {
+  const soon = () => new Date(Date.now() + 60 * 60 * 1000)
+  async function onPlus(email: string, name: string) {
+    const client = await api.signIn(email)
+    const page = await makePage(client, name)
+    expect((await client.post(`/v1/events/${page}/publish`)).status).toBe(200)
+    const w = await workspaceOf(api, email)
+    const at = new Date()
+    await startPlan(
+      api.env,
+      api.db,
+      w.id,
+      'plus',
+      'yearly',
+      new Date(at.getTime() + 300 * DAY).toISOString(),
+      at,
+    )
+    return w
+  }
+  const toPro = (w: { id: string; userId: string }) =>
+    createPayment(api.db, {
+      workspaceId: w.id,
+      userId: w.userId,
+      kind: 'plan',
+      plan: 'pro',
+      period: 'yearly',
+      amountPaise: 0,
+      listPaise: 500000,
+      creditPaise: 350000,
+    })
+  const halfWay = async (payment: Awaited<ReturnType<typeof toPro>>) => {
+    await expect(
+      applyPayment({ ...api.env, KV: kvFailsOnce(api.env.KV) }, api.db, deps(), {
+        payment,
+        razorpayPaymentId: null,
+        amountPaise: 0,
+        now: new Date(),
+      }),
+    ).rejects.toThrow('KV down')
+    const row = (await paymentRows(api)).find((p) => p.id === payment.id)!
+    expect(row).toMatchObject({ status: 'created', invoiceNumber: expect.stringMatching(/^LME\//) })
+    return row.invoiceNumber
+  }
+
+  it('is finished that night, with the receipt number it already had and its email', async () => {
+    const w = await onPlus('isha@example.com', 'Isha')
+    const payment = await toPro(w)
+    const number = await halfWay(payment)
+    const mails = sent.length
+    expect((await daily(soon())).recovered).toBe(1)
+    expect((await paymentRows(api)).find((p) => p.id === payment.id)).toMatchObject({
+      status: 'paid',
+      invoiceNumber: number,
+    })
+    expect(await subscriptionRow(api, w.id)).toMatchObject({ plan: 'pro', status: 'active' })
+    expect((await workspaceRow(api, w.id)).planId).toBe('pro')
+    expect(sent.slice(mails).map((m) => [m.to, m.subject])).toEqual([
+      ['isha@example.com', 'Your Linksmyevent receipt'],
+    ])
+    expect((await daily(soon())).recovered).toBe(0)
+  })
+
+  it('one that a later payment took the place of is left alone, then given up', async () => {
+    const w = await onPlus('jaya@example.com', 'Jaya')
+    const first = await toPro(w)
+    await halfWay(first)
+    const second = await toPro(w)
+    expect(
+      await applyPayment(api.env, api.db, deps(), {
+        payment: second,
+        razorpayPaymentId: null,
+        amountPaise: 0,
+        now: new Date(),
+      }),
+    ).toBe('applied')
+    const mails = sent.length
+    expect((await daily(soon())).recovered).toBe(0)
+    expect((await paymentRows(api)).find((p) => p.id === first.id)?.status).toBe('created')
+    await daily(new Date(Date.now() + 4 * DAY))
+    expect((await paymentRows(api)).find((p) => p.id === first.id)?.status).toBe('failed')
+    expect(sent.slice(mails).filter((m) => m.to === 'jaya@example.com')).toHaveLength(0)
   })
 })

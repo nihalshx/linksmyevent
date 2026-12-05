@@ -4,8 +4,10 @@ import {
   createdPaymentsBefore,
   createdPaymentsBetween,
   getEventById,
+  getSubscription,
   getUser,
   getWorkspace,
+  latestPlanPayment,
   openSubscriptions,
   planPages,
   releaseCoupon,
@@ -13,6 +15,7 @@ import {
   subscriptionsWithAlbumDelete,
   updateSubscription,
   type DB,
+  type PaymentRow,
   type SubscriptionRow,
 } from '@linksmyevent/db'
 import { accountLink, albumDeletedEmail, albumWarningEmail, planEndingEmail } from '../email'
@@ -60,6 +63,20 @@ async function ownerEmail(db: DB, workspaceId: string): Promise<string | undefin
   return workspace ? (await getUser(db, workspace.ownerUserId))?.email : undefined
 }
 
+/**
+ * Going up with nothing to pay that stopped half way: it got its receipt number (and may have started the
+ * plan), then failed, and there is no Razorpay order to ask about. It is finished when nothing has taken its
+ * place: no plan payment was paid after it was made, and the account still has a running plan (the one it
+ * replaces, or itself half started). Otherwise it is given up after 3 days like any payment.
+ */
+async function unfinishedSwitch(db: DB, payment: PaymentRow, now: Date): Promise<boolean> {
+  if (!payment.invoiceNumber || !payment.workspaceId) return false
+  const latest = await latestPlanPayment(db, payment.workspaceId)
+  if (latest?.paidAt && latest.paidAt.getTime() > payment.createdAt.getTime()) return false
+  const sub = await getSubscription(db, payment.workspaceId)
+  return Boolean(sub && sub.status !== 'ended' && Date.parse(sub.currentPeriodEnd) > now.getTime())
+}
+
 export async function runBillingDaily(env: Env, deps: SettleDeps, now: Date): Promise<DailyResult> {
   const db = createDb(env.DB)
   const out: DailyResult = { ended: 0, reminded: 0, recovered: 0, albumsDeleted: 0 }
@@ -75,6 +92,16 @@ export async function runBillingDaily(env: Env, deps: SettleDeps, now: Date): Pr
     new Date(now.getTime() - LEAVE_ALONE),
   )
   for (const payment of waiting) {
+    if (payment.kind === 'plan' && payment.amountPaise === 0) {
+      try {
+        if (!(await unfinishedSwitch(db, payment, now))) continue
+        const result = await settle(env, db, deps, { payment, razorpayPaymentId: null, amountPaise: 0, now })
+        if (result === 'applied') out.recovered++
+      } catch (error) {
+        failed('switch', payment.id, error)
+      }
+      continue
+    }
     // One that already carries a Razorpay payment is waiting for our team ("Needs a look").
     if (!razorpay || !payment.razorpayOrderId || payment.razorpayPaymentId) continue
     try {

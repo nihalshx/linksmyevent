@@ -11,6 +11,7 @@ import {
   captureLogs,
   DAY,
   json,
+  kvFailsOnce,
   makePage,
   openPayments,
   paymentRows,
@@ -194,6 +195,56 @@ describe('two answers at the same moment', () => {
     expect(await apply(second, 'pay_gap2')).toBe('applied')
     const number = async (id: string) => Number((await getPayment(api.db, id))!.invoiceNumber!.slice(-6))
     expect(await number(second.id)).toBe((await number(first.id)) + 1)
+  })
+})
+
+// The first try wrote the new end, then stopped; the webhook or the daily job tries again (review, 5 Dec 2026).
+describe('a try that stops half way, tried again', () => {
+  async function account(email: string, name: string) {
+    const client = await api.signIn(email)
+    const page = await makePage(client, name)
+    expect((await client.post(`/v1/events/${page}/publish`)).status).toBe(200)
+    const w = await workspaceOf(api, email)
+    const plus = await created({ workspaceId: w.id, userId: w.userId })
+    expect(await apply(plus, `pay_${name}1`)).toBe('applied')
+    return w
+  }
+  const halfThenAgain = async (payment: PaymentRow, id: string, at: Date) => {
+    await expect(
+      applyPayment({ ...api.env, KV: kvFailsOnce(api.env.KV) }, api.db, deps, {
+        payment,
+        razorpayPaymentId: id,
+        amountPaise: payment.amountPaise,
+        now: at,
+      }),
+    ).rejects.toThrow('KV down')
+    expect((await getPayment(api.db, payment.id))?.status).toBe('created')
+    expect(await apply(payment, id, new Date(at.getTime() + DAY))).toBe('applied')
+  }
+
+  it('an early renewal adds one year to the old end, not two', async () => {
+    const w = await account('kiran@example.com', 'Kiran')
+    const renew = await created({ workspaceId: w.id, userId: w.userId })
+    await halfThenAgain(renew, 'pay_Kiran2', new Date('2027-11-24T10:00:00.000Z'))
+    expect((await subscriptionRow(api, w.id))?.currentPeriodEnd).toBe('2028-12-04T10:00:00.000Z')
+    expect((await workspaceRow(api, w.id)).paidUntil).toBe('2028-12-04T10:00:00.000Z')
+  })
+
+  it('going up to Pro gives one Pro year, not two', async () => {
+    const w = await account('lata@example.com', 'Lata')
+    const pro = await created({
+      workspaceId: w.id,
+      userId: w.userId,
+      plan: 'pro',
+      amountPaise: 300000,
+      listPaise: 500000,
+      creditPaise: 200000,
+    })
+    await halfThenAgain(pro, 'pay_Lata2', new Date('2027-06-01T10:00:00.000Z'))
+    expect(await subscriptionRow(api, w.id)).toMatchObject({
+      plan: 'pro',
+      currentPeriodEnd: '2028-06-02T10:00:00.000Z',
+    })
   })
 })
 

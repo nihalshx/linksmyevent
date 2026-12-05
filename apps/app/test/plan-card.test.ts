@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BillingView, Quote } from '../src/lib/billing'
 import { dayWords } from '../src/lib/pay'
-import { cardAction, creditLine } from '../src/lib/plan-card'
+import { busyWords, cardAction, creditLine } from '../src/lib/plan-card'
 
 /** What each plan card on Plan and billing offers (seen on staging, 5 Dec 2026). */
 const DAY = 86_400_000
@@ -106,5 +106,14 @@ describe('the line under Pro’s price when days of Plus come off', () => {
     expect(creditLine(q({ offPaise: 150000, payPaise: 0, creditPaise: 350000, from: 'offer' }))).toBe(
       'With the offer, a year of Pro is ₹3,500. The days of Plus you have not used cover all of it, so Pro starts today with nothing to pay.',
     )
+  })
+})
+
+// Nothing to pay opens no payment window, so the button never says it does (review, 5 Dec 2026).
+describe('the button while it works', () => {
+  it('opens the payment window, or switches when there is nothing to pay', () => {
+    expect(busyWords('pro', 150000)).toBe('Opening the payment window…')
+    expect(busyWords('plus', 400000)).toBe('Opening the payment window…')
+    expect(busyWords('pro', 0)).toBe('Switching to Pro…')
   })
 })

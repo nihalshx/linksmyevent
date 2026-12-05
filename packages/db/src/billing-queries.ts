@@ -219,6 +219,26 @@ export async function latestPlanPayment(db: DB, workspaceId: string) {
     .get()
 }
 
+/**
+ * The account's last paid plan payment before `before`. For an upgrade paid at `before`, this is the payment
+ * whose unused days came off its price (the checkout takes them from the latest paid plan payment).
+ */
+export async function planPaymentBefore(db: DB, workspaceId: string, before: Date) {
+  return db
+    .select()
+    .from(schema.billingPayments)
+    .where(
+      and(
+        eq(schema.billingPayments.workspaceId, workspaceId),
+        eq(schema.billingPayments.kind, 'plan'),
+        eq(schema.billingPayments.status, 'paid'),
+        lt(schema.billingPayments.paidAt, before),
+      ),
+    )
+    .orderBy(desc(schema.billingPayments.paidAt))
+    .get()
+}
+
 /** Payments still waiting: made between `from` and `to`. For the daily check. */
 export async function createdPaymentsBetween(db: DB, from: Date, to: Date) {
   return db

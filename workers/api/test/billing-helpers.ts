@@ -277,3 +277,23 @@ export async function captureLogs<T>(work: () => T | Promise<T>): Promise<{ resu
     for (const s of spies) s.mockRestore()
   }
 }
+
+/**
+ * The same KV, with the first read of a published page failing: a try that stops after the plan was written
+ * (startPlan writes the plan, then brings the live pages up to date).
+ */
+export function kvFailsOnce(kv: KVNamespace): KVNamespace {
+  let failed = false
+  const get = (key: string, ...rest: unknown[]) => {
+    if (failed || !key.startsWith('pub:')) return (kv.get as (...a: unknown[]) => unknown)(key, ...rest)
+    failed = true
+    return Promise.reject(new Error('KV down'))
+  }
+  return {
+    get,
+    put: kv.put.bind(kv),
+    delete: kv.delete.bind(kv),
+    list: kv.list.bind(kv),
+    getWithMetadata: kv.getWithMetadata.bind(kv),
+  } as unknown as KVNamespace
+}

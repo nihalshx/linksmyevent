@@ -12,6 +12,7 @@ import {
   latestPlanPayment,
   listCoupons,
   ownedWorkspace,
+  planPaymentBefore,
   setBuildPaid,
   setPaymentStatus,
   updateCoupon,
@@ -21,7 +22,8 @@ import {
 import type { Context, Hono } from 'hono'
 import { z } from 'zod'
 import type { AppEnv } from '../app'
-import { endPlan, paymentLine, startPlan } from '../billing/apply'
+import { endPlan, paymentLine, planName, startPlan } from '../billing/apply'
+import { dayWords } from '../billing/invoice'
 import { RazorpayError, razorpayFor } from '../billing/razorpay'
 import type { SettleDeps } from '../billing/settle'
 import { apiError } from '../errors'
@@ -128,32 +130,55 @@ export function registerAdminBillingRoutes(
     if (!reason) return apiError(c, 400, 'reason_needed', 'Write why, for the audit log.')
     if (payment.status === 'refunded')
       return apiError(c, 409, 'already_refunded', 'This payment is already refunded.')
-    if (payment.status !== 'paid' || !payment.razorpayPaymentId)
+    // An upgrade the unused days of the old plan covered in full: nothing was paid, so undoing it moves no money.
+    const nothingPaid = payment.kind === 'plan' && payment.amountPaise === 0
+    if (payment.status !== 'paid' || (!nothingPaid && !payment.razorpayPaymentId))
       return apiError(c, 409, 'not_paid', 'Only a paid payment can be refunded.')
-    const razorpay = razorpayFor(c.env, deps.fetch)
-    if (!razorpay) return apiError(c, 503, 'not_ready', 'Payments are not set up here.')
+    const razorpay = nothingPaid ? null : razorpayFor(c.env, deps.fetch)
+    if (!nothingPaid && !razorpay) return apiError(c, 503, 'not_ready', 'Payments are not set up here.')
 
     // Was this the payment the running plan was bought with? (Asked before anything changes.)
     const latest =
       payment.kind === 'plan' && payment.workspaceId
         ? await latestPlanPayment(db, payment.workspaceId)
         : undefined
+    // Its unused days paid for an upgrade that still runs: the couple would keep the upgrade and have the money
+    // for those days back too. That upgrade is refunded (or undone) first, which takes them back to this plan.
+    if (
+      payment.workspaceId &&
+      latest &&
+      latest.id !== payment.id &&
+      latest.creditPaise > 0 &&
+      latest.paidAt
+    ) {
+      const sub = await getSubscription(db, payment.workspaceId)
+      const source = await planPaymentBefore(db, payment.workspaceId, latest.paidAt)
+      if (sub && sub.status !== 'ended' && source?.id === payment.id)
+        return apiError(
+          c,
+          409,
+          'upgrade_first',
+          `This payment’s unused days paid for the upgrade to ${planName(latest.plan ?? 'pro')} on ${dayWords(latest.paidAt)}. ${latest.amountPaise === 0 ? 'Undo' : 'Refund'} that upgrade first.`,
+        )
+    }
     // Marked first, so two people pressing Refund together cannot both send one.
     if (!(await setPaymentStatus(db, payment.id, 'paid', 'refunded')))
       return apiError(c, 409, 'already_refunded', 'This payment is already refunded.')
-    try {
-      const refund = await razorpay.refund(payment.razorpayPaymentId, payment.amountPaise)
-      await setPaymentStatus(db, payment.id, 'refunded', 'refunded', { razorpayRefundId: refund.id })
-    } catch (error) {
-      await setPaymentStatus(db, payment.id, 'refunded', 'paid')
-      if (!(error instanceof RazorpayError)) throw error
-      console.error('billing_refund_failed', payment.id, error.status)
-      return apiError(
-        c,
-        502,
-        'try_again',
-        'Razorpay did not take the refund. Nothing was changed. Try again.',
-      )
+    if (razorpay && payment.razorpayPaymentId) {
+      try {
+        const refund = await razorpay.refund(payment.razorpayPaymentId, payment.amountPaise)
+        await setPaymentStatus(db, payment.id, 'refunded', 'refunded', { razorpayRefundId: refund.id })
+      } catch (error) {
+        await setPaymentStatus(db, payment.id, 'refunded', 'paid')
+        if (!(error instanceof RazorpayError)) throw error
+        console.error('billing_refund_failed', payment.id, error.status)
+        return apiError(
+          c,
+          502,
+          'try_again',
+          'Razorpay did not take the refund. Nothing was changed. Try again.',
+        )
+      }
     }
 
     if (payment.kind === 'build') {
@@ -166,11 +191,13 @@ export function registerAdminBillingRoutes(
         payment.replaced && Date.parse(payment.replaced.until) > now.getTime() ? payment.replaced : undefined
       await endPlan(c.env, db, deps, payment.workspaceId, now, backTo)
     }
-    await audit(c, 'payment.refund', 'payment', payment.id, {
+    const details = {
       plan: payment.kind === 'build' ? 'build' : payment.plan,
       amountPaise: payment.amountPaise,
       reason,
-    })
+    }
+    if (nothingPaid) await audit(c, 'payment.undo', 'payment', payment.id, details)
+    else await audit(c, 'payment.refund', 'payment', payment.id, details)
     return c.json({ ok: true })
   })
 

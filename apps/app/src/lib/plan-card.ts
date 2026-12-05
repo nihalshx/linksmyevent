@@ -81,3 +81,8 @@ export function creditLine(
       : `${rupees(quote.creditPaise)} comes off for the days of Plus you have not used.`)
   )
 }
+
+/** What a plan's button says while it works: with nothing to pay, no payment window opens. */
+export function busyWords(card: PaidPlan, payPaise: number): string {
+  return payPaise <= 0 ? `Switching to ${NAME[card]}…` : 'Opening the payment window…'
+}

@@ -14,7 +14,7 @@ import {
   type Quote,
 } from '../lib/billing'
 import { dayWords, pay } from '../lib/pay'
-import { cardAction, creditLine } from '../lib/plan-card'
+import { busyWords, cardAction, creditLine } from '../lib/plan-card'
 
 /**
  * Plan and billing (board PlanBilling; plan 2026-12-03-payments, Tasks 5 and 6). The couple sees their plan,
@@ -303,7 +303,7 @@ export default function Plan() {
                       disabled={busy !== null}
                       onClick={() => void choose(p.id)}
                     >
-                      {busy === p.id ? 'Opening the payment window…' : action.label}
+                      {busy === p.id ? busyWords(p.id, payPaise) : action.label}
                     </button>
                   ) : action.kind === 'yearly' ? (
                     <button

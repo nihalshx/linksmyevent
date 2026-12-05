@@ -419,14 +419,19 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
       return apiError(c, 400, code, COUPON_ERRORS[code])
     }
     // The unused days of Plus cover all of Pro (an offer that started after Plus was paid): there is no
-    // payment window, the switch happens now and its ₹0 receipt keeps the record. A failed try stays waiting
-    // (it may hold a receipt number) and the daily job gives it up; tapping again makes a new one.
+    // payment window, the switch happens now and its ₹0 receipt keeps the record. A try that stops half way
+    // stays waiting: the daily job finishes it, or gives it up if a new tap took its place.
     if (payment.amountPaise === 0 && payment.kind === 'plan') {
       try {
         await settle(c.env, db, deps, { payment, razorpayPaymentId: null, amountPaise: 0, now })
       } catch {
         console.error('billing_switch_failed', payment.id)
-        return tryAgain(c)
+        return apiError(
+          c,
+          502,
+          'try_again',
+          'Something went wrong while switching your plan. Nothing was charged. Please try again in a minute.',
+        )
       }
       return c.json({ paymentId: payment.id, amountPaise: 0, plan: item })
     }
