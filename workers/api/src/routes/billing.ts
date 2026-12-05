@@ -487,20 +487,16 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
     }
     if (!['captured', 'authorized'].includes(paid.status))
       return apiError(c, 400, 'not_paid', 'That payment has not gone through yet.')
-    const result = await settle(c.env, db, deps, {
+    // Another amount is the mandate's own sign-up payment (a bank mandate, seen on staging 5 Dec 2026): the
+    // month's charge follows as `subscription.charged`, which pays this payment and still checks its amount.
+    if (paid.amount !== payment.amountPaise) return c.json({ waiting: true }, 202)
+    await settle(c.env, db, deps, {
       payment,
       razorpayPaymentId: paid.id,
       amountPaise: paid.amount,
       now: new Date(),
       razorpaySubscriptionId: subscriptionId,
     })
-    if (result === 'amount_mismatch')
-      return apiError(
-        c,
-        409,
-        'needs_look',
-        'Something does not add up with that payment. Our team will look.',
-      )
     return c.json({ plan: await planOf(db, payment) })
   }
 

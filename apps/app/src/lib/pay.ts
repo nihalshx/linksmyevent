@@ -7,8 +7,8 @@ import { openCheckout } from './checkout'
  * out the price), Razorpay's window takes the money, the server checks the answer.
  *
  * - `paid`: the server has confirmed it.
- * - `slow`: the money went through but our confirm did not answer; Razorpay tells the server by itself within
- *   a minute, so the screen waits and looks again.
+ * - `slow`: the money went through but our confirm did not answer, or (a bank mandate) waits for the month's
+ *   charge; Razorpay tells the server by itself within a minute, so the screen waits and looks again.
  * - `closed`: the couple closed the window without paying.
  *
  * Throws (with the API's plain words) when the payment could not be started.
@@ -29,7 +29,7 @@ export async function pay(what: PayFor): Promise<PayResult> {
   const answer = await openCheckout(start)
   if (!answer) return { result: 'closed' }
   try {
-    const done = await api<{ plan: BillingView['plan'] }>('/v1/billing/confirm', {
+    const done = await api<{ plan: BillingView['plan'] } | { waiting: true }>('/v1/billing/confirm', {
       method: 'POST',
       json: {
         paymentId: start.paymentId,
@@ -39,7 +39,7 @@ export async function pay(what: PayFor): Promise<PayResult> {
         ...(what.workspace ? { workspace: what.workspace } : {}),
       },
     })
-    return { result: 'paid', plan: done.plan }
+    return 'plan' in done ? { result: 'paid', plan: done.plan } : { result: 'slow' }
   } catch {
     return { result: 'slow' }
   }
