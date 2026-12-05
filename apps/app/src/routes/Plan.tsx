@@ -14,6 +14,7 @@ import {
   type Quote,
 } from '../lib/billing'
 import { dayWords, pay } from '../lib/pay'
+import { cardAction } from '../lib/plan-card'
 
 /**
  * Plan and billing (board PlanBilling; plan 2026-12-03-payments, Tasks 5 and 6). The couple sees their plan,
@@ -41,9 +42,7 @@ const PLANS: { id: PaidPlan; name: string; who: string; items: string[] }[] = [
   },
 ]
 const NAME = { free: 'Free', plus: 'Plus', pro: 'Pro' } as const
-const DAY_MS = 86_400_000
-/** A year can be bought again in its last 30 days (the server decides; this only picks the button). */
-const RENEW_DAYS = 30
+const backOn = (day: string) => `Auto-renew is on again. Your next payment is on ${dayWords(day)}.`
 
 const isPlan = (v: string | null): v is PaidPlan => v === 'plus' || v === 'pro'
 
@@ -93,7 +92,8 @@ export default function Plan() {
   // The payment went through but our answer was slow: look again every 5 seconds, for a minute.
   const planNow = data?.plan
   const receiptsNow = data?.invoices.length
-  const before = useRef<{ plan?: string; receipts?: number }>({})
+  const renewsNow = data?.renewsOn
+  const before = useRef<{ plan?: string; receipts?: number; renews?: string }>({})
   useEffect(() => {
     if (!slow) return
     let tries = 0
@@ -110,8 +110,12 @@ export default function Plan() {
       setSlow(false)
       setDone(`You’re on ${NAME[planNow]}. Thank you.`)
       void qc.invalidateQueries()
+    } else if (renewsNow && renewsNow !== before.current.renews) {
+      // A monthly plan picked again: nothing was paid today, auto-renew is simply on again.
+      setSlow(false)
+      setDone(backOn(renewsNow))
     }
-  }, [slow, planNow, receiptsNow, qc])
+  }, [slow, planNow, receiptsNow, renewsNow, qc])
 
   // Came from "Choose Pro" on the website or a lock in the account: bring that plan into view.
   useEffect(() => {
@@ -125,13 +129,12 @@ export default function Plan() {
 
   const autoRenews = Boolean(data.renewsOn)
   const end = data.renewsOn ?? data.endsOn
-  const lastDays = Boolean(data.endsOn) && Date.parse(data.endsOn!) - Date.now() <= RENEW_DAYS * DAY_MS
 
   async function choose(plan: PaidPlan) {
     setBusy(plan)
     setError(null)
     setDone(null)
-    before.current = { plan: data!.plan, receipts: data!.invoices.length }
+    before.current = { plan: data!.plan, receipts: data!.invoices.length, renews: data!.renewsOn }
     try {
       const answer = await pay({
         item: plan,
@@ -140,7 +143,7 @@ export default function Plan() {
         ...(workspace ? { workspace } : {}),
       })
       if (answer.result === 'paid') {
-        setDone(`You’re on ${NAME[answer.plan]}. Thank you.`)
+        setDone(answer.renewsOn ? backOn(answer.renewsOn) : `You’re on ${NAME[answer.plan]}. Thank you.`)
         await qc.invalidateQueries()
       } else if (answer.result === 'slow') setSlow(true)
     } catch (err) {
@@ -260,19 +263,7 @@ export default function Plan() {
               const list = data.prices[p.id][shown]
               const payPaise = quote?.payPaise ?? (shown === 'yearly' ? data.prices[p.id].yearlyNow : list)
               const mine = data.plan === p.id
-              // Auto-renew was stopped: it cannot be turned back on, so the monthly plan is offered again.
-              const stopped = data.period === 'monthly' && data.cancelAtEnd
-              const label = mine
-                ? lastDays && shown === 'yearly'
-                  ? `Add a year of ${p.name}`
-                  : stopped && shown === 'monthly'
-                    ? `Choose ${p.name} again`
-                    : null
-                : data.plan === 'pro'
-                  ? null
-                  : data.plan === 'plus'
-                    ? 'Go up to Pro'
-                    : `Choose ${p.name}`
+              const action = cardAction(data, p.id, shown, quote?.creditPaise ?? 0, new Date())
               return (
                 <article
                   key={p.id}
@@ -299,16 +290,27 @@ export default function Plan() {
                       <li key={it}>{it}</li>
                     ))}
                   </ul>
-                  {label ? (
+                  {(action.kind === 'pay' || action.kind === 'yearly') && action.note && (
+                    <p className="small plan-note">{action.note}</p>
+                  )}
+                  {action.kind === 'pay' ? (
                     <button
                       type="button"
                       className="btn btn-primary btn-lg btn-block"
                       disabled={busy !== null}
                       onClick={() => void choose(p.id)}
                     >
-                      {busy === p.id ? 'Opening the payment window…' : label}
+                      {busy === p.id ? 'Opening the payment window…' : action.label}
                     </button>
-                  ) : mine ? (
+                  ) : action.kind === 'yearly' ? (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-lg btn-block"
+                      onClick={() => setPeriod('yearly')}
+                    >
+                      Show yearly
+                    </button>
+                  ) : action.kind === 'mine' ? (
                     <p className="plan-mine">Your plan</p>
                   ) : (
                     <p className="plan-mine">Included in your Pro plan</p>

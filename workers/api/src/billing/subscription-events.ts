@@ -14,6 +14,7 @@ import {
 import { accountLink, missedPaymentEmail } from '../email'
 import type { WebhookHandler } from '../routes/razorpay-webhook'
 import { dayWords } from './invoice'
+import { followLaterStart, waitingToStart } from './later-start'
 import { settle } from './settle'
 
 /**
@@ -119,6 +120,18 @@ const missed: WebhookHandler = async (env, db, deps, event, _type, now) => {
   }
 }
 
+/**
+ * `subscription.authenticated`: the couple finished Razorpay's window. For a monthly plan picked again after
+ * auto-renew was stopped (it starts when the paid month ends), this turns auto-renew back on even when the
+ * window's own answer never reached us. Any other subscription waits for its charge.
+ */
+const authenticated: WebhookHandler = async (_env, db, _deps, event, _type, now) => {
+  const subscriptionId = text(entity(event, 'subscription')?.id)
+  const payment = subscriptionId ? await getCreatedPaymentBySubscription(db, subscriptionId) : undefined
+  const sub = payment ? await waitingToStart(db, payment, now) : null
+  if (sub) await followLaterStart(db, sub, subscriptionId)
+}
+
 /** `subscription.cancelled` and `subscription.completed`: no more charges; the plan runs to its paid end. */
 const stopped: WebhookHandler = async (_env, db, _deps, event) => {
   const subscriptionId = text(entity(event, 'subscription')?.id)
@@ -128,6 +141,7 @@ const stopped: WebhookHandler = async (_env, db, _deps, event) => {
 }
 
 export const subscriptionEvents: Record<string, WebhookHandler> = {
+  'subscription.authenticated': authenticated,
   'subscription.activated': charged,
   'subscription.charged': charged,
   'subscription.pending': missed,

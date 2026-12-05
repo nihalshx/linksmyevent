@@ -18,6 +18,8 @@ export interface Razorpay {
     planId: string
     totalCount: 60
     notes: { payment: string }
+    /** Unix seconds of the first charge, when it is not today (a month that is already paid for). */
+    startAt?: number
   }): Promise<{ id: string }>
   cancelSubscription(id: string, atCycleEnd: boolean): Promise<void>
   fetchPayment(id: string): Promise<{ id: string; status: string; amount: number; order_id: string | null }>
@@ -102,13 +104,14 @@ export function razorpayFor(env: Env, fetchImpl: typeof fetch): Razorpay | null 
     async createOrder({ amountPaise, receipt, notes }) {
       return id(await call('POST', '/orders', { amount: amountPaise, currency: 'INR', receipt, notes }))
     },
-    async createSubscription({ planId, totalCount, notes }) {
+    async createSubscription({ planId, totalCount, notes, startAt }) {
       return id(
         await call('POST', '/subscriptions', {
           plan_id: planId,
           total_count: totalCount,
           customer_notify: true,
           notes,
+          ...(startAt ? { start_at: startAt } : {}),
         }),
       )
     },

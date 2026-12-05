@@ -21,6 +21,7 @@ import { errorLabel } from '../errors'
 import { removeAlbumPhotos } from '../routes/album'
 import { endPlan, planName } from './apply'
 import { dayWords } from './invoice'
+import { waitingToStart } from './later-start'
 import { razorpayFor } from './razorpay'
 import { settle, type SettleDeps } from './settle'
 
@@ -95,6 +96,8 @@ export async function runBillingDaily(env: Env, deps: SettleDeps, now: Date): Pr
   for (const payment of await createdPaymentsBefore(db, new Date(now.getTime() - GIVE_UP))) {
     if (payment.razorpayPaymentId) continue
     try {
+      // A monthly plan picked again starts when the paid month ends: its first charge pays this one.
+      if (await waitingToStart(db, payment, now)) continue
       if (!(await setPaymentStatus(db, payment.id, 'created', 'failed'))) continue
       if (payment.couponId && payment.workspaceId)
         await releaseCoupon(db, payment.couponId, payment.workspaceId, payment.id)

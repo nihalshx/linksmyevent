@@ -23,6 +23,7 @@ import {
   getWorkspace,
   hasUsedCoupon,
   isFlagOn,
+  latestPaymentBySubscription,
   latestPlanPayment,
   listOffers,
   listPaidPayments,
@@ -49,6 +50,7 @@ import {
   validSubscriptionSignature,
   type Razorpay,
 } from '../billing/razorpay'
+import { followLaterStart, laterStart, waitingToStart } from '../billing/later-start'
 import { settle, type SettleDeps } from '../billing/settle'
 import { apiError } from '../errors'
 
@@ -198,6 +200,20 @@ export async function priceFor(
   }
 }
 
+/**
+ * A paid year of Plus with more than its last 30 days left goes up to Pro by the year, where the unused
+ * days come off. Pro monthly would start today and throw that paid year away (seen on staging, 5 Dec 2026).
+ */
+function keepsYear(sub: SubscriptionRow | null, plan: PaidPlan, period: 'yearly' | 'monthly', now: Date) {
+  return (
+    sub?.plan === 'plus' &&
+    sub.period === 'yearly' &&
+    plan === 'pro' &&
+    period === 'monthly' &&
+    Date.parse(sub.currentPeriodEnd) - now.getTime() > RENEW_DAYS * DAY_MS
+  )
+}
+
 /** Why this account cannot buy this plan now, in plain words, or null when it can. */
 function haveIt(sub: SubscriptionRow | null, plan: PaidPlan, period: 'yearly' | 'monthly', now: Date) {
   if (!sub) return null
@@ -336,6 +352,8 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
     const period = item === 'build' ? null : (parsed.data.period ?? 'yearly')
 
     let buildRequestId: string | null = null
+    /** Picking the same month again after stopping auto-renew: the new auto-renew starts on this day. */
+    let startsOn: string | null = null
     if (item === 'build') {
       const build = parsed.data.buildRequestId ? await getBuild(db, parsed.data.buildRequestId) : undefined
       if (!build || build.userId !== user.id || build.workspaceId !== account.workspaceId)
@@ -343,8 +361,17 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
       if (build.paidAt) return apiError(c, 409, 'have_it', 'This is already paid for.')
       buildRequestId = build.id
     } else {
-      const have = haveIt(runningPlan(await getSubscription(db, account.workspaceId)), item, period!, now)
+      const sub = runningPlan(await getSubscription(db, account.workspaceId))
+      const have = haveIt(sub, item, period!, now)
       if (have) return apiError(c, 409, 'have_it', have)
+      if (keepsYear(sub, item, period!, now))
+        return apiError(
+          c,
+          409,
+          'pay_yearly',
+          'You pay for Plus by the year, so go up to Pro yearly. The days of Plus you have not used come off the price.',
+        )
+      if (period === 'monthly') startsOn = laterStart(sub, item, now)
     }
 
     const price = await priceFor(db, {
@@ -391,7 +418,9 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
       const code: CouponError = used ? 'coupon_used' : 'coupon_ended'
       return apiError(c, 400, code, COUPON_ERRORS[code])
     }
-    const description = paymentLine(payment)
+    const description = startsOn
+      ? `Linksmyevent ${planName(item)}, monthly from ${dayWords(startsOn)}`
+      : paymentLine(payment)
     const common = {
       paymentId: payment.id,
       keyId: razorpay.keyId,
@@ -406,9 +435,10 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
           planId: monthlyPlanId!,
           totalCount: MONTHLY_CYCLES,
           notes: { payment: payment.id },
+          ...(startsOn ? { startAt: Math.floor(Date.parse(startsOn) / 1000) } : {}),
         })
         await setPaymentRazorpayIds(db, payment.id, { razorpaySubscriptionId: subscription.id })
-        return c.json({ ...common, subscriptionId: subscription.id })
+        return c.json({ ...common, subscriptionId: subscription.id, ...(startsOn ? { startsOn } : {}) })
       }
       const order = await razorpay.createOrder({
         amountPaise: payment.amountPaise,
@@ -485,11 +515,20 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
       if (!(error instanceof RazorpayError)) throw error
       return tryAgain(c)
     }
-    if (!['captured', 'authorized'].includes(paid.status))
+    // A subscription that starts when the paid month ends: today's payment is only Razorpay's check of the
+    // card or bank, which it may already have given back.
+    const waits = await waitingToStart(db, payment, new Date())
+    if (!['captured', 'authorized', ...(waits ? ['refunded'] : [])].includes(paid.status))
       return apiError(c, 400, 'not_paid', 'That payment has not gone through yet.')
-    // Another amount is the mandate's own sign-up payment (a bank mandate, seen on staging 5 Dec 2026): the
-    // month's charge follows as `subscription.charged`, which pays this payment and still checks its amount.
-    if (paid.amount !== payment.amountPaise) return c.json({ waiting: true }, 202)
+    if (paid.amount !== payment.amountPaise) {
+      if (waits) {
+        await followLaterStart(db, waits, subscriptionId)
+        return c.json({ plan: await planOf(db, payment), renewsOn: waits.currentPeriodEnd })
+      }
+      // Another amount is the mandate's own sign-up payment (a bank mandate, seen on staging 5 Dec 2026): the
+      // month's charge follows as `subscription.charged`, which pays this payment and still checks its amount.
+      return c.json({ waiting: true }, 202)
+    }
     await settle(c.env, db, deps, {
       payment,
       razorpayPaymentId: paid.id,
@@ -519,8 +558,11 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
     if (sub.cancelAtEnd) return c.json({ endsOn: sub.currentPeriodEnd })
     const razorpay = razorpayFor(c.env, deps.fetch)
     if (!razorpay) return notReady(c)
+    // Picked again but not started yet (it starts when the paid month ends): it has no month to finish, so
+    // Razorpay stops it at once. The plan still runs to the end of the month paid for.
+    const started = (await latestPaymentBySubscription(db, sub.razorpaySubscriptionId))?.status === 'paid'
     try {
-      await razorpay.cancelSubscription(sub.razorpaySubscriptionId, true)
+      await razorpay.cancelSubscription(sub.razorpaySubscriptionId, started)
     } catch (error) {
       if (!(error instanceof RazorpayError)) throw error
       console.error('billing_cancel_failed', error.status)

@@ -25,6 +25,17 @@ describe('after the payment window', () => {
     expect(await pay({ item: 'plus' })).toEqual({ result: 'paid', plan: 'plus' })
   })
 
+  it('a monthly plan picked again: auto-renew is on again, with the day of the next payment', async () => {
+    api
+      .mockResolvedValueOnce({ ...start, subscriptionId: 'sub_1', startsOn: '2027-01-05T08:00:00.000Z' })
+      .mockResolvedValueOnce({ plan: 'plus', renewsOn: '2027-01-05T08:00:00.000Z' })
+    expect(await pay({ item: 'plus', period: 'monthly' })).toEqual({
+      result: 'paid',
+      plan: 'plus',
+      renewsOn: '2027-01-05T08:00:00.000Z',
+    })
+  })
+
   it('a bank mandate: the server waits for the month’s charge, so the screen waits and looks again', async () => {
     api.mockResolvedValueOnce({ ...start, subscriptionId: 'sub_1' }).mockResolvedValueOnce({ waiting: true })
     expect(await pay({ item: 'plus', period: 'monthly' })).toEqual({ result: 'slow' })

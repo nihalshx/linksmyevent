@@ -52,6 +52,8 @@ export interface CheckoutStart {
   keyId: string
   orderId?: string
   subscriptionId?: string
+  /** A monthly plan picked again: its first payment is on this day, when the paid month ends. */
+  startsOn?: string
   amountPaise: number
   name: string
   description: string

@@ -3450,6 +3450,10 @@ a.domain-address {
   margin: 0;
   color: var(--coming-ink);
 }
+.plan-note {
+  margin: 0;
+  color: var(--muted);
+}
 .plan-mine {
   display: grid;
   place-items: center;

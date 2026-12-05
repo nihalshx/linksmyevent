@@ -239,8 +239,11 @@ every line of the plan's Task 10 has passed on staging and the owner says go.
 6. **The webhook in Razorpay's dashboard** (in the same mode as the keys):
    staging `https://api.staging.linksmyevent.com/v1/webhooks/razorpay`, production
    `https://api.linksmyevent.com/v1/webhooks/razorpay`. The secret from step 3. Tick these events only:
-   `payment.captured`, `order.paid`, `subscription.activated`, `subscription.charged`, `subscription.pending`,
-   `subscription.halted`, `subscription.cancelled`, `subscription.completed`.
+   `payment.captured`, `order.paid`, `subscription.authenticated`, `subscription.activated`,
+   `subscription.charged`, `subscription.pending`, `subscription.halted`, `subscription.cancelled`,
+   `subscription.completed`. (`subscription.authenticated` was added on 5 Dec 2026: a monthly plan picked again
+   after auto-renew was stopped starts when the paid month ends, and this event turns auto-renew back on even
+   if the couple's window closed early.)
 7. **The switches:** `pnpm flag set payments_on on --env staging`. On staging `beta_unlimited` stays **on**
    (owner, 4 Dec 2026: everything open while we test); paying still works with it on. In production turn
    `beta_unlimited` off at launch, or nobody has a reason to pay.

@@ -6,7 +6,8 @@ import { openCheckout } from './checkout'
  * One payment, start to end (plan 2026-12-03-payments, Tasks 5 and 6): the server makes the order (it works
  * out the price), Razorpay's window takes the money, the server checks the answer.
  *
- * - `paid`: the server has confirmed it.
+ * - `paid`: the server has confirmed it. With `renewsOn`: a monthly plan picked again, whose auto-renew is on
+ *   again and takes its first payment on that day.
  * - `slow`: the money went through but our confirm did not answer, or (a bank mandate) waits for the month's
  *   charge; Razorpay tells the server by itself within a minute, so the screen waits and looks again.
  * - `closed`: the couple closed the window without paying.
@@ -14,7 +15,7 @@ import { openCheckout } from './checkout'
  * Throws (with the API's plain words) when the payment could not be started.
  */
 export type PayResult =
-  { result: 'paid'; plan: BillingView['plan'] } | { result: 'slow' } | { result: 'closed' }
+  { result: 'paid'; plan: BillingView['plan']; renewsOn?: string } | { result: 'slow' } | { result: 'closed' }
 
 export interface PayFor {
   item: PaidPlan | 'build'
@@ -29,17 +30,21 @@ export async function pay(what: PayFor): Promise<PayResult> {
   const answer = await openCheckout(start)
   if (!answer) return { result: 'closed' }
   try {
-    const done = await api<{ plan: BillingView['plan'] } | { waiting: true }>('/v1/billing/confirm', {
-      method: 'POST',
-      json: {
-        paymentId: start.paymentId,
-        razorpayPaymentId: answer.razorpayPaymentId,
-        razorpaySignature: answer.razorpaySignature,
-        ...(start.subscriptionId ? { razorpaySubscriptionId: start.subscriptionId } : {}),
-        ...(what.workspace ? { workspace: what.workspace } : {}),
+    const done = await api<{ plan: BillingView['plan']; renewsOn?: string } | { waiting: true }>(
+      '/v1/billing/confirm',
+      {
+        method: 'POST',
+        json: {
+          paymentId: start.paymentId,
+          razorpayPaymentId: answer.razorpayPaymentId,
+          razorpaySignature: answer.razorpaySignature,
+          ...(start.subscriptionId ? { razorpaySubscriptionId: start.subscriptionId } : {}),
+          ...(what.workspace ? { workspace: what.workspace } : {}),
+        },
       },
-    })
-    return 'plan' in done ? { result: 'paid', plan: done.plan } : { result: 'slow' }
+    )
+    if (!('plan' in done)) return { result: 'slow' }
+    return { result: 'paid', plan: done.plan, ...(done.renewsOn ? { renewsOn: done.renewsOn } : {}) }
   } catch {
     return { result: 'slow' }
   }
