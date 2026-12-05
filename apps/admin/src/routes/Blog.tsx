@@ -381,9 +381,10 @@ export default function Blog() {
         onClose={() => setDeleting(false)}
         onConfirm={async () => {
           await api(`/v1/admin/articles/${openId}`, { method: 'DELETE' })
+          qc.setQueryData<ArticleRow[]>(['admin', 'articles'], (l) => l?.filter((a) => a.id !== openId))
           toast('Article deleted')
           setOpenId(null)
-          await qc.invalidateQueries({ queryKey: ['admin', 'articles'] })
+          void qc.invalidateQueries({ queryKey: ['admin', 'articles'] })
         }}
       >
         <p>It leaves the website at once and can’t be brought back.</p>

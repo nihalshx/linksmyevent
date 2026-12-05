@@ -4,28 +4,11 @@ import { Ago } from '../components/bits'
 import { useAudit } from '../lib/queries'
 import type { AuditEntry } from '../lib/types'
 import type { Role } from '../lib/types'
-import { actionLabel, ROLE_LABELS, when } from '../lib/words'
-
-const FILTERS: [string, string][] = [
-  ['', 'Everything'],
-  ['user', 'People'],
-  ['event', 'Pages'],
-  ['report', 'Reports'],
-  ['template', 'Designs'],
-  ['staff', 'Team'],
-  ['flag', 'Switches'],
-  ['payment', 'Refunds'],
-  ['workspace', 'Plans given'],
-  ['coupon', 'Coupons'],
-  ['offer', 'Offers'],
-  ['site', 'Website'],
-]
+import { actionLabel, AUDIT_FILTERS, auditTarget, ROLE_LABELS, when } from '../lib/words'
 
 function Target({ e }: { e: AuditEntry }) {
-  const label = e.targetLabel ?? e.targetId
-  if (e.targetType === 'user') return <Link to={`/people?open=${e.targetId}`}>{label}</Link>
-  if (e.targetType === 'event') return <Link to={`/pages?open=${e.targetId}`}>{label}</Link>
-  return <code>{label}</code>
+  const { text, to } = auditTarget(e)
+  return to ? <Link to={to}>{text}</Link> : <span>{text}</span>
 }
 
 function Details({ e }: { e: AuditEntry }) {
@@ -41,7 +24,7 @@ function Details({ e }: { e: AuditEntry }) {
 /** Every staff action, newest first (task 1.20). Nothing here can be changed or deleted. */
 export default function Audit() {
   const [params, setParams] = useSearchParams()
-  const type = FILTERS.find(([t]) => t === params.get('type'))?.[0] ?? ''
+  const type = AUDIT_FILTERS.find(([t]) => t === params.get('type'))?.[0] ?? ''
   const { data, error, refetch, isPending, hasNextPage, fetchNextPage, isFetchingNextPage } = useAudit(type)
   const entries = data?.pages.flatMap((p) => p.entries) ?? []
 
@@ -54,7 +37,7 @@ export default function Audit() {
         </div>
       </header>
       <div className="filter-chips" role="group" aria-label="Show">
-        {FILTERS.map(([t, label]) => (
+        {AUDIT_FILTERS.map(([t, label]) => (
           <button
             key={t || 'all'}
             type="button"

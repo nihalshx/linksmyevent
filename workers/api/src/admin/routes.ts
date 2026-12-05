@@ -222,14 +222,18 @@ export function registerAdminRoutes(
     }
     // Joining the design team: the invite itself is the check (team.ts).
     if (c.req.path === TEAM_ACCEPT_PATH && c.req.method === 'POST') return next()
-    // 2. A staff member.
-    const staff = await getStaffRow(createDb(c.env.DB), user.id)
+    // 2. A staff member, and 3. who has passed 2-step login in this session (except to set it up or pass it).
+    // Both are read at once: one wait instead of two on every admin request.
+    const path = c.req.path
+    const needsTwoStep = path !== '/v1/admin/me' && !path.startsWith('/v1/admin/2fa/')
+    const [staff, passed] = await Promise.all([
+      getStaffRow(createDb(c.env.DB), user.id),
+      needsTwoStep ? c.env.KV.get(verifiedKey(c.get('sessionId'))) : null,
+    ])
     if (!staff) return apiError(c, 403, 'not_staff', 'This account isn’t on the Linksmyevent team.')
     c.set('staff', { id: staff.id, role: staff.role })
-    // 3. Who has passed 2-step login in this session (except to set it up or pass it).
-    const path = c.req.path
-    if (path !== '/v1/admin/me' && !path.startsWith('/v1/admin/2fa/')) {
-      const verified = staff.twoFactorEnabled && (await c.env.KV.get(verifiedKey(c.get('sessionId'))))
+    if (needsTwoStep) {
+      const verified = staff.twoFactorEnabled && passed
       if (!verified)
         return apiError(c, 403, 'two_step_required', 'Enter the code from your authenticator app first.')
     }

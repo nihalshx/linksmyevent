@@ -46,6 +46,8 @@ export function createAuth(env: Env, send: SendEmail = sendWithResend) {
       additionalFields: {
         lastLoginAt: { type: 'date', required: false, input: false },
         deletedAt: { type: 'date', required: false, input: false },
+        // Read with the session, so each request needs no second look-up to turn away a suspended person.
+        suspendedAt: { type: 'date', required: false, input: false },
       },
     },
     session: {

@@ -194,7 +194,15 @@ q {
     padding: 0 6px;
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    scrollbar-color: rgba(255, 255, 255, 0.45) transparent;
+    /* A soft shade at the top or bottom edge while more of the menu is hidden there (it goes when you reach the end). */
+    background:
+      linear-gradient(var(--ink) 30%, transparent) top / 100% 36px no-repeat local,
+      linear-gradient(transparent, var(--ink) 70%) bottom / 100% 36px no-repeat local,
+      radial-gradient(farthest-side at 50% 0, rgba(255, 255, 255, 0.22), transparent) top / 100% 14px
+        no-repeat scroll,
+      radial-gradient(farthest-side at 50% 100%, rgba(255, 255, 255, 0.22), transparent) bottom / 100% 14px
+        no-repeat scroll;
   }
   .side-foot {
     display: grid;
@@ -462,10 +470,9 @@ q {
 }
 .filter-chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 .chip-sm {
   padding: 0 14px;
@@ -477,11 +484,11 @@ q {
 }
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   width: max-content;
   max-width: 100%;
   padding: 4px;
-  overflow-x: auto;
   border-radius: 14px;
   background: var(--surface);
 }

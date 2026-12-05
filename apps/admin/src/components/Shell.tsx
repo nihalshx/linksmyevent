@@ -85,11 +85,20 @@ function Shell({ me }: { me: Me }) {
   const stats = overview.data?.stats
   const { pathname } = useLocation()
   const topNav = useRef<HTMLElement>(null)
-  // On a phone the menu is one row that scrolls sideways: bring the screen you are on into view.
+  const sideNav = useRef<HTMLElement>(null)
+  // On a phone the menu is one row that scrolls sideways: bring the screen you are on into view. On a short computer
+  // window the side menu scrolls up and down: the same, without moving the page itself.
   useEffect(() => {
     topNav.current
       ?.querySelector('[aria-current="page"]')
       ?.scrollIntoView({ block: 'nearest', inline: 'center' })
+    const menu = sideNav.current
+    const here = menu?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!menu || !here) return
+    const box = menu.getBoundingClientRect()
+    const at = here.getBoundingClientRect()
+    if (at.top < box.top || at.bottom > box.bottom)
+      menu.scrollTop += at.top - box.top - (box.height - at.height) / 2
   }, [pathname])
   const badge = (to: string) =>
     to === '/reports'
@@ -124,7 +133,9 @@ function Shell({ me }: { me: Me }) {
           <Logo label="Linksmyevent" />
           <span className="admin-tag">Admin</span>
         </div>
-        <nav className="side-nav">{nav('side')}</nav>
+        <nav className="side-nav" ref={sideNav}>
+          {nav('side')}
+        </nav>
         <div className="side-foot">
           <div className="who">
             <strong>{me.user.name || me.user.email.split('@')[0]}</strong>

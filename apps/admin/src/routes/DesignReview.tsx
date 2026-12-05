@@ -36,9 +36,10 @@ export default function DesignReview() {
   const me = useOutletContext<Me>()
   const { slug = '' } = useParams()
   const [params] = useSearchParams()
-  const version = params.get('version') ?? ''
   const templates = useTemplates()
   const row = templates.data?.templates.find((t) => t.slug === slug)
+  // A link without a version opens the one couples get now.
+  const version = params.get('version') || row?.currentVersion || ''
   const link = useQuery({
     queryKey: ['admin', 'preview-link', slug, version],
     queryFn: () =>
@@ -50,6 +51,7 @@ export default function DesignReview() {
         },
       ),
     staleTime: 50 * 60_000,
+    enabled: Boolean(version),
   })
   const [sample, setSample] = useState('')
   const [palette, setPalette] = useState('')
@@ -71,9 +73,35 @@ export default function DesignReview() {
     }
   }, [row, name])
 
-  if (templates.isPending || link.isPending) return <Loading />
+  if (templates.isPending || (version && link.isPending)) return <Loading />
   if (templates.error || !row) return <ErrorState error={templates.error ?? new Error('No such design.')} />
-  if (link.error) return <ErrorState error={link.error} retry={() => link.refetch()} />
+  if (!version || link.error || !link.data)
+    return (
+      <div className="screen stack-lg">
+        <header className="page-head">
+          <div>
+            <h1>Review {row.name}</h1>
+            <p className="muted">
+              {!version
+                ? 'This design has no uploaded version to review yet.'
+                : link.error instanceof Error
+                  ? link.error.message
+                  : 'This version couldn’t be opened.'}
+            </p>
+          </div>
+        </header>
+        <div className="row">
+          <Link to="/designs" className="btn btn-secondary">
+            Back to Designs
+          </Link>
+          {version && (
+            <button type="button" className="btn btn-ghost" onClick={() => void link.refetch()}>
+              Try again
+            </button>
+          )}
+        </div>
+      </div>
+    )
 
   const src = new URL(link.data.url)
   if (sample) src.searchParams.set('sample', sample)

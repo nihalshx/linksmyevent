@@ -290,6 +290,17 @@ describe('admin panel', () => {
     expect((await couple.get('/v1/me')).status).toBe(200)
   })
 
+  it('turns away a suspended person whose session is still open', async () => {
+    const mark = (at: string | null) =>
+      api.env.DB.prepare('UPDATE users SET suspended_at = ? WHERE id = ?').bind(at, coupleId).run()
+    await mark(new Date().toISOString())
+    const res = await couple.get('/v1/me')
+    expect(res.status).toBe(403)
+    expect((await json(res)).error.code).toBe('suspended')
+    await mark(null)
+    expect((await couple.get('/v1/me')).status).toBe(200)
+  })
+
   it('takes down a reported page, which the couple can’t republish, and restores it', async () => {
     const report = await api.app.request(
       `http://api/v1/public/events/${eventId}/report`,

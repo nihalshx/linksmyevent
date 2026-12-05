@@ -7,6 +7,7 @@ import { Confirm } from '../components/Confirm'
 import { api } from '../lib/api'
 import { useAction, useTemplates } from '../lib/queries'
 import type { Me, TemplateRow } from '../lib/types'
+import { badgeDay } from '../lib/words'
 
 const STATUS: Record<TemplateRow['status'], [string, string]> = {
   published: ['Live for couples', 'live'],
@@ -285,7 +286,7 @@ function NewBadge({ slug, name, newUntil }: { slug: string; name: string; newUnt
     setBusy(true)
     try {
       await api(`/v1/admin/templates/${slug}`, { method: 'PATCH', json: { newUntil: value } })
-      toast(value ? `${name} shows New until ${value}.` : `${name} no longer shows New.`)
+      toast(value ? `${name} shows New until ${badgeDay(value)}.` : `${name} no longer shows New.`)
       await qc.invalidateQueries({ queryKey: ['admin'] })
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That didn’t work.', 'error')

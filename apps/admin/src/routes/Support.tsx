@@ -69,7 +69,30 @@ export default function Support() {
   })
 
   if (!me.can['support.read']) return <Locked>The support inbox is for support and the super admin.</Locked>
-  const refresh = () => qc.invalidateQueries({ queryKey: ['admin'] })
+  const refresh = () => void qc.invalidateQueries({ queryKey: ['admin'] })
+  // Show a change as soon as the server has it; the full refresh follows on its own.
+  const moved = (id: string, from: Status | undefined, to: Status, reply?: string) => {
+    qc.setQueryData<Thread>(['admin', 'support-thread', id], (t) =>
+      t
+        ? {
+            ...t,
+            status: to,
+            replies: reply
+              ? [...t.replies, { id: `new-${Date.now()}`, body: reply, createdAt: new Date().toISOString() }]
+              : t.replies,
+          }
+        : t,
+    )
+    if (!from || from === to) return
+    qc.setQueryData<{ messages: Row[]; counts: Record<Status, number> }>(['admin', 'support', tab], (l) =>
+      l
+        ? {
+            messages: l.messages.filter((m) => m.id !== id || to === tab),
+            counts: { ...l.counts, [from]: Math.max(0, l.counts[from] - 1), [to]: l.counts[to] + 1 },
+          }
+        : l,
+    )
+  }
 
   async function send() {
     if (!open) return
@@ -77,9 +100,10 @@ export default function Support() {
     setError(null)
     try {
       await api(`/v1/admin/support/${open}/reply`, { method: 'POST', json: { body: reply } })
+      moved(open, thread.data?.status, 'waiting', reply)
       setReply('')
       toast('Sent by email.')
-      await refresh()
+      refresh()
     } catch (e) {
       setError(e instanceof ApiError || e instanceof Error ? e.message : 'That didn’t send.')
     } finally {
@@ -90,8 +114,9 @@ export default function Support() {
   async function mark(status: Status) {
     if (!open) return
     await api(`/v1/admin/support/${open}/status`, { method: 'POST', json: { status } })
+    moved(open, thread.data?.status, status)
     toast(status === 'done' ? 'Marked done.' : 'Opened again.')
-    await refresh()
+    refresh()
   }
 
   const t = thread.data

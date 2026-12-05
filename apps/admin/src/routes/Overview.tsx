@@ -4,7 +4,7 @@ import { Ago, Avatar, PersonPill, Pill } from '../components/bits'
 import { OpsStatus } from '../components/OpsStatus'
 import { useOverview } from '../lib/queries'
 import type { Me } from '../lib/types'
-import { REPORT_REASONS } from '../lib/words'
+import { firstName, REPORT_REASONS } from '../lib/words'
 
 function greeting(now = new Date()) {
   const h = Number(now.toLocaleString('en-IN', { hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata' }))
@@ -47,7 +47,7 @@ export default function Overview() {
   if (isPending) return <Loading />
   if (error) return <ErrorState error={error} retry={refetch} />
   const { stats, recentUsers, openReports } = data
-  const first = (me.user.name || me.user.email.split('@')[0] || '').split(' ')[0]
+  const first = firstName(me.user.name)
   const today = new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
     day: 'numeric',
@@ -61,7 +61,8 @@ export default function Overview() {
         <div>
           <p className="eyebrow">{today}</p>
           <h1>
-            {greeting()}, {first}
+            {greeting()}
+            {first ? `, ${first}` : ''}
           </h1>
         </div>
       </header>

@@ -42,6 +42,7 @@ const ACTIONS: Record<string, string> = {
   'event.restore': 'Restored a page',
   'event.transfer': 'Moved a page to another person',
   'template.publish': 'Published a design',
+  'template.update_live_pages': 'Moved live pages onto a design’s current version',
   'template.retire': 'Retired a design',
   'template.tier': 'Changed a design to Free or Premium',
   'template.upload': 'Uploaded a design for review',
@@ -66,6 +67,8 @@ const ACTIONS: Record<string, string> = {
   'article.create': 'Wrote a blog article',
   'article.update': 'Changed a blog article',
   'article.delete': 'Deleted a blog article',
+  'article.publish': 'Published a blog article',
+  'article.unpublish': 'Took a blog article off the website',
   'domain.check': 'Checked a couple’s own domain',
   'domain.remove': 'Removed a couple’s own domain',
   'feedback.done': 'Marked feedback as done',
@@ -82,6 +85,57 @@ const ACTIONS: Record<string, string> = {
   'team.remove': 'Removed someone from the design team',
 }
 export const actionLabel = (action: string) => ACTIONS[action] ?? action
+
+/** What the audit log can show, each by the kind of thing it was done to (every kind the server records). */
+export const AUDIT_FILTERS: [string, string][] = [
+  ['', 'Everything'],
+  ['user', 'People'],
+  ['event', 'Pages'],
+  ['report', 'Reports'],
+  ['support', 'Support'],
+  ['feedback', 'Feedback'],
+  ['template', 'Designs'],
+  ['build', 'Built for you'],
+  ['domain', 'Domains'],
+  ['payment', 'Refunds'],
+  ['workspace', 'Plans given'],
+  ['coupon', 'Coupons'],
+  ['offer', 'Offers'],
+  ['site', 'Website'],
+  ['article', 'Blog'],
+  ['site_media', 'Photos and videos'],
+  ['staff', 'Team'],
+  ['staff_invite', 'Team invites'],
+  ['flag', 'Switches'],
+]
+
+/** Things with no name of their own, said in words instead of their internal code. */
+const UNNAMED: Record<string, string> = {
+  support: 'A support message',
+  feedback: 'A note from a couple',
+  report: 'A report',
+  build: 'A “Built for you” request',
+  site_media: 'A photo or video',
+}
+
+/** What an audit entry was done to, in words, with a link where the admin has a screen for it. */
+export function auditTarget(e: {
+  targetType: string
+  targetId: string
+  targetLabel: string | null
+  details: Record<string, unknown>
+}): { text: string; to?: string } {
+  if (e.targetType === 'site') return { text: `Website version ${e.targetId}` }
+  if (e.targetType === 'site_media' && typeof e.details.name === 'string' && e.details.name)
+    return { text: e.details.name }
+  const text = e.targetLabel ?? UNNAMED[e.targetType] ?? e.targetId
+  if (e.targetType === 'user') return { text, to: `/people?open=${e.targetId}` }
+  if (e.targetType === 'event') return { text, to: `/pages?open=${e.targetId}` }
+  return { text }
+}
+
+/** The first word of someone's name, or nothing (never the start of their email). */
+export const firstName = (name: string | null | undefined) => name?.trim().split(/\s+/)[0] ?? ''
 
 const IST = 'Asia/Kolkata'
 const rtf = new Intl.RelativeTimeFormat('en-IN', { numeric: 'auto' })
@@ -101,6 +155,9 @@ export function ago(iso: string | null | undefined, now = Date.now()) {
 /** Full date and time in India time, for tooltips and the audit log. */
 export const when = (iso: string) =>
   new Date(iso).toLocaleString('en-IN', { timeZone: IST, dateStyle: 'medium', timeStyle: 'short' })
+
+/** The New badge's last day ("2026-12-20") as people read it: 20 Dec 2026. */
+export const badgeDay = (date: string) => day(date)
 
 export const day = (iso: string) =>
   new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso).toLocaleDateString('en-IN', {

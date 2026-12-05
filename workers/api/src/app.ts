@@ -1,4 +1,4 @@
-import { createDb, isSuspended, listUserWorkspaces } from '@linksmyevent/db'
+import { createDb, listUserWorkspaces } from '@linksmyevent/db'
 import type { schema } from '@linksmyevent/db'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
@@ -147,8 +147,8 @@ export function createApp(deps: AppDeps = {}) {
     if (c.req.path === WEBHOOK_PATH && c.req.method === 'POST') return next()
     const session = await createAuth(c.env, sendEmail).api.getSession({ headers: c.req.raw.headers })
     if (!session) return apiError(c, 401, 'signed_out', 'Please sign in again.')
-    const u = session.user as SessionUser & { image?: string | null }
-    if (await isSuspended(createDb(c.env.DB), u.id)) {
+    const u = session.user as SessionUser & { image?: string | null; suspendedAt?: Date | string | null }
+    if (u.suspendedAt) {
       return apiError(
         c,
         403,
