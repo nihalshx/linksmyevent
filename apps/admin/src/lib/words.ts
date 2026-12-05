@@ -220,11 +220,18 @@ export function paymentNote(p: {
  */
 export function refundWords(p: { amountPaise: number }) {
   return p.amountPaise === 0
-    ? { button: 'Undo', title: 'Undo this upgrade?', action: 'Undo the upgrade', done: 'Upgrade undone' }
+    ? {
+        button: 'Undo',
+        title: 'Undo this upgrade?',
+        action: 'Undo the upgrade',
+        done: 'Upgrade undone',
+        example: 'A short note for the team, e.g. “They want to stay on Plus”',
+      }
     : {
         button: 'Refund',
         title: `Refund ${rupees(p.amountPaise)}?`,
         action: 'Refund in full',
         done: 'Refunded',
+        example: 'A short note for the team, e.g. “The couple asked for their money back”',
       }
 }

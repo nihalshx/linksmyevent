@@ -197,7 +197,10 @@ export default function Payments() {
         open={refunding !== null}
         title={refunding ? refundWords(refunding).title : ''}
         action={refunding ? refundWords(refunding).action : ''}
-        reason={{ hint: 'Saved in the audit log with your name. The couple does not see it.' }}
+        reason={{
+          hint: 'Saved in the audit log with your name. The couple does not see it.',
+          placeholder: refunding ? refundWords(refunding).example : undefined,
+        }}
         onConfirm={async (reason) => {
           await api(`/v1/admin/payments/${refunding!.id}/refund`, { method: 'POST', json: { reason } })
           toast(refundWords(refunding!).done)

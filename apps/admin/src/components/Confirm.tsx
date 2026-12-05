@@ -23,7 +23,7 @@ export function Confirm({
   children: ReactNode
   action: string
   tone?: 'danger' | 'primary'
-  reason?: { initial?: string; label?: string; hint?: string }
+  reason?: { initial?: string; label?: string; hint?: string; placeholder?: string }
   input?: { label: string; type: string; placeholder: string; hint?: string }
   choices?: { legend: string; hint: string; missing: string; options: [string, string][]; initial?: string }
   onConfirm: (value: string, choice: string) => Promise<unknown>
@@ -89,7 +89,7 @@ export function Confirm({
               value={value}
               onChange={(e) => setValue(e.target.value)}
               maxLength={500}
-              placeholder="A short note for the team, e.g. “Asks guests to pay by UPI”"
+              placeholder={reason.placeholder ?? 'A short note for the team'}
               autoFocus={!choices}
             />
             <span className="hint">{reason.hint ?? 'Saved in the audit log with your name.'}</span>

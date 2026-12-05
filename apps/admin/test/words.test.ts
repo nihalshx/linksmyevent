@@ -138,12 +138,14 @@ describe('names and dates on admin screens', () => {
       title: 'Refund ₹4,000?',
       action: 'Refund in full',
       done: 'Refunded',
+      example: 'A short note for the team, e.g. “The couple asked for their money back”',
     })
     expect(refundWords({ amountPaise: 0 })).toEqual({
       button: 'Undo',
       title: 'Undo this upgrade?',
       action: 'Undo the upgrade',
       done: 'Upgrade undone',
+      example: 'A short note for the team, e.g. “They want to stay on Plus”',
     })
   })
 

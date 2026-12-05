@@ -43,6 +43,7 @@ export function TakeDownConfirm({
       reason={{
         label: 'Note for the team',
         hint: 'Only the team sees this, in the audit log.',
+        placeholder: 'A short note for the team, e.g. “Asks guests to pay by UPI”',
         initial: report ? (report.source === 'auto' ? 'Automatic check: ' : 'Guest report: ') : '',
       }}
       onClose={onClose}
