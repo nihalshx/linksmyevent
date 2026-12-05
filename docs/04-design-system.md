@@ -153,7 +153,7 @@ changed to build it: `docs/design/templates/<id>.md`.
 | Template | Made for | Tier | Status |
 | --- | --- | --- | --- |
 | Simple (built in) | every occasion | free | Built |
-| Céleste (`celeste`): envelope and silk curtains, lace frames, swans; Powder blue, Blush and ivory | wedding, engagement, anniversary | premium | Built (owner's design, 29 Nov 2026) |
+| Céleste (`celeste`): envelope and silk curtains, lace frames, swans; Powder blue | wedding, engagement, anniversary | premium | Built (owner's design, 29 Nov 2026) |
 
 ### Studio (`apps/studio`)
 | Screen | Status |

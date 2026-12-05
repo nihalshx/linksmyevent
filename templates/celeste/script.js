@@ -104,6 +104,12 @@ if (intro) {
         [{ transform: 'translateX(-50%)' }, { transform: 'translateX(-50%) translateY(-110%)' }],
         { duration: 1400, delay: 3550, easing: EASE_CURTAIN, fill: 'forwards' },
       )
+      // Once the envelope has melted (1750 + 900 ms) only the parting curtains are left: let taps and
+      // scrolling reach the page while they finish.
+      setTimeout(() => {
+        intro.classList.add('is-through')
+        root.classList.remove('cel-locked')
+      }, 2650)
       setTimeout(revealCover, 3050)
       if (last && last.finished) last.finished.then(finish, finish)
       else setTimeout(finish, 5100)

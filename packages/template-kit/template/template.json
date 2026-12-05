@@ -1,7 +1,7 @@
 {
   "id": "starter",
   "name": "Simple",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "occasions": ["wedding", "engagement", "birthday", "baby_shower", "anniversary", "other"],
   "tier": "free",
   "tags": ["plain", "starter"],
@@ -37,7 +37,7 @@
     {
       "id": "classic",
       "name": "Classic serif",
-      "hint": "Lora, warm and traditional",
+      "hint": "Warm and traditional",
       "query": "family=Lora:wght@400;500;600",
       "vars": {
         "--font-display": "'Lora', Georgia, serif",

@@ -240,11 +240,13 @@ textarea {
   font-size: 0.6em;
 }
 .cover-date {
+  max-width: 88%;
   margin: 14px 0 0;
-  font-size: 13px;
+  font-size: clamp(11.5px, 3.3vw, 13px);
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: clamp(0.1em, 0.6vw, 0.2em);
   text-transform: uppercase;
+  text-wrap: balance;
 }
 .cover-place {
   margin: 4px 0 0;
@@ -955,6 +957,8 @@ textarea {
   color: var(--card-ink);
   font-size: 24px;
   font-weight: 600;
+  /* Cormorant's old-style "1" reads like a capital I: use full-height figures for the count. */
+  font-variant-numeric: lining-nums tabular-nums;
   text-align: center;
   -moz-appearance: textfield;
   appearance: textfield;
@@ -1198,6 +1202,10 @@ textarea {
 }
 .cel-intro.is-gone {
   display: none;
+}
+.cel-intro.is-through,
+.cel-intro.is-through .cel-seal {
+  pointer-events: none;
 }
 /* The page behind the sealed envelope is covered anyway: keep it unpainted until the guest opens it,
    so the envelope is what the phone draws first. It shows as soon as the seal is tapped. */

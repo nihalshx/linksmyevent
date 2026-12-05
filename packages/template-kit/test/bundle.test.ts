@@ -7,7 +7,7 @@ describe('buildBundle', () => {
   const bundle = buildBundle(join(import.meta.dirname, '..', 'template'))
 
   it('reads the manifest and every required file of the starter template', () => {
-    expect(bundle.manifest).toMatchObject({ id: 'starter', version: '1.2.0' })
+    expect(bundle.manifest).toMatchObject({ id: 'starter', version: '1.2.1' })
     for (const f of REQUIRED_FILES.filter((f) => f !== 'template.json'))
       expect(Object.keys(bundle.files)).toContain(f)
   })

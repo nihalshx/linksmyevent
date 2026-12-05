@@ -79,9 +79,8 @@ try {
   const celeste = page.locator('.design-card', { hasText: 'Céleste' })
   await celeste.waitFor()
   if ((await celeste.getAttribute('aria-pressed')) !== 'true') fail('"Use it" did not pick Céleste')
-  const second = page.getByRole('radio').nth(1)
-  const palette = (await second.textContent())?.trim()
-  await second.click()
+  // Céleste comes in one set of colours (the owner's art is blue), so there is nothing to pick.
+  const palette = 'Powder blue'
   await next(page)
   await heading(page, 'Whose wedding is it?')
   await page.getByLabel('First name', { exact: true }).fill('Meera')
@@ -121,8 +120,8 @@ try {
 
   await page.goto(`${APP}/make`)
   await heading(page, 'Pick a design')
-  if ((await page.getByRole('radio', { name: palette }).getAttribute('aria-checked')) !== 'true')
-    fail('the colour was lost on reload')
+  if ((await page.locator('.design-card', { hasText: 'Céleste' }).getAttribute('aria-pressed')) !== 'true')
+    fail('the design was lost on reload')
   await page.goto(`${APP}/make/when`)
   if ((await page.getByLabel('Place', { exact: true }).inputValue()) !== 'Temple Hall')
     fail('the place was lost on reload')
@@ -169,7 +168,7 @@ try {
   if (c?.mainDate !== '2027-03-10') fail(`the date changed: ${c?.mainDate}`)
   const fnNames = c?.functions.map((f) => f.name).join(', ')
   if (fnNames !== 'Wedding') fail(`the functions changed: ${fnNames}`)
-  if (c?.look.templateId !== 'celeste' || c?.look.palette !== 'blush')
+  if (c?.look.templateId !== 'celeste' || c?.look.palette !== 'powder-blue')
     fail(`the design changed: ${c?.look.templateId}/${c?.look.palette}`)
   if (made[0]?.status !== 'live') fail(`the page is ${made[0]?.status}, not live`)
   step('signed in: the same names, date, functions and design went live')

@@ -1,7 +1,7 @@
 {
   "id": "celeste",
   "name": "Céleste",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": ["french", "rococo", "pastel", "blue", "lace", "swans", "watercolour", "luxury"],
@@ -25,26 +25,6 @@
         "--curtain": "#A9C4E0",
         "--envelope-bg": "#F6EEE2"
       }
-    },
-    {
-      "id": "blush",
-      "name": "Blush and ivory",
-      "vars": {
-        "--bg": "#F8EFEA",
-        "--ink": "#3A2A30",
-        "--muted": "#6B5560",
-        "--accent": "#8A4A5A",
-        "--on-accent": "#FFFFFF",
-        "--soft": "#F3DCD6",
-        "--card": "#FFF8F4",
-        "--card-ink": "#3A2A30",
-        "--card-muted": "#6B5560",
-        "--line": "#EAD3CF",
-        "--gold": "#9C7660",
-        "--petal": "#E8C9C3",
-        "--curtain": "#E8C9C3",
-        "--envelope-bg": "#F8EFEA"
-      }
     }
   ],
   "fonts": ["Cormorant Garamond", "Pinyon Script"],
@@ -63,7 +43,7 @@
     {
       "id": "modern",
       "name": "Modern and plain",
-      "hint": "Jost, clean and simple",
+      "hint": "Clean and simple",
       "query": "family=Jost:wght@400;500;600",
       "vars": {
         "--font-display": "'Jost', system-ui, sans-serif",
@@ -71,7 +51,11 @@
       }
     }
   ],
-  "photoSpots": { "cover": true, "story": true, "gallery": 4 },
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 4
+  },
   "animations": ["fade-on-scroll", "rise-by-word", "twinkle", "sway", "float", "soft-zoom", "falling-petals"],
   "introAnimations": ["none"],
   "editable": {

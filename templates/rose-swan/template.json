@@ -1,7 +1,7 @@
 {
   "id": "rose-swan",
   "name": "Rosé Swan",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": [
@@ -53,7 +53,7 @@
     {
       "id": "modern",
       "name": "Modern and plain",
-      "hint": "Jost, clean and simple",
+      "hint": "Clean and simple",
       "query": "family=Jost:wght@400;500;600",
       "vars": {
         "--font-display": "'Jost', system-ui, sans-serif",

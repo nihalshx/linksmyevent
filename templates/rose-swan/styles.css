@@ -890,6 +890,7 @@ html.rs-js .rs-x {
   background: #fff;
   color: #3a2622;
   font: 500 18px var(--rs-body);
+  font-variant-numeric: lining-nums tabular-nums;
   text-align: center;
   -moz-appearance: textfield;
   appearance: textfield;

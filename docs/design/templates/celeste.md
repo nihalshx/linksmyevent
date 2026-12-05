@@ -5,7 +5,8 @@ French-romantic invitation: a sealed envelope with a wax seal and tassel opens, 
 page scrolls through painted lace frames, swans, birds, a music box and sheer curtains.
 
 Made for: wedding, engagement, anniversary. Starts as **premium** (admin can change it, but not to Free while
-it weighs over 1 MB). Palettes: **Powder blue** (default) and **Blush and ivory**. Fonts: Cormorant Garamond
+it weighs over 1 MB). Palette: **Powder blue** only (1.3.0, 5 Dec 2026: the painted art is blue, so a Blush set
+only turned the words pink; the owner adds no colour sets they did not design). Fonts: Cormorant Garamond
 and Pinyon Script.
 
 ## How the content maps

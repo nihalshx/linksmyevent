@@ -91,9 +91,9 @@ describe('the live designs (Task 3)', () => {
     },
   }
   for (const [id, d] of Object.entries(designs))
-    it(`${id} lists its parts, each marked in its files, at 1.2.0`, async () => {
+    it(`${id} lists its parts, each marked in its files (parts came in 1.2.0)`, async () => {
       const { manifest } = read(d.dir)
-      expect(manifest.version).toBe('1.2.0')
+      expect(manifest.version.localeCompare('1.2.0', undefined, { numeric: true })).toBeGreaterThanOrEqual(0)
       expect(manifest.parts.map((p: { id: string }) => p.id)).toEqual(d.parts)
       const report = await checkTemplate(d.dir, { browser: false })
       expect(messages(report, 1)).toBe('')

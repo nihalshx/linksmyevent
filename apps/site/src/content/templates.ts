@@ -91,10 +91,7 @@ export const templates: readonly TemplateCard[] = [
       'Your photo behind sheer curtains, and an album that fades through your photos',
       'The reply card comes out of a mailbox; guests answer for each function',
     ],
-    colours: [
-      { name: 'Powder blue', bg: '#F6EEE2', accent: '#3F5A80' },
-      { name: 'Blush and ivory', bg: '#F8EFEA', accent: '#8A4A5A' },
-    ],
+    colours: [{ name: 'Powder blue', bg: '#F6EEE2', accent: '#3F5A80' }],
     tag: 'Wedding',
     blurb: 'A sealed envelope, blue silk curtains, lace frames and swans.',
     occasions: ['wedding', 'engagement', 'anniversary'],
