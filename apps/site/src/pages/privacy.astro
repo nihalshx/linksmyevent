@@ -211,10 +211,10 @@ export const prerender = false
   </p>
 
   <h2 id="complaints">Questions and complaints</h2>
+  <!-- prettier-ignore -->
   <p>
-    Write to our grievance officer at <a href={`mailto:${grievance.email}`}>{grievance.email}</a>
-    {grievance.name && <> ({grievance.name})</>}. We confirm we have your message within 24 hours and answer
-    within 7 days. If you are not happy with our answer, you can complain to the Data Protection Board of
-    India.
+    Write to our grievance officer at <a href={`mailto:${grievance.email}`}>{grievance.email}</a>{grievance.name && ` (${grievance.name})`}.
+    We confirm we have your message within 24 hours and answer within 7 days. If you are not happy with our
+    answer, you can complain to the Data Protection Board of India.
   </p>
 </Legal>

@@ -164,6 +164,27 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   td svg {
     display: inline-block;
   }
+  /* On a phone all three plans fit side by side: no sideways scrolling to find Plus and Pro. */
+  @media (max-width: 639px) {
+    table {
+      min-width: 0;
+      table-layout: fixed;
+    }
+    th,
+    td {
+      padding: 12px 4px;
+      font-size: 0.8125rem;
+      overflow-wrap: anywhere;
+    }
+    thead th {
+      font-size: var(--fs-sm);
+    }
+    thead th:first-child,
+    tbody th {
+      width: 36%;
+      padding-left: 14px;
+    }
+  }
   /* Built for you (board BuiltForYou): one peach card under the plans. */
   .addon {
     padding-top: clamp(40px, 6vw, 64px);

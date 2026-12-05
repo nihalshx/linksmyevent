@@ -63,9 +63,7 @@ export const templates: readonly TemplateCard[] = [
       'A dress code for each function, and four framed photos of your moments',
       'Guests tap a wax seal to reply, and answer for each function',
     ],
-    colours: [
-      { name: 'Rosé and burgundy', bg: '#F3CFC4', accent: '#5A1A24' },
-    ],
+    colours: [{ name: 'Rosé and burgundy', bg: '#F3CFC4', accent: '#5A1A24' }],
     tag: 'Wedding',
     blurb: 'A velvet envelope, swans on a painted lake, roses and gold leaves.',
     occasions: ['wedding', 'engagement', 'anniversary'],

@@ -185,7 +185,14 @@ const steps = [
     font-size: 15px;
   }
   .crumbs a {
+    position: relative;
     color: var(--muted);
+  }
+  /* a finger-sized tap area (44 px) without moving the line */
+  .crumbs a::after {
+    content: '';
+    position: absolute;
+    inset: -13px -4px;
   }
   h1 {
     max-width: 13em;

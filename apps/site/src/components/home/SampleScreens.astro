@@ -34,12 +34,21 @@ const wishes = [
   { words: 'A lifetime of love and long drives together.', from: 'Joseph Mathew' },
   { words: 'Can’t wait to dance at the sangeet!', from: 'Ananya' },
 ]
+// The sample wedding is on the next 14 February at least a month away, 10 am in India, so its countdown is
+// true on the day the page is opened and never runs out.
+const now = Date.now()
+const weddingOn = (year: number) => Date.UTC(year, 1, 14, 4, 30)
+let year = new Date(now).getUTCFullYear()
+if (weddingOn(year) - now < 30 * 86_400_000) year += 1
+const left = Math.floor((weddingOn(year) - now) / 1000)
+const two = (n: number) => String(n).padStart(2, '0')
 const countdown = [
-  ['76', 'days'],
-  ['14', 'hours'],
-  ['22', 'min'],
-  ['09', 'sec'],
+  [String(Math.floor(left / 86_400)), 'days'],
+  [two(Math.floor(left / 3600) % 24), 'hours'],
+  [two(Math.floor(left / 60) % 60), 'min'],
+  [two(left % 60), 'sec'],
 ]
+const sampleDay = `14 · 02 · ${year}`
 ---
 
 {screens.map((screen) => (
@@ -52,7 +61,7 @@ const countdown = [
           <p class="name">Anu</p>
           <p class="amp">&amp;</p>
           <p class="name">Rahul</p>
-          <p class="date">14 · 02 · 2027</p>
+          <p class="date">{sampleDay}</p>
           <p class="city">KOCHI</p>
         </div>
       </>
@@ -60,7 +69,7 @@ const countdown = [
     {screen === 'countdown' && (
       <div class="pad center" style="padding-top: 150px">
         <p class="title">Save the date</p>
-        <p class="date2">14 · 02 · 2027</p>
+        <p class="date2">{sampleDay}</p>
         <div class="boxes">
           {countdown.map(([n, unit]) => (
             <div class="box">

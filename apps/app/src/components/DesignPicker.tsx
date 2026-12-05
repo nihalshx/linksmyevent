@@ -2,6 +2,7 @@ import { spotCount, type EventContent } from '@linksmyevent/content'
 import type { EventView, TemplateInfo } from '../lib/types'
 import { names } from '../lib/words'
 import { Icon } from '@linksmyevent/ui'
+import { useState } from 'react'
 import { PlansLink } from './PlansLink'
 
 /** A premium design this page can't go live with: Plus is locked, and the live page isn't already on it. */
@@ -36,7 +37,21 @@ export function PlusNotice({ name, onUseFree }: { name: string; onUseFree: () =>
 /** "6 photos" or "No photos": how many photos a design shows (Part 8d). */
 export const photosLine = (n: number) => (n === 0 ? 'No photos' : n === 1 ? '1 photo' : `${n} photos`)
 
-/** A small drawing of a design's cover in its own colours, with the couple's names on it. */
+/**
+ * The website's pictures of each design's cover (apps/site/public/designs, made by the site's design-shots
+ * script). A design with a picture shows it on its card, so the couple sees the real design; one without
+ * (a design new from the studio) is drawn in its own colours instead.
+ */
+const COVER_PICTURES: Record<string, string> = {
+  starter: 'simple',
+  celeste: 'celeste',
+  'rose-swan': 'rose-swan',
+}
+
+/**
+ * A small picture of a design's cover: its real cover from the website, or, for a design without one or a
+ * colour set the picture doesn't show, a drawing in its own colours with the couple's names on it.
+ */
 export function DesignCard({
   template,
   palette,
@@ -56,6 +71,10 @@ export function DesignCard({
   const p = template.palettes.find((x) => x.id === palette) ?? template.palettes[0]!
   const v = p.vars
   const serif = template.id !== 'starter'
+  const [pictureFailed, setPictureFailed] = useState(false)
+  // the picture shows the design's first colours; another colour set is drawn so the choice shows
+  const picture =
+    p.id === template.palettes[0]?.id && !pictureFailed ? COVER_PICTURES[template.id] : undefined
   return (
     <button
       type="button"
@@ -68,13 +87,27 @@ export function DesignCard({
         ['--ac' as string]: v['--accent'],
       }}
     >
-      <span className="design-mini" aria-hidden="true">
-        {serif && <span className="design-arch" />}
-        <span className="design-kicker">You’re invited</span>
-        <span className={serif ? 'design-names accent' : 'design-names'}>{names(content)}</span>
-        <span className="design-date">{content.mainDate.split('-').reverse().join(' · ')}</span>
-        <span className="design-btn">RSVP</span>
-      </span>
+      {picture ? (
+        <span className="design-mini design-picture" aria-hidden="true">
+          <img
+            src={`/designs/${picture}-300.webp`}
+            alt=""
+            width={300}
+            height={650}
+            loading="lazy"
+            decoding="async"
+            onError={() => setPictureFailed(true)}
+          />
+        </span>
+      ) : (
+        <span className="design-mini" aria-hidden="true">
+          {serif && <span className="design-arch" />}
+          <span className="design-kicker">You’re invited</span>
+          <span className={serif ? 'design-names accent' : 'design-names'}>{names(content)}</span>
+          <span className="design-date">{content.mainDate.split('-').reverse().join(' · ')}</span>
+          <span className="design-btn">RSVP</span>
+        </span>
+      )}
       <span className="design-meta">
         <span>
           <strong>{template.name}</strong>

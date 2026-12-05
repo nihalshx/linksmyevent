@@ -61,6 +61,7 @@ export default function SignIn() {
   useEffect(() => rememberDesign(params.get('design')), [params])
   // "Choose Plus" on the website: kept the same way, for Plan and billing (only used while payments are on).
   useEffect(() => rememberPlan(params.get('plan')), [params])
+  const chosenPlan = { plus: 'Plus', pro: 'Pro' }[params.get('plan') ?? ''] as string | undefined
 
   // The spam check lives on the email step, so it loads only for people who choose email.
   useEffect(() => {
@@ -205,10 +206,17 @@ export default function SignIn() {
           Every celebration, <br />
           one beautiful link
         </h1>
-        <p className="signin-sub">
-          Sign in, or create your page for free. <br />
-          No password to remember.
-        </p>
+        {chosenPlan ? (
+          <p className="signin-sub">
+            You chose {chosenPlan}. Sign in or create your account first, <br />
+            then you can take {chosenPlan}. No password to remember.
+          </p>
+        ) : (
+          <p className="signin-sub">
+            Sign in, or create your page for free. <br />
+            No password to remember.
+          </p>
+        )}
         <div className="signin-buttons">
           <button
             type="button"

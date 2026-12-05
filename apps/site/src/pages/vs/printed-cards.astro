@@ -122,6 +122,23 @@ const crumbs = [
   td:last-child {
     font-weight: 600;
   }
+  /* On a phone both answers fit beside the question: no sideways scrolling. */
+  @media (max-width: 599px) {
+    table {
+      min-width: 0;
+      table-layout: fixed;
+    }
+    th,
+    td {
+      padding: 12px 10px;
+      font-size: var(--fs-sm);
+      overflow-wrap: anywhere;
+    }
+    th[scope='row'],
+    thead th:first-child {
+      width: 30%;
+    }
+  }
   .advice {
     max-width: 760px;
     padding-top: clamp(40px, 6vw, 64px);

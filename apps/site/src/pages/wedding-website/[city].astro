@@ -22,7 +22,7 @@ const c: CityPage = found
 const live = await livePage(Astro)
 const designs = templates.filter((t) => t.occasions.includes('wedding'))
 const crumbs = [
-  { name: 'Celebrations', path: '/#celebrations' },
+  { name: 'Home', path: '/' },
   { name: 'Weddings', path: '/wedding-website' },
   { name: c.city, path: `/wedding-website/${c.slug}` },
 ]
@@ -57,12 +57,9 @@ const others = CITY_PAGES.filter((x) => x.slug !== c.slug)
   />
   <nav class="container others" aria-label="Other cities">
     <p>
-      Weddings in other cities:{' '}
+      Weddings in other cities: <!-- prettier-ignore -->
       {others.map((o, i) => (
-        <>
-          <a href={`/wedding-website/${o.slug}`}>{o.city}</a>
-          {i < others.length - 1 ? ', ' : '.'}
-        </>
+        <><a href={`/wedding-website/${o.slug}`}>{o.city}</a>{i < others.length - 1 ? ', ' : '.'}</>
       ))}
     </p>
   </nav>

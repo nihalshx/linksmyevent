@@ -1,5 +1,5 @@
 import { handle } from '@astrojs/cloudflare/handler'
-import { pageIsReal, routeRequest, toRender } from './route'
+import { pageIsReal, routeRequest, toRender, wantsSiteNotFound } from './route'
 
 /**
  * linksmyevent.com serves three things on one host (docs/00-verification.md C3, build roadmap Part 1):
@@ -33,8 +33,10 @@ export default {
           : handle(request, env as never, ctx)
       case 'account':
         return env.APP.fetch(request)
-      case 'event':
-        return env.RENDER.fetch(toRender(request))
+      case 'event': {
+        const res = await env.RENDER.fetch(toRender(request))
+        return wantsSiteNotFound(request, res) ? handle(request, env as never, ctx) : res
+      }
       case 'notFound':
         return handle(request, env as never, ctx)
     }

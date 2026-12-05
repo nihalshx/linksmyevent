@@ -99,3 +99,16 @@ export function toRender(request: Request): Request {
   out.headers.set('x-lme-site', '1')
   return out
 }
+
+/**
+ * The page server found no page for a website address someone opened (a typo such as /pricng, or a page
+ * name that doesn't exist): show the website's own not-found page, with its header and footer, instead of
+ * the page server's plain one. Only for pages opened in a browser; replies and files keep their answer.
+ */
+export function wantsSiteNotFound(request: Request, response: Response): boolean {
+  return (
+    request.method === 'GET' &&
+    response.status === 404 &&
+    (response.headers.get('content-type') ?? '').startsWith('text/html')
+  )
+}

@@ -42,10 +42,15 @@ const shown = topic ? articles.filter((a) => a.topic === topic) : articles
     {articles.length === 0 ? (
       <div class="empty-card">
         <h2>New ideas are on their way.</h2>
-        <p>Our team is writing the first guides. Until then, the invitation guide has everything to start.</p>
-        <a class="btn btn-primary" href="/invitation-guide">
-          Read the invitation guide
-        </a>
+        <p>Our team is writing the first guides. Until then, these two have everything to start.</p>
+        <div class="empty-links">
+          <a class="btn btn-primary" href="/invitation-guide">
+            Read the invitation guide
+          </a>
+          <a class="btn btn-secondary" href="/vs/printed-cards">
+            A website or printed cards?
+          </a>
+        </div>
       </div>
     ) : (
       <>
@@ -173,6 +178,12 @@ const shown = topic ? articles.filter((a) => a.topic === topic) : articles
     border-radius: 28px;
     background: var(--section);
     text-align: center;
+  }
+  .empty-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
   }
   .empty-card h2 {
     margin: 0;

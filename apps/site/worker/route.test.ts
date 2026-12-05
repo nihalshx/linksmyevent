@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pageIsReal, routeRequest, toRender } from './route'
+import { pageIsReal, routeRequest, toRender, wantsSiteNotFound } from './route'
 
 const r = (u: string) => routeRequest(new URL(u))
 
@@ -140,5 +140,24 @@ describe('toRender (plan 2026-12-02-sharing-and-team, Task 5)', () => {
     expect(out.method).toBe('POST')
     expect(out.headers.get('cookie')).toBe('lme_pass_evt=1')
     expect(await out.text()).toBe('name=Lakshmi')
+  })
+})
+
+describe('wantsSiteNotFound (staging audit, 5 Dec 2026)', () => {
+  const page404 = new Response('<h1>This link doesn’t go anywhere</h1>', {
+    status: 404,
+    headers: { 'content-type': 'text/html; charset=utf-8' },
+  })
+  const get = (u: string) => new Request(u)
+  it('a mistyped website address that is no page shows the website’s own not-found page', () => {
+    expect(wantsSiteNotFound(get('https://staging.linksmyevent.com/pricng'), page404)).toBe(true)
+  })
+  it('keeps the page server’s answer for real pages, replies and files', () => {
+    const ok = new Response('<h1>Anu & Rahul</h1>', { headers: { 'content-type': 'text/html' } })
+    expect(wantsSiteNotFound(get('https://staging.linksmyevent.com/anu-rahul'), ok)).toBe(false)
+    const post = new Request('https://staging.linksmyevent.com/_rsvp', { method: 'POST' })
+    expect(wantsSiteNotFound(post, page404)).toBe(false)
+    const file = new Response('', { status: 404, headers: { 'content-type': 'image/webp' } })
+    expect(wantsSiteNotFound(get('https://staging.linksmyevent.com/_a/x.webp'), file)).toBe(false)
   })
 })

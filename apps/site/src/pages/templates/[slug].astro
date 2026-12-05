@@ -309,7 +309,7 @@ const crumbs = [
     margin-top: 16px;
   }
   .thumb {
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 12px;
     border-radius: 999px;
     border: 1.5px solid #e6ddd6;
@@ -339,7 +339,7 @@ const crumbs = [
     fill: #c2410c;
   }
   .sections {
-    padding-bottom: clamp(32px, 5vw, 56px);
+    padding-block: clamp(28px, 4vw, 44px) clamp(32px, 5vw, 56px);
   }
   .sections h2 {
     font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.25rem);
@@ -377,6 +377,12 @@ const crumbs = [
     background: #d9cfc8;
     cursor: pointer;
     transition: background-color 0.25s ease;
+  }
+  /* the switch stays 30 px tall to look at, but takes a 44 px finger */
+  .sw::before {
+    content: '';
+    position: absolute;
+    inset: -7px -2px;
   }
   .sw span {
     position: absolute;
@@ -416,7 +422,14 @@ const crumbs = [
     margin-right: 6px;
   }
   .crumbs a {
+    position: relative;
     color: inherit;
+  }
+  /* a finger-sized tap area (44 px) without moving the line */
+  .crumbs a::after {
+    content: '';
+    position: absolute;
+    inset: -13px -4px;
   }
   .hero {
     display: flex;

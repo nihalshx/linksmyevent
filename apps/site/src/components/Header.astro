@@ -213,7 +213,7 @@ const chevron =
       <li>
         <a href="/templates">All designs</a>
       </li>
-      {designs.occasions.slice(0, 4).map((l) => (
+      {[...designs.occasions, ...designs.collections].map((l) => (
         <li>
           <a href={l.href}>{l.label}</a>
         </li>
@@ -224,7 +224,6 @@ const chevron =
       <li>
         <a href="/pricing">Pricing</a>
       </li>
-      <li></li>
       {help.map((l) => (
         <li>
           <a href={l.href}>{l.label}</a>
@@ -446,7 +445,7 @@ const chevron =
   .panel-links a {
     display: flex;
     align-items: center;
-    min-height: 40px;
+    min-height: 44px;
     color: var(--ink);
     font-size: 19px;
     font-weight: 500;
