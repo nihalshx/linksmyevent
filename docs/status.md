@@ -383,6 +383,11 @@ the payment section make last"). Ten parts, in order:
        do see the small face pictures in a Pro album.
      - The owner's and the lawyer's list is in `docs/legal-review.md`: refund rules, grievance officer, legal
        name, DPDP notice, guests' replies, face search, children, retention, data leaving India.
+     - **Research applied (5 Dec 2026):** IT Amendment Rules 2026 times (24 h, 7 days, 2 h, 3 h), the GAC
+       appeal, the full rule 3(1)(b) list, the DPDP notice, "Who we are" from `apps/site/src/content/business.json`
+       (production preflight refuses while it is empty), sign-in records deleted after a year. So the pages
+       promise only what exists: couples can delete a guest's reply or wish for good, the wish form has the
+       privacy line, and the album says when face search is on.
      **Security review, 3 Dec 2026:** nothing serious found. Fixed the same day: a taken-down page could be put
      back through unpublish; design files could run script on the website's address; failed database queries put
      their values in logs; a removed helper could fetch the photos ZIP; support staff could restore suspended staff;
@@ -432,7 +437,9 @@ and "Coming soon". Remove it at launch (`docs/07-launch.md`, "Coming-soon page o
 - Two Cloudflare tokens for staging and production, `CF_ANALYTICS_TOKEN` (visit counts) and `CF_SAAS_TOKEN` (own
   domains), plus Cloudflare for SaaS, Workers Paid and the Resend plan: steps 3 to 6 of "Go-live day" in
   `docs/07-launch.md`.
-- The answers to `docs/legal-review.md` (refund rules, grievance officer's name, legal name), then "go live".
+- The answers in "What to send back" of the owner's go-live settings guide (5 Dec 2026): business details for
+  `business.json`, refund rules, Built for you time, who handles a leak, face search on children's pages, the
+  3-monthly rules reminder, the live monthly plan ids; then "go live" (`docs/legal-review.md` has the reasons).
 
 ## Known small issues (left on purpose)
 
