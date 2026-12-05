@@ -282,8 +282,9 @@ Invoices are correct. A refund from admin works.
      Workers; `linksmyevent.com/<name>` forwards only when the page server knows the page (otherwise the website's
      own "not found" page); the old link shape in `HowItWorks.astro` and `guide.ts`; the Free reply limit holds
      when two replies arrive at once; Built-for-you requests are in the "Your data" file (`built-for-you.json`).
-     the continue bar leaves out a second name left from another kind of function. Still to do: saved website
-     settings on staging and production that still name old limits (look after the staging deploy);
+     the continue bar leaves out a second name left from another kind of function. Saved website settings that
+     still name old limits: staging checked 5 Dec 2026 (none saved, so the website shows the words in code);
+     production is looked at on launch day, before the first publish;
    - from the review of plan B: ~~two change notes sent in the same second can lose one~~ (done 3 Dec 2026).
      Left as they are: after a failed save the last photo spot can look taken for up to 10 minutes (it frees
      itself); a paused Free page's photos stay on phones that already opened them;
@@ -293,8 +294,10 @@ Invoices are correct. A refund from admin works.
      never hands on the page server's routes); the guest-list reader refuses files that are too big; the zip
      library is on its fixed version; the sign-in email no longer rides to Sentry in a screen address; the
      deploy job gives the Cloudflare token only to the steps that deploy. The nightly backup no longer holds who is signed in or
-     waiting sign-in codes, and a production deploy stops when admin is not behind Cloudflare Access. Still to
-     do: pin GitHub Actions to exact commits; the live deployment's headers (after the staging deploy).
+     waiting sign-in codes, and a production deploy stops when admin is not behind Cloudflare Access. GitHub Actions
+     are pinned to exact commits (5 Dec 2026). The live headers were checked on staging on 5 Dec 2026: the website, account, admin, API and a guest page
+     all send HSTS, nosniff and a framing rule; the account, admin and guest pages send a CSP; staging is
+     noindex. Checked again on production after its deploy.
      Advisories left are in tools used only while building.
    Also the SEO launch list in `docs/06-seo-performance.md` ("Research, December 2026"): Search Console and Bing,
    Cloudflare's AI-bot settings, IndexNow.
