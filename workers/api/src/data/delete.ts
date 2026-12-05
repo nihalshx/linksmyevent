@@ -2,6 +2,7 @@ import { todayInIndia } from '@linksmyevent/content'
 import {
   accountFootprint,
   createDb,
+  oldLinksOf,
   eraseAccount,
   photoExportKeys,
   updateSubscription,
@@ -68,6 +69,12 @@ export async function deleteAccount(
     for (const d of f.domains) await env.KV.delete(kvKeys.host(d.hostname))
   }
   for (const e of f.events) await removeSnapshot(env.KV, e.id, e.slug)
+  // Old links that forwarded to these pages (easy link change): their names are free again.
+  for (const name of await oldLinksOf(
+    db,
+    f.events.map((e) => e.id),
+  ))
+    await env.KV.delete(kvKeys.slug(name))
   for (const ws of f.workspaceIds) {
     await deleteKvPrefix(env.KV, `invite-sends:${ws}:`)
     await deletePrefix(env.MEDIA, `media/${ws}/`)

@@ -231,6 +231,22 @@ export const domains = sqliteTable('domains', {
   createdAt: createdAt(),
 })
 
+/**
+ * A page's earlier link names (easy link change, 5 Dec 2026): KV slug:<name> keeps pointing at the page, the
+ * page server forwards it to the current name, and nobody else can take it. Three per page at most.
+ */
+export const oldLinks = sqliteTable(
+  'old_links',
+  {
+    slug: text('slug').primaryKey(),
+    eventId: text('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('old_links_event_idx').on(t.eventId)],
+)
+
 // ---------------------------------------------------------------- guests and RSVP
 
 export const guestGroups = sqliteTable(

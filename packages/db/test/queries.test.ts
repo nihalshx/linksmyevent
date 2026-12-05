@@ -16,6 +16,9 @@ import {
   getRole,
   isFlagOn,
   isSlugAvailable,
+  forgetOldLink,
+  keepOldLink,
+  oldLinksOf,
   listUserWorkspaces,
   rsvpSummary,
   saveDraft,
@@ -160,6 +163,50 @@ describe('events', () => {
     const row = await db.select().from(schema.events).where(eq(schema.events.id, event.id)).get()
     expect(row).toMatchObject({ title: 'Aarav turns 5!', mainDate: '2027-03-21' })
     expect(row?.draftContent.title).toBe('Aarav turns 5!')
+  })
+})
+
+describe('old links (easy link change, 5 Dec 2026)', () => {
+  async function page(user: string, slug: string) {
+    const userId = await addUser(user)
+    const workspaceId = await ensurePersonalWorkspace(db, { id: userId })
+    return createEvent(db, { workspaceId, slug, content: wedding })
+  }
+
+  it('keeps an old name for its own page and nobody else', async () => {
+    const a = await page('usr_old00001', 'anu-ravi')
+    const b = await page('usr_old00002', 'meera-sam')
+    expect(await keepOldLink(db, a.id, 'anu-ravi-old')).toEqual([])
+    expect(await isSlugAvailable(db, 'anu-ravi-old')).toBe(false)
+    expect(await isSlugAvailable(db, 'anu-ravi-old', b.id)).toBe(false)
+    expect(await isSlugAvailable(db, 'anu-ravi-old', a.id)).toBe(true)
+    // A name another page uses now is never "available", even to a page that once had it.
+    expect(await isSlugAvailable(db, 'meera-sam', a.id)).toBe(false)
+    await expect(
+      createEvent(db, { workspaceId: a.workspaceId, slug: 'anu-ravi-old', content: wedding }),
+    ).rejects.toMatchObject({
+      code: 'slug_taken',
+    })
+    await forgetOldLink(db, a.id, 'anu-ravi-old')
+    expect(await isSlugAvailable(db, 'anu-ravi-old')).toBe(true)
+  })
+
+  it('keeps three old names per page and drops the oldest', async () => {
+    const a = await page('usr_old00003', 'tara-joe')
+    expect(await keepOldLink(db, a.id, 'tara-joe-1')).toEqual([])
+    expect(await keepOldLink(db, a.id, 'tara-joe-2')).toEqual([])
+    expect(await keepOldLink(db, a.id, 'tara-joe-3')).toEqual([])
+    expect(await keepOldLink(db, a.id, 'tara-joe-4')).toEqual(['tara-joe-1'])
+    expect((await oldLinksOf(db, [a.id])).sort()).toEqual(['tara-joe-2', 'tara-joe-3', 'tara-joe-4'])
+    expect(await isSlugAvailable(db, 'tara-joe-1')).toBe(true)
+  })
+
+  it('frees the old names when the page is deleted', async () => {
+    const a = await page('usr_old00004', 'nisha-dev')
+    await keepOldLink(db, a.id, 'nisha-dev-old')
+    await db.delete(schema.events).where(eq(schema.events.id, a.id))
+    expect(await oldLinksOf(db, [a.id])).toEqual([])
+    expect(await isSlugAvailable(db, 'nisha-dev-old')).toBe(true)
   })
 })
 

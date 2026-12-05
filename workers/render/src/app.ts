@@ -74,7 +74,9 @@ function eventPageUrl(c: C, slug: string) {
   return `${url.protocol}//${slug}.${c.env.ROOT_DOMAIN}${url.port ? `:${url.port}` : ''}/`
 }
 
-async function snapshotFor(c: C): Promise<{ snapshot: PublishedSnapshot | null; pageUrl: string }> {
+async function snapshotFor(
+  c: C,
+): Promise<{ snapshot: PublishedSnapshot | null; pageUrl: string; askedSlug?: string }> {
   const url = new URL(c.req.url)
   const lookup = resolveEvent(url, c.env.ROOT_DOMAIN)
   if (lookup.kind === 'none') return { snapshot: null, pageUrl: '' }
@@ -82,7 +84,7 @@ async function snapshotFor(c: C): Promise<{ snapshot: PublishedSnapshot | null; 
   const eventId = await c.env.KV.get(key, { cacheTtl: 30 })
   const snapshot = eventId ? await loadSnapshot(c.env, eventId) : null
   const pageUrl = lookup.kind === 'slug' ? eventPageUrl(c, lookup.slug) : `${url.origin}/`
-  return { snapshot, pageUrl }
+  return { snapshot, pageUrl, askedSlug: lookup.kind === 'slug' ? lookup.slug : undefined }
 }
 
 const html = (body: string, status: number, extra: Record<string, string> = {}) =>
@@ -793,10 +795,20 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
   })
 
   app.get('*', async (c) => {
-    const { snapshot, pageUrl } = await snapshotFor(c)
+    const { snapshot, pageUrl, askedSlug } = await snapshotFor(c)
     if (!snapshot) return html(notFoundHtml, 404, { 'Cache-Control': 'public, max-age=60' })
     if (snapshot.status === 'taken_down')
       return html(takenDownHtml, 410, { 'Cache-Control': 'public, max-age=60' })
+
+    // An old link (the couple changed the name): forward guests to the page's current address. Kept short in
+    // caches, so a couple switching back to the old name never traps a phone in a loop.
+    if (askedSlug && askedSlug !== snapshot.slug) {
+      const to = eventPageUrl(c, snapshot.slug) + new URL(c.req.url).search
+      return new Response(null, {
+        status: 301,
+        headers: { Location: to, 'Cache-Control': 'public, max-age=300' },
+      })
+    }
 
     // A Free page after its 30 days (Part 8d): names and date only. Checked before the password and the
     // cache, so a paused page is never served from an old copy and never asks for a password.

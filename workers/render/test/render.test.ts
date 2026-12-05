@@ -103,6 +103,40 @@ describe('event pages', () => {
     expect(await removed.text()).toContain('This page has been removed')
   })
 
+  it('forwards an old link to the page’s current one (easy link change)', async () => {
+    await env.KV.put(kvKeys.slug('priya-rahul-old'), 'evt_priyarahul01')
+    for (const [url, to] of [
+      ['http://priya-rahul-old.localhost:8788/', 'http://priya-rahul.localhost:8788/'],
+      ['http://localhost:8788/priya-rahul-old?pw=1', 'http://priya-rahul.localhost:8788/?pw=1'],
+    ]) {
+      for (const method of ['GET', 'HEAD']) {
+        const res = await app.request(url!, { method }, env)
+        expect(res.status).toBe(301)
+        expect(res.headers.get('location')).toBe(to)
+        // Short, so a couple switching back to the old name never traps a phone in a loop.
+        expect(res.headers.get('cache-control')).toBe('public, max-age=300')
+      }
+    }
+    // Staging: pages by path on the staging host.
+    const staging = {
+      ...env,
+      ROOT_DOMAIN: 'staging.example.com',
+      EVENT_URL: 'https://staging.example.com/{slug}',
+    }
+    const res = await app.request('https://staging.example.com/priya-rahul-old', {}, staging)
+    expect(res.status).toBe(301)
+    expect(res.headers.get('location')).toBe('https://staging.example.com/priya-rahul')
+    // The current link and the own domain are served as before.
+    expect((await get('http://priya-rahul.localhost:8788/')).status).toBe(200)
+    expect((await get('https://priyawedsrahul.com/')).status).toBe(200)
+  })
+
+  it('an old link of a removed page says removed, not forwarded', async () => {
+    await env.KV.put(kvKeys.slug('removed-old'), 'evt_removed0001')
+    const res = await get('http://removed-old.localhost:8788/')
+    expect(res.status).toBe(410)
+  })
+
   it('serves an Add to calendar file for each function', async () => {
     const res = await get('http://priya-rahul.localhost:8788/_ics/evt_priyarahul01/fn_sangeet001.ics')
     expect(res.status).toBe(200)

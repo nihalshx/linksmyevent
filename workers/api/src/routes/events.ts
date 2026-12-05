@@ -38,6 +38,8 @@ import {
   getWorkspace,
   isFlagOn,
   isSlugAvailable,
+  keepOldLink,
+  forgetOldLink,
   getEventById,
   listBuilderEvents,
   listEventsForUser,
@@ -392,11 +394,14 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     const wanted = check.ok ? check.slug : null
     const eventId = c.req.query('eventId')
     let mine = false
+    let ownId: string | undefined
     if (check.ok && eventId) {
       const row = await getEventForUser(db, eventId, c.get('user').id)
       mine = row?.event.slug === check.slug
+      ownId = row?.event.id
     }
-    const available = check.ok && (mine || (await isSlugAvailable(db, check.slug)))
+    // A page's own old names are open to it (switching back); other pages' old names are not.
+    const available = check.ok && (mine || (await isSlugAvailable(db, check.slug, ownId)))
     const suggestions: string[] = []
     if (!available && eventId) {
       const row = await getEventForUser(db, eventId, c.get('user').id)
@@ -405,7 +410,8 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
         const year = Number(row.event.mainDate.slice(0, 4))
         for (const s of suggestSlugs(people, year)) {
           if (suggestions.length >= 3) break
-          if (s !== wanted && (s === row.event.slug || (await isSlugAvailable(db, s)))) suggestions.push(s)
+          if (s !== wanted && (s === row.event.slug || (await isSlugAvailable(db, s, row.event.id))))
+            suggestions.push(s)
         }
       }
     }
@@ -499,16 +505,21 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     if (!check.ok) return apiError(c, 400, check.reason, check.message)
     const old = row.event.slug
     if (check.slug !== old) {
-      if (!(await isSlugAvailable(db, check.slug)))
+      if (!(await isSlugAvailable(db, check.slug, row.event.id)))
         return apiError(c, 409, 'slug_taken', 'Someone already has that link name. Try another.')
       await setEventSlug(db, row.event.id, check.slug)
-      // A live page moves to its new link at once; the old link stops working.
+      // Taking an old name back: it is the page's name again, not an old link.
+      await forgetOldLink(db, row.event.id, check.slug)
+      // A page that has been live keeps its old link: guests holding it are forwarded to the new one (the page
+      // server, by snapshot.slug), and nobody else can take the name. Three old names at most.
+      if (row.event.publishedAt) {
+        for (const name of await keepOldLink(db, row.event.id, old)) await c.env.KV.delete(kvKeys.slug(name))
+        await c.env.KV.put(kvKeys.slug(old), row.event.id)
+      }
+      // A live page moves to its new link at once.
       if (row.event.status === 'live') {
         const snap = await c.env.KV.get<PublishedSnapshot>(kvKeys.published(row.event.id), 'json')
-        if (snap) {
-          await c.env.KV.delete(kvKeys.slug(old))
-          await writeSnapshot(c.env.KV, { ...snap, slug: check.slug })
-        }
+        if (snap) await writeSnapshot(c.env.KV, { ...snap, slug: check.slug })
       }
     }
     const fresh = await getEventForUser(db, row.event.id, c.get('user').id)

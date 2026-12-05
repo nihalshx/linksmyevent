@@ -189,7 +189,8 @@ describe('publishing', () => {
     const moved = await json(await priya.put(`/v1/events/${event.id}/slug`, { slug: 'priya-and-rahul' }))
     expect(moved.event.url).toBe('http://priya-and-rahul.localhost:8788/')
     expect(moved.event.hasUnpublishedChanges).toBe(false)
-    expect(await api.kv.get(kvKeys.slug('priya-rahul'))).toBeNull()
+    // The old link keeps working: it still leads to the page, which forwards it (old-links.test.ts).
+    expect(await api.kv.get(kvKeys.slug('priya-rahul'))).toBe(event.id)
     expect(await api.kv.get(kvKeys.slug('priya-and-rahul'))).toBe(event.id)
 
     const off = await json(await priya.post(`/v1/events/${event.id}/unpublish`))

@@ -5,7 +5,7 @@ import {
   type EventContent,
   type EventContentInput,
 } from '@linksmyevent/content'
-import { and, desc, eq, gte, isNotNull, isNull, sql } from 'drizzle-orm'
+import { and, desc, eq, gte, inArray, isNotNull, isNull, sql } from 'drizzle-orm'
 import type { DrizzleD1Database } from 'drizzle-orm/d1'
 import * as schema from './schema'
 import type { Attending, Role, StaffRole } from './schema'
@@ -92,7 +92,11 @@ export async function listUserWorkspaces(db: DB, userId: string) {
 
 // ---------------------------------------------------------------- events
 
-export async function isSlugAvailable(db: DB, slug: string): Promise<boolean> {
+/**
+ * True when no page uses this link name now and no other page keeps it as an old link. `eventId`: the page
+ * asking, whose own old names stay open to it (switching back).
+ */
+export async function isSlugAvailable(db: DB, slug: string, eventId?: string): Promise<boolean> {
   const check = checkSlug(slug)
   if (!check.ok) return false
   const row = await db
@@ -100,7 +104,48 @@ export async function isSlugAvailable(db: DB, slug: string): Promise<boolean> {
     .from(schema.events)
     .where(eq(schema.events.slug, check.slug))
     .get()
-  return !row
+  if (row) return false
+  const kept = await db
+    .select({ eventId: schema.oldLinks.eventId })
+    .from(schema.oldLinks)
+    .where(eq(schema.oldLinks.slug, check.slug))
+    .get()
+  return !kept || kept.eventId === eventId
+}
+
+/** Old names a page keeps at most; the oldest goes first. */
+export const OLD_LINKS_PER_PAGE = 3
+
+/** Remembers a page's earlier name; returns the names dropped to stay within OLD_LINKS_PER_PAGE. */
+export async function keepOldLink(db: DB, eventId: string, slug: string): Promise<string[]> {
+  await db.insert(schema.oldLinks).values({ slug, eventId }).onConflictDoNothing()
+  const rows = await db
+    .select({ slug: schema.oldLinks.slug })
+    .from(schema.oldLinks)
+    .where(eq(schema.oldLinks.eventId, eventId))
+    .orderBy(desc(schema.oldLinks.createdAt), desc(sql`rowid`))
+    .all()
+  const dropped = rows.slice(OLD_LINKS_PER_PAGE).map((r) => r.slug)
+  if (dropped.length) await db.delete(schema.oldLinks).where(inArray(schema.oldLinks.slug, dropped))
+  return dropped
+}
+
+/** The page took this name back (or never needs it again): it is no longer an old link. */
+export async function forgetOldLink(db: DB, eventId: string, slug: string) {
+  await db
+    .delete(schema.oldLinks)
+    .where(and(eq(schema.oldLinks.eventId, eventId), eq(schema.oldLinks.slug, slug)))
+}
+
+/** Every old name these pages keep (to clear their KV keys when the pages go). */
+export async function oldLinksOf(db: DB, eventIds: string[]): Promise<string[]> {
+  if (!eventIds.length) return []
+  const rows = await db
+    .select({ slug: schema.oldLinks.slug })
+    .from(schema.oldLinks)
+    .where(inArray(schema.oldLinks.eventId, eventIds))
+    .all()
+  return rows.map((r) => r.slug)
 }
 
 function parseContent(input: EventContentInput): EventContent {
