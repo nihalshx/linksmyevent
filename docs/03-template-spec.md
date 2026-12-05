@@ -66,7 +66,7 @@ Rules for templates:
 - No external `<script>` or tracking. No `fetch` except the RSVP form post.
 - Fonts from Google Fonts or files in `assets/` with a web licence.
 - Every section must look right with: 1 to 8 functions, very long names, no photos, Malayalam/Hindi text, `prefers-reduced-motion`.
-- Total page weight with sample photos: under 1 MB for free designs, under 2 MB for premium designs (owner, 29 Nov 2026).
+- Page weight: no limit, free or premium (owner, 5 Dec 2026: the design team looks after quality). The checker shows the heaviest page. Images WebP at the size phones draw them, lazy-loaded below the fold.
 - Mobile first. Must also look good at 768 px and 1280 px.
 
 ## Parts and the look file (studio visual editor, built 2 Dec 2026)
@@ -151,8 +151,8 @@ Fails the template if any of these fail:
 3. Only uses variables that exist in the content schema (parse Liquid, compare names).
 4. No external scripts, iframes other than Google Maps embed and YouTube, or `eval`.
 5. Animations only through `@linksmyevent/motion` preset ids that exist.
-6. Page weight with sample photos: free designs under 1 MB (warning at 800 KB), premium designs under 2 MB (warning at 1.6 MB). The heaviest page is saved in the report (`weightKb`); admin keeps a design over 1 MB premium.
-7. Lighthouse mobile performance ≥ 85 and accessibility ≥ 90 (run headless).
+6. Page weight with sample photos: measured and shown, never a limit (owner, 5 Dec 2026). The heaviest page is saved in the report (`weightKb`).
+7. Lighthouse mobile accessibility ≥ 90 (run headless). The speed score is shown, never a limit (owner, 5 Dec 2026).
 8. Text contrast passes 4.5:1 for each palette.
 9. Works with `prefers-reduced-motion` (no animation errors).
 10. No sideways scroll on a 360 px phone with any sample data file.
@@ -167,8 +167,8 @@ Built 29 Nov 2026 in admin (spec `docs/superpowers/specs/2026-11-29-studio-uploa
 2. Admin → Designs → **Upload a design** (roles `designer` and `super_admin`, 2-step login). The server re-runs
    checks 1–6 and 8 with the same code (`@linksmyevent/template-kit/server`); checks 7, 9 and 10 (speed score,
    reduced motion, phone width) come from the designer's report, which must be for the same id and version and
-   must have passed. Nothing is saved unless all ten pass; a live version is never replaced; a design that is
-   Free in admin must stay under 1 MB.
+   must have passed. Nothing is saved unless all ten pass, and a live version is never replaced. A design's weight
+   never stops it, Free or Premium (owner, 5 Dec 2026).
 3. The version is saved in review (bundle in KV `tpl:<id>@<version>`, rows in `templates` / `template_versions`),
    and the upload is in the audit log.
 4. **Review**: the real page server shows the version through a private link (an hour) with any sample couple,

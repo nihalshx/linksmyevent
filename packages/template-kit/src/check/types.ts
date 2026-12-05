@@ -12,7 +12,7 @@ export interface CheckReport {
   passed: boolean
   checks: CheckResult[]
   generatedAt: string
-  /** The heaviest page with the sample files, in KB (check 6); admin keeps designs over 1 MB premium. */
+  /** The heaviest page with the sample files, in KB (check 6): shown to the team, never a limit. */
   weightKb?: number
 }
 

@@ -144,8 +144,8 @@ On 29 Nov 2026 the owner removed the eleven earlier designs to start fresh with 
 in git history, before commit "chore(templates): remove the eleven designs"). New pages start on the built-in
 **Simple** design (`packages/template-kit/template`, id `starter`) until starting designs are picked from the
 new ones. New designs go in `templates/<id>/`; the shared sections in `packages/template-kit/family/` are
-there to reuse (`pnpm template:family`). Free or premium is chosen in admin (Designs), not in code. Free
-designs must weigh under 1 MB, premium designs under 2 MB. Couples and visitors see premium designs as
+there to reuse (`pnpm template:family`). Free or premium is chosen in admin (Designs), not in code, and
+any design can be either, whatever it weighs (owner, 5 Dec 2026: no size limit). Couples and visitors see premium designs as
 **Plus** (the website's word): on the Free plan the app shows a lock and "<Name> is a Plus design" with "See
 plans" and "Use a free design", and the server refuses to publish one. The owner's notes for each design and what was
 changed to build it: `docs/design/templates/<id>.md`.

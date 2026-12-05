@@ -34,7 +34,7 @@ when the owner stopped templates the same day):
    Each of 2–4 changes the content schema first, then the app, then the designs. Gifts: words only (no payments).
    Music (phase 3, 3.11) and the guest language switch (phase 4, 4.2) stay in their phases.
 
-Premium designs may weigh up to 2 MB, free designs 1 MB (owner, 29 Nov 2026), and a design may bring its
+Designs have no size limit, free or premium (owner, 5 Dec 2026; it was 1 MB and 2 MB), and a design may bring its
 own animation code in `script.js` if the checker passes it. Owners' packages often arrive with large images:
 re-encode them to the size phones draw them (see the Céleste notes) rather than changing the look.
 

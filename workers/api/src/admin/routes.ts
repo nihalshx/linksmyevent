@@ -14,7 +14,6 @@ import {
   getEventRow,
   getStaffRow,
   getTemplateBySlug,
-  latestWeightKb,
   getUser,
   getUserByEmail,
   guestCount,
@@ -702,9 +701,7 @@ export function registerAdminRoutes(
     const existing = await getTemplateBySlug(db, manifest.id)
     const problem = uploadProblem(
       server.bundle,
-      existing
-        ? { status: existing.status, current_version: existing.currentVersion, tier: existing.tier }
-        : undefined,
+      existing ? { status: existing.status, current_version: existing.currentVersion } : undefined,
       report,
     )
     if (problem) return c.json({ error: { code: 'cannot_upload', message: problem }, report }, 409)
@@ -788,16 +785,6 @@ export function registerAdminRoutes(
     const db = createDb(c.env.DB)
     const template = await getTemplateBySlug(db, c.req.param('slug'))
     if (!template) return apiError(c, 404, 'not_found', 'No such design.')
-    // Free designs must stay under 1 MB (premium may weigh up to 2 MB): keep a heavy design premium.
-    const kb = tier === 'free' ? await latestWeightKb(db, template.id) : null
-    if (kb !== null && kb > 1024) {
-      return apiError(
-        c,
-        409,
-        'too_heavy_for_free',
-        `This design weighs about ${(kb / 1024).toFixed(1)} MB. Free designs must stay under 1 MB, so it stays Premium.`,
-      )
-    }
     if (template.tier !== tier) {
       await setTemplateTier(db, template.slug, tier)
       await audit(c, 'template.tier', 'template', template.slug, { from: template.tier, to: tier })

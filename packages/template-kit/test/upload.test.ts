@@ -75,16 +75,10 @@ describe('design upload (task 1.25)', () => {
     expect(uploadProblem(withSvg(plain), undefined, passed)).toBeNull()
   })
 
-  it('won’t put a version over 1 MB on a design that is Free in admin', () => {
-    const heavy = { ...passed, weightKb: 1500 }
+  it('takes a design of any weight', () => {
+    const heavy = { ...passed, weightKb: 4500 }
     const live = { status: 'published', current_version: '1.0.0' }
-    expect(uploadProblem(as('royal', '1.1.0'), { ...live, tier: 'free' }, heavy)).toBe(
-      'royal 1.1.0 weighs about 1.5 MB, but royal is Free in admin and free designs must stay under 1 MB. Make the pictures smaller, or make it Premium in admin first.',
-    )
-    expect(uploadProblem(as('royal', '1.1.0'), { ...live, tier: 'premium' }, heavy)).toBeNull()
-    expect(
-      uploadProblem(as('royal', '1.1.0'), { ...live, tier: 'free' }, { ...passed, weightKb: 900 }),
-    ).toBeNull()
+    expect(uploadProblem(as('royal', '1.1.0'), live, heavy)).toBeNull()
   })
 
   it('puts a new design up for review', async () => {

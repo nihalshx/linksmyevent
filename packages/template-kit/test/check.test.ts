@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { checkTemplate } from '../src/check'
-import { sidewaysProblems } from '../src/check/browser'
+import { lighthouseProblems, sidewaysProblems } from '../src/check/browser'
 
 const root = join(import.meta.dirname, '..', '..', '..')
 const messages = (report: Awaited<ReturnType<typeof checkTemplate>>, id: number) =>
@@ -115,7 +115,8 @@ describe('template checker (phone width)', () => {
   })
 })
 
-describe('template checker (page weight follows free or premium)', () => {
+// No size limit on any design, free or premium: the design team looks after quality (owner, 5 Dec 2026).
+describe('template checker (page weight is shown, never a limit)', () => {
   /** The starter with one big image on the cover (`times` times), marked free or premium. */
   async function heavy(tier: 'free' | 'premium', kb = 1300, times = 1) {
     const { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } = await import('node:fs')
@@ -135,23 +136,32 @@ describe('template checker (page weight follows free or premium)', () => {
     return checkTemplate(dir, { browser: false })
   }
 
-  it('lets a premium design weigh up to 2 MB, and keeps free designs under 1 MB', async () => {
-    const premium = await heavy('premium')
-    expect(premium.checks.find((c) => c.id === 6)?.status).not.toBe('fail')
-    const free = await heavy('free')
-    expect(free.checks.find((c) => c.id === 6)?.status).toBe('fail')
-    expect(messages(free, 6)).toContain('limit 1024 KB for free designs')
+  it('never fails or warns a design for its weight, free or premium', async () => {
+    for (const tier of ['free', 'premium'] as const) {
+      const report = await heavy(tier, 3000)
+      const weight = report.checks.find((c) => c.id === 6)!
+      expect(weight.status, tier).toBe('pass')
+      expect(weight.messages, tier).toEqual([])
+      expect(weight.name, tier).toMatch(/^Page weight \(heaviest page about \d+ KB/)
+      expect(weight.name, tier).not.toMatch(/limit|of \d+ KB/)
+    }
   })
 
   it('counts an image used twice once, as the phone downloads it once', async () => {
     const free = await heavy('free', 600, 2)
-    expect(free.checks.find((c) => c.id === 6)?.status).not.toBe('fail')
     expect(free.weightKb).toBeLessThan(1000)
   })
 
   it('records the heaviest page in the report', async () => {
     const premium = await heavy('premium')
     expect(premium.weightKb).toBeGreaterThan(1300)
+  })
+})
+
+describe('template checker (Lighthouse)', () => {
+  it('shows the speed score but only fails on accessibility', () => {
+    expect(lighthouseProblems(40, 95)).toEqual([])
+    expect(lighthouseProblems(99, 80)).toEqual(['Accessibility 80 (needs 90)'])
   })
 })
 

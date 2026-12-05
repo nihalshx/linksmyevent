@@ -23,7 +23,7 @@ You are helping our design team build an event page template. Read this whole fi
    `prefers-reduced-motion`. Check all sample files in the preview.
 6. Phone first (360 to 390 px), and good at 768 and 1280 px. Touch targets at least 44 px.
 7. Text contrast at least 4.5:1 in every palette.
-8. Page under 1 MB with sample photos (premium designs: under 2 MB). Images WebP, at most 780 px wide where they span the phone.
+8. No page weight limit (owner, 5 Dec 2026): the checker shows the weight. Images WebP at the size phones draw them (about 780 px wide where they span the phone), lazy-loaded below the fold.
 
 ## Filters
 `date_local` (`"long"`, `"short"`, `"day"`), `time_local`, `countdown` (days), `countdown_label`

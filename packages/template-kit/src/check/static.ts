@@ -239,13 +239,10 @@ export function checkAnimations(bundle: TemplateBundle): CheckResult {
   return result(5, 'Animations use motion presets only', problems, warnings)
 }
 
-/** 6. Page weight under 1 MB with sample photos (warning at 800 KB). */
-/** Page weight limits (docs/03-template-spec.md): premium designs may be richer than free ones. */
-export const WEIGHT_LIMITS = {
-  free: { limit: 1024, warn: 800 },
-  premium: { limit: 2048, warn: 1640 },
-} as const
-
+/**
+ * 6. Page weight with the sample files: measured and shown, never a limit. The design team looks after quality,
+ * and a rich design may weigh what it needs (owner, 5 Dec 2026).
+ */
 /** Bytes after gzip, the way the page is sent (CompressionStream: Node and Workers both have it). */
 export async function gzipSize(text: string): Promise<number> {
   const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))
@@ -258,13 +255,9 @@ export async function checkWeight(
   runtimeGzip: number,
   photoBytes: (id: string, width: number) => number,
 ): Promise<{ check: CheckResult; weightKb: number }> {
-  const problems: string[] = []
-  const warnings: string[] = []
-  const tier = bundle.manifest.tier === 'premium' ? 'premium' : 'free'
-  const { limit, warn } = WEIGHT_LIMITS[tier]
   let heaviest = 0
   const FONT_ESTIMATE = 40 * 1024
-  for (const [name, html] of pages) {
+  for (const html of pages.values()) {
     let bytes = (await gzipSize(html)) + runtimeGzip + bundle.manifest.fonts.length * FONT_ESTIMATE
     if (bundle.files['script.js']) bytes += await gzipSize(bundle.files['script.js'])
     // Each file counts once, however often the page uses it: the phone downloads it once.
@@ -282,19 +275,14 @@ export async function checkWeight(
       counted.add(m[1]!)
       bytes += Math.ceil((a.base64.length * 3) / 4)
     }
-    const kb = Math.round(bytes / 1024)
-    heaviest = Math.max(heaviest, kb)
-    if (kb > limit) problems.push(`${name}: about ${kb} KB (limit ${limit} KB for ${tier} designs)`)
-    else if (kb > warn)
-      warnings.push(`${name}: about ${kb} KB (warning above ${warn} KB for ${tier} designs)`)
+    heaviest = Math.max(heaviest, Math.round(bytes / 1024))
   }
   const largest = Math.max(...(await Promise.all([...pages.values()].map(gzipSize))))
   return {
     check: result(
       6,
-      `Page weight (heaviest page about ${heaviest} KB of ${limit} KB for ${tier} designs; largest HTML ${Math.round(largest / 1024)} KB gzip, fonts estimated)`,
-      problems,
-      warnings,
+      `Page weight (heaviest page about ${heaviest} KB; largest HTML ${Math.round(largest / 1024)} KB gzip, fonts estimated)`,
+      [],
     ),
     weightKb: heaviest,
   }

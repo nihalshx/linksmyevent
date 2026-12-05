@@ -48,6 +48,14 @@ export function sidewaysProblems(
     )
 }
 
+/**
+ * What fails check 7: accessibility under 90. The speed score is only shown: no design is held back for its
+ * size or speed, as the design team looks after quality (owner, 5 Dec 2026).
+ */
+export function lighthouseProblems(_performance: number, accessibility: number): string[] {
+  return accessibility < 90 ? [`Accessibility ${accessibility} (needs 90)`] : []
+}
+
 /** 7 (Lighthouse), 9 (reduced motion) and 10 (phone width) need a real browser. */
 export async function browserChecks(dir: string, options: { lighthouse: boolean }): Promise<CheckResult[]> {
   const debugPort = 9300 + Math.floor(Math.random() * 500)
@@ -109,7 +117,7 @@ export async function browserChecks(dir: string, options: { lighthouse: boolean 
     }
     const phone = result(10, 'No sideways scroll on phones', sidewaysProblems(measures))
 
-    // ---- 7: Lighthouse mobile performance >= 85 and accessibility >= 90 ----
+    // ---- 7: Lighthouse mobile: accessibility >= 90; the speed score is shown, never a limit ----
     let lh: CheckResult
     if (!options.lighthouse) {
       lh = { id: 7, name: 'Lighthouse mobile', status: 'skip', messages: ['Skipped with --no-lighthouse'] }
@@ -123,9 +131,7 @@ export async function browserChecks(dir: string, options: { lighthouse: boolean 
       })
       const perf = Math.round((run?.lhr.categories.performance?.score ?? 0) * 100)
       const a11y = Math.round((run?.lhr.categories.accessibility?.score ?? 0) * 100)
-      const problems: string[] = []
-      if (perf < 85) problems.push(`Performance ${perf} (needs 85)`)
-      if (a11y < 90) problems.push(`Accessibility ${a11y} (needs 90)`)
+      const problems = lighthouseProblems(perf, a11y)
       const failing = Object.values(run?.lhr.audits ?? {})
         .filter((a) => a.score !== null && a.score < 0.9 && a.scoreDisplayMode === 'binary')
         .map((a) => a.title)

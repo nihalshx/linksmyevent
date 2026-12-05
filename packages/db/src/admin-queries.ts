@@ -220,21 +220,6 @@ export async function setTemplateTier(db: DB, slug: string, tier: 'free' | 'prem
   await db.update(schema.templates).set({ tier }).where(eq(schema.templates.slug, slug))
 }
 
-/** The heaviest page of a design's newest uploaded version, in KB (from its check report), if known. */
-export async function latestWeightKb(db: DB, templateId: string): Promise<number | null> {
-  const rows = await db
-    .select({ report: schema.templateVersions.checkReport })
-    .from(schema.templateVersions)
-    .where(eq(schema.templateVersions.templateId, templateId))
-    .orderBy(desc(schema.templateVersions.createdAt))
-    .all()
-  for (const { report } of rows) {
-    const kb = (report as { weightKb?: unknown } | null)?.weightKb
-    if (typeof kb === 'number') return kb
-  }
-  return null
-}
-
 export async function getTemplateBySlug(db: DB, slug: string) {
   return db.select().from(schema.templates).where(eq(schema.templates.slug, slug)).get()
 }

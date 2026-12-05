@@ -56,7 +56,7 @@ export async function upload(dir: string, argv: string[]) {
   printReport(report)
   const [existing] = d1Query<Existing>(
     target,
-    `SELECT status, current_version, tier FROM templates WHERE slug = ${sqlValue(id)}`,
+    `SELECT status, current_version FROM templates WHERE slug = ${sqlValue(id)}`,
   )
   const problem = uploadProblem(bundle, existing, report)
   if (problem) throw new Error(problem)

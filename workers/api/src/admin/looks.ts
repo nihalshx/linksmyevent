@@ -255,7 +255,7 @@ export function registerLookRoutes(app: Hono<AppEnv>, { guard, audit }: { guard:
       )
     const problem = uploadProblem(
       bundle,
-      { status: l.template.status, current_version: l.template.currentVersion, tier: l.template.tier },
+      { status: l.template.status, current_version: l.template.currentVersion },
       report,
     )
     if (problem) return c.json({ error: { code: 'cannot_send', message: problem }, report }, 409)
