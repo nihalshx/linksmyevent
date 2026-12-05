@@ -70,6 +70,7 @@ Rules for SEO pages: each must be genuinely useful (real local tips, venue-type 
 ## Automatic checks (CI)
 
 - **Lighthouse CI** on every pull request for: Home, Templates, Pricing, one template page, one SEO page, one event page. Fails the build below the targets above.
+  It runs against the built site compressed the way Cloudflare sends it (`apps/site/scripts/preview-compressed.mjs`): `astro preview` alone sends pages uncompressed, which made the home page weigh about 800 KB instead of the 350 KB a phone downloads (5 Dec 2026).
 - **Bundle size check** (`size-limit`): fails if marketing JS > 60 KB gzip per page or app first-screen JS > 200 KB gzip.
 - **Link checker** for broken internal links.
 - **Structured data validation** (schema.org JSON-LD lint).

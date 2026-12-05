@@ -26,13 +26,14 @@ const covers: Record<CoverId, string> = { celeste, 'rose-swan': roseSwan, simple
 /** Openings drawn for the looping cards (board SaasHome2: Céleste's envelope, then its cover). */
 const openings: Partial<Record<CoverId, string>> = { celeste: celesteOpening, 'rose-swan': roseSwanOpening }
 const { id, loopOpening = false, sizes, openingOnly = false } = Astro.props
-const opening = loopOpening ? openings[id] : undefined
-const html = covers[id] ?? ''
-const cover = sizes ? html.replace('sizes="180px"', `sizes="${sizes}"`) : html
+/** The opening and the cover draw at the same width, so both take the same picture size. */
+const sized = (html: string) => (sizes ? html.replace('sizes="180px"', `sizes="${sizes}"`) : html)
+const opening = loopOpening && openings[id] ? sized(openings[id]) : undefined
+const cover = sized(covers[id] ?? '')
 ---
 
 {openingOnly && openings[id] ? (
-  <div class="cover" data-cover set:html={openings[id]} />
+  <div class="cover" data-cover set:html={sized(openings[id])} />
 ) : opening ? (
   <div class="cover cover-loop" data-cover>
     <div class="cv-a" set:html={opening} />

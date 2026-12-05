@@ -12,8 +12,9 @@ const SHARED = {
 module.exports = {
   ci: {
     collect: {
-      startServerCommand: 'pnpm exec astro preview --port 4321',
-      startServerReadyPattern: 'localhost:4321',
+      // The built site compressed as Cloudflare sends it (astro preview alone sends it uncompressed).
+      startServerCommand: 'node scripts/preview-compressed.mjs',
+      startServerReadyPattern: 'Compressed preview at',
       url: [
         'http://localhost:4321/',
         'http://localhost:4321/templates',
