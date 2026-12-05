@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { AuditEntry } from '../src/lib/types'
-import { actionLabel, AUDIT_FILTERS, auditTarget, badgeDay, firstName } from '../src/lib/words'
+import { actionLabel, AUDIT_FILTERS, auditTarget, badgeDay, firstName, nameOrEmail } from '../src/lib/words'
 
 /** Every `audit(c, 'action', 'targetType', …)` the API writes, plus the few it builds from a variable. */
 function apiAuditCalls() {
@@ -101,6 +101,14 @@ describe('names and dates on admin screens', () => {
     expect(firstName('Nihal N')).toBe('Nihal')
     expect(firstName('  ')).toBe('')
     expect(firstName(null)).toBe('')
+  })
+
+  // People who sign in with an email code have an empty name: show their email, never a blank.
+  it('names a person, or shows their email when they have no name', () => {
+    expect(nameOrEmail({ name: 'Nihal N', email: 'n@example.com' })).toBe('Nihal N')
+    expect(nameOrEmail({ name: '', email: 'n@example.com' })).toBe('n@example.com')
+    expect(nameOrEmail({ name: '  ', email: 'n@example.com' })).toBe('n@example.com')
+    expect(nameOrEmail({ name: null, email: 'n@example.com' })).toBe('n@example.com')
   })
 
   it('shows the New badge’s last day as a date people read', () => {

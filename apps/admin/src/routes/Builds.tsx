@@ -6,6 +6,7 @@ import { useOutletContext } from 'react-router'
 import { Locked, Pill } from '../components/bits'
 import { api, ApiError } from '../lib/api'
 import type { Me } from '../lib/types'
+import { nameOrEmail } from '../lib/words'
 
 /**
  * Built for you (board AdminBuilds; build roadmap Part 8d): the pages our team is making for couples. "Start
@@ -111,9 +112,7 @@ export default function Builds() {
                     <td>
                       <Pill tone={STATUS[b.status][1]}>{STATUS[b.status][0]}</Pill>
                     </td>
-                    <td>
-                      {b.assigned ? (b.mine ? 'You' : (b.assigned.name ?? b.assigned.email)) : 'Nobody yet'}
-                    </td>
+                    <td>{b.assigned ? (b.mine ? 'You' : nameOrEmail(b.assigned)) : 'Nobody yet'}</td>
                     <td>{b.status === 'done' ? '' : day(b.due)}</td>
                   </tr>
                 ))}

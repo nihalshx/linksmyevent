@@ -152,6 +152,10 @@ export function auditTarget(e: {
 /** The first word of someone's name, or nothing (never the start of their email). */
 export const firstName = (name: string | null | undefined) => name?.trim().split(/\s+/)[0] ?? ''
 
+/** A person's name, or their email when they have none (an email-code sign-in leaves the name empty). */
+export const nameOrEmail = (p: { name?: string | null; email?: string | null }) =>
+  p.name?.trim() || p.email || ''
+
 const IST = 'Asia/Kolkata'
 const rtf = new Intl.RelativeTimeFormat('en-IN', { numeric: 'auto' })
 
