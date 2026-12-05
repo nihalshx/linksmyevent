@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { useToast } from '@linksmyevent/ui'
 import { api } from './api'
 import type {
@@ -87,10 +93,16 @@ export const useReports = (status: ReportStatus, enabled = true) =>
     enabled,
   })
 
+/** The audit log, newest first, 100 at a time; the next page loads when staff ask for older ones. */
 export const useAudit = (targetType: string) =>
-  useQuery({
+  useInfiniteQuery({
     queryKey: ['admin', 'audit', targetType],
-    queryFn: () => api<{ entries: AuditEntry[] }>(`/v1/admin/audit${qs({ targetType })}`),
+    queryFn: ({ pageParam }) =>
+      api<{ entries: AuditEntry[]; more: boolean }>(
+        `/v1/admin/audit${qs({ targetType, page: pageParam ? String(pageParam) : '' })}`,
+      ),
+    initialPageParam: 0,
+    getNextPageParam: (last, _all, page) => (last.more ? page + 1 : undefined),
     placeholderData: keepPreviousData,
   })
 

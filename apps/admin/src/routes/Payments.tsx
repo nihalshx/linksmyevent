@@ -1,6 +1,6 @@
 import { rupees } from '@linksmyevent/content'
 import { Empty, errorMessage, ErrorState, Loading, TextField, useToast } from '@linksmyevent/ui'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useOutletContext } from 'react-router'
 import { Locked, Pill, SearchBox, useSearch } from '../components/bits'
@@ -20,6 +20,10 @@ interface PaymentRow {
   email: string | null
   what: string
   amountPaise: number
+  /** The price before anything was taken off. */
+  listPaise: number
+  /** Unused days of the old plan taken off: this payment was an upgrade. */
+  creditPaise: number
   status: 'created' | 'paid' | 'failed' | 'refunded'
   invoiceNumber: string | null
   needsLook: boolean
@@ -60,14 +64,18 @@ export default function Payments() {
   const [text, q, setText] = useSearch()
   const [status, setStatus] = useState<Filter>('')
   const [refunding, setRefunding] = useState<PaymentRow | null>(null)
-  const { data, error, refetch, isPending } = useQuery({
-    queryKey: ['admin', 'payments', status, q],
-    queryFn: () =>
-      api<{ payments: PaymentRow[] }>(
-        `/v1/admin/payments?${new URLSearchParams({ ...(status ? { status } : {}), ...(q ? { q } : {}) })}`,
-      ),
-    enabled: me.can['payments.read'],
-  })
+  const { data, error, refetch, isPending, hasNextPage, fetchNextPage, isFetchingNextPage } =
+    useInfiniteQuery({
+      queryKey: ['admin', 'payments', status, q],
+      queryFn: ({ pageParam }) =>
+        api<{ payments: PaymentRow[]; more: boolean }>(
+          `/v1/admin/payments?${new URLSearchParams({ ...(status ? { status } : {}), ...(q ? { q } : {}), page: String(pageParam) })}`,
+        ),
+      initialPageParam: 0,
+      getNextPageParam: (last, _all, page) => (last.more ? page + 1 : undefined),
+      enabled: me.can['payments.read'],
+    })
+  const payments = data?.pages.flatMap((p) => p.payments) ?? []
 
   if (!me.can['payments.read']) return <Locked>Payments are for finance, support and the super admin.</Locked>
   const canRefund = me.can['payments.refund']
@@ -103,7 +111,7 @@ export default function Payments() {
         <Loading />
       ) : error ? (
         <ErrorState error={error} retry={refetch} />
-      ) : data.payments.length === 0 ? (
+      ) : payments.length === 0 ? (
         <Empty icon="search" title={q || status ? 'No payments match' : 'No payments yet'} />
       ) : (
         <div className="table-wrap">
@@ -124,7 +132,7 @@ export default function Payments() {
               </tr>
             </thead>
             <tbody>
-              {data.payments.map((p) => (
+              {payments.map((p) => (
                 <tr key={p.id}>
                   <td>
                     <span className="cell-main">
@@ -133,7 +141,21 @@ export default function Payments() {
                     </span>
                   </td>
                   <td data-label="Date">{day(p.date)}</td>
-                  <td data-label="Amount">{rupees(p.amountPaise)}</td>
+                  <td data-label="Amount">
+                    <span className="cell-main">
+                      {rupees(p.amountPaise)}
+                      {p.creditPaise > 0 ? (
+                        <span className="muted small">
+                          Upgrade: {rupees(p.listPaise)} less {rupees(p.creditPaise)} for days left on the old
+                          plan
+                        </span>
+                      ) : (
+                        p.amountPaise < p.listPaise && (
+                          <span className="muted small">Offer or coupon, from {rupees(p.listPaise)}</span>
+                        )
+                      )}
+                    </span>
+                  </td>
                   <td data-label="Status">
                     {p.needsLook ? (
                       <Pill tone="danger">Needs a look</Pill>
@@ -159,6 +181,16 @@ export default function Payments() {
               ))}
             </tbody>
           </table>
+          {hasNextPage && (
+            <button
+              type="button"
+              className="btn btn-secondary table-more"
+              disabled={isFetchingNextPage}
+              onClick={() => void fetchNextPage()}
+            >
+              {isFetchingNextPage ? 'Loading…' : 'Show older payments'}
+            </button>
+          )}
         </div>
       )}
       <p className="muted small">

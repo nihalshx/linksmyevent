@@ -143,6 +143,9 @@ describe('the payments list', () => {
       email: 'anu@example.com',
       what: 'Linksmyevent Plus, one year',
       amountPaise: 400000,
+      // the full price and nothing taken off: no upgrade credit, offer or coupon
+      listPaise: 400000,
+      creditPaise: 0,
       status: 'paid',
       needsLook: false,
       workspaceId: ws.id,
@@ -161,6 +164,8 @@ describe('the payments list', () => {
     expect(await find('status=refunded')).toBe(0)
     expect(await find('status=needs_look')).toBe(0)
     expect((await finance.get('/v1/admin/payments?status=everything')).status).toBe(400)
+    // one page holds them all, so there are no older ones to show
+    expect((await json(await finance.get('/v1/admin/payments'))).more).toBe(false)
   })
 
   it('a payment whose amount did not add up is marked "needs a look"', async () => {
@@ -176,6 +181,9 @@ describe('the payments list', () => {
     const { payments } = await json(await finance.get('/v1/admin/payments?status=needs_look'))
     expect(payments).toHaveLength(1)
     expect(payments[0]).toMatchObject({ id: body.paymentId, needsLook: true, email: 'meera@example.com' })
+    // "Not paid yet" is only the ones still waiting for the couple, not the ones that need a look.
+    const waiting = await json(await finance.get('/v1/admin/payments?status=created'))
+    expect(waiting.payments.map((p: { id: string }) => p.id)).not.toContain(body.paymentId)
     // It cannot be refunded from here: no money of ours was taken for it.
     const res = await finance.post(`/v1/admin/payments/${body.paymentId}/refund`, { reason: 'odd' })
     expect(res.status).toBe(409)

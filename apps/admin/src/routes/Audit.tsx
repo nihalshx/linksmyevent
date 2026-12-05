@@ -14,6 +14,11 @@ const FILTERS: [string, string][] = [
   ['template', 'Designs'],
   ['staff', 'Team'],
   ['flag', 'Switches'],
+  ['payment', 'Refunds'],
+  ['workspace', 'Plans given'],
+  ['coupon', 'Coupons'],
+  ['offer', 'Offers'],
+  ['site', 'Website'],
 ]
 
 function Target({ e }: { e: AuditEntry }) {
@@ -37,7 +42,8 @@ function Details({ e }: { e: AuditEntry }) {
 export default function Audit() {
   const [params, setParams] = useSearchParams()
   const type = FILTERS.find(([t]) => t === params.get('type'))?.[0] ?? ''
-  const { data, error, refetch, isPending } = useAudit(type)
+  const { data, error, refetch, isPending, hasNextPage, fetchNextPage, isFetchingNextPage } = useAudit(type)
+  const entries = data?.pages.flatMap((p) => p.entries) ?? []
 
   return (
     <div className="screen stack-lg">
@@ -64,7 +70,7 @@ export default function Audit() {
         <Loading />
       ) : error ? (
         <ErrorState error={error} retry={refetch} />
-      ) : data.entries.length === 0 ? (
+      ) : entries.length === 0 ? (
         <Empty icon="log" title="Nothing yet" />
       ) : (
         <div className="table-wrap">
@@ -80,7 +86,7 @@ export default function Audit() {
               </tr>
             </thead>
             <tbody>
-              {data.entries.map((e) => (
+              {entries.map((e) => (
                 <tr key={e.id}>
                   <td>
                     <strong>{actionLabel(e.action)}</strong>
@@ -101,7 +107,16 @@ export default function Audit() {
               ))}
             </tbody>
           </table>
-          {data.entries.length === 100 && <p className="muted small table-note">Showing the newest 100.</p>}
+          {hasNextPage && (
+            <button
+              type="button"
+              className="btn btn-secondary table-more"
+              disabled={isFetchingNextPage}
+              onClick={() => void fetchNextPage()}
+            >
+              {isFetchingNextPage ? 'Loading…' : 'Show older entries'}
+            </button>
+          )}
         </div>
       )}
     </div>

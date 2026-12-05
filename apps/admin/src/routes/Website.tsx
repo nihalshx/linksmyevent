@@ -7,7 +7,7 @@ import { FeaturedDesigns } from '../components/website/FeaturedDesigns'
 import { SectionEditor } from '../components/website/SectionEditor'
 import { SectionList } from '../components/website/SectionList'
 import { TopLine } from '../components/website/TopLine'
-import { ApiError } from '../lib/api'
+import { ApiError, SITE_HOST } from '../lib/api'
 import {
   useSite,
   useSiteAction,
@@ -63,10 +63,15 @@ export default function Website() {
   async function openPreview() {
     // Open the tab first (browsers allow it only straight after the click), then point it at the link.
     const tabWindow = window.open('', '_blank')
+    let opened = false
     await run('/v1/admin/site/preview', (r) => {
-      if (tabWindow && r.url) tabWindow.location.href = r.url
-      else if (r.url) window.location.assign(r.url)
+      if (!r.url) return
+      opened = true
+      if (tabWindow) tabWindow.location.href = r.url
+      else window.location.assign(r.url)
     })
+    // Nothing to preview (no changes yet) or it failed: the message shows here, so close the empty tab.
+    if (!opened) tabWindow?.close()
   }
 
   const seo = (page: keyof SiteSettings['seo'], label: string) => (
@@ -235,9 +240,7 @@ export default function Website() {
           })
         }
       >
-        <p>
-          Everyone sees these changes on linksmyevent.com within a minute. You can go back to any version.
-        </p>
+        <p>Everyone sees these changes on {SITE_HOST} within a minute. You can go back to any version.</p>
       </Confirm>
       <Confirm
         open={confirm?.kind === 'back'}
@@ -278,6 +281,7 @@ function Versions({
           Live: version <span data-testid="live-version">{liveNumber}</span>
         </p>
       )}
+      {list.length === 0 && <p className="muted small">Nothing published yet.</p>}
       <ul className="stack-sm">
         {list.map((v) => (
           <li key={v.number} className="spread">
@@ -323,7 +327,7 @@ function StoryEditor({
     <section className="panel stack" aria-labelledby="story-h">
       <h2 id="story-h">Our story</h2>
       <p className="muted small">
-        The page at linksmyevent.com/our-story. Parts without text stay hidden on the website.
+        The page at {SITE_HOST}/our-story. Parts without text stay hidden on the website.
       </p>
       <TextArea
         label="The line under the title"

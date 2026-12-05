@@ -1,3 +1,4 @@
+import { OCCASION_LABELS, type Occasion } from '@linksmyevent/content'
 import { Empty, ErrorState, Icon, Loading } from '@linksmyevent/ui'
 import { useState } from 'react'
 import { Link, useOutletContext, useSearchParams } from 'react-router'
@@ -174,9 +175,9 @@ export function PageDrawer({
                   ),
                 ],
                 ['Event date', day(e.mainDate)],
-                ['Occasion', e.occasion.replace(/_/g, ' ')],
+                ['Occasion', OCCASION_LABELS[e.occasion as Occasion] ?? e.occasion.replace(/_/g, ' ')],
                 ['Published', e.publishedAt ? when(e.publishedAt) : 'Never'],
-                ['Design', e.publishedTemplate ?? '—'],
+                ['Design', e.publishedTemplateName ?? e.publishedTemplate ?? 'Not published yet'],
                 ['ID', <code key="id">{e.id}</code>],
               ]}
             />

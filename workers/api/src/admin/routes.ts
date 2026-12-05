@@ -437,12 +437,15 @@ export function registerAdminRoutes(
         : [],
     ])
     const url = eventUrl(c.env, event.slug)
+    const design = snapshot?.templateId ? await getTemplateBySlug(db, snapshot.templateId) : undefined
     return c.json({
       event: {
         ...event,
         url,
         live: snapshot?.status ?? null,
         publishedTemplate: snapshot?.templateId ?? null,
+        // the design's name as staff know it ("Céleste"), not its id
+        publishedTemplateName: design?.name ?? null,
       },
       reports,
       history,
@@ -799,12 +802,16 @@ export function registerAdminRoutes(
   app.get('/v1/admin/audit', async (c) => {
     const denied = guard('audit.read')(c)
     if (denied) return denied
-    return c.json({
-      entries: await listAudit(createDb(c.env.DB), {
-        targetType: c.req.query('targetType') || undefined,
-        targetId: c.req.query('targetId') || undefined,
-      }),
+    // newest first, a page at a time (100 unless asked for fewer); one more is read to know if older ones wait
+    const size = Math.min(100, Math.max(1, Number.parseInt(c.req.query('size') ?? '100', 10) || 100))
+    const page = Math.max(0, Number.parseInt(c.req.query('page') ?? '0', 10) || 0)
+    const rows = await listAudit(createDb(c.env.DB), {
+      targetType: c.req.query('targetType') || undefined,
+      targetId: c.req.query('targetId') || undefined,
+      limit: size + 1,
+      offset: page * size,
     })
+    return c.json({ entries: rows.slice(0, size), more: rows.length > size })
   })
 
   // ---------------------------------------------------------------- website (Part 2)

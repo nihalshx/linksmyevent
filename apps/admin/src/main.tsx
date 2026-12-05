@@ -7,6 +7,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router'
 import { RouteCrash } from './components/RouteCrash'
 import { RequireStaff } from './components/Shell'
 import { ApiError } from './lib/api'
+import NotFound from './routes/NotFound'
 import Overview from './routes/Overview'
 import SignIn from './routes/SignIn'
 import TwoStep from './routes/TwoStep'
@@ -66,7 +67,7 @@ const router = createBrowserRouter([
           { path: '/offers', element: page(<Offers />) },
           { path: '/payments', element: page(<Payments />) },
           { path: '/coupons', element: page(<Coupons />) },
-          { path: '*', element: <Overview /> },
+          { path: '*', element: <NotFound /> },
         ],
       },
     ],

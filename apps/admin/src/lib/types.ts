@@ -179,7 +179,12 @@ export interface ReportRow {
 }
 
 export interface EventDetail {
-  event: EventRow & { url: string; live: 'live' | 'taken_down' | null; publishedTemplate: string | null }
+  event: EventRow & {
+    url: string
+    live: 'live' | 'taken_down' | null
+    publishedTemplate: string | null
+    publishedTemplateName: string | null
+  }
   reports: {
     id: string
     reason: ReportReason

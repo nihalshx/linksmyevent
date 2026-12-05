@@ -4,7 +4,7 @@ import { useId, useState, type FormEvent } from 'react'
 import { useOutletContext } from 'react-router'
 import { Avatar, Pill } from '../components/bits'
 import { Confirm } from '../components/Confirm'
-import { api } from '../lib/api'
+import { ADMIN_HOST, api } from '../lib/api'
 import type { Me, Role } from '../lib/types'
 import { ROLE_LABELS } from '../lib/words'
 
@@ -206,8 +206,8 @@ function People() {
       <form className="card stack" onSubmit={(e) => void add(e)} aria-labelledby="add-staff-title">
         <h3 id="add-staff-title">Add a person</h3>
         <p className="small muted">
-          They must have signed in once at admin.linksmyevent.com with this email. New designers who haven’t
-          signed in yet can be invited from People, Design team.
+          They must have signed in once at {ADMIN_HOST} with this email. New designers who haven’t signed in
+          yet can be invited from People, Design team.
         </p>
         <label className="field" htmlFor={emailId}>
           <span>Work email</span>

@@ -383,6 +383,11 @@ export default function StudioEditor() {
                 <Loading />
               )}
             </div>
+            <p className="small muted">
+              The opening and animations don’t play here: admin runs no page scripts, to stay safe. To see
+              them,{' '}
+              <Link to={`/designs/${slug}/review?version=${d.design.version}`}>open the live version</Link>.
+            </p>
           </section>
 
           <aside className="studio-panel" aria-label="Changes">

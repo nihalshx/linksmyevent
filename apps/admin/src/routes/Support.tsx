@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
 import { Ago, Locked, Pill } from '../components/bits'
-import { api, ApiError } from '../lib/api'
+import { api, ApiError, SITE_HOST } from '../lib/api'
 import type { Me } from '../lib/types'
 
 /** The support inbox (board AdminSupport, build roadmap Part 7): the contact form and the account's Help form. */
@@ -172,8 +172,14 @@ export default function Support() {
                 </div>
                 <p className="small muted">
                   {t.name} · {t.email}
-                  {t.eventSlug && <> · page linksmyevent.com/{t.eventSlug}</>} · {TOPICS[t.topic] ?? t.topic}{' '}
-                  · {t.source === 'account' ? 'from their account' : 'from the website'}
+                  {t.eventSlug && (
+                    <>
+                      {' '}
+                      · page {SITE_HOST}/{t.eventSlug}
+                    </>
+                  )}{' '}
+                  · {TOPICS[t.topic] ?? t.topic} ·{' '}
+                  {t.source === 'account' ? 'from their account' : 'from the website'}
                 </p>
                 <div className="row-wrap">
                   {t.eventId && me.can['events.read'] && (

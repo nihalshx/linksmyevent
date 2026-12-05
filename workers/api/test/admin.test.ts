@@ -261,6 +261,10 @@ describe('admin panel', () => {
     expect((await json(await admin.get('/v1/admin/users?q=priya'))).users).toHaveLength(1)
     const events = (await json(await admin.get('/v1/admin/events?q=priya'))).events
     expect(events[0]).toMatchObject({ slug: 'priya-rahul', ownerEmail: 'priya@example.com', status: 'live' })
+    // the page's drawer names its design as staff know it, not by its id
+    const one = await json(await admin.get(`/v1/admin/events/${events[0].id}`))
+    expect(one.event.publishedTemplate).toBeTruthy()
+    expect(one.event.publishedTemplateName).toBe('Simple')
   })
 
   it('shows a read-only view of what the person sees, and audits it', async () => {
@@ -492,6 +496,14 @@ describe('admin panel', () => {
     )
     expect(entries.find((e: { action: string }) => e.action === 'event.take_down').targetLabel).toBe(
       'priya-rahul',
+    )
+    // older entries come a page at a time, after the newest ones, with none twice
+    const first = await json(await admin.get('/v1/admin/audit?size=3'))
+    const second = await json(await admin.get('/v1/admin/audit?size=3&page=1'))
+    expect(first.entries).toHaveLength(3)
+    expect(first.more).toBe(true)
+    expect([...first.entries, ...second.entries].map((e: { id: string }) => e.id)).toEqual(
+      entries.slice(0, 6).map((e: { id: string }) => e.id),
     )
   })
 

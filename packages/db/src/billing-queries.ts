@@ -502,7 +502,8 @@ export async function setBuildPaid(db: DB, buildId: string, paidAt: Date | null)
 export type AdminPaymentFilter = 'paid' | 'refunded' | 'created' | 'failed' | 'needs_look'
 
 /**
- * Payments for admin, newest first, 50 a page, with the buyer's email. `q` finds by part of an email or a
+ * Payments for admin, newest first, 50 a page (51 rows are read, so a 51st says older ones wait), with the
+ * buyer's email. `q` finds by part of an email or a
  * receipt number. "Needs a look" is a payment that still waits although Razorpay took money for it.
  */
 export async function adminPayments(
@@ -512,6 +513,8 @@ export async function adminPayments(
   const p = schema.billingPayments
   const where = []
   if (filter.status === 'needs_look') where.push(eq(p.status, 'created'), isNotNull(p.razorpayPaymentId))
+  // "Not paid yet" leaves out the ones that need a look: Razorpay took money for those.
+  else if (filter.status === 'created') where.push(eq(p.status, 'created'), isNull(p.razorpayPaymentId))
   else if (filter.status) where.push(eq(p.status, filter.status))
   const q = filter.q?.trim().toLowerCase()
   if (q) {
@@ -527,7 +530,7 @@ export async function adminPayments(
     .leftJoin(schema.users, eq(schema.users.id, p.userId))
     .where(where.length ? and(...where) : undefined)
     .orderBy(desc(p.createdAt), desc(sql`${p}.rowid`))
-    .limit(size)
+    .limit(size + 1)
     .offset(Math.max(0, filter.page ?? 0) * size)
     .all()
 }

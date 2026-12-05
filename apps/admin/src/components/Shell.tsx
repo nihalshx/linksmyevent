@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Icon, Loading, Logo, type IconName } from '@linksmyevent/ui'
+import { useEffect, useRef } from 'react'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
-import { api, ApiError } from '../lib/api'
+import { api, ApiError, SITE_HOST } from '../lib/api'
 import { useMe, useOverview } from '../lib/queries'
 import type { Me, Permission } from '../lib/types'
 import { ROLE_LABELS } from '../lib/words'
@@ -64,7 +65,7 @@ export function Blocked({ error }: { error: unknown }) {
           <h1>{code === 'not_staff' ? 'This is for our team' : 'You can’t open this yet'}</h1>
           <p className="muted">
             {code === 'not_staff'
-              ? 'This account isn’t on the Linksmyevent team. Making a page? Use linksmyevent.com/account.'
+              ? `This account isn’t on the Linksmyevent team. Making a page? Use ${SITE_HOST}/account.`
               : error instanceof ApiError
                 ? error.message
                 : 'Something went wrong. Please try again.'}
@@ -82,6 +83,14 @@ function Shell({ me }: { me: Me }) {
   const overview = useOverview()
   const signOut = useSignOut()
   const stats = overview.data?.stats
+  const { pathname } = useLocation()
+  const topNav = useRef<HTMLElement>(null)
+  // On a phone the menu is one row that scrolls sideways: bring the screen you are on into view.
+  useEffect(() => {
+    topNav.current
+      ?.querySelector('[aria-current="page"]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [pathname])
   const badge = (to: string) =>
     to === '/reports'
       ? (stats?.openReports ?? 0)
@@ -137,7 +146,7 @@ function Shell({ me }: { me: Me }) {
             <Icon name="logout" />
           </button>
         </div>
-        <nav className="top-nav" aria-label="Admin">
+        <nav className="top-nav" aria-label="Admin" ref={topNav}>
           {nav('top')}
         </nav>
       </header>

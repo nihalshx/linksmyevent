@@ -95,12 +95,16 @@ export function registerAdminBillingRoutes(
     const full = c.get('staff').role !== 'support'
     return c.json({
       page,
-      payments: rows.map(({ payment: p, email }) => ({
+      more: rows.length > 50,
+      payments: rows.slice(0, 50).map(({ payment: p, email }) => ({
         id: p.id,
         date: (p.paidAt ?? p.createdAt).toISOString(),
         email: email ? (full ? email : maskEmail(email)) : null,
         what: paymentLine(p),
         amountPaise: p.amountPaise,
+        // the price before anything was taken off, and the unused days of the old plan (an upgrade)
+        listPaise: p.listPaise,
+        creditPaise: p.creditPaise,
         status: p.status,
         invoiceNumber: p.invoiceNumber,
         needsLook: p.status === 'created' && p.razorpayPaymentId !== null,

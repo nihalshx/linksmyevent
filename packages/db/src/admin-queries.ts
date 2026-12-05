@@ -342,10 +342,17 @@ const targetUser = alias(schema.users, 'target_user')
 const targetEvent = alias(schema.events, 'target_event')
 const targetStaff = alias(schema.staff, 'target_staff')
 const targetStaffUser = alias(schema.users, 'target_staff_user')
+const targetWorkspace = alias(schema.workspaces, 'target_workspace')
+const targetOwner = alias(schema.users, 'target_owner')
+const targetPayment = alias(schema.billingPayments, 'target_payment')
+const targetCoupon = alias(schema.coupons, 'target_coupon')
+const targetDomain = alias(schema.domains, 'target_domain')
+const targetTemplate = alias(schema.templates, 'target_template')
+const targetArticle = alias(schema.articles, 'target_article')
 
 export async function listAudit(
   db: DB,
-  filter: { targetType?: string; targetId?: string; limit?: number } = {},
+  filter: { targetType?: string; targetId?: string; limit?: number; offset?: number } = {},
 ) {
   const where: SQL[] = []
   if (filter.targetType) where.push(eq(schema.auditLog.targetType, filter.targetType))
@@ -359,10 +366,12 @@ export async function listAudit(
       details: schema.auditLog.details,
       createdAt: schema.auditLog.createdAt,
       staffEmail: schema.users.email,
-      // what staff recognise: the person's email (a couple or a team member) or the page's link name
+      // what staff recognise instead of an id: the person's email (a couple or a team member), the page's
+      // link name, the account owner's email, the receipt number, the coupon code, the domain, the design's
+      // name or the article's title
       targetLabel: sql<
         string | null
-      >`coalesce(${targetUser.email}, ${targetEvent.slug}, ${targetStaffUser.email})`,
+      >`coalesce(${targetUser.email}, ${targetEvent.slug}, ${targetStaffUser.email}, ${targetOwner.email}, ${targetPayment.invoiceNumber}, ${targetCoupon.code}, ${targetDomain.hostname}, ${targetTemplate.name}, ${targetArticle.title})`,
     })
     .from(schema.auditLog)
     .innerJoin(schema.staff, eq(schema.staff.id, schema.auditLog.staffId))
@@ -380,9 +389,35 @@ export async function listAudit(
       and(eq(schema.auditLog.targetType, 'staff'), eq(targetStaff.id, schema.auditLog.targetId)),
     )
     .leftJoin(targetStaffUser, eq(targetStaffUser.id, targetStaff.userId))
+    .leftJoin(
+      targetWorkspace,
+      and(eq(schema.auditLog.targetType, 'workspace'), eq(targetWorkspace.id, schema.auditLog.targetId)),
+    )
+    .leftJoin(targetOwner, eq(targetOwner.id, targetWorkspace.ownerUserId))
+    .leftJoin(
+      targetPayment,
+      and(eq(schema.auditLog.targetType, 'payment'), eq(targetPayment.id, schema.auditLog.targetId)),
+    )
+    .leftJoin(
+      targetCoupon,
+      and(eq(schema.auditLog.targetType, 'coupon'), eq(targetCoupon.id, schema.auditLog.targetId)),
+    )
+    .leftJoin(
+      targetDomain,
+      and(eq(schema.auditLog.targetType, 'domain'), eq(targetDomain.id, schema.auditLog.targetId)),
+    )
+    .leftJoin(
+      targetTemplate,
+      and(eq(schema.auditLog.targetType, 'template'), eq(targetTemplate.slug, schema.auditLog.targetId)),
+    )
+    .leftJoin(
+      targetArticle,
+      and(eq(schema.auditLog.targetType, 'article'), eq(targetArticle.id, schema.auditLog.targetId)),
+    )
     .where(where.length ? and(...where) : undefined)
-    .orderBy(desc(schema.auditLog.createdAt))
+    .orderBy(desc(schema.auditLog.createdAt), desc(schema.auditLog.id))
     .limit(filter.limit ?? 100)
+    .offset(Math.max(0, filter.offset ?? 0))
     .all()
 }
 

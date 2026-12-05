@@ -12,7 +12,7 @@ import { useRef, useState } from 'react'
 import { useOutletContext } from 'react-router'
 import { Locked, Pill } from '../components/bits'
 import { Confirm } from '../components/Confirm'
-import { api, ApiError } from '../lib/api'
+import { api, ApiError, SITE_HOST } from '../lib/api'
 import type { Me } from '../lib/types'
 import { useSiteMedia } from '../lib/website'
 
@@ -199,7 +199,7 @@ export default function Blog() {
             />
             <TextField
               label="Link"
-              hint={`linksmyevent.com/ideas/${form.slug || '…'}`}
+              hint={`${SITE_HOST}/ideas/${form.slug || '…'}`}
               maxLength={80}
               value={form.slug}
               onChange={(e) => {

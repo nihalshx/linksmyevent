@@ -156,7 +156,7 @@ export default function Offers() {
             {(['plus', 'pro'] as const).map((plan) => {
               const key = plan === 'plus' ? 'plusPct' : 'proPct'
               return (
-                <div key={plan} className="row">
+                <div key={plan} className="field-pair">
                   <TextField
                     label={`${plan === 'plus' ? 'Plus' : 'Pro'}, % off`}
                     type="number"
@@ -172,7 +172,7 @@ export default function Offers() {
                 </div>
               )
             })}
-            <div className="row">
+            <div className="field-pair">
               <TextField
                 label="Starts (India time)"
                 type="datetime-local"
@@ -258,10 +258,15 @@ export default function Offers() {
               Visitors see the pop-up once. It never appears on couples’ pages. When the offer ends, all three
               stop by themselves.
             </p>
-            <div className="row">
+            <div className="row-wrap">
               <button type="button" className="btn btn-primary" onClick={save} disabled={busy}>
                 Publish changes
               </button>
+              {!draft.id && (
+                <button type="button" className="btn btn-secondary" onClick={() => setDraft(null)}>
+                  Cancel
+                </button>
+              )}
               {draft.id && status(draft) !== 'Ended' && (
                 <button type="button" className="btn btn-secondary" onClick={() => setEnding(true)}>
                   End now
