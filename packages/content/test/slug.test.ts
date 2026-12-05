@@ -47,6 +47,20 @@ describe('checkSlug', () => {
   })
   it('blocks abusive words hidden inside a name', () => {
     expect(isReservedSlug('priya-f-u-c-k')).toBe(true)
+    expect(isReservedSlug('priya-f-uck')).toBe(true)
+    expect(isReservedSlug('fuckyou')).toBe(true)
+    expect(isReservedSlug('ishita-shit')).toBe(true)
+  })
+  // Common names that contain a blocked word by chance, and two names that only make one when joined.
+  it.each([
+    'ishita-pranav',
+    'harshita-weds-rohan',
+    'kshitij-anjali',
+    'shital-amit',
+    'nazia-imran',
+    'kiran-dimple',
+  ])('lets a couple use their own names: %s', (s) => {
+    expect(checkSlug(s)).toEqual({ ok: true, slug: s })
   })
 })
 

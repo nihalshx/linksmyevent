@@ -158,7 +158,82 @@ export function isReservedSlug(slug: string): boolean {
   return containsBlockedWord(s)
 }
 
+/**
+ * Common names that hold a blocked word by chance (Ishita, Kshitij, Nazia…). They are taken out before the
+ * check, so a couple can always use their own names.
+ */
+const SAFE_NAMES = [
+  'ishita',
+  'ishitha',
+  'nishita',
+  'nishitha',
+  'nishit',
+  'rishita',
+  'rishit',
+  'harshita',
+  'harshitha',
+  'harshit',
+  'akshita',
+  'akshitha',
+  'akshit',
+  'lakshita',
+  'lakshit',
+  'rakshita',
+  'rakshit',
+  'dakshita',
+  'darshita',
+  'darshit',
+  'anshita',
+  'anshit',
+  'vanshita',
+  'yashita',
+  'yashit',
+  'mokshita',
+  'ashita',
+  'ashit',
+  'kshitija',
+  'kshitij',
+  'kshiti',
+  'shitanshu',
+  'shitole',
+  'shital',
+  'naziya',
+  'nazia',
+  'nazira',
+  'nazir',
+  'nazima',
+  'nazim',
+  'nazish',
+  'nazifa',
+  'rapeti',
+  'randive',
+  'randip',
+  'charandip',
+  'sharandip',
+]
+// Longest first, so "ishitha" goes before "ishita".
+const SAFE_NAME_RE = new RegExp([...SAFE_NAMES].sort((a, b) => b.length - a.length).join('|'), 'g')
+
+/**
+ * The words of a name. Letters spelled out one or two at a time ("f-u-c-k", "f-uck") join the word next to
+ * them; two real words never join, so "kiran-dimple" stays two words.
+ */
+function nameWords(s: string): string[] {
+  const words: string[] = []
+  let prevShort = false
+  for (const part of s.toLowerCase().split(/[^a-z]+/)) {
+    if (!part) continue
+    const short = part.length <= 2
+    if (words.length && (short || prevShort)) words[words.length - 1] += part
+    else words.push(part)
+    prevShort = short
+  }
+  return words
+}
+
 export function containsBlockedWord(s: string): boolean {
-  const flat = s.toLowerCase().replace(/[^a-z]/g, '')
-  return BLOCKED_WORDS.some((w) => flat.includes(w))
+  return nameWords(s).some((word) => {
+    const rest = word.replace(SAFE_NAME_RE, ' ')
+    return BLOCKED_WORDS.some((w) => rest.includes(w))
+  })
 }
