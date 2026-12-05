@@ -134,8 +134,9 @@ DOMAIN_TARGET = "pages.linksmyevent.com"
 COOKIE_DOMAIN = ".staging.linksmyevent.com"
 # Payments (Part 9): the monthly plans' ids in this environment's Razorpay account (scripts/razorpay-plans.mjs
 # prints them; empty = monthly is not offered), and who a receipt is from.
-RAZORPAY_PLAN_PLUS_MONTHLY = ""
-RAZORPAY_PLAN_PRO_MONTHLY = ""
+# Staging: Razorpay test mode, made by the owner in the dashboard (5 Dec 2026).
+RAZORPAY_PLAN_PLUS_MONTHLY = "plan_U8H1BHchUhzanN"
+RAZORPAY_PLAN_PRO_MONTHLY = "plan_U8H7l3FP6osCnT"
 BILLING_SELLER = '{"name":"Linksmyevent","address":""}'
 # Staging uses Cloudflare's test bot-check key (always passes) so automatic tests can sign in; staging is
 # behind Cloudflare Access. The matching test secret is set as TURNSTILE_SECRET_KEY on lme-api-staging.
