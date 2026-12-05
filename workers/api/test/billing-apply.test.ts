@@ -234,6 +234,14 @@ describe('the receipt page', () => {
     expect(html).toContain('Kochi, Kerala, India')
   })
 
+  it('a buyer with no name of their own, or their email as name, is shown once by email', () => {
+    for (const buyerName of ['', 'anu@example.com']) {
+      const html = invoicePage({ ...invoice, buyerName })
+      expect(html.match(/anu@example\.com/g)).toHaveLength(1)
+    }
+    expect(invoicePage(invoice)).toContain('anu@example.com')
+  })
+
   it('escapes every value', () => {
     const html = invoicePage(invoice)
     expect(html).not.toContain('<script>')

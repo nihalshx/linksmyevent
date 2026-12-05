@@ -39,6 +39,15 @@ export function sellerOf(env: Pick<Env, 'BILLING_SELLER'>): Invoice['seller'] {
   }
 }
 
+/** Who paid: their name and email, or the email once when they have no name of their own. */
+function paidBy(invoice: Invoice): string {
+  const name = invoice.buyerName.trim()
+  const email = escapeHtml(invoice.buyerEmail)
+  return name && name.toLowerCase() !== invoice.buyerEmail.toLowerCase()
+    ? `${escapeHtml(name)}<br>${email}`
+    : email
+}
+
 /** A full HTML page titled "Receipt". Every value is escaped. */
 export function invoicePage(invoice: Invoice): string {
   const e = escapeHtml
@@ -80,7 +89,7 @@ th{font-size:14px;font-weight:600;color:#5F534D}
 <h1>Receipt</h1>
 <p class="muted">${e(invoice.number)} · ${e(dayWords(invoice.date))}</p>
 <dl>
-<div><dt>Paid by</dt><dd>${e(invoice.buyerName || invoice.buyerEmail)}<br>${e(invoice.buyerEmail)}</dd></div>
+<div><dt>Paid by</dt><dd>${paidBy(invoice)}</dd></div>
 <div><dt>Paid to</dt><dd>${e(invoice.seller.name)}${invoice.seller.address ? `<br>${e(invoice.seller.address)}` : ''}</dd></div>
 </dl>
 <table>

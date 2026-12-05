@@ -61,6 +61,24 @@ function loadScript(): Promise<RazorpayConstructor> {
   return loading
 }
 
+/** The square logo on this website; Razorpay shows it at the top of its window. */
+const LOGO = '/logo-512.png'
+
+/** What Razorpay's window opens with: the order (a year, Built for you) or the subscription (a month). */
+export function razorpayOptions(options: CheckoutOptions, origin: string): Record<string, unknown> {
+  return {
+    key: options.keyId,
+    ...(options.subscriptionId
+      ? { subscription_id: options.subscriptionId }
+      : { order_id: options.orderId, amount: options.amountPaise, currency: 'INR' }),
+    name: options.name,
+    description: options.description,
+    image: new URL(LOGO, origin).href,
+    prefill: options.prefill,
+    theme: { color: BRAND },
+  }
+}
+
 /**
  * Opens the payment window. Gives back Razorpay's payment id and signature once the couple has paid, or null
  * when they close the window without paying. Throws when the window could not be loaded.
@@ -69,14 +87,7 @@ export async function openCheckout(options: CheckoutOptions): Promise<CheckoutAn
   const Razorpay = await loadScript()
   return new Promise<CheckoutAnswer | null>((resolve) => {
     const rzp = new Razorpay({
-      key: options.keyId,
-      ...(options.subscriptionId
-        ? { subscription_id: options.subscriptionId }
-        : { order_id: options.orderId, amount: options.amountPaise, currency: 'INR' }),
-      name: options.name,
-      description: options.description,
-      prefill: options.prefill,
-      theme: { color: BRAND },
+      ...razorpayOptions(options, window.location.origin),
       handler: (answer: RazorpayAnswer) =>
         resolve(
           answer.razorpay_payment_id && answer.razorpay_signature
