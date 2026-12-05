@@ -41,6 +41,9 @@ import {
   writeAudit,
   type DB,
   saveDesignVersion,
+  addPageVersion,
+  countLivePagesOnOtherVersion,
+  livePagesOnOtherVersion,
   updateTemplateDetails,
 } from '@linksmyevent/db'
 import { kvKeys, removeSnapshot, writeSnapshot, type PublishedSnapshot } from '@linksmyevent/renderer'
@@ -572,6 +575,11 @@ export function registerAdminRoutes(
           bundleReady: await ready(t.slug, t.currentVersion),
           pendingVersion,
           pendingReady: await ready(t.slug, pendingVersion),
+          // Live pages still on an older version: a fix reaches them only when someone updates them.
+          olderLivePages:
+            t.status === 'published' && t.currentVersion
+              ? await countLivePagesOnOtherVersion(db, t.slug, t.currentVersion)
+              : 0,
         }
       }),
     )
@@ -598,6 +606,46 @@ export function registerAdminRoutes(
     await writeDesignMeta(c.env)
     await tell(c, designPages(template.slug))
     return c.json({ ok: true })
+  })
+
+  // A fix version reaches pages that are already live (docs/03-template-spec.md, Publishing): each live page
+  // on an older version of this design now shows the published one. Words, photos and the publish time stay;
+  // the page server's cache follows the design version, so guests see the fix straight away.
+  app.post('/v1/admin/templates/:slug/update-live-pages', async (c) => {
+    const denied = guard('templates.publish')(c)
+    if (denied) return denied
+    const db = createDb(c.env.DB)
+    const template = await getTemplateBySlug(db, c.req.param('slug'))
+    if (!template) return apiError(c, 404, 'not_found', 'No such design.')
+    const version = template.currentVersion
+    if (
+      template.status !== 'published' ||
+      !version ||
+      !(await c.env.KV.get(kvKeys.template(template.slug, version)))
+    ) {
+      return apiError(c, 409, 'not_published', 'Publish the design first, then update the live pages.')
+    }
+    let moved = 0
+    for (const { eventId } of await livePagesOnOtherVersion(db, template.slug, version)) {
+      const snap = await snapshotOf(c.env, eventId)
+      if (!snap || snap.status !== 'live' || snap.templateId !== template.slug) continue
+      if (snap.templateVersion !== version) {
+        await writeSnapshot(c.env.KV, { ...snap, templateVersion: version })
+        moved++
+      }
+      // Page history follows, so a page that goes offline and comes back keeps the fix.
+      await addPageVersion(db, {
+        eventId,
+        content: snap.content,
+        templateId: template.slug,
+        templateVersion: version,
+        summary: `Design updated to ${template.name} ${version} by Linksmyevent (a fix)`,
+        publishedBy: null,
+      })
+    }
+    const left = await countLivePagesOnOtherVersion(db, template.slug, version)
+    if (moved) await audit(c, 'template.update_live_pages', 'template', template.slug, { version, moved })
+    return c.json({ moved, left, version })
   })
 
   app.post('/v1/admin/templates/:slug/retire', async (c) => {

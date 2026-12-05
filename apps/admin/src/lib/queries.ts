@@ -106,7 +106,7 @@ export const useAudit = (targetType: string) =>
     placeholderData: keepPreviousData,
   })
 
-type ActionResult = { ok: true; emailed?: boolean; live?: boolean }
+type ActionResult = { ok: true; emailed?: boolean; live?: boolean; moved?: number; left?: number }
 type Done = string | ((r: ActionResult) => string)
 
 export const useFeedback = (status: 'new' | 'done') =>

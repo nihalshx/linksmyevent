@@ -30,6 +30,7 @@ import * as Sentry from '@sentry/cloudflare'
 import { Hono, type Context } from 'hono'
 import { getCookie } from 'hono/cookie'
 import type { Env } from './env'
+import { pageCacheKey } from './cache-key'
 import { sampleFor, sampleNamed, shiftDates } from './demo'
 import { checkPages } from './health'
 import {
@@ -878,11 +879,8 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
       )
     }
 
-    // Edge cache keyed by deployment and publish time: a new publish or deploy never serves an old page.
-    const version = c.env.CF_VERSION_METADATA?.id ?? 'dev'
-    const cacheKey = new Request(
-      `https://render.cache/${version}/${snapshot.eventId}/${encodeURIComponent(snapshot.publishedAt)}/${encodeURIComponent(pageUrl)}`,
-    )
+    // Edge cache keyed by deployment, publish time and design version: never an old page.
+    const cacheKey = new Request(pageCacheKey(c.env.CF_VERSION_METADATA?.id ?? 'dev', snapshot, pageUrl))
     // Page stats: count this guest's view, cached page or not, without slowing the page down.
     const counting = countVisit(c.env, snapshot.eventId, c.req.raw).catch(() => {})
     try {

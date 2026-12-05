@@ -20,7 +20,11 @@ export default function Designs() {
   const me = useOutletContext<Me>()
   const { data, error, refetch, isPending } = useTemplates()
   const action = useAction()
-  const [ask, setAsk] = useState<{ t: TemplateRow; to: 'publish' | 'retire'; version?: string } | null>(null)
+  const [ask, setAsk] = useState<{
+    t: TemplateRow
+    to: 'publish' | 'retire' | 'update'
+    version?: string
+  } | null>(null)
   // The choice shows straight away while it saves (the list refreshes when the server answers).
   const [tierSaving, setTierSaving] = useState<{ slug: string; tier: TemplateRow['tier'] } | null>(null)
   const [tierError, setTierError] = useState<{ slug: string; message: string } | null>(null)
@@ -99,6 +103,13 @@ export default function Designs() {
                     <Icon name="eye" size={18} /> Review {t.pendingVersion ?? t.currentVersion}
                   </Link>
                 )}
+                {t.status === 'published' && t.olderLivePages > 0 && (
+                  <p className="small pending">
+                    <Icon name="alert" size={18} />
+                    {pages(t.olderLivePages)} still {t.olderLivePages === 1 ? 'shows' : 'show'} an older
+                    version
+                  </p>
+                )}
                 {me.can['templates.publish'] && (
                   <TierSwitch
                     slug={t.slug}
@@ -137,6 +148,16 @@ export default function Designs() {
                         onClick={() => setAsk({ t, to: 'publish', version: t.pendingVersion! })}
                       >
                         Publish {t.pendingVersion}
+                      </button>
+                    )}
+                    {t.status === 'published' && t.olderLivePages > 0 && (
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        disabled={!t.bundleReady}
+                        onClick={() => setAsk({ t, to: 'update' })}
+                      >
+                        Update live pages to {t.currentVersion}
                       </button>
                     )}
                     {t.status === 'published' ? (
@@ -179,8 +200,28 @@ export default function Designs() {
         }
       >
         {ask?.version
-          ? `New pages get ${ask.version} straight away. Pages already using ${ask.t.currentVersion} keep it until the couple publishes again.`
+          ? `New pages get ${ask.version} straight away. Pages already using ${ask.t.currentVersion} keep it until the couple publishes again, or until you press “Update live pages” for a fix.`
           : 'Couples can pick it straight away. Look at it on its review screen first.'}
+      </Confirm>
+      <Confirm
+        open={ask?.to === 'update'}
+        title={`Update ${pages(ask?.t.olderLivePages ?? 0)} to ${ask?.t.name ?? ''} ${ask?.t.currentVersion ?? ''}?`}
+        action="Update pages"
+        tone="primary"
+        onClose={() => setAsk(null)}
+        onConfirm={() =>
+          action.mutateAsync({
+            path: `/v1/admin/templates/${ask!.t.slug}/update-live-pages`,
+            done: (r) =>
+              r.left
+                ? `${pages(r.moved ?? 0)} updated. ${pages(r.left)} still to do: press Update again.`
+                : `${pages(r.moved ?? 0)} now ${r.moved === 1 ? 'shows' : 'show'} ${ask!.t.name} ${ask!.t.currentVersion}.`,
+          })
+        }
+      >
+        Use this for fixes. Guests see {ask?.t.currentVersion} straight away; the couples’ words, photos and
+        replies stay as they are, and each page’s history notes the change. Look at {ask?.t.currentVersion} on
+        its review screen first.
       </Confirm>
       <Confirm
         open={ask?.to === 'retire'}
@@ -199,6 +240,8 @@ export default function Designs() {
     </div>
   )
 }
+
+const pages = (n: number) => `${n} live ${n === 1 ? 'page' : 'pages'}`
 
 /** Free or Premium: the owner and the design team choose it here (premium designs need a paid plan). */
 function TierSwitch({

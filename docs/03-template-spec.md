@@ -173,7 +173,12 @@ Built 29 Nov 2026 in admin (spec `docs/superpowers/specs/2026-11-29-studio-uploa
    and the upload is in the audit log.
 4. **Review**: the real page server shows the version through a private link (an hour) with any sample couple,
    colour and width; name and occasions can be corrected (also change them in `template.json`).
-5. A lead (`super_admin` or `designer`) presses **Publish**. Existing events keep their version until the couple
-   publishes again (or we push a fix version for bugs).
+5. A lead (`super_admin` or `lead_reviewer`) presses **Publish**. Existing events keep their version until the
+   couple publishes again.
+6. **A fix for pages already live:** when the published version fixes a bug, admin → Designs shows how many live
+   pages still use an older version, with **Update live pages to X**. It moves each of those pages to the published
+   version: the couple's words, photos and replies stay, the page history gets a line ("Design updated to … by
+   Linksmyevent (a fix)") and the audit log records it. The page server's cache key includes the design version, so
+   guests see the fix straight away. Use it for fixes only; a new look waits for the couple to publish.
 
 `pnpm template:upload templates/<id> --env staging|production` still works for developers (same checks and rows).

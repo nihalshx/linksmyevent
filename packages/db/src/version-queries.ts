@@ -87,3 +87,23 @@ export async function existingMediaIds(db: DB, eventId: string) {
     .all()
   return new Set(rows.map((r) => r.id))
 }
+
+/**
+ * Live pages whose last publish used this design at another version: the pages a fix version can move
+ * (docs/03-template-spec.md, Publishing). Oldest pages first, a batch at a time.
+ */
+export async function livePagesOnOtherVersion(db: DB, templateId: string, version: string, limit = 100) {
+  return db.all<{ eventId: string }>(sql`
+    SELECT e.id AS eventId FROM events e
+    JOIN page_versions pv ON pv.rowid = (SELECT MAX(rowid) FROM page_versions WHERE event_id = e.id)
+    WHERE e.status = 'live' AND pv.template_id = ${templateId} AND pv.template_version <> ${version}
+    ORDER BY e.rowid LIMIT ${limit}`)
+}
+
+export async function countLivePagesOnOtherVersion(db: DB, templateId: string, version: string) {
+  const row = await db.get<{ n: number }>(sql`
+    SELECT COUNT(*) AS n FROM events e
+    JOIN page_versions pv ON pv.rowid = (SELECT MAX(rowid) FROM page_versions WHERE event_id = e.id)
+    WHERE e.status = 'live' AND pv.template_id = ${templateId} AND pv.template_version <> ${version}`)
+  return row?.n ?? 0
+}
