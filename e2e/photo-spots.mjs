@@ -72,7 +72,12 @@ const changeDesign = async (name) => {
   await couple.goto(`${APP}/page?design=1`)
   const card = couple.locator('.design-card', { hasText: name })
   await card.click()
-  await couple.getByText(`Design changed to ${name}`).first().waitFor({ timeout: 10_000 })
+  // Preview first: the page in that design, then "Use this design" (a live page goes live in the same tap).
+  await couple.getByRole('button', { name: 'Use this design' }).click()
+  await couple
+    .getByText(new RegExp(`Design changed to ${name}|${name} is on your page now`))
+    .first()
+    .waitFor({ timeout: 10_000 })
 }
 
 try {

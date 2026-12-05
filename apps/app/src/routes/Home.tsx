@@ -5,7 +5,7 @@ import { errorMessage, ErrorState, Icon, type IconName, Loading, useToast } from
 import { useState } from 'react'
 import { AfterDay } from '../components/AfterDay'
 import { FreeDays } from '../components/FreeDays'
-import { useCurrentEventId, useEvent, useGuests, useMe, usePublish } from '../lib/queries'
+import { useCurrentEventId, useEvent, useGuests, useMe, usePublish, useTemplates } from '../lib/queries'
 import { canEdit } from '../lib/role'
 import { daysLabel, daysUntil, formatWhen } from '../lib/time'
 import { inviteMessage, names, occasionWord, whatsappUrl } from '../lib/words'
@@ -20,6 +20,7 @@ export default function Home() {
   const event = useEvent(id)
   const guests = useGuests(id)
   const publish = usePublish(id)
+  const templates = useTemplates()
   const toast = useToast()
   const [copied, setCopied] = useState(false)
 
@@ -175,6 +176,24 @@ export default function Home() {
             <Link className="link-more" to="/share">
               QR card and other ways to share
             </Link>
+            {editor && (
+              <div className="link-edit">
+                <p className="link-design">
+                  Design{' '}
+                  <strong>
+                    {templates.data?.find((t) => t.id === c.look.templateId)?.name ?? c.look.templateId}
+                  </strong>
+                </p>
+                <div className="link-edit-actions">
+                  <Link className="btn btn-white btn-sm" to="/page?design=1">
+                    Change design
+                  </Link>
+                  <Link className="btn btn-white btn-sm" to="/more/link">
+                    Change link
+                  </Link>
+                </div>
+              </div>
+            )}
           </section>
 
           <section className="card replies" aria-labelledby="replies-h">

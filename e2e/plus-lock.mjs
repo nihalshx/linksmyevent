@@ -13,8 +13,6 @@ const API = (process.env.API_URL ?? 'http://localhost:8787').replace(/\/$/, '')
 const LOG = process.env.API_LOG
 const root = new URL('..', import.meta.url).pathname
 const email = `plus-${Date.now()}@example.com`
-const LOCK_WORDS =
-  'Céleste is a premium design. Pick a free design to go live now, or upgrade to Plus to use it.'
 
 const started = Date.now()
 const step = (msg) => console.log(`${((Date.now() - started) / 1000).toFixed(1).padStart(5)}s  ${msg}`)
@@ -101,20 +99,25 @@ try {
     fail(`the free choice went ${live?.status} on ${live?.content.look.templateId}`)
   step('locked: the plan choice, then "Go live free" went live on Simple')
 
-  // ---- My page: changing to Céleste explains instead of publishing ----
+  // ---- My page: Céleste can be previewed, but explains instead of offering "Use this design" ----
   await page.goto(`${APP}/page?design=1`)
   await card('Céleste').click()
   await notice()
     .waitFor({ timeout: 5000 })
-    .catch(() => fail('no notice in Change design'))
+    .catch(() => fail('no notice in the Céleste preview'))
+  await page.locator('.tryon iframe').waitFor({ timeout: 10_000 })
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/plus-mypage.png` })
+  if (await page.getByRole('button', { name: 'Use this design' }).count())
+    fail('"Use this design" offered for a locked design')
+  // "Use a free design" shows the free one: Simple, which this page already wears, so it offers to keep it.
+  await page.getByRole('button', { name: 'Use a free design' }).click()
+  await page.getByRole('heading', { name: 'Simple' }).waitFor({ timeout: 5000 })
+  await page.getByRole('button', { name: 'Keep this design' }).click()
   await page.getByRole('button', { name: 'Done' }).click()
-  await page.getByRole('button', { name: 'Publish changes' }).click()
-  await page
-    .getByText(LOCK_WORDS)
-    .waitFor({ timeout: 5000 })
-    .catch(() => fail('Publish did not explain the lock'))
-  step('My page: Change design shows the notice; Publish explains')
+  const after = await ourPage()
+  if (after?.content.look.templateId !== 'starter')
+    fail(`trying designs changed the page to ${after?.content.look.templateId}`)
+  step('My page: Céleste previews with the notice, no "Use this design"; trying changes nothing')
 
   // ---- a design that does not exist is ignored ----
   betaSwitch(true)

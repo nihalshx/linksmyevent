@@ -137,12 +137,13 @@ try {
   await heading('Change my link name')
   step('old /setup addresses open Home, the ready screen and the link screen')
 
-  // ---- More → Change my link name: a live page warns that the old link stops working ----
+  // ---- More → Change my link name: a live page is told the old link keeps working ----
   await page.goto(`${APP}/more`)
   await page.getByRole('link', { name: /Change my link name/ }).click()
   await page.waitForURL(/\/more\/link$/)
   await heading('Change my link name')
-  if (!(await page.getByText(/the old link stops working/).count())) fail('no word that the old link stops')
+  if (!(await page.getByText(/Your old link will still bring guests to your page/).count()))
+    fail('no word that the old link keeps working')
   const slug = `joseph-mary-${Date.now().toString(36)}`
   await page.getByLabel('Your link').fill(slug)
   await page.getByText('That link is yours.').waitFor({ timeout: 10_000 })
@@ -155,6 +156,44 @@ try {
   if (!(await page.getByRole('link', { name: new RegExp(`Change my link name.*${slug}`) }).count()))
     fail('More does not show the new link')
   step('More → Change my link name moved the live page to its new link')
+
+  // ---- the old link still brings guests to the page (easy link change) ----
+  const PAGES = process.env.RENDER_URL ?? 'http://localhost:8788'
+  const oldSlug = created.event.slug
+  const forwarded = await fetch(`${PAGES}/${oldSlug}`, { redirect: 'manual' })
+  if (forwarded.status !== 301 || !forwarded.headers.get('location')?.includes(slug))
+    fail(`the old link answered ${forwarded.status} → ${forwarded.headers.get('location')}`)
+  step(`the old link /${oldSlug} forwards to the new one`)
+
+  // ---- Home: the link card offers Change design and Change link ----
+  await page.goto(`${APP}/`)
+  const linkCard = page.locator('.home-link')
+  await linkCard.getByRole('link', { name: 'Change link' }).click()
+  await page.waitForURL(/\/more\/link$/)
+  await heading('Change my link name')
+  await page.goto(`${APP}/`)
+  await linkCard.getByRole('link', { name: 'Change design' }).click()
+  await page.waitForURL(/\/page\?design=1$/)
+  step('Home: Change link and Change design open the right places')
+
+  // ---- Change design: preview first, then "Use this design" puts it on the live page ----
+  const other = page.locator('.design-card[aria-pressed="false"]').first()
+  const otherName = (await other.locator('strong').textContent()).trim()
+  await other.click()
+  await page.locator('.tryon iframe').waitFor({ timeout: 10_000 })
+  // Trying it on changes nothing yet.
+  if ((await getEvent(id)).event?.content.look.templateId !== created.event.content.look.templateId)
+    fail('tapping a design changed the page before "Use this design"')
+  if (SHOTS) await page.screenshot({ path: join(SHOTS, 'try-design.png') })
+  await page.getByRole('button', { name: 'Use this design' }).click()
+  if (!(await shows(`${otherName} is on your page now. Guests see it within a minute.`)))
+    fail('no word that the design is on the page')
+  const used = (await getEvent(id)).event
+  if (used?.content.look.templateId === created.event.content.look.templateId || used?.hasUnpublishedChanges)
+    fail(
+      `after "Use this design": ${used?.content.look.templateId}, unpublished ${used?.hasUnpublishedChanges}`,
+    )
+  step(`Change design: previewed ${otherName}, then "Use this design" put it on the live page`)
 } catch (e) {
   fail(e.message)
 } finally {

@@ -305,7 +305,7 @@ the payment section make last"). Ten parts, in order:
        same rule and words as the page (`marriedYear` in the draft schema, `packages/content/src/make-draft.ts`);
        an older "Use it" link (`/signup?design=`) keeping its design through sign-in into `/make`. Moved:
        "Your page is ready" to `/make/ready`, and More → Change my link name to its own screen at `/more/link`
-       (the same link form), which now says a live page's old link stops working. Every `/setup` address goes
+       (the same link form), which now says a live page's old link keeps bringing guests to the page (5 Dec 2026). Every `/setup` address goes
        on (`apps/app/src/lib/moved.ts`): ready and link to their new places, the rest to Home (with `?open=`
        for the page), which sends someone without a page to `/make`. Fixed on the way: the link form saved
        the old name when "Use this link" was tapped before the new name's check came back. Not brought back
@@ -329,6 +329,16 @@ the payment section make last"). Ten parts, in order:
        Analytics, the one outside script `docs/06-seo-performance.md` allows) was blocked on guest pages, so
        real guests' load times never reached the owner; guest pages now allow it. Left as it is: the account and
        admin still block it (a harmless console line; they are not for Google).
+     - **Easy link and design changes, 5 Dec 2026** (owner's suggestion: couples could not find how to change
+       the link or the design; owner chose "preview first"; spec
+       `docs/superpowers/specs/2026-12-05-easy-link-and-design-design.md`). Home's link card now says which design
+       the page wears, with **Change design** and **Change link** buttons. Tapping a design in Change design shows
+       the couple's own page in it (colours too, phone and computer) before anything changes; **Use this design**
+       saves it and, on a live page, puts it live in the same tap. A premium design a Free page can't use can be
+       looked at, with the Plus notice instead of the button. **The old link keeps working**: after a link change
+       on a page that has been live, the old link forwards guests to the new one (301), nobody else can take the
+       old name, the couple can switch back to it, and a page keeps three old names at most (table `old_links`,
+       migration 0026). Deleting the account frees them.
    - E. Plans and payments (Part 9; needs real prices, Razorpay KYC and GSTIN).
      Step 1 is done (3 Dec 2026, plan `2026-12-03-plan-limits.md`): one table of limits
      (`packages/content/src/limits.ts`), one helper every API route asks (`workers/api/src/entitlements.ts`),

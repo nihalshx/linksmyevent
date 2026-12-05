@@ -5,15 +5,16 @@ import {
   DesignCard,
   firstFreeDesign,
   isLocked,
-  PaletteDots,
   PlusNotice,
   sortForOccasion,
 } from '../components/DesignPicker'
 import { errorMessage, ErrorState, Icon, Loading, Sheet, useToast } from '@linksmyevent/ui'
 import { Preview } from '../components/Preview'
+import { TryDesign, type TryOn } from '../components/TryDesign'
 import { SectionList, useWide } from '../components/SectionList'
 import { useCurrentEventId, useEvent, usePublish, useSaveContent, useTemplates } from '../lib/queries'
 import { isBuilder } from '../lib/role'
+import type { TemplateInfo } from '../lib/types'
 import { names } from '../lib/words'
 
 const shortDate = (date: string) =>
@@ -37,7 +38,11 @@ export default function MyPage() {
   const designOpen = params.has('design')
   const setDesignOpen = (open: boolean) => setParams(open ? { design: '1' } : {}, { replace: true })
   const [previewOpen, setPreviewOpen] = useState(false)
+  // Change design: the design being tried on before it is used (preview first, 5 Dec 2026).
+  const [trying, setTrying] = useState<TryOn | null>(null)
+  const [using, setUsing] = useState(false)
   const wide = useWide()
+  const roomy = useWide('(min-width: 900px)')
 
   useEffect(() => {
     if (event.data) setSections(event.data.content.sections)
@@ -95,12 +100,46 @@ export default function MyPage() {
     }
   }
 
+  /** Use this design: saved, and on a live page put on the page in the same tap. */
+  async function applyDesign(t: TemplateInfo, palette: string) {
+    setUsing(true)
+    try {
+      await save.mutateAsync({ ...current, look: { ...content.look, templateId: t.id, palette } })
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+      setUsing(false)
+      return
+    }
+    closeDesigns()
+    if (willPublish) {
+      try {
+        await publish.mutateAsync()
+        toast(`${t.name} is on your page now. Guests see it within a minute.`)
+      } catch (err) {
+        // The design is saved; the "Publish changes" card stays until the problem is fixed.
+        toast(errorMessage(err), 'error')
+      }
+    } else toast(`Design changed to ${t.name}`)
+    setUsing(false)
+  }
+
+  function closeDesigns() {
+    setTrying(null)
+    setDesignOpen(false)
+  }
+
   const template = templates.data?.find((t) => t.id === content.look.templateId)
   const palette = template?.palettes.find((p) => p.id === content.look.palette) ?? template?.palettes[0]
   // Our team's builder gets the page ready; making it live stays with the couple (Built for you).
   const builder = isBuilder(e.role)
   const needsPublish = !builder && (e.status !== 'live' || e.hasUnpublishedChanges)
   const current = { ...content, sections }
+  const willPublish = e.status === 'live' && !builder
+  const tryTemplate = trying && templates.data?.find((t) => t.id === trying.templateId)
+  const tryFree = () => {
+    const free = firstFreeDesign(templates.data ?? [], content.occasion)
+    if (free) setTrying({ templateId: free.id, palette: free.palettes[0]!.id })
+  }
 
   const v = palette?.vars ?? {}
 
@@ -199,55 +238,55 @@ export default function MyPage() {
         <Preview eventId={e.id} content={current} />
       </Sheet>
 
-      <Sheet open={designOpen} onClose={() => setDesignOpen(false)} title="Change design">
-        <p className="small muted">Your names, functions and photos stay exactly as they are.</p>
-        <div className="designs">
-          {sortForOccasion(templates.data ?? [], content.occasion).map((t) => (
-            <DesignCard
-              key={t.id}
-              template={t}
-              content={content}
-              palette={t.id === content.look.templateId ? content.look.palette : t.palettes[0]!.id}
-              selected={t.id === content.look.templateId}
-              locked={isLocked(t, e)}
-              onSelect={() =>
-                void store(
-                  { ...current, look: { ...content.look, templateId: t.id, palette: t.palettes[0]!.id } },
-                  `Design changed to ${t.name}`,
-                )
-              }
-            />
-          ))}
-        </div>
-        {template && isLocked(template, e) && (
-          <PlusNotice
-            name={template.name}
-            onUseFree={() => {
-              const free = firstFreeDesign(templates.data ?? [], content.occasion)
-              if (free)
-                void store(
-                  {
-                    ...current,
-                    look: { ...content.look, templateId: free.id, palette: free.palettes[0]!.id },
-                  },
-                  `Design changed to ${free.name}`,
-                )
-            }}
+      <Sheet
+        open={designOpen}
+        onClose={closeDesigns}
+        title={tryTemplate ? tryTemplate.name : 'Change design'}
+        wide={Boolean(tryTemplate) && roomy}
+      >
+        {tryTemplate ? (
+          <TryDesign
+            event={e}
+            content={current}
+            template={tryTemplate}
+            palette={trying.palette}
+            onPalette={(p) => setTrying({ ...trying, palette: p })}
+            onBack={() => setTrying(null)}
+            onUse={() => void applyDesign(tryTemplate, trying.palette)}
+            onTryFree={tryFree}
+            using={using}
+            willPublish={willPublish}
+            roomy={roomy}
           />
+        ) : (
+          <>
+            <p className="small muted">
+              Tap a design to see your page in it. Your names, functions and photos stay exactly as they are.
+            </p>
+            <div className="designs">
+              {sortForOccasion(templates.data ?? [], content.occasion).map((t) => (
+                <DesignCard
+                  key={t.id}
+                  template={t}
+                  content={content}
+                  palette={t.id === content.look.templateId ? content.look.palette : t.palettes[0]!.id}
+                  selected={t.id === content.look.templateId}
+                  locked={isLocked(t, e)}
+                  onSelect={() =>
+                    setTrying({
+                      templateId: t.id,
+                      palette: t.id === content.look.templateId ? content.look.palette : t.palettes[0]!.id,
+                    })
+                  }
+                />
+              ))}
+            </div>
+            {template && isLocked(template, e) && <PlusNotice name={template.name} onUseFree={tryFree} />}
+            <button type="button" className="btn btn-primary btn-block" onClick={closeDesigns}>
+              Done
+            </button>
+          </>
         )}
-        {template && (
-          <div className="stack" style={{ gap: 8 }}>
-            <p className="label">Colours</p>
-            <PaletteDots
-              template={template}
-              value={palette?.id ?? ''}
-              onChange={(p) => void store({ ...current, look: { ...content.look, palette: p } })}
-            />
-          </div>
-        )}
-        <button type="button" className="btn btn-primary btn-block" onClick={() => setDesignOpen(false)}>
-          Done
-        </button>
       </Sheet>
     </div>
   )

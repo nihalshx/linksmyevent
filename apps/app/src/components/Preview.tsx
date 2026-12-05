@@ -12,10 +12,13 @@ export function Preview({
   eventId,
   content,
   defaultMode = 'phone',
+  showModes = true,
 }: {
   eventId: string
   content: EventContent
   defaultMode?: 'phone' | 'computer'
+  /** The Phone / Computer switch (left out on phones, where the phone view is the one that matters). */
+  showModes?: boolean
 }) {
   const html = useQuery({
     queryKey: ['preview', eventId, JSON.stringify(content)],
@@ -29,6 +32,7 @@ export function Preview({
       error={html.error}
       retry={() => void html.refetch()}
       defaultMode={defaultMode}
+      showModes={showModes}
     />
   )
 }
