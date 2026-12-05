@@ -52,6 +52,8 @@ export function PreviewFrame({
   showModes?: boolean
 }) {
   const [mode, setMode] = useState(defaultMode)
+  // The first time, keep the skeleton until the page has drawn (pictures and fonts), not half of it.
+  const [drawn, setDrawn] = useState(false)
   return (
     <div className="preview">
       {showModes && (
@@ -78,7 +80,16 @@ export function PreviewFrame({
         {error ? (
           <ErrorState error={error} retry={retry} />
         ) : html ? (
-          <iframe title="Preview of your page" srcDoc={html} sandbox="allow-scripts" />
+          <>
+            {!drawn && <div className="skeleton preview-wait" aria-hidden="true" />}
+            <iframe
+              title="Preview of your page"
+              srcDoc={html}
+              sandbox="allow-scripts"
+              className={drawn ? undefined : 'preview-drawing'}
+              onLoad={() => setDrawn(true)}
+            />
+          </>
         ) : (
           <div className="skeleton" style={{ height: '100%' }} />
         )}

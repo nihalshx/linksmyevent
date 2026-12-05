@@ -3,14 +3,14 @@ import { Sheet } from '@linksmyevent/ui'
 import { useSignOut } from '../lib/auth'
 import { WEBSITE_LINKS } from './SiteHeader'
 
-/** The account's screens in the phone menu (board AccountMenu). Page settings get their own screen in Part 5. */
+/** The account's screens in the phone menu (board AccountMenu). */
 const ACCOUNT_LINKS = [
   { to: '/', label: 'Home' },
   { to: '/guests', label: 'Guests' },
   { to: '/page', label: 'My page' },
   { to: '/photos', label: 'Photos' },
   { to: '/share', label: 'Share' },
-  { to: '/more', label: 'Page settings' },
+  { to: '/page/settings', label: 'Page settings' },
   { to: '/more', label: 'Your pages and more' },
 ]
 

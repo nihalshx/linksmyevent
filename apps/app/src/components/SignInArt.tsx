@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Logo } from '@linksmyevent/ui'
-import { asset } from '../lib/site'
+import { asset, SITE_URL } from '../lib/site'
 
 /** 1×1 transparent GIF: phones never download the computer-only phone picture. */
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
@@ -91,7 +91,7 @@ export function SignInFrame({ children }: { children: ReactNode }) {
         </div>
         <section className="signin-side" aria-label="Sign in or sign up">
           <div className="signin-form">
-            <a className="signin-logo" href="https://linksmyevent.com" aria-label="Linksmyevent home">
+            <a className="signin-logo" href={SITE_URL} aria-label="Linksmyevent home">
               <Logo size={42} />
             </a>
             {children}

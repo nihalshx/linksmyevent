@@ -136,7 +136,8 @@ function Picker({ event: e }: { event: EventView }) {
         ))}
       </fieldset>
       <p className="small muted">
-        The library songs are free to use. Upload your own song only if you have the right to use it.
+        {songs.length > 0 && 'The library songs are free to use. '}
+        Upload your own song only if you have the right to use it.
       </p>
       <div className="settings-save">
         <button

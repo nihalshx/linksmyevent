@@ -34,8 +34,13 @@ export function registerStatsRoutes(
     const row = await getEventForUser(db, c.req.param('id'), c.get('user').id, 'viewer')
     if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
     const eventId = row.event.id
-    const { guests } = await guestsWithReplies(db, eventId)
-    const replied = { replied: guests.filter((g) => g.status !== 'waiting').length, invited: guests.length }
+    const { guests, fromPage } = await guestsWithReplies(db, eventId)
+    // fromPage: replies from people who are not on the guest list (one link for everyone).
+    const replied = {
+      replied: guests.filter((g) => g.status !== 'waiting').length,
+      invited: guests.length,
+      fromPage: fromPage.length,
+    }
     const days = DAYS[(c.req.query('days') ?? '7') as keyof typeof DAYS] ?? 7
     const empty = { available: false, visits: 0, people: 0, replied, perDay: [], sources: [] }
     const { CF_ACCOUNT_ID: account, CF_ANALYTICS_TOKEN: token } = c.env

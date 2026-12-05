@@ -1,5 +1,6 @@
 import type { EventContent } from '@linksmyevent/content'
 import { Icon } from '@linksmyevent/ui'
+import { useEffect, useRef } from 'react'
 import type { EventView, TemplateInfo } from '../lib/types'
 import { isLocked, PaletteDots, PlusNotice } from './DesignPicker'
 import { Preview } from './Preview'
@@ -47,8 +48,16 @@ export function TryDesign({
   const locked = isLocked(template, event)
   const unchanged = template.id === content.look.templateId && palette === content.look.palette
   const tried: EventContent = { ...content, look: { ...content.look, templateId: template.id, palette } }
+  const top = useRef<HTMLDivElement>(null)
+  // Opened from further down the list of designs: start at the top, with the design's name in view.
+  useEffect(() => {
+    for (let el = top.current?.parentElement; el; el = el.parentElement) {
+      el.scrollTop = 0
+      if (el.tagName === 'DIALOG') break
+    }
+  }, [template.id])
   return (
-    <div className="tryon">
+    <div className="tryon" ref={top}>
       <div className="tryon-top">
         <button type="button" className="btn btn-secondary btn-sm tryon-back" onClick={onBack}>
           <Icon name="back" size={18} /> Back to designs

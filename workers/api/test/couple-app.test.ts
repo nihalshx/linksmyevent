@@ -199,6 +199,18 @@ describe('publishing', () => {
     await priya.post(`/v1/events/${event.id}/publish`)
   })
 
+  it('an edit that is undone leaves nothing waiting to go live', async () => {
+    const { event: live } = await json(await priya.get(`/v1/events/${event.id}`))
+    expect(live.status).toBe('live')
+    const before = structuredClone(live.content)
+    const edited = structuredClone(before)
+    edited.people.primary = 'Priyanka'
+    const changed = await json(await priya.put(`/v1/events/${event.id}/content`, { content: edited }))
+    expect(changed.event.hasUnpublishedChanges).toBe(true)
+    const undone = await json(await priya.put(`/v1/events/${event.id}/content`, { content: before }))
+    expect(undone.event.hasUnpublishedChanges).toBe(false)
+  })
+
   it('previews unsaved changes with the real renderer', async () => {
     const content = structuredClone(event.content)
     content.people.primary = 'Priyanka'

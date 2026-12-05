@@ -12,7 +12,8 @@ interface Stats {
   available: boolean
   visits: number
   people: number
-  replied: { replied: number; invited: number }
+  /** fromPage: replies from people who are not on the guest list. */
+  replied: { replied: number; invited: number; fromPage: number }
   perDay: { day: string; visits: number }[]
   sources: { source: string; visits: number }[]
 }
@@ -101,15 +102,23 @@ export default function Stats() {
           <span>People</span>
           <span className="xs muted">on different phones</span>
         </li>
-        <li>
-          <strong>{rate}</strong>
-          <span>Replied</span>
-          <span className="xs muted">of your guests</span>
-        </li>
+        {s.replied.invited > 0 ? (
+          <li>
+            <strong>{rate}</strong>
+            <span>Replied</span>
+            <span className="xs muted">of your guest list</span>
+          </li>
+        ) : (
+          <li>
+            <strong>{fmt(s.replied.fromPage ?? 0)}</strong>
+            <span>Replies</span>
+            <span className="xs muted">from your page</span>
+          </li>
+        )}
       </ul>
       {!s.available ? (
         <p className="card settings-group muted">
-          Visit counts appear here once stats are switched on for your page.
+          Visit counts will show here soon. Your replies already show above.
         </p>
       ) : (
         <>

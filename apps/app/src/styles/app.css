@@ -291,6 +291,17 @@
   height: 100%;
   border: 0;
 }
+.phone-frame,
+.wide-frame {
+  position: relative;
+}
+.preview-wait {
+  position: absolute;
+  inset: 0;
+}
+.preview-drawing {
+  visibility: hidden;
+}
 .wide-frame {
   width: 100%;
   height: 100%;
@@ -1190,7 +1201,7 @@
 .drag {
   display: grid;
   place-items: center;
-  width: 36px;
+  width: 44px;
   height: 48px;
   flex: none;
   border: 0;
@@ -2117,12 +2128,15 @@
   }
 }
 
-/* Add many guests (task 2.7) */
-.add-many .back-link {
-  align-self: flex-start;
+/* Back links ("Back to guests"): a full 44 px tall tap area. */
+.back-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+/* Add many guests (task 2.7) */
+.add-many .back-link {
+  align-self: flex-start;
 }
 .add-many .file-btn {
   cursor: pointer;
@@ -2539,8 +2553,7 @@
 .settings-save {
   margin-top: 4px;
 }
-.std-preview,
-.look-preview {
+.std-preview {
   display: grid;
   justify-items: center;
   gap: 6px;
@@ -2599,6 +2612,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  min-width: 44px;
   color: var(--primary);
   font-size: 14px;
   font-weight: 600;
@@ -2615,6 +2629,7 @@
 }
 .stats-tiles li {
   display: grid;
+  align-content: start;
   gap: 2px;
   padding: 14px 12px;
   border-radius: 20px;

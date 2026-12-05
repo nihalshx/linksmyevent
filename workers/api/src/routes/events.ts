@@ -189,6 +189,17 @@ async function liveTemplateId(env: Env, eventId: string) {
   return snap?.templateId ?? null
 }
 
+/** The same JSON whatever order the keys were written in. */
+function stableJson(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.entries(v as Record<string, unknown>).sort(([a], [b]) => a.localeCompare(b)),
+        )
+      : v,
+  )
+}
+
 /**
  * Changes what guests see on a live page right away, without publishing the draft's other edits
  * (page settings, the password; plan 2026-12-02-page-features). `publishedAt` moves on, because it is
@@ -216,6 +227,7 @@ export async function eventView(env: Env, db: DB, row: PageRow) {
   const design = await designOf(env, db, e.draftContent.look.templateId)
   const workspace = await getWorkspace(db, e.workspaceId)
   const limits = await limitsFor(db, e.workspaceId)
+  const live = await env.KV.get<PublishedSnapshot>(kvKeys.published(e.id), 'json')
   return {
     // What the account's plan allows here, so the screens can show a lock. The server still checks each one.
     // The account the page belongs to: Plan and billing shows that account's plan (a helper reads it too).
@@ -229,7 +241,7 @@ export async function eventView(env: Env, db: DB, row: PageRow) {
     plusOpen: limits.premiumDesigns,
     // Whether guests are asked for a password. The hash itself never leaves the server.
     hasPassword: Boolean(e.passwordHash),
-    liveTemplateId: await liveTemplateId(env, e.id),
+    liveTemplateId: live?.templateId ?? null,
     id: e.id,
     slug: e.slug,
     title: e.title,
@@ -239,7 +251,12 @@ export async function eventView(env: Env, db: DB, row: PageRow) {
     publishedAt: e.publishedAt,
     updatedAt: e.updatedAt,
     url: eventUrl(env, e.slug),
-    hasUnpublishedChanges: e.status === 'live' && e.publishedAt !== null && e.updatedAt > e.publishedAt,
+    // Saved after the last publish, and not simply undone back to what guests see.
+    hasUnpublishedChanges:
+      e.status === 'live' &&
+      e.publishedAt !== null &&
+      e.updatedAt > e.publishedAt &&
+      (!live || stableJson(live.content) !== stableJson(e.draftContent)),
     content: withCurrentOccasion(e.draftContent),
   }
 }

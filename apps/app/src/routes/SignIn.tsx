@@ -6,7 +6,7 @@ import { api, ApiError } from '../lib/api'
 import { rememberDesign } from '../lib/picked-design'
 import { rememberPlan } from '../lib/picked-plan'
 import { useMe } from '../lib/queries'
-import { accountUrl } from '../lib/site'
+import { accountUrl, SITE_URL } from '../lib/site'
 import { loadTurnstile, TURNSTILE_FAILED, TURNSTILE_SITE_KEY, turnstileErrors } from '../lib/turnstile'
 
 function GoogleMark() {
@@ -252,8 +252,7 @@ export default function SignIn() {
         )}
         <p className="signin-terms">
           By continuing, you agree to our <br />
-          <a href="https://linksmyevent.com/terms">Terms</a> and{' '}
-          <a href="https://linksmyevent.com/privacy">Privacy Policy</a>.
+          <a href={`${SITE_URL}/terms`}>Terms</a> and <a href={`${SITE_URL}/privacy`}>Privacy Policy</a>.
         </p>
       </div>
     </SignInFrame>

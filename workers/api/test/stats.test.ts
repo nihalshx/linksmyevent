@@ -52,6 +52,14 @@ beforeAll(async () => {
     attending: 'yes',
     guestCount: 1,
   })
+  // Someone not on the list replied from the page (one link for everyone).
+  await api.db.insert(schema.rsvps).values({
+    id: 'rsv_stats00002',
+    eventId,
+    name: 'Meera',
+    attending: 'yes',
+    guestCount: 2,
+  })
 })
 afterAll(() => api.dispose())
 
@@ -61,7 +69,7 @@ describe('GET /v1/events/:id/stats', () => {
     expect(res.status).toBe(200)
     const body = await json(res)
     expect(body).toMatchObject({ available: false, visits: 0, people: 0, perDay: [], sources: [] })
-    expect(body.replied).toEqual({ replied: 1, invited: 2 })
+    expect(body.replied).toEqual({ replied: 1, invited: 2, fromPage: 1 })
     expect(asked).toHaveLength(0)
   })
 

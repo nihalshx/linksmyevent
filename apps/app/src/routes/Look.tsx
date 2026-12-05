@@ -1,12 +1,13 @@
 import { errorMessage, ErrorState, Loading, useToast } from '@linksmyevent/ui'
 import { useEffect, useState } from 'react'
 import { PaletteDots } from '../components/DesignPicker'
+import { Preview } from '../components/Preview'
 import { useCurrentEventId, useEvent, usePublish, useSaveContent, useTemplates } from '../lib/queries'
-import { names } from '../lib/words'
 
 /**
  * Colours, fonts and opening (board LookPicker; plan 2026-12-02-page-features): what the page's design
- * offers. The opening shows only for designs that offer more than one; none does yet.
+ * offers, with the real page shown as it would look. The opening shows only for designs that offer more
+ * than one; none does yet.
  */
 interface Choice {
   palette: string
@@ -61,14 +62,16 @@ export default function Look() {
   const openings = design.editable?.introAnimation ? design.introAnimations : []
   const busy = save.isPending || publish.isPending
 
+  // The page with the choices on it: the preview shows it, Save keeps it.
+  const look = { ...e.content.look, palette: choice.palette }
+  if (fontChoice) look.fonts = fontChoice
+  else delete look.fonts
+  if (openings.length > 1 && choice.intro) look.introAnimation = choice.intro
+  const chosen = { ...e.content, look }
+
   async function store() {
-    if (!choice) return
     try {
-      const look = { ...e.content.look, palette: choice.palette }
-      if (fontChoice) look.fonts = fontChoice
-      else delete look.fonts
-      if (openings.length > 1 && choice.intro) look.introAnimation = choice.intro
-      await save.mutateAsync({ ...e.content, look })
+      await save.mutateAsync(chosen)
       if (e.status === 'live') await publish.mutateAsync()
       toast('Your page has the new look.')
     } catch (err) {
@@ -79,13 +82,10 @@ export default function Look() {
   return (
     <div className="screen settings-screen">
       <div className="stack" style={{ gap: 6 }}>
-        <h1>Colours, fonts and opening</h1>
+        <h1>{openings.length > 1 ? 'Colours, fonts and opening' : 'Colours and fonts'}</h1>
         <p className="muted">{design.name} offers these. Every design offers its own.</p>
       </div>
-      <div className="look-preview" aria-hidden="true">
-        <span className="std-names">{names(e.content)}</span>
-        <span className="std-date">{e.content.mainDate.split('-').reverse().join(' · ')}</span>
-      </div>
+      <Preview eventId={e.id} content={chosen} showModes={false} />
 
       <section className="card settings-group" aria-labelledby="look-colours">
         <h2 id="look-colours">Colours</h2>
@@ -142,6 +142,12 @@ export default function Look() {
       )}
 
       <div className="settings-save">
+        {e.status === 'live' && (
+          <p className="small muted">
+            Guests see the new look as soon as you save.
+            {e.hasUnpublishedChanges && ' Your other changes go live with it.'}
+          </p>
+        )}
         <button
           type="button"
           className="btn btn-primary btn-lg btn-block"

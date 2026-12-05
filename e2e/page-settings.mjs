@@ -117,7 +117,7 @@ try {
 
   // ---- 5. fonts ----
   await couple.goto(`${APP}/more`)
-  await couple.getByRole('link', { name: /Colours, fonts and opening/ }).click()
+  await couple.getByRole('link', { name: /Colours and fonts/ }).click()
   await couple.getByRole('radio', { name: /Easy for elders to read/ }).click()
   await shot(couple, 'look')
   await couple.getByRole('button', { name: 'Save and publish' }).click()

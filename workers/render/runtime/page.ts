@@ -178,8 +178,27 @@ function loadTurnstile(): Promise<void> {
  */
 function personCheck(form: HTMLFormElement, say: (text: string, error?: boolean) => void) {
   const box = form.querySelector<HTMLElement>('[data-turnstile]')
-  const check = { token: '', start, reset }
+  const check = { token: '', start, reset, wait }
   let widget: string | undefined
+  // Sends waiting for a token (a guest who pressed the button before the check finished).
+  let waiting: ((token: string) => void)[] = []
+  const hand = (token: string) => {
+    const w = waiting
+    waiting = []
+    w.forEach((done) => done(token))
+  }
+  /** The token as soon as the check has one, or '' if it takes longer than `ms`. */
+  function wait(ms: number): Promise<string> {
+    if (check.token) return Promise.resolve(check.token)
+    start()
+    return new Promise((resolve) => {
+      waiting.push(resolve)
+      setTimeout(() => {
+        waiting = waiting.filter((w) => w !== resolve)
+        resolve(check.token)
+      }, ms)
+    })
+  }
   function start() {
     if (!runtime.turnstileSiteKey || !box || widget !== undefined || runtime.preview || runtime.demo) return
     let failures = 0
@@ -190,6 +209,7 @@ function personCheck(form: HTMLFormElement, say: (text: string, error?: boolean)
           callback: (t) => {
             check.token = t
             failures = 0
+            hand(t)
           },
           'expired-callback': () => (check.token = ''),
           'error-callback': (code) => {
@@ -221,7 +241,23 @@ function sayer(status: HTMLElement | null) {
   }
 }
 
-const NEEDS_CHECK = 'One moment: we’re checking you’re not a robot. Then press the button again.'
+const CHECKING = 'One moment: we’re checking you’re not a robot…'
+const NEEDS_CHECK = 'We couldn’t finish the check. Please press the button again.'
+
+/** Waits (up to 20 seconds) for the person check, so a quick guest doesn't have to press twice. */
+async function checked(
+  check: ReturnType<typeof personCheck>,
+  button: HTMLButtonElement | null,
+  say: (text: string, error?: boolean) => void,
+): Promise<boolean> {
+  if (!runtime.turnstileSiteKey || check.token) return true
+  if (button) button.disabled = true
+  say(CHECKING)
+  const token = await check.wait(20_000)
+  if (button) button.disabled = false
+  if (!token) say(NEEDS_CHECK, true)
+  return Boolean(token)
+}
 
 document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => {
   const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')
@@ -263,16 +299,13 @@ document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => 
       form.querySelector<HTMLInputElement>('input[name="name"]')?.focus()
       return say('Please add your name.', true)
     }
-    if (runtime.turnstileSiteKey && !check.token) {
-      check.start()
-      return say(NEEDS_CHECK, true)
-    }
     const choices = perFunction()
     const answers = choices.length ? rsvpAnswers(choices) : null
     if (answers && answers.missing.length) {
       form.querySelector<HTMLInputElement>(`input[data-fn="${answers.missing[0]}"]`)?.focus()
       return say('Please answer for each function.', true)
     }
+    if (!(await checked(check, button, say))) return
     const body = {
       eventId: runtime.eventId,
       name,
@@ -330,10 +363,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-wish]').forEach((form) => 
       form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')?.focus()
       return say('Please write your wish.', true)
     }
-    if (runtime.turnstileSiteKey && !check.token) {
-      check.start()
-      return say(NEEDS_CHECK, true)
-    }
+    if (!(await checked(check, button, say))) return
     if (button) button.disabled = true
     say('Sending…')
     try {

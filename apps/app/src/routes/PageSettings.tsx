@@ -140,7 +140,7 @@ export default function PageSettings() {
             <>
               <Toggle
                 label="Ask guests for a password"
-                hint="They type it once on each phone. Your page stays hidden from Google either way."
+                hint="They type it once on each phone. A page with a password never shows on Google."
                 checked={form.password}
                 onChange={(v) => set({ password: v })}
               />

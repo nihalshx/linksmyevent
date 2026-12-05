@@ -251,6 +251,26 @@ describe('the receipt page', () => {
   it('shows paise only when there are some', () => {
     expect(invoicePage({ ...invoice, amountPaise: 33450 })).toContain('₹334.50')
   })
+
+  it('a refunded payment says it was refunded, not paid in full', () => {
+    const html = invoicePage(invoice, { refunded: true })
+    expect(html).toContain('Refunded')
+    expect(html).not.toContain('Paid in full')
+    expect(invoicePage(invoice)).toContain('Paid in full')
+  })
+
+  it('an upgrade shows the full price and what was taken off', () => {
+    // Pro ₹4,000 less ₹1,500 of unused Plus days less a ₹499 coupon: ₹2,001 paid.
+    const html = invoicePage({ ...invoice, amountPaise: 200100 }, { listPaise: 400000, creditPaise: 150000 })
+    expect(html).toContain('₹4,000')
+    expect(html).toContain('Unused days of your old plan')
+    expect(html).toContain('−₹1,500')
+    expect(html).toContain('Offer or coupon')
+    expect(html).toContain('−₹499')
+    expect(html).toContain('₹2,001')
+    // Nothing taken off: no extra lines.
+    expect(invoicePage(invoice, { listPaise: 400000, creditPaise: 0 })).not.toContain('Unused days')
+  })
 })
 
 describe('after a plan: memory mode', () => {

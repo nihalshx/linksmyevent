@@ -1,5 +1,6 @@
 import { rupees } from '@linksmyevent/content'
 import type { schema } from '@linksmyevent/db'
+import { WORDMARK } from '@linksmyevent/ui/brand/wordmark'
 import type { Env } from '../env'
 
 /**
@@ -48,10 +49,34 @@ function paidBy(invoice: Invoice): string {
     : email
 }
 
+/** The drawn wordmark, inline: the receipt's rules allow no font or image downloads. */
+const brand = `<svg class="brand" viewBox="${WORDMARK.viewBox}" width="${Math.round(26 * WORDMARK.aspect)}" height="26" role="img" aria-label="Linksmyevent"><path fill="#5A2A10" d="${WORDMARK.links}"/><path fill="#E04500" d="${WORDMARK.my}"/><path fill="#5A2A10" d="${WORDMARK.event}"/></svg>`
+
+/** What the payment row adds to the receipt: whether it was refunded, and the price before anything came off. */
+export interface ReceiptExtras {
+  refunded?: boolean
+  /** The price before any offer, coupon or credit. */
+  listPaise?: number
+  /** Unused days of the old plan, taken off this one. */
+  creditPaise?: number
+}
+
 /** A full HTML page titled "Receipt". Every value is escaped. */
-export function invoicePage(invoice: Invoice): string {
+export function invoicePage(invoice: Invoice, extras: ReceiptExtras = {}): string {
   const e = escapeHtml
   const amount = e(rupees(invoice.amountPaise))
+  const list = extras.listPaise ?? invoice.amountPaise
+  const credit = Math.max(0, extras.creditPaise ?? 0)
+  const offer = Math.max(0, list - credit - invoice.amountPaise)
+  const off = (label: string, paise: number) =>
+    paise > 0 ? `<tr><td>${label}</td><td class="num">−${e(rupees(paise))}</td></tr>` : ''
+  const lines =
+    list > invoice.amountPaise
+      ? `<tr><td>${e(invoice.line)}</td><td class="num">${e(rupees(list))}</td></tr>${off('Unused days of your old plan', credit)}${off('Offer or coupon', offer)}`
+      : `<tr><td>${e(invoice.line)}</td><td class="num">${amount}</td></tr>`
+  const note = extras.refunded
+    ? 'Refunded in full through Razorpay, to the card, UPI or bank account it was paid from. Questions about this payment? Write to hello@linksmyevent.com.'
+    : 'Paid in full through Razorpay. Questions about this payment? Write to hello@linksmyevent.com.'
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -64,8 +89,8 @@ export function invoicePage(invoice: Invoice): string {
 body{margin:0;background:#FBF8F5;color:#231815;font-family:"Inter Tight",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.5}
 main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
 .card{background:#fff;border:1px solid #F0E6DF;border-radius:24px;padding:28px 24px}
-.brand{margin:0 0 20px;font-family:Georgia,serif;font-size:20px;font-weight:700;color:#5A2A10}
-.brand i{color:#E04500}
+.brand{display:block;max-width:100%;height:auto;margin:0 0 20px}
+.refunded{display:inline-block;margin:0 0 8px;padding:4px 12px;border-radius:999px;background:#F7E3E3;color:#8A2B2B;font-size:14px;font-weight:600}
 h1{margin:0 0 4px;font-size:32px;font-weight:500;letter-spacing:-0.04em}
 .muted{color:#5F534D}
 dl{display:grid;grid-template-columns:1fr;gap:16px;margin:24px 0}
@@ -85,7 +110,8 @@ th{font-size:14px;font-weight:600;color:#5F534D}
 <body>
 <main>
 <div class="card">
-<p class="brand">links<i>my</i>event</p>
+${brand}
+${extras.refunded ? '<p class="refunded">Refunded</p>' : ''}
 <h1>Receipt</h1>
 <p class="muted">${e(invoice.number)} · ${e(dayWords(invoice.date))}</p>
 <dl>
@@ -95,11 +121,11 @@ th{font-size:14px;font-weight:600;color:#5F534D}
 <table>
 <thead><tr><th scope="col">What</th><th scope="col" class="num">Amount</th></tr></thead>
 <tbody>
-<tr><td>${e(invoice.line)}</td><td class="num">${amount}</td></tr>
+${lines}
 <tr class="total"><td>Paid</td><td class="num">${amount}</td></tr>
 </tbody>
 </table>
-<p class="note">Paid in full through Razorpay. Questions about this payment? Write to hello@linksmyevent.com.</p>
+<p class="note">${note}</p>
 </div>
 <p class="note keep">To keep a copy, print this page or save it as PDF from your browser’s menu.</p>
 </main>

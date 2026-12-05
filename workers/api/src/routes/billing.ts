@@ -631,7 +631,12 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
     const role = payment?.workspaceId ? await getRole(db, payment.workspaceId, c.get('user').id) : null
     if (!payment?.invoice || role !== 'owner')
       return apiError(c, 404, 'not_found', 'We could not find that receipt.')
-    return c.html(invoicePage(payment.invoice), 200, {
+    const extras = {
+      refunded: payment.status === 'refunded',
+      listPaise: payment.listPaise,
+      creditPaise: payment.creditPaise,
+    }
+    return c.html(invoicePage(payment.invoice, extras), 200, {
       'Cache-Control': 'private, no-store',
       'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'",
     })

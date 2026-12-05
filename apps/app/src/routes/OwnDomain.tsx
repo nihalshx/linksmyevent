@@ -241,7 +241,9 @@ function Wizard({
         {guide && (
           <div className="stack" style={{ gap: 6 }}>
             <p className="small">
-              <strong>In {guide.label}</strong>
+              <strong>
+                {guide.id === 'other' ? 'At the shop where you bought it' : `In ${guide.label}`}
+              </strong>
             </p>
             <ol className="domain-steps">
               {guide.steps.map((step) => (

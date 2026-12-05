@@ -200,7 +200,7 @@ export default function MyPage() {
             {!builder && (
               <>
                 <Link className="design-more" to="/page/look">
-                  Colours, fonts and opening
+                  Colours and fonts
                 </Link>
                 <Link className="design-more" to="/page/settings">
                   Page settings

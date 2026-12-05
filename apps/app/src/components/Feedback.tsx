@@ -159,7 +159,7 @@ export function FeedbackSheet({
   return (
     <Sheet open={open} title="Tell us what to improve" onClose={onClose}>
       <p className="muted">
-        Linksmyevent is new and free while we improve it. Your note goes straight to our small team.
+        Linksmyevent is new and we are still improving it. Your note goes straight to our small team.
       </p>
       <FeedbackForm source="more" eventId={eventId} onDone={onClose} />
     </Sheet>

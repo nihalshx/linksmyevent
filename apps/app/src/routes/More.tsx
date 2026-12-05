@@ -10,6 +10,7 @@ import { useSignOut } from '../lib/auth'
 import { usePaymentsOn } from '../lib/billing'
 import { useCurrentEventId, useEvent, useMe } from '../lib/queries'
 import { canEdit, isOwner } from '../lib/role'
+import { SITE_URL } from '../lib/site'
 
 function Row({
   icon,
@@ -196,7 +197,7 @@ export default function More() {
                 <Row
                   icon="designs"
                   tint="#EAE2FA"
-                  label="Colours, fonts and opening"
+                  label="Colours and fonts"
                   hint="What your design offers"
                   to="/page/look"
                 />
@@ -300,7 +301,7 @@ export default function More() {
               tint="#F4EEE9"
               label="Privacy"
               hint="How we keep your guests’ details safe"
-              href="https://linksmyevent.com/privacy"
+              href={`${SITE_URL}/privacy`}
             />
           </li>
           <li>
@@ -309,7 +310,7 @@ export default function More() {
               tint="#F4EEE9"
               label="Terms"
               hint="The rules for using Linksmyevent"
-              href="https://linksmyevent.com/terms"
+              href={`${SITE_URL}/terms`}
             />
           </li>
         </ul>

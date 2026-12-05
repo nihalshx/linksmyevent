@@ -73,8 +73,9 @@ function GuestSheet({
         ? api(`/v1/events/${eventId}/guests/${guest.id}`, { method: 'PATCH', json })
         : api(`/v1/events/${eventId}/guests`, { method: 'POST', json })
     },
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['guests', eventId] })
+    onSuccess: async () => {
+      // The list shows the change before the toast says so.
+      await qc.invalidateQueries({ queryKey: ['guests', eventId] })
       toast(guest?.id ? 'Saved' : `${form.name.trim()} added`)
       onClose()
     },
@@ -82,8 +83,9 @@ function GuestSheet({
   })
   const remove = useMutation({
     mutationFn: () => api(`/v1/events/${eventId}/guests/${guest?.id}`, { method: 'DELETE' }),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['guests', eventId] })
+    onSuccess: async () => {
+      // The list shows the change before the toast says so.
+      await qc.invalidateQueries({ queryKey: ['guests', eventId] })
       toast('Removed from your list')
       onClose()
     },
@@ -91,8 +93,9 @@ function GuestSheet({
   // A guest can ask for their reply to go (privacy page, "For guests"). They stay on the list, as waiting.
   const deleteReply = useMutation({
     mutationFn: () => api(`/v1/events/${eventId}/replies/${guest?.reply?.id}`, { method: 'DELETE' }),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['guests', eventId] })
+    onSuccess: async () => {
+      // The list shows the change before the toast says so.
+      await qc.invalidateQueries({ queryKey: ['guests', eventId] })
       toast('Their reply is deleted for good.')
       onClose()
     },
@@ -283,8 +286,9 @@ export default function Guests() {
   const link = useMutation({
     mutationFn: ({ reply, guestId }: { reply: Reply; guestId?: string }) =>
       api(`/v1/events/${id}/replies/${reply.id}/link`, { method: 'POST', json: guestId ? { guestId } : {} }),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['guests', id] })
+    onSuccess: async () => {
+      // The list shows the change before the toast says so.
+      await qc.invalidateQueries({ queryKey: ['guests', id] })
       toast('Added to your list')
     },
     onError: (e) => toast(errorMessage(e), 'error'),
@@ -292,8 +296,9 @@ export default function Guests() {
 
   const dropReply = useMutation({
     mutationFn: (reply: Reply) => api(`/v1/events/${id}/replies/${reply.id}`, { method: 'DELETE' }),
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ['guests', id] })
+    onSuccess: async () => {
+      // The list shows the change before the toast says so.
+      await qc.invalidateQueries({ queryKey: ['guests', id] })
       toast('Deleted for good.')
     },
     onError: (e) => toast(errorMessage(e), 'error'),
@@ -406,7 +411,7 @@ export default function Guests() {
                     {guests.length > 0 && (
                       <select
                         className="input"
-                        style={{ minHeight: 46, flex: 1 }}
+                        style={{ minHeight: 46, height: 46, flex: 1 }}
                         aria-label={`Same person as someone on my list`}
                         value=""
                         onChange={(e) => e.target.value && link.mutate({ reply: r, guestId: e.target.value })}
@@ -497,7 +502,7 @@ export default function Guests() {
                 </p>
                 {editor && (
                   <button type="button" className="btn btn-primary btn-sm" onClick={() => setEditing({})}>
-                    <Icon name="plus" /> Add a guest
+                    <Icon name="plus" size={18} /> Add a guest
                   </button>
                 )}
               </Empty>
