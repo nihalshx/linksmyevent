@@ -8,7 +8,7 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { razorpayKeyProblems } from './razorpay-keys.mjs'
+import { razorpayKeyProblems, razorpayPlanNotes } from './razorpay-keys.mjs'
 
 const target = process.argv[2]
 if (target !== 'staging' && target !== 'production') {
@@ -34,6 +34,8 @@ const WORKERS = [
       RAZORPAY_KEY_ID: 'payments stay closed',
       RAZORPAY_KEY_SECRET: 'payments stay closed',
       RAZORPAY_WEBHOOK_SECRET: 'a payment made after the window is closed starts the plan up to a day late',
+      CF_ANALYTICS_TOKEN: 'couples see no visit counts (token with “Account Analytics: Read”)',
+      CF_SAAS_TOKEN: 'couples can’t connect their own domain (token with “SSL and Certificates: Edit”)',
     },
   },
   { dir: 'workers/render', secrets: [], optional: { SENTRY_DSN: 'errors won’t reach Sentry' } },
@@ -68,12 +70,12 @@ function listSecrets(dir) {
 }
 
 /** The lines of one environment's sections in a wrangler.toml. */
-function envSection(toml) {
+function envSection(toml, env = target) {
   const out = []
   let inside = false
   for (const line of toml.split('\n')) {
     const header = line.match(/^\s*\[\[?env\.([a-z]+)/)
-    if (header) inside = header[1] === target
+    if (header) inside = header[1] === env
     else if (/^\s*\[/.test(line)) inside = false
     if (inside) out.push(line)
   }
@@ -94,6 +96,28 @@ for (const w of WORKERS) {
     else if (soft) problems.push(`${what}: ${soft[1]}`)
     else problems.push(`${what} is a placeholder`)
   }
+}
+
+/** The plain `NAME = "value"` settings in one environment's sections. */
+function envVars(lines) {
+  const vars = {}
+  for (const line of lines) {
+    const m = line.match(/^\s*([A-Z_]+)\s*=\s*"([^"]*)"/)
+    if (m) vars[m[1]] = m[2]
+  }
+  return vars
+}
+
+// Monthly plans: empty ids only warn; production never reuses staging's test plans.
+{
+  const apiToml = readFileSync(join(root, 'workers/api/wrangler.toml'), 'utf8')
+  const plans = razorpayPlanNotes(
+    target,
+    envVars(envSection(apiToml)),
+    envVars(envSection(apiToml, 'staging')),
+  )
+  problems.push(...plans.problems.map((p) => `workers/api: ${p}`))
+  warnings.push(...plans.warnings.map((w) => `workers/api: ${w}`))
 }
 
 if (process.env.CLOUDFLARE_API_TOKEN) {

@@ -2,6 +2,126 @@
 
 Work through this in order: staging first, then production. Each step says where to do it. Steps marked **(owner)** need your accounts; the rest are commands in this repo. `pnpm preflight staging` (or `production`) tells you what is still missing.
 
+## Go-live day: everything in one order (Phase F, 5 Dec 2026)
+
+Production last went out on 27 Nov 2026 (`v1.0.0`) and has shown the coming-soon page since 2 Dec. Everything
+built since then waits on `main`. This list gathers sections A–O below into one order. The letter after each
+step points to the details. Nothing here starts until the owner says **"go live"**.
+
+**What the read-only check of production found (5 Dec 2026):**
+
+- `pnpm preflight production` says ready. Its warnings:
+  - no Google sign-in keys;
+  - no Razorpay keys;
+  - no monthly plan ids;
+  - no `CF_ANALYTICS_TOKEN` (visit counts);
+  - no `CF_SAAS_TOKEN` (own domains).
+  Staging is missing the same two Cloudflare tokens, so visit counts and own domains are off there too.
+- The production database is 23 updates behind (migrations `0004` to `0026`). The deploy applies them by itself.
+- The queue `lme-exports` doesn't exist yet. The deploy creates it, as it did on staging.
+- Cloudflare for SaaS isn't set up yet: no `pages` record, no fallback origin (H).
+- `app.linksmyevent.com` is still attached to the old `lme-app` Worker (E2).
+- The coming-soon Worker holds `linksmyevent.com`, `www` and `app.`.
+- What production's database holds (pages, designs, switches, staff) wasn't read. Claude's read of it was
+  blocked; it is read once "go live" is given (step 9).
+
+### Before the day (owner; any order, staging first where it applies)
+
+1. **Legal pages:** read the drafts with a lawyer and give the real refund rules (N1;
+   `docs/legal-review.md` lists every point). Razorpay asks for the refund page before it allows live payments.
+2. **Razorpay:**
+   - Finish KYC on Linksmyevent's own account (not the homenhue.com one).
+   - Then, in **Live** mode, put the keys in as secrets (N3).
+   - Make the two monthly plans (N4).
+   - Add the webhook with all nine events, `subscription.authenticated` included (N6).
+   - Payments can also start a few days after launch: until then the switch `payments_on` stays off and
+     everything is free.
+3. **Cloudflare Workers Paid ($5 a month):** Cloudflare → Workers & Pages → Plans. "Download everything" and the
+   photo ZIP need it, and a busy wedding page can pass the free plan's 100,000 reads a day (A4, J2).
+4. **Resend plan:** sign-in codes, reply summaries and receipts share one daily limit. The free plan's 100 a day
+   is too few once couples arrive (M3). Resend → Settings → Billing.
+5. **Two Cloudflare tokens** (each takes two minutes; do staging and production in the same sitting):
+   - **Visit counts:** Cloudflare → My Profile → API Tokens → Create Token → Create Custom Token.
+     - Name it `linksmyevent-analytics`.
+     - Permission: Account → Account Analytics → Read, this account only.
+     - Continue → Create, and copy it.
+     - Workers & Pages → `lme-api-staging` → Settings → Variables and Secrets → Add.
+     - Type **Secret**, name `CF_ANALYTICS_TOKEN`, paste, Deploy.
+     - Do the same on `lme-api`. (G2)
+   - **Own domains:** the same steps.
+     - Name it `linksmyevent-domains`.
+     - Permission: Zone → SSL and Certificates → Edit, zone linksmyevent.com only.
+     - Save it as `CF_SAAS_TOKEN` on both API Workers. (H4)
+6. **Cloudflare for SaaS** (own domains), all in the dashboard → linksmyevent.com (H1–H2):
+   - SSL/TLS → Custom Hostnames → Enable.
+   - DNS → Add record → Type AAAA, Name `pages`, IPv6 `100::`, Proxied → Save.
+   - Custom Hostnames → Fallback Origin → `pages.linksmyevent.com` → Add. Wait for **Active**.
+7. **Google sign-in** (optional; the email code works without it) (A1):
+   - Google Cloud → APIs & Services → Credentials → Create OAuth client (Web).
+   - Redirect URIs: `https://api.linksmyevent.com/v1/auth/callback/google` and
+     `https://api.staging.linksmyevent.com/v1/auth/callback/google`.
+   - Save the id and secret as the Secrets `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on both API Workers.
+8. Say **"go live"** to Claude.
+
+### On the day, in this order
+
+9. **Claude:** read production's database (read only):
+   - the counts of accounts and live pages;
+   - which designs and switches are there;
+   - who is staff;
+   - whether any live page uses a link name the website now needs (E3).
+   Anything surprising goes to the owner before step 10.
+10. **Claude:**
+    - Run `pnpm preflight production` with the keys' public halves.
+    - Check that the last staging deploy on `main` is green.
+11. **Owner:** make the release. GitHub → Releases → Draft a new release → tag `v1.1.0` (new tag, target `main`)
+    → Publish release. The Deploy workflow:
+    - applies the 23 database updates;
+    - creates the exports queue;
+    - deploys every Worker.
+    The coming-soon page stays in front of the website while this runs, so nobody sees a half-done site.
+    If the deploy stops at the queue step, the `github-deploy` token needs Queues → Edit (J1).
+12. **Claude:**
+    - Upload Simple (id `starter`, 1.2.0) and Céleste to production (`pnpm template:upload … --env production`)
+      and publish them in admin → Designs, as on staging.
+    - Retire Royal (admin → Designs) if step 9 found no page using it. If one does, ask the owner first.
+    - Check api., admin. and an event page answer (K2).
+13. **Owner:** take the coming-soon page down.
+    - Cloudflare → linksmyevent.com → Workers Routes.
+    - Delete the routes of `lme-coming-soon` (root, `www`, `app.`).
+    - Then **Add route** `linksmyevent.com/*` with Worker **None** (H3).
+    The real website answers at once.
+14. **Owner:** retire the old app address (E2).
+    - Workers & Pages → `lme-app` → Settings → Domains & Routes → remove `app.linksmyevent.com`.
+    - Then Rules → Redirect Rules → Create: when the hostname equals `app.linksmyevent.com`, redirect (301) to
+      `https://linksmyevent.com/account`.
+    This catches anyone with the old address.
+15. **Owner, in admin (production):**
+    - Switches: `beta_unlimited` **off** (otherwise nobody needs a plan); `payments_on` **on** only when step 2
+      is done (N7).
+    - Staff: add nihalshx@gmail.com, and support or finance people if any.
+    - Website: publish the words once, check reviews and numbers are real (I2).
+16. **Claude:** check it like a guest and like a couple, on a phone, the same way as staging:
+    - home, pricing and an Ideas page;
+    - sign in and make a page;
+    - go live;
+    - a guest reply;
+    - the old link forwarding after a link change;
+    - Lighthouse on the home page and an event page.
+17. **Owner:** Google Search Console, sitemaps, Bing, Cloudflare AI settings (O1–O4). These must wait until
+    step 13, because Google must see the real website.
+18. **Owner:** make one real page and keep it live for a day before telling anyone (C4).
+
+### After launch (the owner said: only once production is live)
+
+19. **Claude:** remove the staging test door (its code, tests and test staff account) and push. **Owner:** delete
+    the `admin.staging` network secret in the cloud environment settings.
+20. **Owner, Cloudflare clean-up:** delete the `lme-coming-soon` Worker (keep `workers/coming-soon/` in the repo
+    for a future pause). `app.staging.linksmyevent.com` and the old `_domainconnect` record were already
+    removed on 3 Dec 2026.
+21. **Claude:** add the Sentry uptime monitor for `https://status.linksmyevent.com/__health?deep=1` (A3), if it
+    isn't there yet.
+
 ## A. Accounts and keys
 
 ### Already done (27 Nov 2026, through the Cloudflare, Sentry and Resend connections)

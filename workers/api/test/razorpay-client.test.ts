@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error a plain script, shared with scripts/preflight.mjs
-import { razorpayKeyProblems } from '../../../scripts/razorpay-keys.mjs'
+import { razorpayKeyProblems, razorpayPlanNotes } from '../../../scripts/razorpay-keys.mjs'
 import {
   RazorpayError,
   razorpayFor,
@@ -198,5 +198,27 @@ describe('before deploying', () => {
     // No key yet: payments are simply not open.
     expect(razorpayKeyProblems('production', undefined)).toEqual([])
     expect(razorpayKeyProblems('production', 'something-else')).toHaveLength(1)
+  })
+
+  it('monthly plans: missing ids only warn; production never reuses the staging (test) plans', () => {
+    const staging = {
+      RAZORPAY_PLAN_PLUS_MONTHLY: 'plan_test_plus',
+      RAZORPAY_PLAN_PRO_MONTHLY: 'plan_test_pro',
+    }
+    const none = razorpayPlanNotes(
+      'production',
+      { RAZORPAY_PLAN_PLUS_MONTHLY: '', RAZORPAY_PLAN_PRO_MONTHLY: '' },
+      staging,
+    )
+    expect(none.problems).toEqual([])
+    expect(none.warnings).toEqual([expect.stringContaining('monthly')])
+    const copied = razorpayPlanNotes('production', staging, staging)
+    expect(copied.problems).toHaveLength(2)
+    const live = { RAZORPAY_PLAN_PLUS_MONTHLY: 'plan_live_plus', RAZORPAY_PLAN_PRO_MONTHLY: 'plan_live_pro' }
+    expect(razorpayPlanNotes('production', live, staging)).toEqual({ problems: [], warnings: [] })
+    // One id without the other: monthly stays off, so say which is missing.
+    const half = razorpayPlanNotes('production', { ...live, RAZORPAY_PLAN_PRO_MONTHLY: '' }, staging)
+    expect(half.warnings).toEqual([expect.stringContaining('RAZORPAY_PLAN_PRO_MONTHLY')])
+    expect(razorpayPlanNotes('staging', staging, staging)).toEqual({ problems: [], warnings: [] })
   })
 })

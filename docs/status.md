@@ -368,6 +368,18 @@ the payment section make last"). Ten parts, in order:
      banking", no GST invoice: a plain receipt). When payments are open the owner may want the ways to pay
      named again; that is a word change in `apps/site/src/content/site.ts`.
    - F. Legal, real words and numbers, production launch.
+     **Started 5 Dec 2026** (owner: "continue next phase"):
+     - Production was checked, reading only: 23 database updates are waiting, there is no exports queue yet,
+       own domains aren't set up, and several keys are missing (staging also lacks the two Cloudflare tokens).
+       Claude's read of production's database was blocked, so it waits for "go live".
+     - `pnpm preflight` now also warns about the two Cloudflare tokens and missing monthly plan ids. It
+       stops a production deploy that reuses staging's test plans.
+     - **One ordered go-live list**, with who does what and step-by-step owner guides, is at the top of
+       `docs/07-launch.md`.
+     - **The legal pages were checked against the product** and corrected; the biggest fix is that guests
+       do see the small face pictures in a Pro album.
+     - The owner's and the lawyer's list is in `docs/legal-review.md`: refund rules, grievance officer, legal
+       name, DPDP notice, guests' replies, face search, children, retention, data leaving India.
      **Security review, 3 Dec 2026:** nothing serious found. Fixed the same day: a taken-down page could be put
      back through unpublish; design files could run script on the website's address; failed database queries put
      their values in logs; a removed helper could fetch the photos ZIP; support staff could restore suspended staff;
@@ -414,6 +426,10 @@ and "Coming soon". Remove it at launch (`docs/07-launch.md`, "Coming-soon page o
 - A staff account in admin for nihalshx@gmail.com.
 - Merge to staging and production: the owner merges, after the whole product is complete.
 - Upload the new designs to staging and production (deploys do not do it) and approve them in admin.
+- Two Cloudflare tokens for staging and production, `CF_ANALYTICS_TOKEN` (visit counts) and `CF_SAAS_TOKEN` (own
+  domains), plus Cloudflare for SaaS, Workers Paid and the Resend plan: steps 3 to 6 of "Go-live day" in
+  `docs/07-launch.md`.
+- The answers to `docs/legal-review.md` (refund rules, grievance officer's name, legal name), then "go live".
 
 ## Known small issues (left on purpose)
 

@@ -10,7 +10,7 @@ export const prerender = false
   title="Privacy policy | Linksmyevent"
   description="What Linksmyevent collects, why, how long we keep it and how to delete it. Written in plain words."
   heading="Privacy policy"
-  updated="4 December 2026"
+  updated="5 December 2026"
 >
   <p>
     Linksmyevent helps you make a page for your celebration and collect replies from your guests. This page
@@ -25,8 +25,9 @@ export const prerender = false
       with Google.
     </li>
     <li>
-      <strong>Your page:</strong> what you type and upload: names, function details, venues, your story and
-      photos.
+      <strong>Your page:</strong> what you type and upload: names, function details, venues, your story,
+      photos and your own song. If your page is about a child (a birthday or a naming ceremony), you add their
+      details as their parent or guardian.
     </li>
     <li>
       <strong>Guest replies:</strong> what a guest types into your RSVP form, such as their name, phone number
@@ -40,9 +41,11 @@ export const prerender = false
       <strong>Photo album and “Find yourself by face”:</strong> on the Pro plan a couple can add an album of
       photos from the day. If the couple turns on “Find yourself by face”, the couple’s own browser looks for
       faces in those photos and sends us a set of numbers for each face, so photos of the same person can be
-      shown together. We keep those numbers and a small picture of each face only for that album. They are
-      never shown to guests, never used for anything else and never sent to another company. The couple can
-      hide a person, and turning “Find yourself by face” off deletes the numbers and the small pictures.
+      shown together. We keep those numbers and a small picture of each face only for that album. Guests who
+      open the album see the small picture of each person who is in at least two photos, so they can tap their
+      own face and see their photos; the numbers are never shown to anyone. Both are never used for anything
+      else and never sent to another company. The couple can hide a person, and turning “Find yourself by
+      face” off deletes the numbers and the small pictures.
     </li>
     <li>
       <strong>Payments:</strong> if you pay for a plan or for “Built for you”, we keep a receipt: your name
@@ -50,8 +53,14 @@ export const prerender = false
       window. We never see or keep your card number, UPI ID or bank details.
     </li>
     <li>
+      <strong>Messages to us:</strong> your name, email address and what you write when you use the contact
+      form or write to us, so we can answer.
+    </li>
+    <li>
       <strong>Basic technical data:</strong> to stop spam we keep a one-way scrambled version of the IP
-      address that sent a reply or a wish, not the address itself.
+      address that sent a reply or a wish, not the address itself. To show you how many people opened your
+      page, we count each visit with where it came from (for example WhatsApp) and a scrambled code that
+      changes every day, so a guest counts once a day; it can’t be turned back into who they are.
     </li>
   </ul>
 
@@ -72,29 +81,36 @@ export const prerender = false
 
   <h2>Who can see your page</h2>
   <p>
-    Anyone with the link can open your page. Pages are hidden from Google and other search engines unless you
+    Anyone with the link can open your page, unless you give it a password. If you change your link, your old
+    link keeps bringing people to your page. Pages are hidden from Google and other search engines unless you
     turn that on. Guest replies are never shown on the page; wishes show only the ones you choose.
   </p>
 
   <h2>Cookies</h2>
   <p>
-    We use one cookie to keep you signed in to the app. Guests’ phones get no tracking cookies. We count
-    visits with Cloudflare Web Analytics, which does not use cookies.
+    We use one cookie to keep you signed in to the app. Guests’ phones get no tracking cookies: the only
+    cookie a guest can get remembers, on a page with a password, that they already typed it. We count visits
+    with Cloudflare Web Analytics, which does not use cookies.
   </p>
 
   <h2>Who helps us run the service</h2>
   <p>
     We use Cloudflare to host pages and store data and photos, Google for Google sign-in, Resend to send
-    emails, and Razorpay to take payments. They only process data to provide their service to us. Razorpay
-    gets your email address and the amount when you pay, and keeps how you paid under its own privacy policy.
+    emails, Razorpay to take payments, and Sentry to tell us when something breaks (what people typed, email
+    addresses and phone numbers are taken out of its error reports before they are sent). They only process
+    data to provide their service to us. Razorpay gets your email address and the amount when you pay, and
+    keeps how you paid under its own privacy policy.
   </p>
 
   <h2>How long we keep it</h2>
   <p>
-    We keep your page and replies while your account is open. When you delete your account we delete your
-    photos and pages and remove guests’ personal details from replies. Backups are kept for up to 30 days and
-    then deleted. So something you delete, face numbers included, can stay in a backup for up to 30 days more;
-    nobody uses a backup except to bring the service back after a failure.
+    We keep your page and replies while your account is open. On the Free plan, guests can open your page for
+    30 days from the day you first go live; then it rests (guests see only your names and the date), and
+    nothing is deleted. When a Pro plan ends, the photo album is kept for 90 days, and then its photos and the
+    face numbers and pictures are deleted; we email you before that. When you delete your account we delete
+    your photos, pages, guest list, replies and wishes. Backups are kept for up to 30 days and then deleted.
+    So something you delete, face numbers included, can stay in a backup for up to 30 days more; nobody uses a
+    backup except to bring the service back after a failure.
   </p>
   <p>
     Receipts are the one thing kept longer: the law asks a business to keep its account books, so a receipt
