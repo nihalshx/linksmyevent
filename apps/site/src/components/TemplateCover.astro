@@ -1,7 +1,8 @@
 ---
 /**
  * The first screen of each design, as it looks on a guest's phone: a picture of the real design (cover after
- * the intro) in public/designs/<id>.webp, 600 px wide, with a 300 px copy for small phones (pnpm covers).
+ * the intro) in public/designs/<id>.webp, 600 px wide, with a 300 px copy for small phones; both taken from the
+ * real sample page by scripts/design-shots.mjs.
  * Animations play only while the phone is on screen (class "is-live", set by scripts/live-covers.ts)
  * and never for visitors who asked for reduced motion.
  */
@@ -18,23 +19,19 @@ interface Props {
   loopOpening?: boolean
   /** How wide the cover draws, for picking the 300 or 600 px picture (default 180px). */
   sizes?: string
-  /** Draw only the opening (a design page's first screen). */
-  openingOnly?: boolean
 }
 /** Each new design adds its cover here: import cover from './covers/<id>.html?raw'. */
 const covers: Record<CoverId, string> = { celeste, 'rose-swan': roseSwan, simple }
-/** Openings drawn for the looping cards (board SaasHome2: Céleste's envelope, then its cover). */
+/** Each design's opening (its envelope) as a picture of the real one, for the looping cards (board SaasHome2). */
 const openings: Partial<Record<CoverId, string>> = { celeste: celesteOpening, 'rose-swan': roseSwanOpening }
-const { id, loopOpening = false, sizes, openingOnly = false } = Astro.props
+const { id, loopOpening = false, sizes } = Astro.props
 /** The opening and the cover draw at the same width, so both take the same picture size. */
 const sized = (html: string) => (sizes ? html.replace('sizes="180px"', `sizes="${sizes}"`) : html)
 const opening = loopOpening && openings[id] ? sized(openings[id]) : undefined
 const cover = sized(covers[id] ?? '')
 ---
 
-{openingOnly && openings[id] ? (
-  <div class="cover" data-cover set:html={sized(openings[id])} />
-) : opening ? (
+{opening ? (
   <div class="cover cover-loop" data-cover>
     <div class="cv-a" set:html={opening} />
     <div class="cv-b" set:html={cover} />
@@ -47,16 +44,6 @@ const cover = sized(covers[id] ?? '')
   .cover {
     position: absolute;
     inset: 0;
-  }
-  .cover .cv-fall {
-    position: absolute;
-    top: 0;
-  }
-  .cover .cv-shine {
-    background: linear-gradient(90deg, var(--acc), #fff4d6 50%, var(--acc));
-  }
-  .cover .cv-sway {
-    transform-origin: 50% 0;
   }
   .cover-loop .cv-a,
   .cover-loop .cv-b {
@@ -73,18 +60,6 @@ const cover = sized(covers[id] ?? '')
     }
     .is-live .cover-loop .cv-b {
       animation: cv-open-b 7s ease-in-out infinite;
-    }
-    .is-live .cv-fall {
-      animation: cv-fall 9s linear infinite;
-    }
-    .is-live .cv-spin {
-      animation: cv-spin 60s linear infinite;
-    }
-    .is-live .cv-sway {
-      animation: cv-sway 5s ease-in-out infinite;
-    }
-    .is-live .cv-rise {
-      animation: cv-rise 6s ease-in-out infinite;
     }
   }
   @keyframes cv-open-a {
@@ -111,42 +86,6 @@ const cover = sized(covers[id] ?? '')
     }
     100% {
       opacity: 0;
-    }
-  }
-  @keyframes cv-fall {
-    0% {
-      transform: translateY(-30px) rotate(0deg);
-      opacity: 0;
-    }
-    10% {
-      opacity: 1;
-    }
-    100% {
-      transform: translateY(860px) rotate(360deg);
-      opacity: 0;
-    }
-  }
-  @keyframes cv-spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  @keyframes cv-sway {
-    0%,
-    100% {
-      transform: rotate(-3deg);
-    }
-    50% {
-      transform: rotate(3deg);
-    }
-  }
-  @keyframes cv-rise {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-14px);
     }
   }
 </style>

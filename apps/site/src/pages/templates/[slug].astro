@@ -6,10 +6,10 @@
  */
 import DesignTile from '../../components/DesignTile.astro'
 import Faq from '../../components/Faq.astro'
+import DesignShot from '../../components/DesignShot.astro'
 import RealPhone from '../../components/RealPhone.astro'
-import TemplateCover from '../../components/TemplateCover.astro'
 import Couples from '../../components/home/Couples.astro'
-import SampleScreens from '../../components/home/SampleScreens.astro'
+import type { ShotPart } from '../../content/design-shots'
 import { site } from '../../content/site'
 import { designPath, relatedDesigns, templates, useItUrl, type TemplateCard } from '../../content/templates'
 import Base from '../../layouts/Base.astro'
@@ -39,25 +39,16 @@ const list = words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words.at
 const madeFor = w.madeFor.replace('{occasions}', everything ? w.everyOccasion : list)
 const kind = everything ? 'celebration' : t.tag.toLowerCase()
 const demo = `/_demo/${t.id}`
-// The screens the arrows step through: the opening (if the design has one), the real cover, then functions,
-// the reply and photos drawn in the design's own colours and type.
+// The screens the arrows step through: pictures of the design's real sample page (content/design-shots.ts),
+// from its opening (if it has one) and cover to the functions, the reply and the photos.
 const sc = w.screens
-const screens = [
-  ...(t.opening ? [{ id: 'opening', name: sc.opening }] : []),
+const screens: readonly { id: ShotPart; name: string }[] = [
+  ...(t.opening ? [{ id: 'opening' as const, name: sc.opening }] : []),
   { id: 'cover', name: sc.cover },
   { id: 'functions', name: sc.functions },
   { id: 'reply', name: sc.reply },
   { id: 'photos', name: sc.photos },
-] as const
-const lookVars = [
-  `--sc-bg:${t.look.bg}`,
-  `--sc-ink:${t.look.ink}`,
-  `--sc-accent:${t.look.accent}`,
-  `--sc-line:${t.look.soft}`,
-  `--sc-card:color-mix(in srgb, ${t.look.bg} 70%, #ffffff)`,
-  `--sc-muted:color-mix(in srgb, ${t.look.ink} 72%, ${t.look.bg})`,
-  `--sc-font:${t.look.display === 'serif' ? 'var(--font-accent)' : 'var(--font-sans)'}`,
-].join(';')
+]
 const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'
 const faq = [...w.faq, { q: name(w.priceQuestion), a: name(plus ? w.price.plus : w.price.free) }]
 const crumbs = [
@@ -93,23 +84,13 @@ const crumbs = [
 
   <section class="container hero">
     <div class="stage" style={`--tint:${t.tint}`}>
-      <div class="shot" data-live-phone data-steps>
+      <div class="shot" data-live-phone data-steps data-shots>
         <RealPhone kind="front" width={300} bg={t.look.bg} fg={t.look.ink} interactive priority>
           <div class="screen" data-live-screen>
-            <div
-              class="steps-screen"
-              role="img"
-              aria-label={screens[0].name}
-              data-steps-screen
-              style={lookVars}
-            >
+            <div class="steps-screen" role="img" aria-label={screens[0]?.name} data-steps-screen>
               {screens.map((x, i) => (
                 <div class="step-screen" data-step-screen={x.id} hidden={i !== 0}>
-                  {x.id === 'opening' && <TemplateCover id={t.cover} openingOnly />}
-                  {x.id === 'cover' && <TemplateCover id={t.cover} />}
-                  {x.id === 'functions' && <SampleScreens screens={['functions']} />}
-                  {x.id === 'reply' && <SampleScreens screens={['reply']} />}
-                  {x.id === 'photos' && <SampleScreens screens={['photos']} />}
+                  <DesignShot cover={t.cover} part={x.id} sizes="270px" eager={i === 0} />
                 </div>
               ))}
             </div>
@@ -250,9 +231,11 @@ const crumbs = [
   import { initTryLive } from '../../scripts/try-live'
   import { initSteps } from '../../scripts/design-steps'
   import { initHearts } from '../../scripts/hearts'
+  import { loadShotsNear } from '../../scripts/shots-near'
   initTryLive()
   initSteps()
   initHearts()
+  loadShotsNear()
 </script>
 
 <style>

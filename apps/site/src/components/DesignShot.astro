@@ -1,0 +1,41 @@
+---
+/**
+ * One phone screen of a real design: a picture of its sample page (content/design-shots.ts), 393 × 852 like the
+ * phone's screen, 600 px wide with a 300 px copy. Pictures after the first wait until their phone is near the
+ * screen (scripts/shots-near.ts loads them then, inside [data-shots]), so the next one is ready before a tap.
+ */
+import { shotSrc, type ShotPart } from '../content/design-shots'
+
+interface Props {
+  cover: string
+  part: ShotPart
+  /** How wide the phone's screen draws, for picking the 300 or 600 px picture. */
+  sizes: string
+  /** The first screen a visitor sees: load it at once. */
+  eager?: boolean
+}
+const { cover, part, sizes, eager = false } = Astro.props
+const src = shotSrc(cover, part)
+---
+
+<img
+  class="shot-img"
+  src={`${src}.webp`}
+  srcset={`${src}-300.webp 300w, ${src}.webp 600w`}
+  sizes={sizes}
+  alt=""
+  width="393"
+  height="852"
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : 'auto'}
+  decoding="async"
+/>
+
+<style>
+  .shot-img {
+    display: block;
+    width: 393px;
+    height: 852px;
+    object-fit: cover;
+  }
+</style>

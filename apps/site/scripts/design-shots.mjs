@@ -1,10 +1,17 @@
 /**
- * Photographs each design's sample page for the design cards on the website:
- *   public/designs/<cover>-page.webp   the long page from the top, 300 px wide (beside the phone on a card)
- * Run after adding or changing a design, against a site that serves /_demo/<id>:
- *   node scripts/design-shots.mjs https://linksmyevent.com celeste:celeste starter:simple
- * (each pair is <design id>:<cover name>). Set DEMO_HEADER="Name: value" to send one extra header.
+ * Photographs each design's real sample page (/_demo/<id>) for the website's phones and cards:
+ *   public/designs/<cover>-opening.webp  the opening (an envelope), as a guest first sees it, if the design has one
+ *   public/designs/<cover>.webp          the cover; then <cover>-countdown, -functions, -dress, -reply, -photos,
+ *                                        -wishes: one phone screen from the top of each part the design has
+ *   public/designs/<cover>-page.webp     the long page from the top (beside the phone on a design card)
+ * Each picture is 600 px wide with a small copy beside it (-300, or -200 for the page). The list of what was taken,
+ * and from which published version, goes to src/content/design-shots.json; a test fails when a design changes
+ * and its pictures do not. Run after a design is published or changed, against a site that serves /_demo/<id>:
+ *   node scripts/design-shots.mjs https://linksmyevent.com celeste:celeste rose-swan:rose-swan starter:simple
+ * (each pair is <design id>:<cover name>). DEMO_HEADER="Name: value" sends extra headers to the site (one per line).
  */
+import { execFileSync } from 'node:child_process'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import sharp from 'sharp'
 
@@ -14,10 +21,29 @@ if (!base || pairs.length === 0) {
   process.exit(1)
 }
 const out = new URL('../public/designs/', import.meta.url).pathname
+const listFile = new URL('../src/content/design-shots.json', import.meta.url).pathname
+const api = `${new URL(base).protocol}//api.${new URL(base).host}`
 const W = 393
 const SCREEN = 852
 const SHEET = 2400
-const [hName, hValue] = (process.env.DEMO_HEADER ?? '').split(/:\s*/)
+/** The phone's clock and camera cover the top of its screen: a part starts just below them, as when a guest scrolls. */
+const STATUS_BAR = 56
+/** Where each part starts on every design's page (the section ids the template checker asks for). */
+const PARTS = {
+  cover: '#cover',
+  countdown: '#countdown',
+  functions: '#functions',
+  dress: '[data-part="dress-code"]',
+  reply: '#rsvp',
+  photos: '#album',
+  wishes: '#lme-wishes',
+}
+const headers = Object.fromEntries(
+  (process.env.DEMO_HEADER ?? '')
+    .split('\n')
+    .map((line) => line.split(/:\s*/))
+    .filter(([name, value]) => name && value),
+)
 const proxy = process.env.HTTPS_PROXY ? new URL(process.env.HTTPS_PROXY) : null
 
 const browser = await chromium.launch(
@@ -31,41 +57,36 @@ const browser = await chromium.launch(
       }
     : {},
 )
-const save = async (png, name) => {
-  const info = await sharp(png)
-    .resize({ width: 300 })
-    .webp({ quality: 76, effort: 6 })
-    .toFile(out + name)
-  console.log(`${name} (${Math.round(info.size / 1024)} KB)`)
+/** Saves a picture 600 px wide (`width`) with its small copy (`small`) beside it. */
+const save = async (png, name, width = 600, small = 300) => {
+  const big = await sharp(png).resize({ width }).webp({ quality: 78, effort: 6 }).toFile(`${out}${name}.webp`)
+  const suffix = small === 300 ? '-300' : `-${small}`
+  await sharp(png)
+    .resize({ width: small })
+    .webp({ quality: 78, effort: 6 })
+    .toFile(`${out}${name}${suffix}.webp`)
+  console.log(`${name}.webp (${Math.round(big.size / 1024)} KB) and ${name}${suffix}.webp`)
 }
-for (const pair of pairs) {
-  const [id, cover = id] = pair.split(':')
-  const openPage = async (scale) => {
-    const ctx = await browser.newContext({
-      viewport: { width: W, height: SCREEN },
-      deviceScaleFactor: scale,
-      reducedMotion: 'reduce',
-      ignoreHTTPSErrors: Boolean(proxy),
-    })
-    // The extra header goes to the site only: sent to other hosts it would break their pictures and fonts.
-    if (hName && hValue)
-      await ctx.route(`${base}/**`, (r) =>
-        r.continue({ headers: { ...r.request().headers(), [hName]: hValue } }),
-      )
-    const page = await ctx.newPage()
-    await page.goto(`${base}/_demo/${id}`, { waitUntil: 'networkidle' })
-    return { ctx, page, height: await page.evaluate(() => document.documentElement.scrollHeight) }
-  }
-  // The browser cannot photograph a page taller than about 16,000 dots, so a long design is taken less sharp.
-  const probe = await openPage(1)
-  await probe.ctx.close()
-  const { ctx, page, height } = await openPage(Math.min(2, Math.floor((15000 / probe.height) * 10) / 10))
-  // Walk down the page once so pictures below the first screen load, then back to the top.
+const openPage = async (id, { scale, motion }) => {
+  const ctx = await browser.newContext({
+    viewport: { width: W, height: SCREEN },
+    deviceScaleFactor: scale,
+    reducedMotion: motion ? 'no-preference' : 'reduce',
+    ignoreHTTPSErrors: Boolean(proxy),
+  })
+  // The extra headers go to the site only: sent to other hosts they would break their pictures and fonts.
+  if (Object.keys(headers).length)
+    await ctx.route(`${base}/**`, (r) => r.continue({ headers: { ...r.request().headers(), ...headers } }))
+  const page = await ctx.newPage()
+  await page.goto(`${base}/_demo/${id}`, { waitUntil: 'networkidle' })
+  return { ctx, page, height: await page.evaluate(() => document.documentElement.scrollHeight) }
+}
+/** Walks down the page once so pictures below the first screen load, then puts away an opening that covers it. */
+const settle = async (page, height) => {
   for (let y = 0; y < height; y += SCREEN) {
     await page.evaluate((to) => scrollTo(0, to), y)
     await page.waitForTimeout(150)
   }
-  // An opening that covers the screen (an envelope) is put away, so the page under it shows.
   await page.evaluate(() => {
     for (const el of document.querySelectorAll('body *')) {
       const r = el.getBoundingClientRect()
@@ -75,10 +96,63 @@ for (const pair of pairs) {
     scrollTo(0, 0)
   })
   await page.waitForTimeout(600)
-  // Cut each picture straight from the page: one picture of a whole long page is too tall for the browser.
-  const cut = (top, h) =>
-    page.screenshot({ fullPage: true, clip: { x: 0, y: top, width: W, height: Math.min(h, height - top) } })
-  await save(await cut(0, SHEET), `${cover}-page.webp`)
-  await ctx.close()
+}
+
+const list = JSON.parse(readFileSync(listFile, 'utf8'))
+for (const pair of pairs) {
+  const [id, cover = id] = pair.split(':')
+  // The version the sample page shows: the one published (asked through the browser, which knows the proxy).
+  const asking = await browser.newContext({ ignoreHTTPSErrors: Boolean(proxy) })
+  const res = await asking.request.get(`${api}/v1/public/designs/${id}`)
+  const version = res.ok() ? (await res.json()).design.version : null
+  await asking.close()
+  if (!version) throw new Error(`${id} is not published on ${base}`)
+  const parts = []
+
+  // The opening, as a guest first sees it (motion on, nothing tapped yet).
+  const first = await openPage(id, { scale: 2, motion: true })
+  await first.page.waitForTimeout(2500)
+  const opening = await first.page.evaluate(() =>
+    [...document.querySelectorAll('body *')].some((el) => {
+      const r = el.getBoundingClientRect()
+      return getComputedStyle(el).position === 'fixed' && r.width >= innerWidth && r.height >= innerHeight
+    }),
+  )
+  if (opening) {
+    await save(await first.page.screenshot(), `${cover}-opening`)
+    parts.push('opening')
+  }
+  await first.ctx.close()
+
+  // Each part, from its top, as a guest scrolls to it (motion off, so nothing is caught halfway).
+  const still = await openPage(id, { scale: 2, motion: false })
+  await settle(still.page, still.height)
+  for (const [part, selector] of Object.entries(PARTS)) {
+    const top = await still.page.evaluate((s) => {
+      const el = document.querySelector(s)
+      return el ? el.getBoundingClientRect().top + scrollY : null
+    }, selector)
+    if (top === null) continue
+    await still.page.evaluate((to) => scrollTo(0, to), part === 'cover' ? 0 : Math.max(0, top - STATUS_BAR))
+    await still.page.waitForTimeout(400)
+    await save(await still.page.screenshot(), part === 'cover' ? cover : `${cover}-${part}`)
+    parts.push(part)
+  }
+  await still.ctx.close()
+
+  // The long page. The browser cannot photograph a page taller than about 16,000 dots, so a long one is less sharp.
+  const sheet = await openPage(id, {
+    scale: Math.min(2, Math.floor((15000 / still.height) * 10) / 10),
+    motion: false,
+  })
+  await settle(sheet.page, sheet.height)
+  const clip = { x: 0, y: 0, width: W, height: Math.min(SHEET, sheet.height) }
+  await save(await sheet.page.screenshot({ fullPage: true, clip }), `${cover}-page`, 300, 200)
+  await sheet.ctx.close()
+
+  list[id] = { version, parts }
+  console.log(`${id}@${version}: ${parts.join(', ')}`)
 }
 await browser.close()
+writeFileSync(listFile, `${JSON.stringify(list, null, 2)}\n`)
+execFileSync('pnpm', ['exec', 'prettier', '--write', listFile], { stdio: 'inherit' })

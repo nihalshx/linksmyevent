@@ -1,12 +1,14 @@
 ---
 /**
- * The hero phone (board SaasHome2, round 3): the owner's phone photo with a sample wedding page that plays by
- * itself, a 16 s loop through five screens (cover, the functions, the reply, photos, back to the cover).
- * The screen stands still on the cover for visitors who ask for less motion. Decorative: one label describes it.
- * The sample couple and places are made up.
+ * The hero phone (board SaasHome2, round 3): the owner's phone photo with a real design's sample page that plays
+ * by itself, a 16 s loop through five screens (cover, the functions, the reply, photos, back to the cover), each a
+ * picture of that page (content/design-shots.ts). The screen stands still on the cover for visitors who ask for
+ * less motion. Decorative: one label describes it. The sample couple and places are made up.
  */
+import { HOME_DESIGN, type ShotPart } from '../../content/design-shots'
+import { templateById } from '../../content/templates'
+import DesignShot from '../DesignShot.astro'
 import RealPhone from '../RealPhone.astro'
-import SampleScreens from './SampleScreens.astro'
 
 interface Props {
   /** Default width in px; the parent can change it with --phone-w. */
@@ -14,19 +16,28 @@ interface Props {
   priority?: boolean
 }
 const { width, priority = false } = Astro.props
+const design = templateById(HOME_DESIGN)
+const parts: readonly ShotPart[] = ['cover', 'functions', 'reply', 'photos', 'cover']
 ---
 
 <RealPhone
   kind="front"
   width={width}
-  label="A wedding page that plays by itself"
-  bg="#F6EEE2"
-  fg="#24324D"
+  label={`A ${design.name} wedding page that plays by itself`}
+  bg={design.look.bg}
+  fg={design.look.ink}
   priority={priority}
 >
   <div class="view">
-    <div class="auto" data-auto-screens>
-      <SampleScreens screens={['cover', 'functions', 'reply', 'photos', 'cover']} />
+    <div class="auto" data-auto-screens data-shots="motion">
+      {parts.map((part, i) => (
+        <DesignShot
+          cover={design.cover}
+          part={part}
+          sizes={`${Math.round(width * 0.9)}px`}
+          eager={priority && i === 0}
+        />
+      ))}
     </div>
   </div>
 </RealPhone>
@@ -72,3 +83,8 @@ const { width, priority = false } = Astro.props
     }
   }
 </style>
+
+<script>
+  import { loadShotsNear } from '../../scripts/shots-near'
+  loadShotsNear()
+</script>

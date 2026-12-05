@@ -48,14 +48,17 @@ the change is audited. Uploading a new version and re-running the seed keep the 
 
 The home page cards, the strip, the gallery and the header's "Just added" all list the designs in
 `apps/site/src/content/templates.ts`. For each new design: add it there (`slug`, `description`, `features`,
-`colours`, `isNew`, `opening`, `shows`, `look`), save a picture of its cover (393×852 screen, 600 px wide WebP)
-as `apps/site/public/designs/<id>.webp`, run `pnpm --filter @linksmyevent/site covers` (the 300 px copy), show
-it from `apps/site/src/components/covers/<id>.html` with the same `srcset` as the others (registered in
-`TemplateCover.astro`; an opening drawing goes in `covers/<id>-opening.html`), regenerate the sharing pictures
+`colours`, `isNew`, `opening`, `shows`, `look`), publish it, then photograph its real sample page from a site
+that serves its demo: `node scripts/design-shots.mjs https://linksmyevent.com <design id>:<cover name>` in
+`apps/site` (add `DEMO_HEADER` with the Access pass for staging). That saves its opening, cover, countdown,
+functions, dress code, reply, photos and wishes (`public/designs/<cover>[-<part>].webp`, 600 px with a 300 px
+copy), the long page for the cards, and the version they came from in `src/content/design-shots.json`. The
+website shows only these pictures, never a drawing (owner, 5 Dec 2026): a test fails when a design on the
+website has no pictures, or when its `template.json` version moves on and they are not taken again. Show the
+cover from `apps/site/src/components/covers/<id>.html` (and an opening from `covers/<id>-opening.html`) with
+the same `srcset` as the others, registered in `TemplateCover.astro`; regenerate the sharing pictures
 (`node scripts/make-images.cjs` in `apps/site`), and update the `gallery` and `strip` checks' list of real
-designs in `apps/site/scripts/check-ui.mjs`. Also take its page picture for the cards (the long page, 300 px
-wide) from a site that serves its demo:
-`node scripts/design-shots.mjs https://linksmyevent.com <design id>:<cover name>` in `apps/site`.
+designs in `apps/site/scripts/check-ui.mjs`.
 
 The home page (strip, cards, "open any design") shows the designs admin ticks in admin → Website → Designs and
 top line, in admin's order (4 Dec 2026); none ticked means every design in the order of `templates.ts`. It

@@ -19,4 +19,17 @@ describe('design covers (build roadmap Part 3)', () => {
       expect(existsSync(join(pub, `${src}-300.webp`)), `${src}-300.webp`).toBe(true)
     }
   })
+
+  // An opening drawn by hand looked like a different design (owner, 5 Dec 2026): each is a picture of the real one.
+  it('shows every opening as a picture of the real design', () => {
+    const files = readdirSync(dir).filter((f) => f.endsWith('-opening.html'))
+    expect(files.length).toBeGreaterThan(0)
+    for (const f of files) {
+      const src = `/designs/${f.replace(/\.html$/, '')}`
+      expect(readFileSync(join(dir, f), 'utf8'), f).toContain(
+        `srcset="${src}-300.webp 300w, ${src}.webp 600w"`,
+      )
+      expect(existsSync(join(pub, `${src}.webp`)), `${src}.webp`).toBe(true)
+    }
+  })
 })

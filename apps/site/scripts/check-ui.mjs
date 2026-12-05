@@ -93,8 +93,12 @@ check('no-sideways-scroll', async () => {
 check('home-hero', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await page.goto(BASE + '/', { waitUntil: 'load' })
-  const screens = await page.locator('[data-hero-phone] [data-auto-screens] > .scr').count()
-  if (screens !== 5) fail('home-hero', `expected the hero phone to play 5 screens, saw ${screens}`)
+  const shots = await page
+    .locator('[data-hero-phone] [data-auto-screens] > img')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('src')))
+  if (shots.length !== 5) fail('home-hero', `expected the hero phone to play 5 screens, saw ${shots.length}`)
+  if (!shots.every((src) => /^\/designs\/celeste(-[a-z]+)?\.webp$/.test(src ?? '')))
+    fail('home-hero', `the hero phone does not show pictures of Céleste: ${shots.join(', ')}`)
   if (await page.locator('[data-sticker]').count()) fail('home-hero', 'stickers show with none chosen')
   await page.close()
 })
@@ -237,12 +241,25 @@ check('design-steps', async () => {
     fail('design-steps', 'the phone does not show the second screen')
   await page.getByRole('button', { name: 'Previous screen' }).click()
   if ((await current()) !== 0) fail('design-steps', 'Previous screen does not step back')
-  const sw = page.getByRole('switch', { name: 'Show Photos' })
-  await sw.click()
-  if ((await sw.getAttribute('aria-checked')) !== 'false')
-    fail('design-steps', 'the Photos switch does not turn off')
-  if (await page.locator('[data-step-thumb][aria-label="Photos"]').isVisible())
-    fail('design-steps', 'Photos still shows after switching it off')
+  // Every step is a picture of the real design (owner, 5 Dec 2026), ready before it is tapped.
+  const shots = await page
+    .locator('[data-step-screen] img')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('src')))
+  if (shots.length !== n || !shots.every((src) => /^\/designs\/celeste(-[a-z]+)?\.webp$/.test(src ?? '')))
+    fail('design-steps', `the steps are not pictures of Céleste: ${shots.join(', ')}`)
+  await page.locator('[data-step-thumb][aria-label="Reply"]').click()
+  const ready = await page
+    .waitForFunction(
+      () => {
+        const img = document.querySelector('[data-step-screen="reply"] img')
+        return img instanceof HTMLImageElement && img.complete && img.naturalWidth > 0
+      },
+      undefined,
+      { timeout: 3000 },
+    )
+    .then(() => true)
+    .catch(() => false)
+  if (!ready) fail('design-steps', 'the Reply picture did not load')
   await page.close()
 })
 

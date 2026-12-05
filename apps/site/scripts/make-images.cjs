@@ -105,6 +105,10 @@ const icon = (size, pad) =>
     await p.evaluate(() =>
       Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]),
     )
+    // A decoded picture inside the phone's 3D tilt is painted a frame or two later: wait for it, or a big
+    // cover comes out as an empty screen.
+    await p.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+    await p.waitForTimeout(200)
     await p.screenshot({ path: path.join(root, `public/og/${name}.png`) })
   }
   for (const [file, size, pad] of [

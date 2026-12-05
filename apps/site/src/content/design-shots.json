@@ -1,0 +1,14 @@
+{
+  "celeste": {
+    "version": "1.3.1",
+    "parts": ["opening", "cover", "countdown", "functions", "dress", "reply", "photos", "wishes"]
+  },
+  "rose-swan": {
+    "version": "1.0.3",
+    "parts": ["opening", "cover", "countdown", "functions", "dress", "reply", "photos", "wishes"]
+  },
+  "starter": {
+    "version": "1.2.1",
+    "parts": ["cover", "countdown", "functions", "reply", "photos", "wishes"]
+  }
+}

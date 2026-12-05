@@ -6,17 +6,19 @@
  * the parts are a row of buttons above the phone. Then every section a page can have, in the couple's order.
  */
 import type { HomeSection } from '@linksmyevent/content'
+import { HOME_DESIGN, HOME_PARTS } from '../../content/design-shots'
 import { site } from '../../content/site'
+import { templateById } from '../../content/templates'
+import DesignShot from '../DesignShot.astro'
 import RealPhone from '../RealPhone.astro'
-import SampleScreens from './SampleScreens.astro'
 
 interface Props {
   section: HomeSection
 }
 const w = Astro.props.section.words
 const inc = site.includes
-// The screens the phone holds: the cover, then one per part, in the parts' order.
-const screens = ['cover', 'countdown', 'functions', 'dress', 'reply', 'photos', 'wishes'] as const
+// The screens the phone holds, pictures of the real design: the cover, then one per part, in the parts' order.
+const design = templateById(HOME_DESIGN)
 ---
 
 <section id="includes" class="inc" aria-labelledby="inc-t" data-parts>
@@ -56,12 +58,14 @@ const screens = ['cover', 'countdown', 'functions', 'dress', 'reply', 'photos', 
           kind="front"
           width={330}
           label="The phone shows the part you pick"
-          bg="#F6EEE2"
-          fg="#24324D"
+          bg={design.look.bg}
+          fg={design.look.ink}
         >
           <div class="view">
-            <div class="glide" data-part-screens style="transform: translateY(-852px)">
-              <SampleScreens screens={screens} />
+            <div class="glide" data-part-screens data-shots style="transform: translateY(-852px)">
+              {HOME_PARTS.map((part) => (
+                <DesignShot cover={design.cover} part={part} sizes="300px" />
+              ))}
             </div>
           </div>
         </RealPhone>
@@ -72,7 +76,9 @@ const screens = ['cover', 'countdown', 'functions', 'dress', 'reply', 'photos', 
 
 <script>
   import { initPinned } from '../../scripts/pinned'
+  import { loadShotsNear } from '../../scripts/shots-near'
   initPinned()
+  loadShotsNear()
 </script>
 
 <style>
