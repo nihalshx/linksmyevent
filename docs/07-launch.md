@@ -257,3 +257,23 @@ every line of the plan's Task 10 has passed on staging and the owner says go.
 To turn payments off again: `pnpm flag set payments_on off --env <env>`. Paid plans keep running and end by
 themselves; nobody can start a new payment; Razorpay's webhooks are still taken.
 
+
+## O. Launch day: Google, Bing and AI search (roadmap Part 10; `docs/06-seo-performance.md`)
+
+Do these on the day production goes live (the website must be the real one, not the coming-soon page).
+
+1. **Google Search Console** (search.google.com/search-console): Add property → **Domain** (left box) → type
+   `linksmyevent.com` → Continue. It shows one TXT record. In Cloudflare: linksmyevent.com → DNS → Add record →
+   Type TXT, Name `@`, Content the text Google showed → Save. Back in Search Console → Verify (it can take a few
+   minutes). A Domain property also covers every couple's page (`<name>.linksmyevent.com`).
+2. **Sitemaps:** Search Console → Sitemaps → add `https://linksmyevent.com/sitemap-index.xml`, then
+   `https://linksmyevent.com/sitemap-ideas.xml`.
+3. **Bing Webmaster Tools** (bing.com/webmasters): sign in → **Import from Google Search Console** (it copies the
+   site and the sitemaps in one step). Bing's index also feeds Copilot and other AI assistants.
+4. **Cloudflare AI settings:** linksmyevent.com → Security → Bots (on some screens: Security → Settings): "Block
+   AI bots" **off**, and "Manage robots.txt" (AI crawl rules) **off**. Our own `robots.txt` already says who may
+   read the site; with those on, AI search tools cannot read the website.
+5. **IndexNow (built 5 Dec 2026, nothing to set up):** when staff publish an article, the website settings or a
+   design in admin, the API tells Bing at once. The public key is in `workers/api/wrangler.toml`
+   (`INDEXNOW_KEY`, production only) and the website serves it at `https://linksmyevent.com/<key>.txt`. After
+   the first article is published, Bing Webmaster Tools → IndexNow lists the links it received.

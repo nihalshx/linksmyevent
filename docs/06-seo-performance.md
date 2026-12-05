@@ -103,8 +103,9 @@ search box; link previews use a lighter image; the sitemap takes design pages fr
    pages) and to Bing Webmaster Tools; submit `sitemap-index.xml` and `sitemap-ideas.xml`.
 2. Owner: in Cloudflare, make sure "Block AI bots" and the managed `robots.txt` are off for the website, or the AI
    search tools cannot read it.
-3. IndexNow: tell Bing at once when the website or an article is published (a key file on the site and one
-   request from the API). Bing's index also feeds other assistants.
+3. ~~IndexNow: tell Bing at once when the website or an article is published~~ (built 5 Dec 2026: articles,
+   the website settings and designs; production only; `workers/api/src/indexnow.ts`). Bing's index also feeds
+   other assistants. Steps 1 and 2 are written for the owner in `docs/07-launch.md` section O.
 4. City pages: keep adding what only that city has (function names, customs, a real couple's page from there)
    before adding more cities. Pages that only swap the city name are what Google's spam rules punish.
 

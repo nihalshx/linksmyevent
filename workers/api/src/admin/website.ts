@@ -21,6 +21,7 @@ import type { Context, Hono } from 'hono'
 import type { AppEnv } from '../app'
 import type { Env } from '../env'
 import { apiError } from '../errors'
+import type { TellSearchEngines } from '../indexnow'
 
 /**
  * The website's settings (build roadmap Part 2; board AdminWebsite). Admin saves one draft, previews it with
@@ -76,7 +77,13 @@ export async function writePublished(env: Env, db: DB, version: number, data: un
   )
 }
 
-export function registerWebsiteRoutes(app: Hono<AppEnv>, { guard, audit }: { guard: Guard; audit: Audit }) {
+/** The website pages that show the saved settings' own words (the header and footer are on every page). */
+const SETTINGS_PAGES = ['/', '/pricing', '/reviews']
+
+export function registerWebsiteRoutes(
+  app: Hono<AppEnv>,
+  { guard, audit, tell }: { guard: Guard; audit: Audit; tell: TellSearchEngines },
+) {
   const denied = guard('site.edit')
 
   app.get('/v1/admin/site', async (c) => {
@@ -128,6 +135,7 @@ export function registerWebsiteRoutes(app: Hono<AppEnv>, { guard, audit }: { gua
     if (!(await getSiteDraft(db))) return apiError(c, 409, 'no_changes', 'There are no changes to publish.')
     const v = await publishSiteDraft(db, c.get('staff').id)
     await writePublished(c.env, db, v.number, v.data)
+    await tell(c, SETTINGS_PAGES)
     await audit(c, 'site.publish', 'site', String(v.number))
     return c.json({ number: v.number })
   })
@@ -147,6 +155,7 @@ export function registerWebsiteRoutes(app: Hono<AppEnv>, { guard, audit }: { gua
     const v = await republishSite(db, number, c.get('staff').id).catch(() => null)
     if (!v) return apiError(c, 404, 'not_found', 'No such version.')
     await writePublished(c.env, db, v.number, v.data)
+    await tell(c, SETTINGS_PAGES)
     await audit(c, 'site.go_back', 'site', String(v.number), { from: number })
     return c.json({ number: v.number })
   })

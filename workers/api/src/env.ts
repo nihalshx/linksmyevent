@@ -4,6 +4,8 @@ export interface Env {
    * https://linksmyevent.com (the account lives at /account, build roadmap Part 1). */
   /** The website, where admin's preview links open (build roadmap Part 2). Defaults to APP_ORIGIN. */
   SITE_ORIGIN?: string
+  /** IndexNow's public key (indexnow.ts): set in production only, where the website serves /<key>.txt. */
+  INDEXNOW_KEY?: string
   APP_ORIGIN: string
   /** The admin panel's origin, e.g. https://admin.linksmyevent.com */
   ADMIN_ORIGIN: string

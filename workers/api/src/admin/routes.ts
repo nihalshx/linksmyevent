@@ -71,6 +71,7 @@ import { showsFor, writeDesignMeta } from '../designs'
 import { registerOfferRoutes } from './offers'
 import { registerSiteMediaRoutes } from './site-media'
 import { registerWebsiteRoutes } from './website'
+import { tellSearchEnginesLater, type TellSearchEngines } from '../indexnow'
 type C = Context<AppEnv>
 type Role = StaffContext['role']
 
@@ -176,13 +177,19 @@ export function registerAdminRoutes(
     sendEmail,
     hostnamesFetch = fetch,
     billingFetch = fetch,
+    searchFetch = fetch,
   }: {
     accessFetch?: typeof fetch
     sendEmail: SendEmail
     hostnamesFetch?: typeof fetch
     billingFetch?: typeof fetch
+    searchFetch?: typeof fetch
   },
 ) {
+  /** Tell search engines a website page changed (IndexNow, production only), after the answer is sent. */
+  const tell: TellSearchEngines = (c, paths) => tellSearchEnginesLater(c, paths, searchFetch)
+  const designPages = (slug: string) => [`/templates/${slug}`, '/templates']
+
   /** Tell the page's owner. A failed email never undoes the action; staff are told to write instead. */
   async function emailOwner(c: C, eventId: string, make: (to: string, title: string) => Email) {
     const owner = await getEventAdmin(createDb(c.env.DB), eventId)
@@ -586,6 +593,7 @@ export function registerAdminRoutes(
     await setTemplateStatus(db, template.slug, 'published', version)
     await audit(c, 'template.publish', 'template', template.slug, { version })
     await writeDesignMeta(c.env)
+    await tell(c, designPages(template.slug))
     return c.json({ ok: true })
   })
 
@@ -598,6 +606,7 @@ export function registerAdminRoutes(
     await setTemplateStatus(db, template.slug, 'retired')
     await audit(c, 'template.retire', 'template', template.slug)
     await writeDesignMeta(c.env)
+    await tell(c, designPages(template.slug))
     return c.json({ ok: true })
   })
 
@@ -716,6 +725,7 @@ export function registerAdminRoutes(
     }
     await updateTemplateDetails(db, template.slug, details)
     await audit(c, 'template.details', 'template', template.slug, details)
+    if (template.status === 'published') await tell(c, designPages(template.slug))
     return c.json({ ok: true })
   })
 
@@ -740,6 +750,7 @@ export function registerAdminRoutes(
     if (template.tier !== tier) {
       await setTemplateTier(db, template.slug, tier)
       await audit(c, 'template.tier', 'template', template.slug, { from: template.tier, to: tier })
+      if (template.status === 'published') await tell(c, designPages(template.slug))
     }
     return c.json({ ok: true })
   })
@@ -797,10 +808,10 @@ export function registerAdminRoutes(
   })
 
   // ---------------------------------------------------------------- website (Part 2)
-  registerWebsiteRoutes(app, { guard, audit })
+  registerWebsiteRoutes(app, { guard, audit, tell })
   registerSiteMediaRoutes(app, { guard, audit })
   registerOfferRoutes(app, { guard, audit })
-  registerBlogRoutes(app, { guard, audit })
+  registerBlogRoutes(app, { guard, audit, tell })
   registerAdminSupportRoutes(app, { guard, audit, sendEmail })
   registerAdminBuildRoutes(app, { guard, audit, sendEmail })
   registerLookRoutes(app, { guard, audit })

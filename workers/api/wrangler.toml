@@ -215,6 +215,9 @@ routes = [{ pattern = "api.linksmyevent.com", custom_domain = true }]
 ENVIRONMENT = "production"
 APP_ORIGIN = "https://linksmyevent.com"
 SITE_ORIGIN = "https://linksmyevent.com"
+# IndexNow (src/indexnow.ts): a public key, served by the website at /<key>.txt. Production only: staging and
+# local builds tell no search engine.
+INDEXNOW_KEY = "9bc8a6a2577f117558b64418fb730479"
 ADMIN_ORIGIN = "https://admin.linksmyevent.com"
 ACCESS_TEAM_DOMAIN = "dark-flower-9309.cloudflareaccess.com"
 ACCESS_AUD = "c99891d5eae110cb73a581b779323555d4e2d10dd0fe3f09b164849a388e0641" # Access application "Linksmyevent admin"

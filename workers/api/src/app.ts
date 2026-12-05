@@ -73,6 +73,8 @@ export interface AppDeps {
   hostnamesFetch?: typeof fetch
   /** Used to call Razorpay (tests pass a fake; nothing in a test reaches Razorpay). */
   billingFetch?: typeof fetch
+  /** Used to tell search engines a website page changed (IndexNow; tests pass a fake). */
+  searchFetch?: typeof fetch
 }
 
 export function createApp(deps: AppDeps = {}) {
@@ -164,6 +166,7 @@ export function createApp(deps: AppDeps = {}) {
     sendEmail,
     hostnamesFetch: deps.hostnamesFetch,
     billingFetch: deps.billingFetch,
+    searchFetch: deps.searchFetch,
   })
   registerEventRoutes(app, { sendEmail })
   registerGuestRoutes(app)

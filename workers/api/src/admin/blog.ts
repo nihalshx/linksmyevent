@@ -20,6 +20,7 @@ import type { Context, Hono } from 'hono'
 import type { AppEnv } from '../app'
 import type { Env } from '../env'
 import { apiError } from '../errors'
+import type { TellSearchEngines } from '../indexnow'
 import type { Audit } from './website'
 
 /**
@@ -59,7 +60,13 @@ export async function publishBlog(env: Env) {
 
 const TAKEN = 'Another article uses this link.'
 
-export function registerBlogRoutes(app: Hono<AppEnv>, { guard, audit }: { guard: BlogGuard; audit: Audit }) {
+/** An article's page and the Ideas list, which search engines are told about when either changes. */
+const articlePages = (...slugs: string[]) => [...slugs.map((s) => `/ideas/${s}`), '/ideas']
+
+export function registerBlogRoutes(
+  app: Hono<AppEnv>,
+  { guard, audit, tell }: { guard: BlogGuard; audit: Audit; tell: TellSearchEngines },
+) {
   const input = async (c: C) => {
     const parsed = ArticleInputSchema.safeParse(await c.req.json().catch(() => null))
     if (parsed.success) return { ok: true as const, data: parsed.data }
@@ -116,7 +123,10 @@ export function registerBlogRoutes(app: Hono<AppEnv>, { guard, audit }: { guard:
     const other = await getArticleBySlug(db, parsed.data.slug)
     if (other && other.id !== current.id) return apiError(c, 409, 'taken', TAKEN)
     await updateArticle(db, current.id, parsed.data)
-    if (current.status === 'published') await publishBlog(c.env)
+    if (current.status === 'published') {
+      await publishBlog(c.env)
+      await tell(c, articlePages(current.slug, parsed.data.slug))
+    }
     await audit(c, 'article.update', 'article', current.id, { slug: parsed.data.slug })
     return c.json({ article: await getArticle(db, current.id) })
   })
@@ -135,6 +145,7 @@ export function registerBlogRoutes(app: Hono<AppEnv>, { guard, audit }: { guard:
         to === 'publish' ? (current.publishedAt ?? new Date()) : null,
       )
       await publishBlog(c.env)
+      await tell(c, articlePages(current.slug))
       await audit(c, `article.${to}`, 'article', current.id, { slug: current.slug })
       return c.json({ article: await getArticle(db, current.id) })
     })
@@ -148,6 +159,7 @@ export function registerBlogRoutes(app: Hono<AppEnv>, { guard, audit }: { guard:
     if (!current) return apiError(c, 404, 'not_found', 'No such article.')
     await deleteArticle(db, current.id)
     await publishBlog(c.env)
+    if (current.status === 'published') await tell(c, articlePages(current.slug))
     await audit(c, 'article.delete', 'article', current.id, { slug: current.slug })
     return c.json({ ok: true })
   })

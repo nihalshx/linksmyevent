@@ -299,8 +299,9 @@ Invoices are correct. A refund from admin works.
      all send HSTS, nosniff and a framing rule; the account, admin and guest pages send a CSP; staging is
      noindex. Checked again on production after its deploy.
      Advisories left are in tools used only while building.
-   Also the SEO launch list in `docs/06-seo-performance.md` ("Research, December 2026"): Search Console and Bing,
-   Cloudflare's AI-bot settings, IndexNow.
+   Also the SEO launch list in `docs/06-seo-performance.md` ("Research, December 2026"): IndexNow is built (5 Dec
+   2026); Search Console, Bing and Cloudflare's AI-bot settings are the owner's launch-day steps
+   (`docs/07-launch.md` section O).
 2. **Deploy the branch to staging**: database migrations, the `lme-exports-staging` queue (it does not exist yet),
    secrets (`pnpm preflight` stops the deploy when one is missing), designs uploaded and approved in admin.
 3. **Full runs on staging**: every e2e, a load test of event pages and replies, speed and SEO checks, payment once.
