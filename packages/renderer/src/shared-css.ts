@@ -27,6 +27,8 @@ export const SHARED_CSS = [
   '.lme-wish-form textarea{resize:vertical}',
   '.lme-wish-form button{justify-self:start;min-height:48px;margin-top:6px;padding:0 24px;border:0;border-radius:999px;background:var(--ink,#222);color:var(--bg,#fff);font:600 16px system-ui,sans-serif;cursor:pointer}',
   '.lme-wish-form button:disabled{opacity:.6;cursor:default}',
+  '.lme-wish-note{margin:4px 0 0;font-size:14px}',
+  '.lme-wish-note a{color:inherit}',
   '.lme-wish-status:empty{display:none}',
   '.lme-wish-status[data-state="error"]{font-weight:600}',
   '.lme-wish-list{display:grid;gap:12px;margin:24px 0 0;padding:0;list-style:none}',

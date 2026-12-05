@@ -88,6 +88,16 @@ function GuestSheet({
       onClose()
     },
   })
+  // A guest can ask for their reply to go (privacy page, "For guests"). They stay on the list, as waiting.
+  const deleteReply = useMutation({
+    mutationFn: () => api(`/v1/events/${eventId}/replies/${guest?.reply?.id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['guests', eventId] })
+      toast('Their reply is deleted for good.')
+      onClose()
+    },
+    onError: (e) => setError(errorMessage(e)),
+  })
   function submit(e: FormEvent) {
     e.preventDefault()
     if (!form.name.trim()) return setError('Please add a name.')
@@ -164,6 +174,19 @@ function GuestSheet({
         <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={save.isPending}>
           Save guest
         </button>
+        {guest?.reply && (
+          <button
+            type="button"
+            className="btn btn-secondary btn-block"
+            onClick={() => {
+              if (confirm(`Delete ${guest.name ?? 'this guest'}’s reply for good? This can’t be undone.`))
+                deleteReply.mutate()
+            }}
+            disabled={deleteReply.isPending}
+          >
+            <Icon name="trash" /> Delete their reply
+          </button>
+        )}
         {guest?.id && (
           <button
             type="button"
@@ -263,6 +286,15 @@ export default function Guests() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['guests', id] })
       toast('Added to your list')
+    },
+    onError: (e) => toast(errorMessage(e), 'error'),
+  })
+
+  const dropReply = useMutation({
+    mutationFn: (reply: Reply) => api(`/v1/events/${id}/replies/${reply.id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['guests', id] })
+      toast('Deleted for good.')
     },
     onError: (e) => toast(errorMessage(e), 'error'),
   })
@@ -389,6 +421,18 @@ export default function Guests() {
                           ))}
                       </select>
                     )}
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      aria-label={`Delete ${r.name}’s reply`}
+                      onClick={() => {
+                        if (confirm(`Delete ${r.name}’s reply for good? This can’t be undone.`))
+                          dropReply.mutate(r)
+                      }}
+                      disabled={dropReply.isPending}
+                    >
+                      Delete
+                    </button>
                   </div>
                 )}
               </li>

@@ -78,6 +78,10 @@ describe('the guests’ album page', () => {
     expect(html).toContain('Find yourself and others')
     expect(html).toContain('/_al/evt_anurahul0001/f/fce_a000000000000001.webp')
     expect(html).toContain('Faces are matched only inside this album.')
+    // Guests are told face search is on, and how to be taken out of it (privacy page, "For guests").
+    expect(html).toContain('The family turned on face search for this album.')
+    expect(html).toContain('Rather not be in it? Ask the family to hide you')
+    expect(html).toContain('href="https://linksmyevent.com/privacy#guests"')
     const data = JSON.parse(html.match(/id="lme-album">(.*?)<\/script>/s)![1]!)
     expect(data.faces).toEqual([{ id: 'fce_a000000000000001', n: 4 }])
   })

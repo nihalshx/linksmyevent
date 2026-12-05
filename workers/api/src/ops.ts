@@ -4,6 +4,7 @@ import {
   backupDatabase,
   clearExportFile,
   createDb,
+  deleteOldSignIns,
   expiredExports,
   markExportFailed,
   pruneBackups,
@@ -65,6 +66,13 @@ export async function cleanExports(env: Env, now = new Date()): Promise<number> 
   }
   if (rows.length) console.log('exports_removed', rows.length)
   return rows.length
+}
+
+/** Sign-in records older than a year after they ended are deleted (privacy page). */
+export async function cleanSignIns(env: Env, now = new Date()): Promise<number> {
+  const removed = await deleteOldSignIns(createDb(env.DB), now)
+  if (removed) console.log('signins_removed', removed)
+  return removed
 }
 
 /**

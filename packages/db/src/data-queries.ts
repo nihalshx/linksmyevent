@@ -406,3 +406,16 @@ export async function photoExportKeys(db: DB, eventIds: string[]) {
     .all()
   return rows.flatMap((r) => exportFiles({ ...r, r2Key: r.r2Key! }))
 }
+
+/**
+ * Sign-in records (the device's internet address and browser) are kept for a year after they end, to keep
+ * accounts safe, then deleted (privacy page, 5 Dec 2026). Returns how many went.
+ */
+export async function deleteOldSignIns(db: DB, now = new Date()) {
+  const cutoff = new Date(now.getTime() - 365 * 86_400_000)
+  const rows = await db
+    .delete(schema.sessions)
+    .where(lt(schema.sessions.expiresAt, cutoff))
+    .returning({ id: schema.sessions.id })
+  return rows.length
+}

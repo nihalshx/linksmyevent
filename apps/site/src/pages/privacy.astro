@@ -1,4 +1,6 @@
 ---
+import BusinessDetails from '../components/legal/BusinessDetails.astro'
+import { grievance } from '../content/business'
 import { site } from '../content/site'
 import Legal from '../layouts/Legal.astro'
 
@@ -15,8 +17,15 @@ export const prerender = false
   <p>
     Linksmyevent helps you make a page for your celebration and collect replies from your guests. This page
     explains what information we hold, why, and what you can do about it. We follow India’s Digital Personal
-    Data Protection Act, 2023.
+    Data Protection Act, 2023 and its Rules of 2025, and the Information Technology Act, 2000 and its rules.
   </p>
+
+  <h2 id="who-we-are">Who we are</h2>
+  <p>
+    Linksmyevent ({site.brand.domain}) decides how the information on this page is used, and looks after it.
+    You can reach us here:
+  </p>
+  <BusinessDetails officer />
 
   <h2>What we collect</h2>
   <ul>
@@ -57,6 +66,10 @@ export const prerender = false
       form or write to us, so we can answer.
     </li>
     <li>
+      <strong>Signing in:</strong> when you sign in we note the internet address (IP) of your device and the
+      name of your browser, to keep your account safe and spot someone else using it.
+    </li>
+    <li>
       <strong>Basic technical data:</strong> to stop spam we keep a one-way scrambled version of the IP
       address that sent a reply or a wish, not the address itself. To show you how many people opened your
       page, we count each visit with where it came from (for example WhatsApp) and a scrambled code that
@@ -78,6 +91,39 @@ export const prerender = false
     <li>To keep the service safe, for example by blocking spam and taking down scam pages.</li>
   </ul>
   <p>We do not sell your data or your guests’ data, and we do not show ads.</p>
+  <p>
+    We use your information because you ask us to when you make an account, a page or a payment. You can take
+    that back at any time by deleting your account (below); what we did before stays lawful, and we keep only
+    what the law makes us keep.
+  </p>
+
+  <h2 id="guests">For guests</h2>
+  <p>
+    If you reply to an invitation or leave a wish on a page made with Linksmyevent, what you type goes to the
+    family who made the page and the helpers they chose. We keep it for them and use it for nothing else: no
+    ads, no selling, and no messages from us.
+  </p>
+  <ul>
+    <li>Your phone number is asked only if the family wants it, and is shown only to them.</li>
+    <li>
+      To change or delete your reply or your wish, ask the family: they can delete it for good in their
+      account. If you can’t reach them, write to us with the page’s link. We pass your request on and answer
+      you within 7 days.
+    </li>
+    <li>
+      If the family’s photo album has “Find yourself by face” turned on, the album says so where you pick a
+      face. To be taken out of it, ask the family: they can hide you in one tap, so nobody can find you by
+      face, or turn face search off, which deletes every face. If you can’t reach them, write to us with the
+      album’s link, the same way.
+    </li>
+  </ul>
+
+  <h2 id="children">Children</h2>
+  <p>
+    Accounts are for adults, 18 or older. A page about a child, such as a birthday or a naming ceremony, is
+    made by the child’s parent or guardian, who adds the child’s details as their parent. We never follow
+    children around the internet, never build profiles of them, and show no ads to anyone.
+  </p>
 
   <h2>Who can see your page</h2>
   <p>
@@ -102,6 +148,14 @@ export const prerender = false
     keeps how you paid under its own privacy policy.
   </p>
 
+  <h2 id="outside-india">Information kept outside India</h2>
+  <p>
+    Some of these companies keep information outside India: Cloudflare works around the world, Sentry keeps
+    its error reports in the European Union, Resend sends our emails from Japan, and Google sign-in works
+    around the world. Razorpay keeps payments in India. Indian law allows this, except to countries the
+    Government of India blocks; we use none of those.
+  </p>
+
   <h2>How long we keep it</h2>
   <p>
     We keep your page and replies while your account is open. On the Free plan, guests can open your page for
@@ -113,12 +167,23 @@ export const prerender = false
     backup except to bring the service back after a failure.
   </p>
   <p>
-    Receipts are the one thing kept longer: the law asks a business to keep its account books, so a receipt
-    for a payment stays for 8 years even after you delete your account. It is no longer linked to an account
-    or a page.
+    Two things are kept longer, because the law asks for them. Receipts stay for 8 years from the payment,
+    because Indian tax law asks a business to keep its accounts for up to 7 years after the end of the tax
+    year; after you delete your account a receipt is no longer linked to an account or a page. Sign-in records
+    (the internet address and browser above) stay for one year after the sign-in ends, to keep accounts safe,
+    and are then deleted.
   </p>
 
-  <h2>Your choices</h2>
+  <h2 id="your-rights">Your rights</h2>
+  <p>You can ask us, at any time and at no cost:</p>
+  <ul>
+    <li>for a summary of the information we hold about you, and who we shared it with;</li>
+    <li>to correct it, complete it or bring it up to date;</li>
+    <li>to delete it (we keep only what the law makes us keep, such as receipts);</li>
+    <li>to stop using it, by deleting your account;</li>
+    <li>to let someone you name use these rights for you if you die or can no longer act yourself.</li>
+  </ul>
+  <p>Most of this you can do yourself in your account:</p>
   <ul>
     <li>
       <strong>Download everything:</strong> in your account, open More → Your data and press “Prepare my
@@ -133,12 +198,23 @@ export const prerender = false
       receipts for anything you paid. A monthly plan is stopped first, so you are not charged again. Helpers
       on your pages lose them too.
     </li>
-    <li>Guests can ask the couple, or us, to remove their reply or their wish.</li>
+    <li>
+      Guests can ask the couple to delete their reply or their wish (see <a href="#guests">For guests</a>).
+    </li>
   </ul>
 
-  <h2>Contact and complaints</h2>
+  <h2 id="if-something-goes-wrong">If something goes wrong</h2>
   <p>
-    Write to <a href={`mailto:${site.brand.email}`}>{site.brand.email}</a>. We reply within 7 days. If you are
-    not happy with our answer, you can complain to the Data Protection Board of India.
+    If information we hold is ever seen or taken by someone who should not have it, we tell the people it
+    affects and the Data Protection Board of India without delay, with what happened, what it means for you
+    and what we are doing about it.
+  </p>
+
+  <h2 id="complaints">Questions and complaints</h2>
+  <p>
+    Write to our grievance officer at <a href={`mailto:${grievance.email}`}>{grievance.email}</a>
+    {grievance.name && <> ({grievance.name})</>}. We confirm we have your message within 24 hours and answer
+    within 7 days. If you are not happy with our answer, you can complain to the Data Protection Board of
+    India.
   </p>
 </Legal>

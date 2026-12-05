@@ -1,4 +1,5 @@
 ---
+import BusinessDetails from '../components/legal/BusinessDetails.astro'
 import { site } from '../content/site'
 import Legal from '../layouts/Legal.astro'
 
@@ -13,9 +14,9 @@ export const prerender = false
 ---
 
 <Legal
-  title="Refund policy | Linksmyevent"
-  description="When Linksmyevent gives your money back, how to ask, and how long it takes. Written in plain words."
-  heading="Refund policy"
+  title="Cancellation and refund policy | Linksmyevent"
+  description="How to cancel, when Linksmyevent gives your money back, how we deliver what you buy, and how long it all takes."
+  heading="Cancellation and refund policy"
   updated="5 December 2026"
 >
   <p>
@@ -23,18 +24,28 @@ export const prerender = false
     Pro) and “Built for you”. Payments are taken by Razorpay, a payment company.
   </p>
 
-  <h2>When you get what you paid for</h2>
+  <h2 id="delivery">Delivery (shipping)</h2>
   <p>
-    Everything we sell is online; nothing is posted to you. A plan starts the moment your payment goes
-    through, and your page shows it straight away. For “Built for you”, our team builds your page from the
-    details you send and emails you when it is ready to check, usually within 2 days.
+    Everything we sell is online; nothing is posted or shipped to you, and there is no delivery charge. A plan
+    starts the moment your payment goes through, and your page shows it straight away. For “Built for you”,
+    our team builds your page from the details you send and emails you when it is ready to check, usually
+    within 2 days.
   </p>
 
   <h2>When we give your money back</h2>
   <ul>
     <li>
       <strong>You were charged by mistake:</strong> charged twice, charged a wrong amount, or you paid and the
-      plan did not start. We refund it in full, whenever you tell us.
+      plan did not start. We refund it in full. Tell us within 6 months of paying: after that our payment
+      company can no longer send the money back to you.
+    </li>
+    <li>
+      <strong>It isn’t what we promised:</strong> a plan doesn’t give what the pricing page says, or “Built
+      for you” is not ready within 7 days of sending us your details. We refund it in full.
+    </li>
+    <li>
+      <strong>We close your account</strong> although you broke no rule: we refund the plan you paid for in
+      full.
     </li>
     <li>
       <strong>You changed your mind:</strong> write to us within 7 days of paying for a plan and we refund
@@ -54,18 +65,21 @@ export const prerender = false
     is deleted.
   </p>
 
-  <h2>Monthly plans</h2>
+  <h2 id="cancel">Cancelling</h2>
   <p>
     You can stop a monthly plan at any time in your account: open More, then Plan and billing, and press “Stop
     auto-renew”. You are not charged again, and the plan runs to the end of the month you already paid for.
-    Months already paid are not refunded after the 7 days above.
+    Months already paid are not refunded after the 7 days above. A yearly plan doesn’t renew by itself, so
+    there is nothing to cancel. “Built for you” can be cancelled with a full refund until our team starts
+    building your page.
   </p>
 
   <h2>How to ask</h2>
   <p>
     Write to <a href={`mailto:${site.brand.email}`}>{site.brand.email}</a> from the email address of your
     account, with the receipt number if you have it (it is on the receipt in More, then Plan and billing). A
-    real person replies within 2 working days.
+    real person replies within 2 working days, and when the refund is due we start it within 2 working days of
+    your message.
   </p>
 
   <h2>How the money comes back</h2>
@@ -79,4 +93,7 @@ export const prerender = false
     We never take money from guests and never put payment links on event pages, so there are no guest payments
     to refund.
   </p>
+
+  <h2 id="contact">Contact</h2>
+  <BusinessDetails />
 </Legal>

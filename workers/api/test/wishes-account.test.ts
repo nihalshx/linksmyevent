@@ -148,3 +148,28 @@ describe('who can change wishes', () => {
     expect((await snapshotOf(otherPageId))!.wishes ?? []).toEqual([])
   })
 })
+
+// A guest can ask for their wish to be removed (privacy page, "For guests"): the couple deletes it for good.
+describe('deleting a wish', () => {
+  it('takes it off the page and out of the list for good', async () => {
+    const lakshmi = (await list(couple)).wishes.find((w: { name: string }) => w.name === 'Lakshmi Aunty')
+    expect((await snapshotOf(pageId))!.wishes!.map((w) => w.name)).toContain('Lakshmi Aunty')
+    const res = await couple.del(`/v1/events/${pageId}/wishes/${lakshmi.id}`)
+    expect(res.status).toBe(200)
+    expect((await json(res)).counts).toEqual({ new: 0, shown: 0, hidden: 1 })
+    expect((await list(couple)).wishes.map((w: { name: string }) => w.name)).toEqual(['Ravi'])
+    expect((await snapshotOf(pageId))!.wishes).toEqual([])
+    const left = await api.d1.prepare("SELECT count(*) AS n FROM wishes WHERE name = 'Lakshmi Aunty'").first()
+    expect(left).toEqual({ n: 0 })
+  })
+
+  it('a viewer can’t delete, and another couple’s wish gives 404', async () => {
+    const [ravi] = (await list(couple)).wishes
+    expect((await viewer.del(`/v1/events/${pageId}/wishes/${ravi.id}`)).status).toBe(403)
+    const theirs = (await list(other, otherPageId)).wishes[0]
+    expect((await couple.del(`/v1/events/${pageId}/wishes/${theirs.id}`)).status).toBe(404)
+    expect((await couple.del(`/v1/events/${otherPageId}/wishes/${theirs.id}`)).status).toBe(404)
+    expect((await list(other, otherPageId)).wishes).toHaveLength(1)
+    expect((await list(couple)).wishes).toHaveLength(1)
+  })
+})

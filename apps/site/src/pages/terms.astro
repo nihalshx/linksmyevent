@@ -1,4 +1,6 @@
 ---
+import BusinessDetails from '../components/legal/BusinessDetails.astro'
+import { grievance } from '../content/business'
 import { site } from '../content/site'
 import Legal from '../layouts/Legal.astro'
 
@@ -17,11 +19,18 @@ export const prerender = false
     use the service. You must be 18 or older to make an account.
   </p>
 
+  <h2 id="who-we-are">Who we are</h2>
+  <BusinessDetails />
+
   <h2>Your page and your content</h2>
   <p>
     What you write and upload stays yours. You give us permission to store it and show it to the people you
     share your link with, only so we can run the service. Only upload photos and songs you have the right to
     share. The designs, their pictures and their code stay ours; you may use them for your own page.
+  </p>
+  <p>
+    If you think a page uses your photo, song or words without your permission, write to our grievance officer
+    (below) with the page’s link and what is yours. We look at it and take it down if it is.
   </p>
   <p>
     A link name belongs to the first page that takes it. When you change your page’s link, your old link keeps
@@ -30,17 +39,69 @@ export const prerender = false
     let them; you choose who they are.
   </p>
 
-  <h2>What isn’t allowed</h2>
+  <h2 id="not-allowed">What isn’t allowed</h2>
+  <p>Your page, your photos and everything you write on Linksmyevent must not:</p>
   <ul>
-    <li>Pages that ask for money, bank details, OTPs or KYC, or that pretend to be someone else.</li>
-    <li>Scams, lotteries, loans, crypto offers or anything illegal.</li>
-    <li>Hateful, violent or sexual content, or anything that harms children.</li>
-    <li>Collecting guests’ details for anything other than your celebration.</li>
+    <li>belong to someone else when you have no right to use it;</li>
+    <li>
+      be obscene or pornographic, invade someone’s privacy (including their body), or insult or harass anyone
+      because of their gender;
+    </li>
+    <li>harm a child in any way;</li>
+    <li>be hateful towards a religion, caste, race or group, or encourage violence;</li>
+    <li>copy someone else’s photo, song, design, brand or writing without their permission;</li>
+    <li>
+      deceive or mislead people, or spread something you know is false, including pictures or videos made or
+      changed to look real;
+    </li>
+    <li>pretend to be someone else;</li>
+    <li>
+      threaten India’s unity, safety, sovereignty or friendly relations with other countries, or public order;
+    </li>
+    <li>carry viruses or code that harms computers;</li>
+    <li>offer online games or betting that are not allowed in India, or advertise them;</li>
+    <li>break any law of India.</li>
   </ul>
   <p>
+    Also not allowed: pages that ask for money, bank details, OTPs or KYC; scams, lotteries, loans or crypto
+    offers; and collecting guests’ details for anything other than your celebration.
+  </p>
+  <p>
     Guests can report a page, and we check pages automatically for signs of scams when they are published. A
-    person on our team looks at every report before anything happens. If we take down your page, we email you
-    which rule it broke, and you can reply to ask us to look again.
+    person on our team looks at every report before anything happens. If a page breaks these rules we may take
+    it down, take away your access to it, or close your account. We email you which rule it broke, and you can
+    reply to ask us to look again.
+  </p>
+
+  <h2 id="complaints">Complaints and our grievance officer</h2>
+  <p>
+    Anyone, signed in or not, can complain about a page or about us to our grievance officer
+    {grievance.name && (
+      <>
+        {' '}
+        ({grievance.name}
+        {grievance.designation && <>, {grievance.designation}</>})
+      </>
+    )}{' '}
+    at
+    <a href={`mailto:${grievance.email}`}>{grievance.email}</a>. Tell us the page’s link and what is wrong.
+  </p>
+  <ul>
+    <li>We confirm we have your complaint within 24 hours and resolve it within 7 days.</li>
+    <li>
+      A photo that shows someone’s private parts or a sexual act, or that pretends to be someone (including a
+      changed or made-up picture), comes down within 2 hours of that person’s complaint.
+    </li>
+    <li>Other content that breaks the law comes down within 36 hours of a complaint about it.</li>
+    <li>An order from a court or the government is followed within 3 hours.</li>
+  </ul>
+  <p>
+    If you are not happy with our decision, you can appeal to the Grievance Appellate Committee within 30
+    days, at{' '}
+    <a href="https://gac.gov.in" rel="noopener">
+      gac.gov.in
+    </a>
+    .
   </p>
 
   <h2>Plans and payments</h2>
@@ -60,7 +121,7 @@ export const prerender = false
     a Pro photo album is kept for 90 days. We email you before a plan ends.
   </p>
   <p>
-    Refunds are explained in our <a href="/refunds">refund policy</a>.
+    Cancelling and refunds are explained in our <a href="/refunds">cancellation and refund policy</a>.
   </p>
 
   <h2>Our promises and their limits</h2>
@@ -73,11 +134,14 @@ export const prerender = false
   <h2>Ending your account</h2>
   <p>
     You can delete your account at any time from the app. We may close accounts that seriously or repeatedly
-    break these terms.
+    break these terms. If we close an account that broke no rule, we refund the plan you paid for in full.
   </p>
 
   <h2>Law</h2>
-  <p>These terms are governed by the laws of India.</p>
+  <p>
+    These terms are governed by the laws of India. Nothing here takes away your rights under the Consumer
+    Protection Act, 2019.
+  </p>
 
   <h2>Contact</h2>
   <p>

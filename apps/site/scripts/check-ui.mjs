@@ -859,8 +859,9 @@ check('try-it-live', async () => {
   await page.goto(BASE + '/', { waitUntil: 'load' })
   const demo = page.locator('#demo')
   const phone = demo.locator('.phone[role="img"]')
-  if ((await phone.getAttribute('aria-label').catch(() => null)) !== 'Céleste design')
-    fail('try-it-live', 'the phone does not start on Céleste')
+  // It starts on the first design in the list: the newest, Rosé Swan (5 Dec 2026).
+  if ((await phone.getAttribute('aria-label').catch(() => null)) !== 'Rosé Swan design')
+    fail('try-it-live', 'the phone does not start on Rosé Swan')
   await demo
     .locator('label', { hasText: 'Simple' })
     .click()

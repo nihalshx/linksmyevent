@@ -283,6 +283,34 @@ describe('guests and replies', () => {
     expect((await priya.del(`/v1/events/${event.id}/guests/${lakshmi}`)).status).toBe(200)
     expect((await priya.del(`/v1/events/${event.id}/guests/${lakshmi}`)).status).toBe(404)
   })
+
+  // A guest can ask for their reply to go (privacy page, "For guests"): the couple deletes it for good.
+  it('deletes a reply for good, on the list or new from the page', async () => {
+    const before = await json(await priya.get(`/v1/events/${event.id}/guests`))
+    const fatima = before.guests.find((g: { name: string }) => g.name === 'Fatima')
+    expect(before.fromPage.map((r: { name: string }) => r.name)).toEqual(['Lakshmi'])
+
+    expect((await priya.del(`/v1/events/${event.id}/replies/${fatima.reply.id}`)).status).toBe(200)
+    expect((await priya.del(`/v1/events/${event.id}/replies/${before.fromPage[0].id}`)).status).toBe(200)
+    const after = await json(await priya.get(`/v1/events/${event.id}/guests`))
+    expect(after.fromPage).toEqual([])
+    expect(after.guests.find((g: { name: string }) => g.name === 'Fatima')).toMatchObject({
+      status: 'waiting',
+      reply: null,
+    })
+    expect(after.summary).toMatchObject({ coming: 0, notComing: 0 })
+    const left = await api.d1
+      .prepare('SELECT count(*) AS n FROM rsvps WHERE event_id = ?')
+      .bind(event.id)
+      .first()
+    expect(left).toEqual({ n: 0 })
+    const answers = await api.d1
+      .prepare('SELECT count(*) AS n FROM rsvp_function_answers WHERE rsvp_id IN (?, ?)')
+      .bind(fatima.reply.id, before.fromPage[0].id)
+      .first()
+    expect(answers).toEqual({ n: 0 })
+    expect((await priya.del(`/v1/events/${event.id}/replies/${fatima.reply.id}`)).status).toBe(404)
+  })
 })
 
 describe('photos', () => {

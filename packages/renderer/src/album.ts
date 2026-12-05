@@ -279,7 +279,7 @@ export function renderAlbumPage({
   const sheets = [
     faces.length
       ? `<dialog class="al-sheet" id="al-faces" aria-labelledby="al-faces-t">${sheetHead('al-faces-t', 'Find yourself and others')}` +
-        '<p class="al-muted" style="margin:4px 0 0;font-size:14px">Tap one or more faces. Faces are matched only inside this album.</p>' +
+        '<p class="al-muted" style="margin:4px 0 0;font-size:14px">Tap one or more faces. The family turned on face search for this album. Faces are matched only inside this album. Rather not be in it? Ask the family to hide you (<a href="https://linksmyevent.com/privacy#guests" style="color:inherit">how it works</a>).</p>' +
         `<div class="al-faces" role="group" aria-label="People">${faces
           .map(
             (f, i) =>

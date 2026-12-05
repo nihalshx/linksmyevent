@@ -419,6 +419,14 @@ export async function importGuests(
   return result
 }
 
+/** Delete one reply for good, with its answers per function (a guest asked for it to go). */
+export async function deleteReply(db: DB, eventId: string, replyId: string) {
+  const res = await db
+    .delete(schema.rsvps)
+    .where(and(eq(schema.rsvps.id, replyId), eq(schema.rsvps.eventId, eventId)))
+    .returning({ id: schema.rsvps.id })
+  return res.length > 0
+}
 /** "New from the page": attach a reply to an existing guest, or make a new guest from it. */
 export async function linkReply(db: DB, eventId: string, replyId: string, guestId?: string) {
   const reply = await db

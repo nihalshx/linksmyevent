@@ -47,6 +47,16 @@ export async function setWishStatus(db: DB, eventId: string, wishId: string, sta
   return Boolean(row)
 }
 
+/** Delete one wish for good (a guest asked for it to go). False if it isn't on this page. */
+export async function deleteWish(db: DB, eventId: string, wishId: string) {
+  const row = await db
+    .delete(schema.wishes)
+    .where(and(eq(schema.wishes.id, wishId), eq(schema.wishes.eventId, eventId)))
+    .returning({ id: schema.wishes.id })
+    .get()
+  return Boolean(row)
+}
+
 /** The wishes the page shows, newest first. */
 export async function shownWishes(db: DB, eventId: string, limit = 60) {
   return db

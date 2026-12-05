@@ -35,6 +35,9 @@ describe('the wishes block', () => {
     expect(html).toMatch(/<label[^>]*>Your name<\/label>/)
     expect(html).toMatch(/<label[^>]*>Your wish<\/label>/)
     expect(html).toContain('Send my wish')
+    expect(html).toMatch(
+      /<p class="lme-wish-note">Your name and wish go only to Priya and Rahul\. <a href="https:\/\/linksmyevent\.com\/privacy#guests">Privacy<\/a><\/p>\s*<button type="submit">Send my wish/,
+    )
     expect(html).toContain('&lt;b&gt;Bless you&lt;/b&gt; 🎉')
     expect(html).not.toContain('<b>Bless you</b>')
     expect(html.indexOf('Lakshmi Aunty')).toBeLessThan(html.indexOf('Ravi'))

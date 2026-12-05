@@ -1,6 +1,7 @@
 ---
 import { env } from 'cloudflare:workers'
 import Icon from '../components/Icon.astro'
+import BusinessDetails from '../components/legal/BusinessDetails.astro'
 import { site } from '../content/site'
 import Base from '../layouts/Base.astro'
 import { organization } from '../lib/schema-org'
@@ -148,6 +149,14 @@ const options = [
         <p class="direct">
           Or write to <a href={`mailto:${site.brand.email}`}>{site.brand.email}</a>
         </p>
+        <h2 class="ways-title biz-title" id="business">
+          Who we are
+        </h2>
+        <BusinessDetails officer />
+        <p class="direct">
+          Complaints: we confirm we have yours within 24 hours and resolve it within 7 days.
+          <a href="/terms#complaints">How complaints work</a>
+        </p>
       </div>
     </div>
   </section>
@@ -274,6 +283,9 @@ const options = [
     font-size: var(--fs-xl);
     font-weight: 500;
     letter-spacing: -0.04em;
+  }
+  .biz-title {
+    margin-top: 40px;
   }
   .field {
     display: grid;

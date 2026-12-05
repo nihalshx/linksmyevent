@@ -8,6 +8,7 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { businessFactNotes } from './business-facts.mjs'
 import { razorpayKeyProblems, razorpayPlanNotes } from './razorpay-keys.mjs'
 
 const target = process.argv[2]
@@ -118,6 +119,14 @@ function envVars(lines) {
   )
   problems.push(...plans.problems.map((p) => `workers/api: ${p}`))
   warnings.push(...plans.warnings.map((w) => `workers/api: ${w}`))
+}
+
+// Who runs the business: the law asks for it on the website before we take payments.
+{
+  const facts = JSON.parse(readFileSync(join(root, 'apps/site/src/content/business.json'), 'utf8'))
+  const notes = businessFactNotes(target, facts)
+  problems.push(...notes.problems)
+  warnings.push(...notes.warnings)
 }
 
 if (process.env.CLOUDFLARE_API_TOKEN) {

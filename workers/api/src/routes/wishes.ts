@@ -2,6 +2,7 @@ import { WishInputSchema, friendlyIssues, wishesOn } from '@linksmyevent/content
 import {
   addWish,
   createDb,
+  deleteWish,
   getEventForUser,
   listWishes,
   roleAtLeast,
@@ -119,6 +120,21 @@ export function registerWishRoutes(app: Hono<AppEnv>) {
     if (!parsed.success) return apiError(c, 400, 'invalid', 'Choose Show it or Hide.')
     const eventId = row.event.id
     if (!(await setWishStatus(db, eventId, c.req.param('wishId'), parsed.data.status)))
+      return apiError(c, 404, 'not_found', 'That wish isn’t on this page.')
+    const wishes = await snapshotWishes(db, eventId)
+    await liveSnapshotPatch(c.env, eventId, (snap) => ({ ...snap, wishes }))
+    return c.json({ ok: true, counts: await wishCounts(db, eventId) })
+  })
+
+  // Delete a wish for good, e.g. when a guest asks for theirs to go (privacy page, "For guests").
+  app.delete('/v1/events/:id/wishes/:wishId', async (c) => {
+    const db = createDb(c.env.DB)
+    const row = await getEventForUser(db, c.req.param('id'), c.get('user').id, 'viewer')
+    if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
+    if (!roleAtLeast(row.role, 'editor'))
+      return apiError(c, 403, 'forbidden', 'You can see the wishes, but only the couple can delete one.')
+    const eventId = row.event.id
+    if (!(await deleteWish(db, eventId, c.req.param('wishId'))))
       return apiError(c, 404, 'not_found', 'That wish isn’t on this page.')
     const wishes = await snapshotWishes(db, eventId)
     await liveSnapshotPatch(c.env, eventId, (snap) => ({ ...snap, wishes }))

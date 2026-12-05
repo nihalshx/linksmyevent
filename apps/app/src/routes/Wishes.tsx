@@ -64,6 +64,25 @@ export default function Wishes() {
     }
   }
 
+  // A guest can ask for their wish to go (privacy page, "For guests"): deleted for good, page included.
+  async function remove(w: Wish) {
+    if (!confirm(`Delete ${w.name}’s wish for good? This can’t be undone.`)) return
+    setBusy(w.id)
+    try {
+      const res = await api<{ counts: WishesResponse['counts'] }>(`/v1/events/${e.id}/wishes/${w.id}`, {
+        method: 'DELETE',
+      })
+      qc.setQueryData<WishesResponse>(['wishes', e.id], (old) =>
+        old ? { counts: res.counts, wishes: old.wishes.filter((x) => x.id !== w.id) } : old,
+      )
+      toast('Deleted for good.')
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+    } finally {
+      setBusy(null)
+    }
+  }
+
   async function setOn(on: boolean) {
     try {
       await save({ wishes: on })
@@ -129,6 +148,14 @@ export default function Wishes() {
                       Hide
                     </button>
                   )}
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    disabled={busy === w.id}
+                    onClick={() => void remove(w)}
+                  >
+                    Delete
+                  </button>
                 </div>
               )}
             </li>

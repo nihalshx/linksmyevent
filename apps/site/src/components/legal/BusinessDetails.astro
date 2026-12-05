@@ -1,0 +1,91 @@
+---
+/**
+ * Who runs Linksmyevent and how to reach us: the details Indian law asks every online seller to show
+ * (src/content/business.ts). Lines the owner hasn't filled in yet are left off.
+ */
+import { business, grievance } from '../../content/business'
+import { site } from '../../content/site'
+
+interface Props {
+  /** Also show the grievance officer (privacy, terms, contact). */
+  officer?: boolean
+}
+const { officer = false } = Astro.props
+const tel = (n: string) => `tel:${n.replace(/[^\d+]/g, '')}`
+---
+
+<dl class="biz">
+  <div>
+    <dt>Run by</dt>
+    <dd>{business.legalName || site.brand.name}</dd>
+  </div>
+  {business.address && (
+    <div>
+      <dt>Address</dt>
+      <dd>{business.address}</dd>
+    </div>
+  )}
+  <div>
+    <dt>Email</dt>
+    <dd>
+      <a href={`mailto:${site.brand.email}`}>{site.brand.email}</a>
+    </dd>
+  </div>
+  {business.phone && (
+    <div>
+      <dt>Phone</dt>
+      <dd>
+        <a href={tel(business.phone)}>{business.phone}</a>
+      </dd>
+    </div>
+  )}
+  {officer && (
+    <div>
+      <dt>Grievance officer</dt>
+      <dd>
+        {grievance.name && (
+          <>
+            {grievance.name}
+            {grievance.designation && <>, {grievance.designation}</>}
+            <br />
+          </>
+        )}
+        <a href={`mailto:${grievance.email}`}>{grievance.email}</a>
+        {grievance.phone && (
+          <>
+            {' '}
+            · <a href={tel(grievance.phone)}>{grievance.phone}</a>
+          </>
+        )}
+      </dd>
+    </div>
+  )}
+</dl>
+
+<style>
+  .biz {
+    margin: 16px 0 0;
+    padding: 18px 20px;
+    border-radius: var(--radius-card);
+    background: var(--surface, #fbf8f5);
+    border: 1px solid var(--line, #f0e6df);
+    display: grid;
+    gap: 12px;
+  }
+  .biz div {
+    display: grid;
+    grid-template-columns: minmax(7.5em, auto) 1fr;
+    gap: 4px 16px;
+  }
+  .biz dt {
+    font-weight: 600;
+  }
+  .biz dd {
+    margin: 0;
+  }
+  @media (max-width: 480px) {
+    .biz div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

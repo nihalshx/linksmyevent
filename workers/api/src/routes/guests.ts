@@ -3,6 +3,7 @@ import {
   addGuest,
   createDb,
   deleteGuest,
+  deleteReply,
   getEventForUser,
   guestsWithReplies,
   importGuests,
@@ -182,6 +183,14 @@ export function registerGuestRoutes(app: Hono<AppEnv>) {
     return linked
       ? c.json({ guestId: linked })
       : apiError(c, 404, 'not_found', 'That reply or guest is not on this page.')
+  })
+
+  // Delete a reply for good, e.g. when a guest asks for theirs to go (privacy page, "For guests").
+  app.delete('/v1/events/:id/replies/:replyId', async (c) => {
+    const { db, row } = await load(c, 'editor')
+    if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
+    const ok = await deleteReply(db, row.event.id, c.req.param('replyId'))
+    return ok ? c.json({ ok: true }) : apiError(c, 404, 'not_found', 'That reply is not on this page.')
   })
 
   // One-tap reminders open WhatsApp on the couple's phone; we only note that it was sent.

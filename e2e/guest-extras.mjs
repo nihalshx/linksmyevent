@@ -99,6 +99,21 @@ try {
   if (await after.locator('form[data-rsvp]').count()) fail('the thank-you page still has the reply form')
   await shot(after, 'thank-you')
   step('the page is a thank-you page with the wish')
+
+  // ---- the guest asks for their wish to go: the couple deletes it ----
+  await couple.goto(`${APP}/more`)
+  await couple.getByRole('link', { name: /Wishes/ }).click()
+  await couple.getByRole('heading', { name: 'Wishes', level: 1 }).waitFor()
+  await couple.getByRole('button', { name: /Shown/ }).click()
+  couple.once('dialog', (d) => d.accept())
+  await couple.getByRole('button', { name: 'Delete' }).click()
+  await couple.getByText('Deleted for good.').waitFor({ timeout: 10_000 })
+  const gone = await browser.newPage(PHONE)
+  await gone.goto(pageUrl)
+  await gone.getByRole('heading', { name: 'Thank you for celebrating with us' }).waitFor({ timeout: 10_000 })
+  if (await gone.getByText('Wishing you a lifetime of laughter!').count())
+    fail('the deleted wish is still on the page')
+  step('the couple deleted the wish; the page no longer shows it')
 } catch (e) {
   fail(e instanceof Error ? e.message : String(e))
   await shot(couple, 'extras-failure').catch(() => {})

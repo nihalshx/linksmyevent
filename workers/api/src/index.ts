@@ -7,7 +7,7 @@ import { handleExportBatch, type ExportMessage } from './data/export'
 import { sendWithResend } from './email'
 import type { Env } from './env'
 import { syncFreePages } from './free/days'
-import { cleanExports, nightlyBackup } from './ops'
+import { cleanExports, cleanSignIns, nightlyBackup } from './ops'
 import { sendReplySummaries } from './replies/summary'
 import { jobsDue } from './schedule'
 
@@ -21,7 +21,7 @@ export default Sentry.withSentry((env: Env) => workerSentryOptions(env, 'api'), 
     const due = jobsDue(controller.scheduledTime)
     const jobs: Promise<unknown>[] = []
     if (due.includes('domains')) jobs.push(checkPendingDomains(env, { fetch, sendEmail: sendWithResend }))
-    if (due.includes('backup')) jobs.push(nightlyBackup(env), cleanExports(env))
+    if (due.includes('backup')) jobs.push(nightlyBackup(env), cleanExports(env), cleanSignIns(env))
     // The reply summaries, and Free's 30 days (end dates on live pages, the 5-day and 1-day emails).
     if (due.includes('summary'))
       jobs.push(

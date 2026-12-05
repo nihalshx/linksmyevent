@@ -44,6 +44,7 @@ export function wishesHtml(content: EventContent, runtime: RenderRuntime) {
     '<label for="lme-wish-message">Your wish</label>',
     '<textarea id="lme-wish-message" name="message" required maxlength="300" rows="4"></textarea>',
     '<div data-turnstile></div>',
+    `<p class="lme-wish-note">Your name and wish go only to ${escapeHtml(coupleNames(content))}. <a href="https://linksmyevent.com/privacy#guests">Privacy</a></p>`,
     '<button type="submit">Send my wish</button>',
     '<p class="lme-wish-status" data-wish-status role="status" aria-live="polite"></p>',
     '</form>',
