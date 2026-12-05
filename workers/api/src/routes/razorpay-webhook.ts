@@ -1,7 +1,7 @@
 import { claimWebhook, createDb, getPaymentByOrder, webhookDone, type DB } from '@linksmyevent/db'
 import type { Hono } from 'hono'
 import type { AppEnv } from '../app'
-import { validWebhook } from '../billing/razorpay'
+import { razorpayKeys, validWebhook } from '../billing/razorpay'
 import { settle, type SettleDeps } from '../billing/settle'
 import type { Env } from '../env'
 import { apiError, errorLabel } from '../errors'
@@ -64,7 +64,7 @@ export function registerRazorpayWebhook(
   app.post(WEBHOOK_PATH, async (c) => {
     const raw = await c.req.text()
     const signature = c.req.header('x-razorpay-signature')
-    const secret = c.env.RAZORPAY_WEBHOOK_SECRET ?? ''
+    const secret = razorpayKeys(c.env).webhookSecret ?? ''
     if (!(await validWebhook(raw, signature, secret)))
       return apiError(c, 400, 'bad_signature', 'This request is not signed by Razorpay.')
 

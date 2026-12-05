@@ -10,6 +10,8 @@ import {
   getSubscription,
   getSubscriptionByRazorpayId,
   markPaid,
+  revertPaid,
+  setInvoice,
   nextInvoiceNumber,
   releaseCoupon,
   schema,
@@ -90,11 +92,13 @@ describe('payments', () => {
   it('are marked paid once: true for the call that changed it, false after', async () => {
     const p = (await getPaymentByOrder(db, 'order_1'))!
     const paidAt = new Date('2026-12-04T10:00:00Z')
-    const paid = { razorpayPaymentId: 'pay_1', paidAt, invoiceNumber: 'LME/2026-27/000777' }
-    expect(await markPaid(db, p.id, { ...paid, invoice: invoice(paid.invoiceNumber) })).toBe(true)
-    expect(
-      await markPaid(db, p.id, { ...paid, invoiceNumber: 'LME/2026-27/000778', invoice: invoice('x') }),
-    ).toBe(false)
+    const paid = { razorpayPaymentId: 'pay_1', paidAt }
+    expect(await markPaid(db, p.id, paid)).toBe(true)
+    expect(await markPaid(db, p.id, paid)).toBe(false)
+    await setInvoice(db, p.id, {
+      invoiceNumber: 'LME/2026-27/000777',
+      invoice: invoice('LME/2026-27/000777'),
+    })
     const after = (await getPaymentByRazorpayPayment(db, 'pay_1'))!
     expect(after.status).toBe('paid')
     expect(after.invoiceNumber).toBe('LME/2026-27/000777')
@@ -113,15 +117,17 @@ describe('payments', () => {
       listPaise: 400000,
       razorpayOrderId: 'order_2',
     })
-    expect(
-      await markPaid(db, other.id, {
-        razorpayPaymentId: 'pay_1',
-        paidAt: new Date(),
-        invoiceNumber: 'LME/2026-27/000779',
-        invoice: invoice('LME/2026-27/000779'),
-      }),
-    ).toBe(false)
+    expect(await markPaid(db, other.id, { razorpayPaymentId: 'pay_1', paidAt: new Date() })).toBe(false)
     expect((await getPayment(db, other.id))?.status).toBe('created')
+  })
+
+  it('put back to waiting, a payment keeps its receipt number for the next try, not its receipt', async () => {
+    const p = (await getPaymentByOrder(db, 'order_1'))!
+    await revertPaid(db, p.id)
+    const back = (await getPayment(db, p.id))!
+    expect(back).toMatchObject({ status: 'created', razorpayPaymentId: null, invoice: null })
+    expect(back.invoiceNumber).toBe('LME/2026-27/000777')
+    expect(await markPaid(db, p.id, { razorpayPaymentId: 'pay_1', paidAt: new Date() })).toBe(true)
   })
 })
 

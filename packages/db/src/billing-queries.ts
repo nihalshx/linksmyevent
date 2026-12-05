@@ -108,11 +108,14 @@ export async function setPaymentRazorpayIds(
  * Marks a payment paid. True only for the call that changed it: a second call, or a Razorpay payment that
  * already paid another of our payments, gets false and changes nothing. A payment we gave up waiting for
  * (`failed`, after 3 days) can still be paid: the money came, so the couple gets what they paid for.
+ *
+ * The receipt is written after, with `setInvoice`, by the call that got true: Razorpay sends two messages
+ * for every payment at the same moment, and a receipt number taken by the losing call would leave a gap.
  */
 export async function markPaid(
   db: DB,
   id: string,
-  paid: { razorpayPaymentId: string; paidAt: Date; invoiceNumber: string; invoice: InvoiceCopy },
+  paid: { razorpayPaymentId: string; paidAt: Date },
 ): Promise<boolean> {
   try {
     const res = await db
@@ -127,6 +130,15 @@ export async function markPaid(
     // The unique index on Razorpay's payment id: that payment is already ours, on another row.
     return false
   }
+}
+
+/** The receipt of a paid payment: its number and the copy the receipt page shows. */
+export async function setInvoice(
+  db: DB,
+  id: string,
+  receipt: { invoiceNumber: string; invoice: InvoiceCopy },
+): Promise<void> {
+  await db.update(schema.billingPayments).set(receipt).where(eq(schema.billingPayments.id, id))
 }
 
 export async function setPaymentStatus(
@@ -159,11 +171,14 @@ export async function noteRazorpayPayment(db: DB, id: string, razorpayPaymentId:
   }
 }
 
-/** A paid payment whose plan could not be started goes back to waiting, so the next try does all of it. */
+/**
+ * A paid payment whose plan could not be started goes back to waiting, so the next try does all of it. It
+ * keeps its receipt number for that try, so no number is skipped; the receipt itself waits until then.
+ */
 export async function revertPaid(db: DB, id: string): Promise<void> {
   await db
     .update(schema.billingPayments)
-    .set({ status: 'created', razorpayPaymentId: null, paidAt: null, invoiceNumber: null, invoice: null })
+    .set({ status: 'created', razorpayPaymentId: null, paidAt: null, invoice: null })
     .where(and(eq(schema.billingPayments.id, id), eq(schema.billingPayments.status, 'paid')))
 }
 

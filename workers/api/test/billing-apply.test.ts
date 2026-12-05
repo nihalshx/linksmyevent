@@ -158,6 +158,20 @@ describe('two answers at the same moment', () => {
     expect(rows[0]!.invoiceNumber).toMatch(/^LME\/2026-27\/\d{6}$/)
     expect(sent.length - before).toBe(1)
   })
+
+  // Razorpay sends "payment captured" and "order paid" together for every payment (seen on staging,
+  // 5 Dec 2026): receipt numbers must still run on with no gaps.
+  it('the answer that finds it done uses up no receipt number', async () => {
+    const other = await api.signIn('ravi@example.com')
+    await makePage(other, 'Ravi')
+    const w = await workspaceOf(api, 'ravi@example.com')
+    const first = await created({ workspaceId: w.id, userId: w.userId })
+    await Promise.all([apply(first, 'pay_gap1'), apply(first, 'pay_gap1'), apply(first, 'pay_gap1')])
+    const second = await created({ workspaceId: w.id, userId: w.userId, plan: 'pro', amountPaise: 500000 })
+    expect(await apply(second, 'pay_gap2')).toBe('applied')
+    const number = async (id: string) => Number((await getPayment(api.db, id))!.invoiceNumber!.slice(-6))
+    expect(await number(second.id)).toBe((await number(first.id)) + 1)
+  })
 })
 
 describe('Built for you', () => {

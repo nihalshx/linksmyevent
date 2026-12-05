@@ -36,16 +36,32 @@ export class RazorpayError extends Error {
 const BASE = 'https://api.razorpay.com/v1'
 const TIMEOUT_MS = 10_000
 
+/** A key as it was meant: without a space or line break pasted around it. Empty counts as not set. */
+const cleanKey = (value: string | undefined) => value?.trim() || undefined
+
+/**
+ * The three Razorpay keys. Keys pasted into the dashboard can carry a line break: Razorpay's login ignores
+ * it, but our signature checks would fail on every payment, so it is dropped here, for every reader.
+ */
+export function razorpayKeys(
+  env: Pick<Env, 'RAZORPAY_KEY_ID' | 'RAZORPAY_KEY_SECRET' | 'RAZORPAY_WEBHOOK_SECRET'>,
+) {
+  return {
+    keyId: cleanKey(env.RAZORPAY_KEY_ID),
+    keySecret: cleanKey(env.RAZORPAY_KEY_SECRET),
+    webhookSecret: cleanKey(env.RAZORPAY_WEBHOOK_SECRET),
+  }
+}
+
 /** Test keys never run in production, and live keys run nowhere else. */
 export function keysFit(env: Pick<Env, 'ENVIRONMENT' | 'RAZORPAY_KEY_ID'>): boolean {
-  const live = env.RAZORPAY_KEY_ID?.startsWith('rzp_live_') ?? false
+  const live = cleanKey(env.RAZORPAY_KEY_ID)?.startsWith('rzp_live_') ?? false
   return env.ENVIRONMENT === 'production' ? live : !live
 }
 
 /** The client, or null when the keys are missing or are the wrong kind for this environment. */
 export function razorpayFor(env: Env, fetchImpl: typeof fetch): Razorpay | null {
-  const keyId = env.RAZORPAY_KEY_ID
-  const keySecret = env.RAZORPAY_KEY_SECRET
+  const { keyId, keySecret } = razorpayKeys(env)
   if (!keyId || !keySecret || !keysFit(env)) return null
   const auth = `Basic ${btoa(`${keyId}:${keySecret}`)}`
   // Razorpay itself, always, except on a developer's machine, where the e2e's pretend Razorpay may stand in.

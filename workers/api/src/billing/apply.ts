@@ -14,6 +14,7 @@ import {
   planPages,
   revertPaid,
   setBuildPaid,
+  setInvoice,
   setDomainPaused,
   setEventStatus,
   setOfflineByPlan,
@@ -111,27 +112,26 @@ export async function applyPayment(
     await noteRazorpayPayment(db, payment.id, input.razorpayPaymentId)
     return 'amount_mismatch'
   }
-  const buyer = payment.userId ? await getUser(db, payment.userId) : undefined
-  const number = await nextInvoiceNumber(db, now)
-  const invoice: Invoice = {
-    number,
-    date: now.toISOString(),
-    buyerName: buyer?.name ?? '',
-    buyerEmail: buyer?.email ?? '',
-    line: paymentLine(payment),
-    amountPaise: payment.amountPaise,
-    seller: sellerOf(env),
-  }
-  // Only one caller gets past here for a payment, however many arrive together.
-  const mine = await markPaid(db, payment.id, {
-    razorpayPaymentId: input.razorpayPaymentId,
-    paidAt: now,
-    invoiceNumber: number,
-    invoice,
-  })
+  // Only one caller gets past here for a payment, however many arrive together. The receipt number is taken
+  // after, so a caller that finds it already paid never uses one up.
+  const mine = await markPaid(db, payment.id, { razorpayPaymentId: input.razorpayPaymentId, paidAt: now })
   if (!mine) return 'already'
 
+  const buyer = payment.userId ? await getUser(db, payment.userId) : undefined
+  let invoice: Invoice
   try {
+    // A payment put back to waiting by a failed try keeps its number, so none is skipped.
+    const number = payment.invoiceNumber ?? (await nextInvoiceNumber(db, now))
+    invoice = {
+      number,
+      date: now.toISOString(),
+      buyerName: buyer?.name ?? '',
+      buyerEmail: buyer?.email ?? '',
+      line: paymentLine(payment),
+      amountPaise: payment.amountPaise,
+      seller: sellerOf(env),
+    }
+    await setInvoice(db, payment.id, { invoiceNumber: number, invoice })
     if (payment.kind === 'build') {
       if (payment.buildRequestId) await setBuildPaid(db, payment.buildRequestId, now)
     } else if (payment.workspaceId && payment.plan && payment.period) {
@@ -163,7 +163,7 @@ export async function applyPayment(
         receiptEmail(buyer.email, {
           line: invoice.line,
           amount: rupees(invoice.amountPaise),
-          number,
+          number: invoice.number,
           url: `${accountLink(env, '/more/plan')}?receipt=${payment.id}`,
         }),
       )

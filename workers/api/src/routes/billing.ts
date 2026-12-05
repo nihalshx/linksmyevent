@@ -44,6 +44,7 @@ import { dayWords, invoicePage } from '../billing/invoice'
 import {
   RazorpayError,
   razorpayFor,
+  razorpayKeys,
   validOrderSignature,
   validSubscriptionSignature,
   type Razorpay,
@@ -448,7 +449,7 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
     if (!payment || payment.userId !== user.id || !payment.workspaceId)
       return apiError(c, 404, 'not_found', 'We could not find that payment.')
     if ((await getRole(db, payment.workspaceId, user.id)) !== 'owner') return ownerOnly(c)
-    const secret = c.env.RAZORPAY_KEY_SECRET
+    const secret = razorpayKeys(c.env).keySecret
     const razorpay = razorpayFor(c.env, deps.fetch)
     if (!secret || !razorpay) return notReady(c)
     return payment.razorpaySubscriptionId
