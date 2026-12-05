@@ -1,4 +1,5 @@
-import type { BillingView, PaidPlan, Period } from './billing'
+import { rupees } from '@linksmyevent/content'
+import type { BillingView, PaidPlan, Period, Quote } from './billing'
 import { dayWords } from './pay'
 
 const DAY_MS = 86_400_000
@@ -59,4 +60,24 @@ export function cardAction(
     }
   }
   return { kind: 'pay', label: `Choose ${NAME[card]}` }
+}
+
+/**
+ * The line under Pro's price when the unused days of a paid Plus year come off. It names every step (the offer
+ * or code first, then the days), so the struck price, the steps and the price add up.
+ */
+export function creditLine(
+  quote: Pick<Quote, 'listPaise' | 'payPaise' | 'offPaise' | 'creditPaise' | 'from'>,
+): string | null {
+  if (quote.creditPaise <= 0) return null
+  const before =
+    quote.offPaise > 0
+      ? `${quote.from === 'coupon' ? 'With your code' : 'With the offer'}, a year of Pro is ${rupees(quote.listPaise - quote.offPaise)}. `
+      : ''
+  return (
+    before +
+    (quote.payPaise <= 0
+      ? 'The days of Plus you have not used cover all of it, so Pro starts today with nothing to pay.'
+      : `${rupees(quote.creditPaise)} comes off for the days of Plus you have not used.`)
+  )
 }

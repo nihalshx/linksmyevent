@@ -116,7 +116,8 @@ export async function setPaymentRazorpayIds(
 export async function markPaid(
   db: DB,
   id: string,
-  paid: { razorpayPaymentId: string; paidAt: Date },
+  /** No Razorpay payment when there was nothing to pay (the unused days of Plus covered Pro). */
+  paid: { razorpayPaymentId: string | null; paidAt: Date },
 ): Promise<boolean> {
   try {
     const res = await db

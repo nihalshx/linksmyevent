@@ -87,7 +87,8 @@ export function bestDiscount(input: {
 
 /**
  * Going up to a dearer plan in the middle of a paid year: the unused days of the old year, as whole rupees off
- * the new price. The new plan never costs less than ₹1.
+ * the new price, and never more than all of it. When an offer brings the new plan below what is left of the
+ * old one, going up costs nothing (no payment window); the leftover is not paid back.
  */
 export function upgradeCredit(
   paidPaise: number,
@@ -101,7 +102,7 @@ export function upgradeCredit(
   const left = end - Math.max(now.getTime(), start)
   if (!(end > start) || left <= 0) return 0
   const credit = Math.floor((paidPaise * left) / (end - start) / 100) * 100
-  return Math.max(0, Math.min(credit, newPricePaise - MIN_PAY_PAISE))
+  return Math.max(0, Math.min(credit, newPricePaise))
 }
 
 /** Paise as the couple reads it: ₹4,000, or ₹334.50 when there are paise. */

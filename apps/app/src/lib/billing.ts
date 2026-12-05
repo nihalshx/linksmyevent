@@ -47,6 +47,13 @@ export interface Quote {
   couponError?: { code: string; message: string }
 }
 
+/** Nothing to pay (the unused days of Plus cover Pro): the server has already started the plan. */
+export interface CheckoutDone {
+  paymentId: string
+  amountPaise: 0
+  plan: PaidPlan
+}
+
 export interface CheckoutStart {
   paymentId: string
   keyId: string

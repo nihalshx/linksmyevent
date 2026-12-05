@@ -2,7 +2,15 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { AuditEntry } from '../src/lib/types'
-import { actionLabel, AUDIT_FILTERS, auditTarget, badgeDay, firstName, nameOrEmail } from '../src/lib/words'
+import {
+  actionLabel,
+  AUDIT_FILTERS,
+  auditTarget,
+  badgeDay,
+  firstName,
+  nameOrEmail,
+  paymentNote,
+} from '../src/lib/words'
 
 /** Every `audit(c, 'action', 'targetType', …)` the API writes, plus the few it builds from a variable. */
 function apiAuditCalls() {
@@ -109,6 +117,17 @@ describe('names and dates on admin screens', () => {
     expect(nameOrEmail({ name: '', email: 'n@example.com' })).toBe('n@example.com')
     expect(nameOrEmail({ name: '  ', email: 'n@example.com' })).toBe('n@example.com')
     expect(nameOrEmail({ name: null, email: 'n@example.com' })).toBe('n@example.com')
+  })
+
+  // The numbers under an amount add up: an upgrade names the offer too (staging, 5 Dec 2026).
+  it('says what came off a payment', () => {
+    const p = (amountPaise: number, creditPaise = 0) => ({ amountPaise, listPaise: 500000, creditPaise })
+    expect(paymentNote(p(500000))).toBeNull()
+    expect(paymentNote(p(375000))).toBe('Offer or coupon, from ₹5,000')
+    expect(paymentNote(p(200000, 300000))).toBe('Upgrade: ₹5,000 less ₹3,000 for days left on the old plan')
+    expect(paymentNote(p(0, 350000))).toBe(
+      'Upgrade: ₹5,000 less ₹1,500 offer or coupon and ₹3,500 for days left on the old plan',
+    )
   })
 
   it('shows the New badge’s last day as a date people read', () => {

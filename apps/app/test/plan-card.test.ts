@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { BillingView } from '../src/lib/billing'
+import type { BillingView, Quote } from '../src/lib/billing'
 import { dayWords } from '../src/lib/pay'
-import { cardAction } from '../src/lib/plan-card'
+import { cardAction, creditLine } from '../src/lib/plan-card'
 
 /** What each plan card on Plan and billing offers (seen on staging, 5 Dec 2026). */
 const DAY = 86_400_000
@@ -70,5 +70,41 @@ describe('the plan cards', () => {
     })
     const pro = view({ plan: 'pro', period: 'monthly', renewsOn: inDays(25) })
     expect(cardAction(pro, 'plus', 'monthly', 0, now)).toEqual({ kind: 'included' })
+  })
+})
+
+// Staging, 5 Dec 2026: the Pro card read "₹5,000 struck, ₹1 for one year, ₹3,749 comes off": the offer's part
+// was missing, so the numbers did not add up.
+describe('the line under Pro’s price when days of Plus come off', () => {
+  const q = (over: Partial<Quote>): Quote => ({
+    listPaise: 500000,
+    payPaise: 200000,
+    offPaise: 0,
+    creditPaise: 300000,
+    from: null,
+    ...over,
+  })
+
+  it('says nothing when no days come off', () => {
+    expect(creditLine(q({ creditPaise: 0, payPaise: 500000 }))).toBeNull()
+  })
+
+  it('the days alone', () => {
+    expect(creditLine(q({}))).toBe('₹3,000 comes off for the days of Plus you have not used.')
+  })
+
+  it('with the offer or a code, the price after it comes first, so the numbers add up', () => {
+    expect(creditLine(q({ offPaise: 125000, payPaise: 75000, from: 'offer' }))).toBe(
+      'With the offer, a year of Pro is ₹3,750. ₹3,000 comes off for the days of Plus you have not used.',
+    )
+    expect(creditLine(q({ offPaise: 50000, payPaise: 150000, from: 'coupon' }))).toBe(
+      'With your code, a year of Pro is ₹4,500. ₹3,000 comes off for the days of Plus you have not used.',
+    )
+  })
+
+  it('nothing to pay: the days cover all of it, and Pro starts at once', () => {
+    expect(creditLine(q({ offPaise: 150000, payPaise: 0, creditPaise: 350000, from: 'offer' }))).toBe(
+      'With the offer, a year of Pro is ₹3,500. The days of Plus you have not used cover all of it, so Pro starts today with nothing to pay.',
+    )
   })
 })

@@ -20,7 +20,7 @@ export async function settle(
   deps: SettleDeps,
   input: {
     payment: PaymentRow
-    razorpayPaymentId: string
+    razorpayPaymentId: string | null
     amountPaise: number
     now: Date
     razorpaySubscriptionId?: string

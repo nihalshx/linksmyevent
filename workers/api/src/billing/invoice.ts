@@ -76,7 +76,9 @@ export function invoicePage(invoice: Invoice, extras: ReceiptExtras = {}): strin
       : `<tr><td>${e(invoice.line)}</td><td class="num">${amount}</td></tr>`
   const note = extras.refunded
     ? 'Refunded in full through Razorpay, to the card, UPI or bank account it was paid from. Questions about this payment? Write to hello@linksmyevent.com.'
-    : 'Paid in full through Razorpay. Questions about this payment? Write to hello@linksmyevent.com.'
+    : invoice.amountPaise === 0
+      ? 'Nothing to pay: the days of your old plan you had not used covered it. Questions? Write to hello@linksmyevent.com.'
+      : 'Paid in full through Razorpay. Questions about this payment? Write to hello@linksmyevent.com.'
   return `<!doctype html>
 <html lang="en">
 <head>

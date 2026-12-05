@@ -1,3 +1,4 @@
+import { rupees } from '@linksmyevent/content'
 import type { EventStatus, ReportReason, Role } from './types'
 
 /** Plain words for staff. Same words the couple sees where both see a thing ("page", "design"). */
@@ -196,3 +197,18 @@ export const initials = (name: string | null, email: string) =>
 
 export const plural = (n: number, one: string, many = `${one}s`) =>
   `${n.toLocaleString('en-IN')} ${n === 1 ? one : many}`
+
+/**
+ * The small line under a payment's amount: what came off, so the numbers add up. An upgrade names the offer or
+ * coupon as well as the unused days of the old plan (it can come to ₹0 when the days cover all of it).
+ */
+export function paymentNote(p: {
+  amountPaise: number
+  listPaise: number
+  creditPaise: number
+}): string | null {
+  const off = p.listPaise - p.creditPaise - p.amountPaise
+  if (p.creditPaise > 0)
+    return `Upgrade: ${rupees(p.listPaise)} less ${off > 0 ? `${rupees(off)} offer or coupon and ` : ''}${rupees(p.creditPaise)} for days left on the old plan`
+  return off > 0 ? `Offer or coupon, from ${rupees(p.listPaise)}` : null
+}

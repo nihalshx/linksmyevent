@@ -45,8 +45,12 @@ const created = (over: Partial<Parameters<typeof createPayment>[1]> = {}) =>
     razorpayOrderId: `order_apply${++n}`,
     ...over,
   })
-const apply = (payment: PaymentRow, razorpayPaymentId: string, at = now, amountPaise = payment.amountPaise) =>
-  applyPayment(api.env, api.db, deps, { payment, razorpayPaymentId, amountPaise, now: at })
+const apply = (
+  payment: PaymentRow,
+  razorpayPaymentId: string | null,
+  at = now,
+  amountPaise = payment.amountPaise,
+) => applyPayment(api.env, api.db, deps, { payment, razorpayPaymentId, amountPaise, now: at })
 const snapshot = () => api.kv.get<PublishedSnapshot>(kvKeys.published(eventId), 'json')
 
 beforeAll(async () => {
@@ -139,6 +143,25 @@ describe('a paid Plus year', () => {
     })
     expect((await snapshot())?.plan).toBe('pro')
     expect(await limitsFor(api.db, ws.id)).toEqual(PLAN_LIMITS.pro)
+  })
+
+  // The unused days of Plus covered all of Pro: no Razorpay payment, and the switch is never a renewal, so two
+  // taps at once cannot add a second free year.
+  it('going up with nothing to pay starts a year from today, however often it is applied', async () => {
+    const at = new Date('2027-12-02T10:00:00.000Z')
+    for (const _ of [1, 2]) {
+      const free = await created({ plan: 'pro', amountPaise: 0, listPaise: 500000, creditPaise: 350000 })
+      expect(await apply(free, null, at)).toBe('applied')
+      expect(await getPayment(api.db, free.id)).toMatchObject({ status: 'paid', razorpayPaymentId: null })
+      expect((await subscriptionRow(api, ws.id))?.currentPeriodEnd).toBe('2028-12-02T10:00:00.000Z')
+    }
+  })
+
+  it('its email says nothing was paid, never "we received ₹0"', () => {
+    const mail = sent.at(-1)!
+    expect(mail.text).toContain('Nothing to pay: the days of your old plan you had not used covered it.')
+    expect(mail.text).not.toContain('We received')
+    expect(mail.text).toContain('LME/2027-28/')
   })
 })
 
@@ -270,6 +293,16 @@ describe('the receipt page', () => {
     expect(html).toContain('₹2,001')
     // Nothing taken off: no extra lines.
     expect(invoicePage(invoice, { listPaise: 400000, creditPaise: 0 })).not.toContain('Unused days')
+  })
+
+  it('an upgrade with nothing to pay shows how, and never says it was paid through Razorpay', () => {
+    // Pro ₹5,000 less a ₹1,500 offer less ₹3,500 of unused Plus days: ₹0.
+    const html = invoicePage({ ...invoice, amountPaise: 0 }, { listPaise: 500000, creditPaise: 350000 })
+    expect(html).toContain('−₹3,500')
+    expect(html).toContain('−₹1,500')
+    expect(html).toContain('₹0')
+    expect(html).toContain('Nothing to pay: the days of your old plan you had not used covered it.')
+    expect(html).not.toContain('Paid in full')
   })
 })
 

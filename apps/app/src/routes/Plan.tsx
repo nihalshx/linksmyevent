@@ -14,7 +14,7 @@ import {
   type Quote,
 } from '../lib/billing'
 import { dayWords, pay } from '../lib/pay'
-import { cardAction } from '../lib/plan-card'
+import { cardAction, creditLine } from '../lib/plan-card'
 
 /**
  * Plan and billing (board PlanBilling; plan 2026-12-03-payments, Tasks 5 and 6). The couple sees their plan,
@@ -264,6 +264,7 @@ export default function Plan() {
               const payPaise = quote?.payPaise ?? (shown === 'yearly' ? data.prices[p.id].yearlyNow : list)
               const mine = data.plan === p.id
               const action = cardAction(data, p.id, shown, quote?.creditPaise ?? 0, new Date())
+              const credit = quote ? creditLine(quote) : null
               return (
                 <article
                   key={p.id}
@@ -277,14 +278,16 @@ export default function Plan() {
                   </div>
                   <p className="plan-price">
                     {payPaise < list && <s>{rupees(list)}</s>}
-                    <strong>{rupees(payPaise)}</strong>
-                    <span className="muted">{shown === 'yearly' ? 'for one year' : 'every month'}</span>
+                    {payPaise === 0 ? (
+                      <strong>Nothing to pay</strong>
+                    ) : (
+                      <>
+                        <strong>{rupees(payPaise)}</strong>
+                        <span className="muted">{shown === 'yearly' ? 'for one year' : 'every month'}</span>
+                      </>
+                    )}
                   </p>
-                  {quote && quote.creditPaise > 0 && (
-                    <p className="small plan-credit">
-                      {rupees(quote.creditPaise)} comes off for the days of Plus you have not used.
-                    </p>
-                  )}
+                  {credit && <p className="small plan-credit">{credit}</p>}
                   <ul className="plan-items">
                     {p.items.map((it) => (
                       <li key={it}>{it}</li>

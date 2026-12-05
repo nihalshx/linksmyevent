@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const api = vi.fn()
+const openCheckout = vi.fn(async () => ({ razorpayPaymentId: 'pay_1', razorpaySignature: 'sig' }))
 vi.mock('../src/lib/api', () => ({ api: (...args: unknown[]) => api(...args) }))
-vi.mock('../src/lib/checkout', () => ({
-  openCheckout: async () => ({ razorpayPaymentId: 'pay_1', razorpaySignature: 'sig' }),
-}))
+vi.mock('../src/lib/checkout', () => ({ openCheckout: () => openCheckout() }))
 const { pay } = await import('../src/lib/pay')
 
 /** What the Plan screen is told after Razorpay's window closes with a payment. */
@@ -18,7 +17,17 @@ describe('after the payment window', () => {
     prefill: {},
   }
 
-  beforeEach(() => api.mockReset())
+  beforeEach(() => {
+    api.mockReset()
+    openCheckout.mockClear()
+  })
+
+  it('nothing to pay: the server has started the plan, and no payment window opens', async () => {
+    api.mockResolvedValueOnce({ paymentId: 'bpy_1', amountPaise: 0, plan: 'pro' })
+    expect(await pay({ item: 'pro' })).toEqual({ result: 'paid', plan: 'pro' })
+    expect(openCheckout).not.toHaveBeenCalled()
+    expect(api).toHaveBeenCalledTimes(1)
+  })
 
   it('our server confirmed it: paid, with the plan', async () => {
     api.mockResolvedValueOnce({ ...start, orderId: 'order_1' }).mockResolvedValueOnce({ plan: 'plus' })

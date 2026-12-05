@@ -125,8 +125,11 @@ describe('upgradeCredit', () => {
     expect(upgradeCredit(400000, start, end, new Date('2027-02-01T00:00:00.000Z'), 500000)).toBe(0)
     expect(upgradeCredit(400000, end, end, new Date('2026-06-01T00:00:00.000Z'), 500000)).toBe(0)
   })
-  it('never makes the new plan cost less than ₹1', () => {
-    expect(upgradeCredit(900000, start, end, new Date(start), 500000)).toBe(499900)
+  // An offer that starts after Plus was paid can bring Pro below what is left of Plus (staging, 5 Dec 2026):
+  // the unused days then cover all of Pro, so going up costs nothing, never "₹1" and never less than nothing.
+  it('covers at most the whole new price', () => {
+    expect(upgradeCredit(900000, start, end, new Date(start), 500000)).toBe(500000)
+    expect(upgradeCredit(400000, start, end, new Date(start), 375000)).toBe(375000)
   })
 })
 

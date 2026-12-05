@@ -73,12 +73,17 @@ export function paymentLine(payment: Pick<PaymentRow, 'kind' | 'plan' | 'period'
 
 /**
  * When a plan payment's period ends. Yearly: a year from now, or from the current end when the same plan is
- * renewed early. Monthly: a month after the later of now and the current end.
+ * renewed early. Monthly: a month after the later of now and the current end. Going up with nothing to pay is
+ * a switch, never a renewal: it always runs from now, so two taps at once cannot add a second free year.
  */
 async function periodEnd(db: DB, payment: PaymentRow, now: Date): Promise<string> {
   const sub = payment.workspaceId ? await getSubscription(db, payment.workspaceId) : undefined
   const running =
-    sub && sub.status !== 'ended' && sub.plan === payment.plan && Date.parse(sub.currentPeriodEnd) > +now
+    payment.amountPaise > 0 &&
+    sub &&
+    sub.status !== 'ended' &&
+    sub.plan === payment.plan &&
+    Date.parse(sub.currentPeriodEnd) > +now
       ? new Date(sub.currentPeriodEnd)
       : now
   return (payment.period === 'monthly' ? addMonths(running, 1) : addYear(running)).toISOString()
@@ -105,7 +110,8 @@ export async function applyPayment(
   deps: BillingDeps,
   input: {
     payment: PaymentRow
-    razorpayPaymentId: string
+    /** Null when there was nothing to pay: the unused days of Plus covered all of Pro. */
+    razorpayPaymentId: string | null
     amountPaise: number
     now: Date
     /** Monthly: Razorpay's subscription this charge belongs to. */
@@ -118,7 +124,7 @@ export async function applyPayment(
   if (input.amountPaise !== payment.amountPaise) {
     console.error('billing_amount_mismatch', payment.id)
     // Razorpay's payment id on a payment that still waits is what admin shows as "Needs a look".
-    await noteRazorpayPayment(db, payment.id, input.razorpayPaymentId)
+    if (input.razorpayPaymentId) await noteRazorpayPayment(db, payment.id, input.razorpayPaymentId)
     return 'amount_mismatch'
   }
   // Only one caller gets past here for a payment, however many arrive together. The receipt number is taken
@@ -179,6 +185,7 @@ export async function applyPayment(
           amount: rupees(invoice.amountPaise),
           number: invoice.number,
           url: `${accountLink(env, '/more/plan')}?receipt=${payment.id}`,
+          nothingPaid: invoice.amountPaise === 0,
         }),
       )
     } catch {

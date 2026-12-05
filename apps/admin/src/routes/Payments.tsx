@@ -7,6 +7,7 @@ import { Locked, Pill, SearchBox, useSearch } from '../components/bits'
 import { Confirm } from '../components/Confirm'
 import { api } from '../lib/api'
 import type { Me } from '../lib/types'
+import { paymentNote } from '../lib/words'
 
 /**
  * Payments (build roadmap Part 9; plan 2026-12-03-payments, Task 8; board AdminPayments). Finance and super
@@ -144,16 +145,7 @@ export default function Payments() {
                   <td data-label="Amount">
                     <span className="cell-main">
                       {rupees(p.amountPaise)}
-                      {p.creditPaise > 0 ? (
-                        <span className="muted small">
-                          Upgrade: {rupees(p.listPaise)} less {rupees(p.creditPaise)} for days left on the old
-                          plan
-                        </span>
-                      ) : (
-                        p.amountPaise < p.listPaise && (
-                          <span className="muted small">Offer or coupon, from {rupees(p.listPaise)}</span>
-                        )
-                      )}
+                      {paymentNote(p) && <span className="muted small">{paymentNote(p)}</span>}
                     </span>
                   </td>
                   <td data-label="Status">
@@ -166,7 +158,7 @@ export default function Payments() {
                   <td data-label="Receipt">{p.invoiceNumber ?? <span className="muted">None</span>}</td>
                   {canRefund && (
                     <td className="actions">
-                      {p.status === 'paid' && (
+                      {p.status === 'paid' && p.amountPaise > 0 && (
                         <button
                           type="button"
                           className="btn btn-danger btn-sm"

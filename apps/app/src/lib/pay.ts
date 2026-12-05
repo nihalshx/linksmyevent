@@ -1,5 +1,5 @@
 import { api } from './api'
-import type { BillingView, CheckoutStart, PaidPlan, Period } from './billing'
+import type { BillingView, CheckoutDone, CheckoutStart, PaidPlan, Period } from './billing'
 import { openCheckout } from './checkout'
 
 /**
@@ -26,7 +26,12 @@ export interface PayFor {
 }
 
 export async function pay(what: PayFor): Promise<PayResult> {
-  const start = await api<CheckoutStart>('/v1/billing/checkout', { method: 'POST', json: what })
+  const start = await api<CheckoutStart | CheckoutDone>('/v1/billing/checkout', {
+    method: 'POST',
+    json: what,
+  })
+  // Nothing to pay: the plan has started, and no payment window opens.
+  if ('plan' in start) return { result: 'paid', plan: start.plan }
   const answer = await openCheckout(start)
   if (!answer) return { result: 'closed' }
   try {

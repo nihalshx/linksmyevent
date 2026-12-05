@@ -441,13 +441,15 @@ export function albumDeletedEmail(to: string, url: string): Email {
 
 export function receiptEmail(
   to: string,
-  receipt: { line: string; amount: string; number: string; url: string },
+  receipt: { line: string; amount: string; number: string; url: string; nothingPaid?: boolean },
 ): Email {
   return noteEmail(
     to,
     'Your Linksmyevent receipt',
     [
-      `Thank you. We received ${receipt.amount} for ${receipt.line}.`,
+      receipt.nothingPaid
+        ? `Nothing to pay: the days of your old plan you had not used covered it. Your new plan: ${receipt.line}.`
+        : `Thank you. We received ${receipt.amount} for ${receipt.line}.`,
       `Your receipt number is ${receipt.number}. You can open it any time from Plan and billing in your account, and print it or save it as PDF.`,
     ],
     [{ label: 'Open your receipt', url: receipt.url }],

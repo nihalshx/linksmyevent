@@ -418,6 +418,18 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
       const code: CouponError = used ? 'coupon_used' : 'coupon_ended'
       return apiError(c, 400, code, COUPON_ERRORS[code])
     }
+    // The unused days of Plus cover all of Pro (an offer that started after Plus was paid): there is no
+    // payment window, the switch happens now and its ₹0 receipt keeps the record. A failed try stays waiting
+    // (it may hold a receipt number) and the daily job gives it up; tapping again makes a new one.
+    if (payment.amountPaise === 0 && payment.kind === 'plan') {
+      try {
+        await settle(c.env, db, deps, { payment, razorpayPaymentId: null, amountPaise: 0, now })
+      } catch {
+        console.error('billing_switch_failed', payment.id)
+        return tryAgain(c)
+      }
+      return c.json({ paymentId: payment.id, amountPaise: 0, plan: item })
+    }
     const description = startsOn
       ? `Linksmyevent ${planName(item)}, monthly from ${dayWords(startsOn)}`
       : paymentLine(payment)

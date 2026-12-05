@@ -449,6 +449,37 @@ describe('with payments on', () => {
       expect(body.amountPaise).toBe(quote.payPaise)
       expect(body.description).toBe('Linksmyevent Pro, one year')
     })
+
+    // Found on staging (5 Dec 2026): an offer that started after Plus was paid brought Pro below what was
+    // left of Plus, and the card said "₹1 for one year".
+    it('when the unused days of Plus cover Pro, going up costs nothing and opens no payment window', async () => {
+      await endOffer()
+      await offer({ proPct: 30 })
+      const quote = await json(await owner.post('/v1/billing/quote', { item: 'pro', period: 'yearly' }))
+      expect(quote).toEqual({
+        listPaise: 500000,
+        payPaise: 0,
+        offPaise: 150000,
+        creditPaise: 350000,
+        from: 'offer',
+      })
+      const orders = rzp.state.orders.length
+      const res = await checkout(owner, { item: 'pro' })
+      expect(res.status).toBe(200)
+      const body = await json(res)
+      expect(body).toEqual({ paymentId: expect.stringMatching(/^bpy_/), amountPaise: 0, plan: 'pro' })
+      expect(rzp.state.orders).toHaveLength(orders)
+      const billing = await json(await owner.get('/v1/billing'))
+      expect(billing.plan).toBe('pro')
+      expect(billing.invoices[0]).toMatchObject({ id: body.paymentId, amountPaise: 0 })
+      // Going up again is refused: Pro is there.
+      expect((await checkout(owner, { item: 'pro' })).status).toBe(409)
+      // Nothing was paid, so there is nothing to refund.
+      const finance = await staffClient(api, 'fin@linksmyevent.com', 'finance')
+      const refund = await finance.post(`/v1/admin/payments/${body.paymentId}/refund`, { reason: 'Asked' })
+      expect(refund.status).toBe(409)
+      await endOffer()
+    })
   })
 
   describe('Built for you is paid at checkout', () => {
