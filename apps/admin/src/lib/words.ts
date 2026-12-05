@@ -116,6 +116,14 @@ const UNNAMED: Record<string, string> = {
   report: 'A report',
   build: 'A “Built for you” request',
   site_media: 'A photo or video',
+  article: 'A blog article',
+  staff_invite: 'A team invite',
+}
+
+/** The words of an address, as a name: wedding-invite-wording → Wedding invite wording. */
+const slugWords = (slug: string) => {
+  const words = slug.replace(/-+/g, ' ').trim()
+  return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
 /** What an audit entry was done to, in words, with a link where the admin has a screen for it. */
@@ -126,8 +134,15 @@ export function auditTarget(e: {
   details: Record<string, unknown>
 }): { text: string; to?: string } {
   if (e.targetType === 'site') return { text: `Website version ${e.targetId}` }
-  if (e.targetType === 'site_media' && typeof e.details.name === 'string' && e.details.name)
+  if (
+    (e.targetType === 'site_media' || e.targetType === 'offer') &&
+    typeof e.details.name === 'string' &&
+    e.details.name
+  )
     return { text: e.details.name }
+  // A deleted article has no title left: the words of its address stand in.
+  if (e.targetType === 'article' && !e.targetLabel && typeof e.details.slug === 'string' && e.details.slug)
+    return { text: slugWords(e.details.slug) }
   const text = e.targetLabel ?? UNNAMED[e.targetType] ?? e.targetId
   if (e.targetType === 'user') return { text, to: `/people?open=${e.targetId}` }
   if (e.targetType === 'event') return { text, to: `/pages?open=${e.targetId}` }
