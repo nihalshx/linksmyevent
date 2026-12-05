@@ -18,6 +18,7 @@ interface Props {
 const w = Astro.props.section.words
 const inc = site.includes
 // The screens the phone holds, pictures of the real design: the cover, then one per part, in the parts' order.
+// Each draws at about nine tenths of the phone: 250 px wide, 330 px from 1100 px (the styles below).
 const design = templateById(HOME_DESIGN)
 ---
 
@@ -64,7 +65,7 @@ const design = templateById(HOME_DESIGN)
           <div class="view">
             <div class="glide" data-part-screens data-shots style="transform: translateY(-852px)">
               {HOME_PARTS.map((part) => (
-                <DesignShot cover={design.cover} part={part} sizes="300px" />
+                <DesignShot cover={design.cover} part={part} sizes="(min-width: 1100px) 297px, 225px" />
               ))}
             </div>
           </div>

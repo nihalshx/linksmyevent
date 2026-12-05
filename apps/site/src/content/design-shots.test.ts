@@ -25,11 +25,12 @@ describe('pictures of the real designs', () => {
       )
       const steps = [...(t.opening ? ['opening'] : []), 'cover', 'functions', 'reply', 'photos'] as const
       for (const part of steps) expect(shots!.parts, `${t.id} ${part}`).toContain(part)
-      for (const part of shots!.parts) {
-        const src = shotSrc(t.cover, part)
-        expect(existsSync(join(pub, `${src}.webp`)), `${src}.webp`).toBe(true)
-        expect(existsSync(join(pub, `${src}-300.webp`)), `${src}-300.webp`).toBe(true)
-      }
+      // 600 px for sharp screens, 450 px for phones (the hero's phone is about 240 px wide), 300 px for small ones.
+      for (const part of shots!.parts)
+        for (const size of ['', '-450', '-300']) {
+          const file = `${shotSrc(t.cover, part)}${size}.webp`
+          expect(existsSync(join(pub, file)), file).toBe(true)
+        }
     },
   )
 

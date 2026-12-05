@@ -18,6 +18,8 @@ interface Props {
 const { width, priority = false } = Astro.props
 const design = templateById(HOME_DESIGN)
 const parts: readonly ShotPart[] = ['cover', 'functions', 'reply', 'photos', 'cover']
+// The screen draws at about nine tenths of the phone: 264 px wide on phones, `width` from 720 px (Hero.astro).
+const sizes = `(min-width: 720px) ${Math.round(width * 0.9)}px, 238px`
 ---
 
 <RealPhone
@@ -31,12 +33,7 @@ const parts: readonly ShotPart[] = ['cover', 'functions', 'reply', 'photos', 'co
   <div class="view">
     <div class="auto" data-auto-screens data-shots="motion">
       {parts.map((part, i) => (
-        <DesignShot
-          cover={design.cover}
-          part={part}
-          sizes={`${Math.round(width * 0.9)}px`}
-          eager={priority && i === 0}
-        />
+        <DesignShot cover={design.cover} part={part} sizes={sizes} eager={priority && i === 0} />
       ))}
     </div>
   </div>

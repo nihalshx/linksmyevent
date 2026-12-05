@@ -4,9 +4,9 @@
  *   public/designs/<cover>.webp          the cover; then <cover>-countdown, -functions, -dress, -reply, -photos,
  *                                        -wishes: one phone screen from the top of each part the design has
  *   public/designs/<cover>-page.webp     the long page from the top (beside the phone on a design card)
- * Each picture is 600 px wide with a small copy beside it (-300, or -200 for the page). The list of what was taken,
- * and from which published version, goes to src/content/design-shots.json; a test fails when a design changes
- * and its pictures do not. Run after a design is published or changed, against a site that serves /_demo/<id>:
+ * Each picture is 600 px wide with 450 and 300 px copies beside it (-450, -300; the page: 300 px and -200). The
+ * list of what was taken, and from which published version, goes to src/content/design-shots.json; a test fails
+ * when a design changes and its pictures do not. Run after a design is published or changed, against a site that serves /_demo/<id>:
  *   node scripts/design-shots.mjs https://linksmyevent.com celeste:celeste rose-swan:rose-swan starter:simple
  * (each pair is <design id>:<cover name>). DEMO_HEADER="Name: value" sends extra headers to the site (one per line).
  */
@@ -57,15 +57,14 @@ const browser = await chromium.launch(
       }
     : {},
 )
-/** Saves a picture 600 px wide (`width`) with its small copy (`small`) beside it. */
-const save = async (png, name, width = 600, small = 300) => {
+/** Saves a picture `width` px wide, with smaller copies beside it named by their width (<name>-450.webp). */
+const save = async (png, name, width = 600, smaller = [450, 300]) => {
   const big = await sharp(png).resize({ width }).webp({ quality: 78, effort: 6 }).toFile(`${out}${name}.webp`)
-  const suffix = small === 300 ? '-300' : `-${small}`
-  await sharp(png)
-    .resize({ width: small })
-    .webp({ quality: 78, effort: 6 })
-    .toFile(`${out}${name}${suffix}.webp`)
-  console.log(`${name}.webp (${Math.round(big.size / 1024)} KB) and ${name}${suffix}.webp`)
+  for (const w of smaller)
+    await sharp(png).resize({ width: w }).webp({ quality: 78, effort: 6 }).toFile(`${out}${name}-${w}.webp`)
+  console.log(
+    `${name}.webp (${Math.round(big.size / 1024)} KB) and ${smaller.map((w) => `-${w}`).join(', ')}`,
+  )
 }
 const openPage = async (id, { scale, motion }) => {
   const ctx = await browser.newContext({
@@ -147,7 +146,7 @@ for (const pair of pairs) {
   })
   await settle(sheet.page, sheet.height)
   const clip = { x: 0, y: 0, width: W, height: Math.min(SHEET, sheet.height) }
-  await save(await sheet.page.screenshot({ fullPage: true, clip }), `${cover}-page`, 300, 200)
+  await save(await sheet.page.screenshot({ fullPage: true, clip }), `${cover}-page`, 300, [200])
   await sheet.ctx.close()
 
   list[id] = { version, parts }
