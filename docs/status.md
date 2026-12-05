@@ -377,8 +377,8 @@ and "Coming soon". Remove it at launch (`docs/07-launch.md`, "Coming-soon page o
 - The Resend plan: emails about replies add one summary a day per live page with replies (Part 8); the free plan's
   100 a day may be too few (`docs/07-launch.md` M).
 - Licence for the phone photos used on the website.
-- ~~Razorpay test keys for staging~~ and ~~the two monthly plan ids~~ (done 5 Dec 2026). Tick
-  `subscription.authenticated` on the staging webhook in Razorpay's dashboard (added 5 Dec 2026). Still from
+- ~~Razorpay test keys for staging~~, ~~the two monthly plan ids~~ and ~~`subscription.authenticated` on the
+  staging webhook~~ (done 5 Dec 2026; production's webhook needs it too, `docs/07-launch.md` step 6). Still from
   `docs/07-launch.md` section N: the business name and address for receipts (`BILLING_SELLER`). Read the draft
   refund policy (`/refunds`) and say what the real rules are.
 - Razorpay KYC on Linksmyevent's own account; lawyer review of the legal pages. The owner has no GST
