@@ -78,13 +78,21 @@ describe('audit log words (admin check, 5 Dec 2026)', () => {
     )
     // A deleted article has no title left to show: the words of its address stand in.
     expect(
-      auditTarget(entry({ targetType: 'article', targetId: 'art_1', details: { slug: 'wedding-invite-wording' } })),
+      auditTarget(
+        entry({ targetType: 'article', targetId: 'art_1', details: { slug: 'wedding-invite-wording' } }),
+      ),
     ).toEqual({ text: 'Wedding invite wording' })
-    expect(auditTarget(entry({ targetType: 'article', targetId: 'art_1' }))).toEqual({ text: 'A blog article' })
-    expect(auditTarget(entry({ targetType: 'offer', targetId: 'ofr_1', details: { name: 'Diwali offer' } }))).toEqual({
+    expect(auditTarget(entry({ targetType: 'article', targetId: 'art_1' }))).toEqual({
+      text: 'A blog article',
+    })
+    expect(
+      auditTarget(entry({ targetType: 'offer', targetId: 'ofr_1', details: { name: 'Diwali offer' } })),
+    ).toEqual({
       text: 'Diwali offer',
     })
-    expect(auditTarget(entry({ targetType: 'staff_invite', targetId: 'inv_1' }))).toEqual({ text: 'A team invite' })
+    expect(auditTarget(entry({ targetType: 'staff_invite', targetId: 'inv_1' }))).toEqual({
+      text: 'A team invite',
+    })
   })
 })
 
