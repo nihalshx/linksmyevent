@@ -50,6 +50,38 @@ export interface TemplateCard {
 
 export const templates: readonly TemplateCard[] = [
   {
+    id: 'rose-swan',
+    slug: 'rose-swan',
+    name: 'Rosé Swan',
+    description:
+      'A rosé wedding invitation: a velvet envelope opens with a wax seal, two swans glide on a painted lake, and roses and gold leaves carry your day.',
+    features: [
+      'A velvet envelope with your initials on the wax seal that opens with a tap',
+      'Two swans on a painted lake under your names and the date',
+      'A live countdown, and a rose that moves down your schedule as guests scroll',
+      'Every venue with its map, directions and Add to calendar, with gold leaves drifting by',
+      'A dress code for each function, and four framed photos of your moments',
+      'Guests tap a wax seal to reply, and answer for each function',
+    ],
+    colours: [
+      { name: 'Rosé and burgundy', bg: '#F3CFC4', accent: '#5A1A24' },
+      { name: 'Rosé and chocolate', bg: '#F3CFC4', accent: '#3B1F1B' },
+    ],
+    tag: 'Wedding',
+    blurb: 'A velvet envelope, swans on a painted lake, roses and gold leaves.',
+    occasions: ['wedding', 'engagement', 'anniversary'],
+    tier: 'premium',
+    isNew: true,
+    opening: true,
+    shows: ['countdown', 'functions', 'map', 'replies', 'photos'],
+    photos: 4,
+    ornament: 'none',
+    cover: 'rose-swan',
+    tint: '#F6DCD3',
+    look: { bg: '#F3CFC4', ink: '#5A1A24', accent: '#5A1A24', soft: '#F4E6E2', display: 'serif' },
+    sample: { names: 'Priya & Rahul', line: 'Sunday, 14 February 2027, Kochi' },
+  },
+  {
     id: 'celeste',
     slug: 'celeste',
     name: 'Céleste',

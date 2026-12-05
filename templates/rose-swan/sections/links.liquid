@@ -1,0 +1,8 @@
+<section class="rs-sec rs-links" id="links">
+  <img class="rs-torn" src="{{ 'assets/torn.webp' | asset_url }}" alt="" aria-hidden="true" width="690" height="145" loading="lazy">
+  <img class="rs-div" src="{{ 'assets/divider.webp' | asset_url }}" alt="" aria-hidden="true" width="300" height="39" loading="lazy">
+  <ul class="rs-link-list">
+    {%- for link in content.links -%}{% if link.kind == "whatsapp" %}<li><a class="rs-btn" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a></li>{% endif %}{%- endfor -%}
+    {%- for link in content.links -%}{% if link.kind != "whatsapp" %}<li><a class="rs-btn rs-btn-soft" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a></li>{% endif %}{%- endfor -%}
+  </ul>
+</section>

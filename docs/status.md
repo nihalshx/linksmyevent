@@ -1,6 +1,6 @@
 # Where we are (read this after CLAUDE.md)
 
-Updated 4 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
+Updated 5 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
 **Templates are stopped** (owner, 29 Nov 2026: "Let's stop the templates right now. Can we build the remaining
 section of our project"). Work moves on to "Next, in this order" below. The designs built so far stay
@@ -19,7 +19,10 @@ HTML files or screenshots), together with changes to existing ones. For each one
    not exist yet (a new animation, a new question for couples) before building it.
 4. Copy the owner's design into `docs/design/canvas/` and add it to `docs/04-design-system.md`.
 
-Built so far: **Céleste** (29 Nov 2026, premium; notes in `docs/design/templates/celeste.md`).
+Built so far: **Céleste** (29 Nov 2026, premium; notes in `docs/design/templates/celeste.md`) and **Rosé Swan**
+(5 Dec 2026, premium, from the owner's finished kit: "Just approve it"; notes in
+`docs/design/templates/rose-swan.md`). Rosé Swan passed all ten checks, is published on staging and is on the
+website (card, design page, sharing picture). It goes to production with the other designs at go-live.
 
 Agreed with the owner after their reference video (29 Nov 2026), one at a time, in this order (2–4 parked
 when the owner stopped templates the same day):

@@ -82,8 +82,8 @@ step points to the details. Nothing here starts until the owner says **"go live"
     The coming-soon page stays in front of the website while this runs, so nobody sees a half-done site.
     If the deploy stops at the queue step, the `github-deploy` token needs Queues → Edit (J1).
 12. **Claude:**
-    - Upload Simple (id `starter`, 1.2.0) and Céleste to production (`pnpm template:upload … --env production`)
-      and publish them in admin → Designs, as on staging.
+    - Upload Simple (id `starter`, 1.2.0), Céleste (1.2.0) and Rosé Swan (`rose-swan`, 1.0.0, premium) to
+      production (`pnpm template:upload … --env production`) and publish them in admin → Designs, as on staging.
     - Retire Royal (admin → Designs) if step 9 found no page using it. If one does, ask the owner first.
     - Check api., admin. and an event page answer (K2).
 13. **Owner:** take the coming-soon page down.

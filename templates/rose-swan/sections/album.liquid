@@ -1,0 +1,16 @@
+{%- assign shown = content.album.photos | slice: 0, 4 -%}
+<section class="rs-sec rs-album" id="album" data-part="moments">
+  <img class="rs-torn" src="{{ 'assets/torn.webp' | asset_url }}" alt="" aria-hidden="true" width="690" height="145" loading="lazy">
+  <div class="rs-rv" data-anim="fade-on-scroll">
+    <h2 class="rs-h">{% render 'sections/_words', key: 'album_heading', content: content %}</h2>
+    <img class="rs-div" src="{{ 'assets/divider.webp' | asset_url }}" alt="" aria-hidden="true" width="300" height="39" loading="lazy">
+  </div>
+  <ul class="rs-frames rs-n{{ shown.size }}">
+    {% for photo in shown %}
+      <li class="rs-frame" data-anim="fade-on-scroll">
+        <div class="rs-frame-photo"><img src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 460px) 200px, 44vw" alt="{{ photo.alt }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async"></div>
+        <img class="rs-frame-art" src="{{ 'assets/frame.webp' | asset_url }}" alt="" aria-hidden="true" width="520" height="770" loading="lazy">
+      </li>
+    {% endfor %}
+  </ul>
+</section>

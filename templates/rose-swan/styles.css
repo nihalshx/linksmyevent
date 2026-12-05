@@ -1,0 +1,1229 @@
+/* Rosé Swan: a velvet envelope sealed in wax that opens onto a painted lake and a blush paper booklet.
+   Built from the owner's approved phone preview (kit, 5 Dec 2026). One 460 px column on dark velvet,
+   sections separated by torn paper edges. Asset URLs arrive as CSS variables on <html> (layout.liquid)
+   because this file is inlined. Loops run through motion presets; the envelope, the schedule rose, the
+   gold leaves and the reply sheet run in script.js. */
+
+/* ---------- base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  --rs-script: var(
+    --font-display,
+    'Pinyon Script',
+    'Cormorant Garamond',
+    'Noto Serif Malayalam',
+    'Noto Serif Devanagari',
+    cursive
+  );
+  --rs-names: var(
+    --font-display,
+    'Great Vibes',
+    'Pinyon Script',
+    'Noto Serif Malayalam',
+    'Noto Serif Devanagari',
+    cursive
+  );
+  --rs-body: var(
+    --font-body,
+    'Cormorant Garamond',
+    'Noto Serif',
+    'Noto Serif Malayalam',
+    'Noto Serif Devanagari',
+    Georgia,
+    serif
+  );
+  background: #1a0d0a radial-gradient(120% 80% at 50% 0%, #3a1c16 0%, #1a0d0a 70%) fixed;
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  color: var(--muted);
+  font: 17px/1.6 var(--rs-body);
+  overflow-x: clip;
+}
+html.rs-locked body {
+  overflow: hidden;
+}
+img {
+  display: block;
+  height: auto;
+}
+a {
+  color: inherit;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.page {
+  position: relative;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--bg) var(--paper) 0 0 / 320px;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- shared paper sections ---------- */
+.rs-sec {
+  position: relative;
+  padding: 72px 30px 64px;
+  text-align: center;
+}
+:where(.rs-sec) p {
+  margin: 0 auto 10px;
+  max-width: 34ch;
+}
+.rs-torn {
+  position: absolute;
+  left: 0;
+  top: -58px;
+  z-index: 2;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.rs-h {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font: 400 clamp(34px, 9.4vw, 42px) / 1.1 var(--rs-script);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.rs-hd {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.rs-hd img {
+  flex: none;
+  width: 15%;
+}
+.rs-hd img:last-child {
+  transform: scaleX(-1);
+}
+.rs-hd .rs-h {
+  margin: 0;
+}
+.rs-div {
+  width: 46%;
+  margin: 4px auto 14px;
+}
+.rs-rv {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- buttons ---------- */
+.rs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 17px/1.1 var(--rs-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.rs-btn-soft {
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--accent);
+}
+.rs-btn-soft:hover {
+  background: #fff;
+}
+.rs-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  margin: 14px auto 0;
+}
+
+/* ---------- add to calendar: Google, Apple, Outlook ---------- */
+.cal {
+  display: inline-block;
+  vertical-align: top;
+}
+.cal > summary {
+  gap: 10px;
+  list-style: none;
+}
+.cal > summary::-webkit-details-marker {
+  display: none;
+}
+.cal > summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.cal[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+.cal-list {
+  min-width: 220px;
+  margin: 10px 0 0;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  list-style: none;
+}
+.cal-list li + li {
+  border-top: 1px solid var(--line);
+}
+.cal-list a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.cal-list a:hover {
+  text-decoration: underline;
+}
+.rs-acts .cal[open] {
+  flex-basis: 100%;
+}
+
+/* ---------- cover: the painted lake ---------- */
+.rs-cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #e9cbb8;
+}
+.rs-art {
+  position: relative;
+  flex: none;
+}
+.rs-cover-img {
+  width: 100%;
+}
+.rs-cover-txt {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 15%;
+  height: 46%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.rs-wd {
+  margin: 0;
+  color: var(--ink);
+  font: 400 clamp(28px, 7.6vw, 36px) / 1.15 var(--rs-script);
+}
+.rs-date {
+  margin: 2px 0 14px;
+  color: var(--ink);
+  font: 500 19px/1 var(--rs-body);
+  letter-spacing: 0.06em;
+}
+.rs-names {
+  margin: 0;
+  color: var(--ink);
+  font: 400 clamp(50px, 14.5vw, 68px) / 1.02 var(--rs-names);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 10px rgba(255, 240, 225, 0.7);
+}
+.rs-names.is-long {
+  font-size: clamp(38px, 11vw, 52px);
+}
+.rs-names.is-longer {
+  font-size: clamp(30px, 8.4vw, 40px);
+}
+.rs-names.is-longest {
+  font-size: clamp(24px, 6.4vw, 30px);
+}
+.rs-names .w {
+  display: inline-block;
+  max-width: 100%;
+}
+.rs-names .amp {
+  display: block;
+  color: #9c6b5f;
+  font-size: 0.5em;
+  line-height: 1.1;
+}
+.rs-swans {
+  position: absolute;
+  left: 50%;
+  bottom: -9%;
+  z-index: 2;
+  width: 100%;
+  transform: translateX(-50%);
+}
+.rs-swans img {
+  width: 100%;
+}
+.rs-lake {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 170px;
+  padding: 60px 24px 0;
+}
+.rs-lake::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--lake) center bottom / 100% auto no-repeat;
+  transform: scaleY(-1);
+  filter: blur(1.2px);
+}
+.rs-lake::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(233, 203, 184, 0) 30%, rgba(243, 207, 196, 0.85) 80%, var(--bg));
+}
+.rs-cover-more {
+  position: relative;
+  z-index: 4;
+  margin: 0 0 10px;
+  text-align: center;
+}
+.rs-hosts,
+.rs-tagline {
+  max-width: 30ch;
+  margin: 0 auto 4px;
+  color: var(--muted);
+  font-style: italic;
+}
+.rs-down {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 8px;
+  color: #7b4c45;
+  font: 400 24px/1.15 var(--rs-script);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.rs-down svg {
+  width: 18px;
+  margin-top: 2px;
+}
+.rs-bq {
+  position: absolute;
+  bottom: -4px;
+  z-index: 3;
+  width: 48%;
+  pointer-events: none;
+}
+.rs-bq-l {
+  left: -8%;
+}
+.rs-bq-r {
+  right: -8%;
+  transform: scaleX(-1);
+}
+
+/* ---------- invitation (story) ---------- */
+.rs-inv {
+  padding-top: 110px;
+  padding-bottom: 80px;
+}
+.rs-cn {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+.rs-inv .rs-cn {
+  right: -34px;
+  top: -30px;
+  width: 40%;
+}
+.rs-inv .rs-cn-l {
+  right: auto;
+  left: -30px;
+  top: auto;
+  bottom: -40px;
+  width: 34%;
+  transform: scale(-1, -1);
+}
+.rs-inv .rs-h {
+  font-size: clamp(34px, 9vw, 40px);
+}
+.rs-wa {
+  margin: 0 0 16px;
+  color: var(--script);
+  font: 400 30px/1.2 var(--rs-script);
+}
+
+/* ---------- countdown ---------- */
+.rs-clock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 330px;
+  margin: 10px auto 0;
+}
+.rs-unit {
+  position: relative;
+  margin: 0;
+}
+.rs-unit b {
+  display: block;
+  color: var(--ink);
+  font: 500 clamp(34px, 10vw, 44px) / 1 var(--rs-body);
+  font-variant-numeric: tabular-nums;
+}
+.rs-unit span {
+  display: block;
+  color: var(--card-muted);
+  font-size: 14px;
+}
+.rs-unit + .rs-unit::before {
+  content: ':';
+  position: absolute;
+  left: -6px;
+  top: 2px;
+  color: #b79189;
+  font: 500 34px/1 var(--rs-body);
+}
+.rs-today {
+  display: none;
+  color: var(--ink);
+  font: 400 clamp(32px, 9vw, 38px) / 1.2 var(--rs-script);
+}
+.rs-clock[data-done] {
+  display: none;
+}
+.rs-cd:has([data-done]) .rs-today {
+  display: block;
+}
+.rs-cd-date {
+  margin-top: 8px;
+}
+
+/* ---------- schedule of events ---------- */
+.rs-tl {
+  position: relative;
+  max-width: 340px;
+  margin: 22px auto 0;
+  padding: 6px 0;
+}
+.rs-tl::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 22px;
+  bottom: 22px;
+  width: 1px;
+  background: linear-gradient(#b8968b, #8b5d51, #b8968b);
+}
+.rs-evs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rs-ev {
+  display: grid;
+  grid-template-columns: 1fr 44px 1fr;
+  align-items: center;
+  min-height: 74px;
+}
+.rs-ev-t {
+  margin: 0;
+  color: var(--ink);
+  font: 500 22px/1 var(--rs-body);
+  text-align: right;
+  white-space: nowrap;
+}
+.rs-ev-d {
+  justify-self: center;
+  width: 7px;
+  height: 7px;
+  background: #8b5d51;
+  transform: rotate(45deg);
+}
+.rs-ev-n {
+  text-align: left;
+}
+.rs-ev-n h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.rs-ev-day {
+  margin: 3px 0 0;
+  color: var(--card-muted);
+  font-size: 14px;
+  line-height: 1.2;
+}
+.rs-ev-t,
+.rs-ev-n h3 {
+  transition: color 0.6s;
+}
+.rs-ev.now .rs-ev-t {
+  color: var(--rose);
+}
+.rs-ev.now .rs-ev-n h3 {
+  color: var(--ink);
+  font-weight: 600;
+}
+.rs-trose {
+  position: absolute;
+  left: 50%;
+  top: 43px;
+  z-index: 1;
+  width: 42px;
+  height: auto;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 3px 4px rgba(90, 26, 36, 0.35));
+  transition: top 0.8s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+/* ---------- location ---------- */
+.rs-place + .rs-place {
+  margin-top: 46px;
+}
+.rs-place-fn {
+  margin: 0 0 2px;
+  color: var(--script);
+  font: 400 30px/1.2 var(--rs-script);
+  overflow-wrap: anywhere;
+}
+.rs-sec .rs-vn {
+  margin-bottom: 8px;
+  color: var(--ink);
+  font: 500 22px/1.2 var(--rs-body);
+  overflow-wrap: anywhere;
+}
+.rs-sec .rs-ln {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  max-width: 32ch;
+  margin: 0 auto 6px;
+  font-size: 16.5px;
+  text-align: left;
+}
+.rs-ln img {
+  flex: none;
+  width: 16px;
+  margin-top: 5px;
+}
+.rs-ln span {
+  overflow-wrap: anywhere;
+}
+.rs-fn-note {
+  font-style: italic;
+}
+.rs-venue {
+  width: 108%;
+  max-width: none;
+  margin: 16px -4% 4px;
+}
+.rs-mapc {
+  position: relative;
+  max-width: 360px;
+  margin: 26px auto 0;
+  padding-top: 20px;
+}
+.rs-crest {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 2;
+  width: 62%;
+  transform: translateX(-50%);
+}
+.rs-mapc:not(:has(.rs-map)) {
+  padding-top: 0;
+}
+.rs-mapc:not(:has(.rs-map)) .rs-crest {
+  position: static;
+  margin: 0 auto 4px;
+  transform: none;
+}
+.rs-map {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid rgba(139, 93, 81, 0.35);
+  border-radius: 14px;
+  background: #efe7dc;
+  box-shadow: 0 10px 24px rgba(90, 26, 36, 0.14);
+}
+.rs-map iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.rs-leaves {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+.rs-leaf {
+  position: absolute;
+  width: 26px;
+  height: auto;
+  opacity: 0.9;
+}
+.rs-leaf-1 {
+  left: 8%;
+  top: 18%;
+}
+.rs-leaf-2 {
+  left: 84%;
+  top: 30%;
+  width: 22px;
+}
+.rs-leaf-3 {
+  left: 14%;
+  top: 52%;
+  width: 20px;
+}
+.rs-leaf-4 {
+  left: 78%;
+  top: 62%;
+  width: 24px;
+}
+.rs-leaf-5 {
+  left: 46%;
+  top: 8%;
+  width: 18px;
+}
+.rs-leaf-6 {
+  left: 90%;
+  top: 84%;
+  width: 20px;
+}
+
+/* ---------- dress code ---------- */
+.rs-dc {
+  padding-top: 96px;
+}
+:where(.rs-dc) p {
+  max-width: 28ch;
+}
+.rs-dc .rs-cn {
+  right: -36px;
+  top: -34px;
+  width: 36%;
+}
+.rs-dc .rs-cn-bl {
+  right: auto;
+  left: -44px;
+  top: auto;
+  bottom: -46px;
+  width: 34%;
+  transform: scale(-1, -1);
+}
+.rs-vine {
+  position: absolute;
+  left: -10px;
+  top: -20px;
+  z-index: 3;
+  width: 17%;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
+.rs-vine img {
+  width: 100%;
+  transform-origin: 50% 0;
+}
+.rs-dress-fn {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+.rs-guests {
+  position: relative;
+  z-index: 2;
+  width: 112%;
+  max-width: none;
+  margin: 18px -6% -10px;
+}
+
+/* ---------- reply: the seal, then the sheet ---------- */
+.rs-rseal {
+  position: relative;
+  display: block;
+  width: 140px;
+  aspect-ratio: 1;
+  margin: 22px auto 6px;
+  padding: 0;
+  border: 0;
+  background: var(--rsvp-seal) center / contain no-repeat;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 10px rgba(90, 26, 36, 0.35));
+}
+.rs-rseal-t {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #e9c9b9;
+  font:
+    500 27px/1 'Cormorant Garamond',
+    Georgia,
+    serif;
+  letter-spacing: 0.08em;
+  text-shadow:
+    0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(255, 220, 200, 0.25);
+}
+.rs-rseal:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+.rs-sec .rs-tap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 auto;
+  color: var(--script);
+  font: 400 24px/1.2 var(--rs-script);
+}
+.rs-tap svg {
+  width: 16px;
+}
+.rs-sheet {
+  position: relative;
+  max-width: 400px;
+  margin: 26px auto 0;
+  padding: 22px 24px 30px;
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--card-ink);
+  text-align: left;
+}
+.rs-scrim,
+.rs-x {
+  display: none;
+}
+/* With the script: the seal opens a sheet from the bottom of the screen. Without it, the form is
+   simply on the page and the seal is not shown. */
+html:not(.rs-js) .rs-rseal,
+html:not(.rs-js) .rs-tap {
+  display: none;
+}
+html.rs-js .rs-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 9100;
+  display: block;
+  background: rgba(30, 12, 10, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.35s,
+    visibility 0s 0.35s;
+}
+html.rs-js .rs-scrim.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s;
+}
+html.rs-js .rs-sheet {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 9200;
+  width: min(100%, 460px);
+  max-width: none;
+  max-height: 92svh;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+  transform: translate(-50%, 105%);
+  visibility: hidden;
+  transition:
+    transform 0.5s cubic-bezier(0.6, 0, 0.2, 1),
+    visibility 0s 0.5s;
+}
+html.rs-js .rs-sheet.is-open {
+  transform: translate(-50%, 0);
+  visibility: visible;
+  transition: transform 0.5s cubic-bezier(0.6, 0, 0.2, 1);
+}
+html.rs-js .rs-x {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  display: block;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: #7b4c45;
+  font-size: 24px;
+  cursor: pointer;
+}
+.rs-sheet-h {
+  margin: 0 0 14px;
+  color: var(--ink);
+  font: 500 22px/1.2 var(--rs-body);
+  text-align: center;
+}
+.rs-field {
+  display: block;
+  margin: 0 0 14px;
+}
+.rs-field > span,
+.rs-q legend,
+.rs-lbl {
+  display: block;
+  margin: 0 0 6px;
+  padding: 0;
+  color: var(--card-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.rs-opt {
+  color: var(--card-muted);
+  font-weight: 400;
+}
+.rs-field input,
+.rs-field select,
+.rs-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: #3a2622;
+  font: 16px var(--rs-body);
+}
+.rs-q {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+.rs-opt-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--card-ink);
+}
+.rs-opt-row input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.rs-step {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  margin-bottom: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+.rs-step button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: var(--soft);
+  color: var(--accent);
+  font-size: 22px;
+  cursor: pointer;
+}
+.rs-step input {
+  width: 56px;
+  height: 44px;
+  border: 0;
+  background: #fff;
+  color: #3a2622;
+  font: 500 18px var(--rs-body);
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.rs-step input::-webkit-inner-spin-button,
+.rs-step input::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+.rs-sheet .rs-consent {
+  max-width: none;
+  margin: 6px 0 12px;
+  color: var(--card-muted);
+  font-size: 14px;
+}
+.rs-submit {
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 18px var(--rs-body);
+  cursor: pointer;
+}
+.rs-sheet :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.rs-sheet .rs-status {
+  max-width: none;
+  min-height: 1.4em;
+  margin: 12px 0 0;
+  color: var(--ink);
+  text-align: center;
+}
+.rs-sheet .rs-status[data-state='error'] {
+  color: #8a2b2b;
+}
+
+/* ---------- closing ---------- */
+.rs-close {
+  padding-bottom: 0;
+}
+.rs-close.is-joined {
+  margin-top: -24px;
+  padding-top: 0;
+}
+.rs-sec .rs-hope {
+  margin: 0 auto;
+  color: var(--ink);
+  font: 400 clamp(32px, 9vw, 38px) / 1.2 var(--rs-script);
+}
+.rs-sec .rs-nm {
+  margin: 4px auto 0;
+  color: #7b4c45;
+  font: 500 24px/1.3 var(--rs-body);
+  overflow-wrap: anywhere;
+}
+.rs-border {
+  position: relative;
+  z-index: 1;
+  width: 112%;
+  max-width: none;
+  margin: 0 -6%;
+}
+.rs-sec .rs-foot {
+  max-width: none;
+  margin: 0 -10px;
+  padding: 6px 0 90px;
+  color: var(--card-muted);
+  font-size: 14px;
+}
+
+/* ---------- moments: arched frames ---------- */
+.rs-frames {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rs-frame {
+  position: relative;
+  width: calc(50% - 7px);
+  aspect-ratio: 520 / 770;
+}
+.rs-n1 .rs-frame {
+  width: 72%;
+}
+.rs-frame-photo {
+  position: absolute;
+  left: 15.6%;
+  right: 16%;
+  top: 11.5%;
+  bottom: 9.5%;
+  overflow: hidden;
+  border-radius: 50% 50% 0 0 / 26% 26% 0 0;
+  background: var(--soft);
+}
+.rs-frame-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rs-frame-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---------- good to know ---------- */
+.rs-qa {
+  max-width: 380px;
+  margin: 18px auto 0;
+  text-align: left;
+}
+.rs-qa details {
+  border-bottom: 1px solid var(--line);
+}
+.rs-qa summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 6px 0;
+  color: var(--ink);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.rs-qa summary::-webkit-details-marker {
+  display: none;
+}
+.rs-qa summary::after {
+  content: '+';
+  flex: none;
+  color: var(--script);
+  font-size: 24px;
+  line-height: 1;
+}
+.rs-qa details[open] summary::after {
+  content: '−';
+}
+.rs-qa p {
+  max-width: none;
+  margin: 0 0 14px;
+}
+
+/* ---------- links and live ---------- */
+.rs-link-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- the envelope (intro) ---------- */
+.rs-intro {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 9500;
+  width: min(100%, 460px);
+  overflow: hidden;
+  background: radial-gradient(90% 60% at 50% 45%, #3a1a12, #1d0c07 75%);
+  cursor: pointer;
+  transform: translateX(-50%);
+  container-type: size;
+}
+.rs-intro.is-gone {
+  display: none;
+}
+/* The page behind the sealed envelope is covered anyway: keep it unpainted until the guest opens it,
+   so the envelope is what the phone draws first. */
+.rs-intro:not(.is-gone):not(.is-opening) ~ .page {
+  visibility: hidden;
+}
+.rs-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 50cqh);
+  aspect-ratio: 1 / 2;
+  transform: translate(-50%, -50%);
+  perspective: 1500px;
+}
+.rs-stage > * {
+  position: absolute;
+  pointer-events: none;
+}
+.rs-back,
+.rs-front,
+.rs-gold {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.rs-back {
+  z-index: 1;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.55));
+}
+.rs-front,
+.rs-gold {
+  clip-path: polygon(0% 0%, 50% 48.2%, 100% 0%, 100% 100%, 0% 100%);
+}
+.rs-front {
+  z-index: 4;
+}
+.rs-gold {
+  z-index: 5;
+  opacity: 0;
+  filter: sepia(0.35) saturate(1.5) brightness(1.75) drop-shadow(0 0 5px rgba(246, 170, 90, 0.85))
+    drop-shadow(0 0 14px rgba(230, 140, 60, 0.45));
+}
+.rs-card {
+  z-index: 3;
+  left: 11%;
+  top: 7%;
+  width: 78%;
+  height: 56%;
+  border: 5px solid #f7e8de;
+  border-radius: 4px;
+  background: #f7e8de var(--card-art) center / cover;
+  outline: 1px solid #c8a15a;
+  outline-offset: -9px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.rs-flap {
+  z-index: 6;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 53.08%;
+  transform-origin: 50% 0;
+  transform-style: preserve-3d;
+}
+.rs-flap-face,
+.rs-flap-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rs-flap-face img {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
+}
+.rs-flap-back {
+  background: linear-gradient(0deg, #b77064, #a35f54 45%, #8d4c43);
+  box-shadow: inset 0 0 40px rgba(60, 20, 15, 0.35);
+  clip-path: polygon(0% 100%, 100% 100%, 50% 9.2%);
+  transform: rotateX(180deg);
+}
+.rs-seal {
+  position: absolute;
+  left: 50%;
+  top: 90.8%;
+  width: 27%;
+  aspect-ratio: 420 / 434;
+  padding: 0;
+  border: 0;
+  background: var(--seal) center / contain no-repeat;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  container-type: inline-size;
+  filter: drop-shadow(0 6px 9px rgba(0, 0, 0, 0.5));
+}
+.rs-ini {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-bottom: 2%;
+  color: #b8806f;
+  font: 400 27cqw/1 var(--rs-script);
+  white-space: nowrap;
+  text-shadow:
+    0 1px 0 rgba(255, 240, 232, 0.85),
+    0 -1px 1px rgba(110, 60, 50, 0.5);
+}
+.rs-seal:focus-visible {
+  outline: 2px solid #f3c48f;
+  outline-offset: 6px;
+  border-radius: 50%;
+}
+.rs-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 15%;
+  margin: 0;
+  color: #ecd1b2;
+  font:
+    italic 400 19px/1.3 'Cormorant Garamond',
+    Georgia,
+    serif;
+  text-align: center;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- reduced motion: no envelope, nothing moves ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .rs-intro {
+    display: none;
+  }
+  .rs-trose,
+  .rs-ev-t,
+  .rs-ev-n h3,
+  html.rs-js .rs-sheet,
+  html.rs-js .rs-sheet.is-open,
+  html.rs-js .rs-scrim,
+  html.rs-js .rs-scrim.is-open {
+    transition: none;
+  }
+}
+[data-reduced-motion='true'] .rs-intro {
+  display: none;
+}
+[data-reduced-motion='true'] .rs-trose,
+[data-reduced-motion='true'] .rs-sheet,
+[data-reduced-motion='true'] .rs-scrim {
+  transition: none !important;
+}

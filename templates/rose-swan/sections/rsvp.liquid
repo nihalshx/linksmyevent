@@ -1,0 +1,58 @@
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+{%- assign asking = content.functions | where: "rsvpEnabled", true -%}
+<section class="rs-sec rs-rsvp" id="rsvp" data-part="reply">
+  <img class="rs-torn" src="{{ 'assets/torn.webp' | asset_url }}" alt="" aria-hidden="true" width="690" height="145" loading="lazy">
+  <div class="rs-rv" data-anim="fade-on-scroll">
+    <h2 class="rs-h">{% render 'sections/_words', key: 'rsvp_heading', content: content %}</h2>
+    <p>{% render 'sections/_words', key: 'rsvp_line', content: content %}{% if content.rsvp.deadline %} by {{ content.rsvp.deadline | date_local: "day" }}{% endif %}.</p>
+    <button class="rs-rseal" type="button" aria-haspopup="dialog" aria-controls="rs-sheet" aria-expanded="false" data-rs="rseal"><span class="rs-rseal-t" aria-hidden="true">RSVP</span><span class="sr-only">RSVP: open the reply form</span></button>
+    <p class="rs-tap" aria-hidden="true"><svg viewBox="0 0 20 10"><path d="M2 8l8-6 8 6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>Tap to open</p>
+  </div>
+  <div class="rs-scrim" data-rs="scrim" aria-hidden="true"></div>
+  <div class="rs-sheet" id="rs-sheet" aria-labelledby="rs-sheet-h" data-rs="sheet">
+    <button class="rs-x" type="button" data-rs="close"><span aria-hidden="true">✕</span><span class="sr-only">Close</span></button>
+    <h3 class="rs-sheet-h" id="rs-sheet-h">{% render 'sections/_words', key: 'rsvp_heading', content: content %}</h3>
+    <form class="rs-form" data-rsvp action="{{ runtime.rsvpUrl }}" method="post" novalidate>
+      <label class="rs-field"><span>Your name</span><input name="name" required maxlength="80" autocomplete="name"></label>
+      <label class="rs-field"><span>Phone <span class="rs-opt">(optional)</span></span><input name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel"></label>
+      {% if asking.size > 0 %}
+        {% for fn in asking %}
+          <fieldset class="rs-q">
+            <legend>{{ fn.name }}</legend>
+            <label class="rs-opt-row"><input type="radio" name="fn-{{ fn.id }}" value="coming" data-fn="{{ fn.id }}"> Accepts with pleasure</label>
+            <label class="rs-opt-row"><input type="radio" name="fn-{{ fn.id }}" value="no" data-fn="{{ fn.id }}"> Declines with regret</label>
+          </fieldset>
+        {% endfor %}
+      {% else %}
+        <fieldset class="rs-q">
+          <legend>Will you be attending?</legend>
+          <label class="rs-opt-row"><input type="radio" name="attending" value="yes" checked> Accepts with pleasure</label>
+          <label class="rs-opt-row"><input type="radio" name="attending" value="no"> Declines with regret</label>
+        </fieldset>
+      {% endif %}
+      {% if content.rsvp.askGuestCount %}
+        <div class="rs-people" data-when-coming>
+          <span class="rs-lbl" id="rs-people-label">Number of guests</span>
+          <div class="rs-step" data-stepper>
+            <button type="button" data-step="-1" aria-label="One fewer guest">−</button>
+            <input name="guestCount" type="number" inputmode="numeric" min="1" max="{{ content.rsvp.maxGuestsPerReply }}" value="1" aria-labelledby="rs-people-label">
+            <button type="button" data-step="1" aria-label="One more guest">+</button>
+          </div>
+        </div>
+      {% endif %}
+      {% if content.rsvp.askFood and content.rsvp.foodOptions.size > 0 %}
+        <label class="rs-field" data-when-coming><span>Food</span>
+          <select name="food">{% for f in content.rsvp.foodOptions %}<option>{{ f }}</option>{% endfor %}</select>
+        </label>
+      {% endif %}
+      {% if content.rsvp.askMessage %}
+        <label class="rs-field"><span>A note for {{ who }} <span class="rs-opt">(optional)</span></span><textarea name="message" rows="3" maxlength="500"></textarea></label>
+      {% endif %}
+      <div class="rs-turnstile" data-turnstile></div>
+      <p class="rs-consent">Your reply is shared only with {{ who }}. <a href="https://linksmyevent.com/privacy">Privacy</a></p>
+      <button class="rs-submit" type="submit">Submit</button>
+      <p class="rs-status" data-rsvp-status role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>

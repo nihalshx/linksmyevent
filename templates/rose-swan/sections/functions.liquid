@@ -1,0 +1,77 @@
+{%- assign many_days = content.functions | day_count -%}
+{%- assign dressed = content.functions | where: "dressCode" -%}
+{%- assign venues = content.functions | map: "venueName" | uniq -%}
+<section class="rs-functions" id="functions">
+  <div class="rs-sec rs-sched" data-part="schedule">
+    <img class="rs-torn" src="{{ 'assets/torn.webp' | asset_url }}" alt="" aria-hidden="true" width="690" height="145" loading="lazy">
+    <div class="rs-rv" data-anim="fade-on-scroll">
+      <div class="rs-hd"><img src="{{ 'assets/flourish.webp' | asset_url }}" alt="" aria-hidden="true" width="160" height="19" loading="lazy"><h2 class="rs-h">{% render 'sections/_words', key: 'schedule_heading', content: content %}</h2><img src="{{ 'assets/flourish.webp' | asset_url }}" alt="" aria-hidden="true" width="160" height="19" loading="lazy"></div>
+    </div>
+    <div class="rs-tl" data-rs="timeline">
+      <ol class="rs-evs">
+        {% for fn in content.functions %}
+          <li class="rs-ev{% if forloop.first %} now{% endif %}">
+            <p class="rs-ev-t">{{ fn.startsAt | time_local | upcase }}</p>
+            <span class="rs-ev-d" aria-hidden="true"></span>
+            <div class="rs-ev-n">
+              <h3>{{ fn.name }}</h3>
+              {% if many_days > 1 %}<p class="rs-ev-day">{{ fn.startsAt | date_local: "short" }}</p>{% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+      <img class="rs-trose" src="{{ 'assets/rose.webp' | asset_url }}" alt="" aria-hidden="true" width="120" height="112" loading="lazy">
+    </div>
+  </div>
+
+  <div class="rs-sec rs-loc" data-part="location">
+    <img class="rs-torn" src="{{ 'assets/torn.webp' | asset_url }}" alt="" aria-hidden="true" width="690" height="145" loading="lazy">
+    <div class="rs-rv" data-anim="fade-on-scroll">
+      <h2 class="rs-h">{% if venues.size > 1 %}{% render 'sections/_words', key: 'locations_heading', content: content %}{% else %}{% render 'sections/_words', key: 'location_heading', content: content %}{% endif %}</h2>
+      <img class="rs-div" src="{{ 'assets/divider.webp' | asset_url }}" alt="" aria-hidden="true" width="300" height="39" loading="lazy">
+    </div>
+    {% for fn in content.functions %}
+      {%- assign embed = fn | maps_embed -%}
+      {%- assign gcal = fn | gcal_url -%}{%- assign ics = fn | ics_url -%}
+      <article class="rs-place" id="{{ fn.id }}">
+        <div class="rs-rv" data-anim="fade-on-scroll">
+          {% if content.functions.size > 1 %}<h3 class="rs-place-fn">{{ fn.name }}</h3>{% endif %}
+          <p class="rs-vn">{{ fn.venueName }}</p>
+          <p class="rs-ln"><img src="{{ 'assets/leaf1.webp' | asset_url }}" alt="" aria-hidden="true" width="80" height="57" loading="lazy"><span>{{ fn.startsAt | date_local }} at {{ fn.startsAt | time_local | upcase }}{% if fn.endsAt %}, until {{ fn.endsAt | time_local | upcase }}{% endif %}</span></p>
+          {% if fn.address %}<p class="rs-ln"><img src="{{ 'assets/leaf1.webp' | asset_url }}" alt="" aria-hidden="true" width="80" height="57" loading="lazy"><span>{{ fn.address }}</span></p>{% endif %}
+          {% if fn.notes %}<p class="rs-fn-note">{{ fn.notes }}</p>{% endif %}
+        </div>
+        {% if forloop.first %}<img class="rs-venue" src="{{ 'assets/venue.webp' | asset_url }}" alt="" aria-hidden="true" width="740" height="498" loading="lazy" data-anim="fade-on-scroll">{% endif %}
+        <div class="rs-mapc" data-anim="fade-on-scroll">
+          <img class="rs-crest" src="{{ 'assets/crest.webp' | asset_url }}" alt="" aria-hidden="true" width="340" height="69" loading="lazy">
+          {% if embed != "" %}<div class="rs-map"><iframe src="{{ embed }}" title="Map to {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>{% endif %}
+          <div class="rs-acts">
+            <a class="rs-btn" href="{{ fn | maps_directions }}" target="_blank" rel="noopener">Open in Maps</a>
+            {% render 'sections/_calendar', gcal: gcal, ics: ics, label: 'Add to calendar' %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+    <div class="rs-leaves" data-rs="leaves" aria-hidden="true">
+      {%- for i in (1..6) -%}{%- assign f = i | minus: 1 | modulo: 3 | plus: 1 -%}
+        <img class="rs-leaf rs-leaf-{{ i }}" src="{{ 'assets/leaf' | append: f | append: '.webp' | asset_url }}" alt="" width="80" height="57" loading="lazy" hidden>
+      {%- endfor -%}
+    </div>
+  </div>
+
+  {% if dressed.size > 0 %}
+    <div class="rs-sec rs-dc" data-part="dress-code">
+      <img class="rs-torn" src="{{ 'assets/torn.webp' | asset_url }}" alt="" aria-hidden="true" width="690" height="145" loading="lazy">
+      <img class="rs-cn" src="{{ 'assets/corner.webp' | asset_url }}" alt="" aria-hidden="true" width="280" height="293" loading="lazy">
+      <div class="rs-vine" aria-hidden="true"><img src="{{ 'assets/vine.webp' | asset_url }}" alt="" width="130" height="594" loading="lazy" data-anim="sway" data-anim-strength="gentle"></div>
+      <div class="rs-rv" data-anim="fade-on-scroll">
+        <h2 class="rs-h">{% render 'sections/_words', key: 'dress_heading', content: content %}</h2>
+        {% for fn in dressed %}
+          <p class="rs-dress">{% if dressed.size > 1 %}<span class="rs-dress-fn">{{ fn.name }}</span>{% endif %}{{ fn.dressCode }}</p>
+        {% endfor %}
+      </div>
+      <img class="rs-cn rs-cn-bl" src="{{ 'assets/corner.webp' | asset_url }}" alt="" aria-hidden="true" width="280" height="293" loading="lazy">
+      <img class="rs-guests" src="{{ 'assets/guests.webp' | asset_url }}" alt="" aria-hidden="true" width="770" height="458" loading="lazy" data-anim="fade-on-scroll">
+    </div>
+  {% endif %}
+</section>

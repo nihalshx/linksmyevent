@@ -1,0 +1,19 @@
+{%- assign days = content.mainDate | countdown -%}
+<section class="rs-sec rs-cd" id="countdown" aria-label="Countdown" data-part="save-the-date">
+  <img class="rs-torn" src="{{ 'assets/torn.webp' | asset_url }}" alt="" aria-hidden="true" width="690" height="145" loading="lazy">
+  <div class="rs-rv" data-anim="fade-on-scroll">
+    {% if days >= 0 %}
+      <h2 class="rs-h">{% render 'sections/_words', key: 'countdown_heading', content: content %}</h2>
+      <div class="rs-clock" data-countdown-clock="{{ content | countdown_target }}">
+        <p class="rs-unit"><b data-unit="days">{{ days }}</b><span>Days</span></p>
+        <p class="rs-unit"><b data-unit="hours">00</b><span>Hours</span></p>
+        <p class="rs-unit"><b data-unit="mins">00</b><span>Minutes</span></p>
+        <p class="rs-unit"><b data-unit="secs">00</b><span>Seconds</span></p>
+      </div>
+      <p class="rs-today">{% render 'sections/_words', key: 'countdown_today', content: content %}</p>
+    {% else %}
+      <h2 class="rs-h">{% render 'sections/_words', key: 'countdown_after', content: content %}</h2>
+      <p class="rs-cd-date">{{ content.mainDate | date_local }}</p>
+    {% endif %}
+  </div>
+</section>

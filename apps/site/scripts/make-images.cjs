@@ -37,12 +37,16 @@ const F = {
   m: front.match(/matrix3d:\s*'([^']+)'/)[1],
 }
 const frame = dataUri(path.join(root, 'public/phones/phone-front.webp'), 'image/webp')
-// A cover's own pictures (public/designs/*.webp) are inlined, as the page is set from a string.
+// A cover's own pictures (public/designs/*.webp) are inlined, as the page is set from a string. The
+// smaller copies (srcset) and lazy loading are dropped: from a string the browser cannot fetch those, and
+// would draw an empty phone.
 const coverHtml = (cover) =>
-  read(`src/components/covers/${cover}.html`).replace(
-    /src="\/([^"]+\.webp)"/g,
-    (_, p) => `src="${dataUri(path.join(root, 'public', p), 'image/webp')}"`,
-  )
+  read(`src/components/covers/${cover}.html`)
+    .replace(/\s(srcset|sizes|loading)="[^"]*"/g, '')
+    .replace(
+      /src="\/([^"]+\.webp)"/g,
+      (_, p) => `src="${dataUri(path.join(root, 'public', p), 'image/webp')}"`,
+    )
 const phone = (cover, width) => {
   const k = width / F.w
   return `<div style="position:relative;width:${width}px;height:${Math.round(F.h * k)}px"><div style="position:absolute;left:0;top:0;width:${F.w}px;height:${F.h}px;transform:scale(${k});transform-origin:0 0"><div style="position:absolute;left:${-F.dx}px;top:${-F.dy}px;width:393px;height:852px;transform-origin:0 0;transform:matrix3d(${F.m})"><div style="position:absolute;inset:-6px;border-radius:61px;overflow:hidden"><div style="position:absolute;left:6px;top:6px;width:393px;height:852px;overflow:hidden"><div class="cover">${coverHtml(cover)}</div><span style="position:absolute;z-index:6;left:50%;top:11px;width:126px;height:37px;margin-left:-63px;border-radius:20px;background:#000"></span></div></div></div><img src="${frame}" style="position:absolute;inset:0;width:100%;height:100%"></div></div>`
@@ -98,7 +102,9 @@ const icon = (size, pad) =>
   fs.mkdirSync(path.join(root, 'public/og/designs'), { recursive: true })
   for (const [name, html] of Object.entries(pages)) {
     await p.setContent(html, { waitUntil: 'load' })
-    await p.evaluate(() => document.fonts.ready)
+    await p.evaluate(() =>
+      Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]),
+    )
     await p.screenshot({ path: path.join(root, `public/og/${name}.png`) })
   }
   for (const [file, size, pad] of [

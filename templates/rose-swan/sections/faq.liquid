@@ -1,0 +1,11 @@
+<section class="rs-sec rs-faq" id="faq">
+  <img class="rs-torn" src="{{ 'assets/torn.webp' | asset_url }}" alt="" aria-hidden="true" width="690" height="145" loading="lazy">
+  <div class="rs-rv" data-anim="fade-on-scroll">
+    <div class="rs-hd"><img src="{{ 'assets/flourish.webp' | asset_url }}" alt="" aria-hidden="true" width="160" height="19" loading="lazy"><h2 class="rs-h">{% render 'sections/_words', key: 'faq_heading', content: content %}</h2><img src="{{ 'assets/flourish.webp' | asset_url }}" alt="" aria-hidden="true" width="160" height="19" loading="lazy"></div>
+  </div>
+  <div class="rs-qa">
+    {% for item in content.faq %}
+      <details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+    {% endfor %}
+  </div>
+</section>

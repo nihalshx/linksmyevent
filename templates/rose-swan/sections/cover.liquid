@@ -1,0 +1,35 @@
+{%- assign people = content.people -%}
+{%- assign name_len = people.primary.size | plus: people.secondary.size -%}
+{%- comment -%} The date as DD · MM · YY, worked out from the event's own local day. {%- endcomment -%}
+{%- assign dparts = content.mainDate | date_local: "day" | split: " " -%}
+{%- assign dd = dparts[0] -%}{%- if dd.size == 1 %}{% assign dd = "0" | append: dd %}{% endif -%}
+{%- case dparts[1] -%}
+{%- when "January" %}{% assign mm = "01" %}{% when "February" %}{% assign mm = "02" %}{% when "March" %}{% assign mm = "03" %}
+{%- when "April" %}{% assign mm = "04" %}{% when "May" %}{% assign mm = "05" %}{% when "June" %}{% assign mm = "06" %}
+{%- when "July" %}{% assign mm = "07" %}{% when "August" %}{% assign mm = "08" %}{% when "September" %}{% assign mm = "09" %}
+{%- when "October" %}{% assign mm = "10" %}{% when "November" %}{% assign mm = "11" %}{% else %}{% assign mm = "12" %}
+{%- endcase -%}
+{%- assign yy = dparts[2] | slice: 2, 2 -%}
+<header class="rs-cover" id="cover" data-part="cover">
+  <div class="rs-art">
+    <img class="rs-cover-img" src="{{ 'assets/cover.webp' | asset_url }}" alt="" width="690" height="1035" fetchpriority="high">
+    <div class="rs-cover-txt">
+      <p class="rs-wd" data-words data-part="above-names">{% render 'sections/_words', key: 'cover_kicker', content: content %}</p>
+      <p class="rs-date" data-words data-part="date"><span class="sr-only">{{ content.mainDate | date_local }}</span><span aria-hidden="true">{{ dd }} · {{ mm }} · {{ yy }}</span></p>
+      <h1 class="rs-names{% if name_len > 16 %} is-long{% endif %}{% if name_len > 26 %} is-longer{% endif %}{% if name_len > 44 %} is-longest{% endif %}" data-words data-part="names"><span class="w">{{ people.primary }}</span>{% if people.secondary %} <span class="amp">&amp;</span> <span class="w">{{ people.secondary }}</span>{% endif %}</h1>
+    </div>
+    <div class="rs-swans" aria-hidden="true"><img src="{{ 'assets/swans.webp' | asset_url }}" alt="" width="400" height="225" data-anim="float" data-anim-strength="gentle"></div>
+  </div>
+  <div class="rs-lake">
+    {% if people.hosts or content.cover.tagline %}
+      <div class="rs-cover-more">
+        {% if people.hosts %}<p class="rs-hosts">{{ people.hosts }}</p>{% endif %}
+        {% if content.cover.tagline %}<p class="rs-tagline">{{ content.cover.tagline }}</p>{% endif %}
+      </div>
+    {% endif %}
+    {%- assign next_i = section.index | plus: 1 -%}{%- assign next = nil -%}{%- for s in sections -%}{%- if forloop.index0 == next_i %}{% assign next = s %}{% endif -%}{%- endfor -%}
+    {% if next %}<a class="rs-down" href="#{{ next.type }}">Scroll down<svg viewBox="0 0 20 10" aria-hidden="true" data-rs="chev"><path d="M2 2l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></a>{% endif %}
+  </div>
+  <img class="rs-bq rs-bq-l" src="{{ 'assets/bouquet.webp' | asset_url }}" alt="" aria-hidden="true" width="340" height="340">
+  <img class="rs-bq rs-bq-r" src="{{ 'assets/bouquet.webp' | asset_url }}" alt="" aria-hidden="true" width="340" height="340">
+</header>

@@ -1,0 +1,8 @@
+<section class="rs-sec rs-live" id="livestream">
+  <img class="rs-torn" src="{{ 'assets/torn.webp' | asset_url }}" alt="" aria-hidden="true" width="690" height="145" loading="lazy">
+  <div class="rs-rv" data-anim="fade-on-scroll">
+    <h2 class="rs-h">{% render 'sections/_words', key: 'live_heading', content: content %}</h2>
+    <p>{% render 'sections/_words', key: 'live_line', content: content %}</p>
+    <p class="rs-acts"><a class="rs-btn" href="{{ content.livestream.url }}" target="_blank" rel="noopener">{{ content.livestream.label | default: "Watch live" }}</a></p>
+  </div>
+</section>

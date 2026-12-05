@@ -39,6 +39,7 @@ const RENDERED = {
   '/pricing': 'pricing.html',
   '/templates': 'templates.html',
   '/templates/celeste': 'templates/celeste.html',
+  '/templates/rose-swan': 'templates/rose-swan.html',
   '/templates/simple': 'templates/simple.html',
   '/ideas': 'ideas.html',
   '/reviews': 'reviews.html',

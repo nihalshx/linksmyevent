@@ -1,0 +1,19 @@
+{%- case key -%}
+{%- when "cover_kicker" -%}{% if content.occasion == "engagement" %}Engagement Day{% elsif content.occasion == "anniversary" %}{% assign yrs = content | years_together %}{% if yrs > 0 %}{{ yrs | ordinal }} Anniversary{% else %}Our Anniversary{% endif %}{% else %}Wedding Day{% endif %}
+{%- when "story_sub" -%}warmly invite you
+{%- when "countdown_heading" -%}The Celebration Begins In
+{%- when "countdown_today" -%}Today is the day
+{%- when "countdown_after" -%}Thank you for celebrating with us
+{%- when "schedule_heading" -%}Schedule of Events
+{%- when "location_heading" -%}Location
+{%- when "locations_heading" -%}Locations
+{%- when "dress_heading" -%}Dress Code
+{%- when "rsvp_heading" -%}Confirm Your Attendance
+{%- when "rsvp_line" -%}To help us prepare for a joyful celebration, kindly confirm your attendance
+{%- when "album_heading" -%}Moments
+{%- when "faq_heading" -%}Good to Know
+{%- when "live_heading" -%}Watching from far away?
+{%- when "live_line" -%}Join us live from wherever you are.
+{%- when "footer_hope" -%}Hope to see you there!
+{%- when "footer_title" -%}{{ content.people.primary }}{% if content.people.secondary %} &amp; {{ content.people.secondary }}{% endif %}
+{%- endcase -%}

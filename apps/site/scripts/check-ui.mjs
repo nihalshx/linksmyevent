@@ -81,7 +81,7 @@ for (const mode of ['reduced-motion', 'gsap-blocked', 'no-js']) {
 check('no-sideways-scroll', async () => {
   const page = await browser.newPage({ viewport: { width: 320, height: 700 } })
   const all =
-    '/,/templates,/templates/celeste,/pricing,/404,/wedding-website,/wedding-website/kochi,/wedding-website/thiruvananthapuram,/engagement-invitation,/vs/printed-cards,/ideas,/reviews,/our-story,/invitation-guide,/contact'
+    '/,/templates,/templates/celeste,/templates/rose-swan,/pricing,/404,/wedding-website,/wedding-website/kochi,/wedding-website/thiruvananthapuram,/engagement-invitation,/vs/printed-cards,/ideas,/reviews,/our-story,/invitation-guide,/contact'
   for (const path of (process.env.PATHS ?? all).split(',')) {
     await page.goto(BASE + path, { waitUntil: 'load' })
     const sw = await page.evaluate(() => document.documentElement.scrollWidth)
@@ -158,8 +158,8 @@ check('gallery', async () => {
     tiles.evaluateAll((els) =>
       els.filter((e) => !e.closest('[hidden]') && e.offsetParent).map((e) => e.dataset.designCard),
     )
-  if ((await visible()).sort().join(',') !== 'celeste,starter')
-    fail('gallery', 'the gallery does not show the two designs')
+  if ((await visible()).sort().join(',') !== 'celeste,rose-swan,starter')
+    fail('gallery', 'the gallery does not show the three designs')
   const celeste = page.locator('[data-gallery] [data-design-card="celeste"]')
   if (!(await celeste.getByText('Premium', { exact: true }).isVisible()))
     fail('gallery', 'Céleste has no Premium tag')
@@ -193,7 +193,7 @@ check('gallery', async () => {
     fail('gallery', 'the address does not say ?tier=plus')
   // The address picks the filters when the page opens.
   await page.goto(BASE + '/templates?occasion=wedding&tier=plus', { waitUntil: 'load' })
-  if ((await visible()).join(',') !== 'celeste')
+  if ((await visible()).sort().join(',') !== 'celeste,rose-swan')
     fail('gallery', `?occasion=wedding&tier=plus shows ${(await visible()).join(', ')}`)
   await page.close()
 })
@@ -581,7 +581,7 @@ check('hero-phone-motion', async () => {
 })
 
 // ---------------------------------------------------------------- strip, cards and numbers (Part 3, Task 5)
-const REAL_DESIGNS = { celeste: 'Céleste', starter: 'Simple' }
+const REAL_DESIGNS = { 'rose-swan': 'Rosé Swan', celeste: 'Céleste', starter: 'Simple' }
 
 check('strip', async () => {
   for (const reduced of [false, true]) {

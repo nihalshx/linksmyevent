@@ -1,0 +1,105 @@
+{
+  "id": "rose-swan",
+  "name": "Rosé Swan",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "velvet",
+    "envelope",
+    "blush",
+    "burgundy",
+    "gold",
+    "swans",
+    "lake",
+    "roses",
+    "watercolour",
+    "luxury"
+  ],
+  "palettes": [
+    {
+      "id": "rose-burgundy",
+      "name": "Rosé and burgundy",
+      "vars": {
+        "--bg": "#F3CFC4",
+        "--ink": "#5A1A24",
+        "--muted": "#6B4F4A",
+        "--accent": "#5A1A24",
+        "--on-accent": "#FBEEE9",
+        "--soft": "#F4E6E2",
+        "--card": "#FBF3F1",
+        "--card-ink": "#4D3531",
+        "--card-muted": "#6E5049",
+        "--line": "#D3B8B1",
+        "--rose": "#6B1420",
+        "--script": "#8B5D51",
+        "--gold": "#C8A15A"
+      }
+    },
+    {
+      "id": "rose-chocolate",
+      "name": "Rosé and chocolate",
+      "vars": {
+        "--bg": "#F3CFC4",
+        "--ink": "#3B1F1B",
+        "--muted": "#5E4540",
+        "--accent": "#3B1F1B",
+        "--on-accent": "#FBEEE9",
+        "--soft": "#F1E4DF",
+        "--card": "#FBF3F1",
+        "--card-ink": "#3B2622",
+        "--card-muted": "#6E5049",
+        "--line": "#D3B8B1",
+        "--rose": "#4A2219",
+        "--script": "#7B5546",
+        "--gold": "#B8914E"
+      }
+    }
+  ],
+  "fonts": ["Cormorant Garamond", "Great Vibes", "Pinyon Script"],
+  "fontQuery": "family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&family=Pinyon+Script",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Atkinson+Hyperlegible:wght@400;700",
+      "vars": {
+        "--font-display": "'Cormorant Garamond', Georgia, serif",
+        "--font-body": "'Atkinson Hyperlegible', system-ui, sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Jost, clean and simple",
+      "query": "family=Jost:wght@400;500;600",
+      "vars": {
+        "--font-display": "'Jost', system-ui, sans-serif",
+        "--font-body": "'Jost', system-ui, sans-serif"
+      }
+    }
+  ],
+  "photoSpots": { "cover": false, "story": false, "gallery": 4 },
+  "animations": ["fade-on-scroll", "sway", "float"],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "parts": [
+    { "id": "envelope", "name": "Envelope" },
+    { "id": "cover", "name": "Cover" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "date", "name": "Date" },
+    { "id": "names", "name": "Names" },
+    { "id": "invitation", "name": "Invitation" },
+    { "id": "save-the-date", "name": "Countdown" },
+    { "id": "schedule", "name": "Schedule of events" },
+    { "id": "location", "name": "Location" },
+    { "id": "dress-code", "name": "Dress code" },
+    { "id": "moments", "name": "Moments" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html {{ page.html_attrs | raw }} style="--paper:url({{ 'assets/paper.webp' | asset_url }});--lake:url({{ 'assets/cover.webp' | asset_url }});--seal:url({{ 'assets/seal.webp' | asset_url }});--card-art:url({{ 'assets/card.webp' | asset_url }});--rsvp-seal:url({{ 'assets/rsvpseal.webp' | asset_url }})">
+  <head>
+    {{ page.head | raw }}
+    {%- unless runtime.preview %}
+    <link rel="preload" as="image" href="{{ 'assets/env.webp' | asset_url }}" fetchpriority="high">
+    <link rel="preload" as="image" href="{{ 'assets/flap.webp' | asset_url }}" fetchpriority="high">
+    <link rel="preload" as="image" href="{{ 'assets/seal.webp' | asset_url }}">
+    {%- endunless %}
+    <noscript><style>.rs-intro{display:none!important}.page{visibility:visible!important}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- assign i1 = content.people.primary | slice: 0 | upcase -%}
+    {%- assign i2 = content.people.secondary | slice: 0 | upcase -%}
+    <div class="rs-intro" id="rs-intro" data-part="envelope">
+      <div class="rs-stage">
+        <img class="rs-back" src="{{ 'assets/env.webp' | asset_url }}" alt="" width="720" height="1080" fetchpriority="high">
+        <div class="rs-card" aria-hidden="true"></div>
+        <img class="rs-front" src="{{ 'assets/env.webp' | asset_url }}" alt="" width="720" height="1080">
+        <img class="rs-gold" data-src="{{ 'assets/envgold.webp' | asset_url }}" alt="" width="720" height="1080">
+        <div class="rs-flap">
+          <div class="rs-flap-face">
+            <img src="{{ 'assets/flap.webp' | asset_url }}" alt="" width="760" height="507" fetchpriority="high">
+            <button class="rs-seal" type="button">
+              <span class="rs-ini" aria-hidden="true">{{ i1 }}{% if i2 != "" %}&amp;{{ i2 }}{% endif %}</span>
+              <span class="sr-only">Open the invitation</span>
+            </button>
+          </div>
+          <div class="rs-flap-back"></div>
+        </div>
+      </div>
+      <p class="rs-hint">Tap the seal to open</p>
+    </div>
+    {%- endunless -%}
+    <main class="page">{{ page.sections | raw }}</main>
+    {{ page.scripts | raw }}
+  </body>
+</html>

@@ -24,7 +24,8 @@ describe('site content', () => {
 
 describe('designs (fresh start: the new designs are added as they are built)', () => {
   it('lists the designs that are built', () => {
-    expect(templates.map((t) => t.id)).toEqual(['celeste', 'starter'])
+    expect(templates.map((t) => t.id)).toEqual(['rose-swan', 'celeste', 'starter'])
+    expect(templateById('rose-swan')).toMatchObject({ name: 'Rosé Swan', tier: 'premium', photos: 4 })
     const celeste = templateById('celeste')
     expect(celeste.tier).toBe('premium')
     expect(celeste.occasions).toEqual(['wedding', 'engagement', 'anniversary'])
@@ -46,11 +47,12 @@ describe('designs (fresh start: the new designs are added as they are built)', (
   it('starts a page on a design’s real id (Simple is starter)', () => {
     expect(useItUrl(templateById('starter'))).toBe('/account/make?design=starter')
     expect(useItUrl(templateById('celeste'))).toBe('/account/make?design=celeste')
+    expect(useItUrl(templateById('rose-swan'))).toBe('/account/make?design=rose-swan')
   })
 
   it('suggests other designs, never the same one', () => {
     const related = relatedDesigns(templateById('celeste'))
-    expect(related.map((t) => t.id)).toEqual(['starter'])
+    expect(related.map((t) => t.id)).toEqual(['rose-swan', 'starter'])
     expect(relatedDesigns(templateById('starter')).map((t) => t.id)).not.toContain('starter')
   })
 
@@ -62,8 +64,9 @@ describe('designs (fresh start: the new designs are added as they are built)', (
     expect(w.price.plus).toContain('{name}')
   })
 
-  it('marks Céleste new and says what each design shows', () => {
-    expect(templates.filter((t) => t.isNew).map((t) => t.id)).toEqual(['celeste'])
+  it('marks the newest designs new and says what each design shows', () => {
+    expect(templates.filter((t) => t.isNew).map((t) => t.id)).toEqual(['rose-swan', 'celeste'])
+    expect(showsLine(templateById('rose-swan'))).toBe('Shows Countdown, functions, map, replies, 4 photos')
     expect(showsLine(templateById('celeste'))).toBe('Shows Countdown, functions, map, replies, 6 photos')
     for (const t of templates) expect(t.shows.length).toBeGreaterThan(0)
   })
@@ -71,6 +74,7 @@ describe('designs (fresh start: the new designs are added as they are built)', (
   it('says how many photos each design shows, as its own template.json does (Part 8d)', () => {
     const root = join(import.meta.dirname, '../../../..')
     const dirs: Record<string, string> = {
+      'rose-swan': 'templates/rose-swan',
       celeste: 'templates/celeste',
       starter: 'packages/template-kit/template',
     }

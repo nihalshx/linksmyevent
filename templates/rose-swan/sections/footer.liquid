@@ -1,0 +1,13 @@
+{%- assign prev_i = section.index | minus: 1 -%}
+{%- assign prev_type = "" -%}{%- for s in sections -%}{%- if forloop.index0 == prev_i %}{% assign prev_type = s.type %}{% endif -%}{%- endfor -%}
+<footer class="rs-sec rs-close{% if prev_type == 'rsvp' %} is-joined{% endif %}" id="footer" data-part="closing">
+  {% unless prev_type == 'rsvp' %}<img class="rs-torn" src="{{ 'assets/torn.webp' | asset_url }}" alt="" aria-hidden="true" width="690" height="145" loading="lazy">{% endunless %}
+  <div class="rs-rv" data-anim="fade-on-scroll">
+    <p class="rs-hope">{% render 'sections/_words', key: 'footer_hope', content: content %}</p>
+    <p class="rs-nm">{% render 'sections/_words', key: 'footer_title', content: content %}</p>
+  </div>
+  <img class="rs-border" src="{{ 'assets/border.webp' | asset_url }}" alt="" aria-hidden="true" width="770" height="295" loading="lazy">
+  <p class="rs-foot">
+    {% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a>
+  </p>
+</footer>

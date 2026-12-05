@@ -1,0 +1,10 @@
+<section class="rs-sec rs-inv" id="story" data-part="invitation">
+  <img class="rs-torn" src="{{ 'assets/torn.webp' | asset_url }}" alt="" aria-hidden="true" width="690" height="145" loading="lazy">
+  <img class="rs-cn" src="{{ 'assets/corner.webp' | asset_url }}" alt="" aria-hidden="true" width="280" height="293" loading="lazy">
+  <div class="rs-rv" data-anim="fade-on-scroll">
+    <h2 class="rs-h">{% render 'sections/_words', key: 'footer_title', content: content %}</h2>
+    <p class="rs-wa">{% if content.story.heading %}{{ content.story.heading }}{% else %}{% render 'sections/_words', key: 'story_sub', content: content %}{% endif %}</p>
+    <p class="rs-story">{{ content.story.text | escape | newline_to_br | raw }}</p>
+  </div>
+  <img class="rs-cn rs-cn-l" src="{{ 'assets/corner.webp' | asset_url }}" alt="" aria-hidden="true" width="280" height="293" loading="lazy">
+</section>
