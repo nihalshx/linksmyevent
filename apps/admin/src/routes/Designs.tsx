@@ -106,8 +106,7 @@ export default function Designs() {
                 {t.status === 'published' && t.olderLivePages > 0 && (
                   <p className="small pending">
                     <Icon name="alert" size={18} />
-                    {pages(t.olderLivePages)} still {t.olderLivePages === 1 ? 'shows' : 'show'} an older
-                    version
+                    {pages(t.olderLivePages)} {t.olderLivePages === 1 ? 'shows' : 'show'} a different version
                   </p>
                 )}
                 {me.can['templates.publish'] && (

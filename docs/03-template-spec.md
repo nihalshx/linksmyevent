@@ -176,7 +176,7 @@ Built 29 Nov 2026 in admin (spec `docs/superpowers/specs/2026-11-29-studio-uploa
 5. A lead (`super_admin` or `lead_reviewer`) presses **Publish**. Existing events keep their version until the
    couple publishes again.
 6. **A fix for pages already live:** when the published version fixes a bug, admin → Designs shows how many live
-   pages still use an older version, with **Update live pages to X**. It moves each of those pages to the published
+   pages show a different version, with **Update live pages to X**. It moves each of those pages to the published
    version: the couple's words, photos and replies stay, the page history gets a line ("Design updated to … by
    Linksmyevent (a fix)") and the audit log records it. The page server's cache key includes the design version, so
    guests see the fix straight away. Use it for fixes only; a new look waits for the couple to publish.
