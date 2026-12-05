@@ -325,6 +325,11 @@ the payment section make last"). Ten parts, in order:
      there are no keys yet, and Razorpay's own documentation could not be opened from the build session
      (`docs/00-verification.md` lists what was and was not checked). With `payments_on` off nothing is charged
      and the account behaves as before. What is left is Task 10, with the owner: `docs/07-launch.md` section N.
+     **Paid for real on staging (5 Dec 2026)** with the owner's Razorpay test keys: yearly plans, an upgrade,
+     a coupon, refunds, giving a plan, receipts and their emails all work (`docs/00-verification.md`, "paid for
+     real on staging"). Fixed on the way: the payment answer failed its check on every payment (a space or line
+     break saved with the key), receipt numbers skipped, a refund of an upgrade dropped the couple to Free, and
+     Razorpay's window had no logo. Still to try: monthly plans (need two plan ids from Razorpay).
      **Must be read by the owner and a lawyer before live payments:** the refund policy page
      (`apps/site/src/pages/refunds.astro`). It is a DRAFT. Its numbers were written to fit what the product
      does, not given by the owner: 7 days to change your mind, no refund of Built for you once the page was
@@ -345,8 +350,8 @@ the payment section make last"). Ten parts, in order:
      old registrar. To remove at launch, with the production deploy: `app.linksmyevent.com` (today it shows the
      coming-soon page; removed now it would fall to the old page server) and the coming-soon Worker and its routes.
 9. Plans and payments (the last building part; `beta_unlimited` keeps everything open until then). Steps 1 to 4
-   are built (4 Dec 2026) and hidden behind `payments_on`; step 5, paying for real once on staging, needs the
-   owner's Razorpay test keys (`docs/07-launch.md` section N).
+   are built (4 Dec 2026) and hidden behind `payments_on`; step 5, paying for real once on staging, is done for
+   yearly plans (5 Dec 2026). Monthly plans wait for the two Razorpay plan ids (`docs/07-launch.md` section N).
 10. Launch readiness; then the owner merges to staging and production.
 
 Each part's step plan is written when it starts. Phase 4 (`docs/phase-4-scale.md`) comes after launch.
@@ -370,8 +375,9 @@ and "Coming soon". Remove it at launch (`docs/07-launch.md`, "Coming-soon page o
 - The Resend plan: emails about replies add one summary a day per live page with replies (Part 8); the free plan's
   100 a day may be too few (`docs/07-launch.md` M).
 - Licence for the phone photos used on the website.
-- Razorpay test keys for staging, and everything in `docs/07-launch.md` section N. Read the draft refund policy
-  (`/refunds`) and say what the real rules are.
+- ~~Razorpay test keys for staging~~ (done 5 Dec 2026). Still from `docs/07-launch.md` section N: the two monthly
+  plans in Razorpay's test mode (Plus ₹399, Pro ₹499 a month) and their plan ids; the business name and address
+  for receipts (`BILLING_SELLER`). Read the draft refund policy (`/refunds`) and say what the real rules are.
 - Razorpay KYC on Linksmyevent's own account; lawyer review of the legal pages. The owner has no GST
   registration (3 Dec 2026): couples get a plain receipt and no GST is shown or charged.
 - The sign-up hand pattern choice (canvas board "Sign-up hand: pick a pattern").

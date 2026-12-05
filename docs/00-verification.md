@@ -141,7 +141,7 @@ Next: the launch itself, from `docs/07-launch.md` (needs your accounts), and 1.1
 
 ## Payments: Razorpay shapes checked (plan 2026-12-03-payments)
 
-Checked 4 Dec 2026, before Task 2 and Task 6. **Nothing here was tried against Razorpay itself: there are no keys yet. Task 10 (paying for real once on staging) is still to do.**
+Checked 4 Dec 2026, before Task 2 and Task 6. **Nothing here was tried against Razorpay itself: there were no keys yet.** Since then real test payments were made on staging (5 Dec 2026): see "Payments: paid for real on staging" below, which says which rows are now proven.
 
 **What could and could not be read.** Razorpay's own documentation site (`razorpay.com/docs`) could not be opened from the build session (the host is not in the session's allowed network). So the shapes below were checked two ways only: (a) Razorpay's official Node SDK on GitHub (`razorpay/razorpay-node`: `documents/order.md`, `documents/subscription.md`, `documents/refund.md`, `documents/paymentVerfication.md` and `lib/utils/razorpay-utils.js`), which was read directly; (b) web search summaries of the docs pages, which are second-hand. Lines marked **not checked** come from memory of the API and must be looked at in Task 10.
 
@@ -167,3 +167,28 @@ Checked 4 Dec 2026, before Task 2 and Task 6. **Nothing here was tried against R
 **Before Task 10, someone with a browser should open these Razorpay pages and compare them with the "not checked" rows above:** Webhooks (the payload of `payment.captured`, `order.paid` and the six `subscription.*` events), Subscriptions (the largest `total_count` for a monthly plan), Standard Checkout (the options list), Plans API, Refunds API, Payments API (fetch a payment).
 
 The code reads Razorpay's answers loosely on purpose: a field that is missing makes the event ignored (answered 200, nothing changed) rather than half-applied, and the daily job picks up any payment a webhook did not start.
+
+## Payments: paid for real on staging (plan 2026-12-03-payments, Task 10)
+
+5 Dec 2026. The owner put Linksmyevent's own Razorpay **test** keys, the webhook password and the webhook on staging. `payments_on` is on; `beta_unlimited` stays on (owner, 4 Dec 2026). Payments were made from the account at 390 px and 1280 px wide with Razorpay's demo bank (Netbanking, then "Success"). No real money moves in test mode.
+
+| Check | Result |
+| --- | --- |
+| Yearly Plus and yearly Pro | the plan starts at once ("You're on Plus. Thank you."), the receipt opens, the receipt email is delivered (6 emails for 6 payments) |
+| Plus, then Pro the same day | pays the difference: ₹5,000 less ₹2,999 left on Plus = ₹2,001 |
+| Webhooks | Razorpay sends `payment.captured` and `order.paid` at the same moment for every payment. Both are taken; only one starts the plan and gives a receipt |
+| The page's answer fails or the window is closed | the webhook alone starts the plan (seen while every answer failed, fix 1 below) |
+| Coupon | made in admin (25% off Plus and Pro), shown in the account (Plus ₹3,000, Pro ₹3,750), paid with; admin shows it used once. Ending a code works |
+| Refund from admin | the money goes back through Razorpay (its refund id is kept) and the audit log has it. Refunding an upgrade puts the couple back on the plan they had (Plus until 5 Dec 2027), with no "Your plan has ended" email; the dialog says so before the click |
+| Give a plan from admin | a day before the running plan ends is refused ("This account already has a plan until a later day."); Pro until 31 Dec 2027 is given and the couple's screen shows it |
+| Payment window | our logo and colour |
+| Razorpay's answers | creating an order, the checkout answer and its signature, the `payment.captured` and `order.paid` webhooks and refunds work as the code expects. Still never tried: subscriptions (monthly plans) and the daily job's catch-up (fetching an order's payments) |
+
+**Found and fixed the same day:**
+
+1. Every "Pay" was answered `bad_signature` (plans still started, through the webhook). Most likely the key secret saved in Cloudflare has a space or a line break at the end: Razorpay's own login ignores it, our signature check did not. Keys are now read without it (commit 93d9ef0, test `billing-keys.test.ts`).
+2. Receipt numbers skipped (000001, 000003, 000005): the two webhooks and the page's answer each took a number. Now only the one that settles the payment takes a number; 000007, 000008 and 000009 came in order (93d9ef0).
+3. A refund of an upgrade dropped the couple to Free although they had paid for Plus. Each payment now remembers the plan it replaced, and a refund gives it back (74f99fa, migration 0025).
+4. Razorpay's window showed a plain "L" instead of our logo; a receipt showed the email twice when the account has no name (3f11da4).
+
+**Not done yet:** monthly plans, "charge now" and a failed charge (they need the two monthly plan ids from Razorpay's test mode); replaying a webhook from Razorpay's dashboard (the double events above already show that a repeat changes nothing); the limits with `beta_unlimited` off (kept on by the owner; the unit and browser tests cover them).

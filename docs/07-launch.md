@@ -226,6 +226,7 @@ every line of the plan's Task 10 has passed on staging and the owner says go.
 3. **Keys, as secrets, never in a file or in chat.** In `workers/api`:
    `pnpm exec wrangler secret put RAZORPAY_KEY_ID --env staging`, then `RAZORPAY_KEY_SECRET`, then
    `RAZORPAY_WEBHOOK_SECRET` (a long random text you make up; the same text goes into Razorpay's webhook form).
+   Paste each one with nothing after it (no space, no new line); the API ignores one, but it is cleaner without.
    Staging takes only test keys and production only live keys: the API refuses the wrong kind, and
    `scripts/preflight.mjs` stops a deploy that has it wrong.
 4. **The two monthly plans at Razorpay.** With the same keys in your shell (`RAZORPAY_KEY_ID`,
