@@ -9,6 +9,9 @@ Made for: wedding, engagement, anniversary. Starts as **premium** (published on 
 Colours: **Rosé and burgundy**, the kit's only set (the owner added no other colours, 5 Dec 2026, so couples see no colour choice). Fonts: Cormorant Garamond, Great Vibes
 and Pinyon Script, with the two "easy to read" and "modern" font choices like Céleste.
 
+1.0.3 (5 Dec 2026): the envelope and a reminder link scroll only the design's own page, so the website around the
+phone in "Try it live" no longer jumps when the card becomes the cover.
+
 ## How the content maps
 
 | Page part | Comes from |

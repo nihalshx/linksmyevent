@@ -14,6 +14,7 @@ import {
   storyParts,
   SECTION_IDS,
   shownCouples,
+  couplesSection,
   SiteSettingsSchema,
   type Couple,
   type Offer,
@@ -113,6 +114,16 @@ describe('website settings (build roadmap Part 2)', () => {
     expect(shownCouples([couple('a', true), couple('b', true)])).toEqual([])
     const three = shownCouples([couple('a', true), couple('b', true), couple('c', true), couple('d', false)])
     expect(three.map((c) => c.id)).toEqual(['a', 'b', 'c'])
+  })
+
+  it("lends a design's page the real couples' section, with admin's words, unless admin turned it off", () => {
+    const d = defaultSiteSettings()
+    const home = d.home.sections.find((s) => s.id === 'couples')!
+    home.shown = true
+    home.words = { ...home.words, title: 'Hear it from them' }
+    expect(couplesSection(d)?.words.title).toBe('Hear it from them')
+    home.shown = false
+    expect(couplesSection(d)).toBeNull()
   })
 })
 

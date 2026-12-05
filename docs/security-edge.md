@@ -46,6 +46,13 @@ payment webhooks in Phase D and some link-preview bots) and **country blocking**
 | --- | --- | --- |
 | Linksmyevent admin | admin.linksmyevent.com | policy "Linksmyevent team" |
 | Linksmyevent staging | admin.staging., staging.linksmyevent.com (the `app.staging.` address is gone, 3 Dec 2026; remove it from the Access app's list) | policy "Linksmyevent team" |
+| Linksmyevent staging: public design files | staging.linksmyevent.com/_t and /_lme only | everyone (bypass), added 5 Dec 2026 |
+
+Why the second one: "Try it live" and admin's review show a design boxed in (a sandbox), so the browser fetches
+the design's script and the page script without the Access sign-in, and Access turned them away (the seal never
+opened on staging). These folders hold only design pictures, styles and scripts, which are public on the live site
+anyway. Production has no Access on the website, so it needs nothing. Staging test scripts carry the Access pass on
+every request, so they could not see this: check "Try it live" in a normal signed-in browser too.
 
 Sign-in is a one-time code by email (24-hour session). To add or remove a person, edit the emails in the
 policy **Linksmyevent team** (Zero Trust → Access → Policies); each admin user must also be a staff member in

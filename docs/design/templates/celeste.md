@@ -9,6 +9,9 @@ it weighs over 1 MB). Palette: **Powder blue** only (1.3.0, 5 Dec 2026: the pain
 only turned the words pink; the owner adds no colour sets they did not design). Fonts: Cormorant Garamond
 and Pinyon Script.
 
+1.3.1 (5 Dec 2026): opening a card scrolls only the design's own page, so the website around the phone in
+"Try it live" no longer jumps.
+
 ## How the content maps
 
 | Page part | Comes from |

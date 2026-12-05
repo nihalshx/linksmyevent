@@ -85,7 +85,7 @@ settings (golden rule 10); layout, CSS and motion stay in code.
 | Admin Blog (AdminBlog) | List with Published/Draft, editor with a Markdown toolbar, Google title and description counters, cover picture, preview, publish. | Built (Part 7) |
 | Pricing, questions, words for search | Plans with the offer applied; questions as an accordion; a quiet search section. | Built |
 | Designs gallery | Filters by occasion, plan (Free/Plus) and Saved; they read and write `?occasion=` and `?tier=`, and the page applies them on load. | Built |
-| A design's page | Arrows and screen buttons step through its opening, cover, functions, reply and photos (drawn in its own colours); section switches; Save; Try it live loads the real design. | Built |
+| A design's page | Arrows and screen buttons step through its opening, cover, functions, reply and photos (drawn in its own colours); Save; Try it live loads the real design; real couples' videos (the home page's, once three or more can show; owner, 5 Dec 2026). | Built |
 | Legal pages, contact, 404 | Plain pages; the 404 is noindex with ways back. | Built |
 | Contact form (board AdminSupport, website side) | "Write to us": name, email, What it’s about (Help with my page / Ideas and feedback / Report a page / Something else; `?topic=` chooses one), message, then the person check once someone starts writing. Sends without leaving the page; without JavaScript it posts and comes back with `?sent=1` or a short error code the page explains in its own words. The three "Email us" cards stay below. | Built (Part 7) |
 

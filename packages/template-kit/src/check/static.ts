@@ -174,6 +174,12 @@ export function checkSafety(bundle: TemplateBundle, pages: Map<string, string>):
       }
       if (/document\.cookie|localStorage|sessionStorage/.test(source))
         problems.push('script.js: cannot read cookies or storage')
+      // Inside the website's phone (Try it live) and admin's review, scrollIntoView scrolls every page around the
+      // design too, so the whole website jumps. window.scrollTo only moves the design's own page.
+      if (/\.scrollIntoView\s*\(/.test(source))
+        problems.push(
+          'script.js: scrollIntoView also moves the website around the phone; use window.scrollTo({ top }) instead',
+        )
     }
   }
   // what actually ends up on the page

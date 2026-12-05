@@ -350,6 +350,12 @@ export function shownCouples(couples: Couple[]): Couple[] {
   return ok.length >= 3 ? ok : []
 }
 
+/** The home page's real couples' section, lent to each design's page; null when admin turned the section off. */
+export function couplesSection(s: Pick<SiteSettings, 'home'>): HomeSection | null {
+  const section = s.home.sections.find((x) => x.id === 'couples')
+  return section?.shown ? section : null
+}
+
 /** What the website knows about a picture, video or sticker admin chose (build roadmap Part 3): its name, used as
  * the caption and the alt text, and its shape. Written beside the settings when they are published or previewed. */
 export interface SiteMediaInfo {

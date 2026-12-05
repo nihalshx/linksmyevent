@@ -13,6 +13,8 @@ const canAnimate = typeof Element !== 'undefined' && 'animate' in Element.protot
 const play = (el, frames, opts) =>
   el && canAnimate ? el.animate(frames, { fill: 'forwards', easing: EASE, ...opts }) : null
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+// Scroll this page only. (scrollIntoView would also scroll the website around the phone in "Try it live".)
+const scrollToEl = (el) => el && scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: 'auto' })
 
 root.classList.add('rs-js')
 
@@ -118,7 +120,7 @@ if (sheet) {
 // A reminder link that ends in #rsvp opens the sheet (after the envelope, when there is one).
 function openFromLink() {
   if (location.hash !== '#rsvp' || !sheet) return
-  $('#rsvp')?.scrollIntoView({ block: 'start' })
+  scrollToEl($('#rsvp'))
   openSheet(false)
 }
 addEventListener('hashchange', openFromLink)
@@ -207,7 +209,7 @@ if (intro && !reduce) {
     })
     await wait(1300)
     // 6. the card grows to fill the screen and becomes the cover
-    $('#cover')?.scrollIntoView({ block: 'start' })
+    scrollToEl($('#cover'))
     if (card) card.style.zIndex = '7'
     play(
       card,

@@ -226,7 +226,8 @@ const openPost = (post, byGuest) => {
   }
   // Focus the card itself, not a field, so the phone keyboard does not pop up.
   card?.focus({ preventScroll: true })
-  post.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  // Scroll this page only (scrollIntoView would also scroll the website around the phone in "Try it live").
+  scrollTo({ top: post.getBoundingClientRect().top + scrollY, behavior: reduce ? 'auto' : 'smooth' })
 }
 // A reminder link that ends in #rsvp opens the card (after the envelope, when there is one).
 function openFromLink() {

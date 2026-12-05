@@ -22,7 +22,7 @@ describe('Rosé Swan (markup)', () => {
 
   it('loads the gold glow after the page, never ahead of the envelope', () => {
     const gold = html.match(/<img class="rs-gold"[^>]*>/)?.[0] ?? ''
-    expect(gold).toContain('data-src="/_t/rose-swan@1.0.2/assets/envgold.webp"')
+    expect(gold).toContain('data-src="/_t/rose-swan@1.0.3/assets/envgold.webp"')
     expect(gold).not.toMatch(/\ssrc=/)
   })
 

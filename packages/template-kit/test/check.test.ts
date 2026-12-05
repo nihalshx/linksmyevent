@@ -41,6 +41,20 @@ describe('template checker (static checks)', () => {
     expect(messages(report, 8)).toContain('Faint: text --ink on --bg is 1.92:1 (needs 4.5:1)')
   })
 
+  it('fails a design script that scrolls with scrollIntoView (it moves the website around the phone preview)', async () => {
+    const { cpSync, mkdtempSync, writeFileSync } = await import('node:fs')
+    const { tmpdir } = await import('node:os')
+    const dir = mkdtempSync(join(tmpdir(), 'lme-scroll-'))
+    cpSync(join(root, 'packages/template-kit/template'), dir, { recursive: true })
+    writeFileSync(
+      join(dir, 'script.js'),
+      "document.querySelector('#rsvp')?.scrollIntoView({ block: 'start' })\n",
+    )
+    const report = await checkTemplate(dir, { browser: false })
+    expect(report.passed).toBe(false)
+    expect(messages(report, 4)).toContain('script.js: scrollIntoView also moves the website around the phone')
+  })
+
   it('fails a design whose footer never shows the Linksmyevent badge', async () => {
     const { cpSync, mkdtempSync, writeFileSync } = await import('node:fs')
     const { tmpdir } = await import('node:os')

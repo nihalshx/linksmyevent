@@ -1,7 +1,7 @@
 {
   "id": "rose-swan",
   "name": "Rosé Swan",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": [
