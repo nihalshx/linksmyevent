@@ -6,7 +6,7 @@ Just approve it" (premium, about 2 MB allowed). A velvet envelope with the coupl
 opens; the card rises out of it and becomes the cover: two swans on a painted lake under a stone arch.
 
 Made for: wedding, engagement, anniversary. Starts as **premium** (published on staging on 5 Dec 2026).
-Palettes: **Rosé and burgundy** (default) and **Rosé and chocolate**. Fonts: Cormorant Garamond, Great Vibes
+Colours: **Rosé and burgundy**, the kit's only set (the owner added no other colours, 5 Dec 2026, so couples see no colour choice). Fonts: Cormorant Garamond, Great Vibes
 and Pinyon Script, with the two "easy to read" and "modern" font choices like Céleste.
 
 ## How the content maps

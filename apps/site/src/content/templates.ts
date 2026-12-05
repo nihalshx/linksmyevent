@@ -65,7 +65,6 @@ export const templates: readonly TemplateCard[] = [
     ],
     colours: [
       { name: 'Rosé and burgundy', bg: '#F3CFC4', accent: '#5A1A24' },
-      { name: 'Rosé and chocolate', bg: '#F3CFC4', accent: '#3B1F1B' },
     ],
     tag: 'Wedding',
     blurb: 'A velvet envelope, swans on a painted lake, roses and gold leaves.',

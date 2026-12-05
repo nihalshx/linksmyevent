@@ -1,7 +1,7 @@
 {
   "id": "rose-swan",
   "name": "Rosé Swan",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": [
@@ -34,25 +34,6 @@
         "--rose": "#6B1420",
         "--script": "#8B5D51",
         "--gold": "#C8A15A"
-      }
-    },
-    {
-      "id": "rose-chocolate",
-      "name": "Rosé and chocolate",
-      "vars": {
-        "--bg": "#F3CFC4",
-        "--ink": "#3B1F1B",
-        "--muted": "#5E4540",
-        "--accent": "#3B1F1B",
-        "--on-accent": "#FBEEE9",
-        "--soft": "#F1E4DF",
-        "--card": "#FBF3F1",
-        "--card-ink": "#3B2622",
-        "--card-muted": "#6E5049",
-        "--line": "#D3B8B1",
-        "--rose": "#4A2219",
-        "--script": "#7B5546",
-        "--gold": "#B8914E"
       }
     }
   ],
