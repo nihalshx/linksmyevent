@@ -933,6 +933,17 @@ export interface InvoiceCopy {
 }
 
 /**
+ * The plan a paid plan payment took over from (an upgrade, an early renewal, or a plan our team gave), and
+ * the day that plan was to end. Refunding the payment puts the account back on it while it has days left.
+ */
+export interface ReplacedPlan {
+  plan: 'plus' | 'pro'
+  period: 'yearly' | 'monthly' | 'gift'
+  /** ISO time. */
+  until: string
+}
+
+/**
  * One payment, from the moment the couple taps Pay. The account link (`workspaceId`, `userId`) is cleared when
  * the account is deleted; the receipt row itself is kept 8 years, as account books must be.
  */
@@ -961,6 +972,7 @@ export const billingPayments = sqliteTable(
     razorpayRefundId: text('razorpay_refund_id'),
     invoiceNumber: text('invoice_number').unique(),
     invoice: json<InvoiceCopy>()('invoice'),
+    replaced: json<ReplacedPlan>()('replaced'),
     paidAt: isoTime('paid_at'),
     createdAt: createdAt(),
   },

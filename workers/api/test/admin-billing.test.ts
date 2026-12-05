@@ -270,6 +270,63 @@ describe('a refund', () => {
   })
 })
 
+// A refund undoes only what that payment bought (found on staging, 5 Dec 2026: refunding a Plus → Pro upgrade
+// dropped the couple to Free, though their Plus year was paid for).
+describe('a refund of a payment that replaced a running plan', () => {
+  it('an upgrade refunded: back to Plus until its own end, with Plus limits, and no "plan ended" email', async () => {
+    const kiran = await api.signIn('kiran@example.com')
+    const pages = [await makePage(kiran, 'Kiran')]
+    const acct = await workspaceOf(api, 'kiran@example.com')
+    await payYear(kiran, 'plus')
+    const plusEnd = (await subscriptionRow(api, acct.id))!.currentPeriodEnd
+    const pro = await payYear(kiran, 'pro')
+    for (let i = 0; i < 3; i++) pages.push(await makePage(kiran, `Kiran ${i}`))
+    for (const id of pages) expect((await kiran.post(`/v1/events/${id}/publish`)).status).toBe(200)
+
+    const list = await json(await finance.get('/v1/admin/payments?q=kiran'))
+    expect(list.payments.find((p: { id: string }) => p.id === pro.paymentId).backTo).toEqual({
+      plan: 'plus',
+      until: plusEnd,
+    })
+
+    const mails = api.outbox.length
+    const res = await finance.post(`/v1/admin/payments/${pro.paymentId}/refund`, { reason: 'changed mind' })
+    expect(res.status).toBe(200)
+    expect(await workspaceRow(api, acct.id)).toEqual({ planId: 'plus', paidUntil: plusEnd })
+    expect(await subscriptionRow(api, acct.id)).toMatchObject({
+      plan: 'plus',
+      period: 'yearly',
+      status: 'active',
+      currentPeriodEnd: plusEnd,
+    })
+    expect(api.outbox.slice(mails).map((m) => m.subject)).not.toContain('Your plan has ended')
+    // Plus has room for 3 live pages: the newest stays, the 4th goes offline until a bigger plan.
+    const live = await api.d1
+      .prepare("SELECT COUNT(*) AS n FROM events WHERE workspace_id = ? AND status = 'live'")
+      .bind(acct.id)
+      .first<{ n: number }>()
+    expect(live!.n).toBe(3)
+  })
+
+  it('an early renewal refunded: the plan keeps the year already paid, to its old end', async () => {
+    const leela = await api.signIn('leela@example.com')
+    await makePage(leela, 'Leela')
+    const acct = await workspaceOf(api, 'leela@example.com')
+    await payYear(leela, 'plus')
+    const oldEnd = new Date(Date.now() + 10 * DAY).toISOString()
+    await api.d1
+      .prepare('UPDATE billing_subscriptions SET current_period_end = ? WHERE workspace_id = ?')
+      .bind(oldEnd, acct.id)
+      .run()
+    const renewal = await payYear(leela, 'plus')
+    expect((await subscriptionRow(api, acct.id))!.currentPeriodEnd > oldEnd).toBe(true)
+    const res = await finance.post(`/v1/admin/payments/${renewal.paymentId}/refund`, { reason: 'paid twice' })
+    expect(res.status).toBe(200)
+    expect((await workspaceRow(api, acct.id)).planId).toBe('plus')
+    expect(await subscriptionRow(api, acct.id)).toMatchObject({ status: 'active', currentPeriodEnd: oldEnd })
+  })
+})
+
 describe('giving a plan', () => {
   let gift: { id: string; userId: string }
   const until = day(Date.now() + 60 * DAY)

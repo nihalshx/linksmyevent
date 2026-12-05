@@ -23,6 +23,7 @@ import {
   upsertSubscription,
   type DB,
   type PaymentRow,
+  type ReplacedPlan,
 } from '@linksmyevent/db'
 import { kvKeys, removeSnapshot, writeSnapshot, type PublishedSnapshot } from '@linksmyevent/renderer'
 import { accountLink, planEndedEmail, receiptEmail, type SendEmail } from '../email'
@@ -83,6 +84,14 @@ async function periodEnd(db: DB, payment: PaymentRow, now: Date): Promise<string
   return (payment.period === 'monthly' ? addMonths(running, 1) : addYear(running)).toISOString()
 }
 
+/** The plan a plan payment takes over from: the account's plan while it still has days left. */
+async function runningPlanOf(db: DB, payment: PaymentRow, now: Date): Promise<ReplacedPlan | null> {
+  if (payment.kind !== 'plan' || !payment.workspaceId) return null
+  const sub = await getSubscription(db, payment.workspaceId)
+  if (!sub || sub.status === 'ended' || !(Date.parse(sub.currentPeriodEnd) > now.getTime())) return null
+  return { plan: sub.plan, period: sub.period, until: sub.currentPeriodEnd }
+}
+
 /**
  * Marks our payment paid, gives it a receipt number, starts or renews the plan (or releases the Built-for-you
  * request to our team), and emails the receipt. Safe to call twice: the second call is `'already'`.
@@ -131,7 +140,12 @@ export async function applyPayment(
       amountPaise: payment.amountPaise,
       seller: sellerOf(env),
     }
-    await setInvoice(db, payment.id, { invoiceNumber: number, invoice })
+    await setInvoice(db, payment.id, {
+      invoiceNumber: number,
+      invoice,
+      // A retry (the payment kept its number) keeps what the first try saw: by now the plan may be half started.
+      replaced: payment.invoiceNumber ? payment.replaced : await runningPlanOf(db, payment, now),
+    })
     if (payment.kind === 'build') {
       if (payment.buildRequestId) await setBuildPaid(db, payment.buildRequestId, now)
     } else if (payment.workspaceId && payment.plan && payment.period) {
@@ -274,9 +288,13 @@ export const ALBUM_KEPT_DAYS = 90
  * - Live pages beyond what Free has room for (the newest stays) go offline, marked so a new plan brings
  *   them back. The page that stays is a Free page that is never paused.
  * - Own addresses stop answering, and are kept.
- * - A Pro account with album photos gets a day, 90 days on, when the album's photos are deleted.
+ * - An account with album photos (it was Pro) gets a day, 90 days on, when the album's photos are deleted.
  * - A monthly plan Razorpay is still trying to charge is stopped there.
  * - One email says what stays and what is kept.
+ *
+ * `backTo` (a refund of a payment that took over a running plan): the account goes back to that plan until
+ * its own end instead, with that plan's limits, the same way, and no email; nothing renews it. Album photos
+ * from a Pro it leaves wait for that plan to end.
  *
  * Safe to run twice: a plan that has already ended is left alone.
  */
@@ -286,11 +304,11 @@ export async function endPlan(
   deps: BillingDeps & { fetch?: typeof fetch },
   workspaceId: string,
   now: Date,
+  backTo?: ReplacedPlan,
 ): Promise<void> {
   const sub = await getSubscription(db, workspaceId)
   if (sub?.status === 'ended') return
   const workspace = await getWorkspace(db, workspaceId)
-  const wasPro = workspace?.planId === 'pro'
 
   // No more charges for a plan that is over.
   if (sub?.razorpaySubscriptionId && !sub.cancelAtEnd && deps.fetch) {
@@ -301,8 +319,9 @@ export async function endPlan(
     }
   }
 
-  await setWorkspacePlan(db, workspaceId, 'free')
-  const limits = planLimits('free', await isFlagOn(db, 'beta_unlimited'), true)
+  const plan = backTo?.plan ?? 'free'
+  await setWorkspacePlan(db, workspaceId, plan, backTo?.until)
+  const limits = planLimits(plan, await isFlagOn(db, 'beta_unlimited'), true)
   const pages = await planPages(db, workspaceId)
   let live = 0
   for (const page of pages) {
@@ -320,8 +339,26 @@ export async function endPlan(
       await env.KV.delete(kvKeys.host(d.hostname))
     }
 
+  if (backTo) {
+    await upsertSubscription(db, {
+      workspaceId,
+      plan: backTo.plan,
+      period: backTo.period,
+      status: 'active',
+      currentPeriodEnd: backTo.until,
+      // Any Razorpay renewal was stopped above: this plan ends on its day.
+      cancelAtEnd: backTo.period === 'monthly',
+      razorpaySubscriptionId: null,
+      graceUntil: null,
+      reminded: 0,
+      albumDeleteAt: null,
+      albumWarned: 0,
+    })
+    return
+  }
+
   let album = false
-  if (wasPro && !limits.album) {
+  if (!limits.album) {
     for (const page of pages) if ((await albumUsage(db, page.id)).photos > 0) album = true
   }
   await updateSubscription(db, workspaceId, {

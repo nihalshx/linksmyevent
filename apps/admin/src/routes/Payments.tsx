@@ -24,6 +24,8 @@ interface PaymentRow {
   invoiceNumber: string | null
   needsLook: boolean
   workspaceId: string | null
+  /** The plan it took over, still with days left: a refund puts the account back on it. */
+  backTo: { plan: 'plus' | 'pro'; until: string } | null
 }
 interface Account {
   workspaceId: string
@@ -181,8 +183,10 @@ export default function Payments() {
       >
         <p>
           {refunding?.what} for {refunding?.email ?? 'a deleted account'}. The full amount goes back the way
-          it was paid, through Razorpay. If this payment bought the plan they have now, the plan ends at once
-          and their page stays as a memory.
+          it was paid, through Razorpay.{' '}
+          {refunding?.backTo
+            ? `If this payment bought the plan they have now, it ends at once and they go back to the plan they had before: ${PLAN_NAMES[refunding.backTo.plan]} until ${day(refunding.backTo.until)}.`
+            : 'If this payment bought the plan they have now, the plan ends at once and their page stays as a memory.'}
         </p>
       </Confirm>
     </div>

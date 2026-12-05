@@ -105,6 +105,11 @@ export function registerAdminBillingRoutes(
         invoiceNumber: p.invoiceNumber,
         needsLook: p.status === 'created' && p.razorpayPaymentId !== null,
         workspaceId: p.workspaceId,
+        // Refunded while it is the running plan, the account goes back to this; otherwise to Free.
+        backTo:
+          p.status === 'paid' && p.replaced && Date.parse(p.replaced.until) > Date.now()
+            ? { plan: p.replaced.plan, until: p.replaced.until }
+            : null,
       })),
     })
   })
@@ -150,8 +155,12 @@ export function registerAdminBillingRoutes(
     if (payment.kind === 'build') {
       if (payment.buildRequestId) await setBuildPaid(db, payment.buildRequestId, null)
     } else if (payment.workspaceId && latest?.id === payment.id) {
-      // The plan this payment bought ends now; a monthly plan is also stopped at Razorpay at once.
-      await endPlan(c.env, db, deps, payment.workspaceId, new Date())
+      // The plan this payment bought ends now; a monthly plan is also stopped at Razorpay at once. If it took
+      // over a plan that still has days left (an upgrade, an early renewal), the account goes back to that.
+      const now = new Date()
+      const backTo =
+        payment.replaced && Date.parse(payment.replaced.until) > now.getTime() ? payment.replaced : undefined
+      await endPlan(c.env, db, deps, payment.workspaceId, now, backTo)
     }
     await audit(c, 'payment.refund', 'payment', payment.id, {
       plan: payment.kind === 'build' ? 'build' : payment.plan,

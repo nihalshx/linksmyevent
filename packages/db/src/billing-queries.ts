@@ -2,7 +2,7 @@ import { newId } from '@linksmyevent/content'
 import { and, desc, eq, gt, inArray, isNotNull, isNull, lt, lte, sql } from 'drizzle-orm'
 import type { DB } from './queries'
 import * as schema from './schema'
-import type { InvoiceCopy, PaymentStatus } from './schema'
+import type { InvoiceCopy, PaymentStatus, ReplacedPlan } from './schema'
 
 /**
  * Every query for plans and payments (plan 2026-12-03-payments). Money is paise; nothing here holds a card
@@ -10,6 +10,7 @@ import type { InvoiceCopy, PaymentStatus } from './schema'
  */
 
 export type PaymentRow = typeof schema.billingPayments.$inferSelect
+export type { ReplacedPlan }
 export type SubscriptionRow = typeof schema.billingSubscriptions.$inferSelect
 export type CouponRow = typeof schema.coupons.$inferSelect
 
@@ -132,11 +133,14 @@ export async function markPaid(
   }
 }
 
-/** The receipt of a paid payment: its number and the copy the receipt page shows. */
+/**
+ * The receipt of a paid payment: its number and the copy the receipt page shows; for a plan, also the plan it
+ * took over from (null when there was none), so a refund can put that back.
+ */
 export async function setInvoice(
   db: DB,
   id: string,
-  receipt: { invoiceNumber: string; invoice: InvoiceCopy },
+  receipt: { invoiceNumber: string; invoice: InvoiceCopy; replaced?: ReplacedPlan | null },
 ): Promise<void> {
   await db.update(schema.billingPayments).set(receipt).where(eq(schema.billingPayments.id, id))
 }
