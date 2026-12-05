@@ -235,7 +235,7 @@ every line of the plan's Task 10 has passed on staging and the owner says go.
    environment as `RAZORPAY_PLAN_PLUS_MONTHLY` and `RAZORPAY_PLAN_PRO_MONTHLY` and deploy. Until both are set,
    only yearly plans are offered. Test mode and live mode have different plan ids.
 5. **The seller on the receipt:** `BILLING_SELLER` in `workers/api/wrangler.toml` (JSON with `name` and
-   `address`). Put the real business name and address.
+   `address`). Done (owner, 5 Dec 2026): the name is "LINKSMYEVENT" and no address is shown.
 6. **The webhook in Razorpay's dashboard** (in the same mode as the keys):
    staging `https://api.staging.linksmyevent.com/v1/webhooks/razorpay`, production
    `https://api.linksmyevent.com/v1/webhooks/razorpay`. The secret from step 3. Tick these events only:

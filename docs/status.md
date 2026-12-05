@@ -378,9 +378,9 @@ and "Coming soon". Remove it at launch (`docs/07-launch.md`, "Coming-soon page o
   100 a day may be too few (`docs/07-launch.md` M).
 - Licence for the phone photos used on the website.
 - ~~Razorpay test keys for staging~~, ~~the two monthly plan ids~~ and ~~`subscription.authenticated` on the
-  staging webhook~~ (done 5 Dec 2026; production's webhook needs it too, `docs/07-launch.md` step 6). Still from
-  `docs/07-launch.md` section N: the business name and address for receipts (`BILLING_SELLER`). Read the draft
-  refund policy (`/refunds`) and say what the real rules are.
+  staging webhook~~ (done 5 Dec 2026; production's webhook needs it too, `docs/07-launch.md` step 6). The receipt name
+  is "LINKSMYEVENT" with no address (owner, 5 Dec 2026). Still: read the draft refund policy (`/refunds`) and say
+  what the real rules are.
 - Razorpay KYC on Linksmyevent's own account; lawyer review of the legal pages. The owner has no GST
   registration (3 Dec 2026): couples get a plain receipt and no GST is shown or charged.
 - The sign-up hand pattern choice (canvas board "Sign-up hand: pick a pattern").

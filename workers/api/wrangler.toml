@@ -30,7 +30,7 @@ DOMAIN_TARGET = "pages.linksmyevent.com"
 # prints them; empty = monthly is not offered), and who a receipt is from.
 RAZORPAY_PLAN_PLUS_MONTHLY = ""
 RAZORPAY_PLAN_PRO_MONTHLY = ""
-BILLING_SELLER = '{"name":"Linksmyevent","address":""}'
+BILLING_SELLER = '{"name":"LINKSMYEVENT","address":""}'
 
 [[d1_databases]]
 binding = "DB"
@@ -137,7 +137,7 @@ COOKIE_DOMAIN = ".staging.linksmyevent.com"
 # Staging: Razorpay test mode, made by the owner in the dashboard (5 Dec 2026).
 RAZORPAY_PLAN_PLUS_MONTHLY = "plan_U8H1BHchUhzanN"
 RAZORPAY_PLAN_PRO_MONTHLY = "plan_U8H7l3FP6osCnT"
-BILLING_SELLER = '{"name":"Linksmyevent","address":""}'
+BILLING_SELLER = '{"name":"LINKSMYEVENT","address":""}'
 # Staging uses Cloudflare's test bot-check key (always passes) so automatic tests can sign in; staging is
 # behind Cloudflare Access. The matching test secret is set as TURNSTILE_SECRET_KEY on lme-api-staging.
 # Production keeps the real key (owner, 4 Dec 2026).
@@ -230,7 +230,7 @@ COOKIE_DOMAIN = ".linksmyevent.com"
 # prints them; empty = monthly is not offered), and who a receipt is from.
 RAZORPAY_PLAN_PLUS_MONTHLY = ""
 RAZORPAY_PLAN_PRO_MONTHLY = ""
-BILLING_SELLER = '{"name":"Linksmyevent","address":""}'
+BILLING_SELLER = '{"name":"LINKSMYEVENT","address":""}'
 TURNSTILE_SITE_KEY = "0x4AAAAAAGVTTbqKEpvFOiPJ"
 
 [[env.production.ratelimits]]
