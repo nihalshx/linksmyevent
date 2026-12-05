@@ -5,6 +5,7 @@
  */
 import type { HomeSection, SiteMediaMap } from '@linksmyevent/content'
 import { siteMediaUrl } from '../../lib/media'
+import { splitPhotos } from '../../lib/photos'
 
 interface Props {
   section: HomeSection
@@ -16,6 +17,9 @@ const w = section.words
 const photos = apiOrigin
   ? section.photos.flatMap((id) => (media[id]?.kind === 'photo' ? [{ id, ...media[id]! }] : []))
   : []
+const { featured, more } = splitPhotos(photos)
+const srcset = (id: string) =>
+  `${siteMediaUrl(apiOrigin!, id, '400.webp')} 400w, ${siteMediaUrl(apiOrigin!, id, '800.webp')} 800w, ${siteMediaUrl(apiOrigin!, id, '1600.webp')} 1600w`
 ---
 
 {photos.length > 0 && (
@@ -29,12 +33,12 @@ const photos = apiOrigin
     <div class="container">
       {w.title && <h2 id="photos-t">{w.title}</h2>}
       {w.sub && <p class="sub">{w.sub}</p>}
-      <div class:list={['grid', `n-${Math.min(photos.length, 3)}`]}>
-        {photos.map((p, i) => (
+      <div class:list={['grid', `n-${featured.length}`]}>
+        {featured.map((p, i) => (
           <figure class:list={['ph', { big: i === 0 }]}>
             <img
               src={siteMediaUrl(apiOrigin!, p.id, '800.webp')}
-              srcset={`${siteMediaUrl(apiOrigin!, p.id, '400.webp')} 400w, ${siteMediaUrl(apiOrigin!, p.id, '800.webp')} 800w, ${siteMediaUrl(apiOrigin!, p.id, '1600.webp')} 1600w`}
+              srcset={srcset(p.id)}
               sizes="(min-width: 900px) 50vw, 100vw"
               alt={p.name}
               width={p.width}
@@ -46,6 +50,25 @@ const photos = apiOrigin
           </figure>
         ))}
       </div>
+      {more.length > 0 && (
+        <div class="more">
+          {more.map((p) => (
+            <figure class="ph">
+              <img
+                src={siteMediaUrl(apiOrigin!, p.id, '800.webp')}
+                srcset={srcset(p.id)}
+                sizes="(min-width: 900px) 50vw, 100vw"
+                alt={p.name}
+                width={p.width}
+                height={p.height}
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>{p.name}</figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
     </div>
   </section>
 )}
@@ -65,10 +88,14 @@ const photos = apiOrigin
     margin: 0 0 8px;
     color: var(--muted);
   }
-  .grid {
+  .grid,
+  .more {
     display: grid;
     gap: 16px;
     margin-top: 20px;
+  }
+  .more {
+    margin-top: 16px;
   }
   @media (min-width: 900px) {
     .n-2 {
@@ -108,6 +135,15 @@ const photos = apiOrigin
     }
     .n-1 .ph {
       max-height: 620px;
+    }
+    /* Photos after the third: rows of three, and a short last row stretches to fill the width. */
+    .more {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .more .ph {
+      flex: 1 1 calc((100% - 32px) / 3);
+      height: 300px;
     }
   }
   figcaption {
