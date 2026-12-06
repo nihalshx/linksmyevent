@@ -1,6 +1,6 @@
 import { rupees } from '@linksmyevent/content'
 import { useState } from 'react'
-import { barHeights, dayWords } from '../lib/money'
+import { barHeights, dayWords, wholeRupees } from '../lib/money'
 
 /**
  * Money coming in, one bar a day for the last 30 days (owner, 6 Dec 2026). One colour: it is one
@@ -27,7 +27,7 @@ export function MoneyChart({ days }: { days: { day: string; paise: number }[] })
         <span className="muted small">Last 30 days</span>
       </div>
       <p className="chart-read" aria-live="polite">
-        <strong>{rupees(picked ? picked.paise : total)}</strong>
+        <strong>{picked ? rupees(picked.paise) : wholeRupees(total)}</strong>
         <span className="muted small">{picked ? dayWords(picked.day) : 'in the last 30 days'}</span>
       </p>
       {total === 0 ? (
@@ -37,7 +37,7 @@ export function MoneyChart({ days }: { days: { day: string; paise: number }[] })
       ) : (
         <>
           <div className="chart-plot" aria-hidden="true" onPointerLeave={() => setAt(null)}>
-            <span className="chart-top muted">Best day {rupees(best)}</span>
+            <span className="chart-top muted">Best day {wholeRupees(best)}</span>
             {days.map((d, i) => (
               <span
                 key={d.day}

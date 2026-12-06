@@ -26,3 +26,8 @@ export function dayWords(day: string) {
     timeZone: 'UTC',
   })
 }
+
+/** Paise as whole rupees for the big numbers: "₹27,994", never a long number that breaks in two. */
+export function wholeRupees(paise: number) {
+  return `₹${Math.round(paise / 100).toLocaleString('en-IN')}`
+}

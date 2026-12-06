@@ -7,7 +7,7 @@ import { Ago, Avatar, PersonPill, Pill } from '../components/bits'
 import { MoneyChart } from '../components/MoneyChart'
 import { OpsStatus } from '../components/OpsStatus'
 import { api } from '../lib/api'
-import { monthChange } from '../lib/money'
+import { monthChange, wholeRupees } from '../lib/money'
 import { useOverview } from '../lib/queries'
 import type { Me, Permission } from '../lib/types'
 import { firstName, REPORT_REASONS } from '../lib/words'
@@ -90,7 +90,10 @@ export default function Overview() {
   })
   const change = money && monthChange(money.monthPaise, money.lastMonthPaise)
   const shortcuts = SHORTCUTS.filter((s) => me.can[s.can])
-  const joined = `${many(stats.usersToday, 'new person', 'new people')} joined today.`
+  const joined =
+    stats.usersToday > 0
+      ? `${many(stats.usersToday, 'new person', 'new people')} joined today.`
+      : 'Nobody new has joined today.'
   const payments = (latest.data?.payments ?? []).filter((p) => p.amountPaise > 0).slice(0, 5)
 
   return (
@@ -128,7 +131,7 @@ export default function Overview() {
         <section className="stats" aria-label="Money">
           <Stat
             label="Money this month"
-            value={rupees(money.monthPaise)}
+            value={wholeRupees(money.monthPaise)}
             sub={
               change ? (
                 <span className={`trend trend-${change.tone}`}>{change.words}</span>
@@ -141,9 +144,11 @@ export default function Overview() {
           />
           <Stat
             label="Money so far"
-            value={rupees(money.keptPaise)}
+            value={wholeRupees(money.keptPaise)}
             sub={
-              money.refundedPaise > 0 ? `After ${rupees(money.refundedPaise)} paid back` : 'Nothing paid back'
+              money.refundedPaise > 0
+                ? `After ${wholeRupees(money.refundedPaise)} paid back`
+                : 'Nothing paid back'
             }
             to="/payments"
           />

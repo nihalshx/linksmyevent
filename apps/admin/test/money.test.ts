@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { barHeights, dayWords, monthChange } from '../src/lib/money'
+import { barHeights, dayWords, monthChange, wholeRupees } from '../src/lib/money'
 
 describe('this month against last month', () => {
   it('says how far up or down, to the whole percent', () => {
@@ -22,5 +22,13 @@ describe('the money chart', () => {
   })
   it('names a day the way people say it', () => {
     expect(dayWords('2026-12-06')).toBe('Sun, 6 Dec')
+  })
+})
+
+describe('the big money numbers', () => {
+  it('are whole rupees', () => {
+    expect(wholeRupees(2799420)).toBe('₹27,994')
+    expect(wholeRupees(8509350)).toBe('₹85,094')
+    expect(wholeRupees(0)).toBe('₹0')
   })
 })

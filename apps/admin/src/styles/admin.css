@@ -2087,7 +2087,8 @@ label.check-row {
   }
 }
 .stat-value {
-  overflow-wrap: anywhere;
+  font-size: clamp(1.6rem, 1.1rem + 1.5vw, 2.25rem);
+  white-space: nowrap;
 }
 .stat-money {
   border-color: #f6d3b5;
