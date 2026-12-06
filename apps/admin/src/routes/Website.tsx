@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Confirm } from '../components/Confirm'
 import { BrandPicture } from '../components/website/BrandPicture'
 import { FeaturedDesigns } from '../components/website/FeaturedDesigns'
+import { HeroDesign } from '../components/website/HeroDesign'
 import { SectionEditor } from '../components/website/SectionEditor'
 import { SectionList } from '../components/website/SectionList'
 import { FirstPopup } from '../components/website/FirstPopup'
@@ -180,6 +181,11 @@ export default function Website() {
       )}
 
       {tab === 'top' && [
+        <HeroDesign
+          key="hero"
+          value={s.heroDesign}
+          onChange={(heroDesign) => draft.update((now) => ({ ...now, heroDesign }))}
+        />,
         <FeaturedDesigns
           key="featured"
           value={s.featuredDesigns}

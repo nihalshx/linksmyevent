@@ -210,6 +210,8 @@ export const SiteSettingsSchema = z.object({
     .array(designId)
     .max(FEATURED_DESIGNS_MAX)
     .refine((list) => new Set(list).size === list.length, { message: 'Each design once' }),
+  /** The design that plays in the home page's phone; null is the website's own choice. */
+  heroDesign: designId.nullable(),
   announcement: AnnouncementSchema,
   popup: PopupSchema,
   home: z.object({
@@ -300,6 +302,7 @@ export function resolveSiteSettings(stored: unknown): SiteSettings {
       favicon: media(obj(s.brand).favicon),
     },
     featuredDesigns: featured.slice(0, FEATURED_DESIGNS_MAX),
+    heroDesign: designId.safeParse(s.heroDesign).success ? (s.heroDesign as string) : null,
     // One bad value (a script link, a broken date) and the whole line stays off: it is never half drawn.
     announcement: line.success ? line.data : d.announcement,
     popup: popup.success ? popup.data : d.popup,

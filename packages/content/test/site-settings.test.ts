@@ -294,3 +294,18 @@ describe('the first-visit pop-up', () => {
     expect(autoPopup('none', true)).toBe('none')
   })
 })
+
+// Owner, 6 Dec 2026: admin picks the design that plays in the home page's phone.
+describe('the design in the home page phone', () => {
+  it('starts as the website’s own choice', () => {
+    expect(defaultSiteSettings().heroDesign).toBeNull()
+    expect(resolveSiteSettings({}).heroDesign).toBeNull()
+  })
+  it('keeps a chosen design, and drops anything that is not a design id', () => {
+    expect(resolveSiteSettings({ heroDesign: 'rose-swan' }).heroDesign).toBe('rose-swan')
+    expect(resolveSiteSettings({ heroDesign: '<script>' }).heroDesign).toBeNull()
+    expect(SiteSettingsSchema.safeParse({ ...defaultSiteSettings(), heroDesign: 'rose-swan' }).success).toBe(
+      true,
+    )
+  })
+})

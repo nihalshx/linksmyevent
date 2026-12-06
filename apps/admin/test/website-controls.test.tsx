@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { BrandPicture } from '../src/components/website/BrandPicture'
 import { FeaturedDesigns } from '../src/components/website/FeaturedDesigns'
+import { HeroDesign } from '../src/components/website/HeroDesign'
 import { FirstPopup, popupToSave } from '../src/components/website/FirstPopup'
 import { TopLine } from '../src/components/website/TopLine'
 import type { SiteMedia } from '../src/lib/website'
@@ -155,5 +156,25 @@ describe('Website → Pop-up', () => {
     expect(popupToSave({ ...popup, title: '  ' })).toBeNull()
     expect(popupToSave({ ...popup, button: '' })).toBeNull()
     expect(popupToSave({ ...popup, points: ['One', '', '  ', 'Two'] })?.points).toEqual(['One', 'Two'])
+  })
+})
+
+// Website → Designs and top line (owner, 6 Dec 2026): the design that plays in the home page phone.
+describe('Website → Design in the home page phone', () => {
+  const templates = [
+    { id: 'tpl_celeste', slug: 'celeste', name: 'Céleste', status: 'published', tier: 'premium' },
+    { id: 'tpl_rose', slug: 'rose-swan', name: 'Rosé Swan', status: 'published', tier: 'premium' },
+    { id: 'tpl_old', slug: 'old', name: 'Old', status: 'draft', tier: 'free' },
+  ]
+  const chosen = (html: string) => html.match(/<option[^>]*selected=""[^>]*>([^<]*)</)?.[1]
+
+  it('offers the published designs and the website’s own choice', () => {
+    const html = draw(<HeroDesign value={null} onChange={noop} />, { templates })
+    expect(chosen(html)).toBe('The usual one (Céleste)')
+    expect(html).toContain('>Rosé Swan<')
+    expect(html).not.toContain('>Old<')
+  })
+  it('shows the chosen design', () => {
+    expect(chosen(draw(<HeroDesign value="rose-swan" onChange={noop} />, { templates }))).toBe('Rosé Swan')
   })
 })

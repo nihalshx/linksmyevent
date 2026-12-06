@@ -82,6 +82,8 @@ export function defaultSiteSettings(): SiteSettings {
     brand: { colour: '#C2410C', logo: null, favicon: null },
     // No chosen designs: the home page shows every design in the usual order.
     featuredDesigns: [],
+    // The home page's phone plays the website's own choice of design.
+    heroDesign: null,
     // The line at the top of the website starts switched off.
     announcement: {
       enabled: false,

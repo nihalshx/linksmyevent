@@ -1,11 +1,11 @@
 ---
 /**
  * The hero phone (board SaasHome2, round 3): the owner's phone photo with a real design's sample page that plays
- * by itself, a 16 s loop through five screens (cover, the functions, the reply, photos, back to the cover), each a
- * picture of that page (content/design-shots.ts). The screen stands still on the cover for visitors who ask for
- * less motion. Decorative: one label describes it. The sample couple and places are made up.
+ * by itself: the opening (the invitation a guest taps), the cover, the functions, the reply, photos, and back to
+ * the start, each a picture of that page (content/design-shots.ts). Admin picks the design in Website (owner,
+ * 6 Dec 2026). The screen stands still on the first one for visitors who ask for less motion. Decorative: one label describes it. The sample couple and places are made up.
  */
-import { HOME_DESIGN, type ShotPart } from '../../content/design-shots'
+import { heroScreens } from '../../content/design-shots'
 import { templateById } from '../../content/templates'
 import DesignShot from '../DesignShot.astro'
 import RealPhone from '../RealPhone.astro'
@@ -14,10 +14,13 @@ interface Props {
   /** Default width in px; the parent can change it with --phone-w. */
   width: number
   priority?: boolean
+  /** The design admin chose; null or one with no pictures here plays the usual design. */
+  design?: string | null
 }
 const { width, priority = false } = Astro.props
-const design = templateById(HOME_DESIGN)
-const parts: readonly ShotPart[] = ['cover', 'functions', 'reply', 'photos', 'cover']
+const screens = heroScreens(Astro.props.design ?? null)
+const design = templateById(screens.id)
+const parts = screens.parts
 // The screen draws at about nine tenths of the phone: 264 px wide on phones, `width` from 720 px (Hero.astro).
 const sizes = `(min-width: 720px) ${Math.round(width * 0.9)}px, 238px`
 ---
@@ -31,7 +34,7 @@ const sizes = `(min-width: 720px) ${Math.round(width * 0.9)}px, 238px`
   priority={priority}
 >
   <div class="view">
-    <div class="auto" data-auto-screens data-shots="motion">
+    <div class="auto" data-auto-screens data-shots="motion" data-n={parts.length}>
       {parts.map((part, i) => (
         <DesignShot cover={design.cover} part={part} sizes={sizes} eager={priority && i === 0} />
       ))}
@@ -56,6 +59,9 @@ const sizes = `(min-width: 720px) ${Math.round(width * 0.9)}px, 238px`
     .auto {
       animation: play 16s cubic-bezier(0.65, 0, 0.35, 1) infinite;
     }
+    .auto[data-n='6'] {
+      animation: play6 20s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
     @keyframes play {
       0%,
       15% {
@@ -76,6 +82,33 @@ const sizes = `(min-width: 720px) ${Math.round(width * 0.9)}px, 238px`
       80%,
       100% {
         transform: translateY(-3408px);
+      }
+    }
+    /* With the opening first: six screens, the same hold and glide. */
+    @keyframes play6 {
+      0%,
+      12% {
+        transform: translateY(0);
+      }
+      16%,
+      28% {
+        transform: translateY(-852px);
+      }
+      32%,
+      44% {
+        transform: translateY(-1704px);
+      }
+      48%,
+      60% {
+        transform: translateY(-2556px);
+      }
+      64%,
+      76% {
+        transform: translateY(-3408px);
+      }
+      80%,
+      100% {
+        transform: translateY(-4260px);
       }
     }
   }

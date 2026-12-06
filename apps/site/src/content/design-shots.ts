@@ -4,6 +4,7 @@
  * says which version they were taken from; a test fails when a design changes and its pictures do not.
  */
 import shots from './design-shots.json'
+import { templates } from './templates'
 
 /** The parts of a page there are pictures of, each one phone screen (393 × 852) from the top of that part. */
 export type ShotPart =
@@ -35,3 +36,18 @@ export const HOME_PARTS: readonly ShotPart[] = [
   'photos',
   'wishes',
 ]
+
+/**
+ * The screens the home page's phone plays (owner, 6 Dec 2026): the design admin chose in Website, starting on
+ * its opening (the invitation a guest taps) when it has one, then the cover, the functions, the reply and the
+ * photos, and the first screen again so the loop has no jump. A design with no pictures on the website yet
+ * keeps the usual design.
+ */
+export function heroScreens(chosen: string | null): { id: string; parts: ShotPart[] } {
+  const known = chosen !== null && designShots(chosen) && templates.some((t) => t.id === chosen)
+  const id = known ? chosen : HOME_DESIGN
+  const has = designShots(id)!.parts
+  const first: ShotPart = has.includes('opening') ? 'opening' : 'cover'
+  const parts = (['opening', 'cover', 'functions', 'reply', 'photos'] as const).filter((p) => has.includes(p))
+  return { id, parts: [...parts, first] }
+}

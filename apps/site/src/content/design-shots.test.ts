@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { HOME_DESIGN, HOME_PARTS, designShots, shotSrc } from './design-shots'
+import { HOME_DESIGN, HOME_PARTS, designShots, heroScreens, shotSrc } from './design-shots'
 import { site } from './site'
 import { templates } from './templates'
 
@@ -45,5 +45,23 @@ describe('pictures of the real designs', () => {
     expect(shotSrc('celeste', 'cover')).toBe('/designs/celeste')
     expect(shotSrc('celeste', 'opening')).toBe('/designs/celeste-opening')
     expect(shotSrc('rose-swan', 'reply')).toBe('/designs/rose-swan-reply')
+  })
+})
+
+// Owner, 6 Dec 2026: the home page phone starts on the opening, in the design admin chose.
+describe('the home page phone', () => {
+  it('starts on the opening when the design has one, then the page, and ends where it began', () => {
+    expect(heroScreens('rose-swan')).toEqual({
+      id: 'rose-swan',
+      parts: ['opening', 'cover', 'functions', 'reply', 'photos', 'opening'],
+    })
+    expect(heroScreens(null).id).toBe(HOME_DESIGN)
+    expect(heroScreens(null).parts[0]).toBe('opening')
+  })
+  it('a design with no opening starts on its cover', () => {
+    expect(heroScreens('starter').parts).toEqual(['cover', 'functions', 'reply', 'photos', 'cover'])
+  })
+  it('a design with no pictures on the website yet keeps the usual design', () => {
+    expect(heroScreens('not-here-yet').id).toBe(HOME_DESIGN)
   })
 })
