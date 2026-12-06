@@ -4,7 +4,7 @@
  * Pop-up. It says the page is free to start and shows no price anywhere. A dialog on computers, a card rising
  * from the bottom on phones; remembered in the browser so it opens by itself only once.
  */
-import { PLAN_LIMITS, type Popup } from '@linksmyevent/content'
+import type { Popup } from '@linksmyevent/content'
 import { siteMediaUrl } from '../lib/media'
 import TemplateCover from './TemplateCover.astro'
 
@@ -15,9 +15,6 @@ interface Props {
 }
 const { popup, apiOrigin } = Astro.props
 const picture = popup.picture && apiOrigin ? siteMediaUrl(apiOrigin, popup.picture, '800.webp') : null
-const free = PLAN_LIMITS.free
-// What "free" means, in plain numbers that follow the real limits.
-const small = `The Free plan is ${free.livePages} page with ${free.functions} functions and ${free.replies} replies, open for ${free.openDays} days.`
 ---
 
 <dialog class="hi-pop" aria-labelledby="hi-pop-title" data-welcome-pop>
@@ -75,7 +72,6 @@ const small = `The Free plan is ${free.livePages} page with ${free.functions} fu
           Not now
         </button>
       </form>
-      <p class="hi-small">{small}</p>
     </div>
   </div>
 </dialog>
@@ -193,12 +189,6 @@ const small = `The Free plan is ${free.livePages} page with ${free.functions} fu
   }
   .hi-later {
     margin-top: 8px;
-  }
-  .hi-small {
-    margin: 12px 0 0;
-    color: var(--muted);
-    font-size: 12px;
-    text-align: center;
   }
   @media (max-width: 760px) {
     .hi-pop {

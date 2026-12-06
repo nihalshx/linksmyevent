@@ -129,9 +129,6 @@ export function FirstPopup({
           </select>
         </label>
       </div>
-      <p className="muted small">
-        A small line under the button always says what the Free plan includes, so nobody is surprised later.
-      </p>
     </section>
   )
 }
