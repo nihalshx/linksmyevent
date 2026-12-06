@@ -82,8 +82,9 @@ const two = (n: number) => String(n).padStart(2, '0')
               </p>
               <p class="was">{t.was}</p>
               <p class="now">
-                <strong>{t.now}</strong> <span>/ year</span>
+                <strong>{t.now}</strong> <span>/ month</span>
               </p>
+              <p class="yearly">{t.yearly}</p>
             </div>
           ))}
         </div>
@@ -267,6 +268,11 @@ const two = (n: number) => String(n).padStart(2, '0')
   .now span {
     color: var(--muted);
     font-size: 14px;
+  }
+  .yearly {
+    margin-top: 4px !important;
+    color: var(--muted);
+    font-size: 13px;
   }
   .offer-pop-go,
   .offer-pop-later {
