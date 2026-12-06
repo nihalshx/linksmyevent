@@ -456,6 +456,10 @@ and "Coming soon". Remove it at launch (`docs/07-launch.md`, "Coming-soon page o
   `pnpm staff remove delivered+admin-door@resend.dev --env staging`; the owner deletes the network secret for
   `admin.staging.linksmyevent.com` in the cloud environment's settings.
 
+- Emails show our logo from `https://linksmyevent.com/logo-512.png`: the picture appears once production is live
+  (until then staging emails show the name without the picture).
+- Admin money numbers are money paid minus refunds. Razorpay's fee, tax and running costs are not taken off, so
+  it is not profit.
 - The couple app's design picker draws every design's names in a serif font except the starter.
 - After the event day, a cached page may say "Today is the day" for up to a day before "Thank you".
 - Without JavaScript the countdown shows the days and 00 for hours, minutes and seconds.

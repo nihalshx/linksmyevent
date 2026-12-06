@@ -165,7 +165,7 @@ changed to build it: `docs/design/templates/<id>.md`.
 ### Admin (`apps/admin`)
 | Screen | Status |
 | --- | --- |
-| Overview (numbers, review queue, needs attention, recent users) | Designed |
+| Overview: welcome banner with shortcuts, money (this month, so far after refunds, sales, paid plans; only for roles that see payments), people and pages numbers, 30-day money chart, latest payments, needs attention, new people (owner, 6 Dec 2026) | Built |
 | Website settings (logo, brand colour, featured templates order, homepage sections, announcement, preview/publish/undo) | Designed |
 | Users, user detail, events, templates, moderation, payments, domains, support, settings, team & roles, audit log | To design (same style as overview: table + filters + detail drawer) |
 | Designs (board AdminDesigns): each design's "Shows:" line (worked out from a full sample page) and a "New until" date with Clear | Built (2 Dec 2026) |
