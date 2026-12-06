@@ -6,6 +6,7 @@ import { BrandPicture } from '../components/website/BrandPicture'
 import { FeaturedDesigns } from '../components/website/FeaturedDesigns'
 import { SectionEditor } from '../components/website/SectionEditor'
 import { SectionList } from '../components/website/SectionList'
+import { FirstPopup } from '../components/website/FirstPopup'
 import { TopLine } from '../components/website/TopLine'
 import { ApiError, SITE_HOST } from '../lib/api'
 import {
@@ -18,10 +19,11 @@ import {
   type SiteVersion,
 } from '../lib/website'
 
-type Tab = 'home' | 'top' | 'colour' | 'pages' | 'google'
+type Tab = 'home' | 'top' | 'popup' | 'colour' | 'pages' | 'google'
 const TABS: [Tab, string][] = [
   ['home', 'Home page'],
   ['top', 'Designs and top line'],
+  ['popup', 'Pop-up'],
   ['colour', 'Logo and colour'],
   ['pages', 'Other pages'],
   ['google', 'Google'],
@@ -189,6 +191,13 @@ export default function Website() {
           onChange={(announcement) => draft.update((now) => ({ ...now, announcement }))}
         />,
       ]}
+      {tab === 'popup' && (
+        <FirstPopup
+          value={s.popup}
+          media={media.data ?? []}
+          onChange={(popup) => draft.update((now) => ({ ...now, popup }))}
+        />
+      )}
       {tab === 'colour' &&
         (['logo', 'favicon'] as const).map((kind) => (
           <BrandPicture

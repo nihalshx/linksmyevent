@@ -1,0 +1,234 @@
+---
+/**
+ * The free pop-up (owner, 6 Dec 2026): what a new visitor sees once when admin picks "Free" in Website →
+ * Pop-up. It says the page is free to start and shows no price anywhere. A dialog on computers, a card rising
+ * from the bottom on phones; remembered in the browser so it opens by itself only once.
+ */
+import { PLAN_LIMITS, type Popup } from '@linksmyevent/content'
+import { siteMediaUrl } from '../lib/media'
+import TemplateCover from './TemplateCover.astro'
+
+interface Props {
+  popup: Popup
+  /** The API's address, for a picture picked from the library. */
+  apiOrigin?: string
+}
+const { popup, apiOrigin } = Astro.props
+const picture = popup.picture && apiOrigin ? siteMediaUrl(apiOrigin, popup.picture, '800.webp') : null
+const free = PLAN_LIMITS.free
+// What "free" means, in plain numbers that follow the real limits.
+const small = `The Free plan is ${free.livePages} page with ${free.functions} functions and ${free.replies} replies, open for ${free.openDays} days.`
+---
+
+<dialog class="hi-pop" aria-labelledby="hi-pop-title" data-welcome-pop>
+  <div class="hi-card">
+    <div class="hi-pic" aria-hidden="true">
+      {picture ? (
+        <img src={picture} alt="" width="420" height="560" loading="lazy" decoding="async" />
+      ) : (
+        <div class="hi-cover">
+          <TemplateCover id="celeste" />
+        </div>
+      )}
+    </div>
+    <div class="hi-body">
+      <form method="dialog">
+        <button class="hi-x" aria-label="Close" value="close">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path
+              d="M6 6l12 12M18 6L6 18"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            ></path>
+          </svg>
+        </button>
+      </form>
+      <p class="hi-free">Free to start</p>
+      <h2 id="hi-pop-title">{popup.title}</h2>
+      {popup.words && <p class="hi-words">{popup.words}</p>}
+      {popup.points.length > 0 && (
+        <ul class="hi-points">
+          {popup.points.map((point) => (
+            <li>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <circle cx="12" cy="12" r="11" fill="#ddf0e3" />
+                <path
+                  d="M7 12.5l3.2 3.2L17 9"
+                  fill="none"
+                  stroke="#1f5a37"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span>{point}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <a class="btn btn-primary hi-go" href="/account/make">
+        {popup.button}
+      </a>
+      <form method="dialog">
+        <button class="btn btn-secondary hi-later" value="later">
+          Not now
+        </button>
+      </form>
+      <p class="hi-small">{small}</p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { initWelcome } from '../scripts/welcome'
+  initWelcome()
+</script>
+
+<style>
+  .hi-pop {
+    width: min(860px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 0;
+    border-radius: 28px;
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: 0 30px 90px rgba(35, 24, 21, 0.35);
+    overflow: auto;
+  }
+  .hi-pop::backdrop {
+    background: rgba(35, 24, 21, 0.55);
+  }
+  .hi-card {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+  }
+  .hi-pic {
+    display: grid;
+    place-items: center;
+    min-height: 100%;
+    background:
+      radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.7), transparent 45%),
+      linear-gradient(160deg, #fce6cc, #ffd9b8 60%, #ffc58f);
+  }
+  .hi-pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hi-cover {
+    position: relative;
+    width: 220px;
+    margin: 28px 0;
+    aspect-ratio: 393 / 852;
+    border-radius: 16px;
+    overflow: hidden;
+    transform: rotate(-3deg);
+    box-shadow: 0 16px 30px rgba(35, 24, 21, 0.2);
+  }
+  .hi-body {
+    position: relative;
+    padding: 36px 36px 28px;
+  }
+  .hi-x {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .hi-free {
+    display: inline-block;
+    margin: 0;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #ddf0e3;
+    color: #1f5a37;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .hi-pop h2 {
+    margin: 14px 40px 0 0;
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 500;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+  .hi-words {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .hi-points {
+    display: grid;
+    gap: 10px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hi-points li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .hi-points svg {
+    flex: none;
+  }
+  .hi-go,
+  .hi-later {
+    width: 100%;
+    margin-top: 20px;
+  }
+  .hi-later {
+    margin-top: 8px;
+  }
+  .hi-small {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+  }
+  @media (max-width: 760px) {
+    .hi-pop {
+      margin: auto 0 0;
+      width: 100vw;
+      max-height: 92dvh;
+      border-radius: 28px 28px 0 0;
+    }
+    .hi-card {
+      grid-template-columns: 1fr;
+    }
+    .hi-pic {
+      display: none;
+    }
+    .hi-body {
+      padding: 26px 20px calc(20px + env(safe-area-inset-bottom));
+    }
+    .hi-pop[open] {
+      animation: hi-rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+  @keyframes hi-rise {
+    from {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hi-pop[open] {
+      animation: none;
+    }
+  }
+</style>

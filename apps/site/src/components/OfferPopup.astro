@@ -12,8 +12,10 @@ interface Props {
   offer: Offer
   /** The API's address, for the offer's own picture (admin → Offers → Pop-up picture). */
   apiOrigin?: string
+  /** Opens by itself on a first visit. Off when admin picked another pop-up; the offer bar still opens it. */
+  auto?: boolean
 }
-const { offer, apiOrigin } = Astro.props
+const { offer, apiOrigin, auto = offer.show.popup } = Astro.props
 const end = offerEndIso(offer)
 const left = countdown(end, new Date())
 const tiles = offerTiles(offer)
@@ -29,7 +31,7 @@ const two = (n: number) => String(n).padStart(2, '0')
     data-offer-pop
     data-offer-id={offer.id}
     data-offer-end={end}
-    data-auto={offer.show.popup ? '' : undefined}
+    data-auto={auto ? '' : undefined}
   >
     <div class="offer-pop-card">
       <div class="offer-pop-pic" aria-hidden="true">

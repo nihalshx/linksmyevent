@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { BrandPicture } from '../src/components/website/BrandPicture'
 import { FeaturedDesigns } from '../src/components/website/FeaturedDesigns'
+import { FirstPopup, popupToSave } from '../src/components/website/FirstPopup'
 import { TopLine } from '../src/components/website/TopLine'
 import type { SiteMedia } from '../src/lib/website'
 
@@ -128,5 +129,31 @@ describe('Website → Logo and small icon', () => {
     const html = draw(<BrandPicture kind="favicon" value={null} media={media} onChange={noop} />)
     expect(html).toContain('Small icon in the browser tab')
     expect(html).toContain('/api/v1/public/site-media/med_i1/favicon.png')
+  })
+})
+
+// Website → Pop-up (owner, 6 Dec 2026): admin picks which pop-up a new visitor sees.
+describe('Website → Pop-up', () => {
+  const popup = defaultSiteSettings().popup
+  const picked = (html: string) =>
+    html.match(/<input[^>]*checked=""[^>]*>/)?.[0].match(/value="(free|offer|none)"/)?.[1]
+
+  it('shows which pop-up is chosen, and the free pop-up’s words', () => {
+    const html = draw(<FirstPopup value={popup} media={[]} onChange={noop} />)
+    expect(picked(html)).toBe('free')
+    expect(html).toContain('value="Make your wedding page, free"')
+    expect(html).toContain('No price is shown')
+  })
+
+  it('says so when the offer pop-up is chosen and no offer is running', () => {
+    const html = draw(<FirstPopup value={{ ...popup, show: 'offer' }} media={[]} onChange={noop} />)
+    expect(picked(html)).toBe('offer')
+    expect(html).toContain('No offer is running now, so visitors see no pop-up.')
+  })
+
+  it('saves only words that can be shown: a title and a button, and no empty lines', () => {
+    expect(popupToSave({ ...popup, title: '  ' })).toBeNull()
+    expect(popupToSave({ ...popup, button: '' })).toBeNull()
+    expect(popupToSave({ ...popup, points: ['One', '', '  ', 'Two'] })?.points).toEqual(['One', 'Two'])
   })
 })

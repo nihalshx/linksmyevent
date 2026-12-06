@@ -91,6 +91,20 @@ export function defaultSiteSettings(): SiteSettings {
       startsAt: null,
       endsAt: null,
     },
+    // What a new visitor sees once: free to start, and no price anywhere (owner, 6 Dec 2026).
+    popup: {
+      show: 'free',
+      title: 'Make your wedding page, free',
+      words:
+        'Pick a design, add your functions and share one link with everyone. It takes about five minutes.',
+      points: [
+        'Free to start, no card needed',
+        'Designs made by our own team',
+        'Invitation, maps and replies on one link',
+      ],
+      button: 'Make my page, free',
+      picture: null,
+    },
     home: {
       sections: ORDER.map((id) => ({
         id,

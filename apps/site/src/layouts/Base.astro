@@ -4,10 +4,12 @@ import cormorantItalicUrl from '@fontsource/cormorant-garamond/files/cormorant-g
 import cormorantUrl from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2?url'
 import cormorantBoldUrl from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-700-normal.woff2?url'
 import type { Offer, SiteMediaMap, SiteSettings } from '@linksmyevent/content'
+import { autoPopup } from '@linksmyevent/content'
 import ContinueBar from '../components/ContinueBar.astro'
 import Footer from '../components/Footer.astro'
 import OfferBar from '../components/OfferBar.astro'
 import OfferPopup from '../components/OfferPopup.astro'
+import WelcomePopup from '../components/WelcomePopup.astro'
 import Header from '../components/Header.astro'
 import { site } from '../content/site'
 import { siteChrome } from '../lib/chrome'
@@ -51,6 +53,9 @@ const {
 } = Astro.props
 // Worked out on every request: the line's start and end are honoured to the second, and an offer bar wins.
 const chrome = siteChrome({ settings, media, apiOrigin, offer, now: new Date() })
+// Which pop-up opens by itself for a new visitor (admin → Website → Pop-up). Pages built ahead of time have
+// no settings: they keep the offer's own switch.
+const firstPopup = autoPopup(settings?.popup.show ?? 'offer', Boolean(offer?.show.popup))
 const path = cleanPath(Astro.url.pathname)
 const canonical = new URL(path, site.brand.url).href
 const image = new URL(ogImage, site.brand.url).href
@@ -131,6 +136,7 @@ const fontCss = `
       <slot />
     </main>
     <Footer variant={footer} logo={chrome.logo} />
-    {offer && <OfferPopup offer={offer} apiOrigin={apiOrigin} />}
+    {offer && <OfferPopup offer={offer} apiOrigin={apiOrigin} auto={firstPopup === 'offer'} />}
+    {firstPopup === 'free' && settings && <WelcomePopup popup={settings.popup} apiOrigin={apiOrigin} />}
   </body>
 </html>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  autoPopup,
   countdown,
   defaultSiteSettings,
   SECTIONS_WITH_LIVE_WORDS,
@@ -254,5 +255,42 @@ describe('review details and our story (plan 2026-12-02-website-pages-and-blog, 
     })
     expect(s.story.line).toBe('Made so families can celebrate.')
     expect(storyParts(s).map((p) => p.title)).toEqual(['How it started'])
+  })
+})
+
+// The first-visit pop-up (owner, 6 Dec 2026): admin picks which one a new visitor sees. "Free" shows no
+// prices at all; "offer" is the offer's own pop-up; "none" shows nothing.
+describe('the first-visit pop-up', () => {
+  it('starts on the free pop-up, with words that fit', () => {
+    const { popup } = defaultSiteSettings()
+    expect(popup.show).toBe('free')
+    expect(popup.title).toBe('Make your wedding page, free')
+    expect(popup.points).toHaveLength(3)
+    expect(popup.button).toBe('Make my page, free')
+    expect(popup.picture).toBeNull()
+    expect(JSON.stringify(popup)).not.toMatch(/₹|\d+ ?%/)
+    expect(SiteSettingsSchema.safeParse(defaultSiteSettings()).success).toBe(true)
+  })
+
+  it('older saved settings without it get the default', () => {
+    const { popup, ...old } = defaultSiteSettings()
+    expect(resolveSiteSettings(old).popup).toEqual(popup)
+  })
+
+  it('keeps what admin saved, and falls back whole when it is broken', () => {
+    const d = defaultSiteSettings()
+    const mine = { ...d.popup, show: 'offer' as const, title: 'Start free today', points: ['One', 'Two'] }
+    expect(resolveSiteSettings({ ...d, popup: mine }).popup).toEqual(mine)
+    expect(resolveSiteSettings({ ...d, popup: { ...mine, show: 'loud' } }).popup).toEqual(d.popup)
+    expect(resolveSiteSettings({ ...d, popup: { ...mine, title: '' } }).popup).toEqual(d.popup)
+  })
+
+  it('which pop-up opens by itself', () => {
+    expect(autoPopup('free', true)).toBe('free')
+    expect(autoPopup('free', false)).toBe('free')
+    expect(autoPopup('offer', true)).toBe('offer')
+    // No offer running (or its pop-up switched off): nothing, never a surprise.
+    expect(autoPopup('offer', false)).toBe('none')
+    expect(autoPopup('none', true)).toBe('none')
   })
 })

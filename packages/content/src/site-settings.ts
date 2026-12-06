@@ -173,6 +173,31 @@ export const AnnouncementSchema = z
   })
 export type Announcement = z.infer<typeof AnnouncementSchema>
 
+/**
+ * The pop-up a new visitor sees once (owner, 6 Dec 2026). Admin picks one: "free" says the page is free to
+ * start and shows no price anywhere; "offer" is the running offer's own pop-up (admin → Offers); "none" shows
+ * nothing. The words here are the free pop-up's.
+ */
+export const POPUP_KINDS = ['free', 'offer', 'none'] as const
+export type PopupKind = (typeof POPUP_KINDS)[number]
+export const PopupSchema = z.object({
+  show: z.enum(POPUP_KINDS),
+  title: z.string().min(1).max(60),
+  words: z.string().max(200),
+  /** Short lines with a tick, up to four. */
+  points: z.array(z.string().min(1).max(60)).max(4),
+  button: z.string().min(1).max(30),
+  /** A picture from the library; null draws a design's cover. */
+  picture: mediaId.nullable(),
+})
+export type Popup = z.infer<typeof PopupSchema>
+
+/** Which pop-up opens by itself: the offer's needs an offer that is running with its pop-up switched on. */
+export function autoPopup(show: PopupKind, offerPopupOn: boolean): PopupKind {
+  if (show === 'offer') return offerPopupOn ? 'offer' : 'none'
+  return show
+}
+
 export const SiteSettingsSchema = z.object({
   brand: z.object({
     colour: z.enum(BRAND_COLOURS),
@@ -186,6 +211,7 @@ export const SiteSettingsSchema = z.object({
     .max(FEATURED_DESIGNS_MAX)
     .refine((list) => new Set(list).size === list.length, { message: 'Each design once' }),
   announcement: AnnouncementSchema,
+  popup: PopupSchema,
   home: z.object({
     sections: z
       .array(SectionSchema)
@@ -264,6 +290,7 @@ export function resolveSiteSettings(stored: unknown): SiteSettings {
     ? [...new Set(s.featuredDesigns.filter((x): x is string => designId.safeParse(x).success))]
     : []
   const line = AnnouncementSchema.safeParse(s.announcement)
+  const popup = PopupSchema.safeParse(s.popup)
   return {
     brand: {
       colour: (BRAND_COLOURS as readonly unknown[]).includes(colour)
@@ -275,6 +302,7 @@ export function resolveSiteSettings(stored: unknown): SiteSettings {
     featuredDesigns: featured.slice(0, FEATURED_DESIGNS_MAX),
     // One bad value (a script link, a broken date) and the whole line stays off: it is never half drawn.
     announcement: line.success ? line.data : d.announcement,
+    popup: popup.success ? popup.data : d.popup,
     home: { sections },
     reviews: list(s.reviews, ReviewSchema, d.reviews).slice(0, REVIEWS_MAX),
     couples: list(s.couples, CoupleSchema, d.couples).slice(0, 12),
@@ -376,6 +404,7 @@ export function mediaIdsIn(s: SiteSettings): string[] {
   for (const c of s.couples) if (c.mediaId) ids.add(c.mediaId)
   // The logo and the small browser-tab icon.
   for (const id of [s.brand.logo, s.brand.favicon]) if (id) ids.add(id)
+  if (s.popup.picture) ids.add(s.popup.picture)
   return [...ids]
 }
 
