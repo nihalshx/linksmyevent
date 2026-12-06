@@ -22,6 +22,7 @@ import {
   listFeedback,
   listReports,
   moveEvent,
+  moneyStats,
   overviewStats,
   reportsForEvent,
   rsvpSummary,
@@ -306,8 +307,10 @@ export function registerAdminRoutes(
   app.get('/v1/admin/overview', async (c) => {
     const db = createDb(c.env.DB)
     const role = c.get('staff').role
-    const [stats, users, reports] = await Promise.all([
+    const [stats, money, users, reports] = await Promise.all([
       overviewStats(db),
+      // Money is for the people who may see payments; everyone else gets none.
+      can(role, 'payments.read') ? moneyStats(db) : null,
       can(role, 'users.read') ? searchUsers(db, '', 8) : [],
       can(role, 'reports.read') ? listReports(db, 'open', 5) : [],
     ])
@@ -316,7 +319,7 @@ export function registerAdminRoutes(
       c.env.KV.get(OPS_KEYS.backup, 'json'),
       c.env.KV.get(OPS_KEYS.pages, 'json'),
     ])
-    return c.json({ stats, recentUsers: users, openReports: reports, ops: { backup, pages } })
+    return c.json({ stats, money, recentUsers: users, openReports: reports, ops: { backup, pages } })
   })
 
   // ---------------------------------------------------------------- users

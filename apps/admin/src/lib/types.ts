@@ -44,6 +44,7 @@ export interface Me {
 export interface Stats {
   users: number
   usersThisWeek: number
+  usersToday: number
   liveEvents: number
   rsvps: number
   rsvpsThisWeek: number
@@ -51,6 +52,21 @@ export interface Stats {
   templatesInReview: number
   newFeedback: number
   openSupport: number
+}
+
+/** Money on the first screen: what was paid and not refunded. Only for roles that see payments. */
+export interface Money {
+  keptPaise: number
+  refundedPaise: number
+  monthPaise: number
+  lastMonthPaise: number
+  todayPaise: number
+  sales: number
+  salesToday: number
+  plus: number
+  pro: number
+  /** The last 30 India days, oldest first. */
+  days: { day: string; paise: number }[]
 }
 
 /** A note from a couple (task 1.25). */

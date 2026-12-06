@@ -615,3 +615,50 @@ describe('coupons', () => {
     expect((await finance.post('/v1/admin/coupons/cpn_nosuch/end')).status).toBe(404)
   })
 })
+
+// The first thing the owner wants from admin: how much came in and how many people (owner, 6 Dec 2026).
+const indiaDay = (d: Date) => new Date(+d + 5.5 * 3_600_000).toISOString().slice(0, 10)
+
+describe('the overview shows money and plans', () => {
+  it('finance sees what came in after refunds, today and this month, and the plans running now', async () => {
+    const { money } = await json(await finance.get('/v1/admin/overview'))
+    const rows = await api.d1
+      .prepare('SELECT status, amount_paise AS amountPaise FROM billing_payments WHERE paid_at IS NOT NULL')
+      .all<{ status: string; amountPaise: number }>()
+    const sum = (status: string) =>
+      rows.results.filter((p) => p.status === status).reduce((n, p) => n + p.amountPaise, 0)
+    const sales = rows.results.filter((p) => p.status === 'paid' && p.amountPaise > 0).length
+    expect(sum('paid')).toBeGreaterThan(0)
+    expect(sum('refunded')).toBeGreaterThan(0)
+    // Every payment in this file was made just now, so today, this month and all time agree.
+    expect(money).toEqual({
+      keptPaise: sum('paid'),
+      refundedPaise: sum('refunded'),
+      monthPaise: sum('paid'),
+      todayPaise: sum('paid'),
+      sales,
+      salesToday: sales,
+      plus: expect.any(Number),
+      pro: expect.any(Number),
+      lastMonthPaise: 0,
+      days: expect.any(Array),
+    })
+    // Thirty days for the chart, oldest first, ending today (India date); empty days are 0.
+    expect(money.days).toHaveLength(30)
+    expect(money.days.at(-1)).toEqual({ day: indiaDay(new Date()), paise: sum('paid') })
+    expect(money.days[0]).toEqual({ day: indiaDay(new Date(Date.now() - 29 * 86_400_000)), paise: 0 })
+    const plans = await api.d1
+      .prepare("SELECT plan, COUNT(*) AS n FROM billing_subscriptions WHERE status != 'ended' GROUP BY plan")
+      .all<{ plan: string; n: number }>()
+    const running = (plan: string) => plans.results.find((p) => p.plan === plan)?.n ?? 0
+    expect(money.plus).toBe(running('plus'))
+    expect(money.pro).toBe(running('pro'))
+    expect(money.plus + money.pro).toBeGreaterThan(0)
+  })
+
+  it('a designer sees no money', async () => {
+    const body = await json(await designer.get('/v1/admin/overview'))
+    expect(body.money).toBeNull()
+    expect(body.stats.users).toBeGreaterThan(0)
+  })
+})

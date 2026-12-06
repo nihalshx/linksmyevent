@@ -10,13 +10,14 @@ const since = (days: number) => new Date(Date.now() - days * 86_400_000)
 const count = sql<number>`count(*)`
 
 export async function overviewStats(db: DB) {
-  const [users, users7, live, rsvps, rsvps7, openReports, inReview, newFeedback, openSupport] =
+  const [users, users7, usersToday, live, rsvps, rsvps7, openReports, inReview, newFeedback, openSupport] =
     await db.batch([
       db.select({ n: count }).from(schema.users),
       db
         .select({ n: count })
         .from(schema.users)
         .where(gte(schema.users.createdAt, since(7))),
+      db.select({ n: count }).from(schema.users).where(gte(schema.users.createdAt, indiaStarts().today)),
       db.select({ n: count }).from(schema.events).where(eq(schema.events.status, 'live')),
       db.select({ n: count }).from(schema.rsvps),
       db
@@ -32,6 +33,7 @@ export async function overviewStats(db: DB) {
   return {
     users: n(users),
     usersThisWeek: n(users7),
+    usersToday: n(usersToday),
     liveEvents: n(live),
     rsvps: n(rsvps),
     rsvpsThisWeek: n(rsvps7),
@@ -39,6 +41,83 @@ export async function overviewStats(db: DB) {
     templatesInReview: n(inReview),
     newFeedback: n(newFeedback),
     openSupport: n(openSupport),
+  }
+}
+
+/** Midnight today and on the 1st of this month in India, where the owner counts a day. */
+export function indiaStarts(now = new Date()) {
+  const shift = 5.5 * 3_600_000
+  const local = new Date(+now + shift)
+  const day = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate())
+  const month = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), 1)
+  const lastMonth = Date.UTC(local.getUTCFullYear(), local.getUTCMonth() - 1, 1)
+  return {
+    today: new Date(day - shift),
+    month: new Date(month - shift),
+    lastMonth: new Date(lastMonth - shift),
+    /** The India dates of the last `n` days, oldest first, as YYYY-MM-DD. */
+    days: (n: number) =>
+      Array.from({ length: n }, (_, i) =>
+        new Date(day - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10),
+      ),
+  }
+}
+
+/**
+ * Money on the first admin screen (owner, 6 Dec 2026). "Kept" is what was paid and not refunded.
+ * It is not profit: Razorpay's fee, tax and running costs are not known here.
+ */
+export async function moneyStats(db: DB, now = new Date()) {
+  const { today, month, lastMonth, days } = indiaStarts(now)
+  const dates = days(30)
+  const p = schema.billingPayments
+  const indiaDate = sql<string>`date(${p.paidAt}, '+330 minutes')`
+  const paid = sql`${p.status} = 'paid'`
+  const sumIf = (cond: SQL) =>
+    sql<number>`coalesce(sum(case when ${cond} then ${p.amountPaise} else 0 end), 0)`
+  const countIf = (cond: SQL) => sql<number>`coalesce(sum(case when ${cond} then 1 else 0 end), 0)`
+  const from = (start: Date) => sql`${paid} and ${p.paidAt} >= ${start.toISOString()}`
+  const sale = sql`${paid} and ${p.amountPaise} > 0`
+  const [money, plans, perDay] = await db.batch([
+    db
+      .select({
+        // Named columns: D1 folds two columns with the same text into one.
+        keptPaise: sumIf(paid).as('kept'),
+        refundedPaise: sumIf(sql`${p.status} = 'refunded'`).as('refunded'),
+        monthPaise: sumIf(from(month)).as('month'),
+        lastMonthPaise: sumIf(sql`${from(lastMonth)} and ${p.paidAt} < ${month.toISOString()}`).as(
+          'last_month',
+        ),
+        todayPaise: sumIf(from(today)).as('today'),
+        sales: countIf(sale).as('sales'),
+        salesToday: countIf(sql`${sale} and ${p.paidAt} >= ${today.toISOString()}`).as('sales_today'),
+      })
+      .from(p),
+    db
+      .select({ plan: schema.billingSubscriptions.plan, n: count })
+      .from(schema.billingSubscriptions)
+      .where(sql`${schema.billingSubscriptions.status} != 'ended'`)
+      .groupBy(schema.billingSubscriptions.plan),
+    db
+      .select({ day: indiaDate.as('day'), paise: sql<number>`sum(${p.amountPaise})`.as('paise') })
+      .from(p)
+      .where(sql`${paid} and ${indiaDate} >= ${dates[0]}`)
+      .groupBy(sql`1`),
+  ])
+  const byDay = new Map(perDay.map((r) => [r.day, Number(r.paise)]))
+  const running = (plan: string) => Number(plans.find((r) => r.plan === plan)?.n ?? 0)
+  const m = money[0]
+  return {
+    keptPaise: Number(m?.keptPaise ?? 0),
+    refundedPaise: Number(m?.refundedPaise ?? 0),
+    monthPaise: Number(m?.monthPaise ?? 0),
+    lastMonthPaise: Number(m?.lastMonthPaise ?? 0),
+    days: dates.map((day) => ({ day, paise: byDay.get(day) ?? 0 })),
+    todayPaise: Number(m?.todayPaise ?? 0),
+    sales: Number(m?.sales ?? 0),
+    salesToday: Number(m?.salesToday ?? 0),
+    plus: running('plus'),
+    pro: running('pro'),
   }
 }
 

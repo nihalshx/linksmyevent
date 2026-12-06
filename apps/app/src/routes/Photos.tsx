@@ -16,6 +16,7 @@ import { api, mediaUrl } from '../lib/api'
 import { prepare, upload } from '../lib/photos'
 import { PhotosDownload } from '../components/PhotosDownload'
 import { useCurrentEventId, useEvent, useSaveContent } from '../lib/queries'
+import { AlbumLink } from '../components/AlbumLink'
 import { isBuilder } from '../lib/role'
 import type { EventView } from '../lib/types'
 
@@ -112,6 +113,8 @@ export default function Photos() {
           </p>
         </div>
       </header>
+
+      {!isBuilder(event.data.role) && <AlbumLink />}
 
       {room > 0 ? (
         <>
@@ -211,26 +214,6 @@ export default function Photos() {
             {kept.length === 1 ? 'It comes back' : 'They come back'} if you pick a design with more room.
           </p>
         </section>
-      )}
-      {!isBuilder(event.data.role) && (
-        <ul className="card list more-group">
-          <li>
-            <Link className="list-row" to="/photos/album">
-              <span className="more-icon" style={{ background: '#D7ECF0' }} aria-hidden="true">
-                <Icon name="photos" size={20} />
-              </span>
-              <span className="grow">
-                <strong>
-                  Photo album <span className="pill pill-draft album-pro">Pro</span>
-                </strong>
-                <span className="xs muted">
-                  All your photos by function. After the day, your link opens it.
-                </span>
-              </span>
-              <Icon name="right" size={18} />
-            </Link>
-          </li>
-        </ul>
       )}
       {id && !isBuilder(event.data.role) && <PhotosDownload eventId={id} count={added + kept.length} />}
     </div>

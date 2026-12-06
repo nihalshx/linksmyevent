@@ -2006,3 +2006,209 @@ label.check-row {
 .coupon-live p + p {
   margin-top: 4px;
 }
+
+/* ---------- first screen: welcome banner, money, chart (owner, 6 Dec 2026) ---------- */
+.hello {
+  display: grid;
+  gap: 22px;
+  padding: 24px 20px;
+  border-radius: 28px;
+  background: linear-gradient(115deg, #5a2a10 0%, #8f3209 55%, #c2410c 100%);
+  color: var(--white);
+}
+.hello h1 {
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.6rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+.hello-date {
+  margin-bottom: 6px;
+  color: #ffc58f;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.hello-sum {
+  max-width: 52ch;
+  margin-top: 8px;
+  color: #fde9d8;
+  font-size: var(--fs-md);
+}
+.hello-acts {
+  display: flex;
+  gap: 6px;
+  margin: 0 -20px;
+  padding: 0 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.hello-act {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: center;
+  gap: 6px;
+  min-width: 68px;
+  padding: 4px;
+  border-radius: 16px;
+  color: var(--white);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+}
+.hello-dot {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 1.25rem;
+  font-weight: 700;
+  transition: background 0.15s;
+}
+.hello-act:hover .hello-dot {
+  background: rgba(255, 255, 255, 0.26);
+}
+.hello-act:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 2px;
+}
+@media (min-width: 900px) {
+  .hello {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    padding: 32px 36px;
+  }
+  .hello-acts {
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}
+.stat-value {
+  overflow-wrap: anywhere;
+}
+.stat-money {
+  border-color: #f6d3b5;
+  background: var(--section);
+}
+.trend {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.trend-up {
+  background: var(--coming-bg);
+  color: var(--coming-ink);
+}
+.trend-down {
+  background: var(--no-bg);
+  color: var(--no-ink);
+}
+.trend-same {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+@media (min-width: 1100px) {
+  .split-wide {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+}
+.row-icon-money {
+  background: var(--section);
+  color: var(--primary);
+  font-weight: 700;
+}
+.amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pad-b {
+  padding-bottom: 14px;
+}
+.chart-read {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 2px 0 14px;
+}
+.chart-read strong {
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.chart-plot {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: 180px;
+  border-top: 1px dashed var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  touch-action: pan-y;
+}
+.chart-top {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  font-size: var(--fs-xs);
+  pointer-events: none;
+}
+.chart-col {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 1px;
+}
+.chart-col.is-on {
+  background: var(--surface);
+}
+.chart-bar {
+  width: 100%;
+  max-width: 18px;
+  border-radius: 4px 4px 0 0;
+  background: var(--primary);
+}
+.chart-col.is-on .chart-bar {
+  background: var(--primary-hover);
+}
+.chart-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+}
+.chart-table {
+  margin-top: 10px;
+}
+.chart-table summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+.chart-table table {
+  width: 100%;
+  max-width: 360px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.chart-table th,
+.chart-table td {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.chart-table th:last-child,
+.chart-table td:last-child {
+  text-align: right;
+}
+.chart-note {
+  padding: 10px 0 14px;
+}
