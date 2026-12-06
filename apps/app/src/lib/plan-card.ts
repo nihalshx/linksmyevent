@@ -77,7 +77,7 @@ export function creditLine(
   return (
     before +
     (quote.payPaise <= 0
-      ? 'The days of Plus you have not used cover all of it, so Pro starts today with nothing to pay.'
+      ? 'The days of Plus you have not used cover all of it, so Pro starts today with nothing to pay. Days of Plus beyond that are not paid back.'
       : `${rupees(quote.creditPaise)} comes off for the days of Plus you have not used.`)
   )
 }
@@ -85,4 +85,22 @@ export function creditLine(
 /** What a plan's button says while it works: with nothing to pay, no payment window opens. */
 export function busyWords(card: PaidPlan, payPaise: number): string {
   return payPaise <= 0 ? `Switching to ${NAME[card]}…` : 'Opening the payment window…'
+}
+
+/**
+ * Going up from a Plus year to a Pro year, the price depends on the days of Plus left. Until the server has
+ * said it, the button waits: a tap must never do something other than what the card shows.
+ */
+export function priceNotReady(
+  view: Pick<BillingView, 'plan' | 'period'>,
+  card: PaidPlan,
+  shown: Period,
+  hasQuote: boolean,
+): boolean {
+  return !hasQuote && view.plan === 'plus' && view.period === 'yearly' && card === 'pro' && shown === 'yearly'
+}
+
+/** The amount on a receipt row: a switch that cost nothing says so in words. */
+export function receiptAmount(paise: number): string {
+  return paise > 0 ? rupees(paise) : 'Nothing to pay'
 }

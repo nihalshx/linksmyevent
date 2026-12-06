@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BillingView, Quote } from '../src/lib/billing'
 import { dayWords } from '../src/lib/pay'
-import { busyWords, cardAction, creditLine } from '../src/lib/plan-card'
+import { busyWords, cardAction, creditLine, priceNotReady, receiptAmount } from '../src/lib/plan-card'
 
 /** What each plan card on Plan and billing offers (seen on staging, 5 Dec 2026). */
 const DAY = 86_400_000
@@ -104,7 +104,7 @@ describe('the line under Pro’s price when days of Plus come off', () => {
 
   it('nothing to pay: the days cover all of it, and Pro starts at once', () => {
     expect(creditLine(q({ offPaise: 150000, payPaise: 0, creditPaise: 350000, from: 'offer' }))).toBe(
-      'With the offer, a year of Pro is ₹3,500. The days of Plus you have not used cover all of it, so Pro starts today with nothing to pay.',
+      'With the offer, a year of Pro is ₹3,500. The days of Plus you have not used cover all of it, so Pro starts today with nothing to pay. Days of Plus beyond that are not paid back.',
     )
   })
 })
@@ -115,5 +115,25 @@ describe('the button while it works', () => {
     expect(busyWords('pro', 150000)).toBe('Opening the payment window…')
     expect(busyWords('plus', 400000)).toBe('Opening the payment window…')
     expect(busyWords('pro', 0)).toBe('Switching to Pro…')
+  })
+})
+
+// Going up from a Plus year, the price depends on the days left: no tap before it is known (review, 5 Dec 2026).
+describe('waiting for the price', () => {
+  it('Plus going up to Pro by the year waits for its price', () => {
+    expect(priceNotReady(view({ plan: 'plus', period: 'yearly' }), 'pro', 'yearly', false)).toBe(true)
+    expect(priceNotReady(view({ plan: 'plus', period: 'yearly' }), 'pro', 'yearly', true)).toBe(false)
+  })
+  it('nobody else waits', () => {
+    expect(priceNotReady(view({ plan: 'free' }), 'pro', 'yearly', false)).toBe(false)
+    expect(priceNotReady(view({ plan: 'plus', period: 'monthly' }), 'pro', 'yearly', false)).toBe(false)
+    expect(priceNotReady(view({ plan: 'plus', period: 'yearly' }), 'plus', 'yearly', false)).toBe(false)
+  })
+})
+
+describe('the amount on a receipt row', () => {
+  it('says the money, or that nothing was paid', () => {
+    expect(receiptAmount(399900)).toBe('₹3,999')
+    expect(receiptAmount(0)).toBe('Nothing to pay')
   })
 })

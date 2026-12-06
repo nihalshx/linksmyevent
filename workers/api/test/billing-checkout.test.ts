@@ -464,11 +464,19 @@ describe('with payments on', () => {
         creditPaise: 350000,
         from: 'offer',
       })
+      // A code changes nothing here, so it is not used up: it stays for another day.
+      await coupon('PRO60', { pct: 60, plans: ['pro'] })
+      const coded = await json(
+        await owner.post('/v1/billing/quote', { item: 'pro', period: 'yearly', coupon: 'PRO60' }),
+      )
+      expect(coded).toEqual(quote)
       const orders = rzp.state.orders.length
-      const res = await checkout(owner, { item: 'pro' })
+      const res = await checkout(owner, { item: 'pro', coupon: 'PRO60' })
       expect(res.status).toBe(200)
       const body = await json(res)
       expect(body).toEqual({ paymentId: expect.stringMatching(/^bpy_/), amountPaise: 0, plan: 'pro' })
+      expect(await couponUsed('PRO60')).toBe(0)
+      expect((await paymentRows(api)).find((p) => p.id === body.paymentId)?.couponId).toBeNull()
       expect(rzp.state.orders).toHaveLength(orders)
       const billing = await json(await owner.get('/v1/billing'))
       expect(billing.plan).toBe('pro')

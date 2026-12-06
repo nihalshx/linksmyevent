@@ -14,7 +14,7 @@ import {
   type Quote,
 } from '../lib/billing'
 import { dayWords, pay } from '../lib/pay'
-import { busyWords, cardAction, creditLine } from '../lib/plan-card'
+import { busyWords, cardAction, creditLine, priceNotReady, receiptAmount } from '../lib/plan-card'
 
 /**
  * Plan and billing (board PlanBilling; plan 2026-12-03-payments, Tasks 5 and 6). The couple sees their plan,
@@ -300,7 +300,7 @@ export default function Plan() {
                     <button
                       type="button"
                       className="btn btn-primary btn-lg btn-block"
-                      disabled={busy !== null}
+                      disabled={busy !== null || priceNotReady(data, p.id, shown, Boolean(quote))}
                       onClick={() => void choose(p.id)}
                     >
                       {busy === p.id ? busyWords(p.id, payPaise) : action.label}
@@ -377,7 +377,7 @@ export default function Plan() {
                     {r.refunded ? ' · Refunded' : ''}
                   </span>
                 </span>
-                <span className="plan-receipt-amount">{rupees(r.amountPaise)}</span>
+                <span className="plan-receipt-amount">{receiptAmount(r.amountPaise)}</span>
                 <a
                   className="btn btn-secondary btn-sm"
                   href={`${API_URL}/v1/billing/invoices/${r.id}`}

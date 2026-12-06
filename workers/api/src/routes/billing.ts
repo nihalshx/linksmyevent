@@ -163,14 +163,16 @@ export async function priceFor(
     else coupon = row
   }
 
-  const best = bestDiscount({
-    item,
-    period,
-    listPaise,
-    offer,
-    coupon: coupon ? toCoupon(coupon) : null,
-    now,
-  })
+  const discount = (withCoupon: boolean) =>
+    bestDiscount({
+      item,
+      period,
+      listPaise,
+      offer,
+      coupon: withCoupon && coupon ? toCoupon(coupon) : null,
+      now,
+    })
+  let best = discount(true)
 
   // Going up from a paid Plus year to a Pro year: the unused days of Plus come off.
   let creditPaise = 0
@@ -178,14 +180,19 @@ export async function priceFor(
     const sub = runningPlan(await getSubscription(db, input.workspaceId))
     if (sub?.plan === 'plus' && sub.period === 'yearly') {
       const paid = await latestPlanPayment(db, input.workspaceId)
-      if (paid?.paidAt && paid.plan === 'plus' && paid.period === 'yearly')
-        creditPaise = upgradeCredit(
-          paid.amountPaise,
-          paid.paidAt.toISOString(),
-          sub.currentPeriodEnd,
-          now,
-          best.payPaise,
-        )
+      if (paid?.paidAt && paid.plan === 'plus' && paid.period === 'yearly') {
+        const credit = (pricePaise: number) =>
+          upgradeCredit(paid.amountPaise, paid.paidAt!.toISOString(), sub.currentPeriodEnd, now, pricePaise)
+        creditPaise = credit(best.payPaise)
+        // The days cover Pro even without the code: the code changes nothing, so it is not used up.
+        if (best.from === 'coupon' && best.payPaise - creditPaise <= 0) {
+          const plain = discount(false)
+          if (plain.payPaise - credit(plain.payPaise) <= 0) {
+            best = plain
+            creditPaise = credit(plain.payPaise)
+          }
+        }
+      }
     }
   }
   return {
