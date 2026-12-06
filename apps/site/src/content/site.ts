@@ -261,7 +261,13 @@ export const site = {
         monthlyPaise: PLAN_PRICES.pro.monthly,
         yearlyPaise: PLAN_PRICES.pro.yearly,
         cta: 'Choose Pro',
-        items: ['10 live pages', 'Everything in Plus', '5 helpers'],
+        items: [
+          '10 live pages',
+          'Photo album after the day, for every function',
+          'Guests find their own photos by face',
+          'Everything in Plus',
+          '5 helpers',
+        ],
       },
     ],
     // True whether payments are open or not (payments plan, Task 9): nothing here names a way to pay.
@@ -293,6 +299,8 @@ export const site = {
       { row: 'Password page', values: ['no', 'yes', 'yes'] },
       { row: 'Linksmyevent badge', values: ['Shown', 'Hidden', 'Hidden'] },
       { row: 'Helpers', values: ['None', '1', '5'] },
+      { row: 'Photo album after the day', values: ['no', 'no', 'yes'] },
+      { row: 'Guests find their photos by face', values: ['no', 'no', 'yes'] },
       { row: 'Reminders on WhatsApp', values: ['yes', 'yes', 'yes'] },
       { row: 'QR card for print', values: ['yes', 'yes', 'yes'] },
     ],

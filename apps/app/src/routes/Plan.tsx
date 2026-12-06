@@ -38,7 +38,13 @@ const PLANS: { id: PaidPlan; name: string; who: string; items: string[] }[] = [
     id: 'pro',
     name: 'Pro',
     who: 'For big families and many events',
-    items: ['10 live pages', 'Everything in Plus', '5 helpers'],
+    items: [
+      '10 live pages',
+      'Photo album after the day, for every function',
+      'Guests find their own photos by face',
+      'Everything in Plus',
+      '5 helpers',
+    ],
   },
 ]
 const NAME = { free: 'Free', plus: 'Plus', pro: 'Pro' } as const
