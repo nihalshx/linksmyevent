@@ -37,6 +37,16 @@ export const sendWithResend: SendEmail = async (env, email) => {
   if (!res.ok) throw new Error(`Email could not be sent (${res.status})`)
 }
 
+/**
+ * The top of every email: our logo and the name (owner, 6 Dec 2026). The picture is the website's own logo
+ * file, so it shows once linksmyevent.com is live; the name is real text, so the email reads without it.
+ */
+const brandHead = (gap: number) =>
+  `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 ${gap}px"><tr>
+<td style="padding:0 10px 0 0"><img src="https://linksmyevent.com/logo-512.png" width="40" height="40" alt="" style="display:block;border:0;border-radius:10px"></td>
+<td style="font-family:Georgia,serif;font-size:19px;font-weight:bold;color:#5A2A10">links<i style="color:#E04500">my</i>event</td>
+</tr></table>`
+
 export function signInCodeEmail(to: string, code: string): Email {
   const spaced = `${code.slice(0, 3)} ${code.slice(3)}`
   return {
@@ -46,7 +56,7 @@ export function signInCodeEmail(to: string, code: string): Email {
     html: `<!doctype html><html><body style="margin:0;background:#FBF8F5;font-family:Arial,sans-serif;color:#231815">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" style="max-width:440px;background:#fff;border-radius:20px" cellpadding="0" cellspacing="0"><tr><td style="padding:32px">
-<p style="margin:0 0 8px;font-family:Georgia,serif;font-size:19px;font-weight:bold;color:#5A2A10">links<i style="color:#E04500">my</i>event</p>
+${brandHead(12)}
 <p style="margin:0 0 20px;font-size:17px">Your sign-in code is</p>
 <p style="margin:0 0 20px;font-size:40px;font-weight:bold;letter-spacing:6px">${spaced}</p>
 <p style="margin:0;font-size:15px;color:#5F534D">It works for 10 minutes. If you didn't ask for it, you can ignore this email.</p>
@@ -86,7 +96,7 @@ function noteEmail(to: string, subject: string, paragraphs: string[], buttons: E
     html: `<!doctype html><html><body style="margin:0;background:#FBF8F5;font-family:Arial,sans-serif;color:#231815">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" style="max-width:480px;background:#fff;border-radius:20px" cellpadding="0" cellspacing="0"><tr><td style="padding:32px">
-<p style="margin:0 0 16px;font-family:Georgia,serif;font-size:19px;font-weight:bold;color:#5A2A10">links<i style="color:#E04500">my</i>event</p>
+${brandHead(20)}
 <p style="margin:0 0 16px;font-size:16px">Hello,</p>${body}${actions ? `<div style="margin:4px 0 16px">${actions}</div>` : ''}
 <p style="margin:0;font-size:16px;color:#5F534D">The Linksmyevent team</p>
 </td></tr></table></td></tr></table></body></html>`,
