@@ -6,12 +6,12 @@
 /** Replies a Free page takes (owner, 3 Dec 2026; it was 100). Changing an existing reply always works. */
 export const FREE_REPLY_LIMIT = 50
 
-/** Days a Free page is open to guests, counted from the day the account's first page went live (owner, 3 Dec 2026). */
-export const FREE_OPEN_DAYS = 30
+/** Days a Free page is open to guests, counted from the day the account's first page went live (owner, 14 Dec 2026; it was 30). */
+export const FREE_OPEN_DAYS = 14
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-/** When a Free page stops being open to guests: 30 days after the count started. */
+/** When a Free page stops being open to guests: FREE_OPEN_DAYS after the count started. */
 export function freeUntil(startedAt: string | Date): string {
   return new Date(new Date(startedAt).getTime() + FREE_OPEN_DAYS * DAY_MS).toISOString()
 }
@@ -134,4 +134,19 @@ export function replyRoom(
   if (limit === null) return { state: 'open', left: null }
   const left = Math.max(0, limit - replies)
   return { state: left === 0 ? 'full' : left <= REPLIES_NEARLY_FULL ? 'nearly_full' : 'open', left }
+}
+
+/**
+ * Pro can be closed by staff (owner, 14 Dec 2026): its photo album and face search cost storage, so the owner
+ * wants a switch. While the switch `PRO_CLOSED` is on, the server refuses a new Pro payment, and the website
+ * and the account do not show Pro. Whoever has Pro keeps it until their plan ends.
+ */
+export const PRO_CLOSED = 'pro_closed'
+/** Where the API tells the website (KV): `{ proClosed: boolean }`. */
+export const SITE_PLANS_KEY = 'site:plans'
+/** What the website reads from there; anything else means Pro is offered. */
+export function proClosedFrom(stored: unknown): boolean {
+  return (
+    typeof stored === 'object' && stored !== null && (stored as { proClosed?: unknown }).proClosed === true
+  )
 }

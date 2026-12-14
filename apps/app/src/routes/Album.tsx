@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { AlbumDownload } from '../components/AlbumDownload'
 import { AlbumFaces } from '../components/AlbumFaces'
+import { useAlbumOffered } from '../lib/billing'
 import { albumPhotoUrl, photosWord, sectionKey, sizeWord, useAlbum } from '../lib/album'
 import { useCurrentEventId, useEvent } from '../lib/queries'
 import { useSaveSettings } from '../lib/settings'
@@ -18,6 +19,7 @@ export default function Album() {
   const { id } = useCurrentEventId()
   const event = useEvent(id)
   const album = useAlbum(id)
+  const offered = useAlbumOffered()
   const save = useSaveSettings(id)
   const toast = useToast()
   const [busy, setBusy] = useState(false)
@@ -77,9 +79,13 @@ export default function Album() {
             <li>After the day, your page link opens the album.</li>
             <li>Guests find their own photos by face, and download them if you allow it.</li>
           </ul>
-          <PlansLink className="btn btn-primary" plan="pro">
-            See the plans
-          </PlansLink>
+          {offered ? (
+            <PlansLink className="btn btn-primary" plan="pro">
+              See the plans
+            </PlansLink>
+          ) : (
+            <p className="muted">Pro isn’t offered right now.</p>
+          )}
         </section>
       ) : (
         <>

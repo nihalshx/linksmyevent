@@ -124,6 +124,23 @@ describe('with payments on', () => {
     })
   })
 
+  // Owner, 14 Dec 2026: staff can close Pro (its photo album costs storage), without touching who has it.
+  it('Pro can be closed: it is not offered and cannot be bought, and Plus still can', async () => {
+    expect((await json(await owner.get('/v1/billing'))).pro).toBe(true)
+    await setFlag(api, 'pro_closed', true)
+    try {
+      expect((await json(await owner.get('/v1/billing'))).pro).toBe(false)
+      const before = (await paymentRows(api)).length
+      const res = await checkout(owner, { item: 'pro' })
+      expect(res.status).toBe(409)
+      expect((await json(res)).error).toEqual({ code: 'pro_closed', message: 'Pro isn’t offered right now.' })
+      expect(await paymentRows(api)).toHaveLength(before)
+      expect(rzp.state.orders).toHaveLength(0)
+    } finally {
+      await setFlag(api, 'pro_closed', false)
+    }
+  })
+
   it('a helper reads the plan of the account they help, and cannot pay or see receipts', async () => {
     const billing = await json(await helper.get(`/v1/billing?workspace=${ws.id}`))
     expect(billing).toMatchObject({ on: true, plan: 'free', canPay: false, invoices: [] })

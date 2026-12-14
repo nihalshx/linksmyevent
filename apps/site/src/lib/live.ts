@@ -12,10 +12,11 @@ export interface LivePage {
   offer: Offer | null
   apiOrigin: string | undefined
   noindex: boolean
+  proClosed: boolean
 }
 
 export async function livePage(astro: { url: URL; response: { headers: Headers } }): Promise<LivePage> {
-  const { settings, offers, media, preview } = await loadSettings(
+  const { settings, offers, media, preview, proClosed } = await loadSettings(
     env.SITE_KV as SiteKv | undefined,
     astro.url,
   )
@@ -26,5 +27,6 @@ export async function livePage(astro: { url: URL; response: { headers: Headers }
     offer: liveOffer(offers, new Date()),
     apiOrigin: env.API_ORIGIN as string | undefined,
     noindex: preview,
+    proClosed,
   }
 }

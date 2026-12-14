@@ -106,13 +106,11 @@ check('home-hero', async () => {
 check('billing', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await page.goto(BASE + '/', { waitUntil: 'load' })
+  // Plans are sold by the year only (owner, 14 Dec 2026): one price, no Monthly switch.
   const plus = page.locator('[data-plan="plus"]')
-  await page.locator('[data-billing] label[for="bill-m"]').click()
-  if (!(await plus.getByText('₹399', { exact: true }).isVisible()))
-    fail('billing', 'Plus does not show ₹399 on Monthly')
-  await page.locator('[data-billing] label[for="bill-y"]').click()
   if (!(await plus.getByText('₹4,000', { exact: true }).isVisible()))
-    fail('billing', 'Plus does not show ₹4,000 on Yearly')
+    fail('billing', 'Plus does not show ₹4,000 a year')
+  if (await page.locator('[data-billing]').count()) fail('billing', 'the Monthly switch is still there')
   await page.close()
 })
 
@@ -148,7 +146,7 @@ check('keyboard', async () => {
     seen.add(info.tag)
     if (!info.ring) noRing++
   }
-  for (const want of ['demo-pick', 'billing', 'faq'])
+  for (const want of ['demo-pick', 'faq'])
     if (!seen.has(want)) fail('keyboard', `never reached ${want} with Tab`)
   if (noRing) fail('keyboard', `${noRing} focused elements had no visible focus ring`)
   await page.close()

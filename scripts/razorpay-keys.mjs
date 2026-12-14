@@ -20,8 +20,8 @@ export function razorpayKeyProblems(target, keyId) {
 const MONTHLY = ['RAZORPAY_PLAN_PLUS_MONTHLY', 'RAZORPAY_PLAN_PRO_MONTHLY']
 
 /**
- * The monthly plans' ids (scripts/razorpay-plans.mjs prints them). Empty means monthly isn't offered, which only
- * warns. Production's must be its own live plans: staging's are test plans, which live keys can't use.
+ * The monthly plans' ids. Plans are sold by the year only (owner, 14 Dec 2026), so empty is right. An id that
+ * is set would offer monthly plans again, which warns. Production's must never be staging's test plans.
  *
  * @param {'staging' | 'production'} target
  * @param {Record<string, string>} vars  this environment's [vars] from workers/api/wrangler.toml
@@ -30,13 +30,13 @@ const MONTHLY = ['RAZORPAY_PLAN_PLUS_MONTHLY', 'RAZORPAY_PLAN_PRO_MONTHLY']
  */
 export function razorpayPlanNotes(target, vars, stagingVars) {
   const problems = []
-  const missing = MONTHLY.filter((name) => !vars[name])
+  const set = MONTHLY.filter((name) => vars[name])
   for (const name of MONTHLY)
     if (target === 'production' && vars[name] && vars[name] === stagingVars[name])
-      problems.push(`${name} is staging’s test plan: make the live plans with scripts/razorpay-plans.mjs`)
-  const warnings = missing.length
+      problems.push(`${name} is staging’s test plan: empty it (plans are sold by the year only)`)
+  const warnings = set.length
     ? [
-        `${missing.join(' and ')} ${missing.length === 1 ? 'is' : 'are'} empty, so monthly plans aren’t offered (only a year at once)`,
+        `${set.join(' and ')} ${set.length === 1 ? 'is' : 'are'} set: plans are sold by the year only, so empty ${set.length === 1 ? 'it' : 'them'} (both set would offer monthly plans again)`,
       ]
     : []
   return { problems, warnings }

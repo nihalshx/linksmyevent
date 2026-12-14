@@ -17,8 +17,14 @@ describe('site content', () => {
   it('has the three plans, Free at no cost and Plus marked (no Business plan, owner 30 Nov 2026)', () => {
     expect(site.pricing.plans.map((p) => p.id)).toEqual(['free', 'plus', 'pro'])
     const [free, plus] = site.pricing.plans
-    expect(free.monthlyPaise).toBe(0)
+    expect(free.yearlyPaise).toBe(0)
     expect(plus.badge).toBeTruthy()
+  })
+
+  it('sells by the year only, and says how long Free is open (owner, 14 Dec 2026)', () => {
+    expect(JSON.stringify(site.pricing).toLowerCase()).not.toContain('monthly')
+    expect(site.pricing.plans[0].items).toContain('Open to guests for 14 days')
+    expect(site.pricing.forever).toBe('to start')
   })
 })
 

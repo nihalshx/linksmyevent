@@ -81,8 +81,8 @@ on the pages.
    - the grievance officer's name and designation (it can be you, "Founder"); their email and phone if they
      differ from hello@linksmyevent.com and the customer-care number.
 2. **Refund rules**: confirm the draft (full refund within 7 days of paying; mistakes within 6 months; Built
-   for you refunded before the team starts, or in full if not ready in 7 days; monthly months already paid
-   are not refunded after the 7 days).
+   for you refunded before the team starts, or in full if not ready in 7 days). Plans are sold by the year only
+   since 14 Dec 2026, so the pages no longer speak of monthly plans.
 3. **Built for you delivery time**: the pages say "usually within 2 days, at most 7".
 4. **Who handles a breach**: one named person who decides and writes to the people affected and the Board.
 

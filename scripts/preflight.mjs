@@ -109,7 +109,7 @@ function envVars(lines) {
   return vars
 }
 
-// Monthly plans: empty ids only warn; production never reuses staging's test plans.
+// Plans are sold by the year only (owner, 14 Dec 2026): a monthly plan id that is set warns.
 {
   const apiToml = readFileSync(join(root, 'workers/api/wrangler.toml'), 'utf8')
   const plans = razorpayPlanNotes(

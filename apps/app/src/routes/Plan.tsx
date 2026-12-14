@@ -14,7 +14,7 @@ import {
   type Quote,
 } from '../lib/billing'
 import { dayWords, pay } from '../lib/pay'
-import { busyWords, cardAction, creditLine, priceNotReady, receiptAmount } from '../lib/plan-card'
+import { busyWords, cardAction, cardsShown, creditLine, priceNotReady, receiptAmount } from '../lib/plan-card'
 
 /**
  * Plan and billing (board PlanBilling; plan 2026-12-03-payments, Tasks 5 and 6). The couple sees their plan,
@@ -76,11 +76,14 @@ export default function Plan() {
   const shown: Period = monthly ? period : 'yearly'
   // A code is for yearly plans only.
   const usedCode = shown === 'yearly' ? code : ''
+  // Admin can close Pro: then only Plus is offered (an account on Pro still sees its plan).
+  const cards = data ? cardsShown(data) : []
+  const plans = PLANS.filter((p) => cards.includes(p.id))
   const quotes = useQuery({
-    queryKey: ['billing-quote', workspace ?? 'own', shown, usedCode, data?.plan, data?.endsOn],
+    queryKey: ['billing-quote', workspace ?? 'own', shown, usedCode, data?.plan, data?.endsOn, cards.join()],
     queryFn: () =>
       Promise.all(
-        PLANS.map((p) =>
+        plans.map((p) =>
           api<Quote>('/v1/billing/quote', {
             method: 'POST',
             json: {
@@ -264,7 +267,7 @@ export default function Plan() {
             </fieldset>
           )}
           <div className="plan-cards">
-            {PLANS.map((p, i) => {
+            {plans.map((p, i) => {
               const quote = quotes.data?.[i]
               const list = data.prices[p.id][shown]
               const payPaise = quote?.payPaise ?? (shown === 'yearly' ? data.prices[p.id].yearlyNow : list)

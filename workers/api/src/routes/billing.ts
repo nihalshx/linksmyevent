@@ -8,6 +8,7 @@ import {
   type CouponItem,
   type Offer,
   type PaidPlan,
+  PRO_CLOSED,
 } from '@linksmyevent/content'
 import {
   claimCoupon,
@@ -293,6 +294,8 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
       canPay: owner && on,
       /** Monthly needs the two Razorpay plan ids of this environment. */
       monthly: Boolean(c.env.RAZORPAY_PLAN_PLUS_MONTHLY && c.env.RAZORPAY_PLAN_PRO_MONTHLY),
+      /** False while staff have closed Pro (owner, 14 Dec 2026): the account does not offer it. */
+      pro: !(await isFlagOn(db, PRO_CLOSED)),
       prices: {
         plus: { ...PLAN_PRICES.plus, yearlyNow: yearlyNow('plus') },
         pro: { ...PLAN_PRICES.pro, yearlyNow: yearlyNow('pro') },
@@ -355,6 +358,8 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
       if (!success)
         return apiError(c, 429, 'slow_down', 'That was a lot of tries. Please wait a minute and try again.')
     }
+    if (item === 'pro' && (await isFlagOn(db, PRO_CLOSED)))
+      return apiError(c, 409, 'pro_closed', 'Pro isn’t offered right now.')
     const now = new Date()
     const period = item === 'build' ? null : (parsed.data.period ?? 'yearly')
 

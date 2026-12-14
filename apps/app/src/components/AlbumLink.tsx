@@ -1,11 +1,13 @@
 import { Icon } from '@linksmyevent/ui'
 import { Link } from 'react-router'
+import { useAlbumOffered } from '../lib/billing'
 
 /**
  * The way in to the Pro photo album. It sits at the top of Photos and on Home, so nobody has to scroll past
- * every photo spot to find it (owner, 6 Dec 2026: "that is not showing").
+ * every photo spot to find it (owner, 6 Dec 2026: "that is not showing"). Not shown while Pro is closed.
  */
 export function AlbumLink() {
+  if (!useAlbumOffered()) return null
   return (
     <ul className="card list more-group">
       <li>

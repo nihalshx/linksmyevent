@@ -33,6 +33,14 @@ describe('loadSettings (build roadmap Part 2)', () => {
     expect(r.preview).toBe(false)
   })
 
+  it('knows when admin has closed Pro (owner, 14 Dec 2026)', async () => {
+    expect((await loadSettings(undefined, url())).proClosed).toBe(false)
+    expect((await loadSettings(fakeKv({}), url())).proClosed).toBe(false)
+    expect((await loadSettings(fakeKv({ 'site:plans': '{"proClosed":true}' }), url())).proClosed).toBe(true)
+    expect((await loadSettings(fakeKv({ 'site:plans': '{"proClosed":false}' }), url())).proClosed).toBe(false)
+    expect((await loadSettings(fakeKv({ 'site:plans': '"yes"' }), url())).proClosed).toBe(false)
+  })
+
   it('uses the defaults when the stored JSON is broken', async () => {
     const kv = fakeKv({ 'site:published': '{ not json' })
     expect((await loadSettings(kv, url())).settings).toEqual(defaultSiteSettings())

@@ -200,25 +200,21 @@ describe('before deploying', () => {
     expect(razorpayKeyProblems('production', 'something-else')).toHaveLength(1)
   })
 
-  it('monthly plans: missing ids only warn; production never reuses the staging (test) plans', () => {
+  it('plans are sold by the year only: empty monthly ids are right, a set one warns (owner, 14 Dec 2026)', () => {
     const staging = {
       RAZORPAY_PLAN_PLUS_MONTHLY: 'plan_test_plus',
       RAZORPAY_PLAN_PRO_MONTHLY: 'plan_test_pro',
     }
-    const none = razorpayPlanNotes(
-      'production',
-      { RAZORPAY_PLAN_PLUS_MONTHLY: '', RAZORPAY_PLAN_PRO_MONTHLY: '' },
-      staging,
-    )
-    expect(none.problems).toEqual([])
-    expect(none.warnings).toEqual([expect.stringContaining('monthly')])
-    const copied = razorpayPlanNotes('production', staging, staging)
-    expect(copied.problems).toHaveLength(2)
+    const none = { RAZORPAY_PLAN_PLUS_MONTHLY: '', RAZORPAY_PLAN_PRO_MONTHLY: '' }
+    expect(razorpayPlanNotes('production', none, none)).toEqual({ problems: [], warnings: [] })
+    expect(razorpayPlanNotes('staging', none, none)).toEqual({ problems: [], warnings: [] })
+    // Production never reuses the staging (test) plans.
+    expect(razorpayPlanNotes('production', staging, staging).problems).toHaveLength(2)
     const live = { RAZORPAY_PLAN_PLUS_MONTHLY: 'plan_live_plus', RAZORPAY_PLAN_PRO_MONTHLY: 'plan_live_pro' }
-    expect(razorpayPlanNotes('production', live, staging)).toEqual({ problems: [], warnings: [] })
-    // One id without the other: monthly stays off, so say which is missing.
-    const half = razorpayPlanNotes('production', { ...live, RAZORPAY_PLAN_PRO_MONTHLY: '' }, staging)
+    const set = razorpayPlanNotes('production', live, none)
+    expect(set.problems).toEqual([])
+    expect(set.warnings).toEqual([expect.stringContaining('by the year only')])
+    const half = razorpayPlanNotes('staging', { ...none, RAZORPAY_PLAN_PRO_MONTHLY: 'plan_x' }, none)
     expect(half.warnings).toEqual([expect.stringContaining('RAZORPAY_PLAN_PRO_MONTHLY')])
-    expect(razorpayPlanNotes('staging', staging, staging)).toEqual({ problems: [], warnings: [] })
   })
 })

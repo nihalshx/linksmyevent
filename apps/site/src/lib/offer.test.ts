@@ -12,4 +12,8 @@ describe('the offer pop-up prices', () => {
       { id: 'pro', name: 'Pro', was: '₹417', now: '₹313', save: '₹1,250', yearly: '₹3,750 paid once a year' },
     ])
   })
+
+  it('leaves Pro out while admin has closed it (owner, 14 Dec 2026)', () => {
+    expect(offerTiles(offer, true).map((t) => t.id)).toEqual(['plus'])
+  })
 })

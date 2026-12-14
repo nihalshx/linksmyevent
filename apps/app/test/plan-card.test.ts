@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import type { BillingView, Quote } from '../src/lib/billing'
+import { albumOffered, type BillingView, type Quote } from '../src/lib/billing'
 import { dayWords } from '../src/lib/pay'
-import { busyWords, cardAction, creditLine, priceNotReady, receiptAmount } from '../src/lib/plan-card'
+import {
+  busyWords,
+  cardAction,
+  cardsShown,
+  creditLine,
+  priceNotReady,
+  receiptAmount,
+} from '../src/lib/plan-card'
 
 /** What each plan card on Plan and billing offers (seen on staging, 5 Dec 2026). */
 const DAY = 86_400_000
@@ -135,5 +142,30 @@ describe('the amount on a receipt row', () => {
   it('says the money, or that nothing was paid', () => {
     expect(receiptAmount(399900)).toBe('₹3,999')
     expect(receiptAmount(0)).toBe('Nothing to pay')
+  })
+})
+
+// Admin can close Pro (owner, 14 Dec 2026): nobody new can buy it; people on Pro still see their plan.
+describe('which plan cards show', () => {
+  it('shows Plus and Pro while Pro is offered', () => {
+    expect(cardsShown({ plan: 'free', pro: true })).toEqual(['plus', 'pro'])
+  })
+  it('leaves Pro out when it is closed', () => {
+    expect(cardsShown({ plan: 'free', pro: false })).toEqual(['plus'])
+    expect(cardsShown({ plan: 'plus', pro: false })).toEqual(['plus'])
+  })
+  it('keeps Pro for an account that is on Pro', () => {
+    expect(cardsShown({ plan: 'pro', pro: false })).toEqual(['plus', 'pro'])
+  })
+})
+
+describe('the way in to the photo album', () => {
+  it('shows while Pro is offered, and before the plan has loaded', () => {
+    expect(albumOffered(undefined)).toBe(true)
+    expect(albumOffered({ plan: 'free', pro: true })).toBe(true)
+  })
+  it('is hidden when Pro is closed, except for an account on Pro', () => {
+    expect(albumOffered({ plan: 'plus', pro: false })).toBe(false)
+    expect(albumOffered({ plan: 'pro', pro: false })).toBe(true)
   })
 })

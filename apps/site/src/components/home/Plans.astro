@@ -2,6 +2,7 @@
 import { countdown, offerPricePaise, type Offer } from '@linksmyevent/content'
 import { site } from '../../content/site'
 import { offerEndIso, offerEndLine, offerUntil } from '../../lib/offer'
+import { plansShown } from '../../lib/plans'
 import { formatPrice } from '../../lib/prices'
 
 interface Props {
@@ -9,8 +10,11 @@ interface Props {
   heading?: 'h1' | 'h2'
   /** The live offer: its strip and the yearly offer prices show when its "plans" switch is on. */
   offer?: Offer | null
+  /** Admin has closed Pro (owner, 14 Dec 2026): Free and Plus only. */
+  proClosed?: boolean
 }
-const { heading = 'h2', offer = null } = Astro.props
+const { heading = 'h2', offer = null, proClosed = false } = Astro.props
+const plans = plansShown(proClosed)
 const on = offer?.show.plans ? offer : null
 const left = on ? countdown(offerEndIso(on), new Date()) : null
 const two = (n: number) => String(n).padStart(2, '0')
@@ -31,9 +35,6 @@ const signup = (id: string) =>
 ---
 
 <section id="pricing" class="plans" aria-labelledby="plans-h">
-  {/* Radio inputs switch the prices without JavaScript; they must come before .head and .grid. */}
-  <input class="sr-only" type="radio" name="billing" id="bill-y" checked />
-  <input class="sr-only" type="radio" name="billing" id="bill-m" />
   {on && left && (
     <div class="container strip-wrap">
       <div class="strip" data-offer-strip>
@@ -62,17 +63,14 @@ const signup = (id: string) =>
       </Heading>
       <p>{p.sub}</p>
     </div>
-    <div class="switch" data-billing role="group" aria-label={p.billing.label}>
-      <label for="bill-m">{p.billing.monthly}</label>
-      <label for="bill-y">
-        {p.billing.yearly}
-        <span class="save">{p.billing.yearlyTag}</span>
-      </label>
-    </div>
   </div>
-  <div class:list={['container', 'grid', { 'offer-on': Boolean(on && left) }]} data-offer-prices>
-    {p.plans.map((plan) => {
-      const free = plan.monthlyPaise === 0
+  {/* Plans are sold by the year only (owner, 14 Dec 2026). */}
+  <div
+    class:list={['container', 'grid', { 'offer-on': Boolean(on && left), two: plans.length === 2 }]}
+    data-offer-prices
+  >
+    {plans.map((plan) => {
+      const free = plan.yearlyPaise === 0
       const off = pct(plan.id)
       const offerPaise = off ? offerPricePaise(plan.yearlyPaise, off) : plan.yearlyPaise
       return (
@@ -80,26 +78,18 @@ const signup = (id: string) =>
           {'badge' in plan && <span class="badge">{plan.badge}</span>}
           <PlanHeading class="plan-name">{plan.name}</PlanHeading>
           <p class="who">{plan.who}</p>
-          <p class="price m">
-            <span class="amount">{formatPrice(plan.monthlyPaise)}</span>
-            <span class="per">{free ? p.forever : p.perMonth}</span>
-          </p>
-          <p class="price y">
+          <p class="price">
             {off > 0 && <s class="was offer-only">{formatPrice(plan.yearlyPaise)}</s>}
             {off > 0 && <span class="amount offer-only">{formatPrice(offerPaise)}</span>}
             <span class:list={['amount', { 'plain-only': off > 0 }]}>{formatPrice(plan.yearlyPaise)}</span>
             <span class="per">{free ? p.forever : p.perYear}</span>
           </p>
-          {off > 0 && <p class="save-line y offer-only">Save {formatPrice(plan.yearlyPaise - offerPaise)}</p>}
-          <p class="about y">
+          {off > 0 && <p class="save-line offer-only">Save {formatPrice(plan.yearlyPaise - offerPaise)}</p>}
+          <p class="about">
             {free
               ? ''
-              : p.aboutMonthly.replace(
-                  '{price}',
-                  formatPrice((off > 0 ? offerPaise : plan.yearlyPaise) / 12),
-                )}
+              : p.aboutAMonth.replace('{price}', formatPrice((off > 0 ? offerPaise : plan.yearlyPaise) / 12))}
           </p>
-          <p class="about m" aria-hidden="true" />
           <a class:list={['btn', 'cta', `cta-${plan.id}`]} href={signup(plan.id)}>
             {plan.cta}
           </a>
@@ -234,53 +224,15 @@ const signup = (id: string) =>
     font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
     color: var(--muted);
   }
-  .switch {
-    display: inline-flex;
-    padding: 5px;
-    border-radius: 999px;
-    background: #f6f0eb;
-  }
-  .switch label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 46px;
-    padding: 0 20px;
-    border-radius: 999px;
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    cursor: pointer;
-    transition:
-      background-color 0.25s,
-      box-shadow 0.25s;
-  }
-  .save {
-    white-space: nowrap;
-    padding: 4px 9px;
-    border-radius: 999px;
-    background: #ddf0e3;
-    color: #1f5a37;
-    font-size: var(--fs-xs);
-  }
-  #bill-m:checked ~ .head label[for='bill-m'],
-  #bill-y:checked ~ .head label[for='bill-y'] {
-    background: var(--white);
-    box-shadow: 0 4px 12px rgba(35, 24, 21, 0.08);
-  }
-  #bill-m:focus-visible ~ .head label[for='bill-m'],
-  #bill-y:focus-visible ~ .head label[for='bill-y'] {
-    outline: 2px solid var(--ink);
-    outline-offset: 2px;
-  }
-  #bill-m:checked ~ .grid .y,
-  #bill-y:checked ~ .grid .m {
-    display: none;
-  }
   .grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
     margin-top: 44px;
+  }
+  .grid.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 820px;
   }
   .plan {
     position: relative;
@@ -401,14 +353,6 @@ const signup = (id: string) =>
   @media (max-width: 639px) {
     .grid {
       grid-template-columns: 1fr;
-    }
-    .switch {
-      width: 100%;
-    }
-    .switch label {
-      flex: 1;
-      justify-content: center;
-      padding: 0 12px;
     }
   }
 </style>

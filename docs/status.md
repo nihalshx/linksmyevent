@@ -1,6 +1,19 @@
 # Where we are (read this after CLAUDE.md)
 
-Updated 5 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
+Updated 14 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
+
+**Plans changed (owner, 14 Dec 2026).** In code, on the branch only, not on staging yet:
+
+- Free is open to guests for **14 days** (it was 30): `FREE_OPEN_DAYS` in `packages/content/src/limits.ts`.
+- Paid plans are sold **by the year only**. The website shows one price a year (no Monthly switch), the monthly
+  plan ids are empty everywhere and `pnpm preflight` warns if one is set. The monthly code in the API and the
+  account stays, switched off, for the people on staging who have a monthly plan.
+- Admin can **close Pro**: the switch "Pro plan closed" (`pro_closed`) in Team and switches. While it is on,
+  checkout refuses Pro, the account shows Plus only and hides the way in to the photo album, and the website
+  (plan cards, compare table, offer pop-up) shows Free and Plus only; the API tells the website through KV
+  `site:plans`. People already on Pro keep it, and its album, until their plan ends; they cannot add a year.
+- The owner also said (same day): do not use the Cloudflare connection, it is now another account. Code only;
+  server work (deploys, staging checks) waits for the owner's word. So this work is not pushed to `main`.
 
 **Templates are stopped** (owner, 29 Nov 2026: "Let's stop the templates right now. Can we build the remaining
 section of our project"). Work moves on to "Next, in this order" below. The designs built so far stay
@@ -442,7 +455,7 @@ and "Coming soon". Remove it at launch (`docs/07-launch.md`, "Coming-soon page o
   `docs/07-launch.md`.
 - The answers in "What to send back" of the owner's go-live settings guide (5 Dec 2026): business details for
   `business.json`, refund rules, Built for you time, who handles a leak, face search on children's pages, the
-  3-monthly rules reminder, the live monthly plan ids; then "go live" (`docs/legal-review.md` has the reasons).
+  3-monthly rules reminder; then "go live" (`docs/legal-review.md` has the reasons).
 
 ## Known small issues (left on purpose)
 

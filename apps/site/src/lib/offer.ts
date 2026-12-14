@@ -15,8 +15,10 @@ const aMonth = (yearlyPaise: number) => rupees(Math.ceil(yearlyPaise / 1200) * 1
  * Plus and Pro, yearly, with the offer applied, shown by the month (owner, 6 Dec 2026): the small number is
  * what people compare. `yearly` says what is really paid, and when, right under it.
  */
-export function offerTiles(o: Offer) {
+export function offerTiles(o: Offer, proClosed = false) {
   return (['plus', 'pro'] as const).flatMap((id) => {
+    // Admin has closed Pro (owner, 14 Dec 2026): the pop-up offers Plus only.
+    if (proClosed && id === 'pro') return []
     const plan = site.pricing.plans.find((p) => p.id === id)
     if (!plan || !plan.yearlyPaise) return []
     const pct = id === 'plus' ? o.plusPct : o.proPct

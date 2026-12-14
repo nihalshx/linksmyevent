@@ -17,7 +17,7 @@ export const prerender = false
 
 const kv = env.SITE_KV as SiteKv | undefined
 const slug = Astro.params.slug ?? ''
-const [article, all, { settings, offers, media }] = await Promise.all([
+const [article, all, { settings, offers, media, proClosed }] = await Promise.all([
   loadArticle(kv, slug),
   loadArticles(kv),
   loadSettings(kv, Astro.url),
@@ -69,6 +69,7 @@ const articleLd = {
     articleLd,
   ]}
   offer={offer}
+  proClosed={proClosed}
   apiOrigin={api || undefined}
   settings={settings}
   media={media}

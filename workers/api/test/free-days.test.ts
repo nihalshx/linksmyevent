@@ -5,7 +5,7 @@ import type { Email } from '../src/email'
 import { syncFreePages } from '../src/free/days'
 import { testApi } from './helpers'
 
-/** Free is open to guests for 30 days (plan 2026-12-03-photo-spots-free-built, Task 3; board FreeEnding). */
+/** Free is open to guests for 14 days (plan 2026-12-03-photo-spots-free-built, Task 3; board FreeEnding). */
 
 type Api = Awaited<ReturnType<typeof testApi>>
 type Client = Awaited<ReturnType<Api['signIn']>>
@@ -36,7 +36,7 @@ const workspace = async () =>
 const betaSwitch = (enabled: boolean) =>
   run("UPDATE feature_flags SET enabled = ? WHERE key = 'beta_unlimited'", enabled ? 1 : 0)
 const daysAgo = (days: number) => new Date(Date.now() - days * DAY).toISOString()
-/** Pretend the 30 days started this many days ago. */
+/** Pretend the 14 days started this many days ago. */
 const startedDaysAgo = (days: number, freeReminded = 0) =>
   run(
     'UPDATE workspaces SET free_started_at = ?, free_reminded = ? WHERE id = ?',
@@ -119,7 +119,7 @@ describe('while every limit is off (the beta switch)', () => {
   })
 })
 
-describe('Free is open to guests for 30 days', () => {
+describe('Free is open to guests for 14 days', () => {
   let until: string
 
   it('counts from the day the page first went live', async () => {
@@ -130,7 +130,7 @@ describe('Free is open to guests for 30 days', () => {
     expect(new Date(started).getTime()).toBeGreaterThanOrEqual(before)
     until = freeUntil(started)
     expect((await snapshot())!.freeUntil).toBe(until)
-    expect((await view()).free).toEqual({ until, daysLeft: 30, paused: false })
+    expect((await view()).free).toEqual({ until, daysLeft: 14, paused: false })
   })
 
   it('does not start again when the page is published again, or for a second page', async () => {
@@ -142,7 +142,7 @@ describe('Free is open to guests for 30 days', () => {
     await owner.post(`/v1/events/${eventId}/unpublish`)
     await publish(secondId)
     expect((await snapshot(secondId))!.freeUntil).toBe(until)
-    expect((await view(secondId)).free.daysLeft).toBe(20)
+    expect((await view(secondId)).free.daysLeft).toBe(4)
     await owner.post(`/v1/events/${secondId}/unpublish`)
     await publish()
   })
@@ -155,7 +155,7 @@ describe('Free is open to guests for 30 days', () => {
   })
 
   it('emails the owner once 5 days before and once 1 day before, and says nothing guests typed', async () => {
-    await startedDaysAgo(25.5)
+    await startedDaysAgo(9.5)
     expect(await sync()).toEqual({ paused: 0, reminded: 1 })
     expect(sent).toHaveLength(1)
     expect(sent[0]!.to).toBe('anu@example.com')
@@ -164,20 +164,20 @@ describe('Free is open to guests for 30 days', () => {
     expect(await sync()).toEqual({ paused: 0, reminded: 0 })
     expect(sent).toHaveLength(0)
 
-    await run('UPDATE workspaces SET free_started_at = ? WHERE id = ?', daysAgo(29.5), workspaceId)
+    await run('UPDATE workspaces SET free_started_at = ? WHERE id = ?', daysAgo(13.5), workspaceId)
     expect(await sync()).toEqual({ paused: 0, reminded: 1 })
     expect(sent[0]!.subject).toBe('Your page is open to guests for 1 more day')
     expect(await sync()).toEqual({ paused: 0, reminded: 0 })
   })
 
   it('sends only the 1-day email when the 5-day one was missed', async () => {
-    await startedDaysAgo(29.5)
+    await startedDaysAgo(13.5)
     expect(await sync()).toEqual({ paused: 0, reminded: 1 })
     expect(sent[0]!.subject).toBe('Your page is open to guests for 1 more day')
   })
 
-  it('is paused on day 31: guests’ replies and wishes are refused, the couple still sees their page', async () => {
-    await startedDaysAgo(31, 1)
+  it('is paused on day 15: guests’ replies and wishes are refused, the couple still sees their page', async () => {
+    await startedDaysAgo(15, 1)
     expect(await sync()).toEqual({ paused: 1, reminded: 0 })
     expect(new Date((await snapshot())!.freeUntil!).getTime()).toBeLessThan(Date.now())
     const free = (await view()).free

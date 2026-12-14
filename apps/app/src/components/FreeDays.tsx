@@ -1,3 +1,4 @@
+import { FREE_OPEN_DAYS } from '@linksmyevent/content'
 import { useState } from 'react'
 import type { EventView } from '../lib/types'
 import { names } from '../lib/words'
@@ -9,7 +10,7 @@ const dayMonth = (iso: string) =>
   )
 
 /**
- * Free is open to guests for 30 days (spec 2026-12-03 section 7, board FreeEnding): on Home, for a live page
+ * Free is open to guests for FREE_OPEN_DAYS (14) days (spec 2026-12-03 section 7, board FreeEnding): on Home, for a live page
  * on the Free plan, how many days are left, what happens after, and what guests will see. The server decides
  * the dates; this card only shows them.
  */
@@ -30,8 +31,8 @@ export function FreeDays({ event: e }: { event: EventView }) {
       </h2>
       <p className="small">
         {free.paused
-          ? `Your 30 days on the Free plan ended on ${until}. Guests see that it is paused. Nothing is lost: you and your helpers can still open and change it.`
-          : `On the Free plan your page is open to every guest for 30 days from the day it went live, until ${until}. After that guests see that it is paused. Nothing is lost: you and your helpers can still open and change it.`}
+          ? `Your ${FREE_OPEN_DAYS} days on the Free plan ended on ${until}. Guests see that it is paused. Nothing is lost: you and your helpers can still open and change it.`
+          : `On the Free plan your page is open to every guest for ${FREE_OPEN_DAYS} days from the day it went live, until ${until}. After that guests see that it is paused. Nothing is lost: you and your helpers can still open and change it.`}
       </p>
       <div className="free-days-actions">
         <PlansLink className="btn btn-primary" plan="plus">

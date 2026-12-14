@@ -13,7 +13,7 @@ import { loadSettings, type SiteKv } from '../lib/settings'
 export const prerender = false
 
 const kv = env.SITE_KV as SiteKv | undefined
-const [{ settings, offers, media }, articles] = await Promise.all([
+const [{ settings, offers, media, proClosed }, articles] = await Promise.all([
   loadSettings(kv, Astro.url),
   loadArticles(kv),
 ])
@@ -30,6 +30,7 @@ const shown = topic ? articles.filter((a) => a.topic === topic) : articles
   noindex={articles.length === 0 || Boolean(topic)}
   jsonLd={[organization(), breadcrumbs([{ name: 'Ideas', path: '/ideas' }])]}
   offer={offer}
+  proClosed={proClosed}
   apiOrigin={env.API_ORIGIN as string | undefined}
   settings={settings}
   media={media}

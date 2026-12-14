@@ -1,3 +1,4 @@
+import { PRO_CLOSED, SITE_PLANS_KEY } from '@linksmyevent/content'
 import {
   addStaff,
   changeStaffRole,
@@ -45,6 +46,12 @@ export const SWITCHES: readonly { key: string; label: string; description: strin
     label: 'Payments open',
     description:
       'While this is on couples can pay for Plus, Pro and Built for you. It needs the Razorpay keys to be set.',
+  },
+  {
+    key: PRO_CLOSED,
+    label: 'Pro plan closed',
+    description:
+      'While this is on nobody can buy Pro, and the website and the account do not show it. People who already have Pro keep it, and its photo album, until their plan ends.',
   },
 ]
 
@@ -167,6 +174,9 @@ export function registerStaffAndFlagRoutes(
     const parsed = FlagSchema.safeParse(await c.req.json().catch(() => null))
     if (!parsed.success) return apiError(c, 400, 'invalid', 'Choose on or off.')
     await setFlag(createDb(c.env.DB), key, parsed.data.enabled)
+    // The website shows Pro, or not, from this (one-minute edge cache, like its other settings).
+    if (key === PRO_CLOSED)
+      await c.env.KV.put(SITE_PLANS_KEY, JSON.stringify({ proClosed: parsed.data.enabled }))
     await audit(c, parsed.data.enabled ? 'flag.on' : 'flag.off', 'flag', key)
     return c.json({ flag: { key, enabled: parsed.data.enabled } })
   })

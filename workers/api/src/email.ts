@@ -1,3 +1,4 @@
+import { FREE_OPEN_DAYS } from '@linksmyevent/content'
 import type { Env } from './env'
 
 export interface Email {
@@ -254,7 +255,7 @@ export function freeEndingEmail(
     to,
     `Your page is open to guests for ${days}`,
     [
-      `On the Free plan your page is open to every guest for 30 days from the day it went live. It stays open for ${days}, until ${until}.`,
+      `On the Free plan your page is open to every guest for ${FREE_OPEN_DAYS} days from the day it went live. It stays open for ${days}, until ${until}.`,
       'After that guests see that the invitation is paused, with your names and the date only. Nothing is lost: you and your helpers can still open and change your page.',
       `To keep it open, choose Plus: ${links.pricing}`,
     ],

@@ -7,14 +7,19 @@ import { faqPage, organization, softwareApplication } from '../lib/schema-org'
 import { liveOffer } from '@linksmyevent/content'
 import { env } from 'cloudflare:workers'
 import { formatPrice } from '../lib/prices'
+import { compareShown } from '../lib/plans'
 import { loadSettings, type SiteKv } from '../lib/settings'
 
 // Rendered on request: its search title and the offer come from the website settings (build roadmap Part 2).
 export const prerender = false
 
 const p = site.pricing
-const { settings, offers, media, preview } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
+const { settings, offers, media, preview, proClosed } = await loadSettings(
+  env.SITE_KV as SiteKv | undefined,
+  Astro.url,
+)
 const offer = liveOffer(offers, new Date())
+const cmp = compareShown(proClosed)
 if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
 ---
 
@@ -23,13 +28,14 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   description={settings.seo.pricing.description}
   noindex={preview}
   offer={offer}
+  proClosed={proClosed}
   apiOrigin={env.API_ORIGIN as string | undefined}
   settings={settings}
   media={media}
   ogImage="/og/pricing.png"
   jsonLd={[organization(), softwareApplication(), faqPage(p.faq)]}
 >
-  <Plans heading="h1" offer={offer} />
+  <Plans heading="h1" offer={offer} proClosed={proClosed} />
 
   <section class="addon container" aria-labelledby="addon-h" data-reveal>
     <div class="addon-card">
@@ -68,7 +74,7 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
         <thead>
           <tr>
             <th scope="col">{p.compareFirst}</th>
-            {p.plans.map((plan) => (
+            {cmp.plans.map((plan) => (
               <th scope="col" class:list={['badge' in plan && 'hi']}>
                 {plan.name}
               </th>
@@ -76,7 +82,7 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
           </tr>
         </thead>
         <tbody>
-          {p.compare.map((r) => (
+          {cmp.rows.map((r) => (
             <tr>
               <th scope="row">{r.row}</th>
               {r.values.map((v, i) => (

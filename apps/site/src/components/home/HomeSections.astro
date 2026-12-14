@@ -39,10 +39,12 @@ interface Props {
   media?: SiteMediaMap
   /** The live offer, for the plans. */
   offer?: Offer | null
+  /** Admin has closed Pro: the plans show Free and Plus only. */
+  proClosed?: boolean
   /** Admin's New badge days for the designs. */
   designs?: DesignMeta
 }
-const { settings, apiOrigin, media = {}, offer = null } = Astro.props
+const { settings, apiOrigin, media = {}, offer = null, proClosed = false } = Astro.props
 const drawn: SectionId[] = [
   'hero',
   'strip',
@@ -86,7 +88,7 @@ const featured = homeDesigns(settings, templates)
     )}
     {s.id === 'celebrations' && <Celebrations section={s} apiOrigin={apiOrigin} />}
     {s.id === 'promise' && <OurPromise section={s} apiOrigin={apiOrigin} />}
-    {s.id === 'pricing' && <Plans offer={offer} />}
+    {s.id === 'pricing' && <Plans offer={offer} proClosed={proClosed} />}
     {s.id === 'faq' && (
       <Faq id="questions" heading={s.words.title ?? ''} sub={s.words.sub} items={settings.faq} />
     )}

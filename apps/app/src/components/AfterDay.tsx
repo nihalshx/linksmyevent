@@ -2,6 +2,7 @@ import { photoAlbumOf, thankYouOf } from '@linksmyevent/content'
 import { errorMessage, Icon, useToast } from '@linksmyevent/ui'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { useAlbumOffered } from '../lib/billing'
 import { useWishes } from '../lib/queries'
 import { useSaveSettings } from '../lib/settings'
 import type { EventView } from '../lib/types'
@@ -45,6 +46,7 @@ export function AfterDay({ event: e }: { event: EventView }) {
   const toast = useToast()
   const shown = e.status === 'live' && (thankYou || (past && !keep))
   const wishes = useWishes(e.id, shown)
+  const albumOffered = useAlbumOffered()
   if (!shown) return null
   const fresh = wishes.data?.counts.new ?? 0
 
@@ -127,23 +129,25 @@ export function AfterDay({ event: e }: { event: EventView }) {
         )}
       </section>
       <ul className="card list more-group">
-        <li>
-          <Link className="list-row" to="/photos/album">
-            <span className="more-icon" style={{ background: '#D7ECF0' }} aria-hidden="true">
-              <Icon name="photos" size={20} />
-            </span>
-            <span className="grow">
-              <strong>
-                {album ? 'Your link opens your photo album' : 'Publish your photo album'}{' '}
-                <span className="pill pill-draft album-pro">Pro</span>
-              </strong>
-              <span className="xs muted">
-                {album ? 'Add photos or show the invitation again' : 'Your link opens the album instead'}
+        {(albumOffered || album) && (
+          <li>
+            <Link className="list-row" to="/photos/album">
+              <span className="more-icon" style={{ background: '#D7ECF0' }} aria-hidden="true">
+                <Icon name="photos" size={20} />
               </span>
-            </span>
-            <Icon name="right" size={18} />
-          </Link>
-        </li>
+              <span className="grow">
+                <strong>
+                  {album ? 'Your link opens your photo album' : 'Publish your photo album'}{' '}
+                  <span className="pill pill-draft album-pro">Pro</span>
+                </strong>
+                <span className="xs muted">
+                  {album ? 'Add photos or show the invitation again' : 'Your link opens the album instead'}
+                </span>
+              </span>
+              <Icon name="right" size={18} />
+            </Link>
+          </li>
+        )}
         <li>
           <Link className="list-row" to="/wishes">
             <span className="more-icon" style={{ background: '#EAE2FA' }} aria-hidden="true">

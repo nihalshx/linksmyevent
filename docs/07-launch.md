@@ -13,7 +13,6 @@ step points to the details. Nothing here starts until the owner says **"go live"
 - `pnpm preflight production` says ready. Its warnings:
   - no Google sign-in keys;
   - no Razorpay keys;
-  - no monthly plan ids;
   - no `CF_ANALYTICS_TOKEN` (visit counts);
   - no `CF_SAAS_TOKEN` (own domains).
   Staging is missing the same two Cloudflare tokens, so visit counts and own domains are off there too.
@@ -32,7 +31,6 @@ step points to the details. Nothing here starts until the owner says **"go live"
 2. **Razorpay:**
    - Finish KYC on Linksmyevent's own account (not the homenhue.com one).
    - Then, in **Live** mode, put the keys in as secrets (N3).
-   - Make the two monthly plans (N4).
    - Add the webhook with all nine events, `subscription.authenticated` included (N6).
    - Payments can also start a few days after launch: until then the switch `payments_on` stays off and
      everything is free.
@@ -349,11 +347,9 @@ every line of the plan's Task 10 has passed on staging and the owner says go.
    Paste each one with nothing after it (no space, no new line); the API ignores one, but it is cleaner without.
    Staging takes only test keys and production only live keys: the API refuses the wrong kind, and
    `scripts/preflight.mjs` stops a deploy that has it wrong.
-4. **The two monthly plans at Razorpay.** With the same keys in your shell (`RAZORPAY_KEY_ID`,
-   `RAZORPAY_KEY_SECRET`): `pnpm exec tsx scripts/razorpay-plans.mjs --dry-run`, read what it would send, then
-   run it without `--dry-run`. It prints two plan ids; put them in `workers/api/wrangler.toml` for that
-   environment as `RAZORPAY_PLAN_PLUS_MONTHLY` and `RAZORPAY_PLAN_PRO_MONTHLY` and deploy. Until both are set,
-   only yearly plans are offered. Test mode and live mode have different plan ids.
+4. **No monthly plans.** Plans are sold by the year only (owner, 14 Dec 2026). Leave
+   `RAZORPAY_PLAN_PLUS_MONTHLY` and `RAZORPAY_PLAN_PRO_MONTHLY` empty in `workers/api/wrangler.toml`: nothing
+   to make at Razorpay. `pnpm preflight` warns if one is set.
 5. **The seller on the receipt:** `BILLING_SELLER` in `workers/api/wrangler.toml` (JSON with `name` and
    `address`). Done (owner, 5 Dec 2026): the name is "LINKSMYEVENT" and no address is shown.
 6. **The webhook in Razorpay's dashboard** (in the same mode as the keys):

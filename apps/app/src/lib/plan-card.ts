@@ -104,3 +104,11 @@ export function priceNotReady(
 export function receiptAmount(paise: number): string {
   return paise > 0 ? rupees(paise) : 'Nothing to pay'
 }
+
+/**
+ * The plan cards the screen shows. Admin can close Pro (owner, 14 Dec 2026): then only Plus shows, except to
+ * an account that is on Pro, which still sees its own plan.
+ */
+export function cardsShown(view: Pick<BillingView, 'plan' | 'pro'>): PaidPlan[] {
+  return view.pro || view.plan === 'pro' ? ['plus', 'pro'] : ['plus']
+}

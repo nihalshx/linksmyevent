@@ -20,6 +20,8 @@ export interface BillingView {
   canPay: boolean
   /** Monthly plans are offered. */
   monthly: boolean
+  /** Pro is offered. False while admin has closed it (owner, 14 Dec 2026). */
+  pro: boolean
   prices: {
     plus: { monthly: number; yearly: number; yearlyNow: number }
     pro: { monthly: number; yearly: number; yearlyNow: number }
@@ -86,3 +88,11 @@ export function useBilling() {
 
 /** Payments are open for this account. False while loading or on an error: everything stays as before. */
 export const usePaymentsOn = () => useBilling().data?.on === true
+
+/**
+ * The photo album is part of Pro. While admin has closed Pro (owner, 14 Dec 2026) the account does not show
+ * the way in to it, except to an account that is on Pro. True while the plan is loading: nothing flickers.
+ */
+export const albumOffered = (view: Pick<BillingView, 'plan' | 'pro'> | undefined) =>
+  !view || view.pro !== false || view.plan === 'pro'
+export const useAlbumOffered = () => albumOffered(useBilling().data)
