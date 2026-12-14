@@ -220,7 +220,7 @@ export default function Helpers() {
 
       {noHelpers ? (
         <section className="card settings-group">
-          <h2>Helpers come with Plus and Pro.</h2>
+          <h2>Helpers come with a paid plan.</h2>
           <PlansLink className="btn btn-primary" plan="plus" />
         </section>
       ) : (
@@ -267,7 +267,8 @@ export default function Helpers() {
       )}
 
       <p className="small muted">
-        Plus includes 1 helper, Pro includes 5. Only you can delete the page or change the plan.
+        {limit > 0 && `Your plan includes ${limit === 1 ? '1 helper' : `${limit} helpers`}. `}
+        Only you can delete the page or change the plan.
       </p>
     </div>
   )

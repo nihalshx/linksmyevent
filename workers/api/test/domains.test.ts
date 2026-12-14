@@ -102,7 +102,7 @@ describe('own domain', () => {
     expect(res.status).toBe(403)
     expect((await json(res)).error).toEqual({
       code: 'plan',
-      message: 'Your own domain comes with Plus and Pro.',
+      message: 'Your own domain comes with a paid plan.',
     })
     expect(await json(await owner.get(domain()))).toEqual({
       domain: null,

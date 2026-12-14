@@ -100,7 +100,7 @@ describe('the password page comes with Plus and Pro', () => {
     expect(res.status).toBe(403)
     expect((await json(res)).error).toEqual({
       code: 'plan',
-      message: 'A password page comes with Plus and Pro.',
+      message: 'A password page comes with a paid plan.',
     })
     expect((await view(couple, page.id)).hasPassword).toBe(false)
   })

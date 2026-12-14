@@ -415,7 +415,7 @@ export const site = {
     priceQuestion: 'Is {name} free?',
     price: {
       free: 'Yes. {name} is free on every plan, including the Free plan.',
-      plus: '{name} is a premium design. Try it with your own names for free; to make your page live with it you need a paid plan (Plus or Pro).',
+      plus: '{name} is a premium design. Try it with your own names for free; to make your page live with it you need a paid plan.',
     },
     related: 'More designs',
   },

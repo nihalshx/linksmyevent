@@ -140,7 +140,7 @@ export function registerDomainRoutes(app: Hono<AppEnv>, deps: DomainDeps) {
     const row = await getEventForUser(db, c.req.param('id'), c.get('user').id, 'owner')
     if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
     if (!(await ownDomainsAllowed(db, row.event.workspaceId)))
-      return apiError(c, 403, 'plan', 'Your own domain comes with Plus and Pro.')
+      return apiError(c, 403, 'plan', 'Your own domain comes with a paid plan.')
     const client = clientFor(c.env, deps.fetch)
     if (!client) return apiError(c, 503, 'not_ready', NOT_READY)
 

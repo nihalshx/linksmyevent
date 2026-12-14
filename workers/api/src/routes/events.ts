@@ -502,7 +502,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     if (!parsed.ok) return parsed.res
     // Removing a password always works; setting one needs a plan with the password page.
     if (parsed.data.password !== null && !(await limitsFor(db, row.event.workspaceId)).passwordPage)
-      return apiError(c, 403, 'plan', 'A password page comes with Plus and Pro.')
+      return apiError(c, 403, 'plan', 'A password page comes with a paid plan.')
     const hash = parsed.data.password === null ? null : await hashPagePassword(parsed.data.password)
     await setEventPassword(db, row.event.id, hash)
     await liveSnapshotPatch(c.env, row.event.id, ({ passwordHash: _old, ...snap }) => ({

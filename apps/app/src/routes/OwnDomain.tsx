@@ -303,7 +303,7 @@ export default function OwnDomain() {
         <Status domain={domain} owner={owner} eventId={event.data.id} onChanged={set} />
       ) : !allowed ? (
         <section className="card settings-group">
-          <h2>Your own domain comes with Plus and Pro.</h2>
+          <h2>Your own domain comes with a paid plan.</h2>
           <PlansLink className="btn btn-primary" plan="plus" />
         </section>
       ) : !owner ? (

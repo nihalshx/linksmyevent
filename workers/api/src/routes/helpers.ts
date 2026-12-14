@@ -151,7 +151,7 @@ export function registerHelperRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEma
     if ((await listMembers(db, ws)).some((m) => m.email.toLowerCase() === email))
       return apiError(c, 409, 'already', `${email} already helps with your page.`)
     const limit = await helperLimit(db, ws)
-    if (limit === 0) return apiError(c, 403, 'plan', 'Helpers come with Plus and Pro.')
+    if (limit === 0) return apiError(c, 403, 'plan', 'Helpers come with a paid plan.')
 
     const token = newToken()
     const tokenHash = await sha256(token)

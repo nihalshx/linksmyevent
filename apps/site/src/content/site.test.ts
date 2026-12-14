@@ -120,3 +120,13 @@ describe('prices', () => {
     expect(formatPrice(0)).toBe('₹0')
   })
 })
+
+// Admin can close Pro (owner, 14 Dec 2026): words outside the plan cards must stay true either way.
+describe('words that stay true when Pro is closed', () => {
+  it('never says "Plus and Pro" or "Plus or Pro" outside the plans', async () => {
+    const landing = { ...(await import('./landing')) }
+    const { pricing: _plans, ...rest } = site
+    for (const text of [JSON.stringify(rest), JSON.stringify(landing)])
+      expect(text).not.toMatch(/Plus (and|or) Pro/)
+  })
+})

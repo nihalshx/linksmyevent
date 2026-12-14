@@ -53,7 +53,7 @@ describe('inviting', () => {
     await setPlan('free', false)
     const res = await owner.post(helpers(), { email: 'amma@example.com', role: 'viewer' })
     expect(res.status).toBe(403)
-    expect((await json(res)).error).toEqual({ code: 'plan', message: 'Helpers come with Plus and Pro.' })
+    expect((await json(res)).error).toEqual({ code: 'plan', message: 'Helpers come with a paid plan.' })
   })
 
   it('Plus includes one helper; the beta switch lifts the limit', async () => {

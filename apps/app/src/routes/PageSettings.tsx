@@ -133,7 +133,7 @@ export default function PageSettings() {
           <h2 id="h-pw">Password</h2>
           {!e.limits.passwordPage && !e.hasPassword ? (
             <>
-              <p className="small muted">A password page comes with Plus and Pro.</p>
+              <p className="small muted">A password page comes with a paid plan.</p>
               <PlansLink className="btn btn-secondary" plan="plus" />
             </>
           ) : (

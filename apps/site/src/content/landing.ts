@@ -128,7 +128,7 @@ export const OCCASION_PAGES: readonly OccasionPage[] = [
       },
       {
         q: 'Can both families add details?',
-        a: 'Yes, on Plus and Pro you can invite a helper who signs in with their own email and changes the page with you.',
+        a: 'Yes, on a paid plan you can invite a helper who signs in with their own email and changes the page with you.',
       },
       {
         q: 'Do guests have to sign up to reply?',
@@ -222,7 +222,7 @@ export const OCCASION_PAGES: readonly OccasionPage[] = [
       },
       {
         q: 'Can the mother-to-be’s family help set it up?',
-        a: 'Yes, on Plus and Pro you can invite helpers who change the page with their own sign-in.',
+        a: 'Yes, on a paid plan you can invite helpers who change the page with their own sign-in.',
       },
       {
         q: 'Do guests need to download anything?',
