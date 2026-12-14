@@ -70,11 +70,14 @@ beforeAll(async () => {
   ]
   ws = await workspaceOf(api, 'anu@example.com')
   // A yearly Plus plan, three live pages (the third is the newest), a password, an own domain, a helper.
-  await startPlan(api.env, api.db, ws.id, 'plus', 'yearly', END.toISOString(), new Date())
+  // Plus has room for one live page (owner, 14 Dec 2026): the other two went live while the account was on
+  // Pro, as they did for accounts from before that day.
+  await api.d1.prepare("UPDATE workspaces SET plan_id = 'pro' WHERE id = ?").bind(ws.id).run()
   for (const id of pages) {
     expect((await owner.post(`/v1/events/${id}/publish`)).status, id).toBe(200)
     await new Promise((r) => setTimeout(r, 15)) // publish times a little apart
   }
+  await startPlan(api.env, api.db, ws.id, 'plus', 'yearly', END.toISOString(), new Date())
   expect((await owner.put(`/v1/events/${pages[2]}/password`, { password: 'Marigold' })).status).toBe(200)
   const domain = await insertDomain(api.db, {
     eventId: pages[2]!,
@@ -185,7 +188,7 @@ describe('a yearly plan coming to its end', () => {
     expect((await pageRows()).find((p) => p.id === pages[0])).toMatchObject({ offlineByPlan: 1 })
   })
 
-  it('a new Plus payment brings everything back', async () => {
+  it('a new Plus payment brings the plan back, with room for one live page', async () => {
     const now = after(41)
     const payment = await createPayment(api.db, {
       workspaceId: ws.id,
@@ -193,22 +196,26 @@ describe('a yearly plan coming to its end', () => {
       kind: 'plan',
       plan: 'plus',
       period: 'yearly',
-      amountPaise: 400000,
-      listPaise: 400000,
+      amountPaise: 39900,
+      listPaise: 39900,
       razorpayOrderId: 'order_back',
     })
     expect(
       await applyPayment(api.env, api.db, deps(), {
         payment,
         razorpayPaymentId: 'pay_back',
-        amountPaise: 400000,
+        amountPaise: 39900,
         now,
       }),
     ).toBe('applied')
+    // Plus has room for one live page (owner, 14 Dec 2026): the newest stays live with Plus again, and the
+    // two older ones wait, still marked, for a plan with room.
     const rows = await pageRows()
-    expect(rows.map((p) => p.status)).toEqual(['live', 'live', 'live'])
-    expect(rows.every((p) => p.offlineByPlan === 0)).toBe(true)
-    for (const id of pages) expect(await snapshot(id)).toMatchObject({ status: 'live', plan: 'plus' })
+    expect(rows.find((p) => p.id === pages[2])).toMatchObject({ status: 'live', offlineByPlan: 0 })
+    for (const id of [pages[0]!, pages[1]!]) {
+      expect(rows.find((p) => p.id === id)).toMatchObject({ status: 'unpublished', offlineByPlan: 1 })
+    }
+    expect(await snapshot(pages[2]!)).toMatchObject({ status: 'live', plan: 'plus' })
     expect(await api.kv.get(HOST)).toBe(pages[2])
     expect((await domainRow())?.pausedByPlan).toBe(0)
     expect(await limitsFor(api.db, ws.id)).toEqual(PLAN_LIMITS.plus)
@@ -291,7 +298,7 @@ describe('payments the webhook never told us about', () => {
 
   it('a payment made a minute ago is left alone (the checkout may still be open)', async () => {
     const body = await json(await stranger.post('/v1/billing/checkout', { item: 'plus', period: 'yearly' }))
-    rzp.pay(body.orderId, 400000)
+    rzp.pay(body.orderId, 39900)
     const calls = rzp.state.calls.length
     expect(await daily(new Date())).toEqual(NOTHING)
     expect(rzp.state.calls).toHaveLength(calls)

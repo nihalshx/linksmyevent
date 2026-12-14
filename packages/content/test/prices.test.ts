@@ -43,7 +43,7 @@ const plusYear = { item: 'plus', period: 'yearly', listPaise: 400000, now } as c
 describe('prices', () => {
   it('holds the owner’s prices (3 Dec 2026)', () => {
     expect(PLAN_PRICES).toEqual({
-      plus: { monthly: 39900, yearly: 400000 },
+      plus: { monthly: 39900, yearly: 39900 },
       pro: { monthly: 49900, yearly: 500000 },
     })
     expect(BUILD_PRICE_PAISE).toBe(149900)

@@ -10,9 +10,9 @@ import { offerEnd, offerPricePaise, type Offer } from './site-settings'
 export type PaidPlan = 'plus' | 'pro'
 export type Period = 'monthly' | 'yearly'
 
-/** The owner's prices (3 Dec 2026). */
+/** The owner’s prices (3 Dec 2026). Plus is ₹399 a year (owner, 14 Dec 2026; it was ₹4,000). Monthly is not sold. */
 export const PLAN_PRICES: Record<PaidPlan, Record<Period, number>> = {
-  plus: { monthly: 39900, yearly: 400000 },
+  plus: { monthly: 39900, yearly: 39900 },
   pro: { monthly: 49900, yearly: 500000 },
 }
 
@@ -109,7 +109,7 @@ export function upgradeCredit(
   return newPricePaise - credit < MIN_PAY_PAISE ? newPricePaise : credit
 }
 
-/** Paise as the couple reads it: ₹4,000, or ₹334.50 when there are paise. */
+/** Paise as the couple reads it: ₹5,000, or ₹334.50 when there are paise. */
 export function rupees(paise: number): string {
   const whole = paise % 100 === 0
   return `₹${(paise / 100).toLocaleString('en-IN', {

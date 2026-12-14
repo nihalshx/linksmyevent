@@ -45,7 +45,7 @@ describe('plan limits live in one table (build roadmap Part 9, step 1)', () => {
       badge: true,
     })
     expect(PLAN_LIMITS.plus).toEqual({
-      livePages: 3,
+      livePages: 1,
       functions: null,
       replies: null,
       openDays: null,

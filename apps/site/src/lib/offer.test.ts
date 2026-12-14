@@ -8,7 +8,7 @@ describe('the offer pop-up prices', () => {
   const offer = { plusPct: 20, proPct: 25 } as Offer
   it('shows the yearly offer price by the month, with the yearly amount said plainly', () => {
     expect(offerTiles(offer)).toEqual([
-      { id: 'plus', name: 'Plus', was: '₹334', now: '₹267', save: '₹800', yearly: '₹3,200 paid once a year' },
+      { id: 'plus', name: 'Plus', was: '₹34', now: '₹27', save: '₹80', yearly: '₹319 paid once a year' },
       { id: 'pro', name: 'Pro', was: '₹417', now: '₹313', save: '₹1,250', yearly: '₹3,750 paid once a year' },
     ])
   })

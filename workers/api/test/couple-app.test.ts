@@ -488,6 +488,8 @@ describe('Premium designs (premium lock)', () => {
   it('lets a paid plan use Premium designs', async () => {
     await betaSwitch(false)
     const page = await readyPage('deluxe', 'Lakshmi')
+    // Plus has room for one live page: the page from the test before steps aside.
+    await plus.d1.prepare("UPDATE events SET status = 'unpublished' WHERE status = 'live'").run()
     await plus.d1.prepare("UPDATE workspaces SET plan_id = 'plus'").run()
     expect((await meera.post(`/v1/events/${page.id}/publish`)).status).toBe(200)
     await plus.d1.prepare("UPDATE workspaces SET plan_id = 'free'").run()

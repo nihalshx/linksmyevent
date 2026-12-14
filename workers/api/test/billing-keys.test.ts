@@ -54,7 +54,7 @@ describe('keys saved with a space or a line break around them', () => {
     const { paymentId, orderId } = await json(
       await owner.post('/v1/billing/checkout', { item: 'plus', period: 'yearly' }),
     )
-    const razorpayPaymentId = rzp.pay(orderId, 400000)
+    const razorpayPaymentId = rzp.pay(orderId, 39900)
     const res = await owner.post('/v1/billing/confirm', {
       paymentId,
       razorpayPaymentId,

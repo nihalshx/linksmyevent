@@ -252,7 +252,7 @@ export const site = {
         yearlyPaise: PLAN_PRICES.plus.yearly,
         cta: 'Choose Plus',
         items: [
-          '3 live pages',
+          '1 live page',
           'Every function, unlimited replies',
           'Every design, premium too',
           'Your own domain and a password page',
@@ -295,7 +295,7 @@ export const site = {
     compareHeading: 'Compare plans',
     compareFirst: 'What you get',
     compare: [
-      { row: 'Live pages', values: ['1', '3', '10'] },
+      { row: 'Live pages', values: ['1', '1', '10'] },
       { row: 'Functions per page', values: ['2', 'Unlimited', 'Unlimited'] },
       { row: 'Replies per page', values: ['50', 'Unlimited', 'Unlimited'] },
       { row: 'Premium designs', values: ['no', 'yes', 'yes'] },

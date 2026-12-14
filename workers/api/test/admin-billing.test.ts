@@ -143,9 +143,9 @@ describe('the payments list', () => {
       id: paymentId,
       email: 'anu@example.com',
       what: 'Linksmyevent Plus, one year',
-      amountPaise: 400000,
+      amountPaise: 39900,
       // the full price and nothing taken off: no upgrade credit, offer or coupon
-      listPaise: 400000,
+      listPaise: 39900,
       creditPaise: 0,
       status: 'paid',
       needsLook: false,
@@ -218,7 +218,7 @@ describe('a refund', () => {
       reason: 'asked by the couple',
     })
     expect(res.status).toBe(200)
-    expect(rzp.state.refunds).toEqual([{ paymentId: razorpayPaymentId, amount: 400000 }])
+    expect(rzp.state.refunds).toEqual([{ paymentId: razorpayPaymentId, amount: 39900 }])
     expect((await paymentRows(api)).find((p) => p.id === paymentId)?.status).toBe('refunded')
     expect((await workspaceRow(api, ws.id)).planId).toBe('free')
     expect((await subscriptionRow(api, ws.id))?.status).toBe('ended')
@@ -228,7 +228,7 @@ describe('a refund', () => {
     expect(rows[0]).toMatchObject({ targetType: 'payment', targetId: paymentId })
     expect(JSON.parse(rows[0]!.details)).toEqual({
       plan: 'plus',
-      amountPaise: 400000,
+      amountPaise: 39900,
       reason: 'asked by the couple',
     })
     expect(rows[0]!.details).not.toMatch(/anu@example\.com|pay_T|rfnd_/)
@@ -309,12 +309,12 @@ describe('a refund of a payment that replaced a running plan', () => {
       currentPeriodEnd: plusEnd,
     })
     expect(api.outbox.slice(mails).map((m) => m.subject)).not.toContain('Your plan has ended')
-    // Plus has room for 3 live pages: the newest stays, the 4th goes offline until a bigger plan.
+    // Plus has room for 1 live page: the newest stays, the others go offline until a bigger plan.
     const live = await api.d1
       .prepare("SELECT COUNT(*) AS n FROM events WHERE workspace_id = ? AND status = 'live'")
       .bind(acct.id)
       .first<{ n: number }>()
-    expect(live!.n).toBe(3)
+    expect(live!.n).toBe(1)
   })
 
   // A paid upgrade took ₹3,999-odd off for the unused days of Plus: refunding that Plus payment while Pro
@@ -384,12 +384,12 @@ describe('an upgrade with nothing to pay', () => {
       {
         id: 'ofr_undo',
         name: 'Season offer',
-        barLine: '30% off Pro',
+        barLine: '96% off Pro',
         popupTitle: 'Season offer',
         popupWords: '',
         popupMediaId: null,
         plusPct: 0,
-        proPct: 30,
+        proPct: 96,
         startsAt: '2026-01-01T00:00:00.000Z',
         endsAt: '2099-01-01T00:00:00.000Z',
         endedAt: null,
@@ -593,7 +593,7 @@ describe('coupons', () => {
     const who = await api.signIn('coupon@example.com')
     await makePage(who, 'Coupon')
     const paid = await payYear(who, 'plus', 'plus50')
-    expect(paid.amountPaise).toBe(300000)
+    expect(paid.amountPaise).toBe(29900)
     const { coupons } = await json(await finance.get('/v1/admin/coupons'))
     expect(coupons.find((c: { id: string }) => c.id === id).used).toBe(1)
   })

@@ -117,7 +117,7 @@ describe('with payments on', () => {
       offer: null,
       invoices: [],
       prices: {
-        plus: { monthly: 39900, yearly: 400000, yearlyNow: 400000 },
+        plus: { monthly: 39900, yearly: 39900, yearlyNow: 39900 },
         pro: { monthly: 49900, yearly: 500000, yearlyNow: 500000 },
         build: { list: 149900, now: 149900 },
       },
@@ -167,7 +167,7 @@ describe('with payments on', () => {
   it('the browser never sends a price', async () => {
     const res = await checkout(owner, { amountPaise: 100, payPaise: 100 })
     expect(res.status).toBe(200)
-    expect(rzp.state.orders.at(-1)?.amount).toBe(400000)
+    expect(rzp.state.orders.at(-1)?.amount).toBe(39900)
   })
 
   it('checkout makes an order for the full price and a payment that waits', async () => {
@@ -177,19 +177,19 @@ describe('with payments on', () => {
     const body = await json(res)
     const order = rzp.state.orders.at(-1)!
     expect(rzp.state.orders).toHaveLength(before + 1)
-    expect(order).toMatchObject({ amount: 400000, currency: 'INR', receipt: body.paymentId })
+    expect(order).toMatchObject({ amount: 39900, currency: 'INR', receipt: body.paymentId })
     expect(order.notes).toEqual({ payment: body.paymentId })
     expect(body).toEqual({
       paymentId: expect.stringMatching(/^bpy_/),
       keyId: KEY_ID,
       orderId: order.id,
-      amountPaise: 400000,
+      amountPaise: 39900,
       name: 'Linksmyevent',
       description: 'Linksmyevent Plus, one year',
       prefill: { email: 'anu@example.com' },
     })
     const row = (await paymentRows(api)).find((p) => p.id === body.paymentId)!
-    expect(row).toMatchObject({ status: 'created', amountPaise: 400000, plan: 'plus', period: 'yearly' })
+    expect(row).toMatchObject({ status: 'created', amountPaise: 39900, plan: 'plus', period: 'yearly' })
     expect((await workspaceRow(api, ws.id)).planId).toBe('free')
   })
 
@@ -197,17 +197,17 @@ describe('with payments on', () => {
     await offer()
     const quote = await json(await owner.post('/v1/billing/quote', { item: 'plus', period: 'yearly' }))
     expect(quote).toEqual({
-      listPaise: 400000,
-      payPaise: 280000,
-      offPaise: 120000,
+      listPaise: 39900,
+      payPaise: 27900,
+      offPaise: 12000,
       creditPaise: 0,
       from: 'offer',
     })
-    expect((await json(await checkout(owner))).amountPaise).toBe(280000)
-    expect(rzp.state.orders.at(-1)?.amount).toBe(280000)
+    expect((await json(await checkout(owner))).amountPaise).toBe(27900)
+    expect(rzp.state.orders.at(-1)?.amount).toBe(27900)
     const billing = await json(await owner.get('/v1/billing'))
     expect(billing.offer).toEqual({ name: 'Launch offer', endsAt: '2099-01-01T00:00:00.000Z' })
-    expect(billing.prices.plus.yearlyNow).toBe(280000)
+    expect(billing.prices.plus.yearlyNow).toBe(27900)
     expect(billing.prices.pro.yearlyNow).toBe(400000)
     // Monthly is always the full price.
     expect(billing.prices.plus.monthly).toBe(39900)
@@ -215,20 +215,20 @@ describe('with payments on', () => {
 
   it('a bigger coupon wins over the offer and is claimed; a smaller one is not used up', async () => {
     await coupon('HALF50')
-    await coupon('TINY', { pct: null, offPaise: 50000 })
+    await coupon('TINY', { pct: null, offPaise: 5000 })
     const quote = await json(
       await owner.post('/v1/billing/quote', { item: 'plus', period: 'yearly', coupon: 'half50' }),
     )
-    expect(quote).toMatchObject({ payPaise: 200000, offPaise: 200000, from: 'coupon' })
+    expect(quote).toMatchObject({ payPaise: 20000, offPaise: 19900, from: 'coupon' })
     expect(await couponUsed('HALF50')).toBe(0) // a quote takes nothing
 
     const small = await json(await checkout(owner, { coupon: 'TINY' }))
-    expect(small.amountPaise).toBe(280000)
+    expect(small.amountPaise).toBe(27900)
     expect(await couponUsed('TINY')).toBe(0)
 
     const res = await json(await checkout(owner, { coupon: ' half50 ' }))
-    expect(res.amountPaise).toBe(200000)
-    expect(rzp.state.orders.at(-1)?.amount).toBe(200000)
+    expect(res.amountPaise).toBe(20000)
+    expect(rzp.state.orders.at(-1)?.amount).toBe(20000)
     expect(await couponUsed('HALF50')).toBe(1)
     expect((await paymentRows(api)).find((p) => p.id === res.paymentId)?.couponId).toBe('cpn_half50')
     await endOffer()
@@ -238,12 +238,12 @@ describe('with payments on', () => {
     // HALF50 is held by the payment above, which was never paid.
     const again = await checkout(owner, { coupon: 'HALF50' })
     expect(again.status).toBe(200)
-    expect((await json(again)).amountPaise).toBe(200000)
+    expect((await json(again)).amountPaise).toBe(20000)
     expect(await couponUsed('HALF50')).toBe(1)
     const quote = await json(
       await owner.post('/v1/billing/quote', { item: 'plus', period: 'yearly', coupon: 'HALF50' }),
     )
-    expect(quote).toMatchObject({ payPaise: 200000, from: 'coupon' })
+    expect(quote).toMatchObject({ payPaise: 20000, from: 'coupon' })
     expect(quote.couponError).toBeUndefined()
   })
 
@@ -257,8 +257,8 @@ describe('with payments on', () => {
       plan: 'plus',
       period: 'yearly',
       buildRequestId: null,
-      amountPaise: 200000,
-      listPaise: 400000,
+      amountPaise: 20000,
+      listPaise: 39900,
       couponId: 'cpn_once50',
       offerId: null,
       creditPaise: 0,
@@ -285,7 +285,7 @@ describe('with payments on', () => {
       const quote = await json(
         await owner.post('/v1/billing/quote', { item: 'plus', period: 'yearly', coupon: code }),
       )
-      expect(quote).toMatchObject({ payPaise: 400000, couponError: { code: error, message } })
+      expect(quote).toMatchObject({ payPaise: 39900, couponError: { code: error, message } })
     }
   })
 
@@ -306,7 +306,7 @@ describe('with payments on', () => {
     rzp.state.down = false
     const again = await checkout(owner, { coupon: 'RETRY10' })
     expect(again.status).toBe(200)
-    expect((await json(again)).amountPaise).toBe(360000)
+    expect((await json(again)).amountPaise).toBe(35900)
   })
 
   it('bad requests are refused in plain words', async () => {
@@ -324,7 +324,7 @@ describe('with payments on', () => {
       const body = await json(await checkout(owner))
       paymentId = body.paymentId
       orderId = body.orderId
-      razorpayPaymentId = rzp.pay(orderId, 400000)
+      razorpayPaymentId = rzp.pay(orderId, 39900)
     })
 
     it('a wrong signature changes nothing', async () => {
@@ -352,7 +352,7 @@ describe('with payments on', () => {
     })
 
     it('a payment Razorpay does not show as paid for this order is not taken', async () => {
-      const unpaid = rzp.pay(orderId, 400000, 'failed')
+      const unpaid = rzp.pay(orderId, 39900, 'failed')
       const res = await owner.post('/v1/billing/confirm', {
         paymentId,
         razorpayPaymentId: unpaid,
@@ -360,7 +360,7 @@ describe('with payments on', () => {
       })
       expect(res.status).toBe(400)
       expect((await json(res)).error.code).toBe('not_paid')
-      const elsewhere = rzp.pay('order_someone_elses', 400000)
+      const elsewhere = rzp.pay('order_someone_elses', 39900)
       const res2 = await owner.post('/v1/billing/confirm', {
         paymentId,
         razorpayPaymentId: elsewhere,
@@ -412,7 +412,7 @@ describe('with payments on', () => {
           number: expect.stringMatching(/^LME\/\d{4}-\d{2}\/000001$/),
           date: expect.any(String),
           line: 'Linksmyevent Plus, one year',
-          amountPaise: 400000,
+          amountPaise: 39900,
           refunded: false,
         },
       ])
@@ -430,7 +430,7 @@ describe('with payments on', () => {
       const html = await res.text()
       expect(html).toContain('Receipt')
       expect(html).toContain('LME/')
-      expect(html).toContain('₹4,000')
+      expect(html).toContain('₹399')
       expect((await stranger.get(`/v1/billing/invoices/${paymentId}`)).status).toBe(404)
       expect((await helper.get(`/v1/billing/invoices/${paymentId}`)).status).toBe(404)
       expect((await owner.get('/v1/billing/invoices/bpy_none')).status).toBe(404)
@@ -459,8 +459,8 @@ describe('with payments on', () => {
         .run()
       const quote = await json(await owner.post('/v1/billing/quote', { item: 'pro', period: 'yearly' }))
       expect(quote.listPaise).toBe(500000)
-      expect(quote.creditPaise).toBeGreaterThan(390000)
-      expect(quote.creditPaise).toBeLessThanOrEqual(400000)
+      expect(quote.creditPaise).toBeGreaterThan(39000)
+      expect(quote.creditPaise).toBeLessThanOrEqual(39900)
       expect(quote.creditPaise % 100).toBe(0)
       expect(quote.payPaise).toBe(500000 - quote.creditPaise)
       const body = await json(await checkout(owner, { item: 'pro' }))
@@ -469,16 +469,17 @@ describe('with payments on', () => {
     })
 
     // Found on staging (5 Dec 2026): an offer that started after Plus was paid brought Pro below what was
-    // left of Plus, and the card said "₹1 for one year".
+    // left of Plus, and the card said "₹1 for one year". With Plus at ₹399 a year (owner, 14 Dec 2026) only
+    // a very large offer does that, so the test saves one straight to the database.
     it('when the unused days of Plus cover Pro, going up costs nothing and opens no payment window', async () => {
       await endOffer()
-      await offer({ proPct: 30 })
+      await offer({ proPct: 96 })
       const quote = await json(await owner.post('/v1/billing/quote', { item: 'pro', period: 'yearly' }))
       expect(quote).toEqual({
         listPaise: 500000,
         payPaise: 0,
-        offPaise: 150000,
-        creditPaise: 350000,
+        offPaise: 480000,
+        creditPaise: 20000,
         from: 'offer',
       })
       // A code changes nothing here, so it is not used up: it stays for another day.
@@ -517,7 +518,7 @@ describe('with payments on', () => {
         razorpaySignature: orderSignature(plus.orderId, paid),
       })
       expect(confirmed.status).toBe(200)
-      await offer({ proPct: 30 })
+      await offer({ proPct: 96 })
       const kv = api.env.KV
       api.env.KV = kvFailsOnce(kv)
       const { result: res, logs } = await captureLogs(() => checkout(ravi, { item: 'pro' }))

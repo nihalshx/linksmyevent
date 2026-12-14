@@ -27,7 +27,7 @@ const PLANS: { id: PaidPlan; name: string; who: string; items: string[] }[] = [
     name: 'Plus',
     who: 'For most weddings',
     items: [
-      '3 live pages',
+      '1 live page',
       'Every function, unlimited replies',
       'Every design, Premium too',
       'Your own domain and a password page',

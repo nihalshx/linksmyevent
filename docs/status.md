@@ -2,7 +2,7 @@
 
 Updated 14 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
-**Plans changed (owner, 14 Dec 2026).** In code, on the branch only, not on staging yet:
+**Plans changed (owner, 14 Dec 2026).** On `main` and on staging:
 
 - Free is open to guests for **14 days** (it was 30): `FREE_OPEN_DAYS` in `packages/content/src/limits.ts`.
 - Paid plans are sold **by the year only**. The website shows one price a year (no Monthly switch), the monthly
@@ -12,8 +12,12 @@ Updated 14 Dec 2026. The owner sets the order of work; this page records it so n
   checkout refuses Pro, the account shows Plus only and hides the way in to the photo album, and the website
   (plan cards, compare table, offer pop-up) shows Free and Plus only; the API tells the website through KV
   `site:plans`. People already on Pro keep it, and its album, until their plan ends; they cannot add a year.
-- The owner also said (same day): do not use the Cloudflare connection, it is now another account. Code only;
-  server work (deploys, staging checks) waits for the owner's word. So this work is not pushed to `main`.
+- **Plus is ₹399 a year** (it was ₹4,000) and has room for **1 live page** (it was 3): `PLAN_PRICES` in
+  `packages/content/src/prices.ts`, `PLUS.livePages` in `limits.ts`. Pro stays ₹5,000 a year with 10 live pages
+  (the owner did not change it). An account that already has more live pages than its plan allows keeps them
+  live; it cannot put another one live.
+- The owner also said (same day): do not use the Cloudflare connection, it is now another account. Staging
+  deploys go through GitHub (pushes to `main`), which the owner allowed the same day.
 
 **Templates are stopped** (owner, 29 Nov 2026: "Let's stop the templates right now. Can we build the remaining
 section of our project"). Work moves on to "Next, in this order" below. The designs built so far stay
@@ -426,7 +430,7 @@ and "Coming soon". Remove it at launch (`docs/07-launch.md`, "Coming-soon page o
 
 ## Waiting on the owner
 
-- ~~Real plan prices~~ (owner, 3 Dec 2026): Plus ₹399 a month or ₹4,000 a year, Pro ₹499 a month or ₹5,000 a
+- ~~Real plan prices~~ (owner, 3 Dec 2026; Plus changed to ₹399 a year on 14 Dec 2026, monthly no longer sold): Pro ₹5,000 a
   year, in `apps/site/src/content/site.ts`. Built for you is ₹1,499 (owner, 3 Dec 2026), so every price is real and
   `pricesFinal` is on. Production still deploys only from a `v*` tag, on the owner's go-ahead. The free plan keeps the name Free (owner, 3 Dec 2026).
 - Razorpay: the account connected to Claude on 3 Dec 2026 belongs to another shop (homenhue.com) and is **not**

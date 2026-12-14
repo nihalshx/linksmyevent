@@ -44,7 +44,7 @@ export interface PlanLimits {
 }
 
 const PLUS: PlanLimits = {
-  livePages: 3,
+  livePages: 1,
   functions: null,
   replies: null,
   openDays: null,

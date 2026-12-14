@@ -233,7 +233,7 @@ describe('going up to Pro from a paid year of Plus', () => {
     await makePage(who, 'Riya')
     ws = await workspaceOf(api, 'riya@example.com')
     const year = await json(await who.post('/v1/billing/checkout', { item: 'plus', period: 'yearly' }))
-    const paid = rzp.pay(year.orderId, 400000)
+    const paid = rzp.pay(year.orderId, 39900)
     await who.post('/v1/billing/confirm', {
       paymentId: year.paymentId,
       razorpayPaymentId: paid,

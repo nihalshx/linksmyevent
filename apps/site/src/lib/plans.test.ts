@@ -19,6 +19,6 @@ describe('the plans the website shows', () => {
     expect(c.rows.every((r) => r.values.length === 2)).toBe(true)
     expect(c.rows.map((r) => r.row)).not.toContain('Photo album after the day')
     expect(c.rows.map((r) => r.row)).not.toContain('Guests find their photos by face')
-    expect(c.rows.find((r) => r.row === 'Live pages')!.values).toEqual(['1', '3'])
+    expect(c.rows.find((r) => r.row === 'Live pages')!.values).toEqual(['1', '1'])
   })
 })

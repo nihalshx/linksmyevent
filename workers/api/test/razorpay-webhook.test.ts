@@ -43,13 +43,13 @@ beforeAll(async () => {
   const body = await json(await owner.post('/v1/billing/checkout', { item: 'plus', period: 'yearly' }))
   paymentId = body.paymentId
   orderId = body.orderId
-  razorpayPaymentId = rzp.pay(orderId, 400000)
+  razorpayPaymentId = rzp.pay(orderId, 39900)
 })
 afterAll(() => api.dispose())
 
 describe('a webhook we cannot trust', () => {
   it('a wrong signature is refused: nothing changes, nothing is remembered, nothing personal is logged', async () => {
-    const body = capturedEvent(razorpayPaymentId, orderId, 400000)
+    const body = capturedEvent(razorpayPaymentId, orderId, 39900)
     for (const signature of [hmac(JSON.stringify(body), 'not-the-secret'), 'abc', '']) {
       const { result: res, logs } = await captureLogs(() =>
         webhook(api, body, { eventId: 'evt_bad', signature }),
@@ -65,9 +65,9 @@ describe('a webhook we cannot trust', () => {
   })
 
   it('a body changed after signing is refused', async () => {
-    const raw = JSON.stringify(capturedEvent(razorpayPaymentId, orderId, 400000))
+    const raw = JSON.stringify(capturedEvent(razorpayPaymentId, orderId, 39900))
     const res = await webhook(api, null, {
-      raw: raw.replace('400000', '100'),
+      raw: raw.replace('39900', '100'),
       signature: hmac(raw, WEBHOOK_SECRET),
     })
     expect(res.status).toBe(400)
@@ -77,7 +77,7 @@ describe('a webhook we cannot trust', () => {
   it('without the webhook secret set, nothing is trusted', async () => {
     const secret = api.env.RAZORPAY_WEBHOOK_SECRET
     delete api.env.RAZORPAY_WEBHOOK_SECRET
-    const body = capturedEvent(razorpayPaymentId, orderId, 400000)
+    const body = capturedEvent(razorpayPaymentId, orderId, 39900)
     const res = await webhook(api, body, { signature: hmac(JSON.stringify(body), '') })
     expect(res.status).toBe(400)
     api.env.RAZORPAY_WEBHOOK_SECRET = secret
@@ -91,7 +91,7 @@ describe('a webhook we cannot trust', () => {
 
 describe('signed webhooks that are not ours to act on', () => {
   it('an order we never made (another shop’s) is answered and ignored', async () => {
-    const res = await webhook(api, capturedEvent('pay_other', 'order_another_shop', 400000), {
+    const res = await webhook(api, capturedEvent('pay_other', 'order_another_shop', 39900), {
       eventId: 'evt_other',
     })
     expect(res.status).toBe(200)
@@ -129,7 +129,7 @@ describe('signed webhooks that are not ours to act on', () => {
 describe('the couple paid and closed the window: the webhook alone starts the plan', () => {
   it('payment.captured for our order starts Plus', async () => {
     const { result: res, logs } = await captureLogs(() =>
-      webhook(api, capturedEvent(razorpayPaymentId, orderId, 400000), { eventId: 'evt_paid_1' }),
+      webhook(api, capturedEvent(razorpayPaymentId, orderId, 39900), { eventId: 'evt_paid_1' }),
     )
     expect(res.status).toBe(200)
     expect(await json(res)).toEqual({ ok: true })
@@ -159,13 +159,13 @@ describe('the couple paid and closed the window: the webhook alone starts the pl
   it('the same event again, order.paid for the same payment, and a late confirm: one period, one receipt', async () => {
     const end = (await subscriptionRow(api, ws.id))?.currentPeriodEnd
     const mails = api.outbox.length
-    const again = await webhook(api, capturedEvent(razorpayPaymentId, orderId, 400000), {
+    const again = await webhook(api, capturedEvent(razorpayPaymentId, orderId, 39900), {
       eventId: 'evt_paid_1',
     })
     expect(again.status).toBe(200)
     const orderPaid = await webhook(
       api,
-      { ...capturedEvent(razorpayPaymentId, orderId, 400000), event: 'order.paid' },
+      { ...capturedEvent(razorpayPaymentId, orderId, 39900), event: 'order.paid' },
       { eventId: 'evt_paid_2' },
     )
     expect(orderPaid.status).toBe(200)

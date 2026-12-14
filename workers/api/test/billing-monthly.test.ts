@@ -448,7 +448,7 @@ describe('going from Plus monthly up to Pro monthly', () => {
     const third = await api.signIn('devi@example.com')
     await makePage(third, 'Devi')
     const yearly = await json(await third.post('/v1/billing/checkout', { item: 'plus', period: 'yearly' }))
-    const paid = rzp.pay(yearly.orderId, 400000)
+    const paid = rzp.pay(yearly.orderId, 39900)
     await third.post('/v1/billing/confirm', {
       paymentId: yearly.paymentId,
       razorpayPaymentId: paid,
