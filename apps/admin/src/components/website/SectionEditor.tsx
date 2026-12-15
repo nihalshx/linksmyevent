@@ -131,7 +131,7 @@ export function SectionEditor({
         </fieldset>
       )}
 
-      {['photos', 'team', 'hero'].includes(section.id) && photos.length > 0 && (
+      {['team', 'hero'].includes(section.id) && photos.length > 0 && (
         <fieldset className="stack-sm">
           <legend>Photos</legend>
           <div className="sticker-grid">
@@ -158,7 +158,7 @@ export function SectionEditor({
         </fieldset>
       )}
 
-      {['team', 'how', 'includes'].includes(section.id) && (
+      {['team', 'how'].includes(section.id) && (
         <label className="field">
           <span>Video</span>
           <select value={section.video ?? ''} onChange={(e) => setSection({ video: e.target.value || null })}>

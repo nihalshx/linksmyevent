@@ -262,7 +262,7 @@ try {
   // ---- people: view as, suspend, restore ----
   await page.click('.side-link:has-text("People")')
   await page.waitForSelector('h1:has-text("People")')
-  await page.fill('input[type=search]', 'priya')
+  await page.fill('.toolbar input[type=search]', 'priya')
   await page.waitForURL(/q=priya/)
   await page.click('tr:has-text("priya") .row-open')
   await page.waitForSelector('dialog.drawer[open] >> text=Pages')

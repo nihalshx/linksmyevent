@@ -100,7 +100,40 @@ describe('website settings (build roadmap Part 2)', () => {
     expect(r.home.sections.find((s) => s.id === 'faq')!.stickers).toEqual([])
   })
 
-  it('refuses stickers outside the hero, the promise and celebrations when saving', () => {
+  // The owner took five sections off the home page for good (15 Dec 2026): what the page includes, the big
+  // sentence, the function photos, the live demo and "Not a wedding?".
+  it('has no place for the five sections the owner removed, and drops them from saved settings', () => {
+    for (const gone of ['includes', 'quote', 'photos', 'demo', 'celebrations'])
+      expect(SECTION_IDS as readonly string[]).not.toContain(gone)
+    expect([...SECTION_IDS]).toEqual([
+      'hero',
+      'strip',
+      'designs',
+      'how',
+      'numbers',
+      'team',
+      'reviews',
+      'couples',
+      'promise',
+      'pricing',
+      'faq',
+      'seo',
+    ])
+    const old = {
+      home: {
+        sections: [
+          { id: 'demo', shown: true, words: { title: 'Old demo' }, photos: [], video: null, stickers: [] },
+          { id: 'hero', shown: true, words: {}, photos: [], video: null, stickers: [] },
+          { id: 'quote', shown: true, words: { line1: 'Old' }, photos: [], video: null, stickers: [] },
+        ],
+      },
+    }
+    const r = resolveSiteSettings(old)
+    expect(r.home.sections.map((s) => s.id).sort()).toEqual([...SECTION_IDS].sort())
+    expect(SiteSettingsSchema.safeParse(r).success).toBe(true)
+  })
+
+  it('refuses stickers outside the hero and the promise when saving', () => {
     const d = defaultSiteSettings()
     d.home.sections.find((s) => s.id === 'faq')!.stickers = ['med_rose']
     expect(SiteSettingsSchema.safeParse(d).success).toBe(false)
@@ -184,7 +217,7 @@ describe('media the website uses (build roadmap Part 3)', () => {
   it('lists every picture, video and sticker the settings point at, once each', () => {
     const d = defaultSiteSettings()
     expect(mediaIdsIn(d)).toEqual([])
-    d.home.sections.find((s) => s.id === 'photos')!.photos = ['med_a', 'med_b']
+    d.home.sections.find((s) => s.id === 'team')!.photos = ['med_a', 'med_b']
     d.home.sections.find((s) => s.id === 'team')!.video = 'med_v'
     d.home.sections.find((s) => s.id === 'hero')!.stickers = ['med_s', 'med_a']
     d.couples = [couple('c1', true)]

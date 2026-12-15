@@ -196,8 +196,7 @@ describe('designs on the home page', () => {
     const last = all.at(-1)!
     const html = await render(settings({ featuredDesigns: ['retired-design', last] }))
     expect(strip(html)).toEqual([last])
-    // The cards and the "open any design" picker follow the same list.
+    // The cards follow the same list.
     expect([...html.matchAll(/data-design-card="([^"]+)"/g)].map((m) => m[1])).toEqual([last])
-    expect([...html.matchAll(/name="demo"[^>]*value="([^"]+)"/g)].map((m) => m[1])).toEqual([last])
   })
 })

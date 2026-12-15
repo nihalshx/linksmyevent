@@ -8,20 +8,15 @@ import {
 } from '@linksmyevent/content'
 import { templates } from '../../content/templates'
 import Faq from '../Faq.astro'
-import Celebrations from './Celebrations.astro'
 import Couples from './Couples.astro'
-import Demo from './Demo.astro'
 import Hero from './Hero.astro'
 import HowItWorks from './HowItWorks.astro'
-import Includes from './Includes.astro'
 import Numbers from './Numbers.astro'
-import PhotoScenes from './PhotoScenes.astro'
 import OurPromise from './OurPromise.astro'
 import Plans from './Plans.astro'
 import Reviews from './Reviews.astro'
 import SeoText from './SeoText.astro'
 import Showcase from './Showcase.astro'
-import Statement from './Statement.astro'
 import Strip from './Strip.astro'
 import Team from './Team.astro'
 import type { DesignMeta } from '../../lib/settings'
@@ -50,15 +45,10 @@ const drawn: SectionId[] = [
   'strip',
   'designs',
   'how',
-  'includes',
   'numbers',
-  'quote',
-  'photos',
-  'demo',
   'team',
   'reviews',
   'couples',
-  'celebrations',
   'promise',
   'pricing',
   'faq',
@@ -76,17 +66,12 @@ const featured = homeDesigns(settings, templates)
     {s.id === 'strip' && <Strip section={s} list={featured} />}
     {s.id === 'designs' && <Showcase section={s} designs={Astro.props.designs} list={featured} />}
     {s.id === 'how' && <HowItWorks section={s} />}
-    {s.id === 'includes' && <Includes section={s} />}
     {s.id === 'numbers' && <Numbers section={s} settings={settings} />}
-    {s.id === 'quote' && <Statement section={s} />}
-    {s.id === 'photos' && <PhotoScenes section={s} media={media} apiOrigin={apiOrigin} />}
-    {s.id === 'demo' && <Demo section={s} list={featured} />}
     {s.id === 'team' && <Team section={s} media={media} apiOrigin={apiOrigin} />}
     {s.id === 'reviews' && <Reviews section={s} reviews={settings.reviews} />}
     {s.id === 'couples' && (
       <Couples section={s} couples={settings.couples} media={media} apiOrigin={apiOrigin} />
     )}
-    {s.id === 'celebrations' && <Celebrations section={s} apiOrigin={apiOrigin} />}
     {s.id === 'promise' && <OurPromise section={s} apiOrigin={apiOrigin} />}
     {s.id === 'pricing' && <Plans offer={offer} proClosed={proClosed} />}
     {s.id === 'faq' && (

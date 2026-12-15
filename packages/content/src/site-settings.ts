@@ -7,21 +7,20 @@ import { defaultSiteSettings } from './site-defaults'
  * the site draws them. Layout, CSS and animation stay in code, so nothing here can break a page.
  */
 
-/** Home page sections, in their designed order (canvas boards SaasHome2 and SaasHome2Mobile). */
+/**
+ * Home page sections, in their designed order (canvas boards SaasHome2 and SaasHome2Mobile). The owner took
+ * five off for good on 15 Dec 2026: includes, quote, photos, demo and celebrations. Saved settings that still
+ * name them resolve without them.
+ */
 export const SECTION_IDS = [
   'hero',
   'strip',
   'designs',
   'how',
-  'includes',
   'numbers',
-  'quote',
-  'photos',
-  'demo',
   'team',
   'reviews',
   'couples',
-  'celebrations',
   'promise',
   'pricing',
   'faq',
@@ -29,18 +28,14 @@ export const SECTION_IDS = [
 ] as const
 export type SectionId = (typeof SECTION_IDS)[number]
 
-/** Stickers only around the hero phone, in the promise and in celebrations (owner, 30 Nov 2026). */
-export const STICKER_SECTIONS: readonly SectionId[] = ['hero', 'promise', 'celebrations']
+/** Stickers only around the hero phone and in the promise (owner, 30 Nov 2026). */
+export const STICKER_SECTIONS: readonly SectionId[] = ['hero', 'promise']
 
 /** The words each section has. */
 export const SECTION_WORDS: Record<SectionId, readonly string[]> = Object.fromEntries(
   SECTION_IDS.map((id) => [
     id,
-    id === 'hero'
-      ? ['label', 'headline', 'sub', 'button', 'line']
-      : id === 'quote'
-        ? ['line1', 'line2', 'line3']
-        : ['title', 'sub'],
+    id === 'hero' ? ['label', 'headline', 'sub', 'button', 'line'] : ['title', 'sub'],
   ]),
 ) as unknown as Record<SectionId, readonly string[]>
 
@@ -79,7 +74,7 @@ const SectionSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['stickers'],
-        message: 'Stickers go only in the hero, promise and celebrations.',
+        message: 'Stickers go only in the hero and the promise.',
       })
     }
   })

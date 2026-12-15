@@ -151,7 +151,7 @@ describe('website settings (build roadmap Part 2)', () => {
       createdBy: 'stf_test',
     })
     const s = withHeadline('With a photo')
-    s.home.sections.find((x) => x.id === 'photos')!.photos = ['med_haldi01']
+    s.home.sections.find((x) => x.id === 'team')!.photos = ['med_haldi01']
     const state = await json(await admin.get('/v1/admin/site'))
     const base = state.draft?.number ?? state.published?.number ?? null
     expect((await admin.put('/v1/admin/site/draft', { settings: s, base })).status).toBe(200)

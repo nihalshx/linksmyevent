@@ -74,10 +74,10 @@ settings (golden rule 10); layout, CSS and motion stay in code.
 | Strip | The real designs' covers drifting (paused on hover, still with reduced motion), then the "every page includes" band. | Built |
 | Design cards (`DesignTile`) | Same card on home, gallery and design pages: phone + flat card, New, heart (saved in this browser, shared across pages), name, quiet Plus tag, one line, "Shows …". Céleste loops its envelope. | Built |
 | How it works | Three steps; on computers the list and picture hold still while steps scroll (IntersectionObserver); plain list on phones and with reduced motion. | Built |
-| What your page includes | Parts list beside a phone that glides to the part tapped or read, each a picture of Céleste's real page; every section as chips. | Built |
+| What your page includes | Removed for good (owner, 15 Dec 2026). | Removed |
 | Numbers | Real only: designs listed, couples (admin), rating (verified reviews). Hidden when only the designs number would show. | Built |
-| Quote, photos, try it live, team | Quote lines rise once. Photos: admin's, captioned with their names (also the alt text). Try it live: pick a design, phone and links follow. Team: admin's video, muted, plays only on screen, pause button, never by itself with reduced motion. | Built |
-| Reviews, real couples, celebrations, promise | Verified reviews only; couples only with written permission and three or more; stickers only in celebrations and the promise (fixed slots, never over words). | Built |
+| Team (the quote, the photos and Try it live were removed for good; owner, 15 Dec 2026) | Team: admin's video, muted, plays only on screen, pause button, never by itself with reduced motion. | Built |
+| Reviews, real couples, promise (celebrations was removed for good; owner, 15 Dec 2026) | Verified reviews only; couples only with written permission and three or more; stickers only in the hero and the promise (fixed slots, never over words). | Built |
 | Occasion and city pages (WebOccasion, WebCity) | Breadcrumb, promise, a real design in a phone, features (occasion) or the city's timeline and tips, the real designs, three steps, questions, one last button. Built ahead of time, no scripts. | Built (Part 7) |
 | Website or printed cards (WebCompare) | The honest table, the advice and the QR card. | Built (Part 7) |
 | Ideas (WebBlog, WebArticle) | Topic chips, article cards; an article with its date, read time, cover, a "Try it" box and "More ideas". Empty: "New ideas are on their way." (noindex). | Built (Part 7) |

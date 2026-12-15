@@ -18,29 +18,13 @@ const WORDS: Record<SectionId, Record<string, string>> = {
     sub: 'Pick a design, type your names and it’s ready to share. Switch any time; your words and photos stay.',
   },
   how: { title: 'Your page in three steps', sub: 'Three steps, about five minutes' },
-  includes: {
-    title: 'Everything your guests need, on one page',
-    sub: 'Pick a part. The phone scrolls the real page to it.',
-  },
   numbers: { title: 'What if no one had to call to ask “which venue?” again', sub: '' },
-  quote: {
-    line1: 'Made for families.',
-    line2: 'Simple enough for parents to set up, private for every guest, and beautiful on every phone.',
-    line3:
-      'One link that does the work of printed cards, a hundred phone calls and a spreadsheet of replies.',
-  },
-  photos: { title: 'From haldi to reception', sub: '' },
-  demo: {
-    title: 'Open any design, the way your guests will',
-    sub: 'Pick a design. This is exactly what guests see from WhatsApp: the opening, the countdown, every function and the reply button.',
-  },
   team: { title: 'Every design is drawn by people who love weddings', sub: 'Made by our own design team' },
   reviews: {
     title: 'What couples and families say',
     sub: 'From the first message to the last function, the link does the asking, the directions and the counting.',
   },
   couples: { title: 'Real couples, real pages', sub: 'Shared with their permission' },
-  celebrations: { title: 'Not a wedding? Every celebration is welcome.', sub: '' },
   promise: { title: 'Free to start. Cancel any time.', sub: 'Your page stays as a memory.' },
   pricing: {
     title: 'Start free. Upgrade when you need more.',
@@ -58,15 +42,10 @@ const ORDER: SectionId[] = [
   'strip',
   'designs',
   'how',
-  'includes',
   'numbers',
-  'quote',
-  'photos',
-  'demo',
   'team',
   'reviews',
   'couples',
-  'celebrations',
   'promise',
   'pricing',
   'faq',
@@ -74,7 +53,7 @@ const ORDER: SectionId[] = [
 ]
 
 /** Sections that start hidden; staff can show them in admin (owner, 4 Dec 2026: not on the home page). */
-const HIDDEN: SectionId[] = ['celebrations', 'promise']
+const HIDDEN: SectionId[] = ['promise']
 
 export function defaultSiteSettings(): SiteSettings {
   return {

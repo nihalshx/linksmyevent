@@ -58,14 +58,6 @@ export const site = {
     premium: 'Premium',
   },
 
-  /** Try it live (board SaasHome2): the title and words come from the website settings. */
-  demo: {
-    tag: 'Try it live',
-    hint: 'The live demo opens the real page with a sample couple, the way guests see it.',
-    live: 'Open the live demo',
-    use: 'Try it with your names',
-  },
-
   /** Our design team (board SaasHome2): the title, the small label and the video come from the website settings. */
   team: {
     lines: [
@@ -87,32 +79,6 @@ export const site = {
         text: 'Times, places and map links for each function, one question at a time.',
       },
       { title: 'Share one link', text: 'Send it on WhatsApp. Replies come to you, for every function.' },
-    ],
-  },
-
-  /** What your page includes (board SaasHome2): the parts the phone glides to, and every section a page has. */
-  includes: {
-    label: 'Inside your page',
-    shownIn: 'Shown in Céleste',
-    parts: [
-      { name: 'Countdown', text: 'Days, hours and minutes to the day' },
-      { name: 'Functions with map and calendar', text: 'Each with its time, place and one-tap directions' },
-      { name: 'Dress code', text: 'Colours for each function' },
-      { name: 'Replies', text: 'Guests answer for every function' },
-      { name: 'Photos', text: 'Your favourite moments after the day' },
-      { name: 'Wishes', text: 'Short notes from family, shown after you approve' },
-    ],
-    sectionsLabel: 'Your sections, in your order',
-    sections: [
-      'Cover',
-      'Countdown',
-      'Our story',
-      'Functions',
-      'Dress code',
-      'Replies',
-      'Photos',
-      'Wishes',
-      'Questions',
     ],
   },
 
@@ -163,11 +129,6 @@ export const site = {
         text: 'Weddings first, and engagements, birthdays, baby showers, anniversaries, housewarmings and naming ceremonies too. Write in English, Malayalam or Hindi.',
       },
     ],
-  },
-
-  celebrations: {
-    heading: 'Not a wedding? Every celebration is welcome.',
-    items: ['Engagement', 'Naming ceremonies', 'Birthdays', 'Baby showers', 'Housewarmings', 'Anniversaries'],
   },
 
   home: {

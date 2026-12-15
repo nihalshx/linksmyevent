@@ -96,7 +96,8 @@ check('home-hero', async () => {
   const shots = await page
     .locator('[data-hero-phone] [data-auto-screens] > img')
     .evaluateAll((els) => els.map((e) => e.getAttribute('src')))
-  if (shots.length !== 5) fail('home-hero', `expected the hero phone to play 5 screens, saw ${shots.length}`)
+  // The opening, the cover, functions, the reply, photos, and the opening again so the loop has no jump.
+  if (shots.length !== 6) fail('home-hero', `expected the hero phone to play 6 screens, saw ${shots.length}`)
   if (!shots.every((src) => /^\/designs\/celeste(-[a-z]+)?\.webp$/.test(src ?? '')))
     fail('home-hero', `the hero phone does not show pictures of Céleste: ${shots.join(', ')}`)
   if (await page.locator('[data-sticker]').count()) fail('home-hero', 'stickers show with none chosen')
@@ -135,19 +136,16 @@ check('keyboard', async () => {
             ? 'showcase-tab'
             : el.tagName === 'SUMMARY'
               ? 'faq'
-              : el.matches('[data-demo] input[name="demo"]')
-                ? 'demo-pick'
-                : el.closest('.design-card')
-                  ? 'design-card'
-                  : el.tagName.toLowerCase()
+              : el.closest('.design-card')
+                ? 'design-card'
+                : el.tagName.toLowerCase()
       return { tag, ring }
     })
     if (!info) continue
     seen.add(info.tag)
     if (!info.ring) noRing++
   }
-  for (const want of ['demo-pick', 'faq'])
-    if (!seen.has(want)) fail('keyboard', `never reached ${want} with Tab`)
+  for (const want of ['faq']) if (!seen.has(want)) fail('keyboard', `never reached ${want} with Tab`)
   if (noRing) fail('keyboard', `${noRing} focused elements had no visible focus ring`)
   await page.close()
 })
@@ -735,43 +733,11 @@ check('how-it-works', async () => {
   await page.close()
 })
 
-check('includes', async () => {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
-  await page.goto(BASE + '/', { waitUntil: 'load' })
-  const screens = page.locator('#includes [data-part-screens]')
-  const countdown = page.locator('#includes').getByRole('button', { name: /^Countdown/ })
-  await countdown.click().catch(() => fail('includes', 'no Countdown part to tap'))
-  await page.waitForTimeout(900)
-  const before = await screens.evaluate((el) => getComputedStyle(el).transform).catch(() => null)
-  if (before === null) fail('includes', 'no phone screen in What your page includes')
-  const replies = page.locator('#includes').getByRole('button', { name: /^Replies/ })
-  await replies.click()
-  await page.waitForTimeout(900)
-  if ((await replies.getAttribute('aria-current')) !== 'true')
-    fail('includes', 'Replies is not marked current after a tap')
-  const after = await screens.evaluate((el) => getComputedStyle(el).transform).catch(() => null)
-  if (after === before) fail('includes', 'tapping Replies does not move the phone screen')
-  for (const part of [
-    'Cover',
-    'Countdown',
-    'Our story',
-    'Functions',
-    'Dress code',
-    'Replies',
-    'Photos',
-    'Wishes',
-    'Questions',
-  ])
-    if (!(await page.locator('#includes [data-sections]').getByText(part, { exact: true }).count()))
-      fail('includes', `"${part}" is missing from the sections list`)
-  await page.close()
-})
-
 check('pinned-reduced', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
   const page = await ctx.newPage()
   await page.goto(BASE + '/', { waitUntil: 'load' })
-  for (const id of ['how', 'includes']) {
+  for (const id of ['how']) {
     const pinned = await page
       .locator(`#${id}`)
       .evaluate((el) => el.classList.contains('is-pinned'))
@@ -786,7 +752,7 @@ check('pinned-reduced', async () => {
   await ctx.close()
 })
 
-// ---------------------------------------------------------------- quote, photos, try it live, team (Task 7)
+// ---------------------------------------------------------------- team (Task 7)
 const photoMedia = {
   med_haldi01: { name: 'Haldi at home', kind: 'photo', width: 1600, height: 1200 },
   med_team01: { name: 'Our designers at work', kind: 'photo', width: 1600, height: 1200 },
@@ -820,37 +786,26 @@ function seedWithMedia(settings) {
   )
 }
 
-check('quote', async () => {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
-  await page.goto(BASE + '/', { waitUntil: 'load' })
-  if ((await page.locator('[data-quote] [data-quote-line]').count()) !== 3)
-    fail('quote', 'the quote does not have its three lines')
-  await page.close()
-})
-
-check('photos-and-team', async () => {
+check('team', async () => {
   seedPublished(null)
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
   await page.goto(BASE + '/', { waitUntil: 'load' })
-  if (await page.locator('#photos').count()) fail('photos-and-team', 'a Photos section shows with no photos')
-  if (await page.locator('#team').count()) fail('photos-and-team', 'a Team section shows with no video')
+  if (await page.locator('#team').count()) fail('team', 'a Team section shows with no video')
   seedWithMedia({
     home: {
-      sections: [
-        sectionWith('photos', { photos: ['med_haldi01'] }),
-        sectionWith('team', { photos: ['med_team01'], video: 'med_video01' }),
-      ],
+      sections: [sectionWith('team', { photos: ['med_team01'], video: 'med_video01' })],
     },
   })
   try {
     await page.reload({ waitUntil: 'load' })
-    const photos = page.locator('#photos')
-    if (!(await photos.getByText('Haldi at home').count()))
-      fail('photos-and-team', 'the photo has no caption')
-    if (!(await photos.locator('img[alt="Haldi at home"]').count()))
-      fail('photos-and-team', 'the photo has no alt text')
+    // The sections the owner removed (15 Dec 2026) never come back, whatever the saved settings say.
+    for (const gone of ['includes', 'photos', 'demo', 'celebrations'])
+      if (await page.locator(`#${gone}`).count())
+        fail('team', `the removed section #${gone} is on the home page`)
+    if (await page.locator('[data-quote]').count())
+      fail('team', 'the removed big sentence is on the home page')
     const video = page.locator('#team video')
-    if (!(await video.count())) fail('photos-and-team', 'no video in the Team section')
+    if (!(await video.count())) fail('team', 'no video in the Team section')
     else {
       const v = await video.evaluate((el) => ({
         muted: el.muted,
@@ -858,10 +813,9 @@ check('photos-and-team', async () => {
         preload: el.preload,
         auto: el.autoplay,
       }))
-      if (!v.muted) fail('photos-and-team', 'the team video is not muted')
-      if (!v.poster?.includes('med_team01')) fail('photos-and-team', 'the team video has no poster')
-      if (v.preload !== 'none' || v.auto)
-        fail('photos-and-team', 'the team video loads before it is on screen')
+      if (!v.muted) fail('team', 'the team video is not muted')
+      if (!v.poster?.includes('med_team01')) fail('team', 'the team video has no poster')
+      if (v.preload !== 'none' || v.auto) fail('team', 'the team video loads before it is on screen')
     }
   } finally {
     seedPublished(null)
@@ -869,34 +823,7 @@ check('photos-and-team', async () => {
   }
 })
 
-check('try-it-live', async () => {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
-  await page.goto(BASE + '/', { waitUntil: 'load' })
-  const demo = page.locator('#demo')
-  const phone = demo.locator('.phone[role="img"]')
-  // It starts on the first design in the list: the newest, Rosé Swan (5 Dec 2026).
-  if ((await phone.getAttribute('aria-label').catch(() => null)) !== 'Rosé Swan design')
-    fail('try-it-live', 'the phone does not start on Rosé Swan')
-  await demo
-    .locator('label', { hasText: 'Simple' })
-    .click()
-    .catch(() => fail('try-it-live', 'no Simple to pick'))
-  if ((await phone.getAttribute('aria-label').catch(() => null)) !== 'Simple design')
-    fail('try-it-live', 'picking Simple does not change the phone')
-  const live = await demo
-    .getByRole('link', { name: 'Open the live demo' })
-    .getAttribute('href')
-    .catch(() => null)
-  if (live !== '/_demo/starter') fail('try-it-live', `"Open the live demo" goes to ${live}`)
-  const use = await demo
-    .getByRole('link', { name: 'Try it with your names' })
-    .getAttribute('href')
-    .catch(() => null)
-  if (!use?.endsWith('/make?design=starter')) fail('try-it-live', `"Try it with your names" goes to ${use}`)
-  await page.close()
-})
-
-// ---------------------------------------------------------------- reviews, couples, celebrations, promise (Task 8)
+// ---------------------------------------------------------------- reviews, couples, promise (Task 8)
 const couple = (id, permission, over = {}) => ({
   id,
   names: `Couple ${id}`,
@@ -946,7 +873,6 @@ check('stickers-where-allowed', async () => {
     home: {
       sections: [
         withStickers('hero', ['med_h1', 'med_h2']),
-        withStickers('celebrations', ['med_c1', 'med_c2']),
         withStickers('promise', ['med_p1', 'med_p2']),
         withStickers('faq', ['med_f1']),
       ],
@@ -963,7 +889,7 @@ check('stickers-where-allowed', async () => {
         }),
       )
       const where = [...new Set(homes)].sort()
-      if (where.join(',') !== 'celebrations,hero,promise')
+      if (where.join(',') !== 'hero,promise')
         fail('stickers-where-allowed', `stickers at ${width}px are in: ${where.join(', ') || 'nowhere'}`)
       const h2 = await page.locator('#promise h2').boundingBox()
       for (const box of await page
@@ -1080,8 +1006,21 @@ check('offer-bar', async () => {
   }
 })
 
+// The first-visit pop-up is "free to start" unless admin picks the offer one (owner, 6 Dec 2026).
+const OFFER_POPUP = {
+  popup: {
+    show: 'offer',
+    title: 'Make your wedding page, free',
+    words: '',
+    points: [],
+    button: 'Make my page, free',
+    picture: null,
+  },
+}
+
 check('offer-popup', async () => {
   seedOffers([testOffer()])
+  seedPublished(OFFER_POPUP)
   try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
     const page = await ctx.newPage()
@@ -1099,11 +1038,13 @@ check('offer-popup', async () => {
     await ctx.close()
   } finally {
     seedOffers(null)
+    seedPublished(null)
   }
 })
 
 check('offer-ended', async () => {
   seedOffers([testOffer({ startsAt: hoursFromNow(-48), endsAt: hoursFromNow(-1) })])
+  seedPublished(OFFER_POPUP)
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
     await page.goto(BASE + '/', { waitUntil: 'load' })
@@ -1125,6 +1066,7 @@ check('offer-ended', async () => {
     await page.close()
   } finally {
     seedOffers(null)
+    seedPublished(null)
   }
 })
 

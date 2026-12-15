@@ -2,6 +2,14 @@
 
 Updated 14 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
+**Five home page sections removed for good (owner, 15 Dec 2026).** "Everything your guests need, on one page"
+(`includes`), the big sentence "Made for families." (`quote`), "From haldi to reception" (`photos`), "Open any
+design, the way your guests will" (`demo`) and "Not a wedding? Every celebration is welcome." (`celebrations`) are
+gone from `SECTION_IDS`, the website, the admin Website editor and the checks. Saved settings that still name
+them resolve without them (`resolveSiteSettings`). Stickers now go only in the hero and the promise. The home
+page is: hero, strip, designs, how it works, numbers, design team, reviews, real couples, promise, plans,
+questions, text for search. Do not bring them back.
+
 **Admin, new look (owner, 15 Dec 2026; canvas page "Admin: new look (Dec 2026)").** Built for the shell and four
 screens; task #182:
 
