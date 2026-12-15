@@ -102,7 +102,7 @@ function state(c: Coupon, now: number): { label: string; tone: string } {
   return { label: 'Running', tone: 'live' }
 }
 
-/** "PLUS50 takes ₹2,000 off Plus yearly", one line for each thing the code is for. */
+/** "PLUS50 takes ₹199 off Plus yearly", one line for each thing the code is for. */
 function liveLines(d: Draft): string[] {
   const sent = body(d)
   if (!sent.code || (sent.pct === null && sent.offPaise === null)) return []
@@ -252,7 +252,6 @@ export default function Coupons() {
                 {ITEM[item].label}
               </label>
             ))}
-            <span className="hint">Monthly plans are always full price.</span>
           </fieldset>
           <div className="row">
             <TextField

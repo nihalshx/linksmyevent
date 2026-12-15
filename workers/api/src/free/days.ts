@@ -14,7 +14,7 @@ import { accountLink, freeEndingEmail, type SendEmail } from '../email'
 import type { Env } from '../env'
 
 /**
- * Free is open to guests for 30 days (owner, 3 Dec 2026; spec 2026-12-03, section 7). The count starts once
+ * Free is open to guests for 14 days (owner, 14 Dec 2026; it was 30. Spec 2026-12-03, section 7). The count starts once
  * for an account, the day its first page goes live while limits apply, and never starts again. The end date
  * is copied into each live page's snapshot (`freeUntil`), so the page server pauses the page with no database.
  * Nothing is deleted: the couple and their helpers still open and change the page.
@@ -22,7 +22,7 @@ import type { Env } from '../env'
 
 type Workspace = { planId: string; freeStartedAt: string | null; paidUntil?: string | null }
 
-/** What the account shows about the 30 days, or null when they do not apply (a paid plan, or limits off). */
+/** What the account shows about the 14 days, or null when they do not apply (a paid plan, or limits off). */
 export function freeView(workspace: Workspace | undefined, limitsOff: boolean, now = new Date()) {
   if (
     !workspace ||

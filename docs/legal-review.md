@@ -68,7 +68,7 @@ Indian internet and data law should still read the pages before live payments ar
 
 Corrected earlier the same day (the pages said something the product doesn't do): face pictures are shown to
 guests in a Pro album (the numbers never are); account deletion deletes replies; Sentry, visit counts,
-contact messages, songs, the page password cookie, old links, Free's 30 days and the album's 90 days are now
+contact messages, songs, the page password cookie, old links, Free's 14 days (30 until 14 Dec 2026) and the album's 90 days are now
 on the pages.
 
 ## Only the owner can give these

@@ -227,7 +227,6 @@ export const site = {
     perYear: 'a year',
     /** Under Free's ₹0: the account is free, and the page is open to guests for FREE_OPEN_DAYS. */
     forever: 'to start',
-    aboutAMonth: 'About {price} a month',
     plans: [
       {
         id: 'free',

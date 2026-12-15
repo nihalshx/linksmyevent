@@ -199,14 +199,14 @@ members and invites), the person's support messages, invites to their email, pen
 (with sessions, sign-in accounts, memberships on other pages, feedback and downloads). Photos they added to
 someone else's page stay there without their name. The staff audit log keeps its ids; backups age out in 30 days.
 
-### Photo spots, Free's 30 days, Built for you (built 3 Dec 2026)
+### Photo spots, Free's 14 days, Built for you (built 3 Dec 2026)
 **Photos follow the design.** A design's manifest says how many photos it shows: `photoSpots: { cover, story,
 gallery }` (`PhotoSpotsSchema` in `packages/content/src/photo-spots.ts`; without it, a cover, a story photo and 4
 gallery photos). The content keeps every photo; `photosByUse` says which the design shows and which are kept, and
 the renderer draws only those that fit. The API refuses a photo past the last spot ("Your design, {name}, has room
 for {n} photos. Remove one to add another."). This limit has no plan and no switch: it always applies.
 
-**Free is open to guests for 30 days.** `workspaces` gains `free_started_at` (set once, the first time a page of
+**Free is open to guests for 14 days** (`FREE_OPEN_DAYS`; owner, 14 Dec 2026, it was 30). `workspaces` gains `free_started_at` (set once, the first time a page of
 the account is live while limits apply) and `free_reminded` (0, 5 or 1: the last reminder sent). The published
 snapshot in KV carries `freeUntil`; after it the page server shows the paused page (not cached, not indexed) and
 closes photos, the album, the calendar file, replies and wishes. The daily job (`syncFreePages`, with the reply
@@ -275,10 +275,10 @@ view carries `limits` (functions, password page) so the account can show a lock;
 
 | Limit | Free | Plus | Pro |
 | --- | --- | --- | --- |
-| Live events | 1 | 3 | 10 |
+| Live events | 1 | 1 | 10 |
 | Functions per event | 2 | unlimited | unlimited |
 | RSVP replies per event | 50 | unlimited | unlimited |
-| Open to guests | 30 days from first going live | always | always |
+| Open to guests | 14 days from first going live | always | always |
 | Photos on the page | as many as the design has room for | the same | the same (the Pro album adds 10 GB and 5,000 photos) |
 | Premium templates | no | yes | yes |
 | Custom domain | no | yes | yes |

@@ -23,6 +23,7 @@ describe('site content', () => {
 
   it('sells by the year only, and says how long Free is open (owner, 14 Dec 2026)', () => {
     expect(JSON.stringify(site.pricing).toLowerCase()).not.toContain('monthly')
+    expect(JSON.stringify(site.pricing).toLowerCase()).not.toContain('a month')
     expect(site.pricing.plans[0].items).toContain('Open to guests for 14 days')
     expect(site.pricing.forever).toBe('to start')
   })

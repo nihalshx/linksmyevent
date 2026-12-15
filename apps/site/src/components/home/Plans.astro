@@ -85,11 +85,6 @@ const signup = (id: string) =>
             <span class="per">{free ? p.forever : p.perYear}</span>
           </p>
           {off > 0 && <p class="save-line offer-only">Save {formatPrice(plan.yearlyPaise - offerPaise)}</p>}
-          <p class="about">
-            {free
-              ? ''
-              : p.aboutAMonth.replace('{price}', formatPrice((off > 0 ? offerPaise : plan.yearlyPaise) / 12))}
-          </p>
           <a class:list={['btn', 'cta', `cta-${plan.id}`]} href={signup(plan.id)}>
             {plan.cta}
           </a>
@@ -283,12 +278,6 @@ const signup = (id: string) =>
   }
   .per {
     font-size: var(--fs-sm);
-    color: var(--muted);
-  }
-  .about {
-    min-height: 20px;
-    margin-top: 6px;
-    font-size: var(--fs-xs);
     color: var(--muted);
   }
   .cta {

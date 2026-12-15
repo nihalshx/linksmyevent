@@ -243,7 +243,7 @@ export function replyEmail(
 }
 
 /** "Download all photos" (build roadmap Part 8): the ZIP is ready on the Photos screen. */
-/** Free is open to guests for 30 days (Part 8d): sent 5 days and 1 day before the page pauses. No names. */
+/** Free is open to guests for 14 days (Part 8d): sent 5 days and 1 day before the page pauses. No names. */
 export function freeEndingEmail(
   to: string,
   daysLeft: number,

@@ -1,3 +1,5 @@
+// NOT NEEDED NOW: plans are sold by the year only (owner, 14 Dec 2026), and the monthly plan ids stay empty.
+// Kept for the day monthly plans come back.
 // Makes the two monthly plans (Plus and Pro) in one Razorpay account and prints their ids
 // (plan 2026-12-03-payments, Task 6). Run once per environment, by a person, with that account's keys:
 //

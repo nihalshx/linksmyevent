@@ -2,14 +2,14 @@ import type { Offer } from '@linksmyevent/content'
 import { describe, expect, it } from 'vitest'
 import { offerTiles } from './offer'
 
-// The pop-up shows the yearly offer as a price a month (owner, 6 Dec 2026): it reads smaller, and the line
-// under it says what is really paid, once a year. Months round up, so the pop-up never promises less.
+// Plans are sold by the year only (owner, 14 Dec 2026), so the pop-up shows the year's price: no price a
+// month, which read like a monthly charge.
 describe('the offer pop-up prices', () => {
   const offer = { plusPct: 20, proPct: 25 } as Offer
-  it('shows the yearly offer price by the month, with the yearly amount said plainly', () => {
+  it('shows the price for the year, before and with the offer', () => {
     expect(offerTiles(offer)).toEqual([
-      { id: 'plus', name: 'Plus', was: '₹34', now: '₹27', save: '₹80', yearly: '₹319 paid once a year' },
-      { id: 'pro', name: 'Pro', was: '₹417', now: '₹313', save: '₹1,250', yearly: '₹3,750 paid once a year' },
+      { id: 'plus', name: 'Plus', was: '₹399', now: '₹319', save: '₹80' },
+      { id: 'pro', name: 'Pro', was: '₹5,000', now: '₹3,750', save: '₹1,250' },
     ])
   })
 

@@ -22,6 +22,7 @@ Start only when phase 1's "Phase done when" list is complete.
 - **Check:** test-mode payment activates Plus; replaying the webhook doesn't double-activate; invoice numbers never repeat.
 
 ### 2.3 Monthly plans with auto-renew (Razorpay Subscriptions)
+- **Not sold (owner, 14 Dec 2026):** paid plans are for one year, paid once. The code stays, switched off (the two monthly plan ids are empty).
 - Add after 2.2 is stable. Handle `subscription.activated`, `subscription.charged`, `subscription.halted`, `subscription.cancelled`. 7-day grace period on failed payments.
 - 7-day free trial of Plus (Razorpay's checkout collects the mandate; we never see card or UPI details).
 - **Check:** test-mode renewal, failure, grace, cancel all behave correctly.

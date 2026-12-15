@@ -266,7 +266,7 @@ async function restorePages(env: Env, db: DB, workspaceId: string, plan: PaidPla
   }
 }
 
-/** Every live page of the account carries its plan as it is now, and no Free end date unless Free's 30 days apply. */
+/** Every live page of the account carries its plan as it is now, and no Free end date unless Free's 14 days apply. */
 export async function refreshLivePages(env: Env, db: DB, workspaceId: string) {
   const workspace = await getWorkspace(db, workspaceId)
   const plan: PublishedSnapshot['plan'] = isPlanId(workspace?.planId) ? workspace.planId : 'free'

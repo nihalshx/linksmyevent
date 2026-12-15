@@ -8,12 +8,9 @@ export const offerEndIso = (o: Offer) => new Date(offerEnd(o)).toISOString()
 
 const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN')}`
 
-/** A year's price as a month's, rounded up to the rupee so the pop-up never promises less than is paid. */
-const aMonth = (yearlyPaise: number) => rupees(Math.ceil(yearlyPaise / 1200) * 100)
-
 /**
- * Plus and Pro, yearly, with the offer applied, shown by the month (owner, 6 Dec 2026): the small number is
- * what people compare. `yearly` says what is really paid, and when, right under it.
+ * Plus and Pro with the offer applied, as the price for the year. Plans are sold by the year only (owner,
+ * 14 Dec 2026), so no price a month is shown: it read like a monthly charge.
  */
 export function offerTiles(o: Offer, proClosed = false) {
   return (['plus', 'pro'] as const).flatMap((id) => {
@@ -27,10 +24,9 @@ export function offerTiles(o: Offer, proClosed = false) {
       {
         id,
         name: plan.name,
-        was: aMonth(plan.yearlyPaise),
-        now: aMonth(now),
+        was: rupees(plan.yearlyPaise),
+        now: rupees(now),
         save: rupees(plan.yearlyPaise - now),
-        yearly: `${rupees(now)} paid once a year`,
       },
     ]
   })

@@ -45,7 +45,7 @@ export interface EventView {
   designName: string
   photoSpots: PhotoSpots
   /**
-   * Free is open to guests for 30 days (Part 8d): when that ends, the days left, and whether guests now see
+   * Free is open to guests for 14 days (Part 8d): when that ends, the days left, and whether guests now see
    * "paused". Null on a paid plan, before the first publish, and while limits are off.
    */
   free: { until: string; daysLeft: number; paused: boolean } | null

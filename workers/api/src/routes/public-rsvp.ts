@@ -76,7 +76,7 @@ export function registerPublicRsvp(app: Hono<AppEnv>, verify: VerifyTurnstile, s
     const snapshot = await c.env.KV.get<PublishedSnapshot>(kvKeys.published(eventId), 'json')
     if (!snapshot || snapshot.status !== 'live')
       return apiError(c, 404, 'not_found', 'This page is not taking replies.')
-    // A Free page after its 30 days is paused for guests (Part 8d).
+    // A Free page after its 14 days is paused for guests (Part 8d).
     if (isPaused(snapshot)) return apiError(c, 403, 'paused', 'This invitation is paused.')
     // A page with a password takes replies only through the page itself, which has checked the password.
     if (snapshot.passwordHash && !fromPageServer(c))

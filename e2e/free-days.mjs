@@ -1,8 +1,8 @@
 /**
- * Free is open to guests for 30 days (plan 2026-12-03-photo-spots-free-built, Task 3; boards FreeEnding and
+ * Free is open to guests for 14 days (owner, 14 Dec 2026; it was 30. Plan 2026-12-03-photo-spots-free-built, Task 3; boards FreeEnding and
  * GuestPaused), with the local stack:
  *   pnpm e2e:free-days   (node e2e/with-stack.mjs node e2e/free-days.mjs)
- * With limits on, Home says how many days are left; after day 30 guests see "paused" and the couple still
+ * With limits on, Home says how many days are left; after day 14 guests see "paused" and the couple still
  * opens their page. The switch that turns limits off is put back at the end.
  */
 import { execFileSync } from 'node:child_process'
@@ -76,13 +76,13 @@ try {
   const pageUrl = await couple.locator('.link-url').getAttribute('href')
   await couple.goto(`${APP}/`)
   await card.waitFor({ timeout: 15_000 })
-  if (!(await card.innerText()).includes('Open to guests for 30 more days'))
-    fail('Home does not say 30 more days')
-  await shot(couple, 'free-30')
-  step('a live page on Free: Home says it is open for 30 more days')
+  if (!(await card.innerText()).includes('Open to guests for 14 more days'))
+    fail('Home does not say 14 more days')
+  await shot(couple, 'free-14')
+  step('a live page on Free: Home says it is open for 14 more days')
 
   // ---- 5 days before ----
-  startedDaysAgo(25.5)
+  startedDaysAgo(9.5)
   await couple.reload()
   await card.getByText('Open to guests for 5 more days').waitFor({ timeout: 15_000 })
   await card.getByRole('button', { name: 'What guests will see' }).click()
@@ -104,8 +104,8 @@ try {
   await desk.close()
   step('5 days before: the card warns, shows what guests will see, and offers Plus')
 
-  // ---- after day 30 ----
-  startedDaysAgo(31)
+  // ---- after day 14 ----
+  startedDaysAgo(15)
   const events = await api('GET', '/v1/events')
   const id = events.body?.events?.[0]?.id
   if (!id) fail('could not find the page')
@@ -125,7 +125,7 @@ try {
   await shot(couple, 'free-paused')
   await couple.goto(`${APP}/page`)
   await couple.waitForSelector('.section-row')
-  step('day 31: guests see "paused"; the couple still opens and changes the page')
+  step('day 15: guests see "paused"; the couple still opens and changes the page')
 
   // ---- limits off again: the page opens ----
   limits(false)

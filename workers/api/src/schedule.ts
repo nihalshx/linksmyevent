@@ -8,7 +8,7 @@ export type Job = 'domains' | 'summary' | 'billing' | 'backup'
 
 /** The daily jobs and the 10-minute slot (UTC) each runs in. */
 const DAILY: { job: Job; hour: number; minute: number }[] = [
-  // 8 pm in India: the summary of replies, and Free's 30 days.
+  // 8 pm in India: the summary of replies, and Free's 14 days.
   { job: 'summary', hour: 14, minute: 30 },
   // 8:30 pm in India: plans that end soon or have ended, payments we were never told about, old albums.
   { job: 'billing', hour: 15, minute: 0 },
