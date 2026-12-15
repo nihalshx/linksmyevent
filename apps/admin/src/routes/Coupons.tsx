@@ -10,7 +10,8 @@ import { Empty, errorMessage, ErrorState, Loading, TextField, useToast } from '@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useOutletContext } from 'react-router'
-import { Locked, Pill } from '../components/bits'
+import { Locked, Pill, Sum } from '../components/bits'
+import { couponSummary } from '../lib/summaries'
 import { Confirm } from '../components/Confirm'
 import { api } from '../lib/api'
 import type { Me } from '../lib/types'
@@ -181,6 +182,17 @@ export default function Coupons() {
           </button>
         )}
       </header>
+      {data && (
+        <section className="sum-row" aria-label="Codes at a glance">
+          <Sum label="Codes that work today" value={String(couponSummary(data.coupons).live)} tone="money" />
+          <Sum
+            label="Times used"
+            value={couponSummary(data.coupons).uses.toLocaleString('en-IN')}
+            sub="All codes, so far"
+          />
+          <Sum label="Used up" value={String(couponSummary(data.coupons).usedUp)} sub="No uses left" />
+        </section>
+      )}
 
       {draft && (
         <form className="card stack coupon-form" onSubmit={save} noValidate>

@@ -78,6 +78,25 @@ try {
   await shot(staff, 'admin-look-designs')
   step('Designs: the summary and how many live pages use each design')
 
+  // Every other list screen starts with a summary too.
+  for (const [path, label] of [
+    ['/reports', 'Reports at a glance'],
+    ['/support', 'Messages at a glance'],
+    ['/builds', 'Requests at a glance'],
+    ['/pages', 'Pages at a glance'],
+    ['/offers', 'Offers at a glance'],
+    ['/coupons', 'Codes at a glance'],
+    ['/blog', 'Articles at a glance'],
+    ['/media', 'Files at a glance'],
+    ['/team', 'Team at a glance'],
+  ]) {
+    await staff.goto(`${ADMIN}${path}`)
+    await staff.getByRole('region', { name: label }).waitFor()
+    await noSideScroll(staff, path)
+    await shot(staff, `admin-look${path.replace('/', '-')}`)
+  }
+  step('Reports, Support, Built for you, Pages, Offers, Coupons, Blog, Media and Team start with a summary')
+
   // On a phone: the same screens, one column, no sideways scroll.
   await staff.setViewportSize({ width: 390, height: 844 })
   for (const [path, name] of [
@@ -85,6 +104,9 @@ try {
     ['/people', 'people'],
     ['/payments', 'payments'],
     ['/designs', 'designs'],
+    ['/pages', 'pages'],
+    ['/offers', 'offers'],
+    ['/team', 'team'],
   ]) {
     await staff.goto(`${ADMIN}${path}`)
     await staff.getByRole('search').waitFor()
@@ -92,7 +114,7 @@ try {
     await noSideScroll(staff, `${name} on a phone`)
     await shot(staff, `admin-look-${name}-phone`)
   }
-  step('on a phone: no sideways scroll on the four screens')
+  step('on a phone: no sideways scroll on these screens')
 } catch (e) {
   fail(e.message.split('\n')[0])
 } finally {

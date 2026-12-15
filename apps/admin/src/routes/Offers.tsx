@@ -2,6 +2,8 @@ import { PLAN_PRICES, offerPricePaise, type Offer } from '@linksmyevent/content'
 import { ErrorState, Loading, TextArea, TextField, useToast } from '@linksmyevent/ui'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Sum } from '../components/bits'
+import { offerSummary } from '../lib/summaries'
 import { Confirm } from '../components/Confirm'
 import { api, ApiError } from '../lib/api'
 import { useOffers, useSiteMedia } from '../lib/website'
@@ -83,6 +85,7 @@ export default function Offers() {
           New offer
         </button>
       </header>
+      <OfferSums offers={offers.data} />
 
       <div className="site-editor">
         <section className="panel stack-sm" aria-labelledby="offers-h">
@@ -302,5 +305,26 @@ export default function Offers() {
         <p>The top bar, the pop-up and the plans stop showing it within a minute.</p>
       </Confirm>
     </div>
+  )
+}
+
+/** The summary on top: the offer running now, the ones to come and the ones that are over. */
+function OfferSums({ offers }: { offers: Offer[] }) {
+  const sum = offerSummary(offers)
+  return (
+    <section className="sum-row" aria-label="Offers at a glance">
+      <Sum
+        label="Running now"
+        value={sum.live ?? 'None'}
+        sub={
+          sum.liveEnds
+            ? `Ends ${new Date(sum.liveEnds).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' })}`
+            : 'Plans are at full price'
+        }
+        tone={sum.live ? 'money' : undefined}
+      />
+      <Sum label="Still to start" value={String(sum.coming)} />
+      <Sum label="Over" value={String(sum.over)} />
+    </section>
   )
 }

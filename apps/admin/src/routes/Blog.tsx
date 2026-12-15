@@ -10,7 +10,8 @@ import { Empty, ErrorState, Loading, TextArea, TextField, useToast } from '@link
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { useOutletContext } from 'react-router'
-import { Locked, Pill } from '../components/bits'
+import { Locked, Pill, Sum } from '../components/bits'
+import { articleSummary } from '../lib/summaries'
 import { Confirm } from '../components/Confirm'
 import { api, ApiError, SITE_HOST } from '../lib/api'
 import type { Me } from '../lib/types'
@@ -161,6 +162,12 @@ export default function Blog() {
           New article
         </button>
       </header>
+      {list.data && (
+        <section className="sum-row" aria-label="Articles at a glance">
+          <Sum label="On the website" value={String(articleSummary(list.data).published)} tone="money" />
+          <Sum label="Drafts" value={String(articleSummary(list.data).drafts)} sub="Not published yet" />
+        </section>
+      )}
 
       <div className="blog-admin">
         <section className="panel" aria-label="Articles">

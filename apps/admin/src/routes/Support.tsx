@@ -2,7 +2,7 @@ import { Empty, ErrorState, Loading, TextArea, useToast } from '@linksmyevent/ui
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
-import { Ago, Locked, Pill } from '../components/bits'
+import { Ago, Locked, Pill, Sum } from '../components/bits'
 import { api, ApiError, SITE_HOST } from '../lib/api'
 import type { Me } from '../lib/types'
 
@@ -128,6 +128,18 @@ export default function Support() {
           <p className="muted">Messages from the Help form on the website and in accounts.</p>
         </div>
       </header>
+      {list.data && (
+        <section className="sum-row" aria-label="Messages at a glance">
+          <Sum
+            label="Waiting for us"
+            value={String(list.data.counts.open)}
+            sub={list.data.counts.open ? 'Answer the oldest first' : 'Nothing waits'}
+            tone={list.data.counts.open ? 'warn' : undefined}
+          />
+          <Sum label="Waiting for the couple" value={String(list.data.counts.waiting)} sub="We answered" />
+          <Sum label="Done" value={list.data.counts.done.toLocaleString('en-IN')} />
+        </section>
+      )}
       <div className="tabs" role="tablist" aria-label="Messages">
         {TABS.map(([id, label]) => (
           <button

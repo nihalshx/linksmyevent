@@ -2,13 +2,14 @@
 
 Updated 14 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
-**Five home page sections removed for good (owner, 15 Dec 2026).** "Everything your guests need, on one page"
+**Six home page sections removed for good (owner, 15 Dec 2026).** "Everything your guests need, on one page"
 (`includes`), the big sentence "Made for families." (`quote`), "From haldi to reception" (`photos`), "Open any
-design, the way your guests will" (`demo`) and "Not a wedding? Every celebration is welcome." (`celebrations`) are
-gone from `SECTION_IDS`, the website, the admin Website editor and the checks. Saved settings that still name
-them resolve without them (`resolveSiteSettings`). Stickers now go only in the hero and the promise. The home
-page is: hero, strip, designs, how it works, numbers, design team, reviews, real couples, promise, plans,
-questions, text for search. Do not bring them back.
+design, the way your guests will" (`demo`), "Not a wedding? Every celebration is welcome." (`celebrations`) and
+"Our promise: Free to start. Cancel any time." (`promise`) are gone from `SECTION_IDS`, the website, the admin
+Website editor and the checks. Saved settings that still name them resolve without them
+(`resolveSiteSettings`). Stickers now go only around the hero phone. The home page is: hero, strip, designs,
+how it works, numbers, design team, reviews, real couples, plans, questions, text for search. Do not bring
+them back.
 
 **Admin, new look (owner, 15 Dec 2026; canvas page "Admin: new look (Dec 2026)").** Built for the shell and four
 screens; task #182:
@@ -22,8 +23,10 @@ screens; task #182:
 - Designs, Payments and People start with a summary row. Designs shows how many live pages use each design
   (`livePages`), Payments has `GET /v1/admin/payments/summary`, People shows each person's plan and filters by it
   (`/v1/admin/users?plan=`).
-- Not built: face searches and emails sent today (nothing records them yet), and the other screens (Reports,
-  Support, Offers, Coupons, Website, Blog, Team) keep their layout inside the new shell.
+- Reports, Support, Built for you, Pages, Offers, Coupons, Blog, Photos and videos, and Team start with a summary
+  too (`apps/admin/src/lib/summaries.ts`; Pages reads `pages` from the overview). Domains and Notes from couples
+  already had one. Website (the editor) and the audit log keep their layout.
+- Not built: face searches and emails sent today (nothing records them yet).
 - Check: `pnpm e2e:admin-look`.
 
 **Plans changed (owner, 14 Dec 2026).** On `main` and on staging:

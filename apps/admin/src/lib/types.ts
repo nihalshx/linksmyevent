@@ -67,6 +67,8 @@ export interface OverviewExtras {
   funnel: { joined: number; madePage: number; wentLive: number; paid: number }
   /** What the Pro album stores for everyone: our biggest bill. */
   album: { photos: number; bytes: number }
+  /** Pages by where they stand. */
+  pages: Record<EventStatus, number>
   /** The switch "Pro plan closed" (Team and switches). */
   proClosed: boolean
 }

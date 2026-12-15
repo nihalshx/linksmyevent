@@ -1,7 +1,9 @@
 import { Empty, ErrorState, Icon, Loading } from '@linksmyevent/ui'
 import { useState } from 'react'
 import { useOutletContext, useSearchParams } from 'react-router'
-import { Ago, EventPill, Locked, Pill, useOpenParam } from '../components/bits'
+import { Ago, EventPill, Locked, Pill, Sum, useOpenParam } from '../components/bits'
+import { waitedWords } from '../lib/overview'
+import { reportSummary } from '../lib/summaries'
 import { Confirm } from '../components/Confirm'
 import { TakeDownConfirm } from '../components/TakeDown'
 import { useAction, useReports } from '../lib/queries'
@@ -35,6 +37,26 @@ export default function Reports() {
           </p>
         </div>
       </header>
+      {status === 'open' && data && (
+        <section className="sum-row" aria-label="Reports at a glance">
+          <Sum
+            label="Waiting for you"
+            value={String(reportSummary(data.reports).total)}
+            sub={waitedWords(data.reports.map((r) => r.createdAt).sort()[0] ?? null) || 'Nothing waits'}
+            tone={data.reports.length ? 'warn' : undefined}
+          />
+          <Sum
+            label="From guests"
+            value={String(reportSummary(data.reports).guests)}
+            sub="“Report this page”"
+          />
+          <Sum
+            label="From our own check"
+            value={String(reportSummary(data.reports).auto)}
+            sub="Scam words at publish"
+          />
+        </section>
+      )}
       <div className="tabs" role="tablist" aria-label="Reports">
         {TABS.map(([s, label]) => (
           <button

@@ -2533,3 +2533,8 @@ label.check-row {
   border-radius: 999px;
   background: var(--primary);
 }
+/* A name as a summary's value (an offer, a design) wraps; it never widens the row. */
+.sum-row .stat-value {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

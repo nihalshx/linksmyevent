@@ -25,7 +25,6 @@ const WORDS: Record<SectionId, Record<string, string>> = {
     sub: 'From the first message to the last function, the link does the asking, the directions and the counting.',
   },
   couples: { title: 'Real couples, real pages', sub: 'Shared with their permission' },
-  promise: { title: 'Free to start. Cancel any time.', sub: 'Your page stays as a memory.' },
   pricing: {
     title: 'Start free. Upgrade when you need more.',
     sub: 'Every plan includes the invitation, functions, maps, countdown and replies. No card needed to start.',
@@ -46,14 +45,13 @@ const ORDER: SectionId[] = [
   'team',
   'reviews',
   'couples',
-  'promise',
   'pricing',
   'faq',
   'seo',
 ]
 
-/** Sections that start hidden; staff can show them in admin (owner, 4 Dec 2026: not on the home page). */
-const HIDDEN: SectionId[] = ['promise']
+/** Sections that start hidden; none since the promise was removed (owner, 15 Dec 2026). */
+const HIDDEN: SectionId[] = []
 
 export function defaultSiteSettings(): SiteSettings {
   return {

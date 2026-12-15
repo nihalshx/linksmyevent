@@ -799,7 +799,7 @@ check('team', async () => {
   try {
     await page.reload({ waitUntil: 'load' })
     // The sections the owner removed (15 Dec 2026) never come back, whatever the saved settings say.
-    for (const gone of ['includes', 'photos', 'demo', 'celebrations'])
+    for (const gone of ['includes', 'photos', 'demo', 'celebrations', 'promise'])
       if (await page.locator(`#${gone}`).count())
         fail('team', `the removed section #${gone} is on the home page`)
     if (await page.locator('[data-quote]').count())
@@ -823,7 +823,7 @@ check('team', async () => {
   }
 })
 
-// ---------------------------------------------------------------- reviews, couples, promise (Task 8)
+// ---------------------------------------------------------------- reviews, couples (Task 8)
 const couple = (id, permission, over = {}) => ({
   id,
   names: `Couple ${id}`,
@@ -871,11 +871,7 @@ check('stickers-where-allowed', async () => {
   const withStickers = (id, stickers) => ({ id, shown: true, words: {}, photos: [], video: null, stickers })
   seedPublished({
     home: {
-      sections: [
-        withStickers('hero', ['med_h1', 'med_h2']),
-        withStickers('promise', ['med_p1', 'med_p2']),
-        withStickers('faq', ['med_f1']),
-      ],
+      sections: [withStickers('hero', ['med_h1', 'med_h2']), withStickers('faq', ['med_f1'])],
     },
   })
   try {
@@ -889,14 +885,8 @@ check('stickers-where-allowed', async () => {
         }),
       )
       const where = [...new Set(homes)].sort()
-      if (where.join(',') !== 'hero,promise')
+      if (where.join(',') !== 'hero')
         fail('stickers-where-allowed', `stickers at ${width}px are in: ${where.join(', ') || 'nowhere'}`)
-      const h2 = await page.locator('#promise h2').boundingBox()
-      for (const box of await page
-        .locator('#promise [data-sticker]:visible')
-        .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON())))
-        if (h2 && overlaps(box, h2))
-          fail('stickers-where-allowed', `a promise sticker covers the words at ${width}px`)
       await page.close()
     }
   } finally {

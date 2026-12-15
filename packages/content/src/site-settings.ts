@@ -9,7 +9,7 @@ import { defaultSiteSettings } from './site-defaults'
 
 /**
  * Home page sections, in their designed order (canvas boards SaasHome2 and SaasHome2Mobile). The owner took
- * five off for good on 15 Dec 2026: includes, quote, photos, demo and celebrations. Saved settings that still
+ * six off for good on 15 Dec 2026: includes, quote, photos, demo, celebrations and promise. Saved settings that still
  * name them resolve without them.
  */
 export const SECTION_IDS = [
@@ -21,15 +21,14 @@ export const SECTION_IDS = [
   'team',
   'reviews',
   'couples',
-  'promise',
   'pricing',
   'faq',
   'seo',
 ] as const
 export type SectionId = (typeof SECTION_IDS)[number]
 
-/** Stickers only around the hero phone and in the promise (owner, 30 Nov 2026). */
-export const STICKER_SECTIONS: readonly SectionId[] = ['hero', 'promise']
+/** Stickers only around the hero phone (owner, 30 Nov 2026; the promise had them until it was removed). */
+export const STICKER_SECTIONS: readonly SectionId[] = ['hero']
 
 /** The words each section has. */
 export const SECTION_WORDS: Record<SectionId, readonly string[]> = Object.fromEntries(
@@ -74,7 +73,7 @@ const SectionSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['stickers'],
-        message: 'Stickers go only in the hero and the promise.',
+        message: 'Stickers go only in the hero.',
       })
     }
   })

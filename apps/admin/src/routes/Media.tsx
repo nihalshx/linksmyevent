@@ -11,6 +11,8 @@ import {
 } from '@linksmyevent/ui'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type ChangeEvent } from 'react'
+import { Sum } from '../components/bits'
+import { mediaSummary } from '../lib/summaries'
 import { Confirm } from '../components/Confirm'
 import { api, ApiError } from '../lib/api'
 import { mediaUrl, SECTION_NAMES, useSiteMedia, type SiteMedia } from '../lib/website'
@@ -156,6 +158,12 @@ export default function Media() {
           </p>
         </div>
       </header>
+      <section className="sum-row" aria-label="Files at a glance">
+        <Sum label="Photos" value={String(mediaSummary(all).photo)} />
+        <Sum label="Videos" value={String(mediaSummary(all).video)} />
+        <Sum label="Stickers" value={String(mediaSummary(all).sticker)} />
+        <Sum label="Songs" value={String(mediaSummary(all).song)} sub="For couples’ pages" />
+      </section>
 
       <div className="tabs" role="tablist" aria-label="Kinds">
         {TABS.map(([k, label]) => (

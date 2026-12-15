@@ -100,10 +100,10 @@ describe('website settings (build roadmap Part 2)', () => {
     expect(r.home.sections.find((s) => s.id === 'faq')!.stickers).toEqual([])
   })
 
-  // The owner took five sections off the home page for good (15 Dec 2026): what the page includes, the big
-  // sentence, the function photos, the live demo and "Not a wedding?".
-  it('has no place for the five sections the owner removed, and drops them from saved settings', () => {
-    for (const gone of ['includes', 'quote', 'photos', 'demo', 'celebrations'])
+  // The owner took six sections off the home page for good (15 Dec 2026): what the page includes, the big
+  // sentence, the function photos, the live demo, "Not a wedding?" and the promise.
+  it('has no place for the six sections the owner removed, and drops them from saved settings', () => {
+    for (const gone of ['includes', 'quote', 'photos', 'demo', 'celebrations', 'promise'])
       expect(SECTION_IDS as readonly string[]).not.toContain(gone)
     expect([...SECTION_IDS]).toEqual([
       'hero',
@@ -114,7 +114,6 @@ describe('website settings (build roadmap Part 2)', () => {
       'team',
       'reviews',
       'couples',
-      'promise',
       'pricing',
       'faq',
       'seo',
@@ -133,7 +132,7 @@ describe('website settings (build roadmap Part 2)', () => {
     expect(SiteSettingsSchema.safeParse(r).success).toBe(true)
   })
 
-  it('refuses stickers outside the hero and the promise when saving', () => {
+  it('refuses stickers outside the hero when saving', () => {
     const d = defaultSiteSettings()
     d.home.sections.find((s) => s.id === 'faq')!.stickers = ['med_rose']
     expect(SiteSettingsSchema.safeParse(d).success).toBe(false)

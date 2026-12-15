@@ -2,7 +2,8 @@ import { Empty, ErrorState, Loading, Sheet, useToast } from '@linksmyevent/ui'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useState, type FormEvent } from 'react'
 import { useOutletContext } from 'react-router'
-import { Avatar, Pill } from '../components/bits'
+import { Avatar, Pill, Sum } from '../components/bits'
+import { teamSummary } from '../lib/summaries'
 import { Confirm } from '../components/Confirm'
 import { ADMIN_HOST, api } from '../lib/api'
 import type { Me, Role } from '../lib/types'
@@ -64,6 +65,7 @@ export default function Team() {
           <p className="muted">Who is on the Linksmyevent team, and the switches that change the product.</p>
         </div>
       </header>
+      <TeamSums me={me} />
       {me.can['staff.manage'] && <People />}
       {me.can['flags.manage'] && <Switches />}
     </div>
@@ -363,6 +365,36 @@ function Switches() {
         <p>{shown?.description}</p>
         <p>This changes the product for everyone, straight away. It goes in the audit log with your name.</p>
       </Confirm>
+    </section>
+  )
+}
+
+/** The summary on top: the team, who still has no 2-step login, and the switches that are on. */
+function TeamSums({ me }: { me: Me }) {
+  const team = useQuery({
+    queryKey: ['admin', 'staff'],
+    queryFn: () => api<{ staff: StaffMember[] }>('/v1/admin/staff'),
+    enabled: me.can['staff.manage'],
+  })
+  const flags = useQuery({
+    queryKey: ['admin', 'flags'],
+    queryFn: () => api<{ flags: Switch[] }>('/v1/admin/flags'),
+    enabled: me.can['flags.manage'],
+  })
+  if (!team.data && !flags.data) return null
+  const sum = teamSummary(team.data?.staff ?? [], flags.data?.flags ?? [])
+  return (
+    <section className="sum-row" aria-label="Team at a glance">
+      {team.data && <Sum label="People on the team" value={String(sum.people)} />}
+      {team.data && (
+        <Sum
+          label="No 2-step login yet"
+          value={String(sum.noTwoStep)}
+          sub={sum.noTwoStep ? 'They set it up at their first sign-in' : 'Everyone has it'}
+          tone={sum.noTwoStep ? 'warn' : undefined}
+        />
+      )}
+      {flags.data && <Sum label="Switches on" value={`${sum.switchesOn} of ${sum.switches}`} />}
     </section>
   )
 }

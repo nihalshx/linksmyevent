@@ -77,7 +77,7 @@ settings (golden rule 10); layout, CSS and motion stay in code.
 | What your page includes | Removed for good (owner, 15 Dec 2026). | Removed |
 | Numbers | Real only: designs listed, couples (admin), rating (verified reviews). Hidden when only the designs number would show. | Built |
 | Team (the quote, the photos and Try it live were removed for good; owner, 15 Dec 2026) | Team: admin's video, muted, plays only on screen, pause button, never by itself with reduced motion. | Built |
-| Reviews, real couples, promise (celebrations was removed for good; owner, 15 Dec 2026) | Verified reviews only; couples only with written permission and three or more; stickers only in the hero and the promise (fixed slots, never over words). | Built |
+| Reviews, real couples (celebrations and the promise were removed for good; owner, 15 Dec 2026) | Verified reviews only; couples only with written permission and three or more; stickers only around the hero phone (fixed slots, never over words). | Built |
 | Occasion and city pages (WebOccasion, WebCity) | Breadcrumb, promise, a real design in a phone, features (occasion) or the city's timeline and tips, the real designs, three steps, questions, one last button. Built ahead of time, no scripts. | Built (Part 7) |
 | Website or printed cards (WebCompare) | The honest table, the advice and the QR card. | Built (Part 7) |
 | Ideas (WebBlog, WebArticle) | Topic chips, article cards; an article with its date, read time, cover, a "Try it" box and "More ideas". Empty: "New ideas are on their way." (noindex). | Built (Part 7) |

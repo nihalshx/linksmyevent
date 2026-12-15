@@ -271,6 +271,9 @@ describe('admin panel', () => {
     expect(data.funnel).toEqual({ joined: 2, madePage: 1, wentLive: 1, paid: 0 })
     expect(data.album).toEqual({ photos: 0, bytes: 0 })
     expect(data.proClosed).toBe(false)
+    // pages by where they stand, for the summary on top of Pages
+    expect(data.pages).toMatchObject({ live: 1, taken_down: 0 })
+    expect(Object.keys(data.pages).sort()).toEqual(['draft', 'live', 'taken_down', 'unpublished'])
   })
 
   it('the overview counts a waiting message with how long it has waited, and a plan', async () => {

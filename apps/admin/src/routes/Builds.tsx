@@ -3,7 +3,8 @@ import { Empty, ErrorState, Loading, useToast } from '@linksmyevent/ui'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useOutletContext } from 'react-router'
-import { Locked, Pill } from '../components/bits'
+import { Locked, Pill, Sum } from '../components/bits'
+import { buildSummary } from '../lib/summaries'
 import { api, ApiError } from '../lib/api'
 import type { Me } from '../lib/types'
 import { nameOrEmail } from '../lib/words'
@@ -78,6 +79,23 @@ export default function Builds() {
           </p>
         </div>
       </header>
+      {list.data && (
+        <section className="sum-row" aria-label="Requests at a glance">
+          <Sum
+            label="New"
+            value={String(buildSummary(list.data).fresh)}
+            sub={buildSummary(list.data).fresh ? 'Nobody has started these' : 'Nothing waits'}
+            tone={buildSummary(list.data).fresh ? 'warn' : undefined}
+          />
+          <Sum label="Being built" value={String(buildSummary(list.data).building)} />
+          <Sum
+            label="With the couple"
+            value={String(buildSummary(list.data).withCouple)}
+            sub="Waiting for their yes"
+          />
+          <Sum label="Done" value={String(buildSummary(list.data).done)} />
+        </section>
+      )}
       {list.isPending ? (
         <Loading />
       ) : list.error ? (

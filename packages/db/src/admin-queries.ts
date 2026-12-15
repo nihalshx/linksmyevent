@@ -60,53 +60,57 @@ export async function overviewExtras(db: DB, now = new Date()) {
   const u = schema.users
   // Named in full: inside the sub-selects an unqualified "id" would be the inner table's own.
   const owns = sql`from workspaces w join events e on e.workspace_id = w.id where w.owner_user_id = "users"."id"`
-  const [reports, support, builds, feedback, plans, pausing, ending, funnel, album] = await db.batch([
-    db.select({ n: count, oldest }).from(schema.reports).where(eq(schema.reports.status, 'open')),
-    db
-      .select({ n: count, oldest })
-      .from(schema.supportMessages)
-      .where(eq(schema.supportMessages.status, 'open')),
-    db
-      .select({ n: count, oldest })
-      .from(schema.buildRequests)
-      .where(inArray(schema.buildRequests.status, ['new', 'building'])),
-    db.select({ n: count, oldest }).from(schema.feedback).where(eq(schema.feedback.status, 'new')),
-    db.select({ plan: w.planId, n: count }).from(w).groupBy(w.planId),
-    db
-      .select({ n: count })
-      .from(w)
-      .where(
-        sql`${w.planId} = 'free' and ${w.freeStartedAt} > ${pauseFrom} and ${w.freeStartedAt} <= ${pauseTo} and exists (select 1 from events e where e.workspace_id = "workspaces"."id" and e.status = 'live')`,
-      ),
-    db
-      .select({ n: count })
-      .from(sub)
-      .where(
-        sql`${sub.status} != 'ended' and ${sub.currentPeriodEnd} > ${iso(0)} and ${sub.currentPeriodEnd} <= ${iso(30 * DAY)}`,
-      ),
-    db
-      .select({
-        joined: sql<number>`count(*)`.as('joined'),
-        madePage: sql<number>`coalesce(sum(exists (select 1 ${owns})), 0)`.as('made_page'),
-        wentLive: sql<number>`coalesce(sum(exists (select 1 ${owns} and e.published_at is not null)), 0)`.as(
-          'went_live',
+  const [reports, support, builds, feedback, plans, pausing, ending, funnel, album, pageRows] =
+    await db.batch([
+      db.select({ n: count, oldest }).from(schema.reports).where(eq(schema.reports.status, 'open')),
+      db
+        .select({ n: count, oldest })
+        .from(schema.supportMessages)
+        .where(eq(schema.supportMessages.status, 'open')),
+      db
+        .select({ n: count, oldest })
+        .from(schema.buildRequests)
+        .where(inArray(schema.buildRequests.status, ['new', 'building'])),
+      db.select({ n: count, oldest }).from(schema.feedback).where(eq(schema.feedback.status, 'new')),
+      db.select({ plan: w.planId, n: count }).from(w).groupBy(w.planId),
+      db
+        .select({ n: count })
+        .from(w)
+        .where(
+          sql`${w.planId} = 'free' and ${w.freeStartedAt} > ${pauseFrom} and ${w.freeStartedAt} <= ${pauseTo} and exists (select 1 from events e where e.workspace_id = "workspaces"."id" and e.status = 'live')`,
         ),
-        paid: sql<number>`coalesce(sum(exists (select 1 from workspaces w where w.owner_user_id = "users"."id" and w.paid_until is not null)), 0)`.as(
-          'paid',
+      db
+        .select({ n: count })
+        .from(sub)
+        .where(
+          sql`${sub.status} != 'ended' and ${sub.currentPeriodEnd} > ${iso(0)} and ${sub.currentPeriodEnd} <= ${iso(30 * DAY)}`,
         ),
-      })
-      .from(u)
-      .where(gte(u.createdAt, new Date(+now - 30 * DAY))),
-    db
-      .select({
-        photos: sql<number>`count(*)`.as('photos'),
-        bytes:
-          sql<number>`coalesce(sum(${schema.albumPhotos.bytes} + ${schema.albumPhotos.fullBytes}), 0)`.as(
-            'bytes',
+      db
+        .select({
+          joined: sql<number>`count(*)`.as('joined'),
+          madePage: sql<number>`coalesce(sum(exists (select 1 ${owns})), 0)`.as('made_page'),
+          wentLive:
+            sql<number>`coalesce(sum(exists (select 1 ${owns} and e.published_at is not null)), 0)`.as(
+              'went_live',
+            ),
+          paid: sql<number>`coalesce(sum(exists (select 1 from workspaces w where w.owner_user_id = "users"."id" and w.paid_until is not null)), 0)`.as(
+            'paid',
           ),
-      })
-      .from(schema.albumPhotos),
-  ])
+        })
+        .from(u)
+        .where(gte(u.createdAt, new Date(+now - 30 * DAY))),
+      db
+        .select({
+          photos: sql<number>`count(*)`.as('photos'),
+          bytes:
+            sql<number>`coalesce(sum(${schema.albumPhotos.bytes} + ${schema.albumPhotos.fullBytes}), 0)`.as(
+              'bytes',
+            ),
+        })
+        .from(schema.albumPhotos),
+      db.select({ status: schema.events.status, n: count }).from(schema.events).groupBy(schema.events.status),
+    ])
+  const pagesAt = (status: string) => Number(pageRows.find((r) => r.status === status)?.n ?? 0)
   const need = (rows: { n: number; oldest: string | null }[]) => ({
     count: Number(rows[0]?.n ?? 0),
     oldest: rows[0]?.oldest ?? null,
@@ -129,6 +133,12 @@ export async function overviewExtras(db: DB, now = new Date()) {
       paid: Number(f?.paid ?? 0),
     },
     album: { photos: Number(album[0]?.photos ?? 0), bytes: Number(album[0]?.bytes ?? 0) },
+    pages: {
+      draft: pagesAt('draft'),
+      live: pagesAt('live'),
+      unpublished: pagesAt('unpublished'),
+      taken_down: pagesAt('taken_down'),
+    },
   }
 }
 

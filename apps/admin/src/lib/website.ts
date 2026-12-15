@@ -37,7 +37,6 @@ export const SECTION_NAMES: Record<SectionId, string> = {
   team: 'Design team',
   reviews: 'Reviews',
   couples: 'Real couples',
-  promise: 'Promise',
   pricing: 'Plans',
   faq: 'Questions',
   seo: 'Text for search',

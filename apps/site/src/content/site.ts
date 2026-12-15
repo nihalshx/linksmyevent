@@ -100,16 +100,6 @@ export const site = {
     page: 'See their page',
   },
 
-  /** The promise (board SaasHome2): the title and line come from the website settings. */
-  promise: {
-    label: 'Our promise',
-    points: [
-      { title: 'Free to start', text: 'No card needed. Make your page and share it.' },
-      { title: 'Cancel any time', text: 'Stop a paid plan whenever you like.' },
-      { title: 'Your page stays', text: 'After the day it stays as a memory page.' },
-    ],
-  },
-
   /** Words for search (board SaasHome2): the title comes from the website settings. Links to the guides arrive
    * with their pages (build roadmap Part 7). */
   seoText: {

@@ -2,12 +2,12 @@ import { OCCASION_LABELS, type Occasion } from '@linksmyevent/content'
 import { Empty, ErrorState, Icon, Loading } from '@linksmyevent/ui'
 import { useState } from 'react'
 import { Link, useOutletContext, useSearchParams } from 'react-router'
-import { Ago, EventPill, Locked, Pill, SearchBox, useOpenParam, useSearch } from '../components/bits'
+import { Ago, EventPill, Locked, Pill, SearchBox, Sum, useOpenParam, useSearch } from '../components/bits'
 import { Confirm } from '../components/Confirm'
 import { Drawer, Facts } from '../components/Drawer'
 import { TakeDownConfirm } from '../components/TakeDown'
 import { History } from '../components/History'
-import { useAction, useEvent, useEvents } from '../lib/queries'
+import { useAction, useEvent, useEvents, useOverview } from '../lib/queries'
 import type { EventStatus, Me } from '../lib/types'
 import { day, EVENT_STATUS, REPORT_REASONS, when } from '../lib/words'
 
@@ -20,6 +20,7 @@ export default function Pages() {
   const status = (FILTERS.find((f) => f && f === params.get('status')) ?? '') as '' | EventStatus
   const [open, setOpen] = useOpenParam()
   const { data, error, refetch, isPending, isFetching } = useEvents(q, status)
+  const pages = useOverview().data?.pages
   const setStatus = (s: string) =>
     setParams((p) => {
       const n = new URLSearchParams(p)
@@ -38,6 +39,28 @@ export default function Pages() {
           </p>
         </div>
       </header>
+      {pages && (
+        <section className="sum-row" aria-label="Pages at a glance">
+          <Sum
+            label="Live"
+            value={pages.live.toLocaleString('en-IN')}
+            sub="Guests can open them"
+            tone="money"
+          />
+          <Sum label="Drafts" value={pages.draft.toLocaleString('en-IN')} sub="Not shared yet" />
+          <Sum
+            label="Unpublished"
+            value={pages.unpublished.toLocaleString('en-IN')}
+            sub="Taken offline by the couple or a plan"
+          />
+          <Sum
+            label="Taken down"
+            value={pages.taken_down.toLocaleString('en-IN')}
+            sub="By our team"
+            tone={pages.taken_down ? 'warn' : undefined}
+          />
+        </section>
+      )}
       <div className="toolbar">
         <SearchBox value={text} onChange={setText} label="Search by link, title or ID" />
         <div className="filter-chips" role="group" aria-label="Show">

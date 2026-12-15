@@ -1,8 +1,7 @@
 ---
 /**
  * Stickers around a section (board SaasHome2, round 3). Admin picks which stickers; where they sit is fixed
- * here, so a sticker can never land on the words (owner, 30 Nov 2026). Only the hero and the promise
- * have places. They float gently and stand still for visitors who ask for less motion.
+ * here, so a sticker can never land on the words (owner, 30 Nov 2026). Only the hero has places. They float gently and stand still for visitors who ask for less motion.
  * Decorative only: drawn as backgrounds, so a missing one shows nothing, and slots hidden on phones load nothing.
  *
  * A place is an offset from the left or right edge and from the top or bottom of the section (or, in the hero,
@@ -47,11 +46,6 @@ const SLOTS = {
     { wide: at(-10, 480, 160, 0), phone: null, delay: -3 },
     { wide: at(450, 500, 190, -3), phone: null, delay: -1 },
     { wide: at(100, 640, 100, 4), phone: null, delay: -2 },
-  ],
-  // The promise's top corners, above its label, so a long promise line can never reach them.
-  promise: [
-    { wide: at('6%', 24, 150, -10), phone: at('2%', 8, 76, -10), delay: -1 },
-    { wide: at('4%', 10, 190, 0, { right: true }), phone: at('2%', 0, 96, 0, { right: true }), delay: -3 },
   ],
 } as const satisfies Record<string, readonly Slot[]>
 
