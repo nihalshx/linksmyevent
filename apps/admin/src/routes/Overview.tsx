@@ -1,7 +1,6 @@
-import { rupees } from '@linksmyevent/content'
+import { FREE_OPEN_DAYS, rupees } from '@linksmyevent/content'
 import { ErrorState, Icon, type IconName, Loading } from '@linksmyevent/ui'
 import { useQuery } from '@tanstack/react-query'
-import { type ReactNode } from 'react'
 import { Link, useOutletContext } from 'react-router'
 import { Ago, Avatar, PersonPill, Pill } from '../components/bits'
 import { MoneyChart } from '../components/MoneyChart'
@@ -9,8 +8,9 @@ import { OpsStatus } from '../components/OpsStatus'
 import { api } from '../lib/api'
 import { monthChange, wholeRupees } from '../lib/money'
 import { useOverview } from '../lib/queries'
-import type { Me, Permission } from '../lib/types'
-import { firstName, REPORT_REASONS } from '../lib/words'
+import { funnelSteps, planShares, storageWords, waitedWords } from '../lib/overview'
+import type { Me } from '../lib/types'
+import { firstName } from '../lib/words'
 
 function greeting(now = new Date()) {
   const h = Number(now.toLocaleString('en-IN', { hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata' }))
@@ -20,46 +20,43 @@ function greeting(now = new Date()) {
 const n = (value: number) => value.toLocaleString('en-IN')
 const many = (count: number, one: string, more = `${one}s`) => `${n(count)} ${count === 1 ? one : more}`
 
-function Stat({
-  label,
-  value,
-  sub,
-  to,
+/** One thing waiting for the team: how many, since when, and the way in. */
+function Need({
+  icon,
   tone,
+  count,
+  one,
+  more,
+  words,
+  to,
+  cta,
 }: {
-  label: string
-  value: string
-  sub?: ReactNode
-  to?: string
-  tone?: 'warn' | 'money'
+  icon: IconName
+  tone: 'warn' | 'sky' | 'lilac' | 'mint'
+  count: number
+  one: string
+  more: string
+  words: string
+  to: string
+  cta: string
 }) {
-  const body = (
-    <>
-      <span className="stat-label">{label}</span>
-      <strong className="stat-value">{value}</strong>
-      {sub && <span className="stat-sub">{sub}</span>}
-    </>
-  )
-  const cls = `stat${tone ? ` stat-${tone}` : ''}`
-  return to ? (
-    <Link to={to} className={`${cls} stat-link`}>
-      {body}
-    </Link>
-  ) : (
-    <div className={cls}>{body}</div>
+  return (
+    <li className="need">
+      <p className="need-top">
+        <span className={`need-icon need-${tone}`} aria-hidden="true">
+          <Icon name={icon} size={20} />
+        </span>
+        <span>
+          <strong className="need-n">{n(count)}</strong> {count === 1 ? one : more}
+        </span>
+      </p>
+      <p className="muted small">{words}</p>
+      <Link to={to} className="btn btn-secondary btn-sm">
+        {cta}
+      </Link>
+    </li>
   )
 }
-
-/** The round shortcuts in the welcome banner: only the ones this role can open. */
-const SHORTCUTS: { to: string; label: string; can: Permission; icon?: IconName; glyph?: string }[] = [
-  { to: '/payments', label: 'Payments', can: 'payments.read', glyph: '₹' },
-  { to: '/people', label: 'People', can: 'users.read', icon: 'guests' },
-  { to: '/pages', label: 'Pages', can: 'events.read', icon: 'page' },
-  { to: '/designs', label: 'Designs', can: 'templates.read', icon: 'designs' },
-  { to: '/website', label: 'Website', can: 'site.edit', icon: 'desktop' },
-  { to: '/offers', label: 'Offers', can: 'site.edit', icon: 'star' },
-  { to: '/support', label: 'Support', can: 'support.read', icon: 'chat' },
-]
 
 interface LatestPayment {
   id: string
@@ -80,7 +77,7 @@ export default function Overview() {
   })
   if (isPending) return <Loading />
   if (error) return <ErrorState error={error} retry={refetch} />
-  const { stats, money, recentUsers, openReports } = data
+  const { stats, money, recentUsers, needs, plans, funnel, album } = data
   const first = firstName(me.user.name)
   const today = new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
@@ -89,110 +86,250 @@ export default function Overview() {
     timeZone: 'Asia/Kolkata',
   })
   const change = money && monthChange(money.monthPaise, money.lastMonthPaise)
-  const shortcuts = SHORTCUTS.filter((s) => me.can[s.can])
-  const joined =
-    stats.usersToday > 0
-      ? `${many(stats.usersToday, 'new person', 'new people')} joined today.`
-      : 'Nobody new has joined today.'
   const payments = (latest.data?.payments ?? []).filter((p) => p.amountPaise > 0).slice(0, 5)
+  const shares = planShares(plans)
+  const steps = funnelSteps(funnel)
+  // What is waiting, for the screens this role can open.
+  const waiting = [
+    me.can['reports.read'] && needs.reports.count > 0 && (
+      <Need
+        key="reports"
+        icon="flag"
+        tone="warn"
+        count={needs.reports.count}
+        one="report"
+        more="reports"
+        words={`Guests or our own check flagged a page. ${waitedWords(needs.reports.oldest)}`}
+        to="/reports"
+        cta="Look at reports"
+      />
+    ),
+    me.can['support.read'] && needs.support.count > 0 && (
+      <Need
+        key="support"
+        icon="chat"
+        tone="sky"
+        count={needs.support.count}
+        one="message"
+        more="messages"
+        words={`Couples asking for help. ${waitedWords(needs.support.oldest)}`}
+        to="/support"
+        cta="Answer messages"
+      />
+    ),
+    me.can['builds.manage'] && needs.builds.count > 0 && (
+      <Need
+        key="builds"
+        icon="edit"
+        tone="lilac"
+        count={needs.builds.count}
+        one="page to build"
+        more="pages to build"
+        words={`Couples paid for Built for you. ${waitedWords(needs.builds.oldest)}`}
+        to="/builds"
+        cta="Open the requests"
+      />
+    ),
+    me.can['templates.read'] && stats.templatesInReview > 0 && (
+      <Need
+        key="designs"
+        icon="designs"
+        tone="lilac"
+        count={stats.templatesInReview}
+        one="design to review"
+        more="designs to review"
+        words="Check them and publish them for couples."
+        to="/designs"
+        cta="Review designs"
+      />
+    ),
+    me.can['feedback.read'] && needs.feedback.count > 0 && (
+      <Need
+        key="feedback"
+        icon="star"
+        tone="mint"
+        count={needs.feedback.count}
+        one="note"
+        more="notes"
+        words={`New notes from couples about the app. ${waitedWords(needs.feedback.oldest)}`}
+        to="/feedback"
+        cta="Read the notes"
+      />
+    ),
+  ].filter(Boolean)
+  const sum = [
+    money && (money.salesToday > 0 ? `${many(money.salesToday, 'sale')} today` : 'No sales yet today'),
+    stats.usersToday > 0 ? `${many(stats.usersToday, 'person', 'people')} joined` : 'nobody new joined',
+    `${many(stats.liveEvents, 'page')} live`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
   return (
     <div className="screen stack-lg">
-      <header className="hello">
-        <div className="hello-words">
-          <p className="hello-date">{today}</p>
+      <header className="ov-head">
+        <div>
+          <p className="muted">{today}</p>
           <h1>
             {greeting()}
             {first ? `, ${first}` : ''}
           </h1>
-          <p className="hello-sum">
-            {money &&
-              (money.salesToday > 0
-                ? `${rupees(money.todayPaise)} came in today from ${many(money.salesToday, 'sale')}. `
-                : 'No sales yet today. ')}
-            {joined}
-          </p>
         </div>
-        {shortcuts.length > 0 && (
-          <nav className="hello-acts" aria-label="Shortcuts">
-            {shortcuts.map((s) => (
-              <Link key={s.to} to={s.to} className="hello-act">
-                <span className="hello-dot" aria-hidden="true">
-                  {s.icon ? <Icon name={s.icon} size={22} /> : s.glyph}
-                </span>
-                {s.label}
-              </Link>
-            ))}
-          </nav>
-        )}
+        <p className="muted">{sum}</p>
       </header>
 
-      {money && (
-        <section className="stats" aria-label="Money">
-          <Stat
-            label="Money this month"
-            value={wholeRupees(money.monthPaise)}
-            sub={
-              change ? (
-                <span className={`trend trend-${change.tone}`}>{change.words}</span>
-              ) : (
-                `Today: ${rupees(money.todayPaise)}`
-              )
-            }
-            to="/payments"
-            tone="money"
-          />
-          <Stat
-            label="Money so far"
-            value={wholeRupees(money.keptPaise)}
-            sub={
-              money.refundedPaise > 0
-                ? `After ${wholeRupees(money.refundedPaise)} paid back`
-                : 'Nothing paid back'
-            }
-            to="/payments"
-          />
-          <Stat
-            label="Sales"
-            value={n(money.sales)}
-            sub={money.salesToday > 0 ? `+${n(money.salesToday)} today` : 'None yet today'}
-            to="/payments"
-          />
-          <Stat
-            label="Paid plans now"
-            value={n(money.plus + money.pro)}
-            sub={`Plus ${n(money.plus)} · Pro ${n(money.pro)}`}
-          />
-        </section>
-      )}
-
-      <section className="stats" aria-label="People and pages">
-        <Stat
-          label="People"
-          value={n(stats.users)}
-          sub={`+${n(stats.usersToday)} today · +${n(stats.usersThisWeek)} this week`}
-          to={me.can['users.read'] ? '/people' : undefined}
-        />
-        <Stat
-          label="Live pages"
-          value={n(stats.liveEvents)}
-          to={me.can['events.read'] ? '/pages?status=live' : undefined}
-        />
-        <Stat label="Replies" value={n(stats.rsvps)} sub={`+${n(stats.rsvpsThisWeek)} this week`} />
-        <Stat
-          label="Open reports"
-          value={n(stats.openReports)}
-          sub={stats.openReports ? 'Waiting for the team' : 'All clear'}
-          to={me.can['reports.read'] ? '/reports' : undefined}
-          tone={stats.openReports ? 'warn' : undefined}
-        />
+      <section aria-labelledby="needs">
+        <div className="panel-head">
+          <h2 id="needs">Needs you today</h2>
+        </div>
+        {waiting.length > 0 ? (
+          <ul className="needs">{waiting}</ul>
+        ) : (
+          <div className="panel all-clear">
+            <span className="row-icon">
+              <Icon name="check" size={20} />
+            </span>
+            <p>
+              <strong>Nothing needs you right now.</strong>
+              <span className="muted small">Reports, messages and requests show up here.</span>
+            </p>
+          </div>
+        )}
       </section>
 
-      {money && (
-        <div className="split split-wide">
+      <div className="split split-wide">
+        {money && (
           <section className="panel" aria-labelledby="money-in">
             <MoneyChart days={money.days} />
+            <dl className="ov-nums">
+              <div>
+                <dt>This month</dt>
+                <dd>{wholeRupees(money.monthPaise)}</dd>
+                {change && <span className={`trend trend-${change.tone} small`}>{change.words}</span>}
+              </div>
+              <div>
+                <dt>So far, all time</dt>
+                <dd>{wholeRupees(money.keptPaise)}</dd>
+              </div>
+              <div>
+                <dt>Paid back</dt>
+                <dd>{wholeRupees(money.refundedPaise)}</dd>
+              </div>
+              <div>
+                <dt>Sales</dt>
+                <dd>{n(money.sales)}</dd>
+              </div>
+            </dl>
           </section>
+        )}
+        <section className="panel pad-b" aria-labelledby="plans-now">
+          <div className="panel-head">
+            <h2 id="plans-now">Plans right now</h2>
+            {me.can['users.read'] && (
+              <Link to="/people" className="link-btn">
+                Everyone
+              </Link>
+            )}
+          </div>
+          <p className="chart-read">
+            <strong>{n(shares.total)}</strong>
+            <span className="muted">{shares.total === 1 ? 'account' : 'accounts'}</span>
+          </p>
+          <div
+            className="plan-bar"
+            role="img"
+            aria-label={`${plans.free} on Free, ${plans.plus} on Plus, ${plans.pro} on Pro`}
+          >
+            {plans.free > 0 && <span className="plan-free" style={{ flexGrow: plans.free }} />}
+            {plans.plus > 0 && <span className="plan-plus" style={{ flexGrow: plans.plus }} />}
+            {plans.pro > 0 && <span className="plan-pro" style={{ flexGrow: plans.pro }} />}
+          </div>
+          <ul className="plan-rows">
+            {(
+              [
+                ['free', 'Free', plans.free, shares.free],
+                ['plus', 'Plus', plans.plus, shares.plus],
+                ['pro', 'Pro', plans.pro, shares.pro],
+              ] as const
+            ).map(([id, name, count, pct]) => (
+              <li key={id}>
+                <span className={`plan-dot plan-${id}`} aria-hidden="true" />
+                <strong>{name}</strong>
+                <span className="muted">
+                  <b>{n(count)}</b> · {pct}%
+                </span>
+              </li>
+            ))}
+          </ul>
+          {plans.freePausing > 0 && (
+            <p className="ov-warn">
+              <strong>{many(plans.freePausing, 'Free page pauses', 'Free pages pause')} this week</strong>
+              <span className="small">
+                Their {FREE_OPEN_DAYS} days end. Each couple gets the reminder email.
+              </span>
+            </p>
+          )}
+          {plans.endingSoon > 0 && (
+            <p className="muted small">
+              {many(plans.endingSoon, 'paid plan ends', 'paid plans end')} in the next 30 days.
+            </p>
+          )}
+        </section>
+      </div>
+
+      <div className="split split-wide">
+        <section className="panel pad-b" aria-labelledby="funnel">
+          <div className="panel-head">
+            <h2 id="funnel">From joining to paying</h2>
+          </div>
+          <p className="muted small">People who joined in the last 30 days</p>
+          <ol className="funnel">
+            {steps.map((st) => (
+              <li key={st.label}>
+                <span className="funnel-name">{st.label}</span>
+                <span className="funnel-track">
+                  <span className="funnel-fill" style={{ width: `${st.pct}%` }}>
+                    {n(st.n)}
+                  </span>
+                </span>
+                <span className="muted small">{st.note}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <section className="panel pad-b" aria-labelledby="pro-cost">
+          <div className="panel-head">
+            <h2 id="pro-cost">What Pro stores</h2>
+            <Pill tone={data.proClosed ? 'warn' : 'live'}>
+              {data.proClosed ? 'Pro is closed' : 'Pro is on sale'}
+            </Pill>
+          </div>
+          <p className="muted small">The photo album is our biggest bill. Watch it here.</p>
+          <dl className="ov-nums ov-nums-2">
+            <div>
+              <dt>Album photos stored</dt>
+              <dd>{storageWords(album.bytes)}</dd>
+            </div>
+            <div>
+              <dt>Photos</dt>
+              <dd>{n(album.photos)}</dd>
+            </div>
+          </dl>
+          <p className="small">
+            {data.proClosed
+              ? 'Couples cannot buy Pro now. Those already on Pro keep it until their plan ends.'
+              : 'Couples can buy Pro. If the bill grows too fast, close Pro for new buyers.'}{' '}
+            {me.can['staff.manage'] && (
+              <Link to="/team" className="link-btn">
+                Open the switch “Pro plan closed”
+              </Link>
+            )}
+          </p>
+        </section>
+      </div>
+
+      <div className="split split-wide">
+        {money && (
           <section className="panel" aria-labelledby="latest-pay">
             <div className="panel-head">
               <h2 id="latest-pay">Latest payments</h2>
@@ -222,88 +359,7 @@ export default function Overview() {
               <p className="muted pad-b">No payments yet. The first one shows up here.</p>
             )}
           </section>
-        </div>
-      )}
-
-      <OpsStatus ops={data.ops} />
-
-      <div className="split">
-        <section className="panel" aria-labelledby="attention">
-          <div className="panel-head">
-            <h2 id="attention">Needs attention</h2>
-            {me.can['reports.read'] && openReports.length > 0 && (
-              <Link to="/reports" className="link-btn">
-                All reports
-              </Link>
-            )}
-          </div>
-          <ul className="list">
-            {stats.templatesInReview > 0 && me.can['templates.read'] && (
-              <li>
-                <Link to="/designs" className="list-row">
-                  <span className="row-icon">
-                    <Icon name="designs" size={20} />
-                  </span>
-                  <span className="grow">
-                    <strong>
-                      {stats.templatesInReview} design{stats.templatesInReview === 1 ? '' : 's'} waiting for
-                      review
-                    </strong>
-                    <span className="muted small">Check and publish them for couples</span>
-                  </span>
-                  <Icon name="next" size={20} />
-                </Link>
-              </li>
-            )}
-            {stats.newFeedback > 0 && me.can['feedback.read'] && (
-              <li>
-                <Link to="/feedback" className="list-row">
-                  <span className="row-icon">
-                    <Icon name="star" size={20} />
-                  </span>
-                  <span className="grow">
-                    <strong>
-                      {stats.newFeedback} new note{stats.newFeedback === 1 ? '' : 's'} from couples
-                    </strong>
-                    <span className="muted small">Read them and fix the top issues</span>
-                  </span>
-                  <Icon name="next" size={20} />
-                </Link>
-              </li>
-            )}
-            {openReports.map((r) => (
-              <li key={r.id}>
-                <Link to={`/reports?open=${r.id}`} className="list-row">
-                  <span className="row-icon row-icon-warn">
-                    <Icon name="flag" size={20} />
-                  </span>
-                  <span className="grow">
-                    <strong>{r.title}</strong>
-                    <span className="muted small">
-                      {r.source === 'auto' ? 'Automatic check' : REPORT_REASONS[r.reason]} ·{' '}
-                      <Ago iso={r.createdAt} />
-                    </span>
-                  </span>
-                  <Icon name="next" size={20} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {openReports.length === 0 &&
-            !(stats.templatesInReview > 0 && me.can['templates.read']) &&
-            !(stats.newFeedback > 0 && me.can['feedback.read']) && (
-              <div className="all-clear">
-                <span className="row-icon">
-                  <Icon name="check" size={20} />
-                </span>
-                <p>
-                  <strong>Nothing needs you right now.</strong>
-                  <span className="muted small">New reports from guests show up here.</span>
-                </p>
-              </div>
-            )}
-        </section>
-
+        )}
         {me.can['users.read'] && (
           <section className="panel" aria-labelledby="recent">
             <div className="panel-head">
@@ -313,7 +369,7 @@ export default function Overview() {
               </Link>
             </div>
             <ul className="list">
-              {recentUsers.map((u) => (
+              {recentUsers.slice(0, 5).map((u) => (
                 <li key={u.id}>
                   <Link to={`/people?open=${u.id}`} className="list-row">
                     <Avatar name={u.name} email={u.email} />
@@ -332,6 +388,13 @@ export default function Overview() {
           </section>
         )}
       </div>
+
+      <section aria-labelledby="health">
+        <div className="panel-head">
+          <h2 id="health">Is everything working?</h2>
+        </div>
+        <OpsStatus ops={data.ops} />
+      </section>
       {!me.can['users.read'] && !me.can['reports.read'] && (
         <Pill tone="off">Your role sees the numbers only.</Pill>
       )}

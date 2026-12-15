@@ -1,7 +1,16 @@
 import { BUILD_ROLES } from '../builds/access'
-import { DAY_PATTERN, isPageRule, OCCASIONS, PAGE_RULES, type EventContent } from '@linksmyevent/content'
 import {
+  DAY_PATTERN,
+  isPageRule,
+  OCCASIONS,
+  PAGE_RULES,
+  PRO_CLOSED,
+  type EventContent,
+} from '@linksmyevent/content'
+import {
+  ACCOUNT_PLANS,
   REPORT_REASONS,
+  type AccountPlan,
   closeReports,
   claimCodeTry,
   clearCodeTries,
@@ -23,6 +32,8 @@ import {
   listReports,
   moveEvent,
   moneyStats,
+  isFlagOn,
+  overviewExtras,
   overviewStats,
   reportsForEvent,
   rsvpSummary,
@@ -307,8 +318,10 @@ export function registerAdminRoutes(
   app.get('/v1/admin/overview', async (c) => {
     const db = createDb(c.env.DB)
     const role = c.get('staff').role
-    const [stats, money, users, reports] = await Promise.all([
+    const [stats, extras, proClosed, money, users, reports] = await Promise.all([
       overviewStats(db),
+      overviewExtras(db),
+      isFlagOn(db, PRO_CLOSED),
       // Money is for the people who may see payments; everyone else gets none.
       can(role, 'payments.read') ? moneyStats(db) : null,
       can(role, 'users.read') ? searchUsers(db, '', 8) : [],
@@ -319,14 +332,32 @@ export function registerAdminRoutes(
       c.env.KV.get(OPS_KEYS.backup, 'json'),
       c.env.KV.get(OPS_KEYS.pages, 'json'),
     ])
-    return c.json({ stats, money, recentUsers: users, openReports: reports, ops: { backup, pages } })
+    return c.json({
+      stats,
+      ...extras,
+      proClosed,
+      money,
+      recentUsers: users,
+      openReports: reports,
+      ops: { backup, pages },
+    })
   })
 
   // ---------------------------------------------------------------- users
   app.get('/v1/admin/users', async (c) => {
     const denied = guard('users.read')(c)
     if (denied) return denied
-    return c.json({ users: await searchUsers(createDb(c.env.DB), c.req.query('q') ?? '') })
+    const plan = c.req.query('plan') || undefined
+    if (plan && !ACCOUNT_PLANS.includes(plan as AccountPlan))
+      return apiError(c, 400, 'invalid', 'We don’t know that plan.')
+    return c.json({
+      users: await searchUsers(
+        createDb(c.env.DB),
+        c.req.query('q') ?? '',
+        50,
+        plan as AccountPlan | undefined,
+      ),
+    })
   })
 
   app.get('/v1/admin/users/:id', async (c) => {

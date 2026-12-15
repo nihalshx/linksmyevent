@@ -1,31 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Icon, Loading, Logo, type IconName } from '@linksmyevent/ui'
-import { useEffect, useRef } from 'react'
+import { Icon, Loading, Logo } from '@linksmyevent/ui'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { api, ApiError, SITE_HOST } from '../lib/api'
 import { useMe, useOverview } from '../lib/queries'
-import type { Me, Permission } from '../lib/types'
+import { healthWords, navGroups, searchTarget } from '../lib/overview'
+import type { Me } from '../lib/types'
 import { ROLE_LABELS } from '../lib/words'
-
-const NAV: { to: string; label: string; icon: IconName; perm: Permission }[] = [
-  { to: '/', label: 'Overview', icon: 'overview', perm: 'overview.read' },
-  { to: '/people', label: 'People', icon: 'guests', perm: 'users.read' },
-  { to: '/pages', label: 'Pages', icon: 'page', perm: 'events.read' },
-  { to: '/reports', label: 'Reports', icon: 'flag', perm: 'reports.read' },
-  { to: '/designs', label: 'Designs', icon: 'designs', perm: 'templates.read' },
-  { to: '/feedback', label: 'Feedback', icon: 'star', perm: 'feedback.read' },
-  { to: '/support', label: 'Support', icon: 'chat', perm: 'support.read' },
-  { to: '/builds', label: 'Built for you', icon: 'edit', perm: 'builds.manage' },
-  { to: '/domains', label: 'Domains', icon: 'share', perm: 'domains.read' },
-  { to: '/payments', label: 'Payments', icon: 'log', perm: 'payments.read' },
-  { to: '/coupons', label: 'Coupons', icon: 'star', perm: 'coupons.write' },
-  { to: '/offers', label: 'Offers', icon: 'star', perm: 'site.edit' },
-  { to: '/website', label: 'Website', icon: 'page', perm: 'site.edit' },
-  { to: '/blog', label: 'Blog', icon: 'edit', perm: 'site.edit' },
-  { to: '/media', label: 'Photos and videos', icon: 'photos', perm: 'site.edit' },
-  { to: '/team', label: 'Team and switches', icon: 'shield', perm: 'staff.manage' },
-  { to: '/audit', label: 'Audit log', icon: 'log', perm: 'audit.read' },
-]
 
 export function useSignOut() {
   const qc = useQueryClient()
@@ -107,25 +88,23 @@ function Shell({ me }: { me: Me }) {
         ? (stats?.newFeedback ?? 0)
         : to === '/support'
           ? (stats?.openSupport ?? 0)
-          : 0
-  const items = NAV.filter((n) => me.can[n.perm])
-  const nav = (place: 'side' | 'top') =>
-    items.map((n) => (
-      <NavLink
-        key={n.to}
-        to={n.to}
-        end={n.to === '/'}
-        className={place === 'side' ? 'side-link' : 'top-link'}
-      >
-        <Icon name={n.icon} size={20} />
-        <span>{n.label}</span>
-        {badge(n.to) > 0 && (
-          <span className="count" aria-label={`${badge(n.to)} new`}>
-            {badge(n.to)}
-          </span>
-        )}
-      </NavLink>
-    ))
+          : to === '/builds'
+            ? (overview.data?.needs.builds.count ?? 0)
+            : 0
+  // The menu in groups, what is waiting first (the new look, 15 Dec 2026).
+  const groups = navGroups(me.can)
+  const link = (n: (typeof groups)[number]['items'][number], place: 'side' | 'top') => (
+    <NavLink key={n.to} to={n.to} end={n.to === '/'} className={place === 'side' ? 'side-link' : 'top-link'}>
+      <Icon name={n.icon} size={20} />
+      <span>{n.label}</span>
+      {badge(n.to) > 0 && (
+        <span className="count" aria-label={`${badge(n.to)} waiting`}>
+          {badge(n.to)}
+        </span>
+      )}
+    </NavLink>
+  )
+  const health = overview.data ? healthWords(overview.data.ops) : null
   return (
     <div className="admin">
       <aside className="sidebar" aria-label="Admin">
@@ -134,7 +113,12 @@ function Shell({ me }: { me: Me }) {
           <span className="admin-tag">Admin</span>
         </div>
         <nav className="side-nav" ref={sideNav}>
-          {nav('side')}
+          {groups.map((g) => (
+            <div key={g.label ?? 'top'} className="side-group" role="group" aria-label={g.label ?? undefined}>
+              {g.label && <p className="side-group-name">{g.label}</p>}
+              {g.items.map((n) => link(n, 'side'))}
+            </div>
+          ))}
         </nav>
         <div className="side-foot">
           <div className="who">
@@ -158,12 +142,50 @@ function Shell({ me }: { me: Me }) {
           </button>
         </div>
         <nav className="top-nav" aria-label="Admin" ref={topNav}>
-          {nav('top')}
+          {groups.flatMap((g) => g.items).map((n) => link(n, 'top'))}
         </nav>
       </header>
       <main className="content">
+        <div className="find-row">
+          <FindBox />
+          {health && (
+            <span className="health-chip" data-tone={health.tone}>
+              <Icon name={health.tone === 'ok' ? 'check' : 'alert'} size={16} />
+              {health.words}
+            </span>
+          )}
+        </div>
         <Outlet context={me} />
       </main>
     </div>
+  )
+}
+
+/** The search on top of every screen: it opens People, Pages or Payments with what was typed. */
+function FindBox() {
+  const navigate = useNavigate()
+  const [text, setText] = useState('')
+  const go = (e: FormEvent) => {
+    e.preventDefault()
+    const to = searchTarget(text)
+    if (!to) return
+    setText('')
+    navigate(to)
+  }
+  return (
+    <form className="find" role="search" onSubmit={go}>
+      <Icon name="search" size={20} />
+      <label className="sr-only" htmlFor="find-all">
+        Find a couple, a page link or a receipt number
+      </label>
+      <input
+        id="find-all"
+        type="search"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Find a couple, a page link or a receipt number"
+        enterKeyHint="search"
+      />
+    </form>
   )
 }

@@ -1,4 +1,4 @@
-import { newId } from '@linksmyevent/content'
+import { FREE_OPEN_DAYS, newId } from '@linksmyevent/content'
 import { and, desc, eq, getTableColumns, gte, inArray, isNull, like, or, sql, type SQL } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 import type { DB } from './queries'
@@ -41,6 +41,94 @@ export async function overviewStats(db: DB) {
     templatesInReview: n(inReview),
     newFeedback: n(newFeedback),
     openSupport: n(openSupport),
+  }
+}
+
+/**
+ * The first admin screen's new parts (owner, 15 Dec 2026): what is waiting and for how long, who is on which
+ * plan, how far the people of the last 30 days got, and what the Pro album stores (our biggest bill).
+ */
+export async function overviewExtras(db: DB, now = new Date()) {
+  const iso = (ms: number) => new Date(+now + ms).toISOString()
+  const DAY = 86_400_000
+  const w = schema.workspaces
+  const sub = schema.billingSubscriptions
+  const oldest = sql<string | null>`min(created_at)`
+  // Free pauses FREE_OPEN_DAYS after it started: the ones that reach that day within a week, with a live page.
+  const pauseFrom = iso(-FREE_OPEN_DAYS * DAY)
+  const pauseTo = iso((7 - FREE_OPEN_DAYS) * DAY)
+  const u = schema.users
+  // Named in full: inside the sub-selects an unqualified "id" would be the inner table's own.
+  const owns = sql`from workspaces w join events e on e.workspace_id = w.id where w.owner_user_id = "users"."id"`
+  const [reports, support, builds, feedback, plans, pausing, ending, funnel, album] = await db.batch([
+    db.select({ n: count, oldest }).from(schema.reports).where(eq(schema.reports.status, 'open')),
+    db
+      .select({ n: count, oldest })
+      .from(schema.supportMessages)
+      .where(eq(schema.supportMessages.status, 'open')),
+    db
+      .select({ n: count, oldest })
+      .from(schema.buildRequests)
+      .where(inArray(schema.buildRequests.status, ['new', 'building'])),
+    db.select({ n: count, oldest }).from(schema.feedback).where(eq(schema.feedback.status, 'new')),
+    db.select({ plan: w.planId, n: count }).from(w).groupBy(w.planId),
+    db
+      .select({ n: count })
+      .from(w)
+      .where(
+        sql`${w.planId} = 'free' and ${w.freeStartedAt} > ${pauseFrom} and ${w.freeStartedAt} <= ${pauseTo} and exists (select 1 from events e where e.workspace_id = "workspaces"."id" and e.status = 'live')`,
+      ),
+    db
+      .select({ n: count })
+      .from(sub)
+      .where(
+        sql`${sub.status} != 'ended' and ${sub.currentPeriodEnd} > ${iso(0)} and ${sub.currentPeriodEnd} <= ${iso(30 * DAY)}`,
+      ),
+    db
+      .select({
+        joined: sql<number>`count(*)`.as('joined'),
+        madePage: sql<number>`coalesce(sum(exists (select 1 ${owns})), 0)`.as('made_page'),
+        wentLive: sql<number>`coalesce(sum(exists (select 1 ${owns} and e.published_at is not null)), 0)`.as(
+          'went_live',
+        ),
+        paid: sql<number>`coalesce(sum(exists (select 1 from workspaces w where w.owner_user_id = "users"."id" and w.paid_until is not null)), 0)`.as(
+          'paid',
+        ),
+      })
+      .from(u)
+      .where(gte(u.createdAt, new Date(+now - 30 * DAY))),
+    db
+      .select({
+        photos: sql<number>`count(*)`.as('photos'),
+        bytes:
+          sql<number>`coalesce(sum(${schema.albumPhotos.bytes} + ${schema.albumPhotos.fullBytes}), 0)`.as(
+            'bytes',
+          ),
+      })
+      .from(schema.albumPhotos),
+  ])
+  const need = (rows: { n: number; oldest: string | null }[]) => ({
+    count: Number(rows[0]?.n ?? 0),
+    oldest: rows[0]?.oldest ?? null,
+  })
+  const on = (plan: string) => Number(plans.find((r) => r.plan === plan)?.n ?? 0)
+  const f = funnel[0]
+  return {
+    needs: { reports: need(reports), support: need(support), builds: need(builds), feedback: need(feedback) },
+    plans: {
+      free: on('free'),
+      plus: on('plus'),
+      pro: on('pro'),
+      freePausing: Number(pausing[0]?.n ?? 0),
+      endingSoon: Number(ending[0]?.n ?? 0),
+    },
+    funnel: {
+      joined: Number(f?.joined ?? 0),
+      madePage: Number(f?.madePage ?? 0),
+      wentLive: Number(f?.wentLive ?? 0),
+      paid: Number(f?.paid ?? 0),
+    },
+    album: { photos: Number(album[0]?.photos ?? 0), bytes: Number(album[0]?.bytes ?? 0) },
   }
 }
 
@@ -121,17 +209,60 @@ export async function moneyStats(db: DB, now = new Date()) {
   }
 }
 
+/** This month on top of admin Payments (the new look, 15 Dec 2026). "Needs a look" counts every one waiting. */
+export async function paymentsSummary(db: DB, now = new Date()) {
+  const { month, lastMonth } = indiaStarts(now)
+  const p = schema.billingPayments
+  const from = month.toISOString()
+  const sumIf = (cond: SQL) =>
+    sql<number>`coalesce(sum(case when ${cond} then ${p.amountPaise} else 0 end), 0)`
+  const countIf = (cond: SQL) => sql<number>`coalesce(sum(case when ${cond} then 1 else 0 end), 0)`
+  // A payment keeps the day it was paid, not the day it was paid back: these are this month's payments.
+  const refunded = sql`${p.status} = 'refunded' and ${p.paidAt} >= ${from}`
+  const row = await db
+    .select({
+      monthPaise: sumIf(sql`${p.status} = 'paid' and ${p.paidAt} >= ${from}`).as('month'),
+      lastMonthPaise: sumIf(
+        sql`${p.status} = 'paid' and ${p.paidAt} >= ${lastMonth.toISOString()} and ${p.paidAt} < ${from}`,
+      ).as('last_month'),
+      refundedPaise: sumIf(refunded).as('refunded'),
+      refunds: countIf(refunded).as('refunds'),
+      failed: countIf(sql`${p.status} = 'failed' and ${p.createdAt} >= ${from}`).as('failed'),
+      needsLook: countIf(sql`${p.status} = 'created' and ${p.razorpayPaymentId} is not null`).as(
+        'needs_look',
+      ),
+    })
+    .from(p)
+    .get()
+  return {
+    monthPaise: Number(row?.monthPaise ?? 0),
+    lastMonthPaise: Number(row?.lastMonthPaise ?? 0),
+    refundedPaise: Number(row?.refundedPaise ?? 0),
+    refunds: Number(row?.refunds ?? 0),
+    failed: Number(row?.failed ?? 0),
+    needsLook: Number(row?.needsLook ?? 0),
+  }
+}
+
 // ---------------------------------------------------------------- users
 
-export async function searchUsers(db: DB, q: string, limit = 50) {
+export const ACCOUNT_PLANS = ['free', 'plus', 'pro'] as const
+export type AccountPlan = (typeof ACCOUNT_PLANS)[number]
+
+export async function searchUsers(db: DB, q: string, limit = 50, plan?: AccountPlan) {
   const term = `%${q.trim().toLowerCase()}%`
-  const where: SQL | undefined = q.trim()
-    ? or(
-        like(sql`lower(${schema.users.email})`, term),
-        like(sql`lower(${schema.users.name})`, term),
-        eq(schema.users.id, q.trim()),
-      )
-    : undefined
+  // The plan of the person's own account (the newest, should there ever be two).
+  const ownPlan = sql<string>`coalesce((select w.plan_id from workspaces w where w.owner_user_id = "users"."id" order by w.created_at desc limit 1), 'free')`
+  const where: SQL | undefined = and(
+    q.trim()
+      ? or(
+          like(sql`lower(${schema.users.email})`, term),
+          like(sql`lower(${schema.users.name})`, term),
+          eq(schema.users.id, q.trim()),
+        )
+      : undefined,
+    plan ? sql`${ownPlan} = ${plan}` : undefined,
+  )
   return db
     .select({
       id: schema.users.id,
@@ -141,6 +272,7 @@ export async function searchUsers(db: DB, q: string, limit = 50) {
       lastLoginAt: schema.users.lastLoginAt,
       suspendedAt: schema.users.suspendedAt,
       staffRole: schema.staff.role,
+      plan: ownPlan.as('plan'),
       events: sql<number>`(select count(*) from ${schema.events} e join ${schema.workspaceMembers} m on m.workspace_id = e.workspace_id where m.user_id = ${schema.users.id})`,
     })
     .from(schema.users)
@@ -276,6 +408,8 @@ export async function listAllTemplates(db: DB) {
       latestVersion: sql<
         string | null
       >`(select v.version from template_versions v where v.template_id = "templates"."id" order by v.created_at desc limit 1)`,
+      /** Live pages whose design this is (the new look, 15 Dec 2026). A page names its design by slug. */
+      livePages: sql<number>`(select count(*) from events e where e.status = 'live' and json_extract(e.draft_content, '$.look.templateId') = "templates"."slug")`,
     })
     .from(schema.templates)
     .orderBy(desc(schema.templates.createdAt))

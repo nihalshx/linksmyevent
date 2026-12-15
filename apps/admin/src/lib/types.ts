@@ -54,6 +54,23 @@ export interface Stats {
   openSupport: number
 }
 
+/** Something waiting for the team: how many, and since when the oldest. */
+export interface Waiting {
+  count: number
+  oldest: string | null
+}
+
+/** The first screen's new parts (the new look, 15 Dec 2026; `overviewExtras` in packages/db). */
+export interface OverviewExtras {
+  needs: { reports: Waiting; support: Waiting; builds: Waiting; feedback: Waiting }
+  plans: { free: number; plus: number; pro: number; freePausing: number; endingSoon: number }
+  funnel: { joined: number; madePage: number; wentLive: number; paid: number }
+  /** What the Pro album stores for everyone: our biggest bill. */
+  album: { photos: number; bytes: number }
+  /** The switch "Pro plan closed" (Team and switches). */
+  proClosed: boolean
+}
+
 /** Money on the first screen: what was paid and not refunded. Only for roles that see payments. */
 export interface Money {
   keptPaise: number
@@ -119,6 +136,8 @@ export interface UserRow {
   lastLoginAt: string | null
   suspendedAt: string | null
   staffRole: Role | null
+  /** The plan of the person's own account. */
+  plan: 'free' | 'plus' | 'pro'
   events: number
 }
 
@@ -227,6 +246,8 @@ export interface TemplateRow {
   pendingReady: boolean
   /** Live pages still showing an older version of this design (a fix reaches them only when updated). */
   olderLivePages: number
+  /** Live pages whose design this is. */
+  livePages: number
   /** What the design shows, in plain words, worked out from its files (build roadmap Part 7). */
   shows: string[] | null
   /** The New badge's last day (YYYY-MM-DD), or null. */

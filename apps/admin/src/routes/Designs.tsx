@@ -2,10 +2,11 @@ import { Empty, ErrorState, Icon, Loading, useToast } from '@linksmyevent/ui'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router'
-import { Pill } from '../components/bits'
+import { Pill, Sum } from '../components/bits'
 import { Confirm } from '../components/Confirm'
 import { api } from '../lib/api'
 import { useAction, useTemplates } from '../lib/queries'
+import { designSummary } from '../lib/overview'
 import type { Me, TemplateRow } from '../lib/types'
 import { badgeDay } from '../lib/words'
 
@@ -29,6 +30,8 @@ export default function Designs() {
   // The choice shows straight away while it saves (the list refreshes when the server answers).
   const [tierSaving, setTierSaving] = useState<{ slug: string; tier: TemplateRow['tier'] } | null>(null)
   const [tierError, setTierError] = useState<{ slug: string; message: string } | null>(null)
+
+  const allPages = (data?.templates ?? []).reduce((sum, t) => sum + t.livePages, 0)
 
   return (
     <div className="screen stack-lg">
@@ -55,135 +58,152 @@ export default function Designs() {
           <p>Upload one with “Upload a design”.</p>
         </Empty>
       ) : (
-        <ul className="design-grid">
-          {data.templates.map((t) => {
-            const [label, tone] = STATUS[t.status]
-            return (
-              <li key={t.id} className="card design">
-                <div className="spread">
-                  <Pill tone={tone}>{label}</Pill>
-                  {!me.can['templates.publish'] && (
-                    <Pill tone={t.tier === 'premium' ? 'staff' : 'off'}>
-                      {t.tier === 'premium' ? 'Premium' : 'Free'}
-                    </Pill>
-                  )}
-                </div>
-                <div>
-                  <h3>{t.name}</h3>
-                  <p className="muted small">
-                    <code>{t.slug}</code> · version {t.currentVersion ?? '—'}
-                  </p>
-                </div>
-                <p className="small">For: {t.occasions.map((o) => o.replace(/_/g, ' ')).join(', ')}</p>
-                {t.shows && <p className="small">Shows: {t.shows.join(', ')}</p>}
-                {me.can['templates.publish'] ? (
-                  <NewBadge slug={t.slug} name={t.name} newUntil={t.newUntil} />
-                ) : (
-                  t.newUntil && <p className="small muted">New badge until {t.newUntil}</p>
-                )}
-                <p className={`small files ${t.bundleReady ? 'ok' : 'error'}`}>
-                  <Icon name={t.bundleReady ? 'check' : 'alert'} size={18} />
-                  {t.bundleReady ? 'Files uploaded' : 'Files not uploaded yet'}
-                </p>
-                {me.can['templates.look'] && t.status === 'published' && (
-                  <Link className="btn btn-secondary btn-sm" to={`/designs/${t.slug}/look`}>
-                    <Icon name="edit" size={18} /> Edit the look
-                  </Link>
-                )}
-                {t.pendingVersion && (
-                  <p className="small pending">
-                    <Icon name="upload" size={18} />
-                    Version {t.pendingVersion} uploaded, waiting for review
-                  </p>
-                )}
-                {(t.pendingVersion ?? (t.status !== 'published' ? t.currentVersion : null)) && (
-                  <Link
-                    className="small review-link"
-                    to={`/designs/${t.slug}/review?version=${encodeURIComponent(t.pendingVersion ?? t.currentVersion ?? '')}`}
-                  >
-                    <Icon name="eye" size={18} /> Review {t.pendingVersion ?? t.currentVersion}
-                  </Link>
-                )}
-                {t.status === 'published' && t.olderLivePages > 0 && (
-                  <p className="small pending">
-                    <Icon name="alert" size={18} />
-                    {pages(t.olderLivePages)} {t.olderLivePages === 1 ? 'shows' : 'show'} a different version
-                  </p>
-                )}
-                {me.can['templates.publish'] && (
-                  <TierSwitch
-                    slug={t.slug}
-                    name={t.name}
-                    tier={tierSaving?.slug === t.slug ? tierSaving.tier : t.tier}
-                    busy={tierSaving?.slug === t.slug}
-                    onPick={async (tier) => {
-                      setTierSaving({ slug: t.slug, tier })
-                      setTierError(null)
-                      try {
-                        await action.mutateAsync({
-                          path: `/v1/admin/templates/${t.slug}/tier`,
-                          body: { tier },
-                          done: `${t.name} is now ${tier === 'premium' ? 'Premium' : 'Free'}.`,
-                        })
-                      } catch (e) {
-                        setTierError({ slug: t.slug, message: e instanceof Error ? e.message : String(e) })
-                      } finally {
-                        setTierSaving(null)
-                      }
-                    }}
-                  />
-                )}
-                {tierError?.slug === t.slug && (
-                  <p className="error small" role="alert">
-                    {tierError.message}
-                  </p>
-                )}
-                {me.can['templates.publish'] && (
-                  <div className="actions">
-                    {t.pendingVersion && (
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-sm"
-                        disabled={!t.pendingReady}
-                        onClick={() => setAsk({ t, to: 'publish', version: t.pendingVersion! })}
-                      >
-                        Publish {t.pendingVersion}
-                      </button>
-                    )}
-                    {t.status === 'published' && t.olderLivePages > 0 && (
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-sm"
-                        disabled={!t.bundleReady}
-                        onClick={() => setAsk({ t, to: 'update' })}
-                      >
-                        Update live pages to {t.currentVersion}
-                      </button>
-                    )}
-                    {t.status === 'published' ? (
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-sm"
-                        onClick={() => setAsk({ t, to: 'retire' })}
-                      >
-                        Retire
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-sm"
-                        disabled={!t.bundleReady}
-                        onClick={() => setAsk({ t, to: 'publish' })}
-                      >
-                        Publish
-                      </button>
+        <>
+          <DesignSums templates={data.templates} />
+          <ul className="design-grid">
+            {data.templates.map((t) => {
+              const [label, tone] = STATUS[t.status]
+              return (
+                <li key={t.id} className="card design">
+                  <div className="spread">
+                    <Pill tone={tone}>{label}</Pill>
+                    {!me.can['templates.publish'] && (
+                      <Pill tone={t.tier === 'premium' ? 'staff' : 'off'}>
+                        {t.tier === 'premium' ? 'Premium' : 'Free'}
+                      </Pill>
                     )}
                   </div>
-                )}
-              </li>
-            )
-          })}
-        </ul>
+                  <div>
+                    <h3>{t.name}</h3>
+                    <p className="muted small">
+                      <code>{t.slug}</code> · version {t.currentVersion ?? '—'}
+                    </p>
+                  </div>
+                  {t.status === 'published' && (
+                    <div className="design-use">
+                      <p className="small">
+                        <strong>{t.livePages.toLocaleString('en-IN')}</strong>{' '}
+                        {t.livePages === 1 ? 'live page uses' : 'live pages use'} it
+                      </p>
+                      <span className="use-bar" aria-hidden="true">
+                        <span
+                          style={{ width: `${allPages ? Math.round((t.livePages / allPages) * 100) : 0}%` }}
+                        />
+                      </span>
+                    </div>
+                  )}
+                  <p className="small">For: {t.occasions.map((o) => o.replace(/_/g, ' ')).join(', ')}</p>
+                  {t.shows && <p className="small">Shows: {t.shows.join(', ')}</p>}
+                  {me.can['templates.publish'] ? (
+                    <NewBadge slug={t.slug} name={t.name} newUntil={t.newUntil} />
+                  ) : (
+                    t.newUntil && <p className="small muted">New badge until {t.newUntil}</p>
+                  )}
+                  <p className={`small files ${t.bundleReady ? 'ok' : 'error'}`}>
+                    <Icon name={t.bundleReady ? 'check' : 'alert'} size={18} />
+                    {t.bundleReady ? 'Files uploaded' : 'Files not uploaded yet'}
+                  </p>
+                  {me.can['templates.look'] && t.status === 'published' && (
+                    <Link className="btn btn-secondary btn-sm" to={`/designs/${t.slug}/look`}>
+                      <Icon name="edit" size={18} /> Edit the look
+                    </Link>
+                  )}
+                  {t.pendingVersion && (
+                    <p className="small pending">
+                      <Icon name="upload" size={18} />
+                      Version {t.pendingVersion} uploaded, waiting for review
+                    </p>
+                  )}
+                  {(t.pendingVersion ?? (t.status !== 'published' ? t.currentVersion : null)) && (
+                    <Link
+                      className="small review-link"
+                      to={`/designs/${t.slug}/review?version=${encodeURIComponent(t.pendingVersion ?? t.currentVersion ?? '')}`}
+                    >
+                      <Icon name="eye" size={18} /> Review {t.pendingVersion ?? t.currentVersion}
+                    </Link>
+                  )}
+                  {t.status === 'published' && t.olderLivePages > 0 && (
+                    <p className="small pending">
+                      <Icon name="alert" size={18} />
+                      {pages(t.olderLivePages)} {t.olderLivePages === 1 ? 'shows' : 'show'} a different
+                      version
+                    </p>
+                  )}
+                  {me.can['templates.publish'] && (
+                    <TierSwitch
+                      slug={t.slug}
+                      name={t.name}
+                      tier={tierSaving?.slug === t.slug ? tierSaving.tier : t.tier}
+                      busy={tierSaving?.slug === t.slug}
+                      onPick={async (tier) => {
+                        setTierSaving({ slug: t.slug, tier })
+                        setTierError(null)
+                        try {
+                          await action.mutateAsync({
+                            path: `/v1/admin/templates/${t.slug}/tier`,
+                            body: { tier },
+                            done: `${t.name} is now ${tier === 'premium' ? 'Premium' : 'Free'}.`,
+                          })
+                        } catch (e) {
+                          setTierError({ slug: t.slug, message: e instanceof Error ? e.message : String(e) })
+                        } finally {
+                          setTierSaving(null)
+                        }
+                      }}
+                    />
+                  )}
+                  {tierError?.slug === t.slug && (
+                    <p className="error small" role="alert">
+                      {tierError.message}
+                    </p>
+                  )}
+                  {me.can['templates.publish'] && (
+                    <div className="actions">
+                      {t.pendingVersion && (
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          disabled={!t.pendingReady}
+                          onClick={() => setAsk({ t, to: 'publish', version: t.pendingVersion! })}
+                        >
+                          Publish {t.pendingVersion}
+                        </button>
+                      )}
+                      {t.status === 'published' && t.olderLivePages > 0 && (
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          disabled={!t.bundleReady}
+                          onClick={() => setAsk({ t, to: 'update' })}
+                        >
+                          Update live pages to {t.currentVersion}
+                        </button>
+                      )}
+                      {t.status === 'published' ? (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => setAsk({ t, to: 'retire' })}
+                        >
+                          Retire
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          disabled={!t.bundleReady}
+                          onClick={() => setAsk({ t, to: 'publish' })}
+                        >
+                          Publish
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </>
       )}
       <Confirm
         open={ask?.to === 'publish'}
@@ -244,6 +264,36 @@ export default function Designs() {
 const pages = (n: number) => `${n} live ${n === 1 ? 'page' : 'pages'}`
 
 /** Free or Premium: the owner and the design team choose it here (premium designs need a paid plan). */
+/** The summary on top: what couples can pick, the pages using them, the favourite, what waits. */
+function DesignSums({ templates }: { templates: TemplateRow[] }) {
+  const sum = designSummary(templates)
+  return (
+    <section className="sum-row" aria-label="Designs at a glance">
+      <Sum
+        label="Live for couples"
+        value={String(sum.live)}
+        sub={`${sum.premium} premium · ${sum.free} free`}
+      />
+      <Sum label="Live pages using them" value={sum.pages.toLocaleString('en-IN')} />
+      <Sum
+        label="Most chosen"
+        value={sum.top?.name ?? '—'}
+        sub={
+          sum.top
+            ? `${sum.top.pages.toLocaleString('en-IN')} pages · ${sum.top.pct}% of all live pages`
+            : 'No live page yet'
+        }
+      />
+      <Sum
+        label="Waiting for review"
+        value={String(sum.waiting)}
+        sub={sum.waiting ? 'Open “Review” on the design' : 'Nothing waits'}
+        tone={sum.waiting ? 'warn' : undefined}
+      />
+    </section>
+  )
+}
+
 function TierSwitch({
   slug,
   name,

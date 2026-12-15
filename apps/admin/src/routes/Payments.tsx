@@ -1,13 +1,14 @@
 import { rupees } from '@linksmyevent/content'
 import { Empty, errorMessage, ErrorState, Loading, TextField, useToast } from '@linksmyevent/ui'
-import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useOutletContext } from 'react-router'
-import { Locked, Pill, SearchBox, useSearch } from '../components/bits'
+import { Locked, Pill, SearchBox, Sum, useSearch } from '../components/bits'
 import { Confirm } from '../components/Confirm'
 import { api } from '../lib/api'
+import { monthChange, wholeRupees } from '../lib/money'
 import type { Me } from '../lib/types'
-import { paymentNote, refundWords } from '../lib/words'
+import { paymentNote, plural, refundWords } from '../lib/words'
 
 /**
  * Payments (build roadmap Part 9; plan 2026-12-03-payments, Task 8; board AdminPayments). Finance and super
@@ -77,6 +78,20 @@ export default function Payments() {
       enabled: me.can['payments.read'],
     })
   const payments = data?.pages.flatMap((p) => p.payments) ?? []
+  // This month in four numbers (the new look, 15 Dec 2026).
+  const summary = useQuery({
+    queryKey: ['admin', 'payments', 'summary'],
+    queryFn: () =>
+      api<{
+        monthPaise: number
+        lastMonthPaise: number
+        refundedPaise: number
+        refunds: number
+        failed: number
+        needsLook: number
+      }>('/v1/admin/payments/summary'),
+    enabled: me.can['payments.read'],
+  })
 
   if (!me.can['payments.read']) return <Locked>Payments are for finance, support and the super admin.</Locked>
   const canRefund = me.can['payments.refund']
@@ -92,6 +107,35 @@ export default function Payments() {
           </p>
         </div>
       </header>
+      {summary.data && (
+        <section className="sum-row" aria-label="This month">
+          <Sum
+            label="Money this month"
+            value={wholeRupees(summary.data.monthPaise)}
+            sub={
+              monthChange(summary.data.monthPaise, summary.data.lastMonthPaise)?.words ??
+              'Paid, not paid back'
+            }
+            tone="money"
+          />
+          <Sum
+            label="Paid back"
+            value={wholeRupees(summary.data.refundedPaise)}
+            sub={`${plural(summary.data.refunds, 'refund')} of this month’s payments`}
+          />
+          <Sum
+            label="Did not go through"
+            value={String(summary.data.failed)}
+            sub="This month. The couple can try again."
+          />
+          <Sum
+            label="Needs a look"
+            value={String(summary.data.needsLook)}
+            sub={summary.data.needsLook ? 'Paid, but the plan did not start' : 'Nothing waits'}
+            tone={summary.data.needsLook ? 'warn' : undefined}
+          />
+        </section>
+      )}
       <div className="toolbar">
         <SearchBox value={text} onChange={setText} label="Search by email or receipt number" />
         <div className="filter-chips" role="group" aria-label="Show">

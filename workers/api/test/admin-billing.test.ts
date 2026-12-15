@@ -189,6 +189,21 @@ describe('the payments list', () => {
     const res = await finance.post(`/v1/admin/payments/${body.paymentId}/refund`, { reason: 'odd' })
     expect(res.status).toBe(409)
   })
+
+  // The new look (owner, 15 Dec 2026): the screen starts with this month in four numbers.
+  it('sums up this month: money in, paid back, failed and what needs a look', async () => {
+    const res = await finance.get('/v1/admin/payments/summary')
+    expect(res.status).toBe(200)
+    expect(await json(res)).toEqual({
+      monthPaise: 39900,
+      lastMonthPaise: 0,
+      refundedPaise: 0,
+      refunds: 0,
+      failed: 0,
+      needsLook: 1,
+    })
+    expect((await designer.get('/v1/admin/payments/summary')).status).toBe(403)
+  })
 })
 
 describe('a refund', () => {

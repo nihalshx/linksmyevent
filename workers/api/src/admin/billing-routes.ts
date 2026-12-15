@@ -1,6 +1,7 @@
 import { COUPON_ITEMS, CouponSchema, DAY_PATTERN, friendlyIssues } from '@linksmyevent/content'
 import {
   adminPayments,
+  paymentsSummary,
   createDb,
   endCoupon,
   getCoupon,
@@ -118,6 +119,13 @@ export function registerAdminBillingRoutes(
             : null,
       })),
     })
+  })
+
+  // This month in four numbers, on top of the screen (the new look, 15 Dec 2026).
+  app.get('/v1/admin/payments/summary', async (c) => {
+    const no = guard('payments.read')(c)
+    if (no) return no
+    return c.json(await paymentsSummary(createDb(c.env.DB)))
   })
 
   app.post('/v1/admin/payments/:id/refund', async (c) => {

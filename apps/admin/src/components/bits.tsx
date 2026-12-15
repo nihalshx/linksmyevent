@@ -106,3 +106,24 @@ export function useOpenParam(): [string | null, (id: string | null) => void] {
     })
   return [open, set]
 }
+
+/** One number in the summary row on top of a list screen (the new look, 15 Dec 2026). */
+export function Sum({
+  label,
+  value,
+  sub,
+  tone,
+}: {
+  label: string
+  value: string
+  sub?: ReactNode
+  tone?: 'warn' | 'money'
+}) {
+  return (
+    <div className={`stat${tone ? ` stat-${tone}` : ''}`}>
+      <span className="stat-label">{label}</span>
+      <strong className="stat-value">{value}</strong>
+      {sub && <span className="stat-sub">{sub}</span>}
+    </div>
+  )
+}

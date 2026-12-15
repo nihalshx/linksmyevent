@@ -193,8 +193,9 @@ try {
   step('2-step login on, overview open')
 
   // ---- overview ----
-  await page.waitForSelector('.stat-warn')
-  const openReports = Number(await page.textContent('.stat-warn .stat-value'))
+  // "Needs you today" names the reports and how many (the new look, 15 Dec 2026).
+  await page.waitForSelector('.need:has-text("report")')
+  const openReports = Number(await page.textContent('.need:has-text("report") .need-n'))
   if (!(openReports >= 2))
     fail(`overview shows ${openReports} open reports, expected the guest's and the automatic one`)
   await shot(page, 'a06-overview')
@@ -294,7 +295,7 @@ try {
     canContact: true,
     message: 'Can guests add the date to their calendar on iPhone?',
   })
-  await page.click('.side-link:has-text("Feedback")')
+  await page.click('.side-link:has-text("Notes from couples")')
   await page.waitForSelector('h1:has-text("Feedback")')
   await page.waitForSelector('.note:has-text("calendar on iPhone")')
   if (!(await page.textContent('.note:has-text("calendar on iPhone")')).includes('Email them'))

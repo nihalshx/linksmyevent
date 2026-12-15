@@ -257,8 +257,59 @@ describe('admin panel', () => {
     expect(data.recentUsers.map((u: { email: string }) => u.email)).toContain('priya@example.com')
   })
 
+  // The new look (owner, 15 Dec 2026): the first screen opens with what is waiting, the plans, the way from
+  // joining to paying, and what the Pro album stores.
+  it('the overview says what is waiting, who is on which plan and how far people got', async () => {
+    const data = await json(await admin.get('/v1/admin/overview'))
+    expect(data.needs).toEqual({
+      reports: { count: 0, oldest: null },
+      support: { count: 0, oldest: null },
+      builds: { count: 0, oldest: null },
+      feedback: { count: 0, oldest: null },
+    })
+    expect(data.plans).toEqual({ free: 2, plus: 0, pro: 0, freePausing: 0, endingSoon: 0 })
+    expect(data.funnel).toEqual({ joined: 2, madePage: 1, wentLive: 1, paid: 0 })
+    expect(data.album).toEqual({ photos: 0, bytes: 0 })
+    expect(data.proClosed).toBe(false)
+  })
+
+  it('the overview counts a waiting message with how long it has waited, and a plan', async () => {
+    const at = new Date(Date.now() - 3 * 3_600_000).toISOString()
+    await api.d1
+      .prepare(
+        "INSERT INTO support_messages (id, name, email, topic, message, status, source, created_at, updated_at) VALUES ('sup_wait1', 'Test', 'test@example.com', 'other', 'Hello', 'open', 'website', ?, ?)",
+      )
+      .bind(at, at)
+      .run()
+    await api.d1
+      .prepare("UPDATE workspaces SET plan_id = 'plus', paid_until = ? WHERE owner_user_id = ?")
+      .bind(new Date(Date.now() + 10 * 86_400_000).toISOString(), coupleId)
+      .run()
+    const data = await json(await admin.get('/v1/admin/overview'))
+    expect(data.needs.support).toEqual({ count: 1, oldest: at })
+    expect(data.plans).toMatchObject({ free: 1, plus: 1, pro: 0 })
+    expect(data.funnel.paid).toBe(1)
+    await api.d1.prepare("DELETE FROM support_messages WHERE id = 'sup_wait1'").run()
+    await api.d1
+      .prepare("UPDATE workspaces SET plan_id = 'free', paid_until = NULL WHERE owner_user_id = ?")
+      .bind(coupleId)
+      .run()
+  })
+
+  it('the designs list says how many live pages use each design', async () => {
+    const { templates } = await json(await admin.get('/v1/admin/templates'))
+    const simple = templates.find((t: { slug: string }) => t.slug === 'starter')
+    expect(simple.livePages).toBe(1)
+    expect(templates.every((t: { livePages: number }) => typeof t.livePages === 'number')).toBe(true)
+  })
+
   it('finds people and pages', async () => {
     expect((await json(await admin.get('/v1/admin/users?q=priya'))).users).toHaveLength(1)
+    // each person comes with the plan of their own account, and the list can be cut to one plan
+    expect((await json(await admin.get('/v1/admin/users?q=priya'))).users[0].plan).toBe('free')
+    expect((await json(await admin.get('/v1/admin/users?plan=free'))).users.length).toBeGreaterThan(0)
+    expect((await json(await admin.get('/v1/admin/users?plan=pro'))).users).toHaveLength(0)
+    expect((await admin.get('/v1/admin/users?plan=gold')).status).toBe(400)
     const events = (await json(await admin.get('/v1/admin/events?q=priya'))).events
     expect(events[0]).toMatchObject({ slug: 'priya-rahul', ownerEmail: 'priya@example.com', status: 'live' })
     // the page's drawer names its design as staff know it, not by its id

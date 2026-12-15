@@ -2,6 +2,22 @@
 
 Updated 14 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
+**Admin, new look (owner, 15 Dec 2026; canvas page "Admin: new look (Dec 2026)").** Built for the shell and four
+screens; task #182:
+
+- The menu is in groups (Needs you, Couples, Money, Website, Team; `navGroups` in `apps/admin/src/lib/overview.ts`),
+  and every screen has a search on top (a receipt number opens Payments, a page link Pages, anything else People)
+  and a health chip.
+- Overview opens with "Needs you today" (reports, messages, Built for you, designs to review, notes, each with how
+  long the oldest has waited), then money, plans right now, from joining to paying, and what the Pro album stores.
+  The numbers come from `overviewExtras` in `packages/db/src/admin-queries.ts`.
+- Designs, Payments and People start with a summary row. Designs shows how many live pages use each design
+  (`livePages`), Payments has `GET /v1/admin/payments/summary`, People shows each person's plan and filters by it
+  (`/v1/admin/users?plan=`).
+- Not built: face searches and emails sent today (nothing records them yet), and the other screens (Reports,
+  Support, Offers, Coupons, Website, Blog, Team) keep their layout inside the new shell.
+- Check: `pnpm e2e:admin-look`.
+
 **Plans changed (owner, 14 Dec 2026).** On `main` and on staging:
 
 - Free is open to guests for **14 days** (it was 30): `FREE_OPEN_DAYS` in `packages/content/src/limits.ts`.

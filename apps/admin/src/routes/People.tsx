@@ -7,14 +7,16 @@ import {
   EventPill,
   Locked,
   PersonPill,
+  Pill,
   SearchBox,
+  Sum,
   useOpenParam,
   useSearch,
 } from '../components/bits'
 import { Confirm } from '../components/Confirm'
 import { Drawer, Facts } from '../components/Drawer'
 import { History } from '../components/History'
-import { useAction, useUser, useUsers, useViewAs } from '../lib/queries'
+import { useAction, useOverview, useUser, useUsers, useViewAs } from '../lib/queries'
 import type { Me } from '../lib/types'
 import DesignTeam from './DesignTeam'
 import { day, plural, ROLE_LABELS, when } from '../lib/words'
@@ -66,12 +68,58 @@ export default function People() {
 function Couples({ me }: { me: Me }) {
   const [text, q, setText] = useSearch()
   const [open, setOpen] = useOpenParam()
-  const { data, error, refetch, isPending, isFetching } = useUsers(q)
+  const [plan, setPlan] = useState<'' | 'free' | 'plus' | 'pro'>('')
+  const { data, error, refetch, isPending, isFetching } = useUsers(q, plan)
+  const overview = useOverview()
+  const plans = overview.data?.plans
+  const count = (id: 'free' | 'plus' | 'pro') => (plans ? ` ${plans[id].toLocaleString('en-IN')}` : '')
 
   return (
     <div className="stack-lg">
+      {plans && (
+        <section className="sum-row" aria-label="People at a glance">
+          <Sum
+            label="Accounts"
+            value={(plans.free + plans.plus + plans.pro).toLocaleString('en-IN')}
+            sub={`${overview.data!.stats.usersToday} joined today`}
+          />
+          <Sum
+            label="On Free"
+            value={plans.free.toLocaleString('en-IN')}
+            sub={plans.freePausing ? `${plans.freePausing} pause this week` : 'None pauses this week'}
+            tone={plans.freePausing ? 'warn' : undefined}
+          />
+          <Sum label="On Plus" value={plans.plus.toLocaleString('en-IN')} tone="money" />
+          <Sum label="On Pro" value={plans.pro.toLocaleString('en-IN')} />
+          <Sum
+            label="Plans ending soon"
+            value={plans.endingSoon.toLocaleString('en-IN')}
+            sub="In the next 30 days"
+          />
+        </section>
+      )}
       <div className="toolbar">
         <SearchBox value={text} onChange={setText} label="Search by name, email or ID" />
+        <div className="filter-chips" role="group" aria-label="Show">
+          {(
+            [
+              ['', 'Everyone'],
+              ['free', `Free${count('free')}`],
+              ['plus', `Plus${count('plus')}`],
+              ['pro', `Pro${count('pro')}`],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id || 'all'}
+              type="button"
+              className="chip chip-sm"
+              aria-pressed={plan === id}
+              onClick={() => setPlan(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         {isFetching && !isPending && <span className="spinner spinner-sm" aria-label="Searching" />}
       </div>
       {isPending ? (
@@ -79,7 +127,10 @@ function Couples({ me }: { me: Me }) {
       ) : error ? (
         <ErrorState error={error} retry={refetch} />
       ) : data.users.length === 0 ? (
-        <Empty icon="search" title={q ? `Nobody matches “${q}”` : 'Nobody yet'}>
+        <Empty
+          icon="search"
+          title={q ? `Nobody matches “${q}”` : plan ? 'Nobody on this plan' : 'Nobody yet'}
+        >
           {q && <p>Try part of the email, or the full ID (usr_…).</p>}
         </Empty>
       ) : (
@@ -89,6 +140,7 @@ function Couples({ me }: { me: Me }) {
             <thead>
               <tr>
                 <th scope="col">Person</th>
+                <th scope="col">Plan</th>
                 <th scope="col">Joined</th>
                 <th scope="col">Last sign-in</th>
                 <th scope="col">Pages</th>
@@ -106,6 +158,11 @@ function Couples({ me }: { me: Me }) {
                         <span className="muted small">{u.email}</span>
                       </span>
                     </button>
+                  </td>
+                  <td data-label="Plan">
+                    <Pill tone={u.plan === 'pro' ? 'staff' : u.plan === 'plus' ? 'waiting' : 'off'}>
+                      {u.plan === 'pro' ? 'Pro' : u.plan === 'plus' ? 'Plus' : 'Free'}
+                    </Pill>
                   </td>
                   <td data-label="Joined">
                     <Ago iso={u.createdAt} />

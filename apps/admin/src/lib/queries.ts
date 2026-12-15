@@ -10,12 +10,13 @@ import { api } from './api'
 import type {
   AuditEntry,
   EventDetail,
-  Money,
   EventRow,
   FeedbackRatings,
   FeedbackRow,
   Me,
+  Money,
   Ops,
+  OverviewExtras,
   ReportRow,
   ReportStatus,
   Stats,
@@ -37,18 +38,24 @@ export const useOverview = (enabled = true) =>
   useQuery({
     queryKey: ['admin', 'overview'],
     queryFn: () =>
-      api<{ stats: Stats; money: Money | null; recentUsers: UserRow[]; openReports: ReportRow[]; ops: Ops }>(
-        '/v1/admin/overview',
-      ),
+      api<
+        {
+          stats: Stats
+          money: Money | null
+          recentUsers: UserRow[]
+          openReports: ReportRow[]
+          ops: Ops
+        } & OverviewExtras
+      >('/v1/admin/overview'),
     enabled,
     // The sidebar's counts (open reports, new feedback) stay fresh while admin is left open.
     refetchInterval: 60_000,
   })
 
-export const useUsers = (q: string) =>
+export const useUsers = (q: string, plan = '') =>
   useQuery({
-    queryKey: ['admin', 'users', q],
-    queryFn: () => api<{ users: UserRow[] }>(`/v1/admin/users${qs({ q })}`),
+    queryKey: ['admin', 'users', q, plan],
+    queryFn: () => api<{ users: UserRow[] }>(`/v1/admin/users${qs({ q, plan })}`),
     placeholderData: keepPreviousData,
   })
 
