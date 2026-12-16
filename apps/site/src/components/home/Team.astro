@@ -23,6 +23,8 @@ const t = site.team
 
 {video && (
   <section id="team" class="team" aria-labelledby="team-t">
+    {/* The big faint "me" mark behind the words (owner, 16 Dec 2026; it sat in the numbers section before). */}
+    <img class="mark" src="/favicon.svg" alt="" width="760" height="760" loading="lazy" decoding="async" />
     <div class="inner">
       <div class="film">
         <video
@@ -98,8 +100,22 @@ const t = site.team
     border-radius: clamp(36px, 4vw, 56px);
     background: var(--ink);
     color: var(--white);
+    position: relative;
+    overflow: hidden;
+  }
+  /* Decoration only: faint enough that the white words over it keep their contrast. */
+  .mark {
+    position: absolute;
+    right: -90px;
+    bottom: -150px;
+    width: min(760px, 120vw);
+    height: auto;
+    opacity: 0.08;
+    filter: brightness(0) invert(1);
+    pointer-events: none;
   }
   .inner {
+    position: relative;
     max-width: 1240px;
     margin: 0 auto;
     display: grid;

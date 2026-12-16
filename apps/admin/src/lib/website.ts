@@ -33,7 +33,6 @@ export const SECTION_NAMES: Record<SectionId, string> = {
   strip: 'Strip',
   designs: 'Designs',
   how: 'How it works',
-  numbers: 'Numbers',
   team: 'Design team',
   reviews: 'Reviews',
   couples: 'Real couples',

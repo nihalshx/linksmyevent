@@ -77,12 +77,12 @@ export function SectionEditor({
         </p>
       )}
 
-      {section.id === 'numbers' && (
+      {section.id === 'hero' && (
         <TextField
           label="Couples who made a page"
           type="number"
           min={0}
-          hint="A real number. The website hides it while this is empty."
+          hint="A real number, shown by the hero and on Our story. The website hides it while this is empty."
           value={settings.stats.couples ?? ''}
           onChange={(e) =>
             onChange({

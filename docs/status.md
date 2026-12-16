@@ -2,14 +2,16 @@
 
 Updated 14 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
-**Six home page sections removed for good (owner, 15 Dec 2026).** "Everything your guests need, on one page"
-(`includes`), the big sentence "Made for families." (`quote`), "From haldi to reception" (`photos`), "Open any
-design, the way your guests will" (`demo`), "Not a wedding? Every celebration is welcome." (`celebrations`) and
-"Our promise: Free to start. Cancel any time." (`promise`) are gone from `SECTION_IDS`, the website, the admin
-Website editor and the checks. Saved settings that still name them resolve without them
-(`resolveSiteSettings`). Stickers now go only around the hero phone. The home page is: hero, strip, designs,
-how it works, numbers, design team, reviews, real couples, plans, questions, text for search. Do not bring
-them back.
+**Seven home page sections removed for good (owner, 15 and 16 Dec 2026).** "Everything your guests need, on one
+page" (`includes`), the orange numbers section "What if no one had to call…" (`numbers`), the big sentence "Made
+for families." (`quote`), "From haldi to reception" (`photos`), "Open any design, the way your guests will"
+(`demo`), "Not a wedding? Every celebration is welcome." (`celebrations`) and "Our promise: Free to start. Cancel
+any time." (`promise`) are gone from `SECTION_IDS`, the website, the admin Website editor and the checks. Saved
+settings that still name them resolve without them (`resolveSiteSettings`). Stickers now go only around the hero
+phone. The big faint "me" mark that sat in the numbers section is now behind the brown design team section
+(owner, 16 Dec 2026). "Couples who made a page" (`stats.couples`, used by the hero and Our story) is now typed
+under "Top of the page" in admin Website. The home page is: hero, strip, designs, how it works, design team,
+reviews, real couples, plans, questions, text for search. Do not bring them back.
 
 **Admin, new look (owner, 15 Dec 2026; canvas page "Admin: new look (Dec 2026)").** Built for the shell and four
 screens; task #182:

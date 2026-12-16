@@ -18,7 +18,6 @@ const WORDS: Record<SectionId, Record<string, string>> = {
     sub: 'Pick a design, type your names and it’s ready to share. Switch any time; your words and photos stay.',
   },
   how: { title: 'Your page in three steps', sub: 'Three steps, about five minutes' },
-  numbers: { title: 'What if no one had to call to ask “which venue?” again', sub: '' },
   team: { title: 'Every design is drawn by people who love weddings', sub: 'Made by our own design team' },
   reviews: {
     title: 'What couples and families say',
@@ -41,7 +40,6 @@ const ORDER: SectionId[] = [
   'strip',
   'designs',
   'how',
-  'numbers',
   'team',
   'reviews',
   'couples',

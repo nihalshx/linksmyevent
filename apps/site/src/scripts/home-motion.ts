@@ -11,7 +11,6 @@ export function run(): void {
   gsap.registerPlugin(ScrollTrigger)
   reveals()
   showcaseTabs()
-  counters()
   floats()
 }
 
@@ -60,33 +59,6 @@ function showcaseTabs(): void {
       )
     }),
   )
-}
-
-/** Numbers count up once, the first time they come into view. */
-function counters(): void {
-  gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
-    if (!belowFold(el)) return
-    const end = Number(el.dataset.count)
-    const decimals = Number(el.dataset.decimals ?? 0)
-    // Indian grouping, as the page draws it: 2,400 and 1,20,000; the rating keeps its one decimal.
-    const fmt = (v: number) =>
-      v.toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
-    const state = { v: 0 }
-    el.textContent = fmt(0)
-    ScrollTrigger.create({
-      trigger: el,
-      start: 'top 85%',
-      once: true,
-      onEnter: () =>
-        gsap.to(state, {
-          v: end,
-          duration: 1.4,
-          ease: 'power3.out',
-          onUpdate: () => (el.textContent = fmt(decimals ? state.v : Math.round(state.v))),
-          onComplete: () => (el.textContent = fmt(end)),
-        }),
-    })
-  })
 }
 
 /** Phones float gently, only while they are on screen. */

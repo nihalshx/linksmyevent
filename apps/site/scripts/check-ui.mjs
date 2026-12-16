@@ -662,40 +662,6 @@ check('design-cards', async () => {
   await page.close()
 })
 
-check('numbers', async () => {
-  seedPublished(null)
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })
-  const page = await ctx.newPage()
-  await page.goto(BASE + '/', { waitUntil: 'load' })
-  if (await page.locator('#numbers').count())
-    fail('numbers', 'the numbers show with no real couples or reviews')
-  seedPublished({ stats: { couples: 2400 } })
-  try {
-    await page.reload({ waitUntil: 'load' })
-    const text =
-      (await page
-        .locator('#numbers')
-        .textContent()
-        .catch(() => '')) ?? ''
-    if (!text.includes('2,400')) fail('numbers', 'the couples number does not read 2,400')
-    // Counting up once when seen still ends on the real number.
-    const moving = await browser.newPage({ viewport: { width: 1280, height: 900 } })
-    await moving.goto(BASE + '/', { waitUntil: 'load' })
-    await moving.waitForTimeout(2500)
-    await moving.locator('#numbers').scrollIntoViewIfNeeded()
-    await moving.waitForTimeout(2500)
-    const counted = await moving
-      .locator('[data-num="couples"] [data-count]')
-      .textContent()
-      .catch(() => '')
-    if (counted !== '2,400') fail('numbers', `the couples number counts up to "${counted}", not 2,400`)
-    await moving.close()
-  } finally {
-    seedPublished(null)
-    await ctx.close()
-  }
-})
-
 // ---------------------------------------------------------------- how it works and includes (Part 3, Task 6)
 check('how-it-works', async () => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
@@ -799,7 +765,7 @@ check('team', async () => {
   try {
     await page.reload({ waitUntil: 'load' })
     // The sections the owner removed (15 Dec 2026) never come back, whatever the saved settings say.
-    for (const gone of ['includes', 'photos', 'demo', 'celebrations', 'promise'])
+    for (const gone of ['includes', 'numbers', 'photos', 'demo', 'celebrations', 'promise'])
       if (await page.locator(`#${gone}`).count())
         fail('team', `the removed section #${gone} is on the home page`)
     if (await page.locator('[data-quote]').count())

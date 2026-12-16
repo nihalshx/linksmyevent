@@ -9,7 +9,7 @@ import { defaultSiteSettings } from './site-defaults'
 
 /**
  * Home page sections, in their designed order (canvas boards SaasHome2 and SaasHome2Mobile). The owner took
- * six off for good on 15 Dec 2026: includes, quote, photos, demo, celebrations and promise. Saved settings that still
+ * seven off for good on 15 and 16 Dec 2026: includes, numbers, quote, photos, demo, celebrations and promise. Saved settings that still
  * name them resolve without them.
  */
 export const SECTION_IDS = [
@@ -17,7 +17,6 @@ export const SECTION_IDS = [
   'strip',
   'designs',
   'how',
-  'numbers',
   'team',
   'reviews',
   'couples',

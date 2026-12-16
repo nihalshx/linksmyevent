@@ -44,7 +44,7 @@ try {
     .click()
   await page.getByRole('textbox', { name: 'Headline', exact: true }).fill(FIRST)
   await saved()
-  const numbers = sections().getByRole('switch', { name: 'Show Numbers' })
+  const numbers = sections().getByRole('switch', { name: 'Show Design team' })
   if (await numbers.isChecked()) {
     await numbers.click()
     await saved()
@@ -53,11 +53,11 @@ try {
     const ids = await sections()
       .locator('li')
       .evaluateAll((li) => li.map((x) => x.dataset.id))
-    if (ids.indexOf('faq') < ids.indexOf('numbers')) break
+    if (ids.indexOf('faq') < ids.indexOf('team')) break
     await sections().getByRole('button', { name: 'Move Questions up' }).click()
     await saved()
   }
-  step('headline changed, Numbers hidden, Questions moved up')
+  step('headline changed, Design team hidden, Questions moved up')
 
   // ---- preview link (the draft, before publishing) ----
   // The website isn't part of the local stack, so only the address the new tab goes to is checked.
@@ -75,8 +75,8 @@ try {
   let s = await publicSite()
   const ids = s.home.sections.map((x) => x.id)
   if (hero(s) !== FIRST) fail(`public headline is "${hero(s)}"`)
-  if (s.home.sections.find((x) => x.id === 'numbers').shown) fail('Numbers still shown')
-  if (!(ids.indexOf('faq') < ids.indexOf('numbers'))) fail('Questions not above Numbers')
+  if (s.home.sections.find((x) => x.id === 'team').shown) fail('Design team still shown')
+  if (!(ids.indexOf('faq') < ids.indexOf('team'))) fail('Questions not above Design team')
   const first = Number(await page.getByTestId('live-version').textContent())
   step(`published as version ${first}`)
 

@@ -49,11 +49,11 @@ describe('loadSettings (build roadmap Part 2)', () => {
   it('reads the published settings with a one-minute edge cache', async () => {
     const s = defaultSiteSettings()
     hero(s).words.headline = 'Stored headline'
-    s.home.sections.find((x) => x.id === 'numbers')!.shown = false
+    s.home.sections.find((x) => x.id === 'team')!.shown = false
     const kv = fakeKv({ 'site:published': JSON.stringify({ version: 3, settings: s }) })
     const r = await loadSettings(kv, url())
     expect(hero(r.settings).words.headline).toBe('Stored headline')
-    expect(r.settings.home.sections.find((x) => x.id === 'numbers')!.shown).toBe(false)
+    expect(r.settings.home.sections.find((x) => x.id === 'team')!.shown).toBe(false)
     const call = kv.calls.find((c) => c.key === 'site:published')!
     expect(call.options).toMatchObject({ cacheTtl: 60 })
   })
@@ -109,14 +109,14 @@ describe('HomeSections', () => {
     hero(s).words.headline = 'Our test headline'
     const ids = s.home.sections.map((x) => x.id)
     const faq = s.home.sections.splice(ids.indexOf('faq'), 1)[0]!
-    s.home.sections.splice(ids.indexOf('numbers'), 0, faq)
+    s.home.sections.splice(ids.indexOf('team'), 0, faq)
     s.home.sections.find((x) => x.id === 'reviews')!.shown = false
     const container = await AstroContainer.create()
     const html = await container.renderToString(HomeSections, { props: { settings: s } })
     expect(html).toContain('Our')
     expect(html).toContain('headline')
     expect(html).not.toContain('data-section="reviews"')
-    expect(html.indexOf('data-section="faq"')).toBeLessThan(html.indexOf('data-section="numbers"'))
+    expect(html.indexOf('data-section="faq"')).toBeLessThan(html.indexOf('data-section="team"'))
   })
 })
 
