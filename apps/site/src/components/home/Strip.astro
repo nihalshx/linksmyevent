@@ -53,6 +53,11 @@ const names = list.map((t) => t.name).join(', ')
       </div>
     </div>
   </div>
+  <p class="all">
+    <a class="btn btn-ghost-line" href="/templates" data-strip-all>
+      {site.showcase.allLink}
+    </a>
+  </p>
   <div class="band">
     <Ticker />
   </div>
@@ -64,6 +69,13 @@ const names = list.map((t) => t.name).join(', ')
 </script>
 
 <style>
+  /* The way to every design, under the moving row (owner, 16 Dec 2026). */
+  .all {
+    display: flex;
+    justify-content: center;
+    margin: 28px 0 0;
+    padding: 0 16px;
+  }
   .strip {
     position: relative;
     padding: clamp(64px, 8vw, 96px) 0 40px;

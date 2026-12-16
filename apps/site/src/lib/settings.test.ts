@@ -120,6 +120,16 @@ describe('HomeSections', () => {
   })
 })
 
+describe('the strip of designs', () => {
+  // Owner, 16 Dec 2026: the moving row of designs ends with the way to all of them.
+  it('has a "See all designs" button under the row, going to the designs page', async () => {
+    const container = await AstroContainer.create()
+    const html = await container.renderToString(HomeSections, { props: { settings: defaultSiteSettings() } })
+    const strip = html.slice(html.indexOf('data-section="strip"'), html.indexOf('data-section="designs"'))
+    expect(strip).toMatch(/<a[^>]*href="\/templates"[^>]*data-strip-all[^>]*>\s*See all designs\s*<\/a>/)
+  })
+})
+
 describe('home reviews (plan 2026-12-02-website-pages-and-blog, final check)', () => {
   it('shows at most 12 verified reviews and links to the Reviews page', async () => {
     const s = defaultSiteSettings()
