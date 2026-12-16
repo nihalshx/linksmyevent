@@ -76,6 +76,17 @@ const names = list.map((t) => t.name).join(', ')
     margin: 28px 0 0;
     padding: 0 16px;
   }
+  /* The same outlined pill as under the design cards (styles are per section, so it is repeated here). */
+  .btn-ghost-line {
+    --h: 54px;
+    padding: 0 26px;
+    background: var(--white);
+    border: 1.5px solid #e4d9d3;
+    font-size: 17px;
+  }
+  .btn-ghost-line:hover {
+    border-color: var(--ink);
+  }
   .strip {
     position: relative;
     padding: clamp(64px, 8vw, 96px) 0 40px;
