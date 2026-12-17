@@ -1,5 +1,5 @@
-import { rupees } from '@linksmyevent/content'
-import { errorMessage, ErrorState, Loading, Sheet, TextField } from '@linksmyevent/ui'
+import { FREE_OPEN_DAYS, rupees } from '@linksmyevent/content'
+import { errorMessage, ErrorState, Icon, Loading, Sheet, TextField } from '@linksmyevent/ui'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router'
@@ -14,7 +14,16 @@ import {
   type Quote,
 } from '../lib/billing'
 import { dayWords, pay } from '../lib/pay'
-import { busyWords, cardAction, cardsShown, creditLine, priceNotReady, receiptAmount } from '../lib/plan-card'
+import {
+  busyWords,
+  cardAction,
+  cardsShown,
+  creditLine,
+  freeDaysUsed,
+  priceNotReady,
+  receiptAmount,
+} from '../lib/plan-card'
+import { useCurrentEventId, useEvent } from '../lib/queries'
 
 /**
  * Plan and billing (board PlanBilling; plan 2026-12-03-payments, Tasks 5 and 6). The couple sees their plan,
@@ -54,6 +63,7 @@ const isPlan = (v: string | null): v is PaidPlan => v === 'plus' || v === 'pro'
 
 export default function Plan() {
   const billing = useBilling()
+  const event = useEvent(useCurrentEventId().id)
   const workspace = useBillingWorkspace()
   const qc = useQueryClient()
   const [params] = useSearchParams()
@@ -131,6 +141,8 @@ export default function Plan() {
     if (data?.on && isPlan(picked)) pickedCard.current?.scrollIntoView({ block: 'center' })
   }, [data?.on, picked])
 
+  const free = data?.plan === 'free' ? (event.data?.free ?? null) : null
+
   if (billing.isLoading) return <Loading />
   if (billing.error || !data) return <ErrorState error={billing.error} retry={() => void billing.refetch()} />
   // Payments are not open: this screen is not there, as before.
@@ -202,7 +214,11 @@ export default function Plan() {
         </p>
       )}
 
-      <section className="card plan-now" aria-labelledby="plan-now-h">
+      <section
+        className="card plan-now"
+        aria-labelledby="plan-now-h"
+        data-free={data.plan === 'free' && !data.memory ? '' : undefined}
+      >
         <h2 id="plan-now-h" className="plan-label">
           Your plan
         </h2>
@@ -212,8 +228,23 @@ export default function Plan() {
             <span className="pill pill-waiting">Payment needed</span>
           ) : data.plan !== 'free' ? (
             <span className="pill pill-coming">Active</span>
+          ) : free ? (
+            <span className="pill plan-days">
+              {free.paused
+                ? 'Paused for guests'
+                : `${free.daysLeft} ${free.daysLeft === 1 ? 'day' : 'days'} left`}
+            </span>
           ) : null}
         </p>
+        {free && (
+          <div
+            className="progress plan-bar"
+            role="img"
+            aria-label={`${FREE_OPEN_DAYS - Math.max(0, free.daysLeft)} of ${FREE_OPEN_DAYS} days used`}
+          >
+            <i style={{ width: `${free.paused ? 100 : freeDaysUsed(free.daysLeft, FREE_OPEN_DAYS)}%` }} />
+          </div>
+        )}
         <p className="muted">
           <YourPlanLine data={data} />
         </p>
@@ -281,9 +312,9 @@ export default function Plan() {
                   className={picked === p.id || mine ? 'card plan-card plan-card-on' : 'card plan-card'}
                   data-plan={p.id}
                 >
-                  <div>
+                  <div className="plan-card-top">
                     <h3>{p.name}</h3>
-                    <p className="small muted">{p.who}</p>
+                    <p className="pill plan-who">{p.who}</p>
                   </div>
                   <p className="plan-price">
                     {payPaise < list && <s>{rupees(list)}</s>}
@@ -308,7 +339,7 @@ export default function Plan() {
                   {action.kind === 'pay' ? (
                     <button
                       type="button"
-                      className="btn btn-primary btn-lg btn-block"
+                      className={`btn ${p.id === 'pro' ? 'btn-dark' : 'btn-primary'} btn-lg btn-block`}
                       disabled={busy !== null || priceNotReady(data, p.id, shown, Boolean(quote))}
                       onClick={() => void choose(p.id)}
                     >
@@ -336,7 +367,7 @@ export default function Plan() {
               {error}
             </p>
           )}
-          <p className="small muted">
+          <p className="small muted plan-once">
             {shown === 'monthly'
               ? 'Monthly plans renew by themselves each month. You can stop auto-renew any time, here.'
               : 'A yearly plan is paid once. It does not renew by itself; we email you before it ends.'}
@@ -364,8 +395,19 @@ export default function Plan() {
                 )}
               </form>
             ) : (
-              <button type="button" className="link-btn plan-code-open" onClick={() => setCodeOpen(true)}>
-                Have a code?
+              <button
+                type="button"
+                className="card list-row plan-code-open"
+                onClick={() => setCodeOpen(true)}
+              >
+                <span className="more-icon" style={{ background: '#FCE6CC' }} aria-hidden="true">
+                  <Icon name="star" size={20} />
+                </span>
+                <span className="grow">
+                  <strong>Have a code?</strong>
+                  <span className="xs muted">Add it before you pay</span>
+                </span>
+                <Icon name="right" size={18} />
               </button>
             ))}
         </section>

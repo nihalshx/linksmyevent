@@ -4079,3 +4079,94 @@ a.domain-address {
   flex: 1;
   min-width: 0;
 }
+
+/* Plan and billing, new look (17 Dec 2026, board AcctNewPlan) */
+.plan-now[data-free] {
+  border-color: #f3dda9;
+  background: var(--waiting-bg);
+  color: #5c3800;
+}
+.plan-now[data-free] .plan-label,
+.plan-now[data-free] .muted {
+  color: #5c3800;
+}
+.plan-days {
+  background: var(--white);
+  color: var(--waiting-ink);
+}
+.plan-bar {
+  height: 10px;
+  background: rgba(35, 24, 21, 0.1);
+}
+.plan-bar i {
+  background: #b26a00;
+}
+.plan-card {
+  gap: 14px;
+  padding: 22px;
+}
+.plan-card[data-plan='plus'] {
+  border: 2px solid var(--primary);
+}
+.plan-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.plan-who {
+  background: var(--peach);
+  color: #7a3408;
+  white-space: normal;
+}
+.plan-card[data-plan='pro'] .plan-who {
+  background: var(--ink);
+  color: var(--white);
+}
+.plan-price strong {
+  font-size: 2.25rem;
+  font-weight: 700;
+}
+.plan-items {
+  padding-left: 0;
+  gap: 9px;
+  list-style: none;
+}
+.plan-items li {
+  position: relative;
+  padding-left: 28px;
+  line-height: 1.4;
+}
+.plan-items li::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0.3em;
+  width: 12px;
+  height: 6px;
+  border-left: 2px solid #1f7a45;
+  border-bottom: 2px solid #1f7a45;
+  rotate: -45deg;
+}
+.plan-once {
+  text-align: center;
+}
+.plan-code-open {
+  border: 1px solid var(--line);
+  background: var(--white);
+  cursor: pointer;
+  min-height: 72px;
+  padding: 10px 16px;
+  color: var(--ink);
+  font: inherit;
+}
+.plan-code-open strong {
+  display: block;
+  font-weight: 600;
+}
+.plan-code-open .more-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}

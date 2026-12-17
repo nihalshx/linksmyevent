@@ -3,6 +3,7 @@ import { albumOffered, type BillingView, type Quote } from '../src/lib/billing'
 import { dayWords } from '../src/lib/pay'
 import {
   busyWords,
+  freeDaysUsed,
   cardAction,
   cardsShown,
   creditLine,
@@ -167,5 +168,18 @@ describe('the way in to the photo album', () => {
   it('is hidden when Pro is closed, except for an account on Pro', () => {
     expect(albumOffered({ plan: 'plus', pro: false })).toBe(false)
     expect(albumOffered({ plan: 'pro', pro: false })).toBe(true)
+  })
+})
+
+describe('freeDaysUsed', () => {
+  it('is the share of the free days already gone, for the bar', () => {
+    expect(freeDaysUsed(9, 14)).toBe(36)
+    expect(freeDaysUsed(14, 14)).toBe(0)
+    expect(freeDaysUsed(0, 14)).toBe(100)
+  })
+
+  it('stays between 0 and 100 whatever the server sends', () => {
+    expect(freeDaysUsed(20, 14)).toBe(0)
+    expect(freeDaysUsed(-2, 14)).toBe(100)
   })
 })

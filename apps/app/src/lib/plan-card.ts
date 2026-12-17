@@ -112,3 +112,8 @@ export function receiptAmount(paise: number): string {
 export function cardsShown(view: Pick<BillingView, 'plan' | 'pro'>): PaidPlan[] {
   return view.pro || view.plan === 'pro' ? ['plus', 'pro'] : ['plus']
 }
+
+/** How much of the free days is gone, as a whole percent for the bar on Plan and billing. */
+export function freeDaysUsed(daysLeft: number, total: number): number {
+  return Math.round(Math.min(1, Math.max(0, (total - daysLeft) / total)) * 100)
+}
