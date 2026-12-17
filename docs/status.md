@@ -13,7 +13,12 @@ phone. The big faint "me" mark that sat in the numbers section is now behind the
 under "Top of the page" in admin Website. The home page is: hero, strip, designs, how it works, design team,
 reviews, real couples, plans, questions, text for search. Do not bring them back.
 
-**Your account, new look (owner, 17 Dec 2026; canvas page "Your account: new look (Dec 2026)").** Built in
+**Design canvas tidied (owner, 17 Dec 2026).** Six pages now: Website, Your account, Launch, Admin, Grow, Guest
+pages. The newer boards took the place of the ones they replaced, under the old file names so links between boards
+still work (the "New plans", "Admin: new look" and "Your account: new look" pages are gone). 33 boards were removed:
+the old-plan copies, the old account look, and the two "pick one" boards for the hand and the logo. 110 boards remain.
+
+**Your account, new look (owner, 17 Dec 2026; canvas page "Your account").** Built in
 `apps/app`. Tabs: all six fit on a phone, each with its picture (`AccountBar`). Home: one "Your next step" card
 (`lib/steps.ts`: `pageSteps`, `nextStep`, `homeTitle`), then the link card with a small phone (`MiniPhone`), then
 replies as three coloured boxes that open Guests with that filter. Guests: "Add guest" is the first big button (it no
@@ -26,7 +31,7 @@ screens My page keeps the live preview beside the list. Known old test failures,
 ends on "switch to rose-swan: live page lost the cover photo" and a 404; `page-settings` expects a "Replied" tile with
 no guests on the list.
 
-**Admin, new look (owner, 15 Dec 2026; canvas page "Admin: new look (Dec 2026)").** Built for the shell and four
+**Admin, new look (owner, 15 Dec 2026; canvas page "Admin").** Built for the shell and four
 screens; task #182:
 
 - The menu is in groups (Needs you, Couples, Money, Website, Team; `navGroups` in `apps/admin/src/lib/overview.ts`),
