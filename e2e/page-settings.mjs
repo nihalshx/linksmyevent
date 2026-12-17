@@ -43,7 +43,7 @@ try {
   step('a live page with one photo')
 
   // ---- 1. page settings and the password ----
-  await couple.goto(`${APP}/more`)
+  await couple.goto(`${APP}/page`)
   await couple.getByRole('link', { name: /Page settings/ }).click()
   await couple.getByRole('heading', { name: 'Page settings', level: 1 }).waitFor()
   for (const name of [
@@ -116,7 +116,7 @@ try {
   step('save-the-date on, then the full invitation on the same link')
 
   // ---- 5. fonts ----
-  await couple.goto(`${APP}/more`)
+  await couple.goto(`${APP}/page`)
   await couple.getByRole('link', { name: /Colours and fonts/ }).click()
   await couple.getByRole('radio', { name: /Easy for elders to read/ }).click()
   await shot(couple, 'look')
@@ -142,7 +142,7 @@ try {
   await couple.goto(`${APP}/more`)
   await couple.getByRole('link', { name: /Page stats/ }).click()
   await couple.getByRole('heading', { name: 'Page stats', level: 1 }).waitFor()
-  await couple.getByText('Visit counts appear here once stats are switched on for your page.').waitFor()
+  await couple.getByText('Visit counts will show here soon. Your replies already show above.').waitFor()
   if (!(await couple.getByText('Replied', { exact: true }).count())) fail('no Replied tile')
   await shot(couple, 'stats')
   step('page stats: the reply rate shows; visit counts wait for the token')

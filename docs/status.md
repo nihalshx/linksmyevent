@@ -13,6 +13,19 @@ phone. The big faint "me" mark that sat in the numbers section is now behind the
 under "Top of the page" in admin Website. The home page is: hero, strip, designs, how it works, design team,
 reviews, real couples, plans, questions, text for search. Do not bring them back.
 
+**Your account, new look (owner, 17 Dec 2026; canvas page "Your account: new look (Dec 2026)").** Built in
+`apps/app`. Tabs: all six fit on a phone, each with its picture (`AccountBar`). Home: one "Your next step" card
+(`lib/steps.ts`: `pageSteps`, `nextStep`, `homeTitle`), then the link card with a small phone (`MiniPhone`), then
+replies as three coloured boxes that open Guests with that filter. Guests: "Add guest" is the first big button (it no
+longer floats), new replies have "Add all", a yellow "Remind on WhatsApp" card, the reply boxes are the filters, and a
+waiting guest with a number has "Remind" on their own row. My page: "See my page", the design card, "What guests see"
+with Shown or Hidden under each switch, and six tiles under "Make it yours" (colours and fonts, music, page settings,
+link name, own domain, page history). Share: link, WhatsApp message, QR card. More: five named groups; page settings,
+colours and fonts, link name and own domain moved to My page. Plan and billing keeps its working layout. On wide
+screens My page keeps the live preview beside the list. Known old test failures, not from this work: `couple-flow`
+ends on "switch to rose-swan: live page lost the cover photo" and a 404; `page-settings` expects a "Replied" tile with
+no guests on the list.
+
 **Admin, new look (owner, 15 Dec 2026; canvas page "Admin: new look (Dec 2026)").** Built for the shell and four
 screens; task #182:
 

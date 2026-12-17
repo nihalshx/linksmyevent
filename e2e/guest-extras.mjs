@@ -34,7 +34,7 @@ try {
 
   // ---- the couple uploads their song ----
   await couple.goto(`${APP}/page`)
-  await couple.getByRole('link', { name: 'Music', exact: true }).click()
+  await couple.getByRole('link', { name: /^Music/ }).click()
   await couple.getByRole('heading', { name: 'Music', level: 1 }).waitFor()
   await couple.getByLabel('Upload your own song').setInputFiles(SONG)
   await couple.getByText('song is your song.').waitFor({ timeout: 15_000 })

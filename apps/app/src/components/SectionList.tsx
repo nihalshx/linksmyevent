@@ -48,7 +48,11 @@ const TINT: Record<SectionType, string> = {
 }
 
 /** What the little tile shows (a count where there is one) and the one-line status (board AppMyPage). */
-function detail(type: SectionType, c: EventContent, on: boolean): { tile: ReactNode; status: string } {
+function detail(
+  type: SectionType,
+  c: EventContent,
+  on: boolean,
+): { tile: ReactNode; status: string; empty?: boolean } {
   const hint = SECTION_LABELS[type].hint
   const status = (text: string) => (on ? text : 'Hidden from guests')
   switch (type) {
@@ -70,7 +74,12 @@ function detail(type: SectionType, c: EventContent, on: boolean): { tile: ReactN
       return { tile: String(n), status: status(n === 1 ? '1 photo' : `${n} photos`) }
     }
     case 'story':
-      return { tile: <Icon name="heart" size={18} />, status: status(hint) }
+      // Shown but empty: say so, so the couple knows what to do (new look, 17 Dec 2026).
+      return {
+        tile: <Icon name="heart" size={18} />,
+        status: status(c.story?.text ? hint : 'Empty. Add a few lines'),
+        empty: on && !c.story?.text,
+      }
     case 'rsvp':
       return { tile: <Icon name="check" size={18} />, status: status(hint) }
     case 'livestream':
@@ -97,7 +106,7 @@ function Row({
     id: section.type,
   })
   const label = SECTION_LABELS[section.type]
-  const { tile, status } = detail(section.type, content, section.enabled)
+  const { tile, status, empty } = detail(section.type, content, section.enabled)
   return (
     <li
       ref={setNodeRef}
@@ -121,17 +130,22 @@ function Row({
         </span>
         <span className="section-text">
           <strong>{label.name}</strong>
-          <span>{status}</span>
+          <span data-empty={empty || undefined}>{status}</span>
         </span>
       </Link>
-      <input
-        type="checkbox"
-        role="switch"
-        className="toggle"
-        aria-label={`Show ${label.name} on my page`}
-        checked={section.enabled}
-        onChange={(e) => onToggle(e.target.checked)}
-      />
+      <span className="toggle-wrap">
+        <input
+          type="checkbox"
+          role="switch"
+          className="toggle"
+          aria-label={`Show ${label.name} on my page`}
+          checked={section.enabled}
+          onChange={(e) => onToggle(e.target.checked)}
+        />
+        <span className="toggle-word" aria-hidden="true">
+          {section.enabled ? 'Shown' : 'Hidden'}
+        </span>
+      </span>
     </li>
   )
 }

@@ -41,7 +41,7 @@ try {
   await page.waitForURL(/\/make/)
   await makePage('Wedding', ['Meera', 'Arjun'], '2027-03-10', 'Wedding')
   await page.goto(APP)
-  await page.getByRole('heading', { name: 'Your wedding page' }).waitFor()
+  await page.getByRole('heading', { name: /days to your wedding|Your wedding/, level: 1 }).waitFor()
   if (await pill().count()) fail('a one-page account shows the page switcher')
   step('one page: no switcher')
 

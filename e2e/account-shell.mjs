@@ -33,7 +33,7 @@ try {
 
   // ---- a phone ----
   await page.goto(APP)
-  await page.getByRole('heading', { name: 'Your wedding page' }).waitFor()
+  await page.getByRole('heading', { name: /days to your wedding|Your wedding/, level: 1 }).waitFor()
   if (!(await page.locator('header.site-header').isVisible())) fail('phone: no website header')
   if (!(await page.getByRole('link', { name: 'Linksmyevent home' }).locator('svg').count()))
     fail('phone: the home link has no logo')
@@ -67,14 +67,14 @@ try {
 
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto(APP)
-  await page.getByRole('heading', { name: 'Your wedding page' }).waitFor()
+  await page.getByRole('heading', { name: /days to your wedding|Your wedding/, level: 1 }).waitFor()
   if ((await pageWidth()) > 375) fail(`375 px: the page scrolls sideways (${await pageWidth()} px)`)
   step('375 px: no sideways scroll')
 
   // ---- a computer ----
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto(APP)
-  await page.getByRole('heading', { name: 'Your wedding page' }).waitFor()
+  await page.getByRole('heading', { name: /days to your wedding|Your wedding/, level: 1 }).waitFor()
   const site = page.getByRole('navigation', { name: 'Website' })
   for (const name of ['Designs', 'Pricing', 'Help'])
     if (!(await site.getByRole('link', { name }).isVisible())) fail(`computer: no website link "${name}"`)

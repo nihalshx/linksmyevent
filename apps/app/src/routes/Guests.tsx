@@ -294,6 +294,17 @@ export default function Guests() {
     onError: (e) => toast(errorMessage(e), 'error'),
   })
 
+  /** Every new reply onto the list, one after another (the server takes one at a time). */
+  async function addAll() {
+    for (const reply of data.data?.fromPage ?? []) {
+      try {
+        await link.mutateAsync({ reply })
+      } catch {
+        return
+      }
+    }
+  }
+
   const dropReply = useMutation({
     mutationFn: (reply: Reply) => api(`/v1/events/${id}/replies/${reply.id}`, { method: 'DELETE' }),
     onSuccess: async () => {
@@ -338,23 +349,30 @@ export default function Guests() {
               : `${people} ${people === 1 ? 'person' : 'people'} in ${guests.length} ${guests.length === 1 ? 'family' : 'families'}`}
           </p>
         </div>
-        <div className="row head-actions">
-          <button type="button" className="btn btn-secondary" onClick={() => setDownloading(true)}>
-            <Icon name="download" /> Download
-          </button>
-          {editor && (
-            <>
-              <Link className="btn btn-secondary" to="/guests/add">
-                <Icon name="upload" /> Add many
-              </Link>
-              <button type="button" className="btn btn-primary add-guest" onClick={() => setEditing({})}>
-                <Icon name="plus" />
-                Add guest
-              </button>
-            </>
-          )}
-        </div>
       </header>
+
+      <div className="guest-actions">
+        {editor && (
+          <button
+            type="button"
+            className="btn btn-primary btn-block add-guest"
+            onClick={() => setEditing({})}
+          >
+            <Icon name="plus" />
+            Add guest
+          </button>
+        )}
+        <div className="guest-actions-two">
+          {editor && (
+            <Link className="btn btn-secondary" to="/guests/add">
+              <Icon name="guests" size={18} /> Add many
+            </Link>
+          )}
+          <button type="button" className="btn btn-secondary" onClick={() => setDownloading(true)}>
+            <Icon name="download" size={18} /> Download list
+          </button>
+        </div>
+      </div>
 
       {reminding && waitingWithPhone.length > 0 && (
         <RemindRun eventId={id} list={waitingWithPhone} onDone={() => setParams({}, { replace: true })} />
@@ -364,17 +382,22 @@ export default function Guests() {
           <p className="small">Nobody to remind: everyone with a WhatsApp number has replied.</p>
         </section>
       )}
-      {editor && !reminding && waitingWithPhone.length > 0 && (
-        <button type="button" className="btn btn-whatsapp" onClick={() => setParams({ remind: '1' })}>
-          <Icon name="chat" /> Remind {waitingWithPhone.length} waiting on WhatsApp
-        </button>
-      )}
-
       {fromPage.length > 0 && (
-        <section className="card" aria-labelledby="new-h">
+        <section className="card new-replies" aria-labelledby="new-h">
           <div className="spread">
-            <h2 id="new-h">New from the page</h2>
-            <span className="pill pill-draft">{fromPage.length}</span>
+            <h2 id="new-h">
+              {fromPage.length} new {fromPage.length === 1 ? 'reply' : 'replies'}
+            </h2>
+            {editor && fromPage.length > 1 && (
+              <button
+                type="button"
+                className="btn btn-dark btn-sm"
+                onClick={addAll}
+                disabled={link.isPending}
+              >
+                Add all
+              </button>
+            )}
           </div>
           <p className="small muted">
             {editor
@@ -446,8 +469,48 @@ export default function Guests() {
         </section>
       )}
 
+      {editor && !reminding && waitingWithPhone.length > 0 && (
+        <section className="card remind-ask" aria-labelledby="remind-ask-h">
+          <div>
+            <h2 id="remind-ask-h">
+              {waitingWithPhone.length} {waitingWithPhone.length === 1 ? 'person has' : 'people have'} not
+              replied
+            </h2>
+            <p className="small">Send each one a ready message. You tap send.</p>
+          </div>
+          <button type="button" className="btn btn-whatsapp" onClick={() => setParams({ remind: '1' })}>
+            <Icon name="chat" /> Remind on WhatsApp
+          </button>
+        </section>
+      )}
+
       <div className="grid-2">
         <section className="stack">
+          <div className="reply-boxes" role="group" aria-label="Show">
+            {(['coming', 'waiting', 'not_coming'] as GuestStatus[]).map((f) => (
+              <button
+                key={f}
+                type="button"
+                className={`reply-box rb-${f === 'not_coming' ? 'no' : f}`}
+                aria-pressed={filter === f}
+                onClick={() => setFilter(filter === f ? 'all' : f)}
+              >
+                <strong>{count(f)}</strong> {STATUS[f]}
+              </button>
+            ))}
+          </div>
+          <p className="small muted filter-line">
+            {filter === 'all' ? (
+              'Tap a box to see only those guests.'
+            ) : (
+              <>
+                Showing: {STATUS[filter]}.{' '}
+                <button type="button" className="link-btn" onClick={() => setFilter('all')}>
+                  Show everyone
+                </button>
+              </>
+            )}
+          </p>
           <label className="search">
             <Icon name="search" size={20} />
             <span className="sr-only">Search guests</span>
@@ -459,20 +522,6 @@ export default function Guests() {
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
-          <div className="chips" role="group" aria-label="Show">
-            {(['all', 'coming', 'waiting', 'not_coming'] as Filter[]).map((f) => (
-              <button
-                key={f}
-                type="button"
-                className="chip"
-                aria-pressed={filter === f}
-                onClick={() => setFilter(f)}
-              >
-                {f === 'all' ? 'All' : STATUS[f as GuestStatus]}{' '}
-                <span className="chip-count">{count(f)}</span>
-              </button>
-            ))}
-          </div>
           {groups.length > 0 && (
             <div className="chips" role="group" aria-label="Group">
               {['all', ...groups].map((g) => (
@@ -513,7 +562,7 @@ export default function Guests() {
             ) : (
               <ul className="list">
                 {shown.map((g) => (
-                  <li key={g.id}>
+                  <li key={g.id} className="guest-li">
                     <button
                       type="button"
                       className="list-row"
@@ -532,8 +581,30 @@ export default function Guests() {
                           {g.group ? ` · ${g.group}` : ''}
                         </span>
                       </span>
-                      <span className={`pill pill-${g.status}`}>{STATUS[g.status]}</span>
+                      {!(editor && g.status === 'waiting' && g.phone) && (
+                        <span className={`pill pill-${g.status}`}>{STATUS[g.status]}</span>
+                      )}
                     </button>
+                    {editor && g.status === 'waiting' && g.phone && (
+                      <a
+                        className="btn btn-whatsapp btn-sm row-remind"
+                        href={whatsappUrl(
+                          reminderMessage(event.data.content, event.data.url, g.name),
+                          g.phone,
+                        )}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Remind ${g.name} on WhatsApp`}
+                        onClick={() => {
+                          void api(`/v1/events/${id}/reminders`, {
+                            method: 'POST',
+                            json: { guestId: g.id },
+                          }).then(() => qc.invalidateQueries({ queryKey: ['guests', id] }))
+                        }}
+                      >
+                        <Icon name="chat" size={16} /> Remind
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -542,7 +613,7 @@ export default function Guests() {
         </section>
 
         <section className="card" aria-labelledby="count-h">
-          <h2 id="count-h">Headcount</h2>
+          <h2 id="count-h">How many to plan for</h2>
           {fns.length === 0 ? (
             <p className="small muted">Add functions to see who is coming to each.</p>
           ) : (

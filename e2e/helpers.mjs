@@ -45,7 +45,7 @@ try {
   step('the owner has a live page')
 
   // ---- 1. own domain: the steps, then the calm "not switched on" message ----
-  await owner.goto(`${APP}/more`)
+  await owner.goto(`${APP}/page`)
   await owner.getByRole('link', { name: /Your own domain/ }).click()
   await owner.getByRole('heading', { name: 'Your own domain', level: 1 }).waitFor()
   await owner.getByRole('textbox', { name: /Your address/ }).fill('AnuAndRahul.in')

@@ -137,9 +137,9 @@ try {
   await heading('Change my link name')
   step('old /setup addresses open Home, the ready screen and the link screen')
 
-  // ---- More → Change my link name: a live page is told the old link keeps working ----
-  await page.goto(`${APP}/more`)
-  await page.getByRole('link', { name: /Change my link name/ }).click()
+  // ---- My page → Link name (new look, 17 Dec 2026): a live page is told the old link keeps working ----
+  await page.goto(`${APP}/page`)
+  await page.getByRole('link', { name: /Link name/ }).click()
   await page.waitForURL(/\/more\/link$/)
   await heading('Change my link name')
   if (!(await page.getByText(/Your old link will still bring guests to your page/).count()))
@@ -153,9 +153,18 @@ try {
   if (!(await shows('Your link is changed.'))) fail('no word that the link changed')
   const moved = await getEvent(id)
   if (moved.event?.slug !== slug) fail(`the link is ${moved.event?.slug}, not ${slug}`)
-  if (!(await page.getByRole('link', { name: new RegExp(`Change my link name.*${slug}`) }).count()))
-    fail('More does not show the new link')
-  step('More → Change my link name moved the live page to its new link')
+  await page.goto(`${APP}/page`)
+  if (
+    !(await page
+      .getByRole('link', { name: new RegExp(`Link name.*${slug}`) })
+      .waitFor({ timeout: 5000 })
+      .then(
+        () => true,
+        () => false,
+      ))
+  )
+    fail('My page does not show the new link')
+  step('My page → Link name moved the live page to its new link')
 
   // ---- the old link still brings guests to the page (easy link change) ----
   const PAGES = process.env.RENDER_URL ?? 'http://localhost:8788'
@@ -165,16 +174,11 @@ try {
     fail(`the old link answered ${forwarded.status} → ${forwarded.headers.get('location')}`)
   step(`the old link /${oldSlug} forwards to the new one`)
 
-  // ---- Home: the link card offers Change design and Change link ----
-  await page.goto(`${APP}/`)
-  const linkCard = page.locator('.home-link')
-  await linkCard.getByRole('link', { name: 'Change link' }).click()
-  await page.waitForURL(/\/more\/link$/)
-  await heading('Change my link name')
-  await page.goto(`${APP}/`)
-  await linkCard.getByRole('link', { name: 'Change design' }).click()
+  // ---- My page: Change design sits on the design card (new look, 17 Dec 2026) ----
+  await page.goto(`${APP}/page`)
+  await page.getByRole('button', { name: 'Change design' }).click()
   await page.waitForURL(/\/page\?design=1$/)
-  step('Home: Change link and Change design open the right places')
+  step('My page: Change design opens the designs')
 
   // ---- Change design: preview first, then "Use this design" puts it on the live page ----
   const other = page.locator('.design-card[aria-pressed="false"]').first()

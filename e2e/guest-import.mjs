@@ -63,7 +63,7 @@ try {
   if ((await list.getByText('Lakshmi Aunty').count()) !== 1 || (await list.getByText('Ravi').count()) !== 0)
     fail('the Bride’s side filter does not show only Lakshmi')
   await page
-    .getByRole('button', { name: 'Remind 1 waiting on WhatsApp' })
+    .getByText('1 person has not replied')
     .waitFor({ timeout: 3000 })
     .catch(() => fail('the remind button does not follow the group'))
   await page.getByRole('button', { name: 'Add guest', exact: true }).click()

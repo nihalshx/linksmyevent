@@ -217,11 +217,15 @@ try {
   await page.waitForSelector('text=/(people|person)( are| is)? coming/')
   await shot(page, '09-home')
   await look(page, 'home', { contrast: true })
-  const linkCard = await page
-    .locator('.home-link')
+  // New look (17 Dec 2026): one next step in a peach card, then the link in a white card.
+  const nextCard = await page
+    .locator('.next-card')
     .evaluate((el) => getComputedStyle(el).backgroundColor)
     .catch(() => 'missing')
-  if (linkCard !== 'rgb(255, 241, 230)') fail(`home: link card is ${linkCard}`)
+  if (nextCard !== 'rgb(252, 230, 204)') fail(`home: next step card is ${nextCard}`)
+  if (!(await page.locator('.next-card .btn-primary').count())) fail('home: the next step has no button')
+  if ((await page.locator('.reply-boxes .reply-box').count()) !== 3)
+    fail('home: the three reply boxes are missing')
   const waButton = await page
     .getByRole('link', { name: 'Share on WhatsApp' })
     .evaluate((el) => getComputedStyle(el).backgroundColor)
@@ -229,14 +233,14 @@ try {
   if (waButton !== 'rgb(16, 124, 65)') fail(`home: WhatsApp button is ${waButton}`)
   if (
     !(await page
-      .getByRole('heading', { name: 'Your wedding page' })
+      .getByRole('heading', { name: /days to your wedding|Your wedding/, level: 1 })
       .waitFor({ timeout: 5000 })
       .then(
         () => true,
         () => false,
       ))
   )
-    fail('home: heading "Your wedding page" is missing')
+    fail('home: the days-to-go heading is missing')
   // The account wears the website (plan 2026-11-30-one-website): header and six tabs, no old bars.
   const phoneShell = await page.evaluate(() => {
     const tabs = document.querySelector('nav[aria-label="Your account"]')
@@ -253,7 +257,7 @@ try {
 
   // ---- 1.17 Guests: add, match reply, remind ----
   await page.getByRole('navigation', { name: 'Your account' }).getByRole('link', { name: 'Guests' }).click()
-  await page.waitForSelector('text=New from the page')
+  await page.waitForSelector('text=1 new reply')
   await page.click('button:has-text("Add to my list")')
   await page.waitForSelector('.list-row:has-text("Meera Menon") .pill-coming')
   const pill = await page
@@ -261,8 +265,12 @@ try {
     .evaluate((el) => `${getComputedStyle(el).backgroundColor} / ${getComputedStyle(el).color}`)
   if (pill !== 'rgb(221, 240, 227) / rgb(31, 90, 55)') fail(`guests: "Coming" pill is ${pill}`)
   const addGuest = page.getByRole('button', { name: 'Add guest', exact: true })
-  const floating = await addGuest.evaluate((el) => getComputedStyle(el).position).catch(() => 'missing')
-  if (floating !== 'fixed') fail(`guests: "Add guest" is ${floating}, not floating above the tabs`)
+  // New look: "Add guest" is the first big button on the screen, not a floating one.
+  const placed = await addGuest.evaluate((el) => ({
+    position: getComputedStyle(el).position,
+    wide: el.getBoundingClientRect().width > 300,
+  }))
+  if (placed.position !== 'static' || !placed.wide) fail(`guests: "Add guest" is ${JSON.stringify(placed)}`)
   await addGuest.click()
   await page.locator('dialog.sheet[open]').waitFor()
   await page.keyboard.press('Escape')
@@ -273,8 +281,9 @@ try {
   await page.fill('dialog[open] label:has-text("Name") input', 'Ravi Uncle')
   await page.fill('dialog[open] label:has-text("WhatsApp number") input', '99887 76655')
   await page.click('dialog[open] button:has-text("Save guest")')
-  await page.waitForSelector('.list-row:has-text("Ravi Uncle") .pill-waiting')
-  await page.click('button:has-text("Remind 1 waiting on WhatsApp")')
+  await page.waitForSelector('.guest-li:has-text("Ravi Uncle") .row-remind')
+  await page.getByText('1 person has not replied').waitFor()
+  await page.click('button:has-text("Remind on WhatsApp")')
   const wa = await page.locator('a:has-text("Send on WhatsApp")').getAttribute('href')
   if (!wa.startsWith('https://wa.me/919988776655?text=')) fail(`reminder link is ${wa}`)
   await shot(page, '10-guests-remind')
@@ -336,7 +345,7 @@ try {
   await look(page, 'my page', { contrast: true })
   if (
     !(await page
-      .getByText('Turn a section off to hide it. Drag to change the order.')
+      .getByText('Top to bottom. Tap a part to change its words and photos. Drag to change the order.')
       .waitFor({ timeout: 5000 })
       .then(
         () => true,

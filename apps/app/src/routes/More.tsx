@@ -1,4 +1,3 @@
-import { shortLink } from '@linksmyevent/content'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -102,34 +101,28 @@ export default function More() {
       </header>
       {user && (
         <section className="card account-card" aria-label="Your account">
-          <span className="home-avatar" aria-hidden="true">
-            {(who.trim()[0] ?? '?').toUpperCase()}
-          </span>
-          <span className="grow">
-            <strong>{who}</strong>
-            {who !== user.email && <span className="small muted">{user.email}</span>}
-          </span>
+          <div className="account-who">
+            <span className="home-avatar" aria-hidden="true">
+              {(who.trim()[0] ?? '?').toUpperCase()}
+            </span>
+            <span className="grow">
+              <strong>{who}</strong>
+              {who !== user.email && <span className="small muted">{user.email}</span>}
+            </span>
+          </div>
+          {paymentsOn && (
+            <Link className="btn btn-secondary btn-block" to="/more/plan">
+              Plan and billing
+            </Link>
+          )}
         </section>
       )}
+
+      <h2 className="more-h">From your guests</h2>
       <section className="card more-group">
         <ul className="list">
           <li>
-            <Row
-              icon="qr"
-              tint="#EAE2FA"
-              label="Share and QR code"
-              hint="WhatsApp message, printable card"
-              to="/share"
-            />
-          </li>
-          <li>
-            <Row
-              icon="heart"
-              tint="#FCE6CC"
-              label="Wishes"
-              hint="Guests’ wishes; you choose which to show"
-              to="/wishes"
-            />
+            <Row icon="heart" tint="#FCE6CC" label="Wishes" hint="You choose which to show" to="/wishes" />
           </li>
           <li>
             <Row
@@ -140,79 +133,42 @@ export default function More() {
               to="/page/stats"
             />
           </li>
-          {canEdit(role) && (
-            <>
-              <li>
-                <Row
-                  icon="settings"
-                  tint="#FCE6CC"
-                  label="Page settings"
-                  hint="Photos, password, Bigger text, Google"
-                  to="/page/settings"
-                />
-              </li>
-              <li>
-                <Row
-                  icon="calendar"
-                  tint="#DDF0E3"
-                  label="Save-the-date"
-                  hint="A short page first; the full invitation later"
-                  to="/page/save-the-date"
-                />
-              </li>
-              {isOwner(role) && (
-                <li>
-                  <Row
-                    icon="mail"
-                    tint="#D7ECF0"
-                    label="Emails about replies"
-                    hint="Every reply, once a day, or none"
-                    to="/more/emails"
-                  />
-                </li>
-              )}
-              {isOwner(role) && (
-                <li>
-                  <Row
-                    icon="guests"
-                    tint="#DDF0E3"
-                    label="Helpers"
-                    hint="Family who can help, with their own sign-in"
-                    to="/more/helpers"
-                  />
-                </li>
-              )}
-              {isOwner(role) && (
-                <li>
-                  <Row
-                    icon="share"
-                    tint="#FFF1E6"
-                    label="Your own domain"
-                    hint="Use a web address you already own"
-                    to="/page/domain"
-                  />
-                </li>
-              )}
-              <li>
-                <Row
-                  icon="designs"
-                  tint="#EAE2FA"
-                  label="Colours and fonts"
-                  hint="What your design offers"
-                  to="/page/look"
-                />
-              </li>
-              <li>
-                <Row
-                  icon="edit"
-                  tint="#D7ECF0"
-                  label="Change my link name"
-                  hint={event.data ? shortLink(event.data.url) : undefined}
-                  to="/more/link"
-                />
-              </li>
-            </>
+          {isOwner(role) && (
+            <li>
+              <Row
+                icon="mail"
+                tint="#DDF0E3"
+                label="Emails about replies"
+                hint="Every reply, once a day, or none"
+                to="/more/emails"
+              />
+            </li>
           )}
+        </ul>
+      </section>
+
+      {isOwner(role) && (
+        <>
+          <h2 className="more-h">Family who help</h2>
+          <section className="card more-group">
+            <ul className="list">
+              <li>
+                <Row
+                  icon="guests"
+                  tint="#EAE2FA"
+                  label="Helpers"
+                  hint="Family, with their own sign-in"
+                  to="/more/helpers"
+                />
+              </li>
+            </ul>
+          </section>
+        </>
+      )}
+
+      <h2 className="more-h">More pages</h2>
+      <section className="card more-group">
+        <ul className="list">
           {many && (
             <li>
               <Row
@@ -224,63 +180,56 @@ export default function More() {
               />
             </li>
           )}
+          <li>
+            <Row
+              icon="plus"
+              tint="#FFF0D1"
+              label="Make another page"
+              hint="Engagement, reception, a birthday"
+              to="/make"
+            />
+          </li>
           {isOwner(role) && (
             <li>
               <Row
                 icon="copy"
                 tint="#FCE6CC"
                 label="Make a copy of a page"
-                hint="For your next celebration, with the same guests"
+                hint="Same guests for your next function"
                 to="/more/pages"
               />
             </li>
           )}
-          <li>
-            <Row
-              icon="star"
-              tint="#FFF1E6"
-              label="Built for you"
-              hint="Send your details; our team makes your page"
-              to="/more/built-for-you"
-            />
-          </li>
-          <li>
-            <Row
-              icon="plus"
-              tint="#FFF1B8"
-              label="Make another page"
-              hint="Engagement, reception, a birthday…"
-              to="/make"
-            />
-          </li>
-        </ul>
-      </section>
-      <section className="card more-group">
-        <ul className="list">
-          {paymentsOn && (
+          {canEdit(role) && (
             <li>
               <Row
-                icon="star"
-                tint="#FCE6CC"
-                label="Plan and billing"
-                hint="Your plan, receipts and auto-renew"
-                to="/more/plan"
+                icon="calendar"
+                tint="#DDF0E3"
+                label="Save-the-date"
+                hint="A short page first, the full invitation later"
+                to="/page/save-the-date"
               />
             </li>
           )}
           <li>
             <Row
               icon="star"
-              tint="#DDF0E3"
-              label="Tell us what to improve"
-              hint="Two minutes. Our team reads every note."
-              onClick={() => setFeedbackOpen(true)}
+              tint="#EAE2FA"
+              label="Built for you"
+              hint="Our team makes your page"
+              to="/more/built-for-you"
             />
           </li>
+        </ul>
+      </section>
+
+      <h2 className="more-h">Help</h2>
+      <section className="card more-group">
+        <ul className="list">
           <li>
             <Row
               icon="chat"
-              tint="#FCE6CC"
+              tint="#DDF0E3"
               label="Help"
               hint="Write to us. Real people answer."
               to="/more/help"
@@ -288,10 +237,25 @@ export default function More() {
           </li>
           <li>
             <Row
+              icon="edit"
+              tint="#D7ECF0"
+              label="Tell us what to improve"
+              hint="Two minutes. Our team reads every note."
+              onClick={() => setFeedbackOpen(true)}
+            />
+          </li>
+        </ul>
+      </section>
+
+      <h2 className="more-h">Your data and our rules</h2>
+      <section className="card more-group">
+        <ul className="list">
+          <li>
+            <Row
               icon="download"
-              tint="#EAE2FA"
+              tint="#F4EEE9"
               label="Your data"
-              hint="Download everything, or delete your account"
+              hint="Download it, or delete your account"
               to="/more/data"
             />
           </li>

@@ -114,8 +114,6 @@ export default function Photos() {
         </div>
       </header>
 
-      {!isBuilder(event.data.role) && <AlbumLink />}
-
       {room > 0 ? (
         <>
           <div className="spots-count" aria-live="polite">
@@ -204,6 +202,11 @@ export default function Photos() {
         </section>
       )}
 
+      {room > 0 && (
+        <p className="small muted photos-tip">
+          Pick from your phone. We make each photo the right size, so your page stays fast.
+        </p>
+      )}
       {kept.length > 0 && (
         <section className="card kept-note" data-kept>
           <h2 className="spots-title">
@@ -215,6 +218,7 @@ export default function Photos() {
           </p>
         </section>
       )}
+      {!isBuilder(event.data.role) && <AlbumLink />}
       {id && !isBuilder(event.data.role) && <PhotosDownload eventId={id} count={added + kept.length} />}
     </div>
   )

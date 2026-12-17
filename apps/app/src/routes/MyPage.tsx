@@ -8,22 +8,49 @@ import {
   PlusNotice,
   sortForOccasion,
 } from '../components/DesignPicker'
-import { errorMessage, ErrorState, Icon, Loading, Sheet, useToast } from '@linksmyevent/ui'
+import { errorMessage, ErrorState, Icon, type IconName, Loading, Sheet, useToast } from '@linksmyevent/ui'
+import { MiniPhone } from '../components/MiniPhone'
 import { Preview } from '../components/Preview'
 import { TryDesign, type TryOn } from '../components/TryDesign'
 import { SectionList, useWide } from '../components/SectionList'
 import { useCurrentEventId, useEvent, usePublish, useSaveContent, useTemplates } from '../lib/queries'
-import { isBuilder } from '../lib/role'
+import { isBuilder, isOwner } from '../lib/role'
 import type { TemplateInfo } from '../lib/types'
-import { names } from '../lib/words'
 
-const shortDate = (date: string) =>
-  new Intl.DateTimeFormat('en-IN', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${date}T12:00:00Z`))
+/** The page's tools, as tiles under the sections (new look, 17 Dec 2026). */
+const TILES: { to: string; icon: IconName; tint: string; label: string; hint: string; owner?: boolean }[] = [
+  {
+    to: '/page/look',
+    icon: 'designs',
+    tint: '#EAE2FA',
+    label: 'Colours and fonts',
+    hint: 'What your design offers',
+  },
+  { to: '/page/music', icon: 'star', tint: '#FCE6CC', label: 'Music', hint: 'A song for your page' },
+  {
+    to: '/page/settings',
+    icon: 'settings',
+    tint: '#D7ECF0',
+    label: 'Page settings',
+    hint: 'Password, bigger text',
+  },
+  { to: '/more/link', icon: 'edit', tint: '#DDF0E3', label: 'Link name', hint: 'Change my link name' },
+  {
+    to: '/page/domain',
+    icon: 'external',
+    tint: '#FFF0D1',
+    label: 'Your own domain',
+    hint: 'Use an address you own',
+    owner: true,
+  },
+  {
+    to: '/page/history',
+    icon: 'clock',
+    tint: '#F4EEE9',
+    label: 'Page history',
+    hint: 'Go back to an older save',
+  },
+]
 
 export default function MyPage() {
   const { id } = useCurrentEventId()
@@ -141,30 +168,34 @@ export default function MyPage() {
     if (free) setTrying({ templateId: free.id, palette: free.palettes[0]!.id })
   }
 
-  const v = palette?.vars ?? {}
-
   return (
     <div className="screen editor">
       <div className="stack mypage">
         <header className="head">
           <div>
             <h1>My page</h1>
-            <p className="muted small">
-              {e.status === 'live'
-                ? e.hasUnpublishedChanges
-                  ? 'Live, with changes not shown yet'
-                  : 'Live: guests see this now'
-                : 'Not live yet'}
+            <p className="page-state">
+              <span className={`pill ${e.status === 'live' ? 'pill-live' : 'pill-draft'}`}>
+                {e.status === 'live' && <i className="live-dot" aria-hidden="true" />}
+                {e.status === 'live' ? 'Live' : 'Not live yet'}
+              </span>
+              <span className="small muted">
+                {e.status === 'live'
+                  ? e.hasUnpublishedChanges
+                    ? 'Your last changes are not on your page yet'
+                    : 'Guests see this now'
+                  : 'Guests can’t open your link yet'}
+              </span>
             </p>
           </div>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm preview-btn"
-            onClick={() => setPreviewOpen(true)}
-          >
-            <Icon name="eye" /> Preview
-          </button>
         </header>
+        <button
+          type="button"
+          className="btn btn-primary btn-block preview-btn"
+          onClick={() => setPreviewOpen(true)}
+        >
+          <Icon name="eye" /> See my page
+        </button>
 
         {needsPublish && (
           <section className="card card-warn publish-card">
@@ -180,52 +211,55 @@ export default function MyPage() {
         )}
 
         <section className="card design-card-row" aria-labelledby="design-h">
-          <span className="mini-phone" aria-hidden="true">
-            <span className="mini-screen" style={{ background: v['--bg'], color: v['--ink'] }}>
-              <span className="mini-kicker">Together with our families</span>
-              <span className="mini-names">{names(content)}</span>
-              <span className="mini-line" style={{ background: v['--accent'] }} />
-              <span className="mini-date">{shortDate(content.mainDate)}</span>
-            </span>
-          </span>
+          <MiniPhone content={content} template={template} />
           <div className="design-text">
             <p id="design-h" className="xs muted">
-              Design
+              Your design
             </p>
             <p className="design-name">{template?.name ?? content.look.templateId}</p>
-            {palette && <p className="small muted">{palette.name}</p>}
+            <p className="small muted">Your words and photos stay when you change it.</p>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setDesignOpen(true)}>
               Change design
             </button>
-            {!builder && (
-              <>
-                <Link className="design-more" to="/page/look">
-                  Colours and fonts
-                </Link>
-                <Link className="design-more" to="/page/settings">
-                  Page settings
-                </Link>
-                <Link className="design-more" to="/page/music">
-                  Music
-                </Link>
-                <Link className="design-more" to="/page/history">
-                  Page history
-                </Link>
-                <Link className="design-more" to="/page/domain">
-                  Your own domain
-                </Link>
-              </>
-            )}
           </div>
         </section>
 
         <section aria-labelledby="sections-h" className="sections-block">
-          <h2 id="sections-h">Sections</h2>
-          <p className="small muted">Turn a section off to hide it. Drag to change the order.</p>
+          <h2 id="sections-h">What guests see</h2>
+          <p className="small muted">
+            Top to bottom. Tap a part to change its words and photos. Drag to change the order.
+          </p>
           <div className="card sections-card">
             <SectionList sections={sections} content={current} onToggle={toggle} onReorder={reorder} />
           </div>
         </section>
+
+        {!builder && (
+          <section aria-labelledby="yours-h" className="yours-block">
+            <h2 id="yours-h">Make it yours</h2>
+            <ul className="tiles">
+              {TILES.filter((t) => !t.owner || isOwner(e.role)).map((t) => (
+                <li key={t.to}>
+                  <Link className="tile" to={t.to}>
+                    <span className="more-icon" style={{ background: t.tint }} aria-hidden="true">
+                      <Icon name={t.icon} size={20} />
+                    </span>
+                    <span>
+                      <strong>{t.label}</strong>
+                      <span className="xs muted">
+                        {t.to === '/page/look' && palette
+                          ? palette.name
+                          : t.to === '/more/link'
+                            ? e.slug
+                            : t.hint}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
 
       {wide && (

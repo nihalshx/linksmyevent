@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { ErrorState, Icon, Loading, TextArea, useToast } from '@linksmyevent/ui'
 import { useCurrentEventId, useEvent } from '../lib/queries'
+import { canEdit } from '../lib/role'
 import { download, qrMatrix, qrPath, qrPdf, qrPng } from '../lib/qr'
 import { inviteMessage, names, occasionWord, whatsappUrl } from '../lib/words'
 
@@ -29,9 +30,6 @@ export default function Share() {
 
   return (
     <div className="screen stack share">
-      <Link to="/" className="icon-btn share-back" aria-label="Back to Home">
-        <Icon name="back" />
-      </Link>
       <header className="head">
         <h1>Share your page</h1>
       </header>
@@ -43,42 +41,30 @@ export default function Share() {
           </p>
         </section>
       )}
+      <p className="muted share-sub">One link for everyone you invite.</p>
       <div className="grid-2">
         <div className="stack">
-          <section className="share-link" aria-labelledby="share-link-h">
+          <section className="card share-link" aria-labelledby="share-link-h">
             <p id="share-link-h" className="link-label">
               Your link
             </p>
             <p className="link-big">{short}</p>
-            <div className="share-actions">
-              <button
-                type="button"
-                className="btn btn-white"
-                onClick={() =>
-                  navigator.clipboard?.writeText(url).then(
-                    () => toast('Link copied'),
-                    () => toast('Copy didn’t work. Press and hold the link instead.', 'error'),
-                  )
-                }
-              >
-                Copy link
-              </button>
-              <a className="btn btn-whatsapp" href={whatsappUrl(message)} target="_blank" rel="noreferrer">
-                WhatsApp
-              </a>
-            </div>
+            <button
+              type="button"
+              className="btn btn-dark btn-block"
+              onClick={() =>
+                navigator.clipboard?.writeText(url).then(
+                  () => toast('Link copied'),
+                  () => toast('Copy didn’t work. Press and hold the link instead.', 'error'),
+                )
+              }
+            >
+              <Icon name="copy" size={18} /> Copy link
+            </button>
           </section>
-          <section className="card" aria-labelledby="message-h">
-            <div className="spread">
-              <h2 id="message-h">Message</h2>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => setEditing((x) => !x)}
-              >
-                {editing ? 'Done' : 'Edit'}
-              </button>
-            </div>
+          <section className="card share-wa" aria-labelledby="message-h">
+            <h2 id="message-h">Send on WhatsApp</h2>
+            <p className="small muted">This message goes with your link.</p>
             {editing ? (
               <TextArea
                 label="Change the words if you like"
@@ -89,13 +75,52 @@ export default function Share() {
             ) : (
               <p className="message-bubble">{message}</p>
             )}
-            <p className="xs muted">
-              WhatsApp opens with this message ready. Pick a chat or your family group and press send.
-            </p>
+            <a
+              className="btn btn-whatsapp btn-block"
+              href={whatsappUrl(message)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Icon name="chat" /> Share on WhatsApp
+            </a>
+            <button type="button" className="link-btn share-edit" onClick={() => setEditing((x) => !x)}>
+              {editing ? 'Done' : 'Change the words'}
+            </button>
+            <p className="xs muted">Pick a chat or your family group and press send.</p>
+          </section>
+          <section className="card more-group share-more">
+            <ul className="list">
+              {canEdit(event.data.role) && (
+                <li>
+                  <Link className="list-row" to="/page/save-the-date">
+                    <span className="more-icon" style={{ background: '#DDF0E3' }} aria-hidden="true">
+                      <Icon name="calendar" size={20} />
+                    </span>
+                    <span className="grow">
+                      <strong>Save-the-date first</strong>
+                      <span className="xs muted">A short page now, the full invitation later</span>
+                    </span>
+                    <Icon name="right" size={18} />
+                  </Link>
+                </li>
+              )}
+              <li>
+                <Link className="list-row" to="/guests?filter=waiting">
+                  <span className="more-icon" style={{ background: '#FFF0D1' }} aria-hidden="true">
+                    <Icon name="guests" size={20} />
+                  </span>
+                  <span className="grow">
+                    <strong>Remind guests</strong>
+                    <span className="xs muted">See who has not replied yet</span>
+                  </span>
+                  <Icon name="right" size={18} />
+                </Link>
+              </li>
+            </ul>
           </section>
         </div>
         <section className="card qr-card" aria-labelledby="qr-h">
-          <h2 id="qr-h">QR card for print</h2>
+          <h2 id="qr-h">QR card</h2>
           <p className="small muted">Put it on printed cards, the welcome board or the cake table.</p>
           <div className="qr-sample">
             <p className="xs">Scan to see our {occasionWord(c.occasion).toLowerCase()} page</p>
