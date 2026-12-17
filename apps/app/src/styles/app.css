@@ -4170,3 +4170,34 @@ a.domain-address {
   height: 44px;
   border-radius: 14px;
 }
+
+/* Receipts on a phone: the name gets the full width, the amount and "Open" sit on their own line. */
+.plan-receipts li {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'what what'
+    'amount open';
+  gap: 8px 10px;
+  padding: 14px 0;
+}
+.plan-receipt-what {
+  grid-area: what;
+  overflow-wrap: normal;
+}
+.plan-receipt-amount {
+  grid-area: amount;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.0625rem;
+}
+.plan-receipts li .btn {
+  grid-area: open;
+}
+@media (min-width: 640px) {
+  .plan-receipts li {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'what amount open';
+  }
+}

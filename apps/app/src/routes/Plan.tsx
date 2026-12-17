@@ -424,11 +424,13 @@ export default function Plan() {
                 <span className="plan-receipt-what">
                   <strong>{r.line}</strong>
                   <span className="small muted">
-                    {dayWords(r.date)} · {r.number}
-                    {r.refunded ? ' · Refunded' : ''}
+                    {dayWords(r.date)}, {r.number}
                   </span>
                 </span>
-                <span className="plan-receipt-amount">{receiptAmount(r.amountPaise)}</span>
+                <span className="plan-receipt-amount">
+                  {receiptAmount(r.amountPaise)}
+                  {r.refunded && <span className="pill pill-not_coming">Refunded</span>}
+                </span>
                 <a
                   className="btn btn-secondary btn-sm"
                   href={`${API_URL}/v1/billing/invoices/${r.id}`}
