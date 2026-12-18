@@ -1,7 +1,9 @@
 import { OCCASION_LABELS, OCCASIONS, draftToContent } from '@linksmyevent/content'
-import { Loading, TextField } from '@linksmyevent/ui'
-import { useMemo, type ReactNode } from 'react'
+import { Icon, Loading, TextField } from '@linksmyevent/ui'
+import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { DesignCard, PaletteDots } from '../../components/DesignPicker'
+import { MiniPhone } from '../../components/MiniPhone'
+import { names } from '../../lib/words'
 import { KIND, PAIRS, mainFunction, previewDraft, type DraftInProgress, type MakeStep } from '../../lib/draft'
 import { SITE_URL } from '../../lib/site'
 import type { TemplateInfo } from '../../lib/types'
@@ -111,6 +113,14 @@ function Design({ draft, update, designs, designsLoading }: StepProps) {
   // The cards show their names and date on each design.
   const content = useMemo(() => draftToContent(previewDraft(draft)), [draft])
   const current = designs.find((t) => t.id === draft.look.templateId)
+  // On a phone the designs swipe sideways: bring the picked one into view.
+  const row = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const strip = row.current
+    const picked = strip?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!strip || !picked || strip.scrollWidth <= strip.clientWidth) return
+    strip.scrollLeft += picked.getBoundingClientRect().left - strip.getBoundingClientRect().left - 16
+  }, [draft.look.templateId, designs.length])
   return (
     <>
       <Head title="Pick a design" sub="Try any design, free. Change it any time; your words stay." />
@@ -118,7 +128,7 @@ function Design({ draft, update, designs, designsLoading }: StepProps) {
         <p className="label" id="make-for">
           It’s for a
         </p>
-        <div className="row-wrap make-chips" role="group" aria-labelledby="make-for">
+        <div className="make-chips" role="group" aria-labelledby="make-for">
           {OCCASIONS.map((o) => (
             <button
               key={o}
@@ -135,7 +145,7 @@ function Design({ draft, update, designs, designsLoading }: StepProps) {
       {designsLoading ? (
         <Loading />
       ) : (
-        <div className="designs" role="group" aria-label="Design">
+        <div className="designs make-designs" role="group" aria-label="Design" ref={row}>
           {designs.map((t) => (
             <DesignCard
               key={t.id}
@@ -147,6 +157,11 @@ function Design({ draft, update, designs, designsLoading }: StepProps) {
             />
           ))}
         </div>
+      )}
+      {!designsLoading && designs.length > 1 && (
+        <p className="xs muted make-swipe">
+          {current ? `${current.name} is picked. ` : ''}Swipe to see more designs.
+        </p>
       )}
       {current && current.palettes.length > 1 && (
         <div className="stack" style={{ gap: 8 }}>
@@ -174,4 +189,54 @@ const BODIES: Record<MakeStep, (p: StepProps) => ReactNode> = {
 export function StepBody({ step, ...props }: StepProps & { step: MakeStep }) {
   const Body = BODIES[step]
   return <Body {...props} />
+}
+
+/** Step 2 on a phone: the page so far, small, beside the names (new look, 18 Dec 2026). */
+export function SoFar({
+  draft,
+  designs,
+  onSee,
+}: {
+  draft: DraftInProgress
+  designs: TemplateInfo[]
+  onSee: () => void
+}) {
+  const content = useMemo(() => draftToContent(previewDraft(draft)), [draft])
+  const template = designs.find((t) => t.id === draft.look.templateId)
+  return (
+    <div className="make-sofar">
+      <MiniPhone content={content} template={template} />
+      <div>
+        <p className="make-sofar-title">Your page so far</p>
+        <p className="small muted">
+          {template ? `${template.name}, with your names on it.` : 'With your names on it.'}
+        </p>
+        <button type="button" className="link-btn" onClick={onSee}>
+          See it full size
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** Step 3: what they are about to get, in three short lines. */
+export function Summary({ draft, designs }: { draft: DraftInProgress; designs: TemplateInfo[] }) {
+  const content = useMemo(() => draftToContent(previewDraft(draft)), [draft])
+  const template = designs.find((t) => t.id === draft.look.templateId)
+  const who = draft.primary.trim() ? names(content) : ''
+  const lines = [
+    template ? (who ? `${template.name}, for ${who}` : `${template.name} design`) : '',
+    'Free to start. No card needed.',
+    'You can change every word later.',
+  ].filter(Boolean)
+  return (
+    <ul className="make-summary">
+      {lines.map((l) => (
+        <li key={l}>
+          <Icon name="check" size={18} />
+          <span>{l}</span>
+        </li>
+      ))}
+    </ul>
+  )
 }

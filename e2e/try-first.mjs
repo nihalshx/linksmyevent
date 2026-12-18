@@ -42,7 +42,7 @@ async function previewShows(page, text) {
 
 const heading = (page, text) =>
   page.getByRole('heading', { name: text, level: 1 }).waitFor({ timeout: 10_000 })
-const next = (page) => page.getByRole('button', { name: 'Next', exact: true }).click()
+const next = (page) => page.getByRole('button', { name: /^Next/ }).click()
 
 function betaSwitch(on) {
   const r = spawnSync('pnpm', ['flag', 'set', 'beta_unlimited', on ? 'on' : 'off'], {

@@ -9,6 +9,7 @@ import {
   arrivingDesign,
   loadDraft,
   newDraft,
+  nextLabel,
   previewDraft,
   readyDraft,
   stepPath,
@@ -22,7 +23,7 @@ import { forgetPickedDesign, pickedDesign } from '../../lib/picked-design'
 import { useMe } from '../../lib/queries'
 import { SITE_URL } from '../../lib/site'
 import { GoLive, ImportDraft, MakeLink, Ready } from './Live'
-import { StepBody } from './steps'
+import { SoFar, StepBody, Summary } from './steps'
 
 /**
  * Try first (build roadmap Part 4; boards MakePage, MakePagePhone): a visitor makes their whole page here
@@ -179,17 +180,17 @@ function MakeSteps() {
           <a href={`${SITE_URL}/`} className="make-home" aria-label="Linksmyevent home">
             <Logo size={28} wordmark />
           </a>
-          <ol aria-label="Steps" className="make-steps">
+          <ol aria-label={`Step ${idx + 1} of ${MAKE_STEPS.length}`} className="make-steps">
             {MAKE_STEPS.map((s, i) => (
-              <li key={s.id}>
+              <li key={s.id} data-done={i < idx ? '' : undefined} data-now={i === idx ? '' : undefined}>
                 <button
                   type="button"
                   aria-current={i === idx ? 'step' : undefined}
                   disabled={i > idx}
                   onClick={() => go(i)}
                 >
-                  <span className="make-dot" data-done={i < idx ? '' : undefined} aria-hidden="true" />
-                  {s.name}
+                  <span className="make-dot" aria-hidden="true" />
+                  {i + 1}. {s.name}
                 </button>
               </li>
             ))}
@@ -215,10 +216,10 @@ function MakeSteps() {
       </header>
       <main className="make-main" id="main">
         <section className="make-col" aria-labelledby="make-title">
-          <p className="muted make-count">
-            Step {idx + 1} of {MAKE_STEPS.length}
-          </p>
           <div className="make-card" key={current.id}>
+            {current.id === 'names' && !wide && (
+              <SoFar draft={draft} designs={sorted} onSee={() => setSeeing(true)} />
+            )}
             <StepBody
               step={current.id}
               draft={draft}
@@ -226,6 +227,7 @@ function MakeSteps() {
               designs={sorted}
               designsLoading={designs.isLoading}
             />
+            {last && <Summary draft={draft} designs={sorted} />}
             {problem?.step === current.id && (
               <p className="error" role="alert">
                 {problem.message}
@@ -237,15 +239,9 @@ function MakeSteps() {
                   Back
                 </button>
               )}
-              {last ? (
-                <button type="button" className="btn btn-primary" onClick={goLive}>
-                  Make my page live
-                </button>
-              ) : (
-                <button type="button" className="btn btn-primary" onClick={next}>
-                  Next
-                </button>
-              )}
+              <button type="button" className="btn btn-primary" onClick={last ? goLive : next}>
+                {nextLabel(current.id)}
+              </button>
             </div>
           </div>
           <div ref={box} className="make-check" />
@@ -257,7 +253,9 @@ function MakeSteps() {
         </section>
         {wide && (
           <aside className="make-aside" aria-label="Your page so far">
+            <p className="pill pill-live make-aside-tag">Your page so far</p>
             {frame(false)}
+            <p className="small muted make-aside-note">It changes as you choose.</p>
           </aside>
         )}
       </main>

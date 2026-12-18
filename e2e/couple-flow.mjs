@@ -127,9 +127,10 @@ try {
   await page.locator('.design-card').first().waitFor()
   await shot(page, '03-design')
   await look(page, 'make: design')
+  // New look (18 Dec 2026): the three steps by name, in a bar.
   if (
     !(await page
-      .getByText('Step 1 of 3', { exact: true })
+      .getByRole('list', { name: 'Step 1 of 3' })
       .waitFor({ timeout: 5000 })
       .then(
         () => true,
@@ -146,13 +147,13 @@ try {
   if (picked.pressed !== 'true' || picked.background !== 'rgb(35, 24, 21)')
     fail(`make: picked Wedding chip looks wrong ${JSON.stringify(picked)}`)
   if (!(await page.locator('.design-card[aria-pressed="true"]').count())) fail('make: no design is picked')
-  await page.locator('.make-nav').getByRole('button', { name: 'Next', exact: true }).click()
+  await page.locator('.make-nav').getByRole('button', { name: /^Next/ }).click()
   await page.getByRole('heading', { name: 'Whose wedding is it?', level: 1 }).waitFor()
   await page.fill('label:has-text("First name") input', 'Anjali')
   await page.fill('label:has-text("Second name") input', 'Vishnu')
   await shot(page, '04-names')
   await look(page, 'make: names')
-  await page.locator('.make-nav').getByRole('button', { name: 'Next', exact: true }).click()
+  await page.locator('.make-nav').getByRole('button', { name: /^Next/ }).click()
   await page.getByRole('heading', { name: 'When and where is the wedding?', level: 1 }).waitFor()
   await page.fill('label:has-text("Date") input', '2027-05-07')
   await page.fill('label:has-text("Time") input', '10:30')

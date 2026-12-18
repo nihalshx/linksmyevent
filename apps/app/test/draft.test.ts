@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
+  MAKE_STEPS,
   arrivingDesign,
+  nextLabel,
   loadDraft,
   newDraft,
   previewDraft,
@@ -102,5 +104,22 @@ describe('the design picked on the website ("Use it")', () => {
     expect(arrivingDesign('../x', null)).toBeNull()
     expect(arrivingDesign(null, 'Céleste!')).toBeNull()
     expect(arrivingDesign('', 'celeste')).toBe('celeste')
+  })
+})
+
+describe('nextLabel', () => {
+  it('says what the next step asks for', () => {
+    expect(nextLabel('design')).toBe('Next: your names')
+    expect(nextLabel('names')).toBe('Next: the day')
+  })
+
+  it('is the go-live button on the last step', () => {
+    expect(nextLabel('when')).toBe('Make my page live')
+  })
+})
+
+describe('MAKE_STEPS', () => {
+  it('names the three steps in plain words', () => {
+    expect(MAKE_STEPS.map((s) => s.name)).toEqual(['Design', 'Names', 'The day'])
   })
 })

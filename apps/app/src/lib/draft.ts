@@ -33,8 +33,15 @@ export type MakeStep = 'design' | 'names' | 'when'
 export const MAKE_STEPS: readonly { id: MakeStep; name: string; path: string }[] = [
   { id: 'design', name: 'Design', path: '/make' },
   { id: 'names', name: 'Names', path: '/make/names' },
-  { id: 'when', name: 'When', path: '/make/when' },
+  { id: 'when', name: 'The day', path: '/make/when' },
 ]
+
+/** The main button on each step says what comes next (new look, 18 Dec 2026). */
+export function nextLabel(step: MakeStep): string {
+  if (step === 'design') return 'Next: your names'
+  if (step === 'names') return 'Next: the day'
+  return 'Make my page live'
+}
 
 export const stepPath = (id: MakeStep) => MAKE_STEPS.find((s) => s.id === id)!.path
 

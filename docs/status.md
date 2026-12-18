@@ -13,6 +13,13 @@ phone. The big faint "me" mark that sat in the numbers section is now behind the
 under "Top of the page" in admin Website. The home page is: hero, strip, designs, how it works, design team,
 reviews, real couples, plans, questions, text for search. Do not bring them back.
 
+**Make your page, new look (owner approved 18 Dec 2026; canvas section "Make your page, redesigned").** Built in
+`apps/app/src/routes/make`. The three steps show by name in a bar (Design, Names, The day). On phones the step is
+the screen itself with no card; occasions and designs swipe sideways and the designs are big cards; the main button
+stays at the bottom and says what comes next (`nextLabel` in `lib/draft.ts`). Step 2 shows "Your page so far" on
+phones; step 3 ends with a short summary. On computers the live preview keeps its place, with a tag and a line. The
+owner rejected the redesigns of the home page and of a design's own page: leave those two pages as they are.
+
 **Design canvas tidied (owner, 17 Dec 2026).** Six pages now: Website, Your account, Launch, Admin, Grow, Guest
 pages. The newer boards took the place of the ones they replaced, under the old file names so links between boards
 still work (the "New plans", "Admin: new look" and "Your account: new look" pages are gone). 33 boards were removed:

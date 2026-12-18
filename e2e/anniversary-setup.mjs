@@ -35,7 +35,8 @@ const api = (path) =>
   page.evaluate(async (url) => (await fetch(url, { credentials: 'include' })).json(), `${API}${path}`)
 const getEvent = (id) => api(`/v1/events/${id}`)
 const heading = (text) => page.getByRole('heading', { name: text, level: 1 }).waitFor({ timeout: 10_000 })
-const nav = (name) => page.locator('.make-nav').getByRole('button', { name, exact: true })
+const nav = (name) =>
+  page.locator('.make-nav').getByRole('button', name === 'Next' ? { name: /^Next/ } : { name, exact: true })
 const shows = (text) =>
   page
     .getByText(text, { exact: true })

@@ -34,7 +34,7 @@ const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
 const card = (name) => page.locator('.design-card', { hasText: name })
 const notice = () => page.getByText('Céleste is a premium design', { exact: true })
 const heading = (text) => page.getByRole('heading', { name: text, level: 1 }).waitFor({ timeout: 10_000 })
-const next = () => page.locator('.make-nav').getByRole('button', { name: 'Next', exact: true }).click()
+const next = () => page.locator('.make-nav').getByRole('button', { name: /^Next/ }).click()
 const back = () => page.locator('.make-nav').getByRole('button', { name: 'Back', exact: true }).click()
 /** The signed-in person's page, as the API has it. */
 async function ourPage() {
