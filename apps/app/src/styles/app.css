@@ -4270,6 +4270,7 @@ a.domain-address {
   padding: 8px 16px;
   overflow-x: auto;
   scroll-snap-type: x proximity;
+  scroll-padding-left: 16px;
   scrollbar-width: none;
 }
 .make-designs .design-card {
