@@ -71,6 +71,15 @@ try {
   if ((await pageWidth()) > 375) fail(`375 px: the page scrolls sideways (${await pageWidth()} px)`)
   step('375 px: no sideways scroll')
 
+  // The photo album is gone (owner, 20 Dec 2026): a saved or emailed link to it opens Photos, not an error.
+  for (const old of ['/photos/album', '/photos/album/more']) {
+    await page.goto(`${APP}${old}`)
+    await page.waitForURL(/\/account\/photos$/, { timeout: 15_000 }).catch(() => {})
+    if (!/\/account\/photos$/.test(page.url())) fail(`${old} stays at ${page.url()}`)
+  }
+  await page.getByRole('heading', { name: 'Photos', level: 1 }).waitFor()
+  step('old photo album links open Photos')
+
   // ---- a computer ----
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto(APP)

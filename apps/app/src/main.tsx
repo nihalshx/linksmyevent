@@ -104,6 +104,8 @@ const router = createBrowserRouter(
                     { path: '/page/history', element: page(<History />) },
                     { path: '/page/:section', element: page(<EditSection />) },
                     { path: '/photos', element: page(<Photos />) },
+                    // The photo album is gone (owner, 20 Dec 2026): old links and emails open Photos.
+                    { path: '/photos/album/*', element: <Navigate to="/photos" replace /> },
                   ],
                 },
               ],
