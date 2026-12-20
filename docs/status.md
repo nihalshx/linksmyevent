@@ -2,6 +2,11 @@
 
 Updated 20 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
+**Design canvas, four pages (owner, 20 Dec 2026).** Website, Your account, Admin and design studio, Guest pages.
+"Account: more screens" and the couple extras from "Grow" now sit under Your account; the design studio boards sit
+under Admin. The old Make-your-page boards, the old admin Payments board and the own-domain and album boards are
+gone. In `docs/04-design-system.md` and older notes, a canvas page called "Admin" is now "Admin and design studio".
+
 **No own domains (owner, 20 Dec 2026). Do not bring them back.** A page lives only on its Linksmyevent link.
 Removed from the code, the database and every screen: "Your own domain" in the account (My page), admin "Own
 domains", the `domains` table (migration `0028_no_own_domains`), the Cloudflare for SaaS client, the 10-minute
@@ -62,7 +67,7 @@ link name, page history). Share: link, WhatsApp message, QR card. More: five nam
 colours and fonts and link name moved to My page. Plan and billing: Free shows a yellow card with the days left and a bar (`freeDaysUsed`), plan cards have a big price and ticks, Plus is outlined, the code is a row. On wide
 screens My page keeps the live preview beside the list. The old test failures are fixed (20 Dec 2026): `couple-flow`, `page-settings` and `studio-look` pass.
 
-**Admin, new look (owner, 15 Dec 2026; canvas page "Admin").** Built for the shell and four
+**Admin, new look (owner, 15 Dec 2026; canvas page "Admin and design studio").** Built for the shell and four
 screens; task #182:
 
 - The menu is in groups (Needs you, Couples, Money, Website, Team; `navGroups` in `apps/admin/src/lib/overview.ts`),
