@@ -61,7 +61,7 @@ screens; task #182:
   and every screen has a search on top (a receipt number opens Payments, a page link Pages, anything else People)
   and a health chip.
 - Overview opens with "Needs you today" (reports, messages, Built for you, designs to review, notes, each with how
-  long the oldest has waited), then money, plans right now, from joining to paying, and what the Pro album stores.
+  long the oldest has waited), then money, plans right now (Free and Plus) and from joining to paying.
   The numbers come from `overviewExtras` in `packages/db/src/admin-queries.ts`.
 - Designs, Payments and People start with a summary row. Designs shows how many live pages use each design
   (`livePages`), Payments has `GET /v1/admin/payments/summary`, People shows each person's plan and filters by it
@@ -78,13 +78,9 @@ screens; task #182:
 - Paid plans are sold **by the year only**. The website shows one price a year (no Monthly switch), the monthly
   plan ids are empty everywhere and `pnpm preflight` warns if one is set. The monthly code in the API and the
   account stays, switched off, for the people on staging who have a monthly plan.
-- Admin can **close Pro**: the switch "Pro plan closed" (`pro_closed`) in Team and switches. While it is on,
-  checkout refuses Pro, the account shows Plus only and hides the way in to the photo album, and the website
-  (plan cards, compare table, offer pop-up) shows Free and Plus only; the API tells the website through KV
-  `site:plans`. People already on Pro keep it, and its album, until their plan ends; they cannot add a year.
+- ~~Admin can close Pro with a switch~~: gone with the Pro plan (owner, 20 Dec 2026).
 - **Plus is ₹399 a year** (it was ₹4,000) and has room for **1 live page** (it was 3): `PLAN_PRICES` in
-  `packages/content/src/prices.ts`, `PLUS.livePages` in `limits.ts`. Pro stays ₹5,000 a year with 10 live pages
-  (the owner did not change it). An account that already has more live pages than its plan allows keeps them
+  `packages/content/src/prices.ts`, `PLUS.livePages` in `limits.ts`. An account that already has more live pages than its plan allows keeps them
   live; it cannot put another one live.
 - The owner also said (same day): do not use the Cloudflare connection, it is now another account. Staging
   deploys go through GitHub (pushes to `main`), which the owner allowed the same day.
@@ -243,12 +239,12 @@ the payment section make last"). Ten parts, in order:
      **Owner:** add the `CF_ANALYTICS_TOKEN` secret (`docs/07-launch.md` G).
    - Tests: `pnpm e2e:page-settings`, renderer/API/page-server tests, `template:check` on both designs.
 6. ~~Sharing and team~~ (done 2 Dec 2026, `2026-12-02-sharing-and-team.md`):
-   - **Your own domain** (More → Your own domain; Plus and Pro): the couple's address, their shop's steps, one
+   - **Your own domain** (More → Your own domain; Plus): the couple's address, their shop's steps, one
      CNAME record to `pages.linksmyevent.com`, then "Waiting for your record" → "Live, with a secure lock", checked
      every 10 minutes, with one email when it's live. Admin → Domains lists every address (Check again, Remove).
      **Owner:** turn on Cloudflare for SaaS and add the `CF_SAAS_TOKEN` secret (`docs/07-launch.md` H) before the
      merge; until then adding an address says own domains aren't switched on yet.
-   - **Helpers** (More → Helpers; Plus 1, Pro 5): invite by email as "Can change the page" or "Can see replies
+   - **Helpers** (More → Helpers; Plus 1): invite by email as "Can change the page" or "Can see replies
      only"; the helper joins from the email link with their own sign-in. Viewers can't change anything (checked
      on every API write route).
    - Tests: `pnpm e2e:helpers`, the API tests for domains, helpers and the viewer route walk.
@@ -500,8 +496,8 @@ and "Coming soon". Remove it at launch (`docs/07-launch.md`, "Coming-soon page o
 
 ## Waiting on the owner
 
-- ~~Real plan prices~~ (owner, 3 Dec 2026; Plus changed to ₹399 a year on 14 Dec 2026, monthly no longer sold): Pro ₹5,000 a
-  year, in `apps/site/src/content/site.ts`. Built for you is ₹1,499 (owner, 3 Dec 2026), so every price is real and
+- ~~Real plan prices~~ (owner, 3 Dec 2026; Plus changed to ₹399 a year on 14 Dec 2026, monthly no longer sold; Pro
+  dropped on 20 Dec 2026), in `apps/site/src/content/site.ts`. Built for you is ₹1,499 (owner, 3 Dec 2026), so every price is real and
   `pricesFinal` is on. Production still deploys only from a `v*` tag, on the owner's go-ahead. The free plan keeps the name Free (owner, 3 Dec 2026).
 - Razorpay: the account connected to Claude on 3 Dec 2026 belongs to another shop (homenhue.com) and is **not**
   for Linksmyevent (owner, 3 Dec 2026): never read from it or write to it. Linksmyevent needs its own Razorpay
