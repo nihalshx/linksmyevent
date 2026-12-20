@@ -90,7 +90,7 @@ try {
   await page.getByLabel('Date', { exact: true }).fill('2027-03-10')
   await page.getByLabel('Time', { exact: true }).fill('10:30')
   await page.getByLabel('Place', { exact: true }).fill('Temple Hall')
-  await page.getByRole('button', { name: 'See my page' }).click()
+  await page.getByRole('button', { name: 'Preview' }).click()
   await previewShows(page, 'Meera')
   const frameBox = await page.locator('.sheet .phone-frame').boundingBox()
   if (!frameBox || frameBox.height < 400) fail(`the phone preview is ${frameBox?.height ?? 0}px tall`)
@@ -136,7 +136,7 @@ try {
   )
   await page.reload()
   await heading(page, 'When and where is the wedding?')
-  await page.getByRole('button', { name: 'See my page' }).click()
+  await page.getByRole('button', { name: 'Preview' }).click()
   await previewShows(page, 'Meera')
   step('a junk pass is replaced and the preview still shows')
 

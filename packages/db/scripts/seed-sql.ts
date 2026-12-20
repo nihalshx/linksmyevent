@@ -52,6 +52,10 @@ const manifest = (dir: string) => {
 }
 type CheckReport = { template?: { id?: string; version?: string }; passed?: boolean }
 /** The launch set: the built-in Simple design and every design in templates/ (each passes the checker). */
+/** One id for each design version, so a new version's report sits beside the older one's (never over it). */
+const seedVersionId = (id: string, version: string) =>
+  `tpv_seed${id.replace(/-/g, '')}`.slice(0, 18) + version.replace(/\D/g, '').slice(0, 6)
+
 const launchSet: (Manifest & { report: CheckReport | null })[] = [
   manifest(join(repo, 'packages/template-kit/template')),
   ...(existsSync(templatesDir)
@@ -111,7 +115,7 @@ export function seedSql({ adminEmail, now }: { adminEmail: string; now: string }
     ...launchSet.flatMap(({ id, version, report }) =>
       report
         ? [
-            `INSERT INTO template_versions (id, template_id, version, r2_key, manifest, check_report, created_at) SELECT ${q(`tpv_seed${id.replace(/-/g, '')}`.slice(0, 24))}, t.id, ${q(version)}, ${q(`kv:tpl:${id}@${version}`)}, '{}', ${q(JSON.stringify(report))}, ${q(now)} FROM templates t WHERE t.slug = ${q(id)} ON CONFLICT(template_id, version) DO UPDATE SET check_report = excluded.check_report;`,
+            `INSERT INTO template_versions (id, template_id, version, r2_key, manifest, check_report, created_at) SELECT ${q(seedVersionId(id, version))}, t.id, ${q(version)}, ${q(`kv:tpl:${id}@${version}`)}, '{}', ${q(JSON.stringify(report))}, ${q(now)} FROM templates t WHERE t.slug = ${q(id)} ON CONFLICT(template_id, version) DO UPDATE SET check_report = excluded.check_report;`,
           ]
         : [],
     ),

@@ -58,7 +58,11 @@ page.on('pageerror', (e) => errors.push(e.message))
 page.on(
   'console',
   (m) =>
-    m.type() === 'error' && !/fonts\.g|favicon|401 \(Unauthorized\)/.test(m.text()) && errors.push(m.text()),
+    m.type() === 'error' &&
+    !/fonts\.g|favicon|401 \(Unauthorized\)/.test(m.text()) &&
+    // The design pictures live on the website; the account alone (this local stack) draws the cover instead.
+    !/\/designs\/[a-z-]+-\d+\.webp/.test(m.location()?.url ?? '') &&
+    errors.push(`${m.text()} ${m.location()?.url ?? ''}`.trim()),
 )
 
 // Sign-in look on its own pages: phones never download the computer-only phone art (slow networks),
@@ -504,13 +508,13 @@ try {
       .filter((id) => existsSync(new URL(`../templates/${id}/template.json`, import.meta.url)))
       .sort()
       .map((id) => manifestAt(`../templates/${id}/template.json`)),
-  ].map((m) => ({ id: m.id, palette: m.palettes[0].id }))
+  ].map((m) => ({ id: m.id, palette: m.palettes[0].id, coverSpot: m.photoSpots?.cover !== false }))
   const listed = await call('/v1/events')
   const ours = listed.json?.events?.[0]
   if (!ours) throw new Error('switch: the couple has no page')
   const guestView = await context.newPage()
   let switchFailures = 0
-  for (const { id, palette } of designs) {
+  for (const { id, palette, coverSpot } of designs) {
     const { json } = await call(`/v1/events/${ours.id}`)
     const content = json.event.content
     content.look = { ...content.look, templateId: id, palette }
@@ -541,7 +545,8 @@ try {
       missing = []
       if (seen.design !== id) missing.push(`design is ${seen.design}`)
       for (const w of want.filter(Boolean)) if (!seen.text.includes(w)) missing.push(`"${w}"`)
-      if (content.cover.photo && !seen.images.some((s) => s.includes(content.cover.photo.id)))
+      // A design with no cover photo spot (Rosé Swan) keeps the photo, but does not show it.
+      if (coverSpot && content.cover.photo && !seen.images.some((s) => s.includes(content.cover.photo.id)))
         missing.push('the cover photo')
       if (seen.wide) missing.push('no sideways scroll')
       if (!missing.length) break

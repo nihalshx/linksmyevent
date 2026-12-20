@@ -9,6 +9,7 @@ import type { HomeSection } from '@linksmyevent/content'
 import { site } from '../../content/site'
 import { templates, type TemplateCard } from '../../content/templates'
 import DesignTile from '../DesignTile.astro'
+import { heroScreens, heroShotSizes } from '../../content/design-shots'
 import { isNewOnSite, type DesignMeta } from '../../lib/settings'
 
 interface Props {
@@ -17,8 +18,11 @@ interface Props {
   designs?: DesignMeta
   /** The designs to show (admin's choice and order); every design when left out. */
   list?: readonly TemplateCard[]
+  /** The design in the hero phone (admin's choice): its card asks for the same pictures, so they load once. */
+  heroDesign?: string | null
 }
 const list = Astro.props.list ?? templates
+const heroId = heroScreens(Astro.props.heroDesign ?? null).id
 const w = Astro.props.section.words
 const s = site.showcase
 ---
@@ -53,7 +57,12 @@ const s = site.showcase
   <div class="container">
     <div class="cards">
       {list.map((t) => (
-        <DesignTile template={t} reveal isNew={isNewOnSite(Astro.props.designs ?? {}, t)} />
+        <DesignTile
+          template={t}
+          reveal
+          isNew={isNewOnSite(Astro.props.designs ?? {}, t)}
+          shotSizes={t.id === heroId ? heroShotSizes() : undefined}
+        />
       ))}
     </div>
     <p class="all">

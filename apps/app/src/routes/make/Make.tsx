@@ -206,7 +206,7 @@ function MakeSteps() {
               className="btn btn-secondary btn-sm make-see"
               onClick={() => setSeeing(true)}
             >
-              See my page
+              <Icon name="eye" size={18} /> Preview
             </button>
             <button type="button" className="btn btn-primary btn-sm make-live-top" onClick={goLive}>
               Make my page live

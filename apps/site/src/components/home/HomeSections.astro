@@ -59,8 +59,10 @@ const featured = homeDesigns(settings, templates)
 {sections.map((s) => (
   <div class="sec" data-section={s.id}>
     {s.id === 'hero' && <Hero section={s} settings={settings} apiOrigin={apiOrigin} />}
-    {s.id === 'strip' && <Strip section={s} list={featured} />}
-    {s.id === 'designs' && <Showcase section={s} designs={Astro.props.designs} list={featured} />}
+    {s.id === 'strip' && <Strip section={s} list={featured} heroDesign={settings.heroDesign} />}
+    {s.id === 'designs' && (
+      <Showcase section={s} designs={Astro.props.designs} list={featured} heroDesign={settings.heroDesign} />
+    )}
     {s.id === 'how' && <HowItWorks section={s} />}
     {s.id === 'team' && <Team section={s} media={media} apiOrigin={apiOrigin} />}
     {s.id === 'reviews' && <Reviews section={s} reviews={settings.reviews} />}

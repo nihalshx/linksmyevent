@@ -84,6 +84,39 @@ describe('seed', () => {
       await t.dispose()
     }
   })
+  // A design moved to a new version after an earlier seed stored its report: the seed must not stop on the old row
+  // (20 Dec 2026: `pnpm dev:data` failed with "UNIQUE constraint failed: template_versions.id").
+  it('stores a new version’s report beside the report of an older version', async () => {
+    const t = await createTestD1()
+    try {
+      const sql = seedSql({ adminEmail: 'admin@example.com', now: '2026-11-29T00:00:00Z' }).filter(
+        (x) => !x.startsWith('--'),
+      )
+      for (const s of sql) await t.d1.prepare(s).run()
+      // Make every stored report look like the one an earlier seed left for an older version (its id had no
+      // version in it then).
+      for (const d of designs)
+        await t.d1
+          .prepare(
+            "UPDATE template_versions SET version = '0.0.1', id = ? WHERE template_id = (SELECT id FROM templates WHERE slug = ?)",
+          )
+          .bind(`tpv_seed${d.id.replace(/-/g, '')}`.slice(0, 24), d.id)
+          .run()
+      for (const s of sql) await t.d1.prepare(s).run()
+      for (const d of designs.filter((x) => x.checked)) {
+        const rows = await t.d1
+          .prepare(
+            'SELECT v.version FROM template_versions v JOIN templates t ON t.id = v.template_id WHERE t.slug = ? ORDER BY v.version',
+          )
+          .bind(d.id)
+          .all<{ version: string }>()
+        expect(rows.results.map((r) => r.version)).toEqual(['0.0.1', d.version].sort())
+      }
+    } finally {
+      await t.dispose()
+    }
+  })
+
   it('keeps the free or premium choice made in admin', async () => {
     const t = await createTestD1()
     try {

@@ -248,6 +248,13 @@ export default function Plan() {
         <p className="muted">
           <YourPlanLine data={data} />
         </p>
+        {free && (
+          <p className="small plan-free-until">
+            {free.paused
+              ? `Guests see that your page is paused since ${dayWords(free.until)}. Nothing is deleted. A plan opens it again.`
+              : `Guests can open your page until ${dayWords(free.until)}. After that it is paused, not deleted. A plan opens it again.`}
+          </p>
+        )}
         {data.status === 'past_due' && data.graceUntil && (
           <p className="plan-warn" role="status">
             We could not take this month’s payment. Razorpay will try again. Your plan stays until{' '}

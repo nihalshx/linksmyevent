@@ -11,15 +11,20 @@ import type { HomeSection } from '@linksmyevent/content'
 import { site } from '../../content/site'
 import { designPath, templates, type TemplateCard } from '../../content/templates'
 import TemplateCover from '../TemplateCover.astro'
+import { heroScreens, heroShotSizes } from '../../content/design-shots'
 import Ticker from './Ticker.astro'
 
 interface Props {
   section: HomeSection
   /** The designs to show (admin's choice and order); every design when left out. */
   list?: readonly TemplateCard[]
+  /** The design in the hero phone (admin's choice). */
+  heroDesign?: string | null
 }
 const w = Astro.props.section.words
 const list = Astro.props.list ?? templates
+// The hero's design asks for the same picture as the hero phone, so the browser loads it once.
+const heroId = heroScreens(Astro.props.heroDesign ?? null).id
 // One tall cover for each design, at two heights in turn, like cards laid on a table.
 const items = list.map((t, i) => ({ t, dy: i % 2 ? 0 : 56 }))
 const names = list.map((t) => t.name).join(', ')
@@ -51,7 +56,10 @@ const names = list.map((t) => t.name).join(', ')
             draggable="false"
           >
             <span class="flat">
-              <TemplateCover id={t.cover} sizes="(min-width: 720px) 198px, 160px" />
+              <TemplateCover
+                id={t.cover}
+                sizes={t.id === heroId ? heroShotSizes() : '(min-width: 720px) 198px, 160px'}
+              />
             </span>
             <span class="nm">{t.name}</span>
           </a>

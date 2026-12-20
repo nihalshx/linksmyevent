@@ -13,6 +13,14 @@ phone. The big faint "me" mark that sat in the numbers section is now behind the
 under "Top of the page" in admin Website. The home page is: hero, strip, designs, how it works, design team,
 reviews, real couples, plans, questions, text for search. Do not bring them back.
 
+**Leftovers closed (20 Dec 2026).** More shows the plan beside the name. The Make flow's top button says
+"Preview". Plan and billing says until which day a Free page is open (checked by `e2e:plan` with the limits on).
+The home page weight stopped flipping in CI: the hero design's card and strip tile now ask for the same picture
+size as the hero phone (`heroShotSizes` in `apps/site/src/content/design-shots.ts`), so the browser loads one file,
+not two. The seed gives each design version's report its own id, so `pnpm dev:data` no longer stops after a design
+moves to a new version. `check-report.json` files are local only: run `pnpm template:check templates/<id>/` after a
+version change, or the local studio shows "Not on file".
+
 **Make your page, new look (owner approved 18 Dec 2026; canvas section "Make your page, redesigned").** Built in
 `apps/app/src/routes/make`. The three steps show by name in a bar (Design, Names, The day). On phones the step is
 the screen itself with no card; occasions and designs swipe sideways and the designs are big cards; the main button
@@ -34,9 +42,7 @@ waiting guest with a number has "Remind" on their own row. My page: "See my page
 with Shown or Hidden under each switch, and six tiles under "Make it yours" (colours and fonts, music, page settings,
 link name, own domain, page history). Share: link, WhatsApp message, QR card. More: five named groups; page settings,
 colours and fonts, link name and own domain moved to My page. Plan and billing: Free shows a yellow card with the days left and a bar (`freeDaysUsed`), plan cards have a big price and ticks, Plus is outlined, the code is a row. On wide
-screens My page keeps the live preview beside the list. Known old test failures, not from this work: `couple-flow`
-ends on "switch to rose-swan: live page lost the cover photo" and a 404; `page-settings` expects a "Replied" tile with
-no guests on the list.
+screens My page keeps the live preview beside the list. The old test failures are fixed (20 Dec 2026): `couple-flow`, `page-settings` and `studio-look` pass.
 
 **Admin, new look (owner, 15 Dec 2026; canvas page "Admin").** Built for the shell and four
 screens; task #182:

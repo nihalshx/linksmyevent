@@ -95,6 +95,27 @@ try {
   await shot(owner, 'plan-free')
   step('payments on: Plan and billing shows Free and both plans')
 
+  // ---- 1b. with the Free limits on, the card counts the 14 days (new look, 17 Dec 2026) ----
+  // The 14 days start when a page goes live with the limits on; this page went live before, so start them now.
+  sql(`UPDATE feature_flags SET enabled = 0 WHERE key = 'beta_unlimited'`)
+  sql(
+    `UPDATE workspaces SET free_started_at = '${new Date().toISOString()}' WHERE owner_user_id = (SELECT id FROM users WHERE email = '${email}')`,
+  )
+  try {
+    await owner.reload()
+    await owner.locator('.plan-days', { hasText: '14 days left' }).waitFor({ timeout: 15_000 })
+    if (!(await owner.locator('.plan-now[data-free] .plan-bar').count()))
+      fail('the Free card has no days bar')
+    await shot(owner, 'plan-free-days')
+    step('Free with limits on: the card says 14 days left, with a bar')
+  } finally {
+    sql(`UPDATE feature_flags SET enabled = 1 WHERE key = 'beta_unlimited'`)
+    sql(
+      `UPDATE workspaces SET free_started_at = NULL WHERE owner_user_id = (SELECT id FROM users WHERE email = '${email}')`,
+    )
+    await owner.reload()
+  }
+
   // ---- 2. closing the payment window changes nothing ----
   await owner.evaluate(() => (window.__e2eClose = true))
   await owner.getByRole('button', { name: 'Choose Plus' }).click()

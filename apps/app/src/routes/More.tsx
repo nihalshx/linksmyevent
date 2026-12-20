@@ -6,7 +6,7 @@ import { FeedbackSheet } from '../components/Feedback'
 import { PagesSheet, useManyPages } from '../components/PageSwitcher'
 import { api } from '../lib/api'
 import { useSignOut } from '../lib/auth'
-import { usePaymentsOn } from '../lib/billing'
+import { useBilling } from '../lib/billing'
 import { useCurrentEventId, useEvent, useMe } from '../lib/queries'
 import { canEdit, isOwner } from '../lib/role'
 import { SITE_URL } from '../lib/site'
@@ -60,6 +60,8 @@ function Row({
   )
 }
 
+const PLAN_NAME = { free: 'Free', plus: 'Plus', pro: 'Pro' } as const
+
 export default function More() {
   const { many, current } = useManyPages()
   const [pagesOpen, setPagesOpen] = useState(false)
@@ -71,7 +73,8 @@ export default function More() {
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const role = event.data?.role
   // Hidden until payments are open (the `payments_on` switch): with it off, More is exactly as before.
-  const paymentsOn = usePaymentsOn()
+  const billing = useBilling()
+  const paymentsOn = billing.data?.on === true
 
   async function unpublish() {
     if (
@@ -109,6 +112,14 @@ export default function More() {
               <strong>{who}</strong>
               {who !== user.email && <span className="small muted">{user.email}</span>}
             </span>
+            {billing.data?.on && (
+              <span
+                className={`pill ${billing.data.plan === 'free' ? 'pill-off' : 'pill-draft'}`}
+                data-plan-chip
+              >
+                {PLAN_NAME[billing.data.plan]}
+              </span>
+            )}
           </div>
           {paymentsOn && (
             <Link className="btn btn-secondary btn-block" to="/more/plan">

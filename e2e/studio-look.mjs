@@ -15,7 +15,9 @@ const fail = (msg) => {
   process.exitCode = 1
 }
 const shot = (page, name) =>
-  process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true }) : null
+  process.env.SHOTS
+    ? page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true })
+    : Promise.resolve(null)
 
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1366, height: 900 } })

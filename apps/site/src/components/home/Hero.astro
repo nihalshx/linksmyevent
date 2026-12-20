@@ -11,6 +11,7 @@ import { ratingLine, type HomeSection, type SiteSettings } from '@linksmyevent/c
 import { site } from '../../content/site'
 import { heroLines } from '../../lib/settings'
 import AutoPhone from './AutoPhone.astro'
+import { HERO_PHONE_WIDTH } from '../../content/design-shots'
 import Stickers from './Stickers.astro'
 
 interface Props {
@@ -144,7 +145,7 @@ const words = (line: string) =>
       <div class="stage-in">
         <div class="glow" aria-hidden="true"></div>
         <div class="phone-spot up" data-hero-phone>
-          <AutoPhone width={320} priority design={settings.heroDesign} />
+          <AutoPhone width={HERO_PHONE_WIDTH} priority design={settings.heroDesign} />
         </div>
         <Stickers place="hero" ids={section.stickers} apiOrigin={apiOrigin} />
       </div>

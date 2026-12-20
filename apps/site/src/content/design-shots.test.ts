@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { HOME_DESIGN, HOME_PARTS, designShots, heroScreens, shotSrc } from './design-shots'
+import { HOME_DESIGN, HOME_PARTS, designShots, heroScreens, heroShotSizes, shotSrc } from './design-shots'
 import { templates } from './templates'
 
 const repo = new URL('../../../../', import.meta.url).pathname
@@ -61,5 +61,13 @@ describe('the home page phone', () => {
   })
   it('a design with no pictures on the website yet keeps the usual design', () => {
     expect(heroScreens('not-here-yet').id).toBe(HOME_DESIGN)
+  })
+})
+
+describe('heroShotSizes', () => {
+  // The home page shows the hero's design twice (the big phone, and its card lower down). Both ask for the same
+  // picture size, so the browser loads one file, never two (18 Dec 2026: the page weight flipped between runs).
+  it('is how wide the hero phone draws its screen, on phones and from 720 px', () => {
+    expect(heroShotSizes(320)).toBe('(min-width: 720px) 288px, 238px')
   })
 })

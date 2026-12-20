@@ -143,7 +143,8 @@ try {
   await couple.getByRole('link', { name: /Page stats/ }).click()
   await couple.getByRole('heading', { name: 'Page stats', level: 1 }).waitFor()
   await couple.getByText('Visit counts will show here soon. Your replies already show above.').waitFor()
-  if (!(await couple.getByText('Replied', { exact: true }).count())) fail('no Replied tile')
+  // With nobody on the guest list the tile counts replies from the page; with a list it is the reply rate.
+  if (!(await couple.getByText(/^(Replied|Replies)$/).count())) fail('no reply tile')
   await shot(couple, 'stats')
   step('page stats: the reply rate shows; visit counts wait for the token')
 } catch (err) {
