@@ -336,7 +336,7 @@ check('ideas-empty', async () => {
   await page.close()
 })
 
-// The Ideas list with guides (board WebBlogNew, owner 20 Dec 2026): the newest guide as one wide card, the rest
+// The Ideas list with guides (board WebBlog, owner 20 Dec 2026): the newest guide as one wide card, the rest
 // as cards with a picture each: admin's cover photo, or a real design in a phone.
 const guide = (slug, topic, day, coverMediaId = null) => ({
   slug,
@@ -886,7 +886,7 @@ const couple = (id, permission, over = {}) => ({
   ...over,
 })
 
-// The Reviews page (board WebReviewsNew, owner 20 Dec 2026): words only. The rating beside the heading, the first
+// The Reviews page (board WebReviews, owner 20 Dec 2026): words only. The rating beside the heading, the first
 // review as one big card, the rest as cards; never a picture.
 check('reviews-page', async () => {
   const r = (id, stars, over = {}) => ({

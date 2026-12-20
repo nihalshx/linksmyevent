@@ -2,7 +2,7 @@ import type { Topic } from '@linksmyevent/content'
 import type { ShotPart } from '../content/design-shots'
 
 /**
- * The picture on a guide that has no cover photo (board WebBlogNew, owner 20 Dec 2026): a real screen of one of
+ * The picture on a guide that has no cover photo (board WebBlog, owner 20 Dec 2026): a real screen of one of
  * our designs, shown in a phone. Each topic has its own screens, so a guide about replies shows a reply form and
  * a guide about functions shows a schedule. Guides of one topic take turns through that topic's screens.
  */
