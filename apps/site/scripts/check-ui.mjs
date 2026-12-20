@@ -336,6 +336,76 @@ check('ideas-empty', async () => {
   await page.close()
 })
 
+// The Ideas list with guides (board WebBlogNew, owner 20 Dec 2026): the newest guide as one wide card, the rest
+// as cards with a picture each: admin's cover photo, or a real design in a phone.
+const guide = (slug, topic, day, coverMediaId = null) => ({
+  slug,
+  title: `Guide ${slug}`,
+  topic,
+  seoTitle: '',
+  seoDescription: `About ${slug}.`,
+  coverMediaId,
+  minutes: 5,
+  publishedAt: `2026-12-${day}T10:00:00.000Z`,
+  updatedAt: `2026-12-${day}T10:00:00.000Z`,
+})
+function seedGuides(list) {
+  const args = list
+    ? ['kv', 'key', 'put', '--local', '--binding', 'SITE_KV', 'blog:index', JSON.stringify(list)]
+    : ['kv', 'key', 'delete', '--local', '--binding', 'SITE_KV', 'blog:index']
+  execFileSync('pnpm', ['exec', 'wrangler', ...args], {
+    cwd: new URL('..', import.meta.url).pathname,
+    stdio: 'ignore',
+  })
+}
+check('ideas-list', async () => {
+  seedGuides([
+    guide('older', 'guests', '01'),
+    guide('newest', 'guests', '09'),
+    guide('with-photo', 'photos', '05', 'med_cover01'),
+    guide('plan', 'planning', '03'),
+  ])
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  try {
+    await page.goto(BASE + '/ideas', { waitUntil: 'load' })
+    const feature = page.locator('.feature')
+    if (!(await feature.getByText('Guide newest').count()))
+      fail('ideas-list', 'the newest guide is not the wide card')
+    if (!(await feature.getByText('Newest guide').count())) fail('ideas-list', 'no "Newest guide" label')
+    const cards = page.locator('.guides > li')
+    if ((await cards.count()) !== 3)
+      fail('ideas-list', `expected 3 guide cards, found ${await cards.count()}`)
+    const order = await cards.locator('.title').allInnerTexts()
+    if (order.join() !== 'Guide with-photo,Guide plan,Guide older')
+      fail('ideas-list', `guides are not newest first: ${order.join()}`)
+    const pics = await page
+      .locator('.feature .pic img, .guides .pic img')
+      .evaluateAll((els) => els.map((el) => el.getAttribute('src')))
+    if (pics.length !== 4) fail('ideas-list', `expected a picture on every guide, found ${pics.length}`)
+    if (!pics.some((src) => src?.includes('med_cover01')))
+      fail('ideas-list', "admin's cover photo is not shown")
+    if (pics.filter((src) => src?.startsWith('/designs/')).length !== 3)
+      fail('ideas-list', 'guides without a cover photo do not show a real design')
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+    if (wide > 0) fail('ideas-list', `the page scrolls sideways by ${wide}px on a phone`)
+    const robots = await page
+      .locator('meta[name="robots"]')
+      .getAttribute('content')
+      .catch(() => '')
+    if (robots?.includes('noindex')) fail('ideas-list', 'the Ideas page with guides is kept out of Google')
+    const guests = page.locator('.topics a', { hasText: 'Guests' })
+    if ((await guests.getAttribute('href')) !== '/ideas?topic=guests')
+      fail('ideas-list', 'no Guests topic link')
+    await page.goto(BASE + '/ideas?topic=guests', { waitUntil: 'load' })
+    if (await page.locator('.feature').count()) fail('ideas-list', 'a topic still shows the wide card')
+    const shown = await page.locator('.guides > li .title').allInnerTexts()
+    if (shown.join() !== 'Guide newest,Guide older') fail('ideas-list', `Guests shows: ${shown.join()}`)
+  } finally {
+    seedGuides(null)
+    await page.close()
+  }
+})
+
 // The contact form (plan 2026-12-02-admin-support-and-data, Task 5). The API is stood in for here.
 check('contact', async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })

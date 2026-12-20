@@ -6,9 +6,15 @@ Updated 20 Dec 2026. The owner sets the order of work; this page records it so n
 brown: an orange gradient (`#FFC27A → #FF9A3D → #F2701D`) with dark words, the video in a white frame, the three
 lines with 01, 02, 03 chips, and soft shapes behind (light, two rings, dots on computers, the faint "me" mark). The
 owner asked for no phones and no design pictures there, and nothing on top of the video. Built in
-`apps/site/src/components/home/Team.astro`; the home boards on the canvas show it. A new look for the blog (Ideas
-list) and the Reviews page is on the canvas as a proposal (top of the Website page) and is **not built**: wait for
-the owner's yes.
+`apps/site/src/components/home/Team.astro`; the home boards on the canvas show it. 
+
+**Blog (Ideas list) has its new look (owner approved, 20 Dec 2026).** The website's own colours and real pictures:
+three phones with real designs beside the heading, the newest guide as one wide card, then every guide as a card.
+A guide shows admin's cover photo, or a real design screen in a phone chosen by its topic
+(`apps/site/src/lib/blog-pictures.ts`, `components/ShotPhone.astro`). Boards WebBlogNew and WebBlogNewPhone. The
+owner rejected pastel colours, and palettes that are not the website's (green and gold, navy), for these pages.
+**Reviews page: words only, no pictures (owner, 20 Dec 2026).** Its new look is on the canvas as a proposal (boards
+WebReviewsNew, WebReviewsNewPhone) and is **not built**: wait for the owner's yes.
 
 **Design canvas, four pages (owner, 20 Dec 2026).** Website, Your account, Admin and design studio, Guest pages.
 "Account: more screens" and the couple extras from "Grow" now sit under Your account; the design studio boards sit

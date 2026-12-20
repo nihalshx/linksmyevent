@@ -1,27 +1,43 @@
 ---
 /**
- * Ideas (board WebBlog; build roadmap Part 7): short guides written in admin. The list comes from KV, which admin
- * publishes to; with nothing published yet the page says so and stays out of Google.
+ * Ideas (board WebBlogNew, owner 20 Dec 2026; build roadmap Part 7): short guides written in admin. The list comes
+ * from KV, which admin publishes to. Three phones with real designs sit beside the heading; the newest guide is
+ * one wide card and the rest are cards, each with a picture: admin's cover photo, or a real design in a phone.
+ * With nothing published yet the page says so and stays out of Google.
  */
 import { ARTICLE_TOPICS, liveOffer, TOPIC_NAMES, type Topic } from '@linksmyevent/content'
 import { env } from 'cloudflare:workers'
+import Icon from '../components/Icon.astro'
+import ShotPhone from '../components/ShotPhone.astro'
 import Base from '../layouts/Base.astro'
 import { loadArticles } from '../lib/blog'
+import { guidePictures } from '../lib/blog-pictures'
+import { siteMediaUrl } from '../lib/media'
 import { breadcrumbs, organization } from '../lib/schema-org'
 import { loadSettings, type SiteKv } from '../lib/settings'
 
 export const prerender = false
 
 const kv = env.SITE_KV as SiteKv | undefined
-const [{ settings, offers, media }, articles] = await Promise.all([
+const api = env.API_ORIGIN as string | undefined
+const [{ settings, offers, media }, loaded] = await Promise.all([
   loadSettings(kv, Astro.url),
   loadArticles(kv),
 ])
 const offer = liveOffer(offers, new Date())
+// Newest first, and each guide keeps one picture whichever topic is showing.
+const articles = [...loaded].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+const pictures = guidePictures(articles)
+const guides = articles.map((a, i) => ({
+  ...a,
+  picture: pictures[i]!,
+  photo: a.coverMediaId && api ? siteMediaUrl(api, a.coverMediaId, '800.webp') : null,
+}))
 const asked = Astro.url.searchParams.get('topic')
 const topic = (ARTICLE_TOPICS as readonly string[]).includes(asked ?? '') ? (asked as Topic) : null
 const used = ARTICLE_TOPICS.filter((t) => articles.some((a) => a.topic === t))
-const shown = topic ? articles.filter((a) => a.topic === topic) : articles
+const newest = topic ? null : guides[0]
+const rest = topic ? guides.filter((a) => a.topic === topic) : guides.slice(1)
 ---
 
 <Base
@@ -30,13 +46,21 @@ const shown = topic ? articles.filter((a) => a.topic === topic) : articles
   noindex={articles.length === 0 || Boolean(topic)}
   jsonLd={[organization(), breadcrumbs([{ name: 'Ideas', path: '/ideas' }])]}
   offer={offer}
-  apiOrigin={env.API_ORIGIN as string | undefined}
+  apiOrigin={api}
   settings={settings}
   media={media}
 >
   <section class="intro container">
-    <h1>Ideas for your celebration</h1>
-    <p>Short, practical guides for invitations, functions and guests, from the team behind Linksmyevent.</p>
+    <div class="words">
+      <span class="label">Ideas</span>
+      <h1>Ideas for your celebration</h1>
+      <p>Short, practical guides for invitations, functions and guests, from the team behind Linksmyevent.</p>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <ShotPhone class="p-left" cover="rose-swan" part="cover" sizes="190px" eager />
+      <ShotPhone class="p-right" cover="simple" part="cover" sizes="190px" eager />
+      <ShotPhone class="p-mid" cover="celeste" part="cover" sizes="220px" eager />
+    </div>
   </section>
   <div class="container body">
     {articles.length === 0 ? (
@@ -54,30 +78,87 @@ const shown = topic ? articles.filter((a) => a.topic === topic) : articles
       </div>
     ) : (
       <>
-        {used.length > 1 && (
-          <nav class="topics" aria-label="Topics">
-            <a href="/ideas" aria-current={topic ? undefined : 'page'}>
-              All
-            </a>
-            {used.map((t) => (
-              <a href={`/ideas?topic=${t}`} aria-current={topic === t ? 'page' : undefined}>
-                {TOPIC_NAMES[t]}
-              </a>
-            ))}
-          </nav>
+        {newest && (
+          <a class="feature" href={`/ideas/${newest.slug}`}>
+            <span class:list={['pic', { photo: newest.photo }]}>
+              {newest.photo ? (
+                <img src={newest.photo} alt="" width="800" height="600" decoding="async" />
+              ) : (
+                <ShotPhone cover={newest.picture[0]} part={newest.picture[1]} sizes="190px" />
+              )}
+            </span>
+            <span class="text">
+              <span class="meta">
+                <span class="new">Newest guide</span>
+                <span class="topic">{TOPIC_NAMES[newest.topic]}</span>
+                <span>{newest.minutes} min read</span>
+              </span>
+              <span class="title">{newest.title}</span>
+              {newest.seoDescription && <span class="about">{newest.seoDescription}</span>}
+              <span class="btn btn-primary go">
+                Read the guide <Icon name="arrow-right" size={18} />
+              </span>
+            </span>
+          </a>
         )}
-        <ul class="cards">
-          {shown.map((a) => (
+        {(rest.length > 0 || topic) && (
+          <div class="head">
+            <h2>All guides</h2>
+            {used.length > 1 && (
+              <nav class="topics" aria-label="Topics">
+                <a href="/ideas" aria-current={topic ? undefined : 'page'}>
+                  All
+                </a>
+                {used.map((t) => (
+                  <a href={`/ideas?topic=${t}`} aria-current={topic === t ? 'page' : undefined}>
+                    {TOPIC_NAMES[t]}
+                  </a>
+                ))}
+              </nav>
+            )}
+          </div>
+        )}
+        <ul class="guides">
+          {rest.map((a, i) => (
             <li>
               <a class="card" href={`/ideas/${a.slug}`}>
+                <span class:list={['pic', `tint-${i % 3}`, { photo: a.photo }]}>
+                  {a.photo ? (
+                    <img src={a.photo} alt="" width="800" height="600" loading="lazy" decoding="async" />
+                  ) : (
+                    <ShotPhone cover={a.picture[0]} part={a.picture[1]} sizes="170px" />
+                  )}
+                </span>
                 <span class="meta">
-                  {TOPIC_NAMES[a.topic]} · {a.minutes} min read
+                  <span class="topic">{TOPIC_NAMES[a.topic]}</span>
+                  <span>{a.minutes} min read</span>
                 </span>
                 <span class="title">{a.title}</span>
+                <span class="read">
+                  Read the guide <Icon name="arrow-right" size={18} />
+                </span>
               </a>
             </li>
           ))}
         </ul>
+        <section class="ready">
+          <div>
+            <h2>Ready to make your page?</h2>
+            <p>Pick a design, add your names and share one link. Free to start.</p>
+            <div class="ready-links">
+              <a class="btn btn-primary" href="/account/make">
+                Make your page, free
+              </a>
+              <a class="btn btn-secondary" href="/templates">
+                See all designs
+              </a>
+            </div>
+          </div>
+          <div class="ready-phones" aria-hidden="true">
+            <ShotPhone cover="rose-swan" part="photos" sizes="150px" />
+            <ShotPhone cover="celeste" part="cover" sizes="150px" />
+          </div>
+        </section>
       </>
     )}
   </div>
@@ -85,35 +166,237 @@ const shown = topic ? articles.filter((a) => a.topic === topic) : articles
 
 <style>
   .intro {
-    padding-top: clamp(40px, 6vw, 72px);
+    display: grid;
+    gap: 24px;
+    padding-top: clamp(26px, 4vw, 48px);
+  }
+  .label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--section);
+    color: #b23a08;
+    font-size: 14px;
+    font-weight: 600;
   }
   h1 {
-    max-width: 14em;
-    font-size: clamp(2.5rem, 1.4rem + 4.4vw, 4.25rem);
-    line-height: 1.04;
+    max-width: 9em;
+    margin: 16px 0 0;
+    font-size: clamp(2.75rem, 1.5rem + 5vw, 5rem);
+    line-height: 0.99;
+    font-weight: 500;
+    letter-spacing: -0.05em;
+  }
+  .words p {
+    max-width: 26em;
+    margin: 16px 0 0;
+    font-size: clamp(1rem, 0.95rem + 0.4vw, 1.1875rem);
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  /* Three real designs, fanned: the middle one in front. */
+  .stage {
+    position: relative;
+    overflow: hidden;
+    height: 300px;
+    border-radius: 32px;
+    background: var(--section);
+    --pw: 120px;
+  }
+  .stage :global(.shot-phone) {
+    position: absolute;
+    top: 84px;
+  }
+  .stage :global(.p-left) {
+    left: 14px;
+    transform: rotate(-9deg);
+  }
+  .stage :global(.p-right) {
+    right: 14px;
+    transform: rotate(9deg);
+  }
+  .stage :global(.p-mid) {
+    --pw: 140px;
+    top: 36px;
+    left: 50%;
+    margin-left: -70px;
+  }
+  @media (min-width: 900px) {
+    .intro {
+      grid-template-columns: 1fr minmax(0, 560px);
+      gap: 48px;
+      align-items: center;
+    }
+    .stage {
+      height: 470px;
+      border-radius: 44px;
+      --pw: 190px;
+    }
+    .stage :global(.shot-phone) {
+      top: 120px;
+    }
+    .stage :global(.p-left) {
+      left: 44px;
+    }
+    .stage :global(.p-right) {
+      right: 44px;
+    }
+    .stage :global(.p-mid) {
+      --pw: 220px;
+      top: 54px;
+      margin-left: -110px;
+    }
+  }
+  .body {
+    padding-block: clamp(28px, 4.5vw, 56px) clamp(64px, 9vw, 112px);
+  }
+  /* A guide's picture: admin's cover photo, or a real design in a phone that peeks up from below. */
+  .pic {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    height: 230px;
+    border-radius: 22px;
+    background: var(--section);
+    --pw: 160px;
+  }
+  .pic.tint-1 {
+    background: #f4f9f5;
+  }
+  .pic.tint-2 {
+    background: var(--surface, #fbf8f5);
+  }
+  .pic :global(.shot-phone) {
+    position: absolute;
+    top: 32px;
+    left: 50%;
+    margin-left: calc(var(--pw) / -2);
+    transform: rotate(-4deg);
+  }
+  .pic.tint-1 :global(.shot-phone) {
+    transform: rotate(3deg);
+  }
+  .pic.tint-2 :global(.shot-phone) {
+    transform: rotate(-2deg);
+  }
+  .pic.photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .topic,
+  .new {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--section);
+    color: #b23a08;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .new {
+    background: var(--ink);
+    color: var(--white);
+  }
+  .feature {
+    display: grid;
+    gap: 6px;
+    padding: 12px 12px 22px;
+    border: 1px solid var(--line);
+    border-radius: 32px;
+    background: var(--white);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .feature .pic {
+    height: 240px;
+    background: #f4f9f5;
+  }
+  .feature .pic :global(.shot-phone) {
+    transform: rotate(3deg);
+  }
+  .feature .text {
+    display: block;
+    padding: 12px 8px 0;
+  }
+  .feature .title {
+    display: block;
+    margin-top: 14px;
+    font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem);
+    line-height: 1.08;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  .about {
+    display: block;
+    max-width: 30em;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: clamp(1rem, 0.97rem + 0.2vw, 1.0625rem);
+    line-height: 1.5;
+  }
+  .go {
+    margin-top: 20px;
+    gap: 8px;
+  }
+  @media (min-width: 900px) {
+    .feature {
+      grid-template-columns: 440px 1fr;
+      gap: 48px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 40px;
+    }
+    .feature .pic {
+      height: 360px;
+      border-radius: 28px;
+      --pw: 190px;
+    }
+    .feature .text {
+      padding: 10px 40px 10px 0;
+    }
+  }
+  .head {
+    display: grid;
+    gap: 14px;
+    margin-top: clamp(44px, 6vw, 72px);
+  }
+  .head h2 {
+    margin: 0;
+    font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
+    line-height: 1.05;
     font-weight: 500;
     letter-spacing: -0.045em;
   }
-  .intro p {
-    max-width: 640px;
-    margin: 14px 0 0;
-    font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem);
-    color: var(--muted);
-  }
-  .body {
-    padding-block: 28px clamp(64px, 9vw, 112px);
+  @media (min-width: 900px) {
+    .head {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
   }
   .topics {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 24px;
   }
   .topics a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    padding: 0 16px;
+    min-height: 46px;
+    padding: 0 18px;
     border: 1.5px solid #e6ddd6;
     border-radius: 999px;
     background: var(--white);
@@ -126,46 +409,120 @@ const shown = topic ? articles.filter((a) => a.topic === topic) : articles
     background: var(--ink);
     color: var(--white);
   }
-  .cards {
+  .guides {
     display: grid;
     gap: 14px;
-    margin: 0;
+    margin: 20px 0 0;
     padding: 0;
     list-style: none;
   }
   @media (min-width: 720px) {
-    .cards {
+    .guides {
       grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
     }
   }
   @media (min-width: 1080px) {
-    .cards {
+    .guides {
       grid-template-columns: repeat(3, 1fr);
     }
   }
   .card {
-    display: grid;
-    gap: 10px;
-    min-height: 150px;
-    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 12px 12px 20px;
     border: 1px solid var(--line);
-    border-radius: 24px;
+    border-radius: 32px;
     background: var(--white);
     color: var(--ink);
     text-decoration: none;
   }
-  .card:hover .title {
+  .card .meta {
+    margin: 18px 8px 0;
+  }
+  .card .title {
+    margin: 12px 8px 0;
+    font-size: clamp(1.1875rem, 1.1rem + 0.3vw, 1.3125rem);
+    font-weight: 600;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+  }
+  .card:hover .title,
+  .feature:hover .title {
     text-decoration: underline;
   }
-  .meta {
-    color: var(--muted);
-    font-size: 14px;
-  }
-  .title {
-    font-size: 1.3rem;
+  .read {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: auto 8px 0;
+    padding-top: 16px;
+    color: var(--primary);
+    font-size: 15px;
     font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
+  }
+  .ready {
+    position: relative;
+    overflow: hidden;
+    margin-top: clamp(48px, 6vw, 80px);
+    padding: 30px 22px 150px;
+    border-radius: 30px;
+    background: var(--section);
+  }
+  .ready h2 {
+    margin: 0;
+    font-size: clamp(1.875rem, 1.4rem + 1.8vw, 2.75rem);
+    line-height: 1.05;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  .ready p {
+    margin: 10px 0 0;
+    color: var(--muted);
+  }
+  .ready-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .ready-phones {
+    --pw: 104px;
+  }
+  .ready-phones :global(.shot-phone) {
+    position: absolute;
+    right: 96px;
+    bottom: -90px;
+    transform: rotate(-7deg);
+  }
+  .ready-phones :global(.shot-phone + .shot-phone) {
+    right: 8px;
+    bottom: -106px;
+    transform: rotate(6deg);
+  }
+  @media (min-width: 900px) {
+    .ready {
+      padding: 56px;
+      border-radius: 40px;
+    }
+    .ready > div:first-child {
+      max-width: 640px;
+    }
+    .ready-phones {
+      --pw: 150px;
+    }
+    .ready-phones :global(.shot-phone) {
+      right: 210px;
+      top: 44px;
+      bottom: auto;
+    }
+    .ready-phones :global(.shot-phone + .shot-phone) {
+      right: 60px;
+      top: 26px;
+      bottom: auto;
+    }
   }
   .empty-card {
     display: grid;
