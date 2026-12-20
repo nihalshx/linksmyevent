@@ -58,6 +58,11 @@ export const site = {
     premium: 'Premium',
   },
 
+  /** Our story (board WebStoryNew): who signs the owner's line. The line itself comes from the website settings. */
+  story: {
+    by: { name: 'Nihal N', role: 'Founder, Linksmyevent' },
+  },
+
   /** Our design team (board SaasHome2): the title, the small label and the video come from the website settings. */
   team: {
     lines: [

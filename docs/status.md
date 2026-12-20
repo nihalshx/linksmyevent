@@ -18,6 +18,12 @@ heading, the first review admin listed is one big card, and the rest are cards w
 "See their page" as a link when they shared one. No phones, photos or design pictures on this page (the UI check
 `reviews-page` fails if one appears). Boards WebReviews and WebReviewsPhone.
 
+**Our story page: words only, no pictures (owner, 20 Dec 2026). Built.** The owner's line sits in a quote card
+beside the heading, signed "Nihal N, Founder, Linksmyevent" (the signature is in `apps/site/src/content/site.ts`;
+the line comes from the website settings and the card stays hidden until it is written). Each part of the story is
+one large card with a big number, joined by the line that draws itself. Numbers in one band; a peach closing.
+Boards WebStory and WebStoryPhone. The UI check `story-page` fails if a picture appears.
+
 **Design canvas, four pages (owner, 20 Dec 2026).** Website, Your account, Admin and design studio, Guest pages.
 "Account: more screens" and the couple extras from "Grow" now sit under Your account; the design studio boards sit
 under Admin. The old Make-your-page boards, the old admin Payments board and the own-domain and album boards are

@@ -875,6 +875,57 @@ check('team', async () => {
 })
 
 // ---------------------------------------------------------------- reviews, couples (Task 8)
+// Our story (board WebStoryNew, owner 20 Dec 2026): words only. The owner's line in a quote card beside the heading,
+// each part of the story as one card with its number, never a picture.
+check('story-page', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  try {
+    seedPublished(null)
+    await page.goto(BASE + '/our-story', { waitUntil: 'load' })
+    if (await page.locator('.said').count()) fail('story-page', 'a quote card shows with no line written')
+    if ((await page.locator('.parts > li').count()) !== 2)
+      fail(
+        'story-page',
+        `parts without words should stay hidden: ${await page.locator('.parts > li').count()} show`,
+      )
+    seedPublished({
+      story: {
+        line: 'We made this after our own wedding.',
+        parts: [
+          { title: 'How it started', text: 'At a wedding in Kochi.' },
+          { title: 'What we saw', text: 'Families calling a hundred relatives.' },
+          { title: 'Today', text: '' },
+        ],
+      },
+      stats: { couples: 2400 },
+    })
+    await page.reload({ waitUntil: 'load' })
+    const said = page.locator('.said')
+    if (!(await said.getByText('We made this after our own wedding.').count()))
+      fail('story-page', "the owner's line is not in the quote card")
+    if (!(await said.getByText('Founder, Linksmyevent').count()))
+      fail('story-page', 'the quote card is not signed')
+    const nums = await page.locator('.parts > li .num').allInnerTexts()
+    if (nums.join() !== '01,02') fail('story-page', `the story cards are numbered ${nums.join()}`)
+    if (await page.locator('main img, main picture, main video').count())
+      fail('story-page', 'Our story shows a picture; it is words only')
+    if (!(await page.locator('.numbers').getByText('2,400').count()))
+      fail('story-page', 'the couples number is missing')
+    if (
+      !(await page
+        .locator('.closing')
+        .getByRole('link', { name: /Make your page, free/ })
+        .count())
+    )
+      fail('story-page', 'no button in the closing')
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+    if (wide > 0) fail('story-page', `the page scrolls sideways by ${wide}px on a phone`)
+  } finally {
+    seedPublished(null)
+    await page.close()
+  }
+})
+
 const couple = (id, permission, over = {}) => ({
   id,
   names: `Couple ${id}`,

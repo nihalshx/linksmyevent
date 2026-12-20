@@ -1,11 +1,14 @@
 ---
 /**
- * Our story (board WebStory; build roadmap Part 7). The owner's words come from the website settings; parts
- * without words stay hidden, and the numbers show only when they are real. The line beside the parts draws
- * itself as the page scrolls, with CSS alone; without that (older browsers, reduced motion) it is simply drawn.
+ * Our story (board WebStoryNew, owner 20 Dec 2026; build roadmap Part 7): words only, never a picture. The owner's
+ * words come from the website settings: their line sits in a quote card beside the heading, and each part of the
+ * story is one card with its number. Parts without words stay hidden, and the numbers show only when they are
+ * real. The line beside the cards draws itself as the page scrolls, with CSS alone; without that (older browsers,
+ * reduced motion) it is simply drawn.
  */
 import { liveOffer, storyParts } from '@linksmyevent/content'
 import { env } from 'cloudflare:workers'
+import Icon from '../components/Icon.astro'
 import { site } from '../content/site'
 import { templates } from '../content/templates'
 import Base from '../layouts/Base.astro'
@@ -33,21 +36,41 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   settings={settings}
   media={media}
 >
-  <section class="container intro">
-    <p class="label">Our story</p>
-    <h1>Made so families can celebrate, not chase replies</h1>
-    {settings.story.line && <p class="line">{settings.story.line}</p>}
+  <section class:list={['container intro', { 'with-line': settings.story.line }]}>
+    <div>
+      <p class="label">Our story</p>
+      <h1>Made so families can celebrate, not chase replies</h1>
+    </div>
+    {settings.story.line && (
+      <figure class="said">
+        <svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            d="M4 17v-4.500C4 8.900 6 6.500 9.500 6v2.300C7.900 8.800 7 9.900 7 11.500h2.500V17zm10 0v-4.500c0-3.600 2-6 5.500-6.500v2.300c-1.600.500-2.500 1.600-2.500 3.200h2.500V17z"
+          />
+        </svg>
+        <blockquote>{settings.story.line}</blockquote>
+        <figcaption>
+          <strong>{site.story.by.name}</strong>
+          {site.story.by.role}
+        </figcaption>
+      </figure>
+    )}
   </section>
 
   <section class="container" aria-label="How Linksmyevent came to be">
     <ol class="parts">
       {parts.map((p, i) => (
         <li>
-          <span class="num" aria-hidden="true">
-            {String(i + 1).padStart(2, '0')}
-          </span>
-          <h2>{p.title}</h2>
-          <p>{p.text}</p>
+          <div class="card">
+            <span class="num" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <div>
+              <h2>{p.title}</h2>
+              <p>{p.text}</p>
+            </div>
+          </div>
         </li>
       ))}
     </ol>
@@ -55,7 +78,7 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
 
   {numbers.length > 0 && (
     <section class="container numbers" aria-label="Linksmyevent in numbers">
-      <ul>
+      <ul style={`--n:${numbers.length}`}>
         {numbers.map((n) => (
           <li>
             <strong>{n.value}</strong>
@@ -69,8 +92,9 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   <section class="container" aria-labelledby="closing-h">
     <div class="closing">
       <h2 id="closing-h">The rest is your celebration.</h2>
+      <p>Pick a design, add your names and share one link. Free to start.</p>
       <a class="btn btn-primary btn-lg" href={`${site.brand.appUrl}/make`}>
-        Make your page, free
+        Make your page, free <Icon name="arrow-right" size={18} />
       </a>
     </div>
   </section>
@@ -78,34 +102,91 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
 
 <style>
   .intro {
-    padding-top: clamp(32px, 6vw, 72px);
+    display: grid;
+    gap: 22px;
+    padding-top: clamp(26px, 4vw, 48px);
+  }
+  @media (min-width: 900px) {
+    .intro.with-line {
+      grid-template-columns: 1fr minmax(0, 480px);
+      gap: 64px;
+      align-items: center;
+    }
   }
   .label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
     margin: 0;
-    color: var(--primary);
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--section);
+    color: #b23a08;
+    font-size: 14px;
     font-weight: 600;
   }
   h1 {
-    max-width: 14em;
-    margin: 10px 0 0;
-    font-size: clamp(2.4rem, 1.4rem + 4vw, 4rem);
-    line-height: 1.04;
-    font-weight: 500;
-    letter-spacing: -0.045em;
-  }
-  .line {
-    max-width: 34em;
+    max-width: 11em;
     margin: 16px 0 0;
-    font-size: 1.25rem;
+    font-size: clamp(2.625rem, 1.5rem + 5.2vw, 5.25rem);
+    line-height: 0.99;
+    font-weight: 500;
+    letter-spacing: -0.05em;
+  }
+  .with-line h1 {
+    max-width: 9em;
+  }
+  /* The owner's line, as a quote card with a ring in its corner. */
+  .said {
+    position: relative;
+    overflow: hidden;
+    margin: 0;
+    padding: clamp(26px, 3.4vw, 44px) clamp(22px, 3.4vw, 44px);
+    border-radius: clamp(30px, 3.4vw, 44px);
+    background: var(--section);
+  }
+  .said::before,
+  .closing::before,
+  .closing::after {
+    content: '';
+    position: absolute;
+    right: -70px;
+    top: -90px;
+    width: 260px;
+    height: 260px;
+    border: 2px solid rgba(255, 138, 61, 0.35);
+    border-radius: 50%;
+  }
+  .said svg {
+    position: relative;
+    color: var(--primary);
+  }
+  .said blockquote {
+    position: relative;
+    margin: 8px 0 0;
+    font-size: clamp(1.375rem, 1.15rem + 0.95vw, 1.875rem);
+    line-height: 1.22;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+  .said figcaption {
+    position: relative;
+    margin-top: clamp(18px, 2vw, 24px);
     color: var(--muted);
+    font-size: 15px;
+  }
+  .said strong {
+    display: block;
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 600;
   }
   .parts {
     position: relative;
     display: grid;
-    gap: 36px;
-    max-width: 720px;
-    margin: clamp(36px, 6vw, 64px) 0 0;
-    padding: 0 0 0 56px;
+    gap: clamp(16px, 2vw, 24px);
+    margin: clamp(40px, 6.5vw, 80px) 0 0;
+    padding: 0 0 0 clamp(40px, 6vw, 72px);
     list-style: none;
     view-timeline-name: --story;
   }
@@ -115,9 +196,9 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
     content: '';
     position: absolute;
     z-index: 0;
-    top: 8px;
-    bottom: 8px;
-    left: 19px;
+    top: 40px;
+    bottom: 60px;
+    left: clamp(11.5px, 1.9vw, 22.5px);
     width: 3px;
     border-radius: 3px;
   }
@@ -148,69 +229,129 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   .parts li {
     position: relative;
   }
-  .num {
+  /* The dot on the line, beside each card. */
+  .parts li::before {
+    content: '';
     position: absolute;
     z-index: 1;
-    left: -56px;
+    top: clamp(30px, 4.6vw, 52px);
+    left: calc(clamp(40px, 6vw, 72px) * -1 + clamp(4px, 1.1vw, 13px));
+    width: clamp(18px, 1.8vw, 22px);
+    height: clamp(18px, 1.8vw, 22px);
+    border-radius: 50%;
+    background: var(--primary);
+    box-shadow: 0 0 0 clamp(6px, 0.7vw, 8px) var(--section);
+  }
+  .card {
     display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 999px;
+    gap: 10px;
+    padding: clamp(22px, 3.4vw, 40px) clamp(22px, 3.6vw, 44px);
+    border: 1px solid var(--line);
+    border-radius: clamp(28px, 3vw, 36px);
     background: var(--white);
-    border: 2px solid var(--primary);
-    color: var(--primary);
-    font-size: 14px;
-    font-weight: 700;
   }
-  .parts h2 {
-    margin: 6px 0 0;
-    font-size: 1.5rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+  .parts li:nth-child(even) .card {
+    background: var(--surface, #fbf8f5);
   }
-  .parts p {
-    margin: 8px 0 0;
-    font-size: 1.125rem;
-    line-height: 1.65;
+  @media (min-width: 900px) {
+    .card {
+      grid-template-columns: 150px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+  }
+  .num {
+    color: var(--accent, #ff8a3d);
+    font-size: clamp(3.5rem, 2.2rem + 4.4vw, 6rem);
+    font-weight: 500;
+    line-height: 0.85;
+    letter-spacing: -0.06em;
+  }
+  .card h2 {
+    margin: 0;
+    font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+    line-height: 1.05;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  .card p {
+    max-width: 34em;
+    margin: 12px 0 0;
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+    line-height: 1.55;
     color: var(--muted);
   }
   .numbers ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin: clamp(40px, 6vw, 72px) 0 0;
-    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--n, 3), 1fr);
+    margin: clamp(44px, 6vw, 72px) 0 0;
+    padding: clamp(8px, 3.4vw, 44px) 0;
+    border-radius: clamp(30px, 3.4vw, 40px);
+    background: var(--surface, #fbf8f5);
     list-style: none;
   }
   .numbers li {
     display: grid;
-    min-width: 140px;
-    padding: 20px 24px;
-    border-radius: 24px;
-    background: var(--section);
+    gap: 8px;
+    padding: 18px 8px;
+    text-align: center;
+  }
+  .numbers li + li {
+    border-left: 1px solid var(--line);
   }
   .numbers strong {
-    font-size: 2.25rem;
-    font-weight: 600;
+    color: var(--primary);
+    font-size: clamp(2.25rem, 1.3rem + 4.2vw, 4.75rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.05em;
   }
   .numbers span {
     color: var(--muted);
+    font-size: clamp(0.875rem, 0.8rem + 0.3vw, 1.0625rem);
   }
   .closing {
+    position: relative;
+    overflow: hidden;
     display: grid;
     justify-items: center;
-    gap: 14px;
-    margin-block: clamp(40px, 6vw, 72px) clamp(64px, 9vw, 112px);
-    padding: clamp(32px, 5vw, 56px) 20px;
-    border-radius: 30px;
+    margin-block: clamp(44px, 6vw, 72px) clamp(64px, 9vw, 112px);
+    padding: clamp(40px, 7vw, 84px) 22px;
+    border-radius: clamp(30px, 3.6vw, 44px);
     background: var(--section);
     text-align: center;
   }
+  .closing::after {
+    display: none;
+    inset: auto auto -110px -80px;
+    width: 280px;
+    height: 280px;
+  }
+  @media (min-width: 720px) {
+    .closing::after {
+      display: block;
+    }
+  }
   .closing h2 {
+    position: relative;
+    z-index: 1;
     margin: 0;
-    font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+    font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
+    line-height: 1;
     font-weight: 500;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.05em;
+  }
+  .closing p {
+    position: relative;
+    z-index: 1;
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+  }
+  .closing .btn {
+    position: relative;
+    z-index: 1;
+    gap: 8px;
+    margin-top: 26px;
   }
 </style>
