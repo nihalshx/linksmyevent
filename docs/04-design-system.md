@@ -75,7 +75,7 @@ settings (golden rule 10); layout, CSS and motion stay in code.
 | Design cards (`DesignTile`) | Same card on home, gallery and design pages: phone + flat card, New, heart (saved in this browser, shared across pages), name, quiet Plus tag, one line, "Shows …". Céleste loops its envelope. | Built |
 | How it works | Three steps; on computers the list and picture hold still while steps scroll (IntersectionObserver); plain list on phones and with reduced motion. | Built |
 | What your page includes | Removed for good (owner, 15 Dec 2026). | Removed |
-| Numbers | Removed for good (owner, 16 Dec 2026). Its big faint "me" mark now sits behind the design team section. | Removed |
+| Numbers | Removed for good (owner, 16 Dec 2026). Its big faint "me" mark now sits behind the design team section (an orange gradient with dark words since 20 Dec 2026, no longer brown). | Removed |
 | Team (the quote, the photos and Try it live were removed for good; owner, 15 Dec 2026) | Team: admin's video, muted, plays only on screen, pause button, never by itself with reduced motion. | Built |
 | Reviews, real couples (celebrations and the promise were removed for good; owner, 15 Dec 2026) | Verified reviews only; couples only with written permission and three or more; stickers only around the hero phone (fixed slots, never over words). | Built |
 | Occasion and city pages (WebOccasion, WebCity) | Breadcrumb, promise, a real design in a phone, features (occasion) or the city's timeline and tips, the real designs, three steps, questions, one last button. Built ahead of time, no scripts. | Built (Part 7) |

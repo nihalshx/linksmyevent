@@ -788,6 +788,16 @@ check('team', async () => {
       if (!v.poster?.includes('med_team01')) fail('team', 'the team video has no poster')
       if (v.preload !== 'none' || v.auto) fail('team', 'the team video loads before it is on screen')
     }
+    // The orange look (owner, 20 Dec 2026): a warm gradient with dark words, never the old dark brown.
+    const look = await page.locator('#team').evaluate((el) => ({
+      bg: getComputedStyle(el).backgroundImage,
+      ink: getComputedStyle(el.querySelector('h2')).color,
+      chips: [...el.querySelectorAll('li')].map((li) => getComputedStyle(li, '::before').content),
+    }))
+    if (!look.bg.includes('linear-gradient')) fail('team', 'the team section has no orange gradient')
+    if (look.ink !== 'rgb(35, 24, 21)') fail('team', `the team heading is ${look.ink}, not dark ink`)
+    if (look.chips.length !== 3 || look.chips.some((c) => !/0\d|counter/.test(c)))
+      fail('team', `the three lines have no number chips: ${look.chips.join(' ')}`)
   } finally {
     seedPublished(null)
     await page.close()

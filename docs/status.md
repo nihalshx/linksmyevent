@@ -2,6 +2,14 @@
 
 Updated 20 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
+**Design team section is orange (owner, 20 Dec 2026).** The home page's design team section is no longer dark
+brown: an orange gradient (`#FFC27A → #FF9A3D → #F2701D`) with dark words, the video in a white frame, the three
+lines with 01, 02, 03 chips, and soft shapes behind (light, two rings, dots on computers, the faint "me" mark). The
+owner asked for no phones and no design pictures there, and nothing on top of the video. Built in
+`apps/site/src/components/home/Team.astro`; the home boards on the canvas show it. A new look for the blog (Ideas
+list) and the Reviews page is on the canvas as a proposal (top of the Website page) and is **not built**: wait for
+the owner's yes.
+
 **Design canvas, four pages (owner, 20 Dec 2026).** Website, Your account, Admin and design studio, Guest pages.
 "Account: more screens" and the couple extras from "Grow" now sit under Your account; the design studio boards sit
 under Admin. The old Make-your-page boards, the old admin Payments board and the own-domain and album boards are
@@ -31,7 +39,7 @@ for families." (`quote`), "From haldi to reception" (`photos`), "Open any design
 (`demo`), "Not a wedding? Every celebration is welcome." (`celebrations`) and "Our promise: Free to start. Cancel
 any time." (`promise`) are gone from `SECTION_IDS`, the website, the admin Website editor and the checks. Saved
 settings that still name them resolve without them (`resolveSiteSettings`). Stickers now go only around the hero
-phone. The big faint "me" mark that sat in the numbers section is now behind the brown design team section
+phone. The big faint "me" mark that sat in the numbers section is now behind the design team section (orange since 20 Dec 2026)
 (owner, 16 Dec 2026). "Couples who made a page" (`stats.couples`, used by the hero and Our story) is now typed
 under "Top of the page" in admin Website. The home page is: hero, strip, designs, how it works, design team,
 reviews, real couples, plans, questions, text for search. Do not bring them back.
