@@ -70,7 +70,7 @@ afterEach(() => vi.useRealTimers())
 afterAll(() => api.dispose())
 
 describe('starting a monthly plan', () => {
-  it('the account says monthly is offered only when both Razorpay plan ids are set', async () => {
+  it('the account says monthly is offered only when the Razorpay plan id is set', async () => {
     expect((await billing()).monthly).toBe(true)
     const kept = api.env.RAZORPAY_PLAN_PLUS_MONTHLY
     api.env.RAZORPAY_PLAN_PLUS_MONTHLY = ''
@@ -87,7 +87,7 @@ describe('starting a monthly plan', () => {
       id: 'cpn_half50',
       code: 'HALF50',
       pct: 50,
-      plans: ['plus', 'pro'],
+      plans: ['plus'],
       startsAt: '2026-01-01T00:00:00.000Z',
       endsAt: '2099-01-01T00:00:00.000Z',
       createdBy: 'stf_test',
@@ -372,78 +372,7 @@ describe('a monthly plan, month by month', () => {
   })
 })
 
-describe('going from Plus monthly up to Pro monthly', () => {
-  let stranger: Client
-  let other: { id: string; userId: string }
-  let plusSub: string
-
-  beforeAll(async () => {
-    stranger = await api.signIn('meera@example.com')
-    await makePage(stranger, 'Meera')
-    other = await workspaceOf(api, 'meera@example.com')
-    const plus = await json(await monthly(stranger))
-    plusSub = plus.subscriptionId
-    const paid = rzp.pay(null, 39900)
-    await stranger.post('/v1/billing/confirm', {
-      paymentId: plus.paymentId,
-      razorpayPaymentId: paid,
-      razorpaySubscriptionId: plusSub,
-      razorpaySignature: subscriptionSignature(paid, plusSub),
-    })
-    expect((await workspaceRow(api, other.id)).planId).toBe('plus')
-  })
-
-  it('the old auto-renew is stopped at once, after the first Pro charge', async () => {
-    const cancels = rzp.state.cancels.length
-    const pro = await json(await monthly(stranger, { item: 'pro' }))
-    expect(pro.amountPaise).toBe(49900)
-    expect(rzp.state.subscriptions.at(-1)?.plan_id).toBe('plan_promonthly001')
-    // Not before Pro is paid.
-    expect(rzp.state.cancels).toHaveLength(cancels)
-    const paid = rzp.pay(null, 49900)
-    // This time Razorpay's webhook arrives first.
-    await webhook(
-      api,
-      subscriptionEvent(
-        'subscription.charged',
-        pro.subscriptionId,
-        { id: paid, amount: 49900 },
-        { payment: pro.paymentId },
-      ),
-    )
-    expect((await workspaceRow(api, other.id)).planId).toBe('pro')
-    expect(await subscriptionRow(api, other.id)).toMatchObject({
-      plan: 'pro',
-      period: 'monthly',
-      razorpaySubscriptionId: pro.subscriptionId,
-    })
-    expect(rzp.state.cancels.slice(cancels)).toEqual([{ id: plusSub, atCycleEnd: false }])
-    // The checkout's answer, arriving second, agrees and changes nothing.
-    const res = await stranger.post('/v1/billing/confirm', {
-      paymentId: pro.paymentId,
-      razorpayPaymentId: paid,
-      razorpaySubscriptionId: pro.subscriptionId,
-      razorpaySignature: subscriptionSignature(paid, pro.subscriptionId),
-    })
-    expect(await json(res)).toEqual({ plan: 'pro' })
-    expect(rzp.state.cancels).toHaveLength(cancels + 1)
-  })
-
-  it('a late charge from the old subscription starts nothing and waits for our team', async () => {
-    const stray = rzp.pay(null, 39900)
-    const res = await webhook(
-      api,
-      subscriptionEvent('subscription.charged', plusSub, { id: stray, amount: 39900 }),
-    )
-    expect(res.status).toBe(200)
-    expect((await workspaceRow(api, other.id)).planId).toBe('pro')
-    const row = (await paymentRows(api)).find((p) => p.razorpayPaymentId === stray)
-    expect(row).toMatchObject({ status: 'created', workspaceId: other.id, plan: 'plus' })
-    // Its "cancelled" does not touch the Pro plan.
-    await webhook(api, subscriptionEvent('subscription.cancelled', plusSub))
-    expect((await subscriptionRow(api, other.id))?.cancelAtEnd).toBe(0)
-  })
-
+describe('a yearly plan that is running', () => {
   it('a yearly plan cannot be swapped for the same plan monthly while it runs', async () => {
     const third = await api.signIn('devi@example.com')
     await makePage(third, 'Devi')

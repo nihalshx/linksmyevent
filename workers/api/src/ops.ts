@@ -1,19 +1,15 @@
 import { handleTunnelRequest } from '@sentry/cloudflare'
 import {
-  exportFiles,
   backupDatabase,
   clearExportFile,
   createDb,
   deleteOldSignIns,
   expiredExports,
-  markExportFailed,
   pruneBackups,
-  stuckAlbumExports,
   type BackupResult,
 } from '@linksmyevent/db'
 import type { Hono } from 'hono'
 import type { AppEnv } from './app'
-import { removeAlbumFiles } from './data/export'
 import type { Env } from './env'
 import { apiError } from './errors'
 
@@ -56,13 +52,8 @@ export async function cleanExports(env: Env, now = new Date()): Promise<number> 
   const db = createDb(env.DB)
   const rows = await expiredExports(db, now)
   for (const row of rows) {
-    await env.MEDIA.delete(exportFiles({ ...row, r2Key: row.r2Key! }))
+    await env.MEDIA.delete(row.r2Key!)
     await clearExportFile(db, row.id)
-  }
-  // An album download that stopped half way (a lost job): its first files and its list go, and it counts as failed.
-  for (const row of await stuckAlbumExports(db, new Date(now.getTime() - 6 * 60 * 60 * 1000))) {
-    await removeAlbumFiles(env, row.userId, row.id)
-    await markExportFailed(db, row.id)
   }
   if (rows.length) console.log('exports_removed', rows.length)
   return rows.length

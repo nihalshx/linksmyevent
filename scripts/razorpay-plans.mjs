@@ -1,12 +1,12 @@
 // NOT NEEDED NOW: plans are sold by the year only (owner, 14 Dec 2026), and the monthly plan ids stay empty.
 // Kept for the day monthly plans come back.
-// Makes the two monthly plans (Plus and Pro) in one Razorpay account and prints their ids
+// Makes the monthly plan (Plus) in one Razorpay account and prints its id
 // (plan 2026-12-03-payments, Task 6). Run once per environment, by a person, with that account's keys:
 //
 //   RAZORPAY_KEY_ID=rzp_test_... RAZORPAY_KEY_SECRET=... pnpm exec tsx scripts/razorpay-plans.mjs
 //
-// Then put the two ids into workers/api/wrangler.toml for that environment (RAZORPAY_PLAN_PLUS_MONTHLY and
-// RAZORPAY_PLAN_PRO_MONTHLY) and deploy. Test keys make test plans (for staging); live keys make live plans
+// Then put the id into workers/api/wrangler.toml for that environment (RAZORPAY_PLAN_PLUS_MONTHLY)
+// and deploy. Test keys make test plans (for staging); live keys make live plans
 // (for production). The keys are read from the environment only and are never printed or written anywhere.
 // A Razorpay plan's price cannot be changed later: when a monthly price changes, run this again and use the
 // new ids (people already paying keep the plan they started on).
@@ -24,7 +24,6 @@ if (!dry && (!/^rzp_(test|live)_/.test(keyId) || !keySecret)) {
 
 const plans = [
   { env: 'RAZORPAY_PLAN_PLUS_MONTHLY', name: 'Linksmyevent Plus, monthly', amount: PLAN_PRICES.plus.monthly },
-  { env: 'RAZORPAY_PLAN_PRO_MONTHLY', name: 'Linksmyevent Pro, monthly', amount: PLAN_PRICES.pro.monthly },
 ]
 
 console.log(

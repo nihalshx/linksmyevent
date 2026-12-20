@@ -34,8 +34,6 @@ export const ID_PREFIXES = [
   'sng',
   'pgv',
   'bld',
-  'aph',
-  'fce',
   'bpy',
   'bsb',
   'cpn',

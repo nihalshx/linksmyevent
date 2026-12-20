@@ -9,7 +9,7 @@ import { api, ApiError } from '../lib/api'
 import { useOffers, useSiteMedia } from '../lib/website'
 
 /** Yearly prices, from the one shared place (`packages/content/src/prices.ts`). */
-const PRICES = { plus: PLAN_PRICES.plus.yearly, pro: PLAN_PRICES.pro.yearly }
+const PRICE = PLAN_PRICES.plus.yearly
 const IST = 5.5 * 3_600_000
 const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN')}`
 /** A UTC ISO time as the value of a datetime-local box, in India time. */
@@ -28,7 +28,6 @@ function blank(): Draft {
     popupWords: '',
     popupMediaId: null,
     plusPct: 30,
-    proPct: 30,
     startsAt: start.toISOString(),
     endsAt: new Date(start.getTime() + 5 * 86_400_000).toISOString(),
     endedAt: null,
@@ -156,25 +155,20 @@ export default function Offers() {
                 ))}
               </select>
             </label>
-            {(['plus', 'pro'] as const).map((plan) => {
-              const key = plan === 'plus' ? 'plusPct' : 'proPct'
-              return (
-                <div key={plan} className="field-pair">
-                  <TextField
-                    label={`${plan === 'plus' ? 'Plus' : 'Pro'}, % off`}
-                    type="number"
-                    min={1}
-                    max={90}
-                    value={draft[key]}
-                    onChange={(e) => set({ [key]: Number(e.target.value) } as Partial<Draft>)}
-                  />
-                  <p className="small">
-                    Normal price {rupees(PRICES[plan])} · Offer price{' '}
-                    <strong>{rupees(offerPricePaise(PRICES[plan], draft[key] || 0))}</strong>
-                  </p>
-                </div>
-              )
-            })}
+            <div className="field-pair">
+              <TextField
+                label="Plus, % off"
+                type="number"
+                min={1}
+                max={90}
+                value={draft.plusPct}
+                onChange={(e) => set({ plusPct: Number(e.target.value) })}
+              />
+              <p className="small">
+                Normal price {rupees(PRICE)} · Offer price{' '}
+                <strong>{rupees(offerPricePaise(PRICE, draft.plusPct || 0))}</strong>
+              </p>
+            </div>
             <div className="field-pair">
               <TextField
                 label="Starts (India time)"
@@ -243,18 +237,11 @@ export default function Offers() {
                 </div>
               )}
               {preview === 'plans' && (
-                <div className="row">
-                  {(['plus', 'pro'] as const).map((plan) => {
-                    const pct = plan === 'plus' ? draft.plusPct : draft.proPct
-                    const now = offerPricePaise(PRICES[plan], pct || 0)
-                    return (
-                      <p key={plan}>
-                        <strong>{plan === 'plus' ? 'Plus' : 'Pro'}</strong> <s>{rupees(PRICES[plan])}</s>{' '}
-                        {rupees(now)} / year · Save {rupees(PRICES[plan] - now)}
-                      </p>
-                    )
-                  })}
-                </div>
+                <p>
+                  <strong>Plus</strong> <s>{rupees(PRICE)}</s>{' '}
+                  {rupees(offerPricePaise(PRICE, draft.plusPct || 0))} / year · Save{' '}
+                  {rupees(PRICE - offerPricePaise(PRICE, draft.plusPct || 0))}
+                </p>
               )}
             </div>
             <p className="muted small">

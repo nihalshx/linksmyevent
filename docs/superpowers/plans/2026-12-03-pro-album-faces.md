@@ -1,5 +1,8 @@
 # The Pro album and face search (Part 8d, plan C) Implementation Plan
 
+> **Note, 20 Dec 2026:** the owner removed the Pro plan, the photo album after the day and face search. What this
+> document says about them is history; see `docs/status.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A Pro page gets a photo album of up to 10 GB, by function; after the wedding day the page's own link can open it; guests can find themselves by tapping a face.

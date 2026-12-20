@@ -1,5 +1,6 @@
-import { saveOffer } from '@linksmyevent/db'
+import { createPayment } from '@linksmyevent/db'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { applyPayment } from '../src/billing/apply'
 import { runBillingDaily } from '../src/billing/daily'
 import {
   captureLogs,
@@ -44,7 +45,7 @@ const audits = async (action: string) =>
 const day = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 
 /** A couple pays for a yearly plan through the real checkout routes. */
-async function payYear(who: Client, item: 'plus' | 'pro' = 'plus', coupon?: string) {
+async function payYear(who: Client, item: 'plus' = 'plus', coupon?: string) {
   const body = await json(
     await who.post('/v1/billing/checkout', { item, period: 'yearly', ...(coupon ? { coupon } : {}) }),
   )
@@ -294,74 +295,9 @@ describe('a refund', () => {
   })
 })
 
-// A refund undoes only what that payment bought (found on staging, 5 Dec 2026: refunding a Plus → Pro upgrade
-// dropped the couple to Free, though their Plus year was paid for).
+// A refund undoes only what that payment bought (found on staging, 5 Dec 2026: refunding a payment that took
+// over a running plan dropped the couple to Free, though the year before it was paid for).
 describe('a refund of a payment that replaced a running plan', () => {
-  it('an upgrade refunded: back to Plus until its own end, with Plus limits, and no "plan ended" email', async () => {
-    const kiran = await api.signIn('kiran@example.com')
-    const pages = [await makePage(kiran, 'Kiran')]
-    const acct = await workspaceOf(api, 'kiran@example.com')
-    await payYear(kiran, 'plus')
-    const plusEnd = (await subscriptionRow(api, acct.id))!.currentPeriodEnd
-    const pro = await payYear(kiran, 'pro')
-    for (let i = 0; i < 3; i++) pages.push(await makePage(kiran, `Kiran ${i}`))
-    for (const id of pages) expect((await kiran.post(`/v1/events/${id}/publish`)).status).toBe(200)
-
-    const list = await json(await finance.get('/v1/admin/payments?q=kiran'))
-    expect(list.payments.find((p: { id: string }) => p.id === pro.paymentId).backTo).toEqual({
-      plan: 'plus',
-      until: plusEnd,
-    })
-
-    const mails = api.outbox.length
-    const res = await finance.post(`/v1/admin/payments/${pro.paymentId}/refund`, { reason: 'changed mind' })
-    expect(res.status).toBe(200)
-    expect(await workspaceRow(api, acct.id)).toEqual({ planId: 'plus', paidUntil: plusEnd })
-    expect(await subscriptionRow(api, acct.id)).toMatchObject({
-      plan: 'plus',
-      period: 'yearly',
-      status: 'active',
-      currentPeriodEnd: plusEnd,
-    })
-    expect(api.outbox.slice(mails).map((m) => m.subject)).not.toContain('Your plan has ended')
-    // Plus has room for 1 live page: the newest stays, the others go offline until a bigger plan.
-    const live = await api.d1
-      .prepare("SELECT COUNT(*) AS n FROM events WHERE workspace_id = ? AND status = 'live'")
-      .bind(acct.id)
-      .first<{ n: number }>()
-    expect(live!.n).toBe(1)
-  })
-
-  // A paid upgrade took ₹3,999-odd off for the unused days of Plus: refunding that Plus payment while Pro
-  // stands would hand back days the couple already spent on Pro (review, 5 Dec 2026).
-  it('the Plus payment whose unused days paid for an upgrade waits until that upgrade is refunded', async () => {
-    const neha = await api.signIn('neha@example.com')
-    await makePage(neha, 'Neha')
-    const acct = await workspaceOf(api, 'neha@example.com')
-    const plus = await payYear(neha, 'plus')
-    const pro = await payYear(neha, 'pro')
-    const refunds = rzp.state.refunds.length
-
-    const res = await finance.post(`/v1/admin/payments/${plus.paymentId}/refund`, { reason: 'asked' })
-    expect(res.status).toBe(409)
-    const { error } = await json(res)
-    expect(error.code).toBe('upgrade_first')
-    expect(error.message).toMatch(
-      /^This payment’s unused days paid for the upgrade to Pro on \d{1,2} \w+ \d{4}\. Refund that upgrade first\.$/,
-    )
-    expect(rzp.state.refunds).toHaveLength(refunds)
-    expect((await paymentRows(api)).find((p) => p.id === plus.paymentId)?.status).toBe('paid')
-    expect((await workspaceRow(api, acct.id)).planId).toBe('pro')
-
-    expect(
-      (await finance.post(`/v1/admin/payments/${pro.paymentId}/refund`, { reason: 'asked' })).status,
-    ).toBe(200)
-    expect(
-      (await finance.post(`/v1/admin/payments/${plus.paymentId}/refund`, { reason: 'asked' })).status,
-    ).toBe(200)
-    expect((await workspaceRow(api, acct.id)).planId).toBe('free')
-  })
-
   it('an early renewal refunded: the plan keeps the year already paid, to its old end', async () => {
     const leela = await api.signIn('leela@example.com')
     await makePage(leela, 'Leela')
@@ -379,82 +315,54 @@ describe('a refund of a payment that replaced a running plan', () => {
     expect((await workspaceRow(api, acct.id)).planId).toBe('plus')
     expect(await subscriptionRow(api, acct.id)).toMatchObject({ status: 'active', currentPeriodEnd: oldEnd })
   })
-})
 
-// The unused days of Plus covered all of Pro, so nothing was paid; our team can still undo it (review, 5 Dec 2026).
-describe('an upgrade with nothing to pay', () => {
-  let acct: { id: string; userId: string }
-  let plus: { paymentId: string }
-  let pro: string
-  let plusEnd: string
-
-  beforeAll(async () => {
-    const maya = await api.signIn('maya@example.com')
-    await makePage(maya, 'Maya')
-    acct = await workspaceOf(api, 'maya@example.com')
-    plus = await payYear(maya, 'plus')
-    plusEnd = (await subscriptionRow(api, acct.id))!.currentPeriodEnd
-    await saveOffer(
-      api.db,
-      {
-        id: 'ofr_undo',
-        name: 'Season offer',
-        barLine: '96% off Pro',
-        popupTitle: 'Season offer',
-        popupWords: '',
-        popupMediaId: null,
-        plusPct: 0,
-        proPct: 96,
-        startsAt: '2026-01-01T00:00:00.000Z',
-        endsAt: '2099-01-01T00:00:00.000Z',
-        endedAt: null,
-        show: { bar: true, popup: false, plans: true },
-      } as Parameters<typeof saveOffer>[1],
-      'stf_test',
-    )
-    const body = await json(await maya.post('/v1/billing/checkout', { item: 'pro', period: 'yearly' }))
-    await api.d1.prepare('DELETE FROM offers').run()
-    expect(body).toMatchObject({ amountPaise: 0, plan: 'pro' })
-    pro = body.paymentId
-  })
-
-  it('the Plus payment that paid for it is not refunded while Pro stands', async () => {
-    const res = await finance.post(`/v1/admin/payments/${plus.paymentId}/refund`, { reason: 'asked' })
-    expect(res.status).toBe(409)
-    expect((await json(res)).error).toMatchObject({
-      code: 'upgrade_first',
-      message: expect.stringMatching(/Undo that upgrade first\.$/),
-    })
-    expect((await workspaceRow(api, acct.id)).planId).toBe('pro')
-  })
-
-  it('undoing it moves no money, goes back to Plus until its own end, and is written down', async () => {
-    const refunds = rzp.state.refunds.length
-    const mails = api.outbox.length
-    const res = await finance.post(`/v1/admin/payments/${pro}/refund`, { reason: 'wanted to stay on Plus' })
-    expect(res.status).toBe(200)
-    expect(rzp.state.refunds).toHaveLength(refunds)
-    expect((await paymentRows(api)).find((p) => p.id === pro)?.status).toBe('refunded')
-    expect(await workspaceRow(api, acct.id)).toEqual({ planId: 'plus', paidUntil: plusEnd })
-    expect(await subscriptionRow(api, acct.id)).toMatchObject({
+  // Receipts from before Pro went (owner, Dec 2026) can carry unused days of the plan before, taken off the
+  // price. Refunding the payment those days came from while the later one stands would hand them back twice
+  // (review, 5 Dec 2026). No checkout makes such a payment any more, so the test writes one.
+  it('a payment whose unused days were taken off a later one waits until that one is refunded', async () => {
+    const neha = await api.signIn('neha@example.com')
+    await makePage(neha, 'Neha')
+    const acct = await workspaceOf(api, 'neha@example.com')
+    const first = await payYear(neha, 'plus')
+    const later = await createPayment(api.db, {
+      workspaceId: acct.id,
+      userId: acct.userId,
+      kind: 'plan',
       plan: 'plus',
-      status: 'active',
-      currentPeriodEnd: plusEnd,
+      period: 'yearly',
+      amountPaise: 10000,
+      listPaise: 39900,
+      creditPaise: 29900,
+      razorpayOrderId: 'order_credit1',
     })
-    expect(api.outbox.slice(mails)).toHaveLength(0)
-    const rows = (await audits('payment.undo')).filter((r) => r.targetId === pro)
-    expect(rows).toHaveLength(1)
-    expect(JSON.parse(rows[0]!.details)).toEqual({
-      plan: 'pro',
-      amountPaise: 0,
-      reason: 'wanted to stay on Plus',
-    })
-    expect((await audits('payment.refund')).some((r) => r.targetId === pro)).toBe(false)
-  })
+    const laterPaid = rzp.pay('order_credit1', 10000)
+    expect(
+      await applyPayment(
+        api.env,
+        api.db,
+        { sendEmail: async () => {} },
+        { payment: later, razorpayPaymentId: laterPaid, amountPaise: 10000, now: new Date() },
+      ),
+    ).toBe('applied')
+    const refunds = rzp.state.refunds.length
 
-  it('then the Plus payment is refunded as usual', async () => {
-    const res = await finance.post(`/v1/admin/payments/${plus.paymentId}/refund`, { reason: 'asked' })
-    expect(res.status).toBe(200)
+    const res = await finance.post(`/v1/admin/payments/${first.paymentId}/refund`, { reason: 'asked' })
+    expect(res.status).toBe(409)
+    const { error } = await json(res)
+    expect(error.code).toBe('upgrade_first')
+    expect(error.message).toMatch(
+      /^This payment’s unused days paid for the upgrade to Plus on \d{1,2} \w+ \d{4}\. Refund that upgrade first\.$/,
+    )
+    expect(rzp.state.refunds).toHaveLength(refunds)
+    expect((await paymentRows(api)).find((p) => p.id === first.paymentId)?.status).toBe('paid')
+    expect((await workspaceRow(api, acct.id)).planId).toBe('plus')
+
+    expect((await finance.post(`/v1/admin/payments/${later.id}/refund`, { reason: 'asked' })).status).toBe(
+      200,
+    )
+    expect(
+      (await finance.post(`/v1/admin/payments/${first.paymentId}/refund`, { reason: 'asked' })).status,
+    ).toBe(200)
     expect((await workspaceRow(api, acct.id)).planId).toBe('free')
   })
 })
@@ -480,6 +388,8 @@ describe('giving a plan', () => {
     const send = (body: Record<string, unknown>) => finance.post(`/v1/admin/workspaces/${gift.id}/plan`, body)
     expect((await send({ plan: 'plus', until, reason: '' })).status).toBe(400)
     expect((await send({ plan: 'free', until, reason: 'x' })).status).toBe(400)
+    // Plus is the only plan there is to give: Pro is gone (owner, Dec 2026).
+    expect((await send({ plan: 'pro', until, reason: 'x' })).status).toBe(400)
     expect((await send({ plan: 'plus', until: 'soon', reason: 'x' })).status).toBe(400)
     expect((await send({ plan: 'plus', until: day(Date.now() - DAY), reason: 'x' })).status).toBe(400)
     expect(
@@ -540,7 +450,7 @@ describe('giving a plan', () => {
       razorpaySignature: subscriptionSignature(paid, body.subscriptionId),
     })
     const res = await finance.post(`/v1/admin/workspaces/${acct.id}/plan`, {
-      plan: 'pro',
+      plan: 'plus',
       until: day(Date.now() + 90 * DAY),
       reason: 'x',
     })
@@ -654,7 +564,6 @@ describe('the overview shows money and plans', () => {
       sales,
       salesToday: sales,
       plus: expect.any(Number),
-      pro: expect.any(Number),
       lastMonthPaise: 0,
       days: expect.any(Array),
     })
@@ -667,8 +576,7 @@ describe('the overview shows money and plans', () => {
       .all<{ plan: string; n: number }>()
     const running = (plan: string) => plans.results.find((p) => p.plan === plan)?.n ?? 0
     expect(money.plus).toBe(running('plus'))
-    expect(money.pro).toBe(running('pro'))
-    expect(money.plus + money.pro).toBeGreaterThan(0)
+    expect(money.plus).toBeGreaterThan(0)
   })
 
   it('a designer sees no money', async () => {

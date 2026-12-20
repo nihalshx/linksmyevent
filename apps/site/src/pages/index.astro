@@ -10,7 +10,7 @@ import { faqPage, organization, softwareApplication, website } from '../lib/sche
 // Rendered on request from the website settings admin publishes (build roadmap Part 2).
 export const prerender = false
 
-const { settings, offers, media, designs, preview, proClosed } = await loadSettings(
+const { settings, offers, media, designs, preview } = await loadSettings(
   env.SITE_KV as SiteKv | undefined,
   Astro.url,
 )
@@ -28,7 +28,6 @@ const deleted = Astro.url.searchParams.get('account') === 'deleted'
   preloadAccent
   noindex={preview || deleted}
   offer={offer}
-  proClosed={proClosed}
   apiOrigin={env.API_ORIGIN as string | undefined}
   settings={settings}
   media={media}
@@ -44,7 +43,6 @@ const deleted = Astro.url.searchParams.get('account') === 'deleted'
     settings={settings}
     media={media}
     offer={offer}
-    proClosed={proClosed}
     apiOrigin={env.API_ORIGIN as string | undefined}
   />
   <div class="end-ticker">

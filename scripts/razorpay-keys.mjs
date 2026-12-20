@@ -17,10 +17,10 @@ export function razorpayKeyProblems(target, keyId) {
   return []
 }
 
-const MONTHLY = ['RAZORPAY_PLAN_PLUS_MONTHLY', 'RAZORPAY_PLAN_PRO_MONTHLY']
+const MONTHLY = ['RAZORPAY_PLAN_PLUS_MONTHLY']
 
 /**
- * The monthly plans' ids. Plans are sold by the year only (owner, 14 Dec 2026), so empty is right. An id that
+ * The monthly plan's id. Plans are sold by the year only (owner, 14 Dec 2026), so empty is right. An id that
  * is set would offer monthly plans again, which warns. Production's must never be staging's test plans.
  *
  * @param {'staging' | 'production'} target
@@ -36,7 +36,7 @@ export function razorpayPlanNotes(target, vars, stagingVars) {
       problems.push(`${name} is staging’s test plan: empty it (plans are sold by the year only)`)
   const warnings = set.length
     ? [
-        `${set.join(' and ')} ${set.length === 1 ? 'is' : 'are'} set: plans are sold by the year only, so empty ${set.length === 1 ? 'it' : 'them'} (both set would offer monthly plans again)`,
+        `${set.join(' and ')} is set: plans are sold by the year only, so empty it (set, it would offer the monthly plan again)`,
       ]
     : []
   return { problems, warnings }

@@ -26,10 +26,7 @@ export const prerender = false
 const found = templates.find((x) => x.slug === Astro.params.slug)
 if (!found) return notFoundResponse(env.ASSETS as Parameters<typeof notFoundResponse>[0], Astro.url)
 const t: TemplateCard = found
-const { settings, offers, media, designs, proClosed } = await loadSettings(
-  env.SITE_KV as SiteKv | undefined,
-  Astro.url,
-)
+const { settings, offers, media, designs } = await loadSettings(env.SITE_KV as SiteKv | undefined, Astro.url)
 const offer = liveOffer(offers, new Date())
 // Real couples' videos, the same ones admin chooses for the home page (shown once three or more can show).
 const couples = couplesSection(settings)
@@ -67,7 +64,6 @@ const crumbs = [
   ogImage={`/og/designs/${t.slug}.png`}
   jsonLd={[organization(), breadcrumbs(crumbs), faqPage(faq)]}
   offer={offer}
-  proClosed={proClosed}
   apiOrigin={env.API_ORIGIN as string | undefined}
   settings={settings}
   media={media}

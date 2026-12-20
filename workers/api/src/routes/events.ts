@@ -1,8 +1,5 @@
 import {
   DEFAULT_PHOTO_SPOTS,
-  albumCanPublish,
-  dayWords,
-  photoAlbumOf,
   DEFAULT_LOOK,
   EventContentSchema,
   OCCASIONS,
@@ -51,8 +48,6 @@ import {
   setOfflineByPlan,
   shownWishes,
   addPageVersion,
-  albumUsage,
-  getAlbumPhoto,
   latestPageVersion,
   type DB,
 } from '@linksmyevent/db'
@@ -72,8 +67,6 @@ import { accountLink, pageLiveEmail, type SendEmail } from '../email'
 import { z } from 'zod'
 import type { AppEnv } from '../app'
 import { designOf, showsFor } from '../designs'
-import { albumAllowed } from '../album/access'
-import { removeAllFaces } from './album-faces'
 import { eventForBuilder } from '../builds/access'
 import { freeView, startFreeDays } from '../free/days'
 import type { Env } from '../env'
@@ -83,8 +76,6 @@ import { registerHistoryRoutes } from './history'
 
 type C = Context<AppEnv>
 export type EventRow = NonNullable<Awaited<ReturnType<typeof getEventForUser>>>
-
-/** Live pages per plan (Free, Plus, Pro; no Business plan, owner 30 Nov 2026). Part 9 moves every limit to one place. */
 
 export const eventUrl = (env: Env, slug: string) => env.EVENT_URL.replace('{slug}', slug)
 
@@ -299,15 +290,6 @@ function keepCoupleChoices(incoming: EventContent, theirs: EventContent): EventC
   }
 }
 
-/**
- * The photo album's switches are changed only through page settings, where the plan, the date and the photos
- * are checked: saving the page keeps them as they are.
- */
-function withStoredAlbum(incoming: EventContent, stored: EventContent): EventContent {
-  const { photoAlbum: _theirs, ...rest } = incoming
-  return { ...rest, ...(stored.photoAlbum ? { photoAlbum: stored.photoAlbum } : {}) }
-}
-
 export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmail: SendEmail }) {
   app.get('/v1/events', async (c) => {
     const db = createDb(c.env.DB)
@@ -389,12 +371,9 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       await saveDraft(
         db,
         row.event.id,
-        withStoredAlbum(
-          row.role === 'builder'
-            ? keepCoupleChoices(parsed.data.content, row.event.draftContent)
-            : parsed.data.content,
-          row.event.draftContent,
-        ),
+        row.role === 'builder'
+          ? keepCoupleChoices(parsed.data.content, row.event.draftContent)
+          : parsed.data.content,
       )
     } catch (err) {
       return dbErrorResponse(c, err)
@@ -453,36 +432,12 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     const parsed = await body(c, PageSettingsSchema)
     if (!parsed.ok) return parsed.res
     const e = row.event
-    // The photo album (Part 8d): Pro only, published only after the day and with photos in it.
-    const album = parsed.data.photoAlbum
-    if (album) {
-      // Off is always allowed: a couple no longer on Pro can still take the album and its faces away.
-      const onlyOff = Object.entries(album).every(([key, value]) => key !== 'cover' && value === false)
-      if (!onlyOff && !(await albumAllowed(db, e.workspaceId)))
-        return apiError(c, 403, 'plan', 'The photo album is part of Pro.')
-      const now = photoAlbumOf(e.draftContent)
-      if (album.on && !now.on) {
-        if (!albumCanPublish(e.draftContent))
-          return apiError(
-            c,
-            409,
-            'too_early',
-            `You can publish the album after your day, ${dayWords(e.draftContent.mainDate)}.`,
-          )
-        if ((await albumUsage(db, e.id)).photos === 0)
-          return apiError(c, 400, 'no_photos', 'Add photos to your album first.')
-      }
-      if (album.cover && album.cover !== now.cover && !(await getAlbumPhoto(db, e.id, album.cover)))
-        return apiError(c, 400, 'invalid', 'Please choose a photo from this album.')
-    }
     const hadOtherChanges = e.status === 'live' && e.publishedAt !== null && e.updatedAt > e.publishedAt
     try {
       await saveDraft(db, e.id, applyPageSettings(e.draftContent as EventContent, parsed.data))
     } catch (err) {
       return dbErrorResponse(c, err)
     }
-    // Face search turned off: every face of this page is deleted (Part 8d).
-    if (album?.faces === false && photoAlbumOf(e.draftContent).faces) await removeAllFaces(c.env, db, e)
     const live = await liveSnapshotPatch(c.env, e.id, (snap) => ({
       ...snap,
       content: applyPageSettings(snap.content, parsed.data),

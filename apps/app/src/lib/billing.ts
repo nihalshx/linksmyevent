@@ -3,7 +3,7 @@ import { api } from './api'
 import { useCurrentEventId, useEvent } from './queries'
 
 /** Plan and billing as the server gives it (GET /v1/billing). Every price is worked out on the server. */
-export type PaidPlan = 'plus' | 'pro'
+export type PaidPlan = 'plus'
 export type Period = 'yearly' | 'monthly'
 
 export interface BillingView {
@@ -20,11 +20,8 @@ export interface BillingView {
   canPay: boolean
   /** Monthly plans are offered. */
   monthly: boolean
-  /** Pro is offered. False while admin has closed it (owner, 14 Dec 2026). */
-  pro: boolean
   prices: {
     plus: { monthly: number; yearly: number; yearlyNow: number }
-    pro: { monthly: number; yearly: number; yearlyNow: number }
     build: { list: number; now: number }
   }
   offer: { name: string; endsAt: string } | null
@@ -44,16 +41,8 @@ export interface Quote {
   listPaise: number
   payPaise: number
   offPaise: number
-  creditPaise: number
   from: 'offer' | 'coupon' | null
   couponError?: { code: string; message: string }
-}
-
-/** Nothing to pay (the unused days of Plus cover Pro): the server has already started the plan. */
-export interface CheckoutDone {
-  paymentId: string
-  amountPaise: 0
-  plan: PaidPlan
 }
 
 export interface CheckoutStart {
@@ -88,11 +77,3 @@ export function useBilling() {
 
 /** Payments are open for this account. False while loading or on an error: everything stays as before. */
 export const usePaymentsOn = () => useBilling().data?.on === true
-
-/**
- * The photo album is part of Pro. While admin has closed Pro (owner, 14 Dec 2026) the account does not show
- * the way in to it, except to an account that is on Pro. True while the plan is loading: nothing flickers.
- */
-export const albumOffered = (view: Pick<BillingView, 'plan' | 'pro'> | undefined) =>
-  !view || view.pro !== false || view.plan === 'pro'
-export const useAlbumOffered = () => albumOffered(useBilling().data)

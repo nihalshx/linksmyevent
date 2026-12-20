@@ -1,6 +1,5 @@
 import { isPlanId, planLimits, rupees, type PaidPlan } from '@linksmyevent/content'
 import {
-  albumUsage,
   getPayment,
   getSubscription,
   getUser,
@@ -61,8 +60,8 @@ export function addMonths(from: Date, months: number): Date {
   return to
 }
 
-const PLAN_NAMES: Record<PaidPlan, string> = { plus: 'Plus', pro: 'Pro' }
-export const planName = (plan: string) => (plan === 'pro' ? 'Pro' : plan === 'plus' ? 'Plus' : 'Free')
+const PLAN_NAMES: Record<PaidPlan, string> = { plus: 'Plus' }
+export const planName = (plan: string) => (plan === 'plus' ? 'Plus' : 'Free')
 
 /** What the receipt says was bought. */
 export function paymentLine(payment: Pick<PaymentRow, 'kind' | 'plan' | 'period'>): string {
@@ -107,7 +106,7 @@ export async function applyPayment(
   deps: BillingDeps,
   input: {
     payment: PaymentRow
-    /** Null when there was nothing to pay: the unused days of Plus covered all of Pro. */
+    /** Null when there was nothing to pay: a plan our team gave. */
     razorpayPaymentId: string | null
     amountPaise: number
     now: Date
@@ -193,7 +192,7 @@ export async function applyPayment(
 /**
  * Starts or renews a plan until `until`. Sets the plan every limit reads, marks the account as having had a
  * plan, and undoes what an ended plan took away, where that is still possible: pages taken offline come back
- * (as many as the plan has room for), own addresses answer again, a waiting album delete is called off, and
+ * (as many as the plan has room for), own addresses answer again, and
  * every live page shows as a page of this plan at once.
  */
 export async function startPlan(
@@ -215,8 +214,6 @@ export async function startPlan(
     cancelAtEnd: false,
     graceUntil: null,
     reminded: 0,
-    albumDeleteAt: null,
-    albumWarned: 0,
     ...(period === 'monthly'
       ? opts.razorpaySubscriptionId
         ? { razorpaySubscriptionId: opts.razorpaySubscriptionId }
@@ -280,22 +277,17 @@ export async function refreshLivePages(env: Env, db: DB, workspaceId: string) {
   }
 }
 
-/** A Pro album is kept this long after the plan ends, then its photos are deleted. */
-export const ALBUM_KEPT_DAYS = 90
-
 /**
  * Ends the account's plan (Task 7): back to Free's limits, in memory mode. Nothing is deleted here.
  *
  * - Live pages beyond what Free has room for (the newest stays) go offline, marked so a new plan brings
  *   them back. The page that stays is a Free page that is never paused.
  * - Own addresses stop answering, and are kept.
- * - An account with album photos (it was Pro) gets a day, 90 days on, when the album's photos are deleted.
  * - A monthly plan Razorpay is still trying to charge is stopped there.
  * - One email says what stays and what is kept.
  *
  * `backTo` (a refund of a payment that took over a running plan): the account goes back to that plan until
- * its own end instead, with that plan's limits, the same way, and no email; nothing renews it. Album photos
- * from a Pro it leaves wait for that plan to end.
+ * its own end instead, with that plan's limits, the same way, and no email; nothing renews it.
  *
  * Safe to run twice: a plan that has already ended is left alone.
  */
@@ -352,32 +344,16 @@ export async function endPlan(
       razorpaySubscriptionId: null,
       graceUntil: null,
       reminded: 0,
-      albumDeleteAt: null,
-      albumWarned: 0,
     })
     return
   }
 
-  let album = false
-  if (!limits.album) {
-    for (const page of pages) if ((await albumUsage(db, page.id)).photos > 0) album = true
-  }
-  await updateSubscription(db, workspaceId, {
-    status: 'ended',
-    cancelAtEnd: false,
-    graceUntil: null,
-    ...(album
-      ? {
-          albumDeleteAt: new Date(now.getTime() + ALBUM_KEPT_DAYS * 24 * 60 * 60 * 1000).toISOString(),
-          albumWarned: ALBUM_KEPT_DAYS,
-        }
-      : {}),
-  })
+  await updateSubscription(db, workspaceId, { status: 'ended', cancelAtEnd: false, graceUntil: null })
 
   const owner = workspace ? await getUser(db, workspace.ownerUserId) : undefined
   if (owner?.email) {
     try {
-      await deps.sendEmail(env, planEndedEmail(owner.email, { album, url: accountLink(env, '/more/plan') }))
+      await deps.sendEmail(env, planEndedEmail(owner.email, { url: accountLink(env, '/more/plan') }))
     } catch {
       console.error('billing_ended_email_failed', workspaceId)
     }

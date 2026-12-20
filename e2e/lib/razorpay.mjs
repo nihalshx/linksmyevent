@@ -11,9 +11,8 @@
  *   RAZORPAY_KEY_SECRET=e2e-secret
  *   RAZORPAY_WEBHOOK_SECRET=e2e-hook
  *   RAZORPAY_API_URL=http://localhost:8799/v1
- * and, to try monthly plans too (the id must hold "plus" or "pro"):
+ * and, to try the monthly plan too:
  *   RAZORPAY_PLAN_PLUS_MONTHLY=plan_e2eplus
- *   RAZORPAY_PLAN_PRO_MONTHLY=plan_e2epro
  */
 import { createHmac } from 'node:crypto'
 import { createServer } from 'node:http'
@@ -56,7 +55,7 @@ export async function pretendRazorpay() {
     }
     if (req.method === 'POST' && path === '/v1/subscriptions') {
       // Like the real one, the monthly charge is the plan's own price (plan ids from .dev.vars; paise).
-      const amount = /pro/.test(body.plan_id) ? 49900 : 39900
+      const amount = 39900
       const sub = { id: id('sub'), plan_id: body.plan_id, status: 'created', amount }
       subscriptions.set(sub.id, sub)
       return send(200, sub)

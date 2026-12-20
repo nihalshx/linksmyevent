@@ -116,7 +116,7 @@ export async function setPaymentRazorpayIds(
 export async function markPaid(
   db: DB,
   id: string,
-  /** No Razorpay payment when there was nothing to pay (the unused days of Plus covered Pro). */
+  /** No Razorpay payment when there was nothing to pay (a plan our team gave). */
   paid: { razorpayPaymentId: string | null; paidAt: Date },
 ): Promise<boolean> {
   try {
@@ -317,20 +317,11 @@ export async function openSubscriptions(db: DB) {
     .all()
 }
 
-/** Ended Pro accounts whose album is waiting to be deleted. */
-export async function subscriptionsWithAlbumDelete(db: DB) {
-  return db
-    .select()
-    .from(schema.billingSubscriptions)
-    .where(isNotNull(schema.billingSubscriptions.albumDeleteAt))
-    .all()
-}
-
 /** Sets the account's plan; `paidUntil` (when given) marks "had a plan" and is never cleared. */
 export async function setWorkspacePlan(
   db: DB,
   workspaceId: string,
-  planId: 'free' | 'plus' | 'pro',
+  planId: 'free' | 'plus',
   paidUntil?: string,
 ) {
   await db

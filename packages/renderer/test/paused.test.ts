@@ -29,7 +29,6 @@ describe('a Free page after its 30 days', () => {
   it('never pauses a paid page, or a page with no end date', () => {
     const later = new Date('2027-06-01T00:00:00.000Z')
     expect(isPaused(snap({ plan: 'plus' }), later)).toBe(false)
-    expect(isPaused(snap({ plan: 'pro' }), later)).toBe(false)
     expect(isPaused(snap({ freeUntil: undefined }), later)).toBe(false)
   })
 

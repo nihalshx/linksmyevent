@@ -25,9 +25,6 @@ import { registerPublicSite } from './admin/website'
 import { registerPublicReport } from './routes/public-report'
 import { registerPublicRsvp } from './routes/public-rsvp'
 import { registerReplyEmailRoutes } from './replies/emails'
-import { registerAlbumRoutes } from './routes/album'
-import { registerAlbumFaceRoutes } from './routes/album-faces'
-import { registerInternalAlbum } from './routes/internal-album'
 import { subscriptionEvents } from './billing/subscription-events'
 import { registerBillingRoutes } from './routes/billing'
 import { registerBuildRoutes } from './routes/builds'
@@ -132,7 +129,6 @@ export function createApp(deps: AppDeps = {}) {
   registerPublicSite(app)
   registerPublicSiteMedia(app)
   registerPublicOffers(app)
-  registerInternalAlbum(app)
   const billing = { sendEmail, fetch: deps.billingFetch ?? fetch }
   registerRazorpayWebhook(app, billing, subscriptionEvents)
 
@@ -184,8 +180,6 @@ export function createApp(deps: AppDeps = {}) {
   registerDataRoutes(app, { fetch: deps.hostnamesFetch ?? fetch, sendEmail, billingFetch: billing.fetch })
   registerFeedbackRoutes(app)
   registerMediaRoutes(app)
-  registerAlbumFaceRoutes(app)
-  registerAlbumRoutes(app)
 
   app.post('/v1/maps/resolve', async (c) => {
     const raw = (await c.req.json().catch(() => ({}))) as { url?: unknown }

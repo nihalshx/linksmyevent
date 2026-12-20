@@ -28,7 +28,7 @@ export interface TemplateCard {
   tag: string
   blurb: string
   occasions: readonly Occasion[]
-  /** Premium designs need a paid plan (Plus or Pro); the server enforces it. */
+  /** Premium designs need a paid plan (Plus); the server enforces it. */
   tier: 'free' | 'premium'
   /** Shows a New badge on its card and leads "Just added" in the header (build roadmap Part 3). */
   isNew: boolean

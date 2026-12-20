@@ -6,7 +6,6 @@ import {
   navGroups,
   planShares,
   searchTarget,
-  storageWords,
   waitedWords,
 } from '../src/lib/overview'
 
@@ -46,11 +45,11 @@ describe('how long the oldest thing has waited', () => {
 
 describe('plans right now', () => {
   it('gives each plan its share of all accounts, adding up to 100', () => {
-    expect(planShares({ free: 25, plus: 12, pro: 7 })).toEqual({ total: 44, free: 57, plus: 27, pro: 16 })
-    expect(planShares({ free: 1, plus: 1, pro: 1 })).toEqual({ total: 3, free: 34, plus: 33, pro: 33 })
+    expect(planShares({ free: 25, plus: 12 })).toEqual({ total: 37, free: 68, plus: 32 })
+    expect(planShares({ free: 2, plus: 1 })).toEqual({ total: 3, free: 67, plus: 33 })
   })
   it('is all zero with nobody', () => {
-    expect(planShares({ free: 0, plus: 0, pro: 0 })).toEqual({ total: 0, free: 0, plus: 0, pro: 0 })
+    expect(planShares({ free: 0, plus: 0 })).toEqual({ total: 0, free: 0, plus: 0 })
   })
 })
 
@@ -67,14 +66,6 @@ describe('from joining to paying', () => {
     expect(funnelSteps({ joined: 0, madePage: 0, wentLive: 0, paid: 0 }).map((s) => s.pct)).toEqual([
       0, 0, 0, 0,
     ])
-  })
-})
-
-describe('what the album stores', () => {
-  it('reads as MB or GB', () => {
-    expect(storageWords(0)).toBe('0 MB')
-    expect(storageWords(52_428_800)).toBe('50 MB')
-    expect(storageWords(19_756_849_561)).toBe('18.4 GB')
   })
 })
 

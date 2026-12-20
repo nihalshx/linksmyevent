@@ -358,6 +358,19 @@ describe('photos', () => {
     const res = await priya.form(`/v1/events/${event.id}/media`, form(fake))
     expect(res.status).toBe(415)
   })
+
+  // The Pro photo album and its face search are gone (owner, Dec 2026): the page's own photos above are all
+  // there is, and the old album addresses are no routes at all, for the page's owner too.
+  it('the old photo album addresses are gone', async () => {
+    // The page is there for its owner; only the album is not.
+    expect((await priya.get(`/v1/events/${event.id}`)).status).toBe(200)
+    for (const path of ['album', 'album/photos', 'album/faces', 'album/download']) {
+      const res = await priya.get(`/v1/events/${event.id}/${path}`)
+      expect(res.status, path).toBe(404)
+      expect((await json(res)).error.code, path).toBe('not_found')
+    }
+    expect((await priya.form(`/v1/events/${event.id}/album/photos`, form(webp))).status).toBe(404)
+  })
 })
 
 describe('Google Maps links (task 1.13)', () => {
@@ -555,7 +568,7 @@ describe('public design info (for the website’s sample pages)', () => {
 })
 
 describe('plans', () => {
-  it('limits live pages for Free, Plus and Pro only (no Business plan, owner 30 Nov 2026)', () => {
-    expect(Object.keys(PLAN_LIMITS).sort()).toEqual(['free', 'plus', 'pro'])
+  it('limits live pages for Free and Plus only (no Business plan, owner 30 Nov 2026; no Pro)', () => {
+    expect(Object.keys(PLAN_LIMITS).sort()).toEqual(['free', 'plus'])
   })
 })

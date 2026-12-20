@@ -3,12 +3,10 @@ import {
   BUILD_PRICE_PAISE,
   liveOffer,
   PLAN_PRICES,
-  upgradeCredit,
   type Coupon,
   type CouponItem,
   type Offer,
   type PaidPlan,
-  PRO_CLOSED,
 } from '@linksmyevent/content'
 import {
   claimCoupon,
@@ -25,7 +23,6 @@ import {
   hasUsedCoupon,
   isFlagOn,
   latestPaymentBySubscription,
-  latestPlanPayment,
   listOffers,
   listPaidPayments,
   releaseCoupon,
@@ -75,7 +72,7 @@ const COUPON_ERRORS = {
 } as const
 type CouponError = keyof typeof COUPON_ERRORS
 
-const Item = z.enum(['plus', 'pro', 'build'])
+const Item = z.enum(['plus', 'build'])
 const QuoteSchema = z.object({
   item: Item,
   period: z.enum(['yearly', 'monthly']).optional(),
@@ -121,7 +118,6 @@ interface Price {
   listPaise: number
   payPaise: number
   offPaise: number
-  creditPaise: number
   from: 'offer' | 'coupon' | null
   couponError?: CouponError
   coupon: CouponRow | null
@@ -130,7 +126,7 @@ interface Price {
 
 /**
  * What something costs this account right now: the list price, the bigger of the running offer and the
- * coupon (yearly plans and Built for you only), and the unused days of a Plus year when going up to Pro.
+ * coupon (yearly plans and Built for you only).
  */
 export async function priceFor(
   db: DB,
@@ -173,34 +169,11 @@ export async function priceFor(
       coupon: withCoupon && coupon ? toCoupon(coupon) : null,
       now,
     })
-  let best = discount(true)
-
-  // Going up from a paid Plus year to a Pro year: the unused days of Plus come off.
-  let creditPaise = 0
-  if (item === 'pro' && period === 'yearly') {
-    const sub = runningPlan(await getSubscription(db, input.workspaceId))
-    if (sub?.plan === 'plus' && sub.period === 'yearly') {
-      const paid = await latestPlanPayment(db, input.workspaceId)
-      if (paid?.paidAt && paid.plan === 'plus' && paid.period === 'yearly') {
-        const credit = (pricePaise: number) =>
-          upgradeCredit(paid.amountPaise, paid.paidAt!.toISOString(), sub.currentPeriodEnd, now, pricePaise)
-        creditPaise = credit(best.payPaise)
-        // The days cover Pro even without the code: the code changes nothing, so it is not used up.
-        if (best.from === 'coupon' && best.payPaise - creditPaise <= 0) {
-          const plain = discount(false)
-          if (plain.payPaise - credit(plain.payPaise) <= 0) {
-            best = plain
-            creditPaise = credit(plain.payPaise)
-          }
-        }
-      }
-    }
-  }
+  const best = discount(true)
   return {
     listPaise,
-    payPaise: best.payPaise - creditPaise,
+    payPaise: best.payPaise,
     offPaise: best.offPaise,
-    creditPaise,
     from: best.from,
     ...(couponError ? { couponError } : {}),
     coupon: best.from === 'coupon' ? coupon : null,
@@ -208,27 +181,10 @@ export async function priceFor(
   }
 }
 
-/**
- * A paid year of Plus with more than its last 30 days left goes up to Pro by the year, where the unused
- * days come off. Pro monthly would start today and throw that paid year away (seen on staging, 5 Dec 2026).
- */
-function keepsYear(sub: SubscriptionRow | null, plan: PaidPlan, period: 'yearly' | 'monthly', now: Date) {
-  return (
-    sub?.plan === 'plus' &&
-    sub.period === 'yearly' &&
-    plan === 'pro' &&
-    period === 'monthly' &&
-    Date.parse(sub.currentPeriodEnd) - now.getTime() > RENEW_DAYS * DAY_MS
-  )
-}
-
 /** Why this account cannot buy this plan now, in plain words, or null when it can. */
 function haveIt(sub: SubscriptionRow | null, plan: PaidPlan, period: 'yearly' | 'monthly', now: Date) {
   if (!sub) return null
   const until = `until ${dayWords(sub.currentPeriodEnd)}.`
-  // No "go down to Plus" button: a couple stops auto-renew or lets the year end, then picks Plus.
-  if (sub.plan === 'pro' && plan === 'plus') return `You already have Pro ${until}`
-  if (sub.plan !== plan) return null // Plus going up to Pro
   // The same plan again: a year can be renewed in its last 30 days; anything else waits for the end.
   const lastDays = Date.parse(sub.currentPeriodEnd) - now.getTime() <= RENEW_DAYS * DAY_MS
   const autoRenews = sub.period === 'monthly' && !sub.cancelAtEnd
@@ -280,7 +236,7 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
         coupon: null,
         now,
       }).payPaise
-    const plan = workspace?.planId === 'plus' || workspace?.planId === 'pro' ? workspace.planId : 'free'
+    const plan = workspace?.planId === 'plus' ? 'plus' : 'free'
     const renews = sub?.period === 'monthly' && !sub.cancelAtEnd && sub.status !== 'cancelled'
     const receipts = owner ? await listPaidPayments(db, account.workspaceId) : []
     return c.json({
@@ -292,13 +248,10 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
       ...(sub?.graceUntil ? { graceUntil: sub.graceUntil } : {}),
       cancelAtEnd: sub?.cancelAtEnd ?? false,
       canPay: owner && on,
-      /** Monthly needs the two Razorpay plan ids of this environment. */
-      monthly: Boolean(c.env.RAZORPAY_PLAN_PLUS_MONTHLY && c.env.RAZORPAY_PLAN_PRO_MONTHLY),
-      /** False while staff have closed Pro (owner, 14 Dec 2026): the account does not offer it. */
-      pro: !(await isFlagOn(db, PRO_CLOSED)),
+      /** Monthly needs the Razorpay plan id of this environment. */
+      monthly: Boolean(c.env.RAZORPAY_PLAN_PLUS_MONTHLY),
       prices: {
         plus: { ...PLAN_PRICES.plus, yearlyNow: yearlyNow('plus') },
-        pro: { ...PLAN_PRICES.pro, yearlyNow: yearlyNow('pro') },
         build: { list: BUILD_PRICE_PAISE, now: BUILD_PRICE_PAISE },
       },
       offer: offer?.show.plans ? { name: offer.name, endsAt: offer.endedAt ?? offer.endsAt } : null,
@@ -334,7 +287,6 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
       listPaise: price.listPaise,
       payPaise: price.payPaise,
       offPaise: price.offPaise,
-      creditPaise: price.creditPaise,
       from: price.from,
       ...(price.couponError
         ? { couponError: { code: price.couponError, message: COUPON_ERRORS[price.couponError] } }
@@ -358,8 +310,6 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
       if (!success)
         return apiError(c, 429, 'slow_down', 'That was a lot of tries. Please wait a minute and try again.')
     }
-    if (item === 'pro' && (await isFlagOn(db, PRO_CLOSED)))
-      return apiError(c, 409, 'pro_closed', 'Pro isn’t offered right now.')
     const now = new Date()
     const period = item === 'build' ? null : (parsed.data.period ?? 'yearly')
 
@@ -376,13 +326,6 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
       const sub = runningPlan(await getSubscription(db, account.workspaceId))
       const have = haveIt(sub, item, period!, now)
       if (have) return apiError(c, 409, 'have_it', have)
-      if (keepsYear(sub, item, period!, now))
-        return apiError(
-          c,
-          409,
-          'pay_yearly',
-          'You pay for Plus by the year, so go up to Pro yearly. The days of Plus you have not used come off the price.',
-        )
       if (period === 'monthly') startsOn = laterStart(sub, item, now)
     }
 
@@ -396,11 +339,7 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
     if (price.couponError) return apiError(c, 400, price.couponError, COUPON_ERRORS[price.couponError])
     // Monthly: Razorpay charges its own plan each month, made once for this environment (scripts/razorpay-plans.mjs).
     const monthlyPlanId =
-      period === 'monthly' && item !== 'build'
-        ? item === 'pro'
-          ? c.env.RAZORPAY_PLAN_PRO_MONTHLY
-          : c.env.RAZORPAY_PLAN_PLUS_MONTHLY
-        : undefined
+      period === 'monthly' && item !== 'build' ? c.env.RAZORPAY_PLAN_PLUS_MONTHLY : undefined
     if (period === 'monthly' && !monthlyPlanId) return notReady(c)
 
     const payment = await createPayment(db, {
@@ -414,7 +353,6 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
       listPaise: price.listPaise,
       couponId: price.coupon?.id ?? null,
       offerId: price.offer?.id ?? null,
-      creditPaise: price.creditPaise,
     })
     // From here on, anything that fails leaves nothing behind: no claimed coupon, no waiting payment.
     const undo = async () => {
@@ -429,23 +367,6 @@ export function registerBillingRoutes(app: Hono<AppEnv>, deps: SettleDeps) {
       const used = await hasUsedCoupon(db, price.coupon.id, account.workspaceId)
       const code: CouponError = used ? 'coupon_used' : 'coupon_ended'
       return apiError(c, 400, code, COUPON_ERRORS[code])
-    }
-    // The unused days of Plus cover all of Pro (an offer that started after Plus was paid): there is no
-    // payment window, the switch happens now and its ₹0 receipt keeps the record. A try that stops half way
-    // stays waiting: the daily job finishes it, or gives it up if a new tap took its place.
-    if (payment.amountPaise === 0 && payment.kind === 'plan') {
-      try {
-        await settle(c.env, db, deps, { payment, razorpayPaymentId: null, amountPaise: 0, now })
-      } catch {
-        console.error('billing_switch_failed', payment.id)
-        return apiError(
-          c,
-          502,
-          'try_again',
-          'Something went wrong while switching your plan. Nothing was charged. Please try again in a minute.',
-        )
-      }
-      return c.json({ paymentId: payment.id, amountPaise: 0, plan: item })
     }
     const description = startsOn
       ? `Linksmyevent ${planName(item)}, monthly from ${dayWords(startsOn)}`

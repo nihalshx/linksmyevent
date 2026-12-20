@@ -96,12 +96,11 @@ describe('website media and offers', () => {
     const offer: Offer = {
       id: 'ofr_test0001',
       name: 'Wedding season offer',
-      barLine: '30% off Plus and Pro',
+      barLine: '30% off Plus',
       popupTitle: 'Wedding season offer',
       popupWords: '',
       popupMediaId: null,
       plusPct: 30,
-      proPct: 30,
       startsAt: '2030-01-01T00:00:00.000Z',
       endsAt: '2030-01-05T00:00:00.000Z',
       endedAt: null,

@@ -1,12 +1,5 @@
 import { BUILD_ROLES } from '../builds/access'
-import {
-  DAY_PATTERN,
-  isPageRule,
-  OCCASIONS,
-  PAGE_RULES,
-  PRO_CLOSED,
-  type EventContent,
-} from '@linksmyevent/content'
+import { DAY_PATTERN, isPageRule, OCCASIONS, PAGE_RULES, type EventContent } from '@linksmyevent/content'
 import {
   ACCOUNT_PLANS,
   REPORT_REASONS,
@@ -32,7 +25,6 @@ import {
   listReports,
   moveEvent,
   moneyStats,
-  isFlagOn,
   overviewExtras,
   overviewStats,
   reportsForEvent,
@@ -318,10 +310,9 @@ export function registerAdminRoutes(
   app.get('/v1/admin/overview', async (c) => {
     const db = createDb(c.env.DB)
     const role = c.get('staff').role
-    const [stats, extras, proClosed, money, users, reports] = await Promise.all([
+    const [stats, extras, money, users, reports] = await Promise.all([
       overviewStats(db),
       overviewExtras(db),
-      isFlagOn(db, PRO_CLOSED),
       // Money is for the people who may see payments; everyone else gets none.
       can(role, 'payments.read') ? moneyStats(db) : null,
       can(role, 'users.read') ? searchUsers(db, '', 8) : [],
@@ -335,7 +326,6 @@ export function registerAdminRoutes(
     return c.json({
       stats,
       ...extras,
-      proClosed,
       money,
       recentUsers: users,
       openReports: reports,

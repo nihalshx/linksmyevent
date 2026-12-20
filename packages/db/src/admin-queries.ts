@@ -46,7 +46,7 @@ export async function overviewStats(db: DB) {
 
 /**
  * The first admin screen's new parts (owner, 15 Dec 2026): what is waiting and for how long, who is on which
- * plan, how far the people of the last 30 days got, and what the Pro album stores (our biggest bill).
+ * plan, how far the people of the last 30 days got.
  */
 export async function overviewExtras(db: DB, now = new Date()) {
   const iso = (ms: number) => new Date(+now + ms).toISOString()
@@ -60,56 +60,45 @@ export async function overviewExtras(db: DB, now = new Date()) {
   const u = schema.users
   // Named in full: inside the sub-selects an unqualified "id" would be the inner table's own.
   const owns = sql`from workspaces w join events e on e.workspace_id = w.id where w.owner_user_id = "users"."id"`
-  const [reports, support, builds, feedback, plans, pausing, ending, funnel, album, pageRows] =
-    await db.batch([
-      db.select({ n: count, oldest }).from(schema.reports).where(eq(schema.reports.status, 'open')),
-      db
-        .select({ n: count, oldest })
-        .from(schema.supportMessages)
-        .where(eq(schema.supportMessages.status, 'open')),
-      db
-        .select({ n: count, oldest })
-        .from(schema.buildRequests)
-        .where(inArray(schema.buildRequests.status, ['new', 'building'])),
-      db.select({ n: count, oldest }).from(schema.feedback).where(eq(schema.feedback.status, 'new')),
-      db.select({ plan: w.planId, n: count }).from(w).groupBy(w.planId),
-      db
-        .select({ n: count })
-        .from(w)
-        .where(
-          sql`${w.planId} = 'free' and ${w.freeStartedAt} > ${pauseFrom} and ${w.freeStartedAt} <= ${pauseTo} and exists (select 1 from events e where e.workspace_id = "workspaces"."id" and e.status = 'live')`,
+  const [reports, support, builds, feedback, plans, pausing, ending, funnel, pageRows] = await db.batch([
+    db.select({ n: count, oldest }).from(schema.reports).where(eq(schema.reports.status, 'open')),
+    db
+      .select({ n: count, oldest })
+      .from(schema.supportMessages)
+      .where(eq(schema.supportMessages.status, 'open')),
+    db
+      .select({ n: count, oldest })
+      .from(schema.buildRequests)
+      .where(inArray(schema.buildRequests.status, ['new', 'building'])),
+    db.select({ n: count, oldest }).from(schema.feedback).where(eq(schema.feedback.status, 'new')),
+    db.select({ plan: w.planId, n: count }).from(w).groupBy(w.planId),
+    db
+      .select({ n: count })
+      .from(w)
+      .where(
+        sql`${w.planId} = 'free' and ${w.freeStartedAt} > ${pauseFrom} and ${w.freeStartedAt} <= ${pauseTo} and exists (select 1 from events e where e.workspace_id = "workspaces"."id" and e.status = 'live')`,
+      ),
+    db
+      .select({ n: count })
+      .from(sub)
+      .where(
+        sql`${sub.status} != 'ended' and ${sub.currentPeriodEnd} > ${iso(0)} and ${sub.currentPeriodEnd} <= ${iso(30 * DAY)}`,
+      ),
+    db
+      .select({
+        joined: sql<number>`count(*)`.as('joined'),
+        madePage: sql<number>`coalesce(sum(exists (select 1 ${owns})), 0)`.as('made_page'),
+        wentLive: sql<number>`coalesce(sum(exists (select 1 ${owns} and e.published_at is not null)), 0)`.as(
+          'went_live',
         ),
-      db
-        .select({ n: count })
-        .from(sub)
-        .where(
-          sql`${sub.status} != 'ended' and ${sub.currentPeriodEnd} > ${iso(0)} and ${sub.currentPeriodEnd} <= ${iso(30 * DAY)}`,
+        paid: sql<number>`coalesce(sum(exists (select 1 from workspaces w where w.owner_user_id = "users"."id" and w.paid_until is not null)), 0)`.as(
+          'paid',
         ),
-      db
-        .select({
-          joined: sql<number>`count(*)`.as('joined'),
-          madePage: sql<number>`coalesce(sum(exists (select 1 ${owns})), 0)`.as('made_page'),
-          wentLive:
-            sql<number>`coalesce(sum(exists (select 1 ${owns} and e.published_at is not null)), 0)`.as(
-              'went_live',
-            ),
-          paid: sql<number>`coalesce(sum(exists (select 1 from workspaces w where w.owner_user_id = "users"."id" and w.paid_until is not null)), 0)`.as(
-            'paid',
-          ),
-        })
-        .from(u)
-        .where(gte(u.createdAt, new Date(+now - 30 * DAY))),
-      db
-        .select({
-          photos: sql<number>`count(*)`.as('photos'),
-          bytes:
-            sql<number>`coalesce(sum(${schema.albumPhotos.bytes} + ${schema.albumPhotos.fullBytes}), 0)`.as(
-              'bytes',
-            ),
-        })
-        .from(schema.albumPhotos),
-      db.select({ status: schema.events.status, n: count }).from(schema.events).groupBy(schema.events.status),
-    ])
+      })
+      .from(u)
+      .where(gte(u.createdAt, new Date(+now - 30 * DAY))),
+    db.select({ status: schema.events.status, n: count }).from(schema.events).groupBy(schema.events.status),
+  ])
   const pagesAt = (status: string) => Number(pageRows.find((r) => r.status === status)?.n ?? 0)
   const need = (rows: { n: number; oldest: string | null }[]) => ({
     count: Number(rows[0]?.n ?? 0),
@@ -122,7 +111,6 @@ export async function overviewExtras(db: DB, now = new Date()) {
     plans: {
       free: on('free'),
       plus: on('plus'),
-      pro: on('pro'),
       freePausing: Number(pausing[0]?.n ?? 0),
       endingSoon: Number(ending[0]?.n ?? 0),
     },
@@ -132,7 +120,6 @@ export async function overviewExtras(db: DB, now = new Date()) {
       wentLive: Number(f?.wentLive ?? 0),
       paid: Number(f?.paid ?? 0),
     },
-    album: { photos: Number(album[0]?.photos ?? 0), bytes: Number(album[0]?.bytes ?? 0) },
     pages: {
       draft: pagesAt('draft'),
       live: pagesAt('live'),
@@ -215,7 +202,6 @@ export async function moneyStats(db: DB, now = new Date()) {
     sales: Number(m?.sales ?? 0),
     salesToday: Number(m?.salesToday ?? 0),
     plus: running('plus'),
-    pro: running('pro'),
   }
 }
 
@@ -256,7 +242,7 @@ export async function paymentsSummary(db: DB, now = new Date()) {
 
 // ---------------------------------------------------------------- users
 
-export const ACCOUNT_PLANS = ['free', 'plus', 'pro'] as const
+export const ACCOUNT_PLANS = ['free', 'plus'] as const
 export type AccountPlan = (typeof ACCOUNT_PLANS)[number]
 
 export async function searchUsers(db: DB, q: string, limit = 50, plan?: AccountPlan) {

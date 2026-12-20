@@ -29,9 +29,9 @@ describe('the admin website’s way in to the API', () => {
   it('never hands on the page server’s own routes or an address that points elsewhere', async () => {
     const before = asked.length
     for (const path of [
-      '/api/v1/internal/album/evt_x',
-      '/api/v1/internal/album/evt_x/zip?section=all&part=1',
-      '/api/v1/admin/../internal/album/evt_x',
+      '/api/v1/internal/pages/evt_x',
+      '/api/v1/internal/pages/evt_x/zip?part=1',
+      '/api/v1/admin/../internal/pages/evt_x',
       '/api//evil.example/v1/admin/me',
       '/api',
     ]) {

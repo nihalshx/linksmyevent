@@ -16,7 +16,7 @@ import type { AppEnv } from '../app'
 import { apiError } from '../errors'
 import { hashIp, type VerifyTurnstile } from '../turnstile'
 import { liveSnapshotPatch, snapshotWishes } from './events'
-import { fromPageServer } from './internal-album'
+import { fromPageServer } from '../page-server'
 
 /**
  * Guests leave a wish (build roadmap Part 8, board GuestThanks). Public, through the page's own address

@@ -7,20 +7,19 @@ import { offerEnd, offerPricePaise, type Offer } from './site-settings'
  * not GST-registered, 3 Dec 2026).
  */
 
-export type PaidPlan = 'plus' | 'pro'
+export type PaidPlan = 'plus'
 export type Period = 'monthly' | 'yearly'
 
 /** The owner’s prices (3 Dec 2026). Plus is ₹399 a year (owner, 14 Dec 2026; it was ₹4,000). Monthly is not sold. */
 export const PLAN_PRICES: Record<PaidPlan, Record<Period, number>> = {
   plus: { monthly: 39900, yearly: 39900 },
-  pro: { monthly: 49900, yearly: 500000 },
 }
 
 /** Built for you: our team makes the page (owner, 3 Dec 2026). */
 export const BUILD_PRICE_PAISE = 149900
 
 /** What a coupon can be used on. */
-export const COUPON_ITEMS = ['plus', 'pro', 'build'] as const
+export const COUPON_ITEMS = ['plus', 'build'] as const
 export type CouponItem = (typeof COUPON_ITEMS)[number]
 
 /** A code our team makes in admin: a percentage or an amount off yearly plans and Built for you. */
@@ -72,7 +71,7 @@ export function bestDiscount(input: {
 
   let offerPay = listPaise
   if (offer && item !== 'build' && offerRuns(offer, at))
-    offerPay = floor(offerPricePaise(listPaise, item === 'plus' ? offer.plusPct : offer.proPct))
+    offerPay = floor(offerPricePaise(listPaise, offer.plusPct))
 
   let couponPay = listPaise
   if (coupon && couponRuns(coupon, item, at))
@@ -83,30 +82,6 @@ export function bestDiscount(input: {
   const payPaise = Math.min(offerPay, couponPay)
   if (payPaise >= listPaise) return none
   return { payPaise, offPaise: listPaise - payPaise, from: couponPay < offerPay ? 'coupon' : 'offer' }
-}
-
-/**
- * Going up to a dearer plan in the middle of a paid year: the unused days of the old year, as whole rupees off
- * the new price, and never more than all of it. When an offer brings the new plan below what is left of the
- * old one, going up costs nothing (no payment window); the leftover is not paid back.
- */
-export function upgradeCredit(
-  paidPaise: number,
-  periodStart: string,
-  periodEnd: string,
-  now: Date,
-  newPricePaise: number,
-): number {
-  const start = Date.parse(periodStart)
-  const end = Date.parse(periodEnd)
-  const left = end - Math.max(now.getTime(), start)
-  if (!(end > start) || left <= 0) return 0
-  const credit = Math.max(
-    0,
-    Math.min(Math.floor((paidPaise * left) / (end - start) / 100) * 100, newPricePaise),
-  )
-  // Razorpay takes nothing under ₹1: when only a few paise would be left, the days cover those too.
-  return newPricePaise - credit < MIN_PAY_PAISE ? newPricePaise : credit
 }
 
 /** Paise as the couple reads it: ₹5,000, or ₹334.50 when there are paise. */

@@ -1,27 +1,22 @@
 import {
-  allAlbumPhotos,
   createDb,
   createdPaymentsBefore,
   createdPaymentsBetween,
-  getEventById,
   getSubscription,
   getUser,
   getWorkspace,
   latestPlanPayment,
   openSubscriptions,
-  planPages,
   releaseCoupon,
   setPaymentStatus,
-  subscriptionsWithAlbumDelete,
   updateSubscription,
   type DB,
   type PaymentRow,
   type SubscriptionRow,
 } from '@linksmyevent/db'
-import { accountLink, albumDeletedEmail, albumWarningEmail, planEndingEmail } from '../email'
+import { accountLink, planEndingEmail } from '../email'
 import type { Env } from '../env'
 import { errorLabel } from '../errors'
-import { removeAlbumPhotos } from '../routes/album'
 import { endPlan, planName } from './apply'
 import { dayWords } from './invoice'
 import { waitingToStart } from './later-start'
@@ -30,7 +25,7 @@ import { settle, type SettleDeps } from './settle'
 
 /**
  * The daily plans job (plan 2026-12-03-payments, Task 7), 8:30 pm in India. In order: payments Razorpay never
- * told us about, the "ends soon" emails, plans that have ended, and albums of ended Pro plans. Every account
+ * told us about, the "ends soon" emails, and plans that have ended. Every account
  * is handled by itself: one failure never stops the rest, and only our own ids are logged. Running it twice
  * changes and sends nothing more.
  */
@@ -41,17 +36,14 @@ const DAY = 24 * 60 * MINUTE
 const LEAVE_ALONE = 15 * MINUTE
 /** After this long without being paid, a payment is given up and its code is free again. */
 const GIVE_UP = 3 * DAY
-/** How many photos are removed in one go (the database takes about 100 values in one question). */
-const ALBUM_BATCH = 50
 
 export interface DailyResult {
   ended: number
   reminded: number
   recovered: number
-  albumsDeleted: number
 }
 
-/** 14 or 3 when that reminder is due, with `sent` the last one that went out (0, 90, 14 or 3). */
+/** 14 or 3 when that reminder is due, with `sent` the last one that went out (0, 14 or 3). */
 function reminderDue(until: string, now: Date, sent: number): 14 | 3 | null {
   const left = Date.parse(until) - now.getTime()
   const due = left <= 3 * DAY ? 3 : left <= 14 * DAY ? 14 : null
@@ -79,7 +71,7 @@ async function unfinishedSwitch(db: DB, payment: PaymentRow, now: Date): Promise
 
 export async function runBillingDaily(env: Env, deps: SettleDeps, now: Date): Promise<DailyResult> {
   const db = createDb(env.DB)
-  const out: DailyResult = { ended: 0, reminded: 0, recovered: 0, albumsDeleted: 0 }
+  const out: DailyResult = { ended: 0, reminded: 0, recovered: 0 }
   const failed = (what: string, id: string, error: unknown) =>
     console.error('billing_daily_failed', what, id, errorLabel(error))
   const planUrl = accountLink(env, '/more/plan')
@@ -175,42 +167,5 @@ export async function runBillingDaily(env: Env, deps: SettleDeps, now: Date): Pr
     )
     return true
   }
-
-  // ---- 4. Albums of ended Pro plans: two warnings, then the photos are deleted ----
-  for (const sub of await subscriptionsWithAlbumDelete(db)) {
-    if (!sub.albumDeleteAt || sub.status !== 'ended') continue
-    try {
-      const to = await ownerEmail(db, sub.workspaceId)
-      if (now.getTime() >= Date.parse(sub.albumDeleteAt)) {
-        await deleteAlbums(env, db, sub.workspaceId)
-        await updateSubscription(db, sub.workspaceId, { albumDeleteAt: null, albumWarned: 0 })
-        out.albumsDeleted++
-        if (to) await deps.sendEmail(env, albumDeletedEmail(to, planUrl))
-        continue
-      }
-      const days = reminderDue(sub.albumDeleteAt, now, sub.albumWarned)
-      if (!days) continue
-      await updateSubscription(db, sub.workspaceId, { albumWarned: days })
-      if (to)
-        await deps.sendEmail(
-          env,
-          albumWarningEmail(to, { days, on: dayWords(sub.albumDeleteAt), url: planUrl }),
-        )
-    } catch (error) {
-      failed('album', sub.workspaceId, error)
-    }
-  }
   return out
-}
-
-/** Deletes every album photo of an account's pages (files, rows, face groups). Nothing else is touched. */
-async function deleteAlbums(env: Env, db: DB, workspaceId: string) {
-  for (const page of await planPages(db, workspaceId)) {
-    const ids = (await allAlbumPhotos(db, page.id)).map((p) => p.id)
-    for (let i = 0; i < ids.length; i += ALBUM_BATCH) {
-      const event = await getEventById(db, page.id)
-      if (!event) break
-      await removeAlbumPhotos(env, db, event, ids.slice(i, i + ALBUM_BATCH))
-    }
-  }
 }

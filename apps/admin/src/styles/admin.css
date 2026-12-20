@@ -2382,10 +2382,6 @@ label.check-row {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-.ov-nums-2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border-top: 0;
-}
 .ov-nums dt {
   color: var(--muted);
   font-size: var(--fs-xs);
@@ -2397,7 +2393,7 @@ label.check-row {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-/* Plans right now: one bar in three parts. Free is neutral; Plus and Pro differ in lightness, not hue alone. */
+/* Plans right now: one bar in two parts. Free is neutral; Plus is the accent. */
 .plan-bar {
   display: flex;
   gap: 3px;
@@ -2424,9 +2420,6 @@ label.check-row {
 }
 .plan-plus {
   background: var(--accent);
-}
-.plan-pro {
-  background: #7a3408;
 }
 .plan-rows {
   display: grid;

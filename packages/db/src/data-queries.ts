@@ -83,19 +83,12 @@ export async function countRecentExports(
   return rows.length
 }
 
-/** The files of a download: one ZIP, or an album's parts (<r2Key minus .zip>-<n>.zip, n from 1). */
-export const exportFiles = (r: { kind: schema.ExportKind; r2Key: string; parts: number }) =>
-  r.kind === 'album'
-    ? Array.from({ length: r.parts }, (_, i) => r.r2Key.replace(/\.zip$/, `-${i + 1}.zip`))
-    : [r.r2Key]
-
-export async function markExportReady(db: DB, id: string, r2Key: string, now = new Date(), parts = 1) {
+export async function markExportReady(db: DB, id: string, r2Key: string, now = new Date()) {
   await db
     .update(schema.dataExports)
     .set({
       status: 'ready',
       r2Key,
-      parts,
       readyAt: now,
       expiresAt: new Date(now.getTime() + EXPORT_DAYS * 24 * 60 * 60 * 1000),
     })
@@ -109,29 +102,9 @@ export async function markExportFailed(db: DB, id: string) {
 /** Ready downloads past their 7 days whose ZIP is still stored. */
 export async function expiredExports(db: DB, now = new Date()) {
   return db
-    .select({
-      id: schema.dataExports.id,
-      r2Key: schema.dataExports.r2Key,
-      kind: schema.dataExports.kind,
-      parts: schema.dataExports.parts,
-    })
+    .select({ id: schema.dataExports.id, r2Key: schema.dataExports.r2Key })
     .from(schema.dataExports)
     .where(and(isNotNull(schema.dataExports.r2Key), lt(schema.dataExports.expiresAt, now)))
-    .all()
-}
-
-/** Album downloads still being prepared that were asked for before `before`. */
-export async function stuckAlbumExports(db: DB, before: Date) {
-  return db
-    .select({ id: schema.dataExports.id, userId: schema.dataExports.userId })
-    .from(schema.dataExports)
-    .where(
-      and(
-        eq(schema.dataExports.kind, 'album'),
-        eq(schema.dataExports.status, 'preparing'),
-        lt(schema.dataExports.createdAt, before),
-      ),
-    )
     .all()
 }
 
@@ -396,15 +369,11 @@ export async function exportPage(db: DB, eventId: string) {
 export async function photoExportKeys(db: DB, eventIds: string[]) {
   if (!eventIds.length) return []
   const rows = await db
-    .select({
-      r2Key: schema.dataExports.r2Key,
-      kind: schema.dataExports.kind,
-      parts: schema.dataExports.parts,
-    })
+    .select({ r2Key: schema.dataExports.r2Key })
     .from(schema.dataExports)
     .where(and(inArray(schema.dataExports.eventId, eventIds), isNotNull(schema.dataExports.r2Key)))
     .all()
-  return rows.flatMap((r) => exportFiles({ ...r, r2Key: r.r2Key! }))
+  return rows.map((r) => r.r2Key!)
 }
 
 /**

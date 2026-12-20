@@ -1,5 +1,9 @@
 # Legal pages: what was checked, what was applied, what is left
 
+> **20 Dec 2026:** the owner removed the Pro plan, the photo album after the day and face search. The legal
+> pages no longer mention them, and no face numbers or face pictures are kept. Points below about faces and the
+> album's 90 days no longer apply.
+
 Phase F, 5 December 2026. The pages are drafts written by Claude, not legal advice:
 
 - `/privacy` (`apps/site/src/pages/privacy.astro`)

@@ -49,7 +49,7 @@ beforeEach(async () => {
 afterEach(() => vi.useRealTimers())
 
 describe('inviting', () => {
-  it('helpers come with Plus and Pro', async () => {
+  it('helpers come with Plus', async () => {
     await setPlan('free', false)
     const res = await owner.post(helpers(), { email: 'amma@example.com', role: 'viewer' })
     expect(res.status).toBe(403)
@@ -123,7 +123,7 @@ describe('inviting', () => {
     await owner.post(helpers(), { email: 'amma@example.com', role: 'viewer' })
     const amma = await api.signIn('amma@example.com')
     await amma.post('/v1/invites/accept', { token: tokenFor('amma@example.com') })
-    await setPlan('pro', false)
+    await setPlan('plus', false)
     const twice = await owner.post(helpers(), { email: 'amma@example.com', role: 'editor' })
     expect(twice.status).toBe(409)
     expect((await json(twice)).error).toEqual({
@@ -238,7 +238,7 @@ describe('removing', () => {
   })
 
   it('only the owner manages helpers', async () => {
-    await setPlan('pro', false)
+    await setPlan('plus', false)
     await owner.post(helpers(), { email: 'ravi@example.com', role: 'editor' })
     const ravi = await api.signIn('ravi@example.com')
     await ravi.post('/v1/invites/accept', { token: tokenFor('ravi@example.com') })

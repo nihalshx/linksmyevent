@@ -416,7 +416,6 @@ export const OfferSchema = z
     popupWords: z.string().max(200),
     popupMediaId: mediaId.nullable(),
     plusPct: z.number().int().min(1).max(90),
-    proPct: z.number().int().min(1).max(90),
     startsAt: z.string().datetime(),
     endsAt: z.string().datetime(),
     endedAt: z.string().datetime().nullable(),

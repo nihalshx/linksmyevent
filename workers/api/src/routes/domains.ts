@@ -30,7 +30,7 @@ import { apiError } from '../errors'
 /**
  * A couple's own web address (build roadmap Part 6, board OwnDomain). The address is a Cloudflare for SaaS
  * custom hostname; once Cloudflare sees the couple's CNAME record and issues the certificate, KV
- * host:<hostname> points at the page and the page server answers on it. Plus and Pro only.
+ * host:<hostname> points at the page and the page server answers on it. Plus only.
  */
 
 export interface DomainDeps {

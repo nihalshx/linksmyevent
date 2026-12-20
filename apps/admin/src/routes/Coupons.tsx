@@ -54,7 +54,6 @@ const day = (iso: string) =>
 
 const ITEM: Record<CouponItem, { label: string; name: string; listPaise: number }> = {
   plus: { label: 'Plus, yearly', name: 'Plus yearly', listPaise: PLAN_PRICES.plus.yearly },
-  pro: { label: 'Pro, yearly', name: 'Pro yearly', listPaise: PLAN_PRICES.pro.yearly },
   build: { label: 'Built for you', name: 'Built for you', listPaise: BUILD_PRICE_PAISE },
 }
 
@@ -66,7 +65,7 @@ function blank(): Draft {
     kind: 'pct',
     pct: '',
     rupeesOff: '',
-    plans: ['plus', 'pro'],
+    plans: ['plus'],
     startsAt: start.toISOString(),
     endsAt: new Date(start.getTime() + 30 * 86_400_000).toISOString(),
     maxUses: '',

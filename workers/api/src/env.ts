@@ -82,9 +82,8 @@ export interface Env {
   RAZORPAY_WEBHOOK_SECRET?: string
   /** A developer's machine only (the e2e's pretend Razorpay): ignored on staging and production. */
   RAZORPAY_API_URL?: string
-  /** Razorpay plan ids for the monthly plans (not secret), made once per account by scripts/razorpay-plans.mjs. */
+  /** Razorpay plan id for the monthly plan (not secret), made once per account by scripts/razorpay-plans.mjs. */
   RAZORPAY_PLAN_PLUS_MONTHLY?: string
-  RAZORPAY_PLAN_PRO_MONTHLY?: string
   /** Who a receipt is from, as JSON `{ "name": "...", "address": "..." }` (not secret). */
   BILLING_SELLER?: string
   /** Checkout starts per account (10 a minute). */

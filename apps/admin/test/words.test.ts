@@ -131,7 +131,7 @@ describe('names and dates on admin screens', () => {
     )
   })
 
-  // Nothing was paid when the unused days of Plus covered all of Pro: our team undoes it, no money moves.
+  // An old upgrade where nothing was paid (the unused days covered it): our team undoes it, no money moves.
   it('a payment of nothing is undone, not refunded', () => {
     expect(refundWords({ amountPaise: 400000 })).toEqual({
       button: 'Refund',

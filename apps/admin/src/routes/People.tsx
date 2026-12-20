@@ -68,11 +68,11 @@ export default function People() {
 function Couples({ me }: { me: Me }) {
   const [text, q, setText] = useSearch()
   const [open, setOpen] = useOpenParam()
-  const [plan, setPlan] = useState<'' | 'free' | 'plus' | 'pro'>('')
+  const [plan, setPlan] = useState<'' | 'free' | 'plus'>('')
   const { data, error, refetch, isPending, isFetching } = useUsers(q, plan)
   const overview = useOverview()
   const plans = overview.data?.plans
-  const count = (id: 'free' | 'plus' | 'pro') => (plans ? ` ${plans[id].toLocaleString('en-IN')}` : '')
+  const count = (id: 'free' | 'plus') => (plans ? ` ${plans[id].toLocaleString('en-IN')}` : '')
 
   return (
     <div className="stack-lg">
@@ -80,7 +80,7 @@ function Couples({ me }: { me: Me }) {
         <section className="sum-row" aria-label="People at a glance">
           <Sum
             label="Accounts"
-            value={(plans.free + plans.plus + plans.pro).toLocaleString('en-IN')}
+            value={(plans.free + plans.plus).toLocaleString('en-IN')}
             sub={`${overview.data!.stats.usersToday} joined today`}
           />
           <Sum
@@ -90,7 +90,6 @@ function Couples({ me }: { me: Me }) {
             tone={plans.freePausing ? 'warn' : undefined}
           />
           <Sum label="On Plus" value={plans.plus.toLocaleString('en-IN')} tone="money" />
-          <Sum label="On Pro" value={plans.pro.toLocaleString('en-IN')} />
           <Sum
             label="Plans ending soon"
             value={plans.endingSoon.toLocaleString('en-IN')}
@@ -106,7 +105,6 @@ function Couples({ me }: { me: Me }) {
               ['', 'Everyone'],
               ['free', `Free${count('free')}`],
               ['plus', `Plus${count('plus')}`],
-              ['pro', `Pro${count('pro')}`],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -160,8 +158,8 @@ function Couples({ me }: { me: Me }) {
                     </button>
                   </td>
                   <td data-label="Plan">
-                    <Pill tone={u.plan === 'pro' ? 'staff' : u.plan === 'plus' ? 'waiting' : 'off'}>
-                      {u.plan === 'pro' ? 'Pro' : u.plan === 'plus' ? 'Plus' : 'Free'}
+                    <Pill tone={u.plan === 'plus' ? 'waiting' : 'off'}>
+                      {u.plan === 'plus' ? 'Plus' : 'Free'}
                     </Pill>
                   </td>
                   <td data-label="Joined">

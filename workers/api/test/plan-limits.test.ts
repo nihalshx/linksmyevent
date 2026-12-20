@@ -90,7 +90,7 @@ describe('Free pages have 2 functions', () => {
   })
 })
 
-describe('the password page comes with Plus and Pro', () => {
+describe('the password page comes with Plus', () => {
   const setPassword = (id: string, password: string | null) =>
     couple.put(`/v1/events/${id}/password`, { password })
 

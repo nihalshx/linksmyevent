@@ -21,6 +21,11 @@ const samples = readdirSync(samplesDir)
   .map((f) => [f, JSON.parse(readFileSync(join(samplesDir, f), 'utf8'))] as const)
 
 describe('sample data', () => {
+  it('reads a page saved while there was a Pro photo album, and drops the album switches', () => {
+    const [, data] = samples[0]!
+    const read = EventContentSchema.parse({ ...data, photoAlbum: { on: true, faces: true } })
+    expect('photoAlbum' in read).toBe(false)
+  })
   it('has the sample files the template checker needs', () => {
     expect(samples.map(([f]) => f).sort()).toEqual([
       'anniversary.json',

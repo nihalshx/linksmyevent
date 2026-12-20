@@ -3,14 +3,14 @@ import { useNavigate } from 'react-router'
 import { usePaymentsOn } from './billing'
 
 /**
- * "Choose Plus" / "Choose Pro" on the website's pricing page arrive as /signup?plan=plus. The plan is kept for
+ * "Choose Plus" on the website's pricing page arrives as /signup?plan=plus. The plan is kept for
  * this tab through sign-in. With payments on, the account then opens Plan and billing on that plan; with
  * payments off nothing happens, as before.
  */
 const KEY = 'lme.plan'
 
 export function rememberPlan(plan: string | null) {
-  if (plan !== 'plus' && plan !== 'pro') return
+  if (plan !== 'plus') return
   try {
     sessionStorage.setItem(KEY, plan)
   } catch {

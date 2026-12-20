@@ -31,7 +31,7 @@ interface PaymentRow {
   needsLook: boolean
   workspaceId: string | null
   /** The plan it took over, still with days left: a refund puts the account back on it. */
-  backTo: { plan: 'plus' | 'pro'; until: string } | null
+  backTo: { plan: 'plus'; until: string } | null
 }
 interface Account {
   workspaceId: string
@@ -57,7 +57,7 @@ const STATUS: Record<PaymentRow['status'], { label: string; tone: string }> = {
 }
 const day = (iso: string) =>
   new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
-const PLAN_NAMES: Record<string, string> = { free: 'Free', plus: 'Plus', pro: 'Pro' }
+const PLAN_NAMES: Record<string, string> = { free: 'Free', plus: 'Plus' }
 
 export default function Payments() {
   const me = useOutletContext<Me>()
@@ -266,12 +266,11 @@ export default function Payments() {
   )
 }
 
-/** Give Plus or Pro to an account until a day, with no payment (a thank-you, or to put something right). */
+/** Give Plus to an account until a day, with no payment (a thank-you, or to put something right). */
 function GivePlan() {
   const toast = useToast()
   const [email, setEmail] = useState('')
   const [account, setAccount] = useState<Account | null>(null)
-  const [plan, setPlan] = useState<'plus' | 'pro'>('plus')
   const [until, setUntil] = useState('')
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
@@ -301,9 +300,9 @@ function GivePlan() {
     try {
       await api(`/v1/admin/workspaces/${account.workspaceId}/plan`, {
         method: 'POST',
-        json: { plan, until, reason: reason.trim() },
+        json: { plan: 'plus', until, reason: reason.trim() },
       })
-      toast(`${account.email} has ${PLAN_NAMES[plan]} until ${day(until)}`)
+      toast(`${account.email} has Plus until ${day(until)}`)
       setAccount(null)
       setEmail('')
       setUntil('')
@@ -320,7 +319,7 @@ function GivePlan() {
       <div>
         <h2 id="give-plan-h">Give a plan</h2>
         <p className="muted">
-          Plus or Pro for an account until a day you choose, with no payment. It ends by itself on that day.
+          Plus for an account until a day you choose, with no payment. It ends by itself on that day.
         </p>
       </div>
       <form className="row row-wrap give-plan-find" onSubmit={find} noValidate>
@@ -342,15 +341,6 @@ function GivePlan() {
             {account.endsOn ? ` until ${day(account.endsOn)}` : ''}
             {account.period === 'monthly' ? ' (pays monthly)' : ''}.
           </p>
-          <fieldset className="choices">
-            <legend className="label">Plan</legend>
-            {(['plus', 'pro'] as const).map((p) => (
-              <label key={p} className="choice-row">
-                <input type="radio" name="give-plan" checked={plan === p} onChange={() => setPlan(p)} />
-                <span>{PLAN_NAMES[p]}</span>
-              </label>
-            ))}
-          </fieldset>
           <TextField
             label="Until (the end of this day, India time)"
             type="date"
@@ -363,7 +353,7 @@ function GivePlan() {
             <span className="hint">Saved in the audit log with your name.</span>
           </label>
           <button type="submit" className="btn btn-primary" disabled={busy}>
-            {busy ? 'One moment…' : `Give ${PLAN_NAMES[plan]}`}
+            {busy ? 'One moment…' : 'Give Plus'}
           </button>
         </form>
       )}

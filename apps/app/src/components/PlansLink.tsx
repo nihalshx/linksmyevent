@@ -16,7 +16,7 @@ export function PlansLink({
   className?: string
   children?: ReactNode
   /** The plan to show first on Plan and billing. */
-  plan?: 'plus' | 'pro'
+  plan?: 'plus'
   /** Payments off only: open the pricing page in a new tab (as the design picker always did). */
   newTab?: boolean
 }) {

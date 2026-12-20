@@ -5,7 +5,6 @@ import {
   fakeRazorpay,
   json,
   KEY_ID,
-  kvFailsOnce,
   makePage,
   openPayments,
   orderSignature,
@@ -40,7 +39,6 @@ const offer = (over: Record<string, unknown> = {}) =>
       popupWords: '',
       popupMediaId: null,
       plusPct: 30,
-      proPct: 20,
       startsAt: '2026-01-01T00:00:00.000Z',
       endsAt: '2099-01-01T00:00:00.000Z',
       endedAt: null,
@@ -55,7 +53,7 @@ const coupon = (code: string, over: Partial<typeof schema.coupons.$inferInsert> 
     id: `cpn_${code.toLowerCase()}`,
     code,
     pct: 50,
-    plans: ['plus', 'pro'],
+    plans: ['plus'],
     startsAt: '2026-01-01T00:00:00.000Z',
     endsAt: '2099-01-01T00:00:00.000Z',
     createdBy: 'stf_test',
@@ -118,27 +116,12 @@ describe('with payments on', () => {
       invoices: [],
       prices: {
         plus: { monthly: 39900, yearly: 39900, yearlyNow: 39900 },
-        pro: { monthly: 49900, yearly: 500000, yearlyNow: 500000 },
         build: { list: 149900, now: 149900 },
       },
     })
-  })
-
-  // Owner, 14 Dec 2026: staff can close Pro (its photo album costs storage), without touching who has it.
-  it('Pro can be closed: it is not offered and cannot be bought, and Plus still can', async () => {
-    expect((await json(await owner.get('/v1/billing'))).pro).toBe(true)
-    await setFlag(api, 'pro_closed', true)
-    try {
-      expect((await json(await owner.get('/v1/billing'))).pro).toBe(false)
-      const before = (await paymentRows(api)).length
-      const res = await checkout(owner, { item: 'pro' })
-      expect(res.status).toBe(409)
-      expect((await json(res)).error).toEqual({ code: 'pro_closed', message: 'Pro isn’t offered right now.' })
-      expect(await paymentRows(api)).toHaveLength(before)
-      expect(rzp.state.orders).toHaveLength(0)
-    } finally {
-      await setFlag(api, 'pro_closed', false)
-    }
+    // Plus and Built for you are all there is to buy: there is no Pro (owner, Dec 2026).
+    expect(Object.keys(billing.prices).sort()).toEqual(['build', 'plus'])
+    expect(billing.pro).toBeUndefined()
   })
 
   it('a helper reads the plan of the account they help, and cannot pay or see receipts', async () => {
@@ -200,7 +183,6 @@ describe('with payments on', () => {
       listPaise: 39900,
       payPaise: 27900,
       offPaise: 12000,
-      creditPaise: 0,
       from: 'offer',
     })
     expect((await json(await checkout(owner))).amountPaise).toBe(27900)
@@ -208,7 +190,6 @@ describe('with payments on', () => {
     const billing = await json(await owner.get('/v1/billing'))
     expect(billing.offer).toEqual({ name: 'Launch offer', endsAt: '2099-01-01T00:00:00.000Z' })
     expect(billing.prices.plus.yearlyNow).toBe(27900)
-    expect(billing.prices.pro.yearlyNow).toBe(400000)
     // Monthly is always the full price.
     expect(billing.prices.plus.monthly).toBe(39900)
   })
@@ -313,6 +294,21 @@ describe('with payments on', () => {
     expect((await checkout(owner, { item: 'business' })).status).toBe(400)
     expect((await checkout(owner, { period: 'weekly' })).status).toBe(400)
     expect((await owner.post('/v1/billing/quote', {})).status).toBe(400)
+  })
+
+  // There is no Pro plan any more (owner, Dec 2026): asking for it is like asking for any plan we do not sell.
+  it('Pro cannot be bought or priced: it is not a plan', async () => {
+    const before = (await paymentRows(api)).length
+    const orders = rzp.state.orders.length
+    const res = await checkout(owner, { item: 'pro' })
+    expect(res.status).toBe(400)
+    expect((await json(res)).error).toEqual({
+      code: 'invalid',
+      message: 'Please choose a plan and try again.',
+    })
+    expect((await owner.post('/v1/billing/quote', { item: 'pro', period: 'yearly' })).status).toBe(400)
+    expect(await paymentRows(api)).toHaveLength(before)
+    expect(rzp.state.orders).toHaveLength(orders)
   })
 
   describe('confirm: the checkout window’s answer', () => {
@@ -449,88 +445,6 @@ describe('with payments on', () => {
         .bind(soon, ws.id)
         .run()
       expect((await checkout(owner)).status).toBe(200)
-    })
-
-    it('going up to Pro takes the unused days of Plus off the price', async () => {
-      const end = new Date(Date.now() + 200 * 24 * 60 * 60 * 1000).toISOString()
-      await api.d1
-        .prepare('UPDATE billing_subscriptions SET current_period_end = ? WHERE workspace_id = ?')
-        .bind(end, ws.id)
-        .run()
-      const quote = await json(await owner.post('/v1/billing/quote', { item: 'pro', period: 'yearly' }))
-      expect(quote.listPaise).toBe(500000)
-      expect(quote.creditPaise).toBeGreaterThan(39000)
-      expect(quote.creditPaise).toBeLessThanOrEqual(39900)
-      expect(quote.creditPaise % 100).toBe(0)
-      expect(quote.payPaise).toBe(500000 - quote.creditPaise)
-      const body = await json(await checkout(owner, { item: 'pro' }))
-      expect(body.amountPaise).toBe(quote.payPaise)
-      expect(body.description).toBe('Linksmyevent Pro, one year')
-    })
-
-    // Found on staging (5 Dec 2026): an offer that started after Plus was paid brought Pro below what was
-    // left of Plus, and the card said "₹1 for one year". With Plus at ₹399 a year (owner, 14 Dec 2026) only
-    // a very large offer does that, so the test saves one straight to the database.
-    it('when the unused days of Plus cover Pro, going up costs nothing and opens no payment window', async () => {
-      await endOffer()
-      await offer({ proPct: 96 })
-      const quote = await json(await owner.post('/v1/billing/quote', { item: 'pro', period: 'yearly' }))
-      expect(quote).toEqual({
-        listPaise: 500000,
-        payPaise: 0,
-        offPaise: 480000,
-        creditPaise: 20000,
-        from: 'offer',
-      })
-      // A code changes nothing here, so it is not used up: it stays for another day.
-      await coupon('PRO60', { pct: 60, plans: ['pro'] })
-      const coded = await json(
-        await owner.post('/v1/billing/quote', { item: 'pro', period: 'yearly', coupon: 'PRO60' }),
-      )
-      expect(coded).toEqual(quote)
-      const orders = rzp.state.orders.length
-      const res = await checkout(owner, { item: 'pro', coupon: 'PRO60' })
-      expect(res.status).toBe(200)
-      const body = await json(res)
-      expect(body).toEqual({ paymentId: expect.stringMatching(/^bpy_/), amountPaise: 0, plan: 'pro' })
-      expect(await couponUsed('PRO60')).toBe(0)
-      expect((await paymentRows(api)).find((p) => p.id === body.paymentId)?.couponId).toBeNull()
-      expect(rzp.state.orders).toHaveLength(orders)
-      const billing = await json(await owner.get('/v1/billing'))
-      expect(billing.plan).toBe('pro')
-      expect(billing.invoices[0]).toMatchObject({ id: body.paymentId, amountPaise: 0 })
-      // Going up again is refused: Pro is there. (Undoing it is admin's: admin-billing.test.ts.)
-      expect((await checkout(owner, { item: 'pro' })).status).toBe(409)
-      await endOffer()
-    })
-
-    // The switch stopped half way (the daily job finishes it): the couple is told in words about their plan,
-    // never about a payment window that was not opened.
-    it('a switch with nothing to pay that fails says so plainly, and that nothing was charged', async () => {
-      const ravi = await api.signIn('ravi@example.com')
-      const page = await makePage(ravi, 'Ravi')
-      expect((await ravi.post(`/v1/events/${page}/publish`)).status).toBe(200)
-      const plus = await json(await checkout(ravi))
-      const paid = rzp.pay(plus.orderId, plus.amountPaise)
-      const confirmed = await ravi.post('/v1/billing/confirm', {
-        paymentId: plus.paymentId,
-        razorpayPaymentId: paid,
-        razorpaySignature: orderSignature(plus.orderId, paid),
-      })
-      expect(confirmed.status).toBe(200)
-      await offer({ proPct: 96 })
-      const kv = api.env.KV
-      api.env.KV = kvFailsOnce(kv)
-      const { result: res, logs } = await captureLogs(() => checkout(ravi, { item: 'pro' }))
-      api.env.KV = kv
-      await endOffer()
-      expect(res.status).toBe(502)
-      expect((await json(res)).error).toEqual({
-        code: 'try_again',
-        message:
-          'Something went wrong while switching your plan. Nothing was charged. Please try again in a minute.',
-      })
-      expect(logs).not.toMatch(/ravi@example\.com/)
     })
   })
 

@@ -316,33 +316,6 @@ export function photosFailedEmail(to: string, url: string): Email {
   )
 }
 
-/** "Download the whole album" (build roadmap Part 8d, board DownloadAll). */
-export function albumReadyEmail(to: string, url: string, parts: number): Email {
-  return noteEmail(
-    to,
-    'Your photo album is ready',
-    [
-      parts === 1
-        ? 'The album you asked for is ready: every photo, in full size, in one ZIP file.'
-        : `The album you asked for is ready: every photo, in full size, in ${parts} ZIP files.`,
-      'Open your photo album in your account to download it. It stays there for 7 days, and only you can open it when you’re signed in.',
-    ],
-    [{ label: 'Open your photo album', url }],
-  )
-}
-
-export function albumFailedEmail(to: string, url: string): Email {
-  return noteEmail(
-    to,
-    'We couldn’t prepare your photo album',
-    [
-      'We tried a few times but couldn’t put your album into ZIP files. Nothing in your album was changed.',
-      'Please try again from your photo album in your account. If it keeps happening, reply to this email and we’ll help.',
-    ],
-    [{ label: 'Open your photo album', url }],
-  )
-}
-
 /** The last email, after "Delete my account" (build roadmap Part 7). */
 export function accountDeletedEmail(to: string): Email {
   return noteEmail(to, 'Your Linksmyevent account is deleted', [
@@ -405,48 +378,16 @@ export function planEndingEmail(
 }
 
 /** The plan has ended: what stays, what is switched off, what is kept. */
-export function planEndedEmail(to: string, plan: { album: boolean; url: string }): Email {
+export function planEndedEmail(to: string, plan: { url: string }): Email {
   return noteEmail(
     to,
     'Your plan has ended',
     [
       'Your Linksmyevent plan has ended. Your page stays online as a memory: guests can still open it.',
-      plan.album
-        ? 'Nothing is deleted now. Your photos, guests and replies are all kept. Extra pages are offline, and your own domain and helpers’ extras are switched off, until you choose a plan again.'
-        : 'Nothing is deleted. Your photos, guests and replies are all kept. Extra pages are offline, and your own domain is switched off, until you choose a plan again.',
-      ...(plan.album
-        ? [
-            'Your photo album is kept for 90 days. It is closed to guests now. Download it, or choose Pro again, before then: after 90 days the album’s photos are deleted. We will email you twice before that happens.',
-          ]
-        : []),
+      'Nothing is deleted. Your photos, guests and replies are all kept. Extra pages are offline, and your own domain is switched off, until you choose a plan again.',
       'Choose a plan again and everything opens up as it was.',
     ],
     [{ label: 'Open Plan and billing', url: plan.url }],
-  )
-}
-
-/** The album of an ended Pro plan: 14 days and 3 days before its photos are deleted. */
-export function albumWarningEmail(to: string, album: { days: number; on: string; url: string }): Email {
-  return noteEmail(
-    to,
-    `Your photo album will be deleted in ${album.days} days`,
-    [
-      `Your Pro plan has ended, and the photos in your photo album will be deleted on ${album.on}.`,
-      'To keep them, choose Pro again before that day. Your page, its own photos, your guests and replies are not affected.',
-    ],
-    [{ label: 'Open Plan and billing', url: album.url }],
-  )
-}
-
-export function albumDeletedEmail(to: string, url: string): Email {
-  return noteEmail(
-    to,
-    'Your photo album has been deleted',
-    [
-      'It is 90 days since your Pro plan ended, so the photos in your photo album have been deleted, as we wrote before.',
-      'Your page, its own photos, your guests and replies are all still there.',
-    ],
-    [{ label: 'Open Plan and billing', url }],
   )
 }
 

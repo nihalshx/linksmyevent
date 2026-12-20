@@ -93,6 +93,10 @@ beforeAll(async () => {
   })
   if (paidBuild.status !== 200) throw new Error(`build not paid: ${JSON.stringify(await paidBuild.json())}`)
 
+  // A payment window that was opened and closed: nothing was paid, so it is nobody's data.
+  const closed = await anu.post('/v1/billing/checkout', { item: 'plus', period: 'yearly' })
+  if (closed.status !== 200) throw new Error(`no window: ${JSON.stringify(await closed.json())}`)
+
   // …and Plus monthly, which renews by itself.
   const plan = await json(await anu.post('/v1/billing/checkout', { item: 'plus', period: 'monthly' }))
   subscriptionId = plan.subscriptionId
@@ -104,8 +108,6 @@ beforeAll(async () => {
     razorpaySignature: subscriptionSignature(first, subscriptionId),
   })
   if (paid.status !== 200) throw new Error(`plan not paid: ${JSON.stringify(await paid.json())}`)
-  // A payment window that was opened and closed: nothing was paid, so it is nobody's data.
-  await anu.post('/v1/billing/checkout', { item: 'pro', period: 'yearly' })
 })
 afterAll(() => api.dispose())
 

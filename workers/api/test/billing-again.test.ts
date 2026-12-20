@@ -7,7 +7,6 @@ import {
   json,
   makePage,
   openPayments,
-  orderSignature,
   paymentRows,
   subscriptionEvent,
   subscriptionRow,
@@ -22,10 +21,9 @@ import {
 import { testApi } from './helpers'
 
 /**
- * A monthly plan picked again after auto-renew was stopped, and going up to Pro from a paid year (seen on
- * staging, 5 Dec 2026). Picking the same month again must not take money for a month that is already paid
- * for: the new auto-renew starts when the paid month ends, and the screen's "Renews on" is the day Razorpay
- * really takes the next payment. A paid year of Plus is never thrown away by going up to Pro monthly.
+ * A monthly plan picked again after auto-renew was stopped (seen on staging, 5 Dec 2026). Picking the same
+ * month again must not take money for a month that is already paid for: the new auto-renew starts when the
+ * paid month ends, and the screen's "Renews on" is the day Razorpay really takes the next payment.
  */
 
 let api: Api
@@ -221,48 +219,5 @@ describe('when the window’s answer never reaches us', () => {
       razorpaySubscriptionId: start.subscriptionId,
     })
     expect(Date.parse((await subscriptionRow(api, ws.id))!.currentPeriodEnd)).toBe(addMonths(at, 1).getTime())
-  })
-})
-
-describe('going up to Pro from a paid year of Plus', () => {
-  let who: Client
-  let ws: { id: string }
-
-  beforeAll(async () => {
-    who = await api.signIn('riya@example.com')
-    await makePage(who, 'Riya')
-    ws = await workspaceOf(api, 'riya@example.com')
-    const year = await json(await who.post('/v1/billing/checkout', { item: 'plus', period: 'yearly' }))
-    const paid = rzp.pay(year.orderId, 39900)
-    await who.post('/v1/billing/confirm', {
-      paymentId: year.paymentId,
-      razorpayPaymentId: paid,
-      razorpaySignature: orderSignature(year.orderId, paid),
-    })
-    expect((await workspaceRow(api, ws.id)).planId).toBe('plus')
-  })
-
-  it('monthly is refused while the year has more than 30 days: yearly takes the unused days off', async () => {
-    const res = await monthly(who, { item: 'pro' })
-    expect(res.status).toBe(409)
-    const body = await json(res)
-    expect(body.error.code).toBe('pay_yearly')
-    expect(body.error.message).toMatch(/yearly/i)
-    // Yearly is open, with the unused days of Plus off.
-    const quote = await json(await who.post('/v1/billing/quote', { item: 'pro', period: 'yearly' }))
-    expect(quote.creditPaise).toBeGreaterThan(0)
-  })
-
-  it('in the year’s last 30 days monthly Pro is open', async () => {
-    const soon = new Date(Date.now() + 20 * DAY).toISOString()
-    await api.d1
-      .prepare('UPDATE billing_subscriptions SET current_period_end = ? WHERE workspace_id = ?')
-      .bind(soon, ws.id)
-      .run()
-    const res = await monthly(who, { item: 'pro' })
-    expect(res.status).toBe(200)
-    // Pro starts today: no later start.
-    const made = rzp.state.subscriptions.at(-1) as unknown as { start_at?: number }
-    expect(made.start_at).toBeUndefined()
   })
 })

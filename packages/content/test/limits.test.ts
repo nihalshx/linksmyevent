@@ -41,7 +41,6 @@ describe('plan limits live in one table (build roadmap Part 9, step 1)', () => {
       premiumDesigns: false,
       ownDomain: false,
       passwordPage: false,
-      album: false,
       badge: true,
     })
     expect(PLAN_LIMITS.plus).toEqual({
@@ -53,16 +52,18 @@ describe('plan limits live in one table (build roadmap Part 9, step 1)', () => {
       premiumDesigns: true,
       ownDomain: true,
       passwordPage: true,
-      album: false,
       badge: false,
     })
-    expect(PLAN_LIMITS.pro).toEqual({ ...PLAN_LIMITS.plus, livePages: 10, helpers: 5, album: true })
+    // No Pro plan (owner, 20 Dec 2026): the plans are Free and Plus.
+    expect(Object.keys(PLAN_LIMITS)).toEqual(['free', 'plus'])
   })
 
   it('treats a plan it does not know as Free', () => {
-    for (const p of [undefined, null, '', 'business', 'PRO']) expect(planLimits(p)).toEqual(PLAN_LIMITS.free)
+    for (const p of [undefined, null, '', 'business', 'pro', 'PRO'])
+      expect(planLimits(p)).toEqual(PLAN_LIMITS.free)
     expect(isPlanId('plus')).toBe(true)
     expect(isPlanId('business')).toBe(false)
+    expect(isPlanId('pro')).toBe(false)
     expect(isPlanId('toString')).toBe(false)
   })
 
@@ -76,10 +77,9 @@ describe('plan limits live in one table (build roadmap Part 9, step 1)', () => {
       premiumDesigns: true,
       ownDomain: true,
       passwordPage: true,
-      album: true,
       badge: true,
     })
-    expect(planLimits('pro', true).badge).toBe(false)
+    expect(planLimits('plus', true).badge).toBe(false)
   })
 })
 
@@ -91,7 +91,6 @@ describe('memory mode: Free after a plan (payments plan)', () => {
   })
   it('changes nothing for a paid plan, or an account that never paid', () => {
     expect(planLimits('plus', false, true)).toEqual(PLAN_LIMITS.plus)
-    expect(planLimits('pro', false, true)).toEqual(PLAN_LIMITS.pro)
     expect(planLimits('free', false, false)).toEqual(PLAN_LIMITS.free)
   })
   it('the beta switch still lifts every limit', () => {

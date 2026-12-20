@@ -14,8 +14,8 @@ describe('site content', () => {
     expect(site.reviews).not.toHaveProperty('items')
   })
 
-  it('has the three plans, Free at no cost and Plus marked (no Business plan, owner 30 Nov 2026)', () => {
-    expect(site.pricing.plans.map((p) => p.id)).toEqual(['free', 'plus', 'pro'])
+  it('has the two plans, Free at no cost and Plus marked (no Pro plan, owner 20 Dec 2026)', () => {
+    expect(site.pricing.plans.map((p) => p.id)).toEqual(['free', 'plus'])
     const [free, plus] = site.pricing.plans
     expect(free.yearlyPaise).toBe(0)
     expect(plus.badge).toBeTruthy()
@@ -122,12 +122,10 @@ describe('prices', () => {
   })
 })
 
-// Admin can close Pro (owner, 14 Dec 2026): words outside the plan cards must stay true either way.
-describe('words that stay true when Pro is closed', () => {
-  it('never says "Plus and Pro" or "Plus or Pro" outside the plans', async () => {
+// No Pro plan (owner, 20 Dec 2026): the website's words never name it.
+describe('words without a Pro plan', () => {
+  it('never says Pro, in the plans or anywhere else', async () => {
     const landing = { ...(await import('./landing')) }
-    const { pricing: _plans, ...rest } = site
-    for (const text of [JSON.stringify(rest), JSON.stringify(landing)])
-      expect(text).not.toMatch(/Plus (and|or) Pro/)
+    for (const text of [JSON.stringify(site), JSON.stringify(landing)]) expect(text).not.toMatch(/\bPro\b/)
   })
 })

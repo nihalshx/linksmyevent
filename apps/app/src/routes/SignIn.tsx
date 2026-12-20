@@ -61,7 +61,7 @@ export default function SignIn() {
   useEffect(() => rememberDesign(params.get('design')), [params])
   // "Choose Plus" on the website: kept the same way, for Plan and billing (only used while payments are on).
   useEffect(() => rememberPlan(params.get('plan')), [params])
-  const chosenPlan = { plus: 'Plus', pro: 'Pro' }[params.get('plan') ?? ''] as string | undefined
+  const chosenPlan = { plus: 'Plus' }[params.get('plan') ?? ''] as string | undefined
 
   // The spam check lives on the email step, so it loads only for people who choose email.
   useEffect(() => {

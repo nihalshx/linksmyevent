@@ -4,9 +4,7 @@ import { Link } from 'react-router'
 import { errorMessage, ErrorState, Icon, Loading, useToast } from '@linksmyevent/ui'
 import { useState } from 'react'
 import { AfterDay } from '../components/AfterDay'
-import { AlbumLink } from '../components/AlbumLink'
 import { MiniPhone } from '../components/MiniPhone'
-import { isBuilder } from '../lib/role'
 import { FreeDays } from '../components/FreeDays'
 import { useCurrentEventId, useEvent, useGuests, useMe, usePublish, useTemplates } from '../lib/queries'
 import { canEdit } from '../lib/role'
@@ -223,8 +221,6 @@ export default function Home() {
               </Link>
             </div>
           </section>
-
-          {editor && !isBuilder(e.role) && <AlbumLink />}
         </div>
 
         <div className="home-col">

@@ -51,7 +51,7 @@ const maskEmail = (email: string) => {
 const endOfDayIndia = (day: string) => `${day}T18:29:59.000Z`
 
 const ExtendSchema = z.object({
-  plan: z.enum(['plus', 'pro']),
+  plan: z.enum(['plus']),
   until: z.string().regex(DAY_PATTERN),
 })
 const CouponBody = z.object({
@@ -166,7 +166,7 @@ export function registerAdminBillingRoutes(
           c,
           409,
           'upgrade_first',
-          `This payment’s unused days paid for the upgrade to ${planName(latest.plan ?? 'pro')} on ${dayWords(latest.paidAt)}. ${latest.amountPaise === 0 ? 'Undo' : 'Refund'} that upgrade first.`,
+          `This payment’s unused days paid for the upgrade to ${planName(latest.plan ?? 'plus')} on ${dayWords(latest.paidAt)}. ${latest.amountPaise === 0 ? 'Undo' : 'Refund'} that upgrade first.`,
         )
     }
     // Marked first, so two people pressing Refund together cannot both send one.
@@ -233,7 +233,7 @@ export function registerAdminBillingRoutes(
     if (no) return no
     const input = (await c.req.json().catch(() => ({}))) as Record<string, unknown>
     const parsed = ExtendSchema.safeParse(input)
-    if (!parsed.success) return apiError(c, 400, 'invalid', 'Choose Plus or Pro and the day it runs until.')
+    if (!parsed.success) return apiError(c, 400, 'invalid', 'Choose the day the plan runs until.')
     const reason = reasonOf(input.reason)
     if (!reason) return apiError(c, 400, 'reason_needed', 'Write why, for the audit log.')
     const db = createDb(c.env.DB)

@@ -103,6 +103,17 @@ describe('PUT /v1/events/:id/settings', () => {
     const bad = await couple.put(`/v1/events/${page.id}/settings`, { password: 'x' })
     expect(bad.status).toBe(400)
   })
+
+  // The Pro photo album is gone (owner, Dec 2026): its switch is an unknown field like any other.
+  it('refuses the photo album switch, and changes nothing', async () => {
+    const page = await newPage()
+    const res = await couple.put(`/v1/events/${page.id}/settings`, { photoAlbum: { on: true } })
+    expect(res.status).toBe(400)
+    expect((await couple.put(`/v1/events/${page.id}/settings`, { photoAlbum: null })).status).toBe(400)
+    const after = (await json(await couple.get(`/v1/events/${page.id}`))).event
+    expect(after.content.photoAlbum).toBeUndefined()
+    expect(after.content).toEqual(page.content)
+  })
 })
 
 describe('PUT /v1/events/:id/password', () => {

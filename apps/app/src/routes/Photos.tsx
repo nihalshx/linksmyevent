@@ -16,7 +16,6 @@ import { api, mediaUrl } from '../lib/api'
 import { prepare, upload } from '../lib/photos'
 import { PhotosDownload } from '../components/PhotosDownload'
 import { useCurrentEventId, useEvent, useSaveContent } from '../lib/queries'
-import { AlbumLink } from '../components/AlbumLink'
 import { isBuilder } from '../lib/role'
 import type { EventView } from '../lib/types'
 
@@ -218,7 +217,6 @@ export default function Photos() {
           </p>
         </section>
       )}
-      {!isBuilder(event.data.role) && <AlbumLink />}
       {id && !isBuilder(event.data.role) && <PhotosDownload eventId={id} count={added + kept.length} />}
     </div>
   )

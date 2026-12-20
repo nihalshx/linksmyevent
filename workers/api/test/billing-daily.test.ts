@@ -12,10 +12,10 @@ import {
   DAY,
   fakeRazorpay,
   json,
-  kvFailsOnce,
   makePage,
   openPayments,
   paymentRows,
+  setFlag,
   subscriptionRow,
   workspaceOf,
   workspaceRow,
@@ -35,7 +35,7 @@ let pages: string[]
 const sent: Email[] = []
 const deps = () => ({ sendEmail: async (_e: unknown, mail: Email) => void sent.push(mail), fetch: rzp.fetch })
 const daily = (now: Date) => runBillingDaily(api.env, deps(), now)
-const NOTHING = { ended: 0, reminded: 0, recovered: 0, albumsDeleted: 0 }
+const NOTHING = { ended: 0, reminded: 0, recovered: 0 }
 
 /** The plan is paid until this moment. */
 const END = new Date(Date.now() + 100 * DAY)
@@ -70,13 +70,14 @@ beforeAll(async () => {
   ]
   ws = await workspaceOf(api, 'anu@example.com')
   // A yearly Plus plan, three live pages (the third is the newest), a password, an own domain, a helper.
-  // Plus has room for one live page (owner, 14 Dec 2026): the other two went live while the account was on
-  // Pro, as they did for accounts from before that day.
-  await api.d1.prepare("UPDATE workspaces SET plan_id = 'pro' WHERE id = ?").bind(ws.id).run()
+  // Plus has room for one live page (owner, 14 Dec 2026): the other two went live while every limit was
+  // lifted (the beta switch), as they did for accounts from before that day.
+  await setFlag(api, 'beta_unlimited', true)
   for (const id of pages) {
     expect((await owner.post(`/v1/events/${id}/publish`)).status, id).toBe(200)
     await new Promise((r) => setTimeout(r, 15)) // publish times a little apart
   }
+  await setFlag(api, 'beta_unlimited', false)
   await startPlan(api.env, api.db, ws.id, 'plus', 'yearly', END.toISOString(), new Date())
   expect((await owner.put(`/v1/events/${pages[2]}/password`, { password: 'Marigold' })).status).toBe(200)
   const domain = await insertDomain(api.db, {
@@ -157,7 +158,7 @@ describe('a yearly plan coming to its end', () => {
     expect(mail).toMatchObject({ to: 'anu@example.com', subject: 'Your plan has ended' })
     expect(mail.text).toMatch(/stays online as a memory/)
     expect(mail.text).toMatch(/Nothing is deleted/)
-    expect(mail.text).not.toMatch(/album/i) // Plus has no album
+    expect(mail.text).not.toMatch(/album/i) // there is no photo album to keep or delete
   })
 
   it('running the job again changes and sends nothing', async () => {
@@ -318,14 +319,16 @@ describe('payments the webhook never told us about', () => {
       id: 'cpn_once',
       code: 'ONCE',
       pct: 10,
-      plans: ['pro'],
+      plans: ['plus'],
       startsAt: '2026-01-01T00:00:00.000Z',
       endsAt: '2099-01-01T00:00:00.000Z',
       createdBy: 'stf_test',
     })
-    const body = await json(
-      await stranger.post('/v1/billing/checkout', { item: 'pro', period: 'yearly', coupon: 'ONCE' }),
-    )
+    // Someone with no plan yet (Meera has Plus by now, and cannot buy it again).
+    const nila = await api.signIn('nila@example.com')
+    const tried = await nila.post('/v1/billing/checkout', { item: 'plus', period: 'yearly', coupon: 'ONCE' })
+    expect(tried.status).toBe(200)
+    const body = await json(tried)
     const used = async () =>
       (await api.d1.prepare("SELECT used FROM coupons WHERE id = 'cpn_once'").first<{ used: number }>())!.used
     expect(await used()).toBe(1)
@@ -349,205 +352,5 @@ describe('payments the webhook never told us about', () => {
     expect(logs).toMatch(/billing_daily_failed/)
     expect(logs).not.toMatch(/gateway down|4111|anu@example\.com/)
     expect((await workspaceRow(api, other.id)).planId).toBe('free')
-  })
-})
-
-describe('a Pro album after the plan ends', () => {
-  let devi: Client
-  let acct: { id: string; userId: string }
-  let pageId: string
-  const end = new Date(Date.now() + 50 * DAY)
-  const day = (n: number) => new Date(end.getTime() + n * DAY + 60 * 60 * 1000)
-
-  const webp = () => {
-    const bytes = new Uint8Array(32)
-    bytes.set(new TextEncoder().encode('RIFF'), 0)
-    bytes.set(new TextEncoder().encode('WEBP'), 8)
-    return bytes
-  }
-  const jpeg = () => {
-    const bytes = new Uint8Array(64)
-    bytes.set([0xff, 0xd8, 0xff, 0xdb, 0, 4, 1, 2, 0xff, 0xd9])
-    return bytes
-  }
-  const photo = () => {
-    const f = new FormData()
-    f.set('width', '1600')
-    f.set('height', '1200')
-    f.set('full', new File([jpeg()], 'IMG_1.jpg', { type: 'image/jpeg' }))
-    for (const s of [600, 1600]) f.set(`w${s}`, new File([webp()], 'p.webp', { type: 'image/webp' }))
-    return f
-  }
-  const albumRows = async () =>
-    (await api.d1.prepare('SELECT COUNT(*) AS n FROM album_photos WHERE event_id = ?').bind(pageId).first<{
-      n: number
-    }>())!.n
-  const albumFiles = async () => (await api.r2.list({ prefix: `media/${acct.id}/${pageId}/album/` })).objects
-
-  beforeAll(async () => {
-    devi = await api.signIn('devi@example.com')
-    pageId = await makePage(devi, 'Devi')
-    acct = await workspaceOf(api, 'devi@example.com')
-    await startPlan(api.env, api.db, acct.id, 'pro', 'yearly', end.toISOString(), new Date())
-    expect((await devi.post(`/v1/events/${pageId}/publish`)).status).toBe(200)
-    for (let i = 0; i < 2; i++)
-      expect((await devi.form(`/v1/events/${pageId}/album/photos`, photo())).status).toBe(201)
-    await api.r2.put(`media/${acct.id}/${pageId}/cover.webp`, 'not the album')
-    await updateSubscription(api.db, acct.id, { reminded: 3 })
-    expect(await albumRows()).toBe(2)
-    expect((await albumFiles()).length).toBeGreaterThan(0)
-  })
-
-  it('the album closes, is kept for 90 days, and the email says so', async () => {
-    const mails = sent.length
-    expect(await daily(day(1))).toEqual({ ...NOTHING, ended: 1 })
-    expect((await limitsFor(api.db, acct.id)).album).toBe(false)
-    const sub = await subscriptionRow(api, acct.id)
-    expect(sub?.status).toBe('ended')
-    expect(sub?.albumDeleteAt).toBe(new Date(day(1).getTime() + 90 * DAY).toISOString())
-    expect(sent).toHaveLength(mails + 1)
-    expect(sent.at(-1)!.subject).toBe('Your plan has ended')
-    expect(sent.at(-1)!.text).toMatch(/photo album is kept for 90 days/)
-    expect(await albumRows()).toBe(2)
-  })
-
-  it('day 76 and day 87: one email each', async () => {
-    const mails = sent.length
-    expect(await daily(day(60))).toEqual(NOTHING)
-    expect(sent).toHaveLength(mails)
-    expect(await daily(day(1 + 76))).toEqual(NOTHING)
-    expect(await daily(day(1 + 77))).toEqual(NOTHING)
-    expect(sent).toHaveLength(mails + 1)
-    expect(sent.at(-1)).toMatchObject({
-      to: 'devi@example.com',
-      subject: 'Your photo album will be deleted in 14 days',
-    })
-    expect(await daily(day(1 + 87))).toEqual(NOTHING)
-    expect(await daily(day(1 + 88))).toEqual(NOTHING)
-    expect(sent).toHaveLength(mails + 2)
-    expect(sent.at(-1)!.subject).toBe('Your photo album will be deleted in 3 days')
-    expect(await albumRows()).toBe(2)
-  })
-
-  it('day 90: the album’s photos and files are gone, and nothing else is', async () => {
-    const mails = sent.length
-    expect(await daily(day(1 + 90))).toEqual({ ...NOTHING, albumsDeleted: 1 })
-    expect(await albumRows()).toBe(0)
-    expect(await albumFiles()).toHaveLength(0)
-    expect(await api.r2.get(`media/${acct.id}/${pageId}/cover.webp`)).not.toBeNull()
-    expect((await pageRows(acct.id))[0]).toMatchObject({ status: 'live' })
-    expect(await snapshot(pageId)).toMatchObject({ status: 'live', plan: 'free' })
-    expect(sent).toHaveLength(mails + 1)
-    expect(sent.at(-1)!.subject).toBe('Your photo album has been deleted')
-    expect((await subscriptionRow(api, acct.id))?.albumDeleteAt).toBeNull()
-    expect(await daily(day(1 + 91))).toEqual(NOTHING)
-    expect(sent).toHaveLength(mails + 1)
-  })
-
-  it('choosing Pro again before the day calls the delete off', async () => {
-    const until = new Date(Date.now() + 500 * DAY)
-    await startPlan(api.env, api.db, acct.id, 'pro', 'yearly', until.toISOString(), new Date())
-    expect((await devi.form(`/v1/events/${pageId}/album/photos`, photo())).status).toBe(201)
-    await updateSubscription(api.db, acct.id, { reminded: 3 })
-    expect(await daily(new Date(until.getTime() + DAY))).toEqual({ ...NOTHING, ended: 1 })
-    expect((await subscriptionRow(api, acct.id))?.albumDeleteAt).toBeTruthy()
-    await startPlan(
-      api.env,
-      api.db,
-      acct.id,
-      'pro',
-      'yearly',
-      new Date(until.getTime() + 400 * DAY).toISOString(),
-      new Date(),
-    )
-    expect((await subscriptionRow(api, acct.id))?.albumDeleteAt).toBeNull()
-    expect(await daily(new Date(until.getTime() + 95 * DAY))).toEqual(NOTHING)
-    expect(await albumRows()).toBe(1)
-  })
-})
-
-// Going up with nothing to pay got its receipt number, then stopped (review, 5 Dec 2026). No Razorpay order
-// to ask about: the job finishes it, so the couple gets the receipt and no number is skipped.
-describe('a switch with nothing to pay that stopped half way', () => {
-  const soon = () => new Date(Date.now() + 60 * 60 * 1000)
-  async function onPlus(email: string, name: string) {
-    const client = await api.signIn(email)
-    const page = await makePage(client, name)
-    expect((await client.post(`/v1/events/${page}/publish`)).status).toBe(200)
-    const w = await workspaceOf(api, email)
-    const at = new Date()
-    await startPlan(
-      api.env,
-      api.db,
-      w.id,
-      'plus',
-      'yearly',
-      new Date(at.getTime() + 300 * DAY).toISOString(),
-      at,
-    )
-    return w
-  }
-  const toPro = (w: { id: string; userId: string }) =>
-    createPayment(api.db, {
-      workspaceId: w.id,
-      userId: w.userId,
-      kind: 'plan',
-      plan: 'pro',
-      period: 'yearly',
-      amountPaise: 0,
-      listPaise: 500000,
-      creditPaise: 350000,
-    })
-  const halfWay = async (payment: Awaited<ReturnType<typeof toPro>>) => {
-    await expect(
-      applyPayment({ ...api.env, KV: kvFailsOnce(api.env.KV) }, api.db, deps(), {
-        payment,
-        razorpayPaymentId: null,
-        amountPaise: 0,
-        now: new Date(),
-      }),
-    ).rejects.toThrow('KV down')
-    const row = (await paymentRows(api)).find((p) => p.id === payment.id)!
-    expect(row).toMatchObject({ status: 'created', invoiceNumber: expect.stringMatching(/^LME\//) })
-    return row.invoiceNumber
-  }
-
-  it('is finished that night, with the receipt number it already had and its email', async () => {
-    const w = await onPlus('isha@example.com', 'Isha')
-    const payment = await toPro(w)
-    const number = await halfWay(payment)
-    const mails = sent.length
-    expect((await daily(soon())).recovered).toBe(1)
-    expect((await paymentRows(api)).find((p) => p.id === payment.id)).toMatchObject({
-      status: 'paid',
-      invoiceNumber: number,
-    })
-    expect(await subscriptionRow(api, w.id)).toMatchObject({ plan: 'pro', status: 'active' })
-    expect((await workspaceRow(api, w.id)).planId).toBe('pro')
-    expect(sent.slice(mails).map((m) => [m.to, m.subject])).toEqual([
-      ['isha@example.com', 'Your Linksmyevent receipt'],
-    ])
-    expect((await daily(soon())).recovered).toBe(0)
-  })
-
-  it('one that a later payment took the place of is left alone, then given up', async () => {
-    const w = await onPlus('jaya@example.com', 'Jaya')
-    const first = await toPro(w)
-    await halfWay(first)
-    const second = await toPro(w)
-    expect(
-      await applyPayment(api.env, api.db, deps(), {
-        payment: second,
-        razorpayPaymentId: null,
-        amountPaise: 0,
-        now: new Date(),
-      }),
-    ).toBe('applied')
-    const mails = sent.length
-    expect((await daily(soon())).recovered).toBe(0)
-    expect((await paymentRows(api)).find((p) => p.id === first.id)?.status).toBe('created')
-    await daily(new Date(Date.now() + 4 * DAY))
-    expect((await paymentRows(api)).find((p) => p.id === first.id)?.status).toBe('failed')
-    expect(sent.slice(mails).filter((m) => m.to === 'jaya@example.com')).toHaveLength(0)
   })
 })

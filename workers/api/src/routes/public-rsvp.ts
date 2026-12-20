@@ -15,7 +15,7 @@ import {
 } from '@linksmyevent/db'
 import { isPaused, kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
 import type { Hono } from 'hono'
-import { fromPageServer } from './internal-album'
+import { fromPageServer } from '../page-server'
 import type { AppEnv } from '../app'
 import { apiError } from '../errors'
 import type { SendEmail } from '../email'

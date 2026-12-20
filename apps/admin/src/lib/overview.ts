@@ -79,12 +79,11 @@ export function waitedWords(oldest: string | null, now = Date.now()) {
 }
 
 /** Each plan's share of all accounts in whole percent, adding up to 100 (Free takes the rounding). */
-export function planShares(plans: { free: number; plus: number; pro: number }) {
-  const total = plans.free + plans.plus + plans.pro
-  if (!total) return { total: 0, free: 0, plus: 0, pro: 0 }
+export function planShares(plans: { free: number; plus: number }) {
+  const total = plans.free + plans.plus
+  if (!total) return { total: 0, free: 0, plus: 0 }
   const plus = Math.round((plans.plus / total) * 100)
-  const pro = Math.round((plans.pro / total) * 100)
-  return { total, free: 100 - plus - pro, plus, pro }
+  return { total, free: 100 - plus, plus }
 }
 
 export interface Funnel {
@@ -109,12 +108,6 @@ export function funnelSteps(f: Funnel) {
       note: f.wentLive - f.paid > 0 ? `${f.wentLive - f.paid} stayed on Free` : '',
     },
   ]
-}
-
-/** Bytes as people say them: whole MB, or GB with one decimal. */
-export function storageWords(bytes: number) {
-  const mb = bytes / 1_048_576
-  return mb >= 1024 ? `${(mb / 1024).toFixed(1)} GB` : `${Math.round(mb)} MB`
 }
 
 /**

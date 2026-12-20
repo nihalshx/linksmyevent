@@ -5,7 +5,6 @@ import {
   CouponSchema,
   PLAN_PRICES,
   bestDiscount,
-  upgradeCredit,
   type Coupon,
   type Offer,
 } from '../src'
@@ -21,7 +20,6 @@ const offer: Offer = {
   popupWords: '',
   popupMediaId: null,
   plusPct: 30,
-  proPct: 30,
   startsAt: '2026-12-01T00:00:00.000Z',
   endsAt: '2026-12-31T00:00:00.000Z',
   endedAt: null,
@@ -31,7 +29,7 @@ const coupon = (over: Partial<Coupon> = {}): Coupon => ({
   code: 'ANU50',
   pct: 50,
   offPaise: null,
-  plans: ['plus', 'pro'],
+  plans: ['plus'],
   startsAt: '2026-12-01T00:00:00.000Z',
   endsAt: '2026-12-31T00:00:00.000Z',
   endedAt: null,
@@ -44,7 +42,6 @@ describe('prices', () => {
   it('holds the owner’s prices (3 Dec 2026)', () => {
     expect(PLAN_PRICES).toEqual({
       plus: { monthly: 39900, yearly: 39900 },
-      pro: { monthly: 49900, yearly: 500000 },
     })
     expect(BUILD_PRICE_PAISE).toBe(149900)
   })
@@ -111,30 +108,6 @@ describe('bestDiscount', () => {
       offPaise: 399900,
       from: 'coupon',
     })
-  })
-})
-
-describe('upgradeCredit', () => {
-  const start = '2026-01-01T00:00:00.000Z'
-  const end = '2027-01-01T00:00:00.000Z'
-  it('gives back the unused days of the old year, in whole rupees', () => {
-    // 100 of 365 days used: 265/365 of ₹4,000 = ₹2,904.10…
-    expect(upgradeCredit(400000, start, end, new Date('2026-04-11T00:00:00.000Z'), 500000)).toBe(290400)
-  })
-  it('gives nothing once the year has ended, or before it has a length', () => {
-    expect(upgradeCredit(400000, start, end, new Date('2027-02-01T00:00:00.000Z'), 500000)).toBe(0)
-    expect(upgradeCredit(400000, end, end, new Date('2026-06-01T00:00:00.000Z'), 500000)).toBe(0)
-  })
-  // An offer that starts after Plus was paid can bring Pro below what is left of Plus (staging, 5 Dec 2026):
-  // the unused days then cover all of Pro, so going up costs nothing, never "₹1" and never less than nothing.
-  it('covers at most the whole new price', () => {
-    expect(upgradeCredit(900000, start, end, new Date(start), 500000)).toBe(500000)
-    expect(upgradeCredit(400000, start, end, new Date(start), 375000)).toBe(375000)
-  })
-  // Razorpay takes nothing under ₹1: a few paise left (a price that is not whole rupees) are covered too.
-  it('never leaves less than ₹1 to pay', () => {
-    expect(upgradeCredit(375000, start, end, new Date(start), 375050)).toBe(375050)
-    expect(upgradeCredit(375000, start, end, new Date(start), 375100)).toBe(375000)
   })
 })
 

@@ -950,7 +950,7 @@ export const COMPARE = {
     ['Knowing who is coming', 'Phone calls and guesses', 'Replies for each function, in one list'],
     ['Directions', 'An address on the card', 'One-tap Google Maps for every function'],
     ['Family abroad', 'A courier that takes days', 'One link on WhatsApp, at once'],
-    ['Photos after the day', 'Not possible', 'An album on the same page'],
+    ['Photos after the day', 'Not possible', 'Your photos on a thank-you page'],
     ['Something to hold', 'A card elders love to keep', 'Not on paper. Print a QR card for them'],
   ] as const,
   adviceTitle: 'Our honest advice',

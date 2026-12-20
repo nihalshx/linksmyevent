@@ -10,7 +10,7 @@ export interface SettleDeps extends BillingDeps {
 
 /**
  * `applyPayment`, plus the one thing it cannot do itself: when the new plan replaces a monthly plan that
- * Razorpay is still renewing (Plus monthly to Pro, or monthly to a paid year), that old auto-renew is
+ * Razorpay is still renewing (monthly to a paid year), that old auto-renew is
  * stopped at once, so the couple is never charged for both. Used by the checkout's answer, the webhook and
  * the daily job.
  */

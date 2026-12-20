@@ -95,7 +95,7 @@ beforeEach(async () => {
 })
 
 describe('own domain', () => {
-  it('is for Plus and Pro', async () => {
+  it('is for Plus', async () => {
     await api.db.update(schema.workspaces).set({ planId: 'free' })
     await api.db.update(schema.featureFlags).set({ enabled: false })
     const res = await owner.put(domain(), { hostname: 'www.anuandrahul.in' })

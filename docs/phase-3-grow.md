@@ -9,7 +9,7 @@ Start only when phase 2 is live and stable.
 
 ## ~~A. Business plan~~ (dropped by the owner, 30 Nov 2026: "I really dropped the all functionality of the business plan")
 - Not built: no planner workspaces, planner dashboard or client reports, team seats, white label, planner
-  subdomains or hand-over to a client. Plans are Free, Plus and Pro. Co-editors (2.11) stay.
+  subdomains or hand-over to a client. Plans are Free and Plus. Co-editors (2.11) stay.
 
 ## B. Visual editor, step 1 (studio)
 

@@ -11,7 +11,7 @@ import { PlansLink } from '../components/PlansLink'
 /**
  * Your own domain (board OwnDomain; build roadmap Part 6). The couple types an address they already own,
  * picks the shop they bought it from, adds one CNAME record there, and we watch for it. We never sell
- * domains. Plus and Pro only; the server decides.
+ * domains. Plus only; the server decides.
  */
 interface DomainAnswer {
   domain: DomainView | null

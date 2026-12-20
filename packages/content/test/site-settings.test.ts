@@ -42,12 +42,11 @@ const couple = (id: string, permission: boolean): Couple => ({
 const offer = (over: Partial<Offer> = {}): Offer => ({
   id: 'ofr_1',
   name: 'Wedding season offer',
-  barLine: '30% off Plus and Pro for a year',
+  barLine: '30% off Plus for a year',
   popupTitle: 'Wedding season offer',
   popupWords: 'Every design, every function.',
   popupMediaId: null,
   plusPct: 30,
-  proPct: 30,
   startsAt: '2026-12-01T10:00:00.000Z',
   endsAt: '2026-12-01T12:00:00.000Z',
   endedAt: null,
@@ -188,6 +187,9 @@ describe('offers', () => {
     expect(OfferSchema.safeParse(offer({ plusPct: 95 })).success).toBe(false)
     expect(OfferSchema.safeParse(offer({ endsAt: '2026-12-01T09:00:00.000Z' })).success).toBe(false)
     expect(OfferSchema.safeParse(offer()).success).toBe(true)
+    // An offer saved while there was a Pro plan still reads; its Pro percentage is dropped.
+    const old = OfferSchema.parse({ ...offer(), proPct: 30 })
+    expect('proPct' in old).toBe(false)
   })
 })
 

@@ -10,7 +10,7 @@ One shared platform serves every event. Nothing is built or deployed per custome
 | `linksmyevent.com/account` | `apps/app` (static, the `lme-app` Worker) through the site's Worker (`APP` binding) | The couple's account (build roadmap Part 1, 30 Nov 2026) |
 | `linksmyevent.com/<slug>` | `apps/site` Worker | Forwards (301) to `<slug>.linksmyevent.com` in production (`PAGE_HOST`); on staging and locally pages are served on the path (build roadmap Part 8d) |
 | `<slug>.linksmyevent.com` | `workers/render` (wildcard DNS `*`) | Event page: the link couples share |
-| couple's own address, e.g. `www.priyawedsrahul.com` | `workers/render` via Cloudflare for SaaS (the zone-wide route `*/*`, KV `host:`) | Event page on the couple's own address (Plus and Pro; build roadmap Part 6) |
+| couple's own address, e.g. `www.priyawedsrahul.com` | `workers/render` via Cloudflare for SaaS (the zone-wide route `*/*`, KV `host:`) | Event page on the couple's own address (Plus; build roadmap Part 6) |
 | `api.linksmyevent.com` | `workers/api` | JSON API |
 | `admin.linksmyevent.com` | `apps/admin` behind Cloudflare Access | Admin panel |
 | `studio.linksmyevent.com` | `apps/studio` behind Cloudflare Access | Template studio |
@@ -94,7 +94,7 @@ Roles: `owner`, `editor`, `viewer`. Admin staff roles are separate (see data mod
 The owner invites a helper by email from More → Helpers as "Can change the page" (`editor`) or "Can see replies
 only" (`viewer`). The email carries a one-time link, `/account/join?t=…` (32 random bytes; only its SHA-256 is
 stored, valid 14 days, "Resend" makes a new one). The helper signs in with that same email; anyone else is told
-which address it was sent to (masked). Plus includes 1 helper, Pro 5, Free none (pending invites count);
+which address it was sent to (masked). Plus includes 1 helper, Free none (pending invites count);
 `beta_unlimited` lifts the limit to 10. One account sends at most 20 invite emails a day (new and resent; KV
 `invite-sends:<workspace>:<day>`), so our address never becomes a spam source. Every route checks the role with `getEventForUser(…, needed)`, and
 `workers/api/test/viewer-cannot-write.test.ts` walks every write route to prove a viewer gets 403/404 and an
@@ -131,9 +131,7 @@ without any button that changes the page.
 | KV | `site:preview:<token>` | a draft of the website settings for a 24-hour preview link (`/?preview=<token>`) |
 | KV | `tpl:<templateId>@<version>` | compiled template bundle |
 | R2 | `media/<workspaceId>/<eventId>/<mediaId>/<size>.webp` | photos (original + 400/800/1600 widths) |
-| R2 | `media/<workspaceId>/<eventId>/album/<aph>/{600.webp,1600.webp,full}` | the Pro album's photos (two sizes and the full file without location) |
-| R2 | `media/<workspaceId>/<eventId>/album/faces/<fce>.webp` | a small picture of each person found by face search |
-| R2 | `exports/<userId>/<id>.zip`, `exports/<userId>/<id>-<n>.zip` | downloads the person asked for (Your data, photos; the album in parts), kept 7 days |
+| R2 | `exports/<userId>/<id>.zip` | downloads the person asked for (Your data, photos), kept 7 days |
 | R2 | `templates/<templateId>/<version>.zip` | uploaded template package |
 | R2 | `site/<mediaId>/<400\|800\|1600>.webp`, `sticker.webp`, `video.mp4` | the website's own photos, stickers and videos (staff only), served by `/v1/public/site-media/…` |
 

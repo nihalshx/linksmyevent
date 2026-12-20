@@ -133,37 +133,6 @@ describe('a paid Plus year', () => {
     expect((await workspaceRow(api, ws.id)).paidUntil).toBe('2028-12-04T10:00:00.000Z')
     expect((await getPayment(api.db, renew.id))?.invoiceNumber).toBe('LME/2027-28/000001')
   })
-
-  it('going up to Pro starts a Pro year from today', async () => {
-    const pro = await created({ plan: 'pro', amountPaise: 300000, listPaise: 500000, creditPaise: 200000 })
-    const at = new Date('2027-12-01T10:00:00.000Z')
-    expect(await apply(pro, 'pay_3', at)).toBe('applied')
-    expect(await subscriptionRow(api, ws.id)).toMatchObject({
-      plan: 'pro',
-      currentPeriodEnd: '2028-12-01T10:00:00.000Z',
-    })
-    expect((await snapshot())?.plan).toBe('pro')
-    expect(await limitsFor(api.db, ws.id)).toEqual(PLAN_LIMITS.pro)
-  })
-
-  // The unused days of Plus covered all of Pro: no Razorpay payment, and the switch is never a renewal, so two
-  // taps at once cannot add a second free year.
-  it('going up with nothing to pay starts a year from today, however often it is applied', async () => {
-    const at = new Date('2027-12-02T10:00:00.000Z')
-    for (const _ of [1, 2]) {
-      const free = await created({ plan: 'pro', amountPaise: 0, listPaise: 500000, creditPaise: 350000 })
-      expect(await apply(free, null, at)).toBe('applied')
-      expect(await getPayment(api.db, free.id)).toMatchObject({ status: 'paid', razorpayPaymentId: null })
-      expect((await subscriptionRow(api, ws.id))?.currentPeriodEnd).toBe('2028-12-02T10:00:00.000Z')
-    }
-  })
-
-  it('its email says nothing was paid, never "we received ₹0"', () => {
-    const mail = sent.at(-1)!
-    expect(mail.text).toContain('Nothing to pay: the days of your old plan you had not used covered it.')
-    expect(mail.text).not.toContain('We received')
-    expect(mail.text).toContain('LME/2027-28/')
-  })
 })
 
 describe('two answers at the same moment', () => {
@@ -191,7 +160,7 @@ describe('two answers at the same moment', () => {
     const w = await workspaceOf(api, 'ravi@example.com')
     const first = await created({ workspaceId: w.id, userId: w.userId })
     await Promise.all([apply(first, 'pay_gap1'), apply(first, 'pay_gap1'), apply(first, 'pay_gap1')])
-    const second = await created({ workspaceId: w.id, userId: w.userId, plan: 'pro', amountPaise: 500000 })
+    const second = await created({ workspaceId: w.id, userId: w.userId })
     expect(await apply(second, 'pay_gap2')).toBe('applied')
     const number = async (id: string) => Number((await getPayment(api.db, id))!.invoiceNumber!.slice(-6))
     expect(await number(second.id)).toBe((await number(first.id)) + 1)
@@ -228,23 +197,6 @@ describe('a try that stops half way, tried again', () => {
     await halfThenAgain(renew, 'pay_Kiran2', new Date('2027-11-24T10:00:00.000Z'))
     expect((await subscriptionRow(api, w.id))?.currentPeriodEnd).toBe('2028-12-04T10:00:00.000Z')
     expect((await workspaceRow(api, w.id)).paidUntil).toBe('2028-12-04T10:00:00.000Z')
-  })
-
-  it('going up to Pro gives one Pro year, not two', async () => {
-    const w = await account('lata@example.com', 'Lata')
-    const pro = await created({
-      workspaceId: w.id,
-      userId: w.userId,
-      plan: 'pro',
-      amountPaise: 300000,
-      listPaise: 500000,
-      creditPaise: 200000,
-    })
-    await halfThenAgain(pro, 'pay_Lata2', new Date('2027-06-01T10:00:00.000Z'))
-    expect(await subscriptionRow(api, w.id)).toMatchObject({
-      plan: 'pro',
-      currentPeriodEnd: '2028-06-02T10:00:00.000Z',
-    })
   })
 })
 

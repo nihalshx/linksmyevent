@@ -20,8 +20,9 @@ Users are often not technical (parents, first-time users). **Simple beats clever
 - No personal guest links, invite-only functions or per-guest function invites. One page link for everyone; every guest sees every function and replies with their name (owner, 30 Nov 2026).
 - No photo slideshow for a TV or projector at the venue (owner, 30 Nov 2026).
 - No festival pages (Onam, Diwali, Christmas, Eid): functions only (owner, 3 Dec 2026).
-- No monthly plans. Paid plans are for one year, paid once (owner, 14 Dec 2026): Plus ₹399 with 1 live page, Pro ₹5,000 with 10. Free is open to guests for 14 days. Admin can close Pro with the switch "Pro plan closed" (Team and switches): its photo album costs us the most.
-- No Business plan: no planner workspaces, planner dashboard, team seats, white label or planner subdomains. The plans are Free, Plus and Pro (owner, 30 Nov 2026).
+- No monthly plans. Paid plans are for one year, paid once (owner, 14 Dec 2026): Plus ₹399 with 1 live page. Free is open to guests for 14 days.
+- No Pro plan, no photo album after the day and no face search (owner, 20 Dec 2026). The plans are Free and Plus. The page's own Photos section stays.
+- No Business plan: no planner workspaces, planner dashboard, team seats, white label or planner subdomains (owner, 30 Nov 2026).
 
 ## Tech stack (do not swap without asking)
 
@@ -81,7 +82,7 @@ docs/          These documents
 ## Coding conventions
 
 - TypeScript strict everywhere. Zod for every input at API boundaries.
-- IDs: `nanoid` strings with prefixes (`evt_`, `fn_`, `gst_`, `rsv_`, `usr_`, `wsp_`, `tpl_`, `med_`, `bld_`, `aph_`, `fce_`).
+- IDs: `nanoid` strings with prefixes (`evt_`, `fn_`, `gst_`, `rsv_`, `usr_`, `wsp_`, `tpl_`, `med_`, `bld_`).
 - Dates: store ISO strings in UTC plus the event's IANA time zone (default `Asia/Kolkata`); show in local time.
 - Money: integers in paise.
 - API errors: `{ error: { code, message } }` with correct HTTP status.

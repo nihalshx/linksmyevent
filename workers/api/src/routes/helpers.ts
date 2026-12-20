@@ -27,7 +27,7 @@ import { apiError } from '../errors'
 /**
  * Helpers (build roadmap Part 6, board Helpers): family or friends who sign in with their own email and
  * either change the page (editor) or see replies only (viewer). They join the couple's workspace through a
- * one-time link sent by email; only its SHA-256 is stored. Plus includes 1 helper, Pro 5
+ * one-time link sent by email; only its SHA-256 is stored. Plus includes 1 helper
  * (docs/02-data-model.md, co-editors). Only the owner manages helpers.
  */
 /** With the beta switch on there is no plan limit, but no account needs more than this. */

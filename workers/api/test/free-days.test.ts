@@ -148,7 +148,7 @@ describe('Free is open to guests for 14 days', () => {
   })
 
   it('keeps the end date when a setting changes the live page', async () => {
-    // (A password would do the same, but the password page comes with Plus and Pro.)
+    // (A password would do the same, but the password page comes with Plus.)
     expect((await owner.put(`/v1/events/${eventId}/settings`, { easyMode: true })).status).toBe(200)
     expect((await snapshot())!.content.settings.easyMode).toBe(true)
     expect((await snapshot())!.freeUntil).toBe(until)

@@ -191,11 +191,11 @@ describe('the webhook and the checkout’s answer at the same moment', () => {
     const other = await api.signIn('meera@example.com')
     await makePage(other, 'Meera')
     const w = await workspaceOf(api, 'meera@example.com')
-    const body = await json(await other.post('/v1/billing/checkout', { item: 'pro', period: 'yearly' }))
-    const paid = rzp.pay(body.orderId, 500000)
+    const body = await json(await other.post('/v1/billing/checkout', { item: 'plus', period: 'yearly' }))
+    const paid = rzp.pay(body.orderId, 39900)
     const mails = api.outbox.length
     const [hook, confirm] = await Promise.all([
-      webhook(api, capturedEvent(paid, body.orderId, 500000), { eventId: 'evt_race' }),
+      webhook(api, capturedEvent(paid, body.orderId, 39900), { eventId: 'evt_race' }),
       other.post('/v1/billing/confirm', {
         paymentId: body.paymentId,
         razorpayPaymentId: paid,
@@ -204,8 +204,8 @@ describe('the webhook and the checkout’s answer at the same moment', () => {
     ])
     expect(hook.status).toBe(200)
     expect(confirm.status).toBe(200)
-    expect(await json(confirm)).toEqual({ plan: 'pro' })
-    expect((await workspaceRow(api, w.id)).planId).toBe('pro')
+    expect(await json(confirm)).toEqual({ plan: 'plus' })
+    expect((await workspaceRow(api, w.id)).planId).toBe('plus')
     const rows = (await paymentRows(api)).filter((p) => p.workspaceId === w.id)
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ status: 'paid', razorpayPaymentId: paid })

@@ -27,8 +27,6 @@ interface Props {
   preloadAccent?: boolean
   /** The live offer (build roadmap Part 3): its top bar and first-visit pop-up, each if switched on. */
   offer?: Offer | null
-  /** Admin has closed Pro (owner, 14 Dec 2026): the offer pop-up offers Plus only. */
-  proClosed?: boolean
   /** The API's address, for the offer's own picture and admin's logo and small icon. */
   apiOrigin?: string
   /** Admin's website settings and the pictures they use (pages rendered on request): the uploaded logo, the
@@ -48,7 +46,6 @@ const {
   noindex = false,
   preloadAccent = false,
   offer = null,
-  proClosed = false,
   apiOrigin,
   footer = 'compact',
   settings,
@@ -139,9 +136,7 @@ const fontCss = `
       <slot />
     </main>
     <Footer variant={footer} logo={chrome.logo} />
-    {offer && (
-      <OfferPopup offer={offer} apiOrigin={apiOrigin} auto={firstPopup === 'offer'} proClosed={proClosed} />
-    )}
+    {offer && <OfferPopup offer={offer} apiOrigin={apiOrigin} auto={firstPopup === 'offer'} />}
     {firstPopup === 'free' && settings && <WelcomePopup popup={settings.popup} apiOrigin={apiOrigin} />}
   </body>
 </html>

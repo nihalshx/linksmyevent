@@ -258,7 +258,7 @@ describe('admin panel', () => {
   })
 
   // The new look (owner, 15 Dec 2026): the first screen opens with what is waiting, the plans, the way from
-  // joining to paying, and what the Pro album stores.
+  // joining to paying.
   it('the overview says what is waiting, who is on which plan and how far people got', async () => {
     const data = await json(await admin.get('/v1/admin/overview'))
     expect(data.needs).toEqual({
@@ -267,10 +267,8 @@ describe('admin panel', () => {
       builds: { count: 0, oldest: null },
       feedback: { count: 0, oldest: null },
     })
-    expect(data.plans).toEqual({ free: 2, plus: 0, pro: 0, freePausing: 0, endingSoon: 0 })
+    expect(data.plans).toEqual({ free: 2, plus: 0, freePausing: 0, endingSoon: 0 })
     expect(data.funnel).toEqual({ joined: 2, madePage: 1, wentLive: 1, paid: 0 })
-    expect(data.album).toEqual({ photos: 0, bytes: 0 })
-    expect(data.proClosed).toBe(false)
     // pages by where they stand, for the summary on top of Pages
     expect(data.pages).toMatchObject({ live: 1, taken_down: 0 })
     expect(Object.keys(data.pages).sort()).toEqual(['draft', 'live', 'taken_down', 'unpublished'])
@@ -290,7 +288,7 @@ describe('admin panel', () => {
       .run()
     const data = await json(await admin.get('/v1/admin/overview'))
     expect(data.needs.support).toEqual({ count: 1, oldest: at })
-    expect(data.plans).toMatchObject({ free: 1, plus: 1, pro: 0 })
+    expect(data.plans).toMatchObject({ free: 1, plus: 1 })
     expect(data.funnel.paid).toBe(1)
     await api.d1.prepare("DELETE FROM support_messages WHERE id = 'sup_wait1'").run()
     await api.d1
@@ -311,8 +309,10 @@ describe('admin panel', () => {
     // each person comes with the plan of their own account, and the list can be cut to one plan
     expect((await json(await admin.get('/v1/admin/users?q=priya'))).users[0].plan).toBe('free')
     expect((await json(await admin.get('/v1/admin/users?plan=free'))).users.length).toBeGreaterThan(0)
-    expect((await json(await admin.get('/v1/admin/users?plan=pro'))).users).toHaveLength(0)
+    expect((await json(await admin.get('/v1/admin/users?plan=plus'))).users).toHaveLength(0)
     expect((await admin.get('/v1/admin/users?plan=gold')).status).toBe(400)
+    // Pro is not a plan any more (owner, Dec 2026).
+    expect((await admin.get('/v1/admin/users?plan=pro')).status).toBe(400)
     const events = (await json(await admin.get('/v1/admin/events?q=priya'))).events
     expect(events[0]).toMatchObject({ slug: 'priya-rahul', ownerEmail: 'priya@example.com', status: 'live' })
     // the page's drawer names its design as staff know it, not by its id

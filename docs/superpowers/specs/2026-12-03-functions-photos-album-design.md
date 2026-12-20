@@ -1,5 +1,8 @@
 # Functions only, photos that follow the design, the Pro album, and one website (3 Dec 2026)
 
+> **Note, 20 Dec 2026:** the owner removed the Pro plan, the photo album after the day and face search. What this
+> document says about them is history; see `docs/status.md`.
+
 Owner's decisions from the brainstorm of 2–3 December 2026, after looking at a competitor (TheWedLink) and a
 photographer's client gallery. Designs: canvas https://claude.ai/artifact/2tLsBzg7rcX4juNqbLnheP (boards named
 below). **Nothing here is built until the owner approves the designs.**

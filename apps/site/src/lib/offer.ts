@@ -9,17 +9,14 @@ export const offerEndIso = (o: Offer) => new Date(offerEnd(o)).toISOString()
 const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN')}`
 
 /**
- * Plus and Pro with the offer applied, as the price for the year. Plans are sold by the year only (owner,
+ * Plus with the offer applied, as the price for the year. Plans are sold by the year only (owner,
  * 14 Dec 2026), so no price a month is shown: it read like a monthly charge.
  */
-export function offerTiles(o: Offer, proClosed = false) {
-  return (['plus', 'pro'] as const).flatMap((id) => {
-    // Admin has closed Pro (owner, 14 Dec 2026): the pop-up offers Plus only.
-    if (proClosed && id === 'pro') return []
+export function offerTiles(o: Offer) {
+  return (['plus'] as const).flatMap((id) => {
     const plan = site.pricing.plans.find((p) => p.id === id)
     if (!plan || !plan.yearlyPaise) return []
-    const pct = id === 'plus' ? o.plusPct : o.proPct
-    const now = offerPricePaise(plan.yearlyPaise, pct)
+    const now = offerPricePaise(plan.yearlyPaise, o.plusPct)
     return [
       {
         id,

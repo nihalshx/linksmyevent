@@ -14,20 +14,12 @@ import {
   type Quote,
 } from '../lib/billing'
 import { dayWords, pay } from '../lib/pay'
-import {
-  busyWords,
-  cardAction,
-  cardsShown,
-  creditLine,
-  freeDaysUsed,
-  priceNotReady,
-  receiptAmount,
-} from '../lib/plan-card'
+import { cardAction, freeDaysUsed, receiptAmount } from '../lib/plan-card'
 import { useCurrentEventId, useEvent } from '../lib/queries'
 
 /**
  * Plan and billing (board PlanBilling; plan 2026-12-03-payments, Tasks 5 and 6). The couple sees their plan,
- * picks Plus or Pro, pays in Razorpay's own window and finds their receipts. Every price comes from the
+ * picks Plus, pays in Razorpay's own window and finds their receipts. Every price comes from the
  * server. The screen is only there while payments are on; a helper sees the plan and no buttons.
  */
 const PLANS: { id: PaidPlan; name: string; who: string; items: string[] }[] = [
@@ -43,23 +35,11 @@ const PLANS: { id: PaidPlan; name: string; who: string; items: string[] }[] = [
       'No badge, 1 helper',
     ],
   },
-  {
-    id: 'pro',
-    name: 'Pro',
-    who: 'For big families and many events',
-    items: [
-      '10 live pages',
-      'Photo album after the day, for every function',
-      'Guests find their own photos by face',
-      'Everything in Plus',
-      '5 helpers',
-    ],
-  },
 ]
-const NAME = { free: 'Free', plus: 'Plus', pro: 'Pro' } as const
+const NAME = { free: 'Free', plus: 'Plus' } as const
 const backOn = (day: string) => `Auto-renew is on again. Your next payment is on ${dayWords(day)}.`
 
-const isPlan = (v: string | null): v is PaidPlan => v === 'plus' || v === 'pro'
+const isPlan = (v: string | null): v is PaidPlan => v === 'plus'
 
 export default function Plan() {
   const billing = useBilling()
@@ -86,11 +66,9 @@ export default function Plan() {
   const shown: Period = monthly ? period : 'yearly'
   // A code is for yearly plans only.
   const usedCode = shown === 'yearly' ? code : ''
-  // Admin can close Pro: then only Plus is offered (an account on Pro still sees its plan).
-  const cards = data ? cardsShown(data) : []
-  const plans = PLANS.filter((p) => cards.includes(p.id))
+  const plans = PLANS
   const quotes = useQuery({
-    queryKey: ['billing-quote', workspace ?? 'own', shown, usedCode, data?.plan, data?.endsOn, cards.join()],
+    queryKey: ['billing-quote', workspace ?? 'own', shown, usedCode, data?.plan, data?.endsOn],
     queryFn: () =>
       Promise.all(
         plans.map((p) =>
@@ -136,7 +114,7 @@ export default function Plan() {
     }
   }, [slow, planNow, receiptsNow, renewsNow, qc])
 
-  // Came from "Choose Pro" on the website or a lock in the account: bring that plan into view.
+  // Came from "Choose Plus" on the website or a lock in the account: bring that plan into view.
   useEffect(() => {
     if (data?.on && isPlan(picked)) pickedCard.current?.scrollIntoView({ block: 'center' })
   }, [data?.on, picked])
@@ -310,8 +288,7 @@ export default function Plan() {
               const list = data.prices[p.id][shown]
               const payPaise = quote?.payPaise ?? (shown === 'yearly' ? data.prices[p.id].yearlyNow : list)
               const mine = data.plan === p.id
-              const action = cardAction(data, p.id, shown, quote?.creditPaise ?? 0, new Date())
-              const credit = quote ? creditLine(quote) : null
+              const action = cardAction(data, p.id, shown, new Date())
               return (
                 <article
                   key={p.id}
@@ -325,45 +302,26 @@ export default function Plan() {
                   </div>
                   <p className="plan-price">
                     {payPaise < list && <s>{rupees(list)}</s>}
-                    {payPaise === 0 ? (
-                      <strong>Nothing to pay</strong>
-                    ) : (
-                      <>
-                        <strong>{rupees(payPaise)}</strong>
-                        <span className="muted">{shown === 'yearly' ? 'for one year' : 'every month'}</span>
-                      </>
-                    )}
+                    <strong>{rupees(payPaise)}</strong>
+                    <span className="muted">{shown === 'yearly' ? 'for one year' : 'every month'}</span>
                   </p>
-                  {credit && <p className="small plan-credit">{credit}</p>}
                   <ul className="plan-items">
                     {p.items.map((it) => (
                       <li key={it}>{it}</li>
                     ))}
                   </ul>
-                  {(action.kind === 'pay' || action.kind === 'yearly') && action.note && (
-                    <p className="small plan-note">{action.note}</p>
-                  )}
+                  {action.kind === 'pay' && action.note && <p className="small plan-note">{action.note}</p>}
                   {action.kind === 'pay' ? (
                     <button
                       type="button"
-                      className={`btn ${p.id === 'pro' ? 'btn-dark' : 'btn-primary'} btn-lg btn-block`}
-                      disabled={busy !== null || priceNotReady(data, p.id, shown, Boolean(quote))}
+                      className="btn btn-primary btn-lg btn-block"
+                      disabled={busy !== null}
                       onClick={() => void choose(p.id)}
                     >
-                      {busy === p.id ? busyWords(p.id, payPaise) : action.label}
+                      {busy === p.id ? 'Opening the payment window…' : action.label}
                     </button>
-                  ) : action.kind === 'yearly' ? (
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-lg btn-block"
-                      onClick={() => setPeriod('yearly')}
-                    >
-                      Show yearly
-                    </button>
-                  ) : action.kind === 'mine' ? (
-                    <p className="plan-mine">Your plan</p>
                   ) : (
-                    <p className="plan-mine">Included in your Pro plan</p>
+                    <p className="plan-mine">Your plan</p>
                   )}
                 </article>
               )

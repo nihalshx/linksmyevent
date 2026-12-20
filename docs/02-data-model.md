@@ -130,8 +130,8 @@ When a couple saves `mapsUrl`, the API:
 ### Billing (phase 2)
 | Table | Columns |
 | --- | --- |
-| `plans` | id (`free`/`plus`/`pro`; Business dropped by the owner, 30 Nov 2026), name, limits (Free takes 50 replies, `FREE_REPLY_LIMIT` in `packages/content/src/limits.ts`; JSON: maxLiveEvents, maxFunctions, maxRsvps, storageMb, coEditors, premiumTemplates, customDomain, badge, password, languages) |
-| `billing_subscriptions` (built 4 Dec 2026, migration `0024_payments`) | One row per account: id, workspaceId (unique; deleted with the workspace), plan (`plus`/`pro`), period, status, razorpaySubscriptionId (monthly auto-renew only), currentPeriodEnd, cancelAtEnd, graceUntil (7 days after a failed monthly payment), reminded (0/14/3), albumDeleteAt and albumWarned (a Pro album after the plan ended: kept 90 days) |
+| `plans` | id (`free`/`plus`; Business dropped by the owner, 30 Nov 2026; Pro dropped 20 Dec 2026), name, limits (Free takes 50 replies, `FREE_REPLY_LIMIT` in `packages/content/src/limits.ts`; JSON: maxLiveEvents, maxFunctions, maxRsvps, storageMb, coEditors, premiumTemplates, customDomain, badge, password, languages) |
+| `billing_subscriptions` (built 4 Dec 2026, migration `0024_payments`) | One row per account: id, workspaceId (unique; deleted with the workspace), plan (`plus`), period, status, razorpaySubscriptionId (monthly auto-renew only), currentPeriodEnd, cancelAtEnd, graceUntil (7 days after a failed monthly payment), reminded (0/14/3) |
 | `billing_payments` | One row per payment, from the moment the couple taps Pay: id, workspaceId and userId (both cleared, not the row, when the account is deleted: receipts are kept 8 years), kind (`plan`/`build`), plan, period, buildRequestId, amountPaise (worked out on the server), listPaise, couponId, offerId, creditPaise, status (`created`/`paid`/`refunded`/`failed`), razorpayOrderId, razorpaySubscriptionId, razorpayPaymentId, razorpayRefundId, invoiceNumber (unique, numbered within the financial year), invoice (JSON copy made at payment time: number, date, buyer name and email, line, amount, seller), paidAt, createdAt. **Never** a card number, UPI id, bank name or any part of a Razorpay body. No GST column: the owner is not registered (3 Dec 2026), so it is a plain receipt. A `created` row that has a razorpayPaymentId is what admin shows as "Needs a look". |
 | `coupons` | id, code (capital letters, unique), pct or offPaise, plans (JSON: which yearly plans and/or Built for you), startsAt, endsAt, maxUses, used, endedAt, createdBy, createdAt |
 | `coupon_uses` | couponId, workspaceId, paymentId (one account uses a code once) |
@@ -149,7 +149,7 @@ Also for billing: `workspaces.plan_id` and `paid_until` (what every limit reads,
 | `feature_flags` (phase 2) | key, enabled, rules (JSON) |
 | `site_versions` (built 30 Nov 2026) | id (`ssv_`), number (unique), status (`draft`/`published`/`old`), data (JSON: `SiteSettings` from `packages/content/src/site-settings.ts`: brand colour, home sections [{id, shown, words, photos, video, stickers}], reviews, real couples, questions, SEO per page), created_by, created_at, published_at. One draft and one published at a time; "go back" publishes a copy on top. |
 | `site_media` (built 30 Nov 2026) | id (`med_`), kind (`photo`/`video`/`sticker`), name, r2_key, bytes, width, height, seconds, created_by, created_at |
-| `offers` (built 30 Nov 2026) | id (`ofr_`), data (JSON: `Offer`: name, bar line, pop-up title/words/picture, % off Plus and Pro, starts/ends in UTC, ended early, where it shows), created_by, updated_at |
+| `offers` (built 30 Nov 2026) | id (`ofr_`), data (JSON: `Offer`: name, bar line, pop-up title/words/picture, % off Plus, starts/ends in UTC, ended early, where it shows), created_by, updated_at |
 
 | `articles` (built 2 Dec 2026) | id (`art_`), slug (unique), title, topic, excerpt, body (Markdown subset), coverMediaId, seoTitle, seoDescription, status (`draft`/`published`), publishedAt, createdBy (staff), createdAt, updatedAt. Published ones are copied to KV `blog:index` and `blog:post:<slug>`. |
 | `support_messages` (built 2 Dec 2026) | id (`sup_`), name, email, userId (account form), eventId (the page, only if they can open it), topic (`help`/`feedback`/`report`/`other`), message, status (`open`/`waiting`/`done`), source (`website`/`account`), ipHash (website form; never the IP), createdAt, updatedAt. Never logged. |
@@ -226,46 +226,11 @@ minutes); the rows hold the request id, the method and the route, never the coup
 reply, the save-the-date, the thank-you page and the music. A photo's files stay while the live page shows it. Not yet in "Your
 data": the request's own details (the page they made is).
 
-### The Pro album and face search (built 3 Dec 2026)
+### The Pro album and face search (removed 20 Dec 2026)
 
-The content gains `photoAlbum: { on, faces, cover? }` (`packages/content/src/photo-album.ts`): `on` makes the page
-link open the album, `faces` turns face search on, `cover` is an `aph_` id. It is saved through
-`PUT /v1/events/:id/settings`, one switch at a time (only the switches sent change). Guests may download when `album.allowDownload` is on. Only Pro (or
-`beta_unlimited`) may use any album route (`albumAllowed`); the album can be published from the day after the
-main day (`albumCanPublish`).
-
-| Table | Columns |
-| --- | --- |
-| `album_photos` | id (`aph_`), eventId (deleted with the page), functionId (nullable; a function that is gone shows under "More photos"), r2Key, width, height (of the 1600 px copy), bytes (all three files), fullBytes, fullMime, uploadedBy (user, nullable), facesAt (when its faces were looked for; null until then and after face search is turned off), createdAt |
-| `album_faces` | id (`fce_`), eventId (deleted with the page), centre (JSON: 128 numbers, the average of the faces in the group), n (how many faces made it), hidden (the couple hid this person from guests), r2Key (a small picture of the face), createdAt |
-| `album_face_photos` | faceId, photoId (primary key together; deleted with either) |
-
-Limits (`packages/content/src/limits.ts`): 10 GB and 5,000 photos per page, 30 MB per file; a ZIP file holds at
-most 300 photos or 1 GB. Location (GPS) is removed from a full-size JPEG or WebP before it is stored.
-
-**Faces are personal data.** The face numbers are worked out in the couple's browser (`@vladmandic/face-api`,
-MIT, loaded in the account only when face search is on; nothing is sent to an outside service). The API keeps
-them in `album_faces.centre` and never returns them: the couple and guests get ids, counts and photo lists only.
-They are never logged, never in Sentry, never in "Your data" or a ZIP. A person shows to guests only when they are
-in 2 or more photos and not hidden. Turning face search off deletes both tables' rows for the page and the face
-pictures in R2 at once. Deleting a photo removes its links and any group left empty.
-
-`exports` gains the kind `album` ("Download the whole album"): files at `exports/<userId>/<id>-<n>.zip`, one queue
-run per file, one email after the last, kept 7 days. The list of photos is fixed with the first file
-(`…/<id>-plan.json`, removed after the last), so changes to the album meanwhile move nothing; files of a download
-that stopped half way are removed by the nightly job. "Download everything" (Your data) does not include the album;
-its README says so.
-
-Routes (all under `/v1/events/:id/album`, editors of the page only): `GET` (sections, counts, bytes),
-`POST photos` (multipart: `600`, `1600`, `full`), `POST photos/delete` (`{ ids }`, at most 100),
-`GET`/`POST download`, `POST photos/:photoId/faces` (multipart: `faces` JSON and `face0…` pictures),
-`GET faces`, `GET faces/:id.webp`, `PUT faces/:faceId` (`{ hidden }`), `POST faces/tidy`.
-
-Internal routes, answered only to the page server over its service binding (host `api.internal`):
-`GET /v1/internal/album/:eventId` (what guests see: cover, sections, photo ids and sizes, faces as ids, counts and
-photo lists) and `GET /v1/internal/album/:eventId/zip?section=&part=` (a function's ZIP, streamed). The page
-server serves `/_al/:eventId/data.json`, `/p/:photoId/<600.webp|1600.webp|full>`, `/f/<fce>.webp` and `/zip`,
-each behind the page password, and `full` and `zip` only when downloads are allowed.
+The owner dropped the Pro plan, so its photo album and face search are gone: the content has no `photoAlbum`
+(a page saved with it still reads; the switches are dropped), and migration `0027_no_pro` drops `album_photos`,
+`album_faces` and `album_face_photos`. No face numbers or face pictures are kept anywhere.
 
 ## Plan limits
 
@@ -273,19 +238,18 @@ One table, `PLAN_LIMITS` in `packages/content/src/limits.ts`. The API reads it o
 in `workers/api/src/entitlements.ts` (built 3 Dec 2026). A plan or an account we do not know is Free. A page's
 view carries `limits` (functions, password page) so the account can show a lock; the server still checks.
 
-| Limit | Free | Plus | Pro |
-| --- | --- | --- | --- |
-| Live events | 1 | 1 | 10 |
-| Functions per event | 2 | unlimited | unlimited |
-| RSVP replies per event | 50 | unlimited | unlimited |
-| Open to guests | 14 days from first going live | always | always |
-| Photos on the page | as many as the design has room for | the same | the same (the Pro album adds 10 GB and 5,000 photos) |
-| Premium templates | no | yes | yes |
-| Custom domain | no | yes | yes |
-| Badge | shown | hidden | hidden |
-| Password page | no | yes | yes |
-| Co-editors | 0 | 1 | 5 |
-| Photo album after the wedding | no | no | yes |
+| Limit | Free | Plus |
+| --- | --- | --- |
+| Live events | 1 | 1 |
+| Functions per event | 2 | unlimited |
+| RSVP replies per event | 50 | unlimited |
+| Open to guests | 14 days from first going live | always |
+| Photos on the page | as many as the design has room for | the same |
+| Premium templates | no | yes |
+| Custom domain | no | yes |
+| Badge | shown | hidden |
+| Password page | no | yes |
+| Co-editors | 0 | 1 |
 
 Functions are counted when a page goes live or is published again (a draft may hold more). A password set
 earlier keeps working and can always be removed. Music is on every plan.

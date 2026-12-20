@@ -277,18 +277,7 @@ describe('switches', () => {
       // Known in code, no row in the table yet: off.
       expect.objectContaining({ key: 'studio_animations', enabled: false }),
       expect.objectContaining({ key: 'payments_on', label: 'Payments open', enabled: false }),
-      expect.objectContaining({ key: 'pro_closed', label: 'Pro plan closed', enabled: false }),
     ])
-  })
-
-  // The website reads this from KV: it shows Pro, or not, within a minute (owner, 14 Dec 2026).
-  it('closing Pro tells the website', async () => {
-    expect(await api.kv.get('site:plans')).toBeNull()
-    expect((await owner.put('/v1/admin/flags/pro_closed', { enabled: true })).status).toBe(200)
-    expect(JSON.parse((await api.kv.get('site:plans'))!)).toEqual({ proClosed: true })
-    expect((await owner.put('/v1/admin/flags/pro_closed', { enabled: false })).status).toBe(200)
-    expect(JSON.parse((await api.kv.get('site:plans'))!)).toEqual({ proClosed: false })
-    await api.d1.prepare("DELETE FROM feature_flags WHERE key = 'pro_closed'").run()
   })
 
   it('turns a switch off and on, and writes it down', async () => {
@@ -314,7 +303,6 @@ describe('switches', () => {
       ['beta_unlimited', false],
       ['studio_animations', true],
       ['payments_on', false],
-      ['pro_closed', false],
     ])
   })
 

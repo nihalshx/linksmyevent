@@ -8,7 +8,7 @@ import { OpsStatus } from '../components/OpsStatus'
 import { api } from '../lib/api'
 import { monthChange, wholeRupees } from '../lib/money'
 import { useOverview } from '../lib/queries'
-import { funnelSteps, planShares, storageWords, waitedWords } from '../lib/overview'
+import { funnelSteps, planShares, waitedWords } from '../lib/overview'
 import type { Me } from '../lib/types'
 import { firstName } from '../lib/words'
 
@@ -77,7 +77,7 @@ export default function Overview() {
   })
   if (isPending) return <Loading />
   if (error) return <ErrorState error={error} retry={refetch} />
-  const { stats, money, recentUsers, needs, plans, funnel, album } = data
+  const { stats, money, recentUsers, needs, plans, funnel } = data
   const first = firstName(me.user.name)
   const today = new Date().toLocaleDateString('en-IN', {
     weekday: 'long',
@@ -235,21 +235,15 @@ export default function Overview() {
             <strong>{n(shares.total)}</strong>
             <span className="muted">{shares.total === 1 ? 'account' : 'accounts'}</span>
           </p>
-          <div
-            className="plan-bar"
-            role="img"
-            aria-label={`${plans.free} on Free, ${plans.plus} on Plus, ${plans.pro} on Pro`}
-          >
+          <div className="plan-bar" role="img" aria-label={`${plans.free} on Free, ${plans.plus} on Plus`}>
             {plans.free > 0 && <span className="plan-free" style={{ flexGrow: plans.free }} />}
             {plans.plus > 0 && <span className="plan-plus" style={{ flexGrow: plans.plus }} />}
-            {plans.pro > 0 && <span className="plan-pro" style={{ flexGrow: plans.pro }} />}
           </div>
           <ul className="plan-rows">
             {(
               [
                 ['free', 'Free', plans.free, shares.free],
                 ['plus', 'Plus', plans.plus, shares.plus],
-                ['pro', 'Pro', plans.pro, shares.pro],
               ] as const
             ).map(([id, name, count, pct]) => (
               <li key={id}>
@@ -277,56 +271,25 @@ export default function Overview() {
         </section>
       </div>
 
-      <div className="split split-wide">
-        <section className="panel pad-b" aria-labelledby="funnel">
-          <div className="panel-head">
-            <h2 id="funnel">From joining to paying</h2>
-          </div>
-          <p className="muted small">People who joined in the last 30 days</p>
-          <ol className="funnel">
-            {steps.map((st) => (
-              <li key={st.label}>
-                <span className="funnel-name">{st.label}</span>
-                <span className="funnel-track">
-                  <span className="funnel-fill" style={{ width: `${st.pct}%` }}>
-                    {n(st.n)}
-                  </span>
+      <section className="panel pad-b" aria-labelledby="funnel">
+        <div className="panel-head">
+          <h2 id="funnel">From joining to paying</h2>
+        </div>
+        <p className="muted small">People who joined in the last 30 days</p>
+        <ol className="funnel">
+          {steps.map((st) => (
+            <li key={st.label}>
+              <span className="funnel-name">{st.label}</span>
+              <span className="funnel-track">
+                <span className="funnel-fill" style={{ width: `${st.pct}%` }}>
+                  {n(st.n)}
                 </span>
-                <span className="muted small">{st.note}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
-        <section className="panel pad-b" aria-labelledby="pro-cost">
-          <div className="panel-head">
-            <h2 id="pro-cost">What Pro stores</h2>
-            <Pill tone={data.proClosed ? 'warn' : 'live'}>
-              {data.proClosed ? 'Pro is closed' : 'Pro is on sale'}
-            </Pill>
-          </div>
-          <p className="muted small">The photo album is our biggest bill. Watch it here.</p>
-          <dl className="ov-nums ov-nums-2">
-            <div>
-              <dt>Album photos stored</dt>
-              <dd>{storageWords(album.bytes)}</dd>
-            </div>
-            <div>
-              <dt>Photos</dt>
-              <dd>{n(album.photos)}</dd>
-            </div>
-          </dl>
-          <p className="small">
-            {data.proClosed
-              ? 'Couples cannot buy Pro now. Those already on Pro keep it until their plan ends.'
-              : 'Couples can buy Pro. If the bill grows too fast, close Pro for new buyers.'}{' '}
-            {me.can['staff.manage'] && (
-              <Link to="/team" className="link-btn">
-                Open the switch “Pro plan closed”
-              </Link>
-            )}
-          </p>
-        </section>
-      </div>
+              </span>
+              <span className="muted small">{st.note}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       <div className="split split-wide">
         {money && (

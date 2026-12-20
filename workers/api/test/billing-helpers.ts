@@ -21,7 +21,6 @@ export async function openPayments(api: Api, { betaUnlimited = false } = {}) {
     RAZORPAY_KEY_SECRET: KEY_SECRET,
     RAZORPAY_WEBHOOK_SECRET: WEBHOOK_SECRET,
     RAZORPAY_PLAN_PLUS_MONTHLY: 'plan_plusmonthly01',
-    RAZORPAY_PLAN_PRO_MONTHLY: 'plan_promonthly001',
     BILLING_SELLER: JSON.stringify({ name: 'Linksmyevent', address: 'Kochi, Kerala, India' }),
   })
   await setFlag(api, 'payments_on', true)
@@ -220,8 +219,7 @@ export const subscriptionRow = async (api: Api, workspaceId: string) =>
   await api.d1
     .prepare(
       `SELECT plan, period, status, current_period_end AS currentPeriodEnd, cancel_at_end AS cancelAtEnd,
-              grace_until AS graceUntil, reminded, razorpay_subscription_id AS razorpaySubscriptionId,
-              album_delete_at AS albumDeleteAt, album_warned AS albumWarned
+              grace_until AS graceUntil, reminded, razorpay_subscription_id AS razorpaySubscriptionId
        FROM billing_subscriptions WHERE workspace_id = ?`,
     )
     .bind(workspaceId)
@@ -234,8 +232,6 @@ export const subscriptionRow = async (api: Api, workspaceId: string) =>
       graceUntil: string | null
       reminded: number
       razorpaySubscriptionId: string | null
-      albumDeleteAt: string | null
-      albumWarned: number
     }>()
 
 export const paymentRows = async (api: Api) =>

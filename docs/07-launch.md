@@ -348,7 +348,7 @@ every line of the plan's Task 10 has passed on staging and the owner says go.
    Staging takes only test keys and production only live keys: the API refuses the wrong kind, and
    `scripts/preflight.mjs` stops a deploy that has it wrong.
 4. **No monthly plans.** Plans are sold by the year only (owner, 14 Dec 2026). Leave
-   `RAZORPAY_PLAN_PLUS_MONTHLY` and `RAZORPAY_PLAN_PRO_MONTHLY` empty in `workers/api/wrangler.toml`: nothing
+   `RAZORPAY_PLAN_PLUS_MONTHLY` empty in `workers/api/wrangler.toml`: nothing
    to make at Razorpay. `pnpm preflight` warns if one is set.
 5. **The seller on the receipt:** `BILLING_SELLER` in `workers/api/wrangler.toml` (JSON with `name` and
    `address`). Done (owner, 5 Dec 2026): the name is "LINKSMYEVENT" and no address is shown.

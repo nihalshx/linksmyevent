@@ -63,14 +63,10 @@ export interface Waiting {
 /** The first screen's new parts (the new look, 15 Dec 2026; `overviewExtras` in packages/db). */
 export interface OverviewExtras {
   needs: { reports: Waiting; support: Waiting; builds: Waiting; feedback: Waiting }
-  plans: { free: number; plus: number; pro: number; freePausing: number; endingSoon: number }
+  plans: { free: number; plus: number; freePausing: number; endingSoon: number }
   funnel: { joined: number; madePage: number; wentLive: number; paid: number }
-  /** What the Pro album stores for everyone: our biggest bill. */
-  album: { photos: number; bytes: number }
   /** Pages by where they stand. */
   pages: Record<EventStatus, number>
-  /** The switch "Pro plan closed" (Team and switches). */
-  proClosed: boolean
 }
 
 /** Money on the first screen: what was paid and not refunded. Only for roles that see payments. */
@@ -83,7 +79,6 @@ export interface Money {
   sales: number
   salesToday: number
   plus: number
-  pro: number
   /** The last 30 India days, oldest first. */
   days: { day: string; paise: number }[]
 }
@@ -139,7 +134,7 @@ export interface UserRow {
   suspendedAt: string | null
   staffRole: Role | null
   /** The plan of the person's own account. */
-  plan: 'free' | 'plus' | 'pro'
+  plan: 'free' | 'plus'
   events: number
 }
 

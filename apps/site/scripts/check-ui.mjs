@@ -302,8 +302,8 @@ check('pricing-page', async () => {
   if ((await page.locator('h1').count()) !== 1) fail('pricing-page', 'needs exactly one <h1>')
   if ((await page.locator('table').count()) !== 1) fail('pricing-page', 'needs one comparison table')
   const cols = await page.locator('table thead th').count()
-  // A label column and the three plans: Free, Plus, Pro (no Business plan, owner 30 Nov 2026).
-  if (cols !== 4) fail('pricing-page', `table should have a label column and 3 plans, has ${cols} headers`)
+  // A label column and the two plans: Free and Plus (no Pro plan, owner 20 Dec 2026).
+  if (cols !== 3) fail('pricing-page', `table should have a label column and 2 plans, has ${cols} headers`)
   await page.close()
 })
 
@@ -878,12 +878,11 @@ const hoursFromNow = (h) => new Date(Date.now() + h * 3_600_000).toISOString()
 const testOffer = (over = {}) => ({
   id: 'ofr_checkui',
   name: 'Check offer',
-  barLine: '30% off Plus and Pro for a year',
-  popupTitle: '30% off Plus and Pro, for a whole year',
+  barLine: '30% off Plus for a year',
+  popupTitle: '30% off Plus, for a whole year',
   popupWords: 'Every design, every function and unlimited replies.',
   popupMediaId: null,
   plusPct: 30,
-  proPct: 30,
   startsAt: hoursFromNow(-1),
   endsAt: hoursFromNow(86),
   endedAt: null,
@@ -986,7 +985,7 @@ check('offer-popup', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
     const page = await ctx.newPage()
     await page.goto(BASE + '/', { waitUntil: 'load' })
-    const dialog = page.getByRole('dialog', { name: '30% off Plus and Pro, for a whole year' })
+    const dialog = page.getByRole('dialog', { name: '30% off Plus, for a whole year' })
     await dialog.waitFor({ timeout: 5000 }).catch(() => fail('offer-popup', 'no pop-up on the first visit'))
     if (!(await dialog.getByText('₹279').isVisible())) fail('offer-popup', 'no Plus offer price ₹279')
     await dialog.getByRole('button', { name: 'Not now' }).click()
@@ -1259,8 +1258,7 @@ check('reduced-motion-still', async () => {
 
 check('narrow-long-words', async () => {
   const headline = 'Celebrate every single moment with one lovely page for all'
-  const line =
-    'A long offer line that goes on: 30% off Plus and Pro for a whole year, only this wedding season'
+  const line = 'A long offer line that goes on: 30% off Plus for a whole year, only this wedding season'
   seedPublished({
     home: {
       sections: [{ id: 'hero', shown: true, words: { headline }, photos: [], video: null, stickers: [] }],

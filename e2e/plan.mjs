@@ -86,14 +86,16 @@ try {
   await owner.getByRole('heading', { name: 'Plan and billing', level: 1 }).waitFor()
   await owner.getByText('Free. One live page, 2 functions and 50 replies.').waitFor()
   await owner.getByRole('button', { name: 'Choose Plus' }).waitFor()
-  await owner.getByRole('button', { name: 'Choose Pro' }).waitFor()
+  // No Pro plan (owner, 20 Dec 2026): Plus is the one plan to choose.
+  if (await owner.getByText('Pro', { exact: true }).count()) fail('Plan and billing still shows Pro')
+  if ((await owner.locator('.plan-card').count()) !== 1) fail('Plan and billing should show one plan card')
   await fits(owner, 'Plan and billing at 390 px')
   for (const button of await owner.getByRole('button').all()) {
     const box = await button.boundingBox()
     if (box && box.height < 44) fail(`a button is ${box.height}px tall: ${await button.innerText()}`)
   }
   await shot(owner, 'plan-free')
-  step('payments on: Plan and billing shows Free and both plans')
+  step('payments on: Plan and billing shows Free and the Plus card')
 
   // ---- 1b. with the Free limits on, the card counts the 14 days (new look, 17 Dec 2026) ----
   // The 14 days start when a page goes live with the limits on; this page went live before, so start them now.
@@ -129,7 +131,7 @@ try {
   await owner.getByText('You’re on Plus. Thank you.').waitFor()
   await owner.getByText(/^Ends on \d{1,2} \w+ \d{4}\.$/).waitFor()
   await owner.locator('[data-plan="plus"]').getByText('Your plan', { exact: true }).waitFor()
-  await owner.getByRole('button', { name: 'Go up to Pro' }).waitFor()
+  if (await owner.getByRole('button', { name: /Pro/ }).count()) fail('a Plus account is offered Pro')
   await shot(owner, 'plan-plus')
   step('paid: the screen says Plus, with its end date')
 
@@ -193,9 +195,7 @@ try {
       fail('"Stop auto-renew" is still there after stopping')
     step('monthly: paid, renews, and auto-renew stops')
   } else {
-    step(
-      'monthly skipped: set RAZORPAY_PLAN_PLUS_MONTHLY and RAZORPAY_PLAN_PRO_MONTHLY in workers/api/.dev.vars',
-    )
+    step('monthly skipped: set RAZORPAY_PLAN_PLUS_MONTHLY in workers/api/.dev.vars')
   }
 
   if (!process.exitCode) console.log('plan e2e passed')

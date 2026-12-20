@@ -1,5 +1,8 @@
 # Plan limits in one place Implementation Plan
 
+> **Note, 20 Dec 2026:** the owner removed the Pro plan, the photo album after the day and face search. What this
+> document says about them is history; see `docs/status.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Free, Plus and Pro each have one list of limits, and every limit is checked on the server through it (build roadmap Part 9, step 1).

@@ -38,16 +38,11 @@ try {
   await staff.getByRole('heading', { name: 'Needs you today' }).waitFor()
   for (const group of ['Needs you', 'Couples', 'Money', 'Website', 'Team'])
     if (!(await staff.getByRole('group', { name: group }).count())) fail(`the menu has no group "${group}"`)
-  for (const part of [
-    'Plans right now',
-    'From joining to paying',
-    'What Pro stores',
-    'Is everything working?',
-  ])
+  for (const part of ['Plans right now', 'From joining to paying', 'Is everything working?'])
     await staff.getByRole('heading', { name: part }).waitFor()
   await noSideScroll(staff, 'overview')
   await shot(staff, 'admin-look-overview')
-  step('Overview: groups in the menu, what needs you, plans, joining to paying, Pro')
+  step('Overview: groups in the menu, what needs you, plans, joining to paying')
 
   // The search on top goes to the right screen.
   const find = staff.getByRole('search').getByRole('searchbox')
@@ -58,7 +53,10 @@ try {
   await staff.getByRole('cell', { name: 'Free' }).first().waitFor()
   await noSideScroll(staff, 'people')
   await shot(staff, 'admin-look-people')
-  await staff.getByRole('button', { name: /^Pro/ }).click()
+  // No Pro plan (owner, 20 Dec 2026): the filter has Free and Plus only.
+  if (await staff.getByRole('button', { name: /^Pro/ }).count()) fail('People still filters by Pro')
+  if (await staff.getByText('Pro', { exact: true }).count()) fail('admin still says Pro')
+  await staff.getByRole('button', { name: /^Plus/ }).click()
   await staff.getByText('Nobody matches').waitFor()
   await find.fill('LME/2026/0001')
   await find.press('Enter')

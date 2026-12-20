@@ -10,7 +10,7 @@ export type Job = 'domains' | 'summary' | 'billing' | 'backup'
 const DAILY: { job: Job; hour: number; minute: number }[] = [
   // 8 pm in India: the summary of replies, and Free's 14 days.
   { job: 'summary', hour: 14, minute: 30 },
-  // 8:30 pm in India: plans that end soon or have ended, payments we were never told about, old albums.
+  // 8:30 pm in India: plans that end soon or have ended, payments we were never told about.
   { job: 'billing', hour: 15, minute: 0 },
   // 1:50 am in India: the database backup and the clean-up of old downloads.
   { job: 'backup', hour: 20, minute: 20 },

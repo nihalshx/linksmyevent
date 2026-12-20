@@ -12,7 +12,6 @@ export * from './wish-queries'
 export * from './reply-queries'
 export * from './version-queries'
 export * from './build-queries'
-export * from './album-queries'
 export * from './staff-queries'
 export * from './billing-queries'
 export { schema }

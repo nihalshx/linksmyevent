@@ -14,13 +14,11 @@ interface Props {
   apiOrigin?: string
   /** Opens by itself on a first visit. Off when admin picked another pop-up; the offer bar still opens it. */
   auto?: boolean
-  /** Admin has closed Pro: the pop-up offers Plus only. */
-  proClosed?: boolean
 }
-const { offer, apiOrigin, auto = offer.show.popup, proClosed = false } = Astro.props
+const { offer, apiOrigin, auto = offer.show.popup } = Astro.props
 const end = offerEndIso(offer)
 const left = countdown(end, new Date())
-const tiles = offerTiles(offer, proClosed)
+const tiles = offerTiles(offer)
 const picture =
   offer.popupMediaId && apiOrigin ? siteMediaUrl(apiOrigin, offer.popupMediaId, '800.webp') : null
 const two = (n: number) => String(n).padStart(2, '0')

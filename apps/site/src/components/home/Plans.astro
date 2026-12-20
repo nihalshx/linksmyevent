@@ -2,7 +2,6 @@
 import { countdown, offerPricePaise, type Offer } from '@linksmyevent/content'
 import { site } from '../../content/site'
 import { offerEndIso, offerEndLine, offerUntil } from '../../lib/offer'
-import { plansShown } from '../../lib/plans'
 import { formatPrice } from '../../lib/prices'
 
 interface Props {
@@ -10,11 +9,9 @@ interface Props {
   heading?: 'h1' | 'h2'
   /** The live offer: its strip and the yearly offer prices show when its "plans" switch is on. */
   offer?: Offer | null
-  /** Admin has closed Pro (owner, 14 Dec 2026): Free and Plus only. */
-  proClosed?: boolean
 }
-const { heading = 'h2', offer = null, proClosed = false } = Astro.props
-const plans = plansShown(proClosed)
+const { heading = 'h2', offer = null } = Astro.props
+const plans = site.pricing.plans
 const on = offer?.show.plans ? offer : null
 const left = on ? countdown(offerEndIso(on), new Date()) : null
 const two = (n: number) => String(n).padStart(2, '0')
@@ -24,7 +21,7 @@ const units = [
   ['minutes', 'min'],
   ['seconds', 'sec'],
 ] as const
-const pct = (id: string) => (!on ? 0 : id === 'plus' ? on.plusPct : id === 'pro' ? on.proPct : 0)
+const pct = (id: string) => (on && id === 'plus' ? on.plusPct : 0)
 const Heading = heading
 // Plan names sit one level below the section heading (h2 on the pricing page, h3 on the home page).
 const PlanHeading = heading === 'h1' ? 'h2' : 'h3'
@@ -293,10 +290,6 @@ const signup = (id: string) =>
     background: var(--primary);
     color: var(--white);
     box-shadow: var(--shadow-cta);
-  }
-  .cta-pro {
-    background: var(--ink);
-    color: var(--white);
   }
   ul {
     margin-top: 22px;

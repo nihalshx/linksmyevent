@@ -1,9 +1,7 @@
 import {
   DAY_PATTERN,
   isNewDesign,
-  proClosedFrom,
   resolveSiteSettings,
-  SITE_PLANS_KEY,
   todayInIndia,
   type Offer,
   type SiteMediaInfo,
@@ -31,8 +29,6 @@ export async function loadSettings(
   media: SiteMediaMap
   designs: DesignMeta
   preview: boolean
-  /** Admin has closed Pro (owner, 14 Dec 2026): the website shows Free and Plus only. */
-  proClosed: boolean
 }> {
   const token = url.searchParams.get('preview')
   const preview = Boolean(token && /^[A-Za-z0-9]{1,64}$/.test(token))
@@ -43,7 +39,6 @@ export async function loadSettings(
       media: {},
       designs: {},
       preview,
-      proClosed: false,
     }
   const read = async <T>(key: string, cache: boolean): Promise<T | null> => {
     try {
@@ -52,13 +47,12 @@ export async function loadSettings(
       return null
     }
   }
-  const [stored, offers, designMeta, plans] = await Promise.all([
+  const [stored, offers, designMeta] = await Promise.all([
     preview
       ? read<unknown>(`site:preview:${token}`, false)
       : read<{ settings: unknown }>('site:published', true),
     read<Offer[]>('site:offers', !preview),
     read<unknown>('site:designs', true),
-    read<unknown>(SITE_PLANS_KEY, true),
   ])
   // Published: { version, settings, media }. Preview: { settings, media }, or the bare settings of older links.
   const box = (stored ?? {}) as { settings?: unknown; media?: unknown; home?: unknown }
@@ -69,7 +63,6 @@ export async function loadSettings(
     media: readMedia(box.media),
     designs: readDesigns(designMeta),
     preview,
-    proClosed: proClosedFrom(plans),
   }
 }
 

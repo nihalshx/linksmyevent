@@ -201,20 +201,17 @@ describe('before deploying', () => {
   })
 
   it('plans are sold by the year only: empty monthly ids are right, a set one warns (owner, 14 Dec 2026)', () => {
-    const staging = {
-      RAZORPAY_PLAN_PLUS_MONTHLY: 'plan_test_plus',
-      RAZORPAY_PLAN_PRO_MONTHLY: 'plan_test_pro',
-    }
-    const none = { RAZORPAY_PLAN_PLUS_MONTHLY: '', RAZORPAY_PLAN_PRO_MONTHLY: '' }
+    const staging = { RAZORPAY_PLAN_PLUS_MONTHLY: 'plan_test_plus' }
+    const none = { RAZORPAY_PLAN_PLUS_MONTHLY: '' }
     expect(razorpayPlanNotes('production', none, none)).toEqual({ problems: [], warnings: [] })
     expect(razorpayPlanNotes('staging', none, none)).toEqual({ problems: [], warnings: [] })
     // Production never reuses the staging (test) plans.
-    expect(razorpayPlanNotes('production', staging, staging).problems).toHaveLength(2)
-    const live = { RAZORPAY_PLAN_PLUS_MONTHLY: 'plan_live_plus', RAZORPAY_PLAN_PRO_MONTHLY: 'plan_live_pro' }
+    expect(razorpayPlanNotes('production', staging, staging).problems).toHaveLength(1)
+    const live = { RAZORPAY_PLAN_PLUS_MONTHLY: 'plan_live_plus' }
     const set = razorpayPlanNotes('production', live, none)
     expect(set.problems).toEqual([])
     expect(set.warnings).toEqual([expect.stringContaining('by the year only')])
-    const half = razorpayPlanNotes('staging', { ...none, RAZORPAY_PLAN_PRO_MONTHLY: 'plan_x' }, none)
-    expect(half.warnings).toEqual([expect.stringContaining('RAZORPAY_PLAN_PRO_MONTHLY')])
+    const test = razorpayPlanNotes('staging', staging, none)
+    expect(test.warnings).toEqual([expect.stringContaining('RAZORPAY_PLAN_PLUS_MONTHLY')])
   })
 })

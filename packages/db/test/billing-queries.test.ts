@@ -147,7 +147,7 @@ describe('the plan period', () => {
     expect(first.cancelAtEnd).toBe(false)
     await upsertSubscription(db, {
       workspaceId: wsA,
-      plan: 'pro',
+      plan: 'plus',
       period: 'monthly',
       status: 'past_due',
       currentPeriodEnd: '2027-02-04T10:00:00.000Z',
@@ -156,7 +156,7 @@ describe('the plan period', () => {
     })
     const second = (await getSubscriptionByRazorpayId(db, 'sub_1'))!
     expect(second.id).toBe(first.id)
-    expect(second).toMatchObject({ plan: 'pro', status: 'past_due', graceUntil: '2027-02-11T10:00:00.000Z' })
+    expect(second).toMatchObject({ plan: 'plus', status: 'past_due', graceUntil: '2027-02-11T10:00:00.000Z' })
     expect(await getSubscriptionByRazorpayId(db, 'sub_other')).toBeUndefined()
   })
 })

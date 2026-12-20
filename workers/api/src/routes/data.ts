@@ -1,5 +1,4 @@
 import {
-  exportFiles,
   countRecentExports,
   createDb,
   createExport,
@@ -29,12 +28,9 @@ export const PER_DAY = 3
 type Row = typeof schema.dataExports.$inferSelect
 export type ExportStatusView = 'preparing' | 'ready' | 'failed' | 'expired'
 
-/** An album is several large ZIP files, made one after another: it gets longer before it counts as stuck. */
-export const staleAfter = (kind: Row['kind']) => (kind === 'album' ? 6 * HOUR : STALE)
-
 export function exportView(row: Row, now: Date) {
   const status: ExportStatusView =
-    row.status === 'preparing' && now.getTime() - row.createdAt.getTime() > staleAfter(row.kind)
+    row.status === 'preparing' && now.getTime() - row.createdAt.getTime() > STALE
       ? 'failed'
       : row.status === 'ready' && (!row.r2Key || (row.expiresAt && row.expiresAt <= now))
         ? 'expired'
@@ -96,23 +92,12 @@ export function registerDataRoutes(
       !(row.eventId && (await getEventForUser(createDb(c.env.DB), row.eventId, row.userId, 'editor')))
     )
       return apiError(c, 404, 'not_found', 'We could not find that download.')
-    // An album is several ZIP files: ?part=2.
-    const part = Number(c.req.query('part') ?? 1)
-    const files = exportFiles({ ...row, r2Key: row.r2Key! })
-    if (!Number.isInteger(part) || part < 1 || part > files.length)
-      return apiError(c, 404, 'not_found', 'We could not find that download.')
-    const file = await c.env.MEDIA.get(files[part - 1]!)
+    const file = await c.env.MEDIA.get(row.r2Key!)
     if (!file) return apiError(c, 410, 'expired', 'This download has expired. Prepare a new one.')
     // A photos download is named after the page: anu-rahul-photos.zip.
     const page =
       row.kind !== 'everything' && row.eventId ? await exportPage(createDb(c.env.DB), row.eventId) : null
-    const name = !page
-      ? 'linksmyevent-data.zip'
-      : row.kind === 'photos'
-        ? `${page.slug}-photos.zip`
-        : files.length > 1
-          ? `${page.slug}-album-${part}-of-${files.length}.zip`
-          : `${page.slug}-album.zip`
+    const name = page ? `${page.slug}-photos.zip` : 'linksmyevent-data.zip'
     return new Response(file.body, {
       headers: {
         'Content-Type': 'application/zip',

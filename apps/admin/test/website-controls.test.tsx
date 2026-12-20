@@ -76,7 +76,6 @@ describe('Website → Line at the top of the website', () => {
     popupWords: '',
     popupMediaId: null,
     plusPct: 30,
-    proPct: 30,
     startsAt: '2020-01-01T00:00:00.000Z',
     endsAt: '2999-01-01T00:00:00.000Z',
     endedAt: null,

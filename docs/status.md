@@ -1,6 +1,16 @@
 # Where we are (read this after CLAUDE.md)
 
-Updated 14 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
+Updated 20 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
+
+**No Pro plan (owner, 20 Dec 2026). Do not bring it back.** The plans are Free and Plus (₹399 a year, 1 live
+page, 1 helper). Removed from the code, the database and every screen: the Pro plan and its price, the photo album
+after the day with face search (account screens, guests' album page, its API routes, ZIP downloads, the 90-day
+delete and its emails), going up from Plus to Pro with unused days taken off, the switch "Pro plan closed", "What
+Pro stores" on the admin overview, the Pro column on pricing, the Pro percentage of an offer and Pro on coupons.
+Migration `0027_no_pro` drops `album_photos`, `album_faces`, `album_face_photos` and the album columns, and turns
+anything that still says Pro into Plus (staging only had such rows). A page saved with album switches still reads:
+the switches are dropped. The page's own Photos section (`content.album`), "Download all photos" and the thank-you
+page are not part of this and stay. Older notes below that mention Pro or the photo album are history.
 
 **Seven home page sections removed for good (owner, 15 and 16 Dec 2026).** "Everything your guests need, on one
 page" (`includes`), the orange numbers section "What if no one had to call…" (`numbers`), the big sentence "Made

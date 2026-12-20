@@ -60,7 +60,7 @@ function Row({
   )
 }
 
-const PLAN_NAME = { free: 'Free', plus: 'Plus', pro: 'Pro' } as const
+const PLAN_NAME = { free: 'Free', plus: 'Plus' } as const
 
 export default function More() {
   const { many, current } = useManyPages()

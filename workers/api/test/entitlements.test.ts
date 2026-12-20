@@ -26,17 +26,18 @@ describe('limitsFor', () => {
   it('gives the limits of the account’s plan', async () => {
     await setPlan('plus', false)
     expect(await limitsFor(api.db, ws)).toEqual(PLAN_LIMITS.plus)
-    await setPlan('pro', false)
-    expect(await limitsFor(api.db, ws)).toEqual(PLAN_LIMITS.pro)
   })
 
   it('is Free for an account whose plan we do not know', async () => {
     await setPlan('business', false)
     expect(await limitsFor(api.db, ws)).toEqual(PLAN_LIMITS.free)
+    // Pro is gone (owner, Dec 2026): a row that still says it gets Free's limits.
+    await setPlan('pro', false)
+    expect(await limitsFor(api.db, ws)).toEqual(PLAN_LIMITS.free)
   })
 
   it('is Free for an account that does not exist', async () => {
-    await setPlan('pro', false)
+    await setPlan('plus', false)
     expect(await limitsFor(api.db, 'wsp_missing')).toEqual(PLAN_LIMITS.free)
   })
 
@@ -44,7 +45,7 @@ describe('limitsFor', () => {
     await setPlan('free', true)
     const limits = await limitsFor(api.db, ws)
     expect(limits.livePages).toBeNull()
-    expect(limits.album).toBe(true)
+    expect(limits.ownDomain).toBe(true)
     expect(limits.badge).toBe(true)
   })
 })

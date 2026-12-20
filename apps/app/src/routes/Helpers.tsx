@@ -10,7 +10,7 @@ import { PlansLink } from '../components/PlansLink'
 /**
  * Helpers (board Helpers; build roadmap Part 6): family or friends who help with the page, each with their
  * own sign-in. "Can change the page" (editor) or "Can see replies only" (viewer). Only the owner sees this
- * screen. Plus includes 1 helper, Pro 5; the server decides.
+ * screen. Plus includes 1 helper; the server decides.
  */
 type HelperRole = 'editor' | 'viewer'
 interface Member {

@@ -9,12 +9,11 @@ type Client = Awaited<ReturnType<typeof staffClient>>
 const hours = (n: number) => new Date(Date.now() + n * 3_600_000).toISOString()
 const draft = (over: Partial<Offer> = {}) => ({
   name: 'Wedding season offer',
-  barLine: '30% off Plus and Pro for a year',
+  barLine: '30% off Plus for a year',
   popupTitle: 'Wedding season offer',
   popupWords: 'Every design, every function and unlimited replies.',
   popupMediaId: null,
   plusPct: 30,
-  proPct: 30,
   startsAt: hours(-1),
   endsAt: hours(48),
   endedAt: null,

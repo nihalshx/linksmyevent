@@ -72,7 +72,6 @@ const offer = (bar: boolean): Offer => ({
   popupWords: '',
   popupMediaId: null,
   plusPct: 30,
-  proPct: 30,
   startsAt: '2026-12-01T00:00:00.000Z',
   endsAt: '2026-12-20T00:00:00.000Z',
   endedAt: null,

@@ -642,7 +642,7 @@ export const supportReplies = sqliteTable('support_replies', {
 export const EXPORT_STATUSES = ['preparing', 'ready', 'failed'] as const
 export type ExportStatus = (typeof EXPORT_STATUSES)[number]
 /** `everything` is Your data (Part 7); `photos` is one page's photos (Part 8, "Download all photos"). */
-export const EXPORT_KINDS = ['everything', 'photos', 'album'] as const
+export const EXPORT_KINDS = ['everything', 'photos'] as const
 export type ExportKind = (typeof EXPORT_KINDS)[number]
 
 /**
@@ -661,8 +661,6 @@ export const dataExports = sqliteTable(
     /** The page, for a photos download. */
     eventId: text('event_id').references(() => events.id, { onDelete: 'cascade' }),
     r2Key: text('r2_key'),
-    /** How many ZIP files it is. An album download has several: <r2Key minus .zip>-<n>.zip, n from 1. */
-    parts: integer('parts').notNull().default(1),
     createdAt: createdAt(),
     readyAt: isoTime('ready_at'),
     expiresAt: isoTime('expires_at'),
@@ -825,80 +823,13 @@ export const buildRequests = sqliteTable(
   ],
 )
 
-// ---------------------------------------------------------------- the Pro photo album (Part 8d)
-
-/**
- * One photo of a page's album. The files sit under `r2Key`: `600.webp`, `1600.webp` and `full` (the photo as it
- * was uploaded, without its location). `bytes` is everything stored for it and counts towards the 10 GB.
- */
-export const albumPhotos = sqliteTable(
-  'album_photos',
-  {
-    id: text('id').primaryKey(),
-    eventId: text('event_id')
-      .notNull()
-      .references(() => events.id, { onDelete: 'cascade' }),
-    /** The function it belongs to; null (or a function that is gone) shows under "More photos". */
-    functionId: text('function_id'),
-    r2Key: text('r2_key').notNull(),
-    /** The size of the 1600 px copy. */
-    width: integer('width').notNull(),
-    height: integer('height').notNull(),
-    bytes: integer('bytes').notNull(),
-    fullBytes: integer('full_bytes').notNull(),
-    fullMime: text('full_mime').notNull(),
-    uploadedBy: text('uploaded_by').references(() => users.id, { onDelete: 'set null' }),
-    /** When this photo's faces were looked for; null until then, and again when face search is turned off. */
-    facesAt: isoTime('faces_at'),
-    createdAt: createdAt(),
-  },
-  (t) => [index('album_photos_event_idx').on(t.eventId)],
-)
-
-/**
- * One person found in a page's album (face search). `centre` is the average of the face numbers that were
- * matched to this person: personal data, used only to match the next upload of the same album. It is never
- * sent to guests, never logged, never exported, and is deleted with the album or when face search goes off.
- */
-export const albumFaces = sqliteTable(
-  'album_faces',
-  {
-    id: text('id').primaryKey(),
-    eventId: text('event_id')
-      .notNull()
-      .references(() => events.id, { onDelete: 'cascade' }),
-    centre: json<number[]>()('centre').notNull(),
-    /** How many faces made up `centre`. */
-    n: integer('n').notNull().default(1),
-    /** The couple chose to hide this person from guests. */
-    hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false),
-    /** A small picture of the face. */
-    r2Key: text('r2_key').notNull(),
-    createdAt: createdAt(),
-  },
-  (t) => [index('album_faces_event_idx').on(t.eventId)],
-)
-
-export const albumFacePhotos = sqliteTable(
-  'album_face_photos',
-  {
-    faceId: text('face_id')
-      .notNull()
-      .references(() => albumFaces.id, { onDelete: 'cascade' }),
-    photoId: text('photo_id')
-      .notNull()
-      .references(() => albumPhotos.id, { onDelete: 'cascade' }),
-  },
-  (t) => [primaryKey({ columns: [t.faceId, t.photoId] }), index('album_face_photos_photo_idx').on(t.photoId)],
-)
-
 // ---------------------------------------------------------------- plans and payments (build roadmap Part 9)
 
 /**
  * Payments (plan 2026-12-03-payments). We never store card numbers, UPI ids, bank names or the body of a
  * Razorpay request or webhook: only Razorpay's ids, amounts in paise and a status.
  */
-export const BILLING_PLANS = ['plus', 'pro'] as const
+export const BILLING_PLANS = ['plus'] as const
 export const BILLING_PERIODS = ['yearly', 'monthly', 'gift'] as const
 export type BillingPeriod = (typeof BILLING_PERIODS)[number]
 export const SUBSCRIPTION_STATUSES = ['active', 'past_due', 'cancelled', 'ended'] as const
@@ -924,10 +855,6 @@ export const billingSubscriptions = sqliteTable('billing_subscriptions', {
   graceUntil: text('grace_until'),
   /** The last "your plan ends soon" email: 0 none, 14 or 3 (days before). */
   reminded: integer('reminded').notNull().default(0),
-  /** A Pro album after the plan ended: its photos are deleted at this moment. */
-  albumDeleteAt: text('album_delete_at'),
-  /** The last album warning: 0 none, 90 (at the end), 14 or 3 (days before the delete). */
-  albumWarned: integer('album_warned').notNull().default(0),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 })
@@ -953,7 +880,7 @@ export interface InvoiceCopy {
  * the day that plan was to end. Refunding the payment puts the account back on it while it has days left.
  */
 export interface ReplacedPlan {
-  plan: 'plus' | 'pro'
+  plan: 'plus'
   period: 'yearly' | 'monthly' | 'gift'
   /** ISO time. */
   until: string
