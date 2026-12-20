@@ -886,6 +886,65 @@ const couple = (id, permission, over = {}) => ({
   ...over,
 })
 
+// The Reviews page (board WebReviewsNew, owner 20 Dec 2026): words only. The rating beside the heading, the first
+// review as one big card, the rest as cards; never a picture.
+check('reviews-page', async () => {
+  const r = (id, stars, over = {}) => ({
+    id,
+    names: `Couple ${id}`,
+    stars,
+    quote: `Quote ${id}.`,
+    pageUrl: null,
+    verified: true,
+    ...over,
+  })
+  seedPublished({
+    reviews: [
+      r('rv_one', 5, { occasion: 'wedding', pageUrl: 'https://linksmyevent.com/one' }),
+      r('rv_two', 4, { occasion: 'birthday' }),
+      r('rv_three', 5, { occasion: 'wedding', pageUrl: 'https://linksmyevent.com/three' }),
+      r('rv_four', 5, { occasion: 'engagement', verified: false }),
+    ],
+  })
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  try {
+    await page.goto(BASE + '/reviews', { waitUntil: 'load' })
+    if (await page.locator('main img, main picture, main video').count())
+      fail('reviews-page', 'the reviews page shows a picture; it is words only')
+    const score = (
+      await page
+        .locator('.score')
+        .innerText()
+        .catch(() => '')
+    ).trim()
+    if (score !== '4.7') fail('reviews-page', `the rating reads "${score}", not 4.7 (verified reviews only)`)
+    const big = page.locator('.feature')
+    if (!(await big.getByText('Quote rv_one.').count()))
+      fail('reviews-page', 'the first review is not the big card')
+    if (
+      (await big.getByRole('link', { name: /See their page/ }).getAttribute('href')) !==
+      'https://linksmyevent.com/one'
+    )
+      fail('reviews-page', 'the big review does not link to their page')
+    const cards = page.locator('.cards > li')
+    if ((await cards.count()) !== 3)
+      fail('reviews-page', `expected 3 review cards, found ${await cards.count()}`)
+    if ((await cards.getByRole('link', { name: /See their page/ }).count()) !== 1)
+      fail('reviews-page', '"See their page" should show only where a page was shared')
+    if ((await page.getByText('Verified couple').count()) !== 3)
+      fail('reviews-page', 'the verified mark is on the wrong reviews')
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+    if (wide > 0) fail('reviews-page', `the page scrolls sideways by ${wide}px on a phone`)
+    await page.locator('label[for="r-birthday"]').click({ force: true })
+    const left = await page.locator('.feature:visible, .cards > li:visible').allInnerTexts()
+    if (left.length !== 1 || !left[0].includes('Quote rv_two.'))
+      fail('reviews-page', `Birthdays shows ${left.length} reviews`)
+  } finally {
+    seedPublished(null)
+    await page.close()
+  }
+})
+
 check('reviews-and-couples', async () => {
   seedPublished(null)
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })

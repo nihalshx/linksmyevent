@@ -1,11 +1,13 @@
 ---
 /**
- * Reviews (board WebReviews; build roadmap Part 7): every review admin added, with the rating worked out from the
- * verified ones. The occasion chips filter with CSS alone (:has), so the page needs no script. With no reviews
+ * Reviews (board WebReviewsNew, owner 20 Dec 2026; build roadmap Part 7): words only, never a picture. Every review
+ * admin added: the rating, worked out from the verified ones, sits beside the heading; the first review is one
+ * big card and the rest are cards. The occasion chips filter with CSS alone (:has), so the page needs no script. With no reviews
  * yet, it says so and stays out of Google.
  */
 import { liveOffer, ratingLine, REVIEW_OCCASIONS } from '@linksmyevent/content'
 import { env } from 'cloudflare:workers'
+import Icon from '../components/Icon.astro'
 import Base from '../layouts/Base.astro'
 import { breadcrumbs, organization } from '../lib/schema-org'
 import { loadSettings, type SiteKv } from '../lib/settings'
@@ -21,6 +23,14 @@ const verified = reviews.filter((r) => r.verified)
 const stars = [5, 4, 3, 2, 1].map((n) => ({ n, count: verified.filter((r) => r.stars === n).length }))
 const top = Math.max(1, ...stars.map((s) => s.count))
 const occasions = REVIEW_OCCASIONS.filter((o) => reviews.some((r) => r.occasion === o))
+const [first, ...rest] = reviews
+const initials = (names: string) => {
+  const w = names
+    .replace(/^The /, '')
+    .split(/[\s&]+/)
+    .filter(Boolean)
+  return ((w[0]?.[0] ?? '') + (w[1]?.[0] ?? '')).toUpperCase()
+}
 if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
 ---
 
@@ -36,15 +46,22 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   media={media}
 >
   <section class="container intro">
-    <p class="label">Only couples who made a page can write one</p>
-    <h1>What couples and families say</h1>
+    <div class="words">
+      <p class="label">Only couples who made a page can write one</p>
+      <h1>What couples and families say</h1>
+      <p class="lead">
+        Real words from people who made their page with us, for weddings, engagements, birthdays and more.
+      </p>
+    </div>
     {rating && (
       <div class="summary">
-        <p class="big">
-          <strong>{rating.average.toFixed(1)}</strong>
-          <span>
-            from {rating.count} {rating.count === 1 ? 'review' : 'reviews'} by couples who made a page
-          </span>
+        <p class="score">{rating.average.toFixed(1)}</p>
+        <p class="gold" role="img" aria-label={`${rating.average.toFixed(1)} out of 5 stars`}>
+          {'★'.repeat(Math.round(rating.average))}
+          <span class="off">{'★'.repeat(5 - Math.round(rating.average))}</span>
+        </p>
+        <p class="from">
+          from {rating.count} {rating.count === 1 ? 'review' : 'reviews'} by couples who made a page
         </p>
         <ul class="bars" aria-hidden="true">
           {stars.map((s) => (
@@ -81,7 +98,7 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   </section>
 
   <section class="container body" aria-label="Reviews">
-    {reviews.length === 0 ? (
+    {!first ? (
       <div class="empty">
         <h2>Reviews from couples will appear here.</h2>
         <p>We show only reviews from people who really made a page.</p>
@@ -91,42 +108,106 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
       </div>
     ) : (
       <div class="filtered">
-        {occasions.length > 1 && (
-          <fieldset class="chips">
-            <legend class="sr-only">Show reviews for</legend>
-            <input class="sr-only" type="radio" name="occasion" id="r-all" checked />
-            <label for="r-all">All</label>
-            {occasions.map((o) => (
-              <>
-                <input class="sr-only" type="radio" name="occasion" id={`r-${o}`} />
-                <label for={`r-${o}`}>{OCCASION_NAMES[o]}</label>
-              </>
-            ))}
-          </fieldset>
+        <figure class="feature review" data-occasion={first.occasion ?? 'none'}>
+          <svg class="mark" aria-hidden="true" width="48" height="48" viewBox="0 0 24 24">
+            <path
+              fill="currentColor"
+              d="M4 17v-4.500C4 8.900 6 6.500 9.500 6v2.300C7.900 8.800 7 9.900 7 11.500h2.500V17zm10 0v-4.500c0-3.600 2-6 5.500-6.500v2.300c-1.600.500-2.500 1.600-2.500 3.200h2.500V17z"
+            />
+          </svg>
+          <blockquote>“{first.quote}”</blockquote>
+          <figcaption>
+            <span class="who">
+              <span class="face" aria-hidden="true">
+                {initials(first.names)}
+              </span>
+              <span>
+                <strong>{first.names}</strong>
+                {reviewLine(first) && <span class="line">{reviewLine(first)}</span>}
+                {first.verified && (
+                  <span class="verified">
+                    <Icon name="check" size={14} /> Verified couple
+                  </span>
+                )}
+              </span>
+            </span>
+            {first.pageUrl && (
+              <a class="btn btn-secondary" href={first.pageUrl} rel="nofollow noopener">
+                See their page <Icon name="arrow-right" size={18} />
+              </a>
+            )}
+          </figcaption>
+        </figure>
+        {rest.length > 0 && (
+          <div class="head">
+            <h2>Every review</h2>
+            {occasions.length > 1 && (
+              <fieldset class="chips">
+                <legend class="sr-only">Show reviews for</legend>
+                <input class="sr-only" type="radio" name="occasion" id="r-all" checked />
+                <label for="r-all">All</label>
+                {occasions.map((o) => (
+                  <>
+                    <input class="sr-only" type="radio" name="occasion" id={`r-${o}`} />
+                    <label for={`r-${o}`}>{OCCASION_NAMES[o]}</label>
+                  </>
+                ))}
+              </fieldset>
+            )}
+          </div>
         )}
         <ul class="cards">
-          {reviews.map((r) => (
-            <li class="card" data-occasion={r.occasion ?? 'none'}>
-              <p class="stars" aria-label={`${r.stars} out of 5 stars`}>
-                {'★'.repeat(r.stars)}
-                <span aria-hidden="true" class="off">
-                  {'★'.repeat(5 - r.stars)}
+          {rest.map((r) => (
+            <li class="card review" data-occasion={r.occasion ?? 'none'}>
+              <p class="top">
+                <svg class="mark" aria-hidden="true" width="30" height="30" viewBox="0 0 24 24">
+                  <path
+                    fill="currentColor"
+                    d="M4 17v-4.500C4 8.900 6 6.500 9.500 6v2.300C7.900 8.800 7 9.900 7 11.500h2.500V17zm10 0v-4.500c0-3.600 2-6 5.500-6.500v2.300c-1.600.500-2.500 1.600-2.500 3.200h2.500V17z"
+                  />
+                </svg>
+                <span class="gold" role="img" aria-label={`${r.stars} out of 5 stars`}>
+                  {'★'.repeat(r.stars)}
+                  <span class="off">{'★'.repeat(5 - r.stars)}</span>
                 </span>
               </p>
               <blockquote>“{r.quote}”</blockquote>
-              <p class="who">
-                <strong>{r.names}</strong>
-                {reviewLine(r) && <span>{reviewLine(r)}</span>}
-                {r.verified && <span class="verified">Verified couple</span>}
-              </p>
-              {r.pageUrl && (
-                <a class="page" href={r.pageUrl} rel="nofollow noopener">
-                  See their page
-                </a>
-              )}
+              <div class="by">
+                <span class="who">
+                  <span class="face" aria-hidden="true">
+                    {initials(r.names)}
+                  </span>
+                  <span>
+                    <strong>{r.names}</strong>
+                    {reviewLine(r) && <span class="line">{reviewLine(r)}</span>}
+                    {r.verified && (
+                      <span class="verified">
+                        <Icon name="check" size={14} /> Verified couple
+                      </span>
+                    )}
+                  </span>
+                </span>
+                {r.pageUrl && (
+                  <a class="page" href={r.pageUrl} rel="nofollow noopener">
+                    See their page <Icon name="arrow-right" size={18} />
+                  </a>
+                )}
+              </div>
             </li>
           ))}
         </ul>
+        <section class="ready">
+          <h2>Ready to make your page?</h2>
+          <p>Pick a design, add your names and share one link. Free to start.</p>
+          <div class="ready-links">
+            <a class="btn btn-primary" href="/account/make">
+              Make your page, free
+            </a>
+            <a class="btn btn-secondary" href="/templates">
+              See all designs
+            </a>
+          </div>
+        </section>
       </div>
     )}
   </section>
@@ -134,71 +215,128 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
 
 <style>
   .intro {
-    padding-top: clamp(32px, 6vw, 72px);
+    display: grid;
+    gap: 22px;
+    padding-top: clamp(26px, 4vw, 48px);
+  }
+  @media (min-width: 900px) {
+    .intro {
+      grid-template-columns: 1fr minmax(0, 500px);
+      gap: 64px;
+      align-items: center;
+    }
   }
   .label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
     margin: 0;
-    color: var(--primary);
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--section);
+    color: #b23a08;
+    font-size: 13px;
     font-weight: 600;
   }
   h1 {
-    max-width: 13em;
-    margin: 10px 0 0;
-    font-size: clamp(2.4rem, 1.4rem + 4vw, 4rem);
-    line-height: 1.04;
+    max-width: 8em;
+    margin: 16px 0 0;
+    font-size: clamp(2.75rem, 1.5rem + 5.2vw, 5.25rem);
+    line-height: 0.99;
     font-weight: 500;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.05em;
   }
+  .lead {
+    max-width: 24em;
+    margin: 16px 0 0;
+    font-size: clamp(1rem, 0.95rem + 0.4vw, 1.1875rem);
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  /* The rating: one soft card with a ring in its corner. */
   .summary {
-    display: grid;
-    gap: 14px;
-    max-width: 520px;
-    margin-top: 24px;
+    position: relative;
+    overflow: hidden;
+    padding: clamp(26px, 3.4vw, 44px) clamp(22px, 3.4vw, 44px) clamp(14px, 2.4vw, 28px);
+    border-radius: clamp(30px, 3.4vw, 44px);
+    background: var(--section);
   }
-  .big {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
+  .summary::before {
+    content: '';
+    position: absolute;
+    right: -70px;
+    top: -90px;
+    width: 260px;
+    height: 260px;
+    border: 2px solid rgba(255, 138, 61, 0.35);
+    border-radius: 50%;
+  }
+  .score {
+    position: relative;
     margin: 0;
+    color: var(--primary);
+    font-size: clamp(5.75rem, 4rem + 7vw, 8.25rem);
+    font-weight: 500;
+    line-height: 0.9;
+    letter-spacing: -0.06em;
   }
-  .big strong {
-    font-size: 3rem;
-    font-weight: 600;
+  .gold {
+    margin: 12px 0 0;
+    color: #b45309;
+    font-size: 1.375rem;
+    letter-spacing: 3px;
   }
-  .big span {
+  .off {
+    color: #d6cdc6;
+  }
+  .from {
+    margin: 6px 0 0;
     color: var(--muted);
   }
   .bars {
     display: grid;
-    gap: 6px;
-    margin: 0;
+    gap: 8px;
+    margin: 18px 0 0;
     padding: 0;
     list-style: none;
   }
   .bars li {
     display: grid;
-    grid-template-columns: 64px 1fr 32px;
+    grid-template-columns: 56px 1fr 34px;
     align-items: center;
     gap: 10px;
     font-size: 14px;
   }
+  .bars li > :first-child {
+    font-weight: 600;
+  }
+  .bars li > :last-child {
+    color: var(--muted);
+    text-align: right;
+  }
   .track {
-    height: 8px;
+    height: 10px;
     border-radius: 999px;
-    background: var(--surface-2, #f4eee9);
+    background: rgba(35, 24, 21, 0.1);
     overflow: hidden;
   }
   .track i {
     display: block;
     height: 100%;
+    border-radius: 999px;
     background: var(--primary);
+  }
+  details {
+    margin-top: 6px;
   }
   details summary {
     min-height: 44px;
     display: flex;
     align-items: center;
     color: var(--ink);
+    font-size: 14px;
     font-weight: 600;
+    text-decoration: underline;
     cursor: pointer;
   }
   table {
@@ -210,21 +348,115 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
     text-align: left;
   }
   .body {
-    padding-block: 32px clamp(64px, 9vw, 112px);
+    padding-block: clamp(24px, 4.5vw, 56px) clamp(64px, 9vw, 112px);
+  }
+  .mark {
+    color: var(--accent, #ff8a3d);
+  }
+  blockquote {
+    margin: 0;
+  }
+  .feature {
+    margin: 0;
+    padding: clamp(26px, 4.4vw, 52px) clamp(22px, 4.6vw, 56px);
+    border: 1px solid var(--line);
+    border-radius: clamp(30px, 3.4vw, 40px);
+    background: var(--surface, #fbf8f5);
+  }
+  .feature .mark {
+    color: var(--primary);
+  }
+  .feature blockquote {
+    max-width: 22em;
+    margin-top: 10px;
+    font-size: clamp(1.625rem, 1.1rem + 2.3vw, 2.75rem);
+    line-height: 1.14;
+    font-weight: 500;
+    letter-spacing: -0.035em;
+  }
+  .feature figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 20px;
+    margin-top: clamp(22px, 3vw, 30px);
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+  }
+  .feature .btn {
+    gap: 8px;
+  }
+  .who {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .who > span:last-child {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .who strong {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .face {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--section);
+    color: #b23a08;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .line {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #1f5a37;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .head {
+    display: grid;
+    gap: 14px;
+    margin-top: clamp(44px, 6vw, 72px);
+  }
+  .head h2 {
+    margin: 0;
+    font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
+    line-height: 1.05;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+  }
+  @media (min-width: 900px) {
+    .head {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
   }
   .chips {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin: 0 0 20px;
+    margin: 0;
     padding: 0;
     border: 0;
   }
   .chips label {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    padding: 0 16px;
+    min-height: 46px;
+    padding: 0 18px;
     border: 1.5px solid #e6ddd6;
     border-radius: 999px;
     background: var(--white);
@@ -241,62 +473,104 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
     outline-offset: 2px;
   }
   .cards {
-    display: grid;
-    gap: 14px;
-    margin: 0;
+    margin: 20px 0 0;
     padding: 0;
     list-style: none;
   }
   @media (min-width: 720px) {
     .cards {
-      grid-template-columns: repeat(2, 1fr);
+      columns: 2;
+      column-gap: 20px;
     }
   }
   @media (min-width: 1080px) {
     .cards {
-      grid-template-columns: repeat(3, 1fr);
+      columns: 3;
     }
   }
   .card {
-    display: grid;
-    align-content: start;
-    gap: 10px;
-    padding: 22px;
+    break-inside: avoid;
+    margin: 0 0 14px;
+    padding: clamp(22px, 2.2vw, 26px);
     border: 1px solid var(--line);
-    border-radius: 24px;
+    border-radius: 30px;
     background: var(--white);
   }
-  .stars {
+  @media (min-width: 720px) {
+    .card {
+      margin-bottom: 20px;
+    }
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     margin: 0;
-    color: #b45309;
+  }
+  .top .gold {
+    margin: 0;
+    font-size: 1.0625rem;
     letter-spacing: 2px;
   }
-  .off {
-    color: #d6cdc6;
+  .card blockquote {
+    margin-top: 14px;
+    font-size: clamp(1.1875rem, 1.15rem + 0.15vw, 1.25rem);
+    line-height: 1.42;
+    font-weight: 500;
+    letter-spacing: -0.015em;
   }
-  blockquote {
-    margin: 0;
-    font-size: 1.125rem;
-    line-height: 1.5;
-  }
-  .who {
-    display: grid;
-    gap: 2px;
-    margin: 0;
-    font-size: 14px;
-    color: var(--muted);
-  }
-  .who strong {
-    color: var(--ink);
-    font-size: 15px;
-  }
-  .verified {
-    color: #1f5a37;
-    font-weight: 600;
+  .by {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
   }
   .page {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-top: 8px;
     color: var(--primary);
+    font-size: 15px;
     font-weight: 600;
+  }
+  .ready {
+    position: relative;
+    overflow: hidden;
+    margin-top: clamp(40px, 6vw, 80px);
+    padding: clamp(30px, 4.6vw, 56px) clamp(22px, 4.6vw, 56px);
+    border-radius: clamp(30px, 3.4vw, 40px);
+    background: var(--section);
+  }
+  .ready::before {
+    content: '';
+    position: absolute;
+    right: -60px;
+    top: -90px;
+    width: 260px;
+    height: 260px;
+    border: 2px solid rgba(255, 138, 61, 0.35);
+    border-radius: 50%;
+  }
+  .ready h2 {
+    position: relative;
+    margin: 0;
+    font-size: clamp(1.875rem, 1.4rem + 1.8vw, 2.75rem);
+    line-height: 1.05;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  .ready p {
+    position: relative;
+    margin: 10px 0 0;
+    color: var(--muted);
+  }
+  .ready-links {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
   }
   .empty {
     display: grid;
@@ -313,12 +587,12 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   .empty p {
     margin: 0;
   }
-  /* The occasion chips filter with CSS alone. */
-  .filtered:has(#r-wedding:checked) .card:not([data-occasion='wedding']),
-  .filtered:has(#r-engagement:checked) .card:not([data-occasion='engagement']),
-  .filtered:has(#r-birthday:checked) .card:not([data-occasion='birthday']),
-  .filtered:has(#r-baby_shower:checked) .card:not([data-occasion='baby_shower']),
-  .filtered:has(#r-anniversary:checked) .card:not([data-occasion='anniversary']) {
+  /* The occasion chips filter with CSS alone; the big review follows them too. */
+  .filtered:has(#r-wedding:checked) .review:not([data-occasion='wedding']),
+  .filtered:has(#r-engagement:checked) .review:not([data-occasion='engagement']),
+  .filtered:has(#r-birthday:checked) .review:not([data-occasion='birthday']),
+  .filtered:has(#r-baby_shower:checked) .review:not([data-occasion='baby_shower']),
+  .filtered:has(#r-anniversary:checked) .review:not([data-occasion='anniversary']) {
     display: none;
   }
 </style>

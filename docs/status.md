@@ -13,8 +13,10 @@ three phones with real designs beside the heading, the newest guide as one wide 
 A guide shows admin's cover photo, or a real design screen in a phone chosen by its topic
 (`apps/site/src/lib/blog-pictures.ts`, `components/ShotPhone.astro`). Boards WebBlogNew and WebBlogNewPhone. The
 owner rejected pastel colours, and palettes that are not the website's (green and gold, navy), for these pages.
-**Reviews page: words only, no pictures (owner, 20 Dec 2026).** Its new look is on the canvas as a proposal (boards
-WebReviewsNew, WebReviewsNewPhone) and is **not built**: wait for the owner's yes.
+**Reviews page: words only, no pictures (owner, 20 Dec 2026). Built.** The rating sits in a soft card beside the
+heading, the first review admin listed is one big card, and the rest are cards with the couple's initials and
+"See their page" as a link when they shared one. No phones, photos or design pictures on this page (the UI check
+`reviews-page` fails if one appears). Boards WebReviewsNew and WebReviewsNewPhone.
 
 **Design canvas, four pages (owner, 20 Dec 2026).** Website, Your account, Admin and design studio, Guest pages.
 "Account: more screens" and the couple extras from "Grow" now sit under Your account; the design studio boards sit
