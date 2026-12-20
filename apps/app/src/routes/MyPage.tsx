@@ -36,14 +36,6 @@ const TILES: { to: string; icon: IconName; tint: string; label: string; hint: st
   },
   { to: '/more/link', icon: 'edit', tint: '#DDF0E3', label: 'Link name', hint: 'Change my link name' },
   {
-    to: '/page/domain',
-    icon: 'external',
-    tint: '#FFF0D1',
-    label: 'Your own domain',
-    hint: 'Use an address you own',
-    owner: true,
-  },
-  {
     to: '/page/history',
     icon: 'clock',
     tint: '#F4EEE9',

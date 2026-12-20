@@ -132,7 +132,6 @@ with the home page under 512 KB.
 | Music (board MusicPicker; My page → Music, `/page/music`): "Play button on my page", "Your own song" (MP3, up to 10 MB) and the library songs with a Listen player, the licence note, Save | Built (2 Dec 2026) |
 | Colours, fonts and opening (board LookPicker; the opening shows only for designs with more than one) | Built (2 Dec 2026) |
 | Page stats (board PageStats) | Built (2 Dec 2026) |
-| Your own domain (board OwnDomain: address, shop, record, status) | Built (2 Dec 2026) |
 | Helpers and Join (board Helpers; viewers see Home, Guests, Share, More without editing buttons) | Built (2 Dec 2026) |
 | Help (More → Help): "Write to us", topic chips and a message; it says which page it's about and where the reply goes | Built (2 Dec 2026) |
 | Your data (board YourData; More → Your data): Download everything (what's in it, "Prepare my download", "We're preparing it…", then "Download (ready until …)") and Delete my account (a sheet: "Delete everything?", type “delete”, "Keep my account"; helpers are warned). Afterwards the website's home says "Your account is deleted." | Built (2 Dec 2026) |

@@ -4,7 +4,7 @@
  */
 export const TICK_CRON = '*/10 * * * *'
 
-export type Job = 'domains' | 'summary' | 'billing' | 'backup'
+export type Job = 'summary' | 'billing' | 'backup'
 
 /** The daily jobs and the 10-minute slot (UTC) each runs in. */
 const DAILY: { job: Job; hour: number; minute: number }[] = [
@@ -16,12 +16,9 @@ const DAILY: { job: Job; hour: number; minute: number }[] = [
   { job: 'backup', hour: 20, minute: 20 },
 ]
 
-/** The jobs due at the tick that was meant to run at `scheduledTime` (ms). Own domains are checked every tick. */
+/** The jobs due at the tick that was meant to run at `scheduledTime` (ms). */
 export function jobsDue(scheduledTime: number): Job[] {
   const at = new Date(scheduledTime)
   const slot = Math.floor(at.getUTCMinutes() / 10) * 10
-  return [
-    'domains',
-    ...DAILY.filter((d) => d.hour === at.getUTCHours() && d.minute === slot).map((d) => d.job),
-  ]
+  return DAILY.filter((d) => d.hour === at.getUTCHours() && d.minute === slot).map((d) => d.job)
 }

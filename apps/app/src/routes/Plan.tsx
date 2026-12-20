@@ -31,7 +31,7 @@ const PLANS: { id: PaidPlan; name: string; who: string; items: string[] }[] = [
       '1 live page',
       'Every function, unlimited replies',
       'Every design, Premium too',
-      'Your own domain and a password page',
+      'A password page',
       'No badge, 1 helper',
     ],
   },

@@ -144,20 +144,6 @@ export function pageLiveEmail(to: string, title: string, url: string, appUrl: st
   )
 }
 
-/** An own address went live (build roadmap Part 6). */
-export function domainLiveEmail(to: string, hostname: string, title: string): Email {
-  const url = `https://${hostname}/`
-  return noteEmail(
-    to,
-    `Your own address is live: ${hostname}`,
-    [
-      `${hostname} now opens your page “${title}”, with a secure lock.`,
-      'Your linksmyevent.com link keeps working too. Share either one.',
-    ],
-    [{ label: 'Open your page', url }],
-  )
-}
-
 /** A helper's invite (build roadmap Part 6). The link works once, for this email, for 14 days. */
 export function helperInviteEmail(
   to: string,
@@ -384,7 +370,7 @@ export function planEndedEmail(to: string, plan: { url: string }): Email {
     'Your plan has ended',
     [
       'Your Linksmyevent plan has ended. Your page stays online as a memory: guests can still open it.',
-      'Nothing is deleted. Your photos, guests and replies are all kept. Extra pages are offline, and your own domain is switched off, until you choose a plan again.',
+      'Nothing is deleted. Your photos, guests and replies are all kept. Extra pages are offline until you choose a plan again.',
       'Choose a plan again and everything opens up as it was.',
     ],
     [{ label: 'Open Plan and billing', url: plan.url }],

@@ -66,7 +66,6 @@ import { pageRemovedEmail, pageRestoredEmail, type Email, type SendEmail } from 
 import { eventUrl } from '../routes/events'
 import { OPS_KEYS } from '../ops'
 import { registerBlogRoutes } from './blog'
-import { registerAdminDomainRoutes } from './domains'
 import { registerAdminSupportRoutes } from './support'
 import { registerAdminBuildRoutes } from './builds'
 import { registerAdminBillingRoutes } from './billing-routes'
@@ -110,9 +109,6 @@ const PERMISSIONS: Record<string, readonly Role[]> = {
   'feedback.action': ['super_admin', 'support'],
   // The website, its media and offers (build roadmap Part 2)
   'site.edit': ['super_admin'],
-  // Couples' own addresses (build roadmap Part 6)
-  'domains.read': ['super_admin', 'support'],
-  'domains.action': ['super_admin', 'support'],
   // The support inbox (build roadmap Part 7)
   'support.read': ['super_admin', 'support'],
   'support.reply': ['super_admin', 'support'],
@@ -181,13 +177,11 @@ export function registerAdminRoutes(
   {
     accessFetch,
     sendEmail,
-    hostnamesFetch = fetch,
     billingFetch = fetch,
     searchFetch = fetch,
   }: {
     accessFetch?: typeof fetch
     sendEmail: SendEmail
-    hostnamesFetch?: typeof fetch
     billingFetch?: typeof fetch
     searchFetch?: typeof fetch
   },
@@ -887,6 +881,5 @@ export function registerAdminRoutes(
   registerLookRoutes(app, { guard, audit })
   registerTeamRoutes(app, { guard, audit, sendEmail })
   registerStaffAndFlagRoutes(app, { guard, audit })
-  registerAdminDomainRoutes(app, { guard, audit, deps: { fetch: hostnamesFetch, sendEmail } })
   registerAdminBillingRoutes(app, { guard, audit, deps: { fetch: billingFetch, sendEmail } })
 }

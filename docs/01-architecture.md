@@ -10,7 +10,6 @@ One shared platform serves every event. Nothing is built or deployed per custome
 | `linksmyevent.com/account` | `apps/app` (static, the `lme-app` Worker) through the site's Worker (`APP` binding) | The couple's account (build roadmap Part 1, 30 Nov 2026) |
 | `linksmyevent.com/<slug>` | `apps/site` Worker | Forwards (301) to `<slug>.linksmyevent.com` in production (`PAGE_HOST`); on staging and locally pages are served on the path (build roadmap Part 8d) |
 | `<slug>.linksmyevent.com` | `workers/render` (wildcard DNS `*`) | Event page: the link couples share |
-| couple's own address, e.g. `www.priyawedsrahul.com` | `workers/render` via Cloudflare for SaaS (the zone-wide route `*/*`, KV `host:`) | Event page on the couple's own address (Plus; build roadmap Part 6) |
 | `api.linksmyevent.com` | `workers/api` | JSON API |
 | `admin.linksmyevent.com` | `apps/admin` behind Cloudflare Access | Admin panel |
 | `studio.linksmyevent.com` | `apps/studio` behind Cloudflare Access | Template studio |
@@ -23,7 +22,7 @@ Reserved slugs (never available to users): `www, app, api, admin, studio, mail, 
 2. Work out the event from the host or path:
    - `*.linksmyevent.com` → slug = subdomain
    - `linksmyevent.com/<slug>` → slug = first path segment
-   - anything else → look up `host:<hostname>` in KV (custom domains)
+   - anything else → no page (there are no own domains, owner 20 Dec 2026)
 3. Read `pub:<eventId>` from KV: the published snapshot `{ content, templateId, templateVersion, palette, plan, publishedAt }`.
 4. Read the template package `tpl:<templateId>@<version>` from KV (bundle stored in R2, copied to KV on publish for speed).
 5. Render HTML with LiquidJS (`content` + small runtime: RSVP endpoint URL, Turnstile site key, reduced-motion flag).
@@ -98,33 +97,19 @@ which address it was sent to (masked). Plus includes 1 helper, Free none (pendin
 `beta_unlimited` lifts the limit to 10. One account sends at most 20 invite emails a day (new and resent; KV
 `invite-sends:<workspace>:<day>`), so our address never becomes a spam source. Every route checks the role with `getEventForUser(…, needed)`, and
 `workers/api/test/viewer-cannot-write.test.ts` walks every write route to prove a viewer gets 403/404 and an
-editor can't use the owner's routes (password, own domain, helpers). Viewers see Home, Guests, Share and More
+editor can't use the owner's routes (password, helpers). Viewers see Home, Guests, Share and More
 without any button that changes the page.
 
-### Own domains (build roadmap Part 6)
+### Own domains (removed 20 Dec 2026)
 
-1. The couple types an address they already own (`packages/content/src/domain.ts`: a bare domain gets `www.`),
-   picks their shop, and adds one record: `CNAME <name> pages.linksmyevent.com`.
-2. `PUT /v1/events/:id/domain` creates a Cloudflare for SaaS custom hostname (HTTP-validated certificate) with the
-   `CF_SAAS_TOKEN` secret and the `CF_ZONE_ID` var, and stores it in `domains`.
-3. "Check now", admin's "Check again" and a cron every 10 minutes (`*/10 * * * *`) read its status. Live means
-   the hostname and its certificate are both active: then KV `host:<hostname>` → eventId is written and the
-   owner gets one email. Waiting more than a day becomes "Needs help".
-4. Traffic: the production page server has the zone-wide route `*/*` (Cloudflare's "Worker as fallback origin"
-   setup). That route also matches linksmyevent.com itself, so the page server hands those requests to the
-   website (`handsApexOn`) unless the website sent them (header `x-lme-site: 1` on its `RENDER` binding). A
-   dashboard route `linksmyevent.com/*` with no Worker skips that hop (docs/07-launch.md H).
-5. Removing deletes the Cloudflare hostname (and its certificate), the KV key and the row.
-6. Limits that hold even with the beta switch: one own address per account, and at most `DOMAIN_CAP` (default
-   100, the free custom hostnames) on the whole zone, so Cloudflare never bills by surprise. Past that, adding an
-   address asks the couple to write to us; raise the var once the owner accepts the cost.
+The owner dropped own domains: no `domains` table, no Cloudflare for SaaS, no zone-wide route `*/*` and no
+10-minute check. A page answers only on its Linksmyevent link.
 
 ## Storage keys
 
 | Store | Key | Value |
 | --- | --- | --- |
 | KV | `slug:<slug>` | eventId |
-| KV | `host:<hostname>` | eventId |
 | KV | `pub:<eventId>` | published snapshot JSON |
 | KV | `site:published` | the published website settings `{ version, settings, publishedAt }` (build roadmap Part 2), read by the site's Worker with a 60 s edge cache |
 | KV | `site:offers` | offers that are live or scheduled (top bar, pop-up, plans) |

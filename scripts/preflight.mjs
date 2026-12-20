@@ -36,7 +36,6 @@ const WORKERS = [
       RAZORPAY_KEY_SECRET: 'payments stay closed',
       RAZORPAY_WEBHOOK_SECRET: 'a payment made after the window is closed starts the plan up to a day late',
       CF_ANALYTICS_TOKEN: 'couples see no visit counts (token with “Account Analytics: Read”)',
-      CF_SAAS_TOKEN: 'couples can’t connect their own domain (token with “SSL and Certificates: Edit”)',
     },
   },
   { dir: 'workers/render', secrets: [], optional: { SENTRY_DSN: 'errors won’t reach Sentry' } },

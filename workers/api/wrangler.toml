@@ -1,8 +1,7 @@
 # Linksmyevent API (api.linksmyevent.com)
 # Secrets (wrangler secret put): BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
 # RESEND_API_KEY, TURNSTILE_SECRET_KEY, IP_HASH_SALT, STAFF_SECRET_KEY, SENTRY_DSN, CF_ANALYTICS_TOKEN (page
-# stats: an API token with "Account Analytics: Read"), CF_SAAS_TOKEN (own domains: "SSL and Certificates: Edit"
-# on the linksmyevent.com zone), RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET (payments: test
+# stats: an API token with "Account Analytics: Read"), RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET (payments: test
 # keys on staging, live keys on production only). Locally: copy .dev.vars.example to .dev.vars.
 # Top level = local dev. IDs below are placeholders: replace with the real IDs from
 # `wrangler d1 create`, `wrangler kv namespace create`, `wrangler r2 bucket create`.
@@ -24,8 +23,6 @@ COOKIE_DOMAIN = ""
 TURNSTILE_SITE_KEY = ""
 CF_ACCOUNT_ID = "049ca5c0be8332339c8d855199f81fe2"
 VISITS_DATASET = "lme_visits_dev"
-CF_ZONE_ID = "f4a2def0e8be10a085e0b74dca794984"
-DOMAIN_TARGET = "pages.linksmyevent.com"
 # Payments (Part 9): the monthly plans' ids in this environment's Razorpay account (scripts/razorpay-plans.mjs
 # prints them; empty = monthly is not offered), and who a receipt is from.
 RAZORPAY_PLAN_PLUS_MONTHLY = ""
@@ -51,8 +48,7 @@ enabled = true
 [version_metadata]
 binding = "CF_VERSION_METADATA"
 
-# One schedule, every 10 minutes, for every timed job (src/schedule.ts decides what is due): own domains are
-# checked each time (Part 6), the 8 pm summary of replies (Part 8) and the nightly database backup to R2, kept
+# One schedule, every 10 minutes, for every timed job (src/schedule.ts decides what is due): the 8 pm summary of replies (Part 8) and the nightly database backup to R2, kept
 # 30 days (task 1.24). One, because a free Cloudflare account has 5 schedules in all. Inherited by every env.
 [triggers]
 crons = ["*/10 * * * *"]
@@ -128,8 +124,6 @@ RENDER_ORIGIN = "https://staging.linksmyevent.com"
 EVENT_URL = "https://staging.linksmyevent.com/{slug}"
 CF_ACCOUNT_ID = "049ca5c0be8332339c8d855199f81fe2"
 VISITS_DATASET = "lme_visits_staging"
-CF_ZONE_ID = "f4a2def0e8be10a085e0b74dca794984"
-DOMAIN_TARGET = "pages.linksmyevent.com"
 COOKIE_DOMAIN = ".staging.linksmyevent.com"
 # Payments (Part 9): plans are sold by the year only (owner, 14 Dec 2026), so the monthly plan ids stay empty
 # (empty = monthly is not offered). Then who a receipt is from.
@@ -223,8 +217,6 @@ RENDER_ORIGIN = "https://linksmyevent.com"
 EVENT_URL = "https://{slug}.linksmyevent.com/"
 CF_ACCOUNT_ID = "049ca5c0be8332339c8d855199f81fe2"
 VISITS_DATASET = "lme_visits"
-CF_ZONE_ID = "f4a2def0e8be10a085e0b74dca794984"
-DOMAIN_TARGET = "pages.linksmyevent.com"
 COOKIE_DOMAIN = ".linksmyevent.com"
 # Payments (Part 9): the monthly plans' ids in this environment's Razorpay account (scripts/razorpay-plans.mjs
 # prints them; empty = monthly is not offered), and who a receipt is from.

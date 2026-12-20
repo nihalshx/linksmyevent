@@ -85,7 +85,7 @@ const pages = {
   ),
   pricing: card(
     'Start free. Upgrade when you need more.',
-    'Every design, unlimited replies and your own domain on paid plans.',
+    'Every design, unlimited replies and a password page on paid plans.',
     first.cover,
     first.tint,
   ),

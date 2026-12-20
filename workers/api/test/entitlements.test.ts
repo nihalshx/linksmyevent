@@ -45,7 +45,7 @@ describe('limitsFor', () => {
     await setPlan('free', true)
     const limits = await limitsFor(api.db, ws)
     expect(limits.livePages).toBeNull()
-    expect(limits.ownDomain).toBe(true)
+    expect(limits.passwordPage).toBe(true)
     expect(limits.badge).toBe(true)
   })
 })

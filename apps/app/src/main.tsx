@@ -28,7 +28,6 @@ const PageSettings = lazy(() => import('./routes/PageSettings'))
 const SaveTheDate = lazy(() => import('./routes/SaveTheDate'))
 const Look = lazy(() => import('./routes/Look'))
 const Stats = lazy(() => import('./routes/Stats'))
-const OwnDomain = lazy(() => import('./routes/OwnDomain'))
 const Helpers = lazy(() => import('./routes/Helpers'))
 const HelpForm = lazy(() => import('./routes/HelpForm'))
 const YourData = lazy(() => import('./routes/YourData'))
@@ -79,7 +78,6 @@ const router = createBrowserRouter(
                 { path: '/guests', element: page(<Guests />) },
                 { path: '/guests/headcount', element: page(<Headcount />) },
                 { path: '/page/stats', element: page(<Stats />) },
-                { path: '/page/domain', element: page(<OwnDomain />) },
                 { path: '/share', element: page(<Share />) },
                 { path: '/more', element: page(<More />) },
                 { path: '/more/helpers', element: page(<Helpers />) },
@@ -97,6 +95,8 @@ const router = createBrowserRouter(
                     { path: '/guests/add', element: page(<AddGuests />) },
                     { path: '/more/link', element: page(<LinkName />) },
                     { path: '/page', element: page(<MyPage />) },
+                    // Own domains are gone (owner, 20 Dec 2026): an old link to that screen opens My page.
+                    { path: '/page/domain', element: <Navigate to="/page" replace /> },
                     { path: '/page/settings', element: page(<PageSettings />) },
                     { path: '/page/save-the-date', element: page(<SaveTheDate />) },
                     { path: '/page/look', element: page(<Look />) },

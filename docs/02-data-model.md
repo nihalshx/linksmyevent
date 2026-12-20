@@ -103,7 +103,6 @@ When a couple saves `mapsUrl`, the API:
 | --- | --- |
 | `events` | id, workspaceId, slug (unique), occasion, title, status (`draft`/`live`/`unpublished`/`memory`/`taken_down`), draftContent (JSON), publishedAt, mainDate, passwordHash (PBKDF2-SHA256, 10,000 rounds, the count stored in the hash; never sent to the app; migration `0005_page_password`), createdAt, updatedAt |
 | `event_versions` (phase 3) | id, eventId, content (JSON), createdBy, createdAt |
-| `domains` | id (`dom_`), eventId (unique: one own address per page), hostname (unique), cfHostnameId (the Cloudflare for SaaS custom hostname), status (`pending`/`active`/`failed`: shown as "Waiting for a record", "Live", "Needs help"), lastError (plain words), lastCheckedAt, liveEmailAt (the one "is live" email), createdAt (migration `0006_domains_invites`, build roadmap Part 6) |
 
 `draftContent` holds the `EventContent` JSON. Publishing copies it to KV.
 
@@ -192,9 +191,9 @@ groups and guests, and its photos' R2 files (new `med_` ids). It never copies re
 | `exports` | id (`exp_`), userId, status (`preparing`/`ready`/`failed`), r2Key (`exports/<userId>/<id>.zip` in the MEDIA bucket; cleared when the nightly job removes the ZIP), createdAt, readyAt, expiresAt (7 days after ready). One preparing at a time; three a day. |
 | `deleted_accounts` | id (`del_`), day (`YYYY-MM-DD`, India), pages, guests, replies, photos. Only counts: no id, name or email of the person. |
 
-"Delete my account" removes, in this order: own domains at Cloudflare and their KV `host:` keys; live pages
+"Delete my account" removes, in this order: live pages
 (`pub:`, `slug:`) and `invite-sends:` counters in KV; `media/<workspace>/` and `exports/<user>/` in R2; then, in one
-D1 batch, the pages (with guests, replies, groups, reminders, photos, domains, reports), the workspaces (with
+D1 batch, the pages (with guests, replies, groups, reminders, photos, reports), the workspaces (with
 members and invites), the person's support messages, invites to their email, pending sign-in codes, and the user
 (with sessions, sign-in accounts, memberships on other pages, feedback and downloads). Photos they added to
 someone else's page stay there without their name. The staff audit log keeps its ids; backups age out in 30 days.
@@ -246,7 +245,6 @@ view carries `limits` (functions, password page) so the account can show a lock;
 | Open to guests | 14 days from first going live | always |
 | Photos on the page | as many as the design has room for | the same |
 | Premium templates | no | yes |
-| Custom domain | no | yes |
 | Badge | shown | hidden |
 | Password page | no | yes |
 | Co-editors | 0 | 1 |

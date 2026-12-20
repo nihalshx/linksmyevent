@@ -540,7 +540,6 @@ const targetWorkspace = alias(schema.workspaces, 'target_workspace')
 const targetOwner = alias(schema.users, 'target_owner')
 const targetPayment = alias(schema.billingPayments, 'target_payment')
 const targetCoupon = alias(schema.coupons, 'target_coupon')
-const targetDomain = alias(schema.domains, 'target_domain')
 const targetTemplate = alias(schema.templates, 'target_template')
 const targetArticle = alias(schema.articles, 'target_article')
 
@@ -561,11 +560,11 @@ export async function listAudit(
       createdAt: schema.auditLog.createdAt,
       staffEmail: schema.users.email,
       // what staff recognise instead of an id: the person's email (a couple or a team member), the page's
-      // link name, the account owner's email, the receipt number, the coupon code, the domain, the design's
+      // link name, the account owner's email, the receipt number, the coupon code, the design's
       // name or the article's title
       targetLabel: sql<
         string | null
-      >`coalesce(${targetUser.email}, ${targetEvent.slug}, ${targetStaffUser.email}, ${targetOwner.email}, ${targetPayment.invoiceNumber}, ${targetCoupon.code}, ${targetDomain.hostname}, ${targetTemplate.name}, ${targetArticle.title})`,
+      >`coalesce(${targetUser.email}, ${targetEvent.slug}, ${targetStaffUser.email}, ${targetOwner.email}, ${targetPayment.invoiceNumber}, ${targetCoupon.code}, ${targetTemplate.name}, ${targetArticle.title})`,
     })
     .from(schema.auditLog)
     .innerJoin(schema.staff, eq(schema.staff.id, schema.auditLog.staffId))
@@ -595,10 +594,6 @@ export async function listAudit(
     .leftJoin(
       targetCoupon,
       and(eq(schema.auditLog.targetType, 'coupon'), eq(targetCoupon.id, schema.auditLog.targetId)),
-    )
-    .leftJoin(
-      targetDomain,
-      and(eq(schema.auditLog.targetType, 'domain'), eq(targetDomain.id, schema.auditLog.targetId)),
     )
     .leftJoin(
       targetTemplate,

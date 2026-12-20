@@ -1,10 +1,9 @@
 import { MEMORY_LIMITS, PLAN_LIMITS } from '@linksmyevent/content'
-import { createPayment, insertDomain, schema, updateDomain, updateSubscription } from '@linksmyevent/db'
+import { createPayment, schema, updateSubscription } from '@linksmyevent/db'
 import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { applyPayment, startPlan } from '../src/billing/apply'
 import { runBillingDaily } from '../src/billing/daily'
-import { checkPendingDomains } from '../src/domains/cron'
 import type { Email } from '../src/email'
 import { limitsFor } from '../src/entitlements'
 import {
@@ -52,12 +51,6 @@ const pageRows = async (workspaceId = ws.id) =>
       .bind(workspaceId)
       .all<{ id: string; status: string; offlineByPlan: number }>()
   ).results
-const domainRow = () =>
-  api.d1
-    .prepare("SELECT paused_by_plan AS pausedByPlan, status FROM domains WHERE hostname = 'www.anu.in'")
-    .first<{ pausedByPlan: number; status: string }>()
-const HOST = kvKeys.host('www.anu.in')
-
 beforeAll(async () => {
   rzp = fakeRazorpay()
   api = await testApi({ billingFetch: rzp.fetch })
@@ -69,7 +62,7 @@ beforeAll(async () => {
     await makePage(owner, 'Anu three'),
   ]
   ws = await workspaceOf(api, 'anu@example.com')
-  // A yearly Plus plan, three live pages (the third is the newest), a password, an own domain, a helper.
+  // A yearly Plus plan, three live pages (the third is the newest), a password, a helper.
   // Plus has room for one live page (owner, 14 Dec 2026): the other two went live while every limit was
   // lifted (the beta switch), as they did for accounts from before that day.
   await setFlag(api, 'beta_unlimited', true)
@@ -80,13 +73,6 @@ beforeAll(async () => {
   await setFlag(api, 'beta_unlimited', false)
   await startPlan(api.env, api.db, ws.id, 'plus', 'yearly', END.toISOString(), new Date())
   expect((await owner.put(`/v1/events/${pages[2]}/password`, { password: 'Marigold' })).status).toBe(200)
-  const domain = await insertDomain(api.db, {
-    eventId: pages[2]!,
-    hostname: 'www.anu.in',
-    cfHostnameId: 'cf_anu',
-  })
-  await updateDomain(api.db, domain.id, { status: 'active' })
-  await api.kv.put(HOST, pages[2]!)
   await api.signIn('helper@example.com')
   const helperUser = await api.d1
     .prepare("SELECT id FROM users WHERE email = 'helper@example.com'")
@@ -141,9 +127,6 @@ describe('a yearly plan coming to its end', () => {
       expect(rows.find((p) => p.id === id)).toMatchObject({ status: 'unpublished', offlineByPlan: 1 })
       expect(await snapshot(id)).toBeNull()
     }
-    // The own address stops answering; the row stays.
-    expect(await api.kv.get(HOST)).toBeNull()
-    expect(await domainRow()).toEqual({ pausedByPlan: 1, status: 'active' })
     // The helper is still a member.
     const members = await api.d1
       .prepare('SELECT COUNT(*) AS n FROM workspace_members WHERE workspace_id = ?')
@@ -166,21 +149,6 @@ describe('a yearly plan coming to its end', () => {
     expect(await daily(after(40))).toEqual(NOTHING)
     expect(sent).toHaveLength(3)
     expect((await pageRows()).filter((p) => p.status === 'live')).toHaveLength(1)
-  })
-
-  it('the 10-minute check does not turn an own address back on while there is no plan', async () => {
-    await api.d1.prepare("UPDATE domains SET status = 'pending' WHERE hostname = 'www.anu.in'").run()
-    api.env.CF_SAAS_TOKEN = 't'
-    api.env.CF_ZONE_ID = 'zone1'
-    const cfFetch = (async () =>
-      Response.json({
-        success: true,
-        errors: [],
-        result: { id: 'cf_anu', status: 'active', ssl: { status: 'active' } },
-      })) as typeof fetch
-    await checkPendingDomains(api.env, { fetch: cfFetch, sendEmail: async () => {} })
-    expect((await domainRow())?.status).toBe('active')
-    expect(await api.kv.get(HOST)).toBeNull()
   })
 
   it('a page taken offline can be made live again by hand only within Free’s room', async () => {
@@ -217,8 +185,6 @@ describe('a yearly plan coming to its end', () => {
       expect(rows.find((p) => p.id === id)).toMatchObject({ status: 'unpublished', offlineByPlan: 1 })
     }
     expect(await snapshot(pages[2]!)).toMatchObject({ status: 'live', plan: 'plus' })
-    expect(await api.kv.get(HOST)).toBe(pages[2])
-    expect((await domainRow())?.pausedByPlan).toBe(0)
     expect(await limitsFor(api.db, ws.id)).toEqual(PLAN_LIMITS.plus)
     const sub = await subscriptionRow(api, ws.id)
     expect(sub).toMatchObject({ status: 'active', reminded: 0 })

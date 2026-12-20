@@ -24,8 +24,6 @@ export type Permission =
   | 'feedback.read'
   | 'feedback.action'
   | 'site.edit'
-  | 'domains.read'
-  | 'domains.action'
   | 'support.read'
   | 'support.reply'
   | 'builds.manage'

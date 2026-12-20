@@ -484,26 +484,6 @@ export async function setOfflineByPlan(db: DB, eventId: string, offlineByPlan: b
   await db.update(schema.events).set({ offlineByPlan }).where(eq(schema.events.id, eventId))
 }
 
-/** The own addresses of an account's pages. */
-export async function planDomains(db: DB, workspaceId: string) {
-  return db
-    .select({
-      id: schema.domains.id,
-      eventId: schema.domains.eventId,
-      hostname: schema.domains.hostname,
-      status: schema.domains.status,
-      pausedByPlan: schema.domains.pausedByPlan,
-    })
-    .from(schema.domains)
-    .innerJoin(schema.events, eq(schema.events.id, schema.domains.eventId))
-    .where(eq(schema.events.workspaceId, workspaceId))
-    .all()
-}
-
-export async function setDomainPaused(db: DB, id: string, pausedByPlan: boolean) {
-  await db.update(schema.domains).set({ pausedByPlan }).where(eq(schema.domains.id, id))
-}
-
 /** Built for you: paid for (our team's queue shows it), or back to unpaid after a refund. */
 export async function setBuildPaid(db: DB, buildId: string, paidAt: Date | null) {
   await db.update(schema.buildRequests).set({ paidAt }).where(eq(schema.buildRequests.id, buildId))

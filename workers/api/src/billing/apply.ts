@@ -9,12 +9,10 @@ import {
   markPaid,
   nextInvoiceNumber,
   noteRazorpayPayment,
-  planDomains,
   planPages,
   revertPaid,
   setBuildPaid,
   setInvoice,
-  setDomainPaused,
   setEventStatus,
   setOfflineByPlan,
   setWorkspacePlan,
@@ -192,8 +190,7 @@ export async function applyPayment(
 /**
  * Starts or renews a plan until `until`. Sets the plan every limit reads, marks the account as having had a
  * plan, and undoes what an ended plan took away, where that is still possible: pages taken offline come back
- * (as many as the plan has room for), own addresses answer again, and
- * every live page shows as a page of this plan at once.
+ * (as many as the plan has room for), and every live page shows as a page of this plan at once.
  */
 export async function startPlan(
   env: Env,
@@ -223,13 +220,6 @@ export async function startPlan(
   await setWorkspacePlan(db, workspaceId, plan, until)
   await restorePages(env, db, workspaceId, plan, now)
   await refreshLivePages(env, db, workspaceId)
-  // Own addresses that stopped with the old plan answer again.
-  const live = new Set((await planPages(db, workspaceId)).filter((p) => p.status === 'live').map((p) => p.id))
-  for (const d of await planDomains(db, workspaceId)) {
-    if (!d.pausedByPlan) continue
-    await setDomainPaused(db, d.id, false)
-    if (d.status === 'active' && live.has(d.eventId)) await env.KV.put(kvKeys.host(d.hostname), d.eventId)
-  }
 }
 
 /** Pages an ended plan took offline go live again as they were, newest first, while the plan has room. */
@@ -282,7 +272,6 @@ export async function refreshLivePages(env: Env, db: DB, workspaceId: string) {
  *
  * - Live pages beyond what Free has room for (the newest stays) go offline, marked so a new plan brings
  *   them back. The page that stays is a Free page that is never paused.
- * - Own addresses stop answering, and are kept.
  * - A monthly plan Razorpay is still trying to charge is stopped there.
  * - One email says what stays and what is kept.
  *
@@ -326,11 +315,6 @@ export async function endPlan(
     await setOfflineByPlan(db, page.id, true)
   }
   await refreshLivePages(env, db, workspaceId)
-  if (!limits.ownDomain)
-    for (const d of await planDomains(db, workspaceId)) {
-      await setDomainPaused(db, d.id, true)
-      await env.KV.delete(kvKeys.host(d.hostname))
-    }
 
   if (backTo) {
     await upsertSubscription(db, {

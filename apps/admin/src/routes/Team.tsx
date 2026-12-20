@@ -30,7 +30,7 @@ interface Switch {
 
 const ROLES: [Role, string][] = [
   ['super_admin', 'Everything, including this screen'],
-  ['support', 'Helps couples: people, pages, domains and the support inbox'],
+  ['support', 'Helps couples: people, pages and the support inbox'],
   ['moderator', 'Looks at reports; unpublishes and takes down pages'],
   ['designer', 'Uploads and edits designs; can’t publish'],
   ['lead_reviewer', 'Reviews and publishes designs'],

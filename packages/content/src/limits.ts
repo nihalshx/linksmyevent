@@ -35,7 +35,6 @@ export interface PlanLimits {
   openDays: number | null
   helpers: number | null
   premiumDesigns: boolean
-  ownDomain: boolean
   passwordPage: boolean
   /** The small Linksmyevent badge on the guest page. */
   badge: boolean
@@ -48,7 +47,6 @@ const PLUS: PlanLimits = {
   openDays: null,
   helpers: 1,
   premiumDesigns: true,
-  ownDomain: true,
   passwordPage: true,
   badge: false,
 }
@@ -62,7 +60,6 @@ export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
     openDays: FREE_OPEN_DAYS,
     helpers: 0,
     premiumDesigns: false,
-    ownDomain: false,
     passwordPage: false,
     badge: true,
   },
@@ -98,7 +95,6 @@ export function planLimits(
     openDays: null,
     helpers: null,
     premiumDesigns: true,
-    ownDomain: true,
     passwordPage: true,
     badge: limits.badge,
   }

@@ -28,7 +28,6 @@ const Offers = lazy(() => import('./routes/Offers'))
 const Payments = lazy(() => import('./routes/Payments'))
 const Coupons = lazy(() => import('./routes/Coupons'))
 const Feedback = lazy(() => import('./routes/Feedback'))
-const Domains = lazy(() => import('./routes/Domains'))
 const Blog = lazy(() => import('./routes/Blog'))
 const Support = lazy(() => import('./routes/Support'))
 const Builds = lazy(() => import('./routes/Builds'))
@@ -56,7 +55,6 @@ const router = createBrowserRouter([
           { path: '/designs/:slug/review', element: page(<DesignReview />) },
           { path: '/designs/:slug/look', element: page(<StudioEditor />) },
           { path: '/feedback', element: page(<Feedback />) },
-          { path: '/domains', element: page(<Domains />) },
           { path: '/blog', element: page(<Blog />) },
           { path: '/support', element: page(<Support />) },
           { path: '/builds', element: page(<Builds />) },

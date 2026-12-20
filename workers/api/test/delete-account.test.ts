@@ -1,4 +1,4 @@
-import { insertDomain, schema } from '@linksmyevent/db'
+import { schema } from '@linksmyevent/db'
 import { kvKeys } from '@linksmyevent/renderer'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { handleExportBatch, type ExportMessage } from '../src/data/export'
@@ -9,24 +9,6 @@ import { testApi } from './helpers'
 type Api = Awaited<ReturnType<typeof testApi>>
 type Client = Awaited<ReturnType<Api['signIn']>>
 const json = async (res: Response) => (await res.json()) as any
-
-/** A pretend Cloudflare for SaaS: the hostnames it holds and every call it got. */
-const cf = {
-  hostnames: new Map<string, string>(),
-  calls: [] as { method: string; url: string }[],
-  down: false,
-}
-const cfFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-  const url = String(input)
-  const method = init?.method ?? 'GET'
-  cf.calls.push({ method, url })
-  if (cf.down) return Response.json({ success: false, errors: [{ code: 1000 }] }, { status: 500 })
-  const id = url.split('/custom_hostnames/')[1] ?? ''
-  if (!cf.hostnames.has(id))
-    return Response.json({ success: false, errors: [{ code: 1436 }] }, { status: 404 })
-  if (method === 'DELETE') cf.hostnames.delete(id)
-  return Response.json({ success: true, errors: [], result: { id } })
-}) as typeof fetch
 
 let api: Api
 const sent: ExportMessage[] = []
@@ -109,9 +91,7 @@ async function r2Keys(prefix: string) {
 }
 
 beforeAll(async () => {
-  api = await testApi({ hostnamesFetch: cfFetch })
-  api.env.CF_SAAS_TOKEN = 't'
-  api.env.CF_ZONE_ID = 'zone1'
+  api = await testApi()
   api.env.EXPORTS = { send: async (m: ExportMessage) => void sent.push(m) } as unknown as Queue<ExportMessage>
 })
 afterAll(() => api.dispose())
@@ -139,15 +119,6 @@ describe('POST /v1/me/delete', () => {
     pageB = await newPage(anu, 'Anu', 'Rahul Birthday')
     anuSpace = pageA.workspaceId
     expect((await anu.post(`/v1/events/${pageA.id}/publish`)).status).toBe(200)
-    // Own domain, live.
-    const dom = await insertDomain(api.db, {
-      eventId: pageA.id,
-      hostname: 'www.anuandrahul.in',
-      cfHostnameId: 'cf_anu',
-    })
-    await api.d1.prepare("UPDATE domains SET status = 'active' WHERE id = ?").bind(dom.id).run()
-    cf.hostnames.set('cf_anu', 'www.anuandrahul.in')
-    await api.kv.put(kvKeys.host('www.anuandrahul.in'), pageA.id)
     await api.kv.put(`invite-sends:${anuSpace}:2026-12-02`, '1')
 
     await anu.post(`/v1/events/${pageA.id}/guests`, { name: 'അനിത', phone: '+919876543210' })
@@ -218,18 +189,6 @@ describe('POST /v1/me/delete', () => {
     expect(await userId('anu@example.com')).toBe(anuId)
   })
 
-  it('stops, changing nothing, when Cloudflare can’t remove the own domain', async () => {
-    cf.down = true
-    const res = await anu.post('/v1/me/delete', { confirm: 'delete' })
-    cf.down = false
-    expect(res.status).toBe(502)
-    expect((await json(res)).error.message).toBe(
-      'We couldn’t finish deleting your account. Please try again.',
-    )
-    expect(await eventsOf(anuSpace)).toHaveLength(2)
-    expect((await anu.get('/v1/me')).status).toBe(200)
-  })
-
   it('deletes everything, leaving only counts', async () => {
     const res = await anu.post('/v1/me/delete', { confirm: 'delete' })
     expect(res.status).toBe(200)
@@ -247,7 +206,6 @@ describe('POST /v1/me/delete', () => {
       '+919876543210',
       'Kiran Menon',
       '+919811111111',
-      'www.anuandrahul.in',
       'med_anuphoto001',
       'Lovely, thank you from Anu',
       'Please help with my page',
@@ -256,15 +214,11 @@ describe('POST /v1/me/delete', () => {
       for (const t of traces) expect(rows.includes(t), `${table} still holds ${t}`).toBe(false)
 
     for (const line of await everyKv())
-      for (const t of [pageA.id, pageB.id, pageA.slug, pageB.slug, 'www.anuandrahul.in', anuSpace])
+      for (const t of [pageA.id, pageB.id, pageA.slug, pageB.slug, anuSpace])
         expect(line.includes(t), `KV still holds ${t}`).toBe(false)
 
     expect(await r2Keys(`media/${anuSpace}/`)).toEqual([])
     expect(await r2Keys(`exports/${anuId}/`)).toEqual([])
-    expect(cf.calls).toContainEqual({
-      method: 'DELETE',
-      url: expect.stringContaining('/custom_hostnames/cf_anu'),
-    })
   })
 
   it('keeps one row of counts, with no ids', async () => {

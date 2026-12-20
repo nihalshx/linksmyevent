@@ -120,16 +120,6 @@ export interface GuestsResponse {
 
 export type { EventContent, MediaRef }
 
-/** A couple's own web address (build roadmap Part 6; GET /v1/events/:id/domain). */
-export interface DomainView {
-  hostname: string
-  recordName: string
-  target: string
-  status: 'pending' | 'active' | 'failed'
-  error: string | null
-  checkedAt: string | null
-}
-
 /** A guest's wish (build roadmap Part 8, board WishesInbox). */
 export interface Wish {
   id: string

@@ -11,7 +11,6 @@ import { kvKeys, removeSnapshot } from '@linksmyevent/renderer'
 import { razorpayFor } from '../billing/razorpay'
 import { accountDeletedEmail, type SendEmail } from '../email'
 import type { Env } from '../env'
-import { clientFor } from '../routes/domains'
 
 /** Staff accounts are removed by the super admin (their audit trail points at them). */
 export class StaffAccountError extends Error {}
@@ -45,7 +44,7 @@ async function deleteKvPrefix(kv: KVNamespace, prefix: string) {
  */
 export async function deleteAccount(
   env: Env,
-  deps: { fetch: typeof fetch; sendEmail: SendEmail; billingFetch?: typeof fetch },
+  deps: { sendEmail: SendEmail; billingFetch?: typeof fetch },
   userId: string,
   now = new Date(),
 ) {
@@ -62,12 +61,6 @@ export async function deleteAccount(
     await updateSubscription(db, sub.workspaceId, { cancelAtEnd: true })
   }
 
-  if (f.domains.length) {
-    const client = clientFor(env, deps.fetch)
-    // A 404 from Cloudflare counts as already gone.
-    for (const d of f.domains) if (client) await client.remove(d.cfHostnameId)
-    for (const d of f.domains) await env.KV.delete(kvKeys.host(d.hostname))
-  }
   for (const e of f.events) await removeSnapshot(env.KV, e.id, e.slug)
   // Old links that forwarded to these pages (easy link change): their names are free again.
   for (const name of await oldLinksOf(

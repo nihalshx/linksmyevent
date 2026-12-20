@@ -2,6 +2,14 @@
 
 Updated 20 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
+**No own domains (owner, 20 Dec 2026). Do not bring them back.** A page lives only on its Linksmyevent link.
+Removed from the code, the database and every screen: "Your own domain" in the account (My page), admin "Own
+domains", the `domains` table (migration `0028_no_own_domains`), the Cloudflare for SaaS client, the 10-minute
+check, the "is live" email, the page server's zone-wide route `*/*` and its `host:` lookup, `CF_SAAS_TOKEN`,
+`CF_ZONE_ID`, `DOMAIN_TARGET` and `DOMAIN_CAP`, and the words on pricing, terms and the pricing share image. Plus
+now reads: every function, unlimited replies, every design, a password page, no badge, 1 helper. Nothing to set up
+at Cloudflare for it before launch. Older notes below that mention own domains are history.
+
 **No Pro plan (owner, 20 Dec 2026). Do not bring it back.** The plans are Free and Plus (₹399 a year, 1 live
 page, 1 helper). Removed from the code, the database and every screen: the Pro plan and its price, the photo album
 after the day with face search (account screens, guests' album page, its API routes, ZIP downloads, the 90-day
@@ -50,8 +58,8 @@ replies as three coloured boxes that open Guests with that filter. Guests: "Add 
 longer floats), new replies have "Add all", a yellow "Remind on WhatsApp" card, the reply boxes are the filters, and a
 waiting guest with a number has "Remind" on their own row. My page: "See my page", the design card, "What guests see"
 with Shown or Hidden under each switch, and six tiles under "Make it yours" (colours and fonts, music, page settings,
-link name, own domain, page history). Share: link, WhatsApp message, QR card. More: five named groups; page settings,
-colours and fonts, link name and own domain moved to My page. Plan and billing: Free shows a yellow card with the days left and a bar (`freeDaysUsed`), plan cards have a big price and ticks, Plus is outlined, the code is a row. On wide
+link name, page history). Share: link, WhatsApp message, QR card. More: five named groups; page settings,
+colours and fonts and link name moved to My page. Plan and billing: Free shows a yellow card with the days left and a bar (`freeDaysUsed`), plan cards have a big price and ticks, Plus is outlined, the code is a row. On wide
 screens My page keeps the live preview beside the list. The old test failures are fixed (20 Dec 2026): `couple-flow`, `page-settings` and `studio-look` pass.
 
 **Admin, new look (owner, 15 Dec 2026; canvas page "Admin").** Built for the shell and four

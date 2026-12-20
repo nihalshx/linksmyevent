@@ -40,7 +40,6 @@ beforeAll(async () => {
     t.kv,
     snapshot({ eventId: 'evt_removed0001', slug: 'removed-page', status: 'taken_down' }),
   )
-  await t.kv.put(kvKeys.host('priyawedsrahul.com'), 'evt_priyarahul01')
 })
 afterAll(() => dispose())
 
@@ -58,10 +57,10 @@ describe('event pages', () => {
     }
   })
 
-  it('serves a custom domain from its host record', async () => {
+  // No own domains (owner, 20 Dec 2026).
+  it('answers no page on an address that is not ours', async () => {
     const res = await get('https://priyawedsrahul.com/')
-    expect(res.status).toBe(200)
-    expect(await res.text()).toContain('<meta property="og:url" content="https://priyawedsrahul.com/">')
+    expect(res.status).toBe(404)
   })
 
   it('sends the security and privacy headers', async () => {
@@ -126,9 +125,8 @@ describe('event pages', () => {
     const res = await app.request('https://staging.example.com/priya-rahul-old', {}, staging)
     expect(res.status).toBe(301)
     expect(res.headers.get('location')).toBe('https://staging.example.com/priya-rahul')
-    // The current link and the own domain are served as before.
+    // The current link is served as before.
     expect((await get('http://priya-rahul.localhost:8788/')).status).toBe(200)
-    expect((await get('https://priyawedsrahul.com/')).status).toBe(200)
   })
 
   it('an old link of a removed page says removed, not forwarded', async () => {

@@ -65,15 +65,6 @@ export interface Env {
   CF_ACCOUNT_ID?: string
   /** The Analytics Engine dataset the page server writes visits to. */
   VISITS_DATASET?: string
-  /** Own domains (Part 6): an API token with "SSL and Certificates: Edit" on the zone. Without it, adding
-   * an address says own domains aren't switched on yet. */
-  CF_SAAS_TOKEN?: string
-  /** The linksmyevent.com zone, where couples' addresses are added as custom hostnames (public; a var). */
-  CF_ZONE_ID?: string
-  /** What a couple's CNAME record points at: the zone's fallback origin, pages.linksmyevent.com. */
-  DOMAIN_TARGET?: string
-  /** Most own addresses on the zone (default 100, the free custom hostnames), so nothing is billed by surprise. */
-  DOMAIN_CAP?: string
 
   // ---- payments (plan 2026-12-03-payments). Without the keys, payments say they are not open yet. ----
   /** Razorpay's key id and secret, and the secret Razorpay signs webhooks with. Secrets, all three. */

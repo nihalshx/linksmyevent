@@ -39,7 +39,6 @@ describe('plan limits live in one table (build roadmap Part 9, step 1)', () => {
       openDays: 14,
       helpers: 0,
       premiumDesigns: false,
-      ownDomain: false,
       passwordPage: false,
       badge: true,
     })
@@ -50,7 +49,6 @@ describe('plan limits live in one table (build roadmap Part 9, step 1)', () => {
       openDays: null,
       helpers: 1,
       premiumDesigns: true,
-      ownDomain: true,
       passwordPage: true,
       badge: false,
     })
@@ -75,7 +73,6 @@ describe('plan limits live in one table (build roadmap Part 9, step 1)', () => {
       openDays: null,
       helpers: null,
       premiumDesigns: true,
-      ownDomain: true,
       passwordPage: true,
       badge: true,
     })

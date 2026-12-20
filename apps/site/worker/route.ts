@@ -90,10 +90,7 @@ export async function pageIsReal(
   }
 }
 
-/**
- * A request the website hands to the page server, marked so the page server serves it instead of handing
- * the website's own address back (own domains, build roadmap Part 6; workers/render/src/resolve.ts).
- */
+/** A request the website hands to the page server, marked as coming from the website. */
 export function toRender(request: Request): Request {
   const out = new Request(request)
   out.headers.set('x-lme-site', '1')

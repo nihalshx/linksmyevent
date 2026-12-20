@@ -22,7 +22,7 @@ describe('the menu in groups', () => {
       'Notes from couples',
       'Built for you',
     ])
-    expect(groups.flatMap((g) => g.items).map((i) => i.to)).toHaveLength(17)
+    expect(groups.flatMap((g) => g.items).map((i) => i.to)).toHaveLength(16)
   })
   it('leaves out what a role cannot open, and a group left empty', () => {
     const groups = navGroups({ 'overview.read': true, 'templates.read': true })

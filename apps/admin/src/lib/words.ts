@@ -98,7 +98,6 @@ export const AUDIT_FILTERS: [string, string][] = [
   ['feedback', 'Feedback'],
   ['template', 'Designs'],
   ['build', 'Built for you'],
-  ['domain', 'Domains'],
   ['payment', 'Refunds'],
   ['workspace', 'Plans given'],
   ['coupon', 'Coupons'],

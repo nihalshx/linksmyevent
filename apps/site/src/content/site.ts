@@ -168,7 +168,7 @@ export const site = {
     seo: {
       title: 'Pricing: start free, upgrade any time | Linksmyevent',
       description:
-        'Start free with one page. Paid plans add every design, unlimited replies, your own domain and helpers. No card needed to start.',
+        'Start free with one page. Paid plans add every design, unlimited replies, a password page and helpers. No card needed to start.',
     },
     heading: 'Start free. Upgrade when you need more.',
     sub: 'Every plan includes the invitation, functions, maps, countdown and replies. No card needed to start.',
@@ -205,7 +205,7 @@ export const site = {
           '1 live page',
           'Every function, unlimited replies',
           'Every design, premium too',
-          'Your own domain and a password page',
+          'A password page',
           'No badge, 1 helper',
         ],
       },
@@ -235,7 +235,6 @@ export const site = {
       { row: 'Functions per page', values: ['2', 'Unlimited'] },
       { row: 'Replies per page', values: ['50', 'Unlimited'] },
       { row: 'Premium designs', values: ['no', 'yes'] },
-      { row: 'Your own domain', values: ['no', 'yes'] },
       { row: 'Password page', values: ['no', 'yes'] },
       { row: 'Linksmyevent badge', values: ['Shown', 'Hidden'] },
       { row: 'Helpers', values: ['None', '1'] },

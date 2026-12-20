@@ -28,7 +28,6 @@ export interface PublishedSnapshot {
 
 export const kvKeys = {
   slug: (slug: string) => `slug:${slug}`,
-  host: (host: string) => `host:${host}`,
   published: (eventId: string) => `pub:${eventId}`,
   template: (id: string, version: string) => `tpl:${id}@${version}`,
 }

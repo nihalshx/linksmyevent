@@ -5,28 +5,22 @@ import {
   countHelpers,
   createEvent,
   createInvite,
-  domainsToCheck,
   ensurePersonalWorkspace,
-  getDomainForEvent,
   getInviteByTokenHash,
-  insertDomain,
   listMembers,
   listPendingInvites,
-  markLiveEmailSent,
   removeMember,
   schema,
-  updateDomain,
   type DB,
 } from '../src'
 import { createTestD1 } from '../src/testing'
 
-/** Domains and helpers (plan 2026-12-02-sharing-and-team, Task 1). */
+/** Helpers (plan 2026-12-02-sharing-and-team, Task 1). */
 
 let db: DB
 let dispose: () => Promise<void>
 let ws: string
 let eventA: string
-let eventB: string
 const now = Date.parse('2027-01-10T10:00:00Z')
 const later = (days: number) => new Date(now + days * 86_400_000).toISOString()
 
@@ -44,39 +38,9 @@ beforeAll(async () => {
   ws = await ensurePersonalWorkspace(db, { id: 'usr_owner', name: 'Anu Menon' })
   const content = defaultContent('wedding', { primary: 'Anu', secondary: 'Rahul', mainDate: '2027-02-14' })
   eventA = (await createEvent(db, { workspaceId: ws, slug: 'anu-rahul', content })).id
-  eventB = (await createEvent(db, { workspaceId: ws, slug: 'anu-rahul-2', content })).id
+  await createEvent(db, { workspaceId: ws, slug: 'anu-rahul-2', content })
 })
 afterAll(() => dispose())
-
-describe('domains', () => {
-  it('one address per page, and one page per address', async () => {
-    const d = await insertDomain(db, { eventId: eventA, hostname: 'www.anuandrahul.in', cfHostnameId: 'cf1' })
-    expect(d.id).toMatch(/^dom_/)
-    expect(d.status).toBe('pending')
-    expect((await getDomainForEvent(db, eventA))?.hostname).toBe('www.anuandrahul.in')
-    await expect(
-      insertDomain(db, { eventId: eventA, hostname: 'www.other.in', cfHostnameId: 'cf2' }),
-    ).rejects.toThrow()
-    await expect(
-      insertDomain(db, { eventId: eventB, hostname: 'www.anuandrahul.in', cfHostnameId: 'cf3' }),
-    ).rejects.toThrow()
-  })
-
-  it('the live email is claimed once', async () => {
-    const d = (await getDomainForEvent(db, eventA))!
-    expect(await markLiveEmailSent(db, d.id, new Date(now))).toBe(true)
-    expect(await markLiveEmailSent(db, d.id, new Date(now))).toBe(false)
-  })
-
-  it('checks pending and failed addresses, never-checked first, and skips live ones', async () => {
-    const a = (await getDomainForEvent(db, eventA))!
-    await updateDomain(db, a.id, { status: 'failed', lastCheckedAt: new Date(now) })
-    const b = await insertDomain(db, { eventId: eventB, hostname: 'www.second.in', cfHostnameId: 'cf4' })
-    expect((await domainsToCheck(db, 10)).map((d) => d.id)).toEqual([b.id, a.id])
-    await updateDomain(db, b.id, { status: 'active' })
-    expect((await domainsToCheck(db, 10)).map((d) => d.id)).toEqual([a.id])
-  })
-})
 
 describe('helpers', () => {
   it('an accepted invite makes a member once, and pending invites hide used or old ones', async () => {

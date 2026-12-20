@@ -30,13 +30,12 @@ async function helper(email: string, role: 'editor' | 'viewer') {
 
 /** Everything a write could change, to compare before and after. */
 async function state() {
-  const [events, guests, members, media, invites, domains] = await Promise.all([
+  const [events, guests, members, media, invites] = await Promise.all([
     api.db.select().from(schema.events).all(),
     api.db.select().from(schema.guests).all(),
     api.db.select().from(schema.workspaceMembers).all(),
     api.db.select().from(schema.media).all(),
     api.db.select().from(schema.invites).all(),
-    api.db.select().from(schema.domains).all(),
   ])
   const e = events.find((x) => x.id === eventId)!
   return {
@@ -48,7 +47,6 @@ async function state() {
     members: members.map((m) => `${m.userId}:${m.role}`).sort(),
     media: media.length,
     invites: invites.length,
-    domains: domains.length,
   }
 }
 
@@ -95,7 +93,6 @@ describe('a viewer can’t write anywhere', () => {
     for (const expected of [
       'PUT /v1/events/:id/content',
       'POST /v1/events/:id/guests',
-      'DELETE /v1/events/:id/domain',
       'POST /v1/events/:id/helpers',
       'PUT /v1/events/:id/password',
     ])
@@ -116,12 +113,10 @@ describe('a viewer can’t write anywhere', () => {
 })
 
 describe('an editor can’t use the owner’s routes', () => {
-  it('password, own domain and helpers are the owner’s', async () => {
+  it('password and helpers are the owner’s', async () => {
     const before = await state()
-    const ownerOnly = writeRoutes().filter(
-      (r) => r.path.includes('/password') || r.path.includes('/domain') || r.path.includes('/helpers'),
-    )
-    expect(ownerOnly.length).toBeGreaterThanOrEqual(7)
+    const ownerOnly = writeRoutes().filter((r) => r.path.includes('/password') || r.path.includes('/helpers'))
+    expect(ownerOnly.length).toBeGreaterThanOrEqual(5)
     const allowed: string[] = []
     for (const r of ownerOnly) {
       const res = await call(editor, r.method, r.path)

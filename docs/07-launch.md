@@ -13,12 +13,10 @@ step points to the details. Nothing here starts until the owner says **"go live"
 - `pnpm preflight production` says ready. Its warnings:
   - no Google sign-in keys;
   - no Razorpay keys;
-  - no `CF_ANALYTICS_TOKEN` (visit counts);
-  - no `CF_SAAS_TOKEN` (own domains).
-  Staging is missing the same two Cloudflare tokens, so visit counts and own domains are off there too.
+  - no `CF_ANALYTICS_TOKEN` (visit counts).
+  Staging is missing the same token, so visit counts are off there too.
 - The production database is 23 updates behind (migrations `0004` to `0026`). The deploy applies them by itself.
 - The queue `lme-exports` doesn't exist yet. The deploy creates it, as it did on staging.
-- Cloudflare for SaaS isn't set up yet: no `pages` record, no fallback origin (H).
 - `app.linksmyevent.com` is still attached to the old `lme-app` Worker (E2).
 - The coming-soon Worker holds `linksmyevent.com`, `www` and `app.`.
 - What production's database holds (pages, designs, switches, staff) wasn't read. Claude's read of it was
@@ -38,7 +36,7 @@ step points to the details. Nothing here starts until the owner says **"go live"
    photo ZIP need it, and a busy wedding page can pass the free plan's 100,000 reads a day (A4, J2).
 4. **Resend plan:** sign-in codes, reply summaries and receipts share one daily limit. The free plan's 100 a day
    is too few once couples arrive (M3). Resend → Settings → Billing.
-5. **Two Cloudflare tokens** (each takes two minutes; do staging and production in the same sitting):
+5. **One Cloudflare token** (two minutes; do staging and production in the same sitting):
    - **Visit counts:** Cloudflare → My Profile → API Tokens → Create Token → Create Custom Token.
      - Name it `linksmyevent-analytics`.
      - Permission: Account → Account Analytics → Read, this account only.
@@ -46,14 +44,7 @@ step points to the details. Nothing here starts until the owner says **"go live"
      - Workers & Pages → `lme-api-staging` → Settings → Variables and Secrets → Add.
      - Type **Secret**, name `CF_ANALYTICS_TOKEN`, paste, Deploy.
      - Do the same on `lme-api`. (G2)
-   - **Own domains:** the same steps.
-     - Name it `linksmyevent-domains`.
-     - Permission: Zone → SSL and Certificates → Edit, zone linksmyevent.com only.
-     - Save it as `CF_SAAS_TOKEN` on both API Workers. (H4)
-6. **Cloudflare for SaaS** (own domains), all in the dashboard → linksmyevent.com (H1–H2):
-   - SSL/TLS → Custom Hostnames → Enable.
-   - DNS → Add record → Type AAAA, Name `pages`, IPv6 `100::`, Proxied → Save.
-   - Custom Hostnames → Fallback Origin → `pages.linksmyevent.com` → Add. Wait for **Active**.
+6. ~~Cloudflare for SaaS~~: not needed. Own domains were removed (owner, 20 Dec 2026).
 7. **Google sign-in** (optional; the email code works without it) (A1):
    - Google Cloud → APIs & Services → Credentials → Create OAuth client (Web).
    - Redirect URIs: `https://api.linksmyevent.com/v1/auth/callback/google` and
@@ -87,7 +78,6 @@ step points to the details. Nothing here starts until the owner says **"go live"
 13. **Owner:** take the coming-soon page down.
     - Cloudflare → linksmyevent.com → Workers Routes.
     - Delete the routes of `lme-coming-soon` (root, `www`, `app.`).
-    - Then **Add route** `linksmyevent.com/*` with Worker **None** (H3).
     The real website answers at once.
 14. **Owner:** retire the old app address (E2).
     - Workers & Pages → `lme-app` → Settings → Domains & Routes → remove `app.linksmyevent.com`.
@@ -211,30 +201,11 @@ Always pick type **Secret**, not Text, when adding values in the dashboard: our 
    design upload in admin (or the seed on a fresh database); pages keep working on 1.0.0 until then.
 4. Nothing else changes by hand: the new rate limit (`PASS_LIMITER`) is in `workers/render/wrangler.toml`.
 
-## H. The first deploy with own domains and helpers (build roadmap Part 6)
+## H. Own domains and helpers (build roadmap Part 6)
 
-Helpers need nothing by hand. Own domains need Cloudflare for SaaS on the linksmyevent.com zone. Do steps 1–4
-**before** merging, so the new zone-wide route finds everything ready:
-
-1. **Turn on Cloudflare for SaaS:** dashboard → linksmyevent.com → SSL/TLS → Custom Hostnames → Enable (the first
-   100 hostnames are free).
-2. **The address couples point at:** DNS → Add record `AAAA pages 100::`, Proxied. Then Custom Hostnames → Fallback
-   Origin → `pages.linksmyevent.com` → Add, and wait until it says Active.
-3. **Keep the website on its own Worker:** Workers Routes → Add route `linksmyevent.com/*` with Worker **None**.
-   (The page server's new route `*/*` also matches linksmyevent.com. Without this route the website still works,
-   handed on by the page server, but every visit makes one extra hop.) After the deploy, open linksmyevent.com and
-   check the home page and an event page `linksmyevent.com/<slug>` both load.
-4. **The token:** My Profile → API Tokens → Create Custom Token, permission *Zone → SSL and Certificates → Edit*
-   for the linksmyevent.com zone only. Add it as the Secret `CF_SAAS_TOKEN` on `lme-api-staging` and `lme-api`.
-   `CF_ZONE_ID` and `DOMAIN_TARGET` are already in `workers/api/wrangler.toml`. The API stops at 100 own addresses
-   (the free ones); to allow more, accept Cloudflare's price per extra hostname and set the var `DOMAIN_CAP`.
-5. The Deploy workflow applies migration `0006_domains_invites` and adds the API's 10-minute check
-   (`*/10 * * * *`).
-6. **The staging check** (one real address you own, e.g. `www.<a test domain>`): staging and production share the
-   zone, and `*/*` points at the production page server, so first add a Workers route `<the test address>/*` →
-   `lme-render-staging`. Then, in the staging account (a Plus page, or with the beta switch on), add the address,
-   add the CNAME at its shop, and watch it go "Live, with a secure lock" and the email arrive. Open it over HTTPS.
-   Remove the address and the route afterwards.
+Helpers need nothing by hand. Own domains were removed (owner, 20 Dec 2026): nothing to set up at Cloudflare
+for them, no `CF_SAAS_TOKEN`, no `pages` record, no zone-wide route, and no dashboard route for
+linksmyevent.com. If any of these were already made by hand, they can be deleted.
 
 ## I. The first deploy with the new website pages (build roadmap Part 7a)
 

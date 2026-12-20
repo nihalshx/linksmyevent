@@ -1,5 +1,8 @@
 # Sharing and Team (Own Domain, Helpers) Implementation Plan
 
+> **Note, 20 Dec 2026:** the owner removed own domains. What this document says about them is history; see
+> `docs/status.md`. Helpers stay.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A couple on Plus or Pro can put their page on a web address they already own, and can invite helpers (editors or viewers) who sign in with their own email. Viewers see replies but cannot change anything.

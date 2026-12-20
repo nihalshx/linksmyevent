@@ -1,5 +1,5 @@
 /**
- * Own domain and helpers (plan 2026-12-02-sharing-and-team, Task 11). Needs the local stack:
+ * Helpers (plan 2026-12-02-sharing-and-team, Task 11). Needs the local stack:
  *   pnpm e2e:helpers   (node e2e/with-stack.mjs node e2e/helpers.mjs)
  * Locally there is no Cloudflare token, so adding an address ends with the "not switched on yet" message;
  * the API tests cover the rest with a pretend Cloudflare.
@@ -44,23 +44,14 @@ try {
   await makePage(owner, 'Wedding', ['Anu', 'Rahul'], '2027-02-14', 'Wedding')
   step('the owner has a live page')
 
-  // ---- 1. own domain: the steps, then the calm "not switched on" message ----
+  // ---- 1. no own domain (owner, 20 Dec 2026): My page does not offer it, and the old address is not a screen ----
   await owner.goto(`${APP}/page`)
-  await owner.getByRole('link', { name: /Your own domain/ }).click()
-  await owner.getByRole('heading', { name: 'Your own domain', level: 1 }).waitFor()
-  await owner.getByRole('textbox', { name: /Your address/ }).fill('AnuAndRahul.in')
-  await owner.getByText('We’ll use www.anuandrahul.in.').waitFor()
-  await owner.getByRole('button', { name: 'Hostinger' }).click()
-  if ((await owner.getByRole('button', { name: 'Hostinger' }).getAttribute('aria-pressed')) !== 'true')
-    fail('the shop chip is not marked as picked')
-  await owner.getByText('In Hostinger').waitFor()
-  const record = await owner.locator('.record').innerText()
-  for (const part of ['CNAME', 'www', 'pages.linksmyevent.com'])
-    if (!record.includes(part)) fail(`the record does not show ${part}`)
-  await shot(owner, 'own-domain')
-  await owner.getByRole('button', { name: 'I’ve added it' }).click()
-  await owner.getByText('Own domains aren’t switched on yet. Please try again later.').waitFor()
-  step('own domain: address, shop, record, and the not-switched-on message')
+  await owner.getByRole('heading', { name: 'Make it yours' }).waitFor()
+  if (await owner.getByText(/own domain/i).count()) fail('My page still offers an own domain')
+  await owner.goto(`${APP}/page/domain`)
+  await owner.waitForURL(/\/account\/page$/, { timeout: 15_000 }).catch(() => {})
+  if (!/\/account\/page$/.test(owner.url())) fail(`the old own-domain address stays at ${owner.url()}`)
+  step('My page offers no own domain, and the old address opens My page')
 
   // ---- 2. the owner invites a viewer ----
   const helperEmail = `amma-${Date.now()}@example.com`

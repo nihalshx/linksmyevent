@@ -213,7 +213,7 @@ export async function exportOwnerEmail(db: DB, exportId: string) {
 // ---------------------------------------------------------------- delete my account
 
 /**
- * Everything an account owns, gathered before deleting it: its workspaces, pages (with links), own domains and
+ * Everything an account owns, gathered before deleting it: its workspaces, pages (with links) and
  * the counts kept afterwards. Staff accounts are flagged: they are removed by the super admin.
  */
 export async function accountFootprint(db: DB, userId: string) {
@@ -262,14 +262,7 @@ export async function accountFootprint(db: DB, userId: string) {
         .all()
     : []
   const none = [{ n: 0 }]
-  const [domains, guests, replies, photos] = await Promise.all([
-    ids.length
-      ? db
-          .select({ hostname: schema.domains.hostname, cfHostnameId: schema.domains.cfHostnameId })
-          .from(schema.domains)
-          .where(inArray(schema.domains.eventId, ids))
-          .all()
-      : [],
+  const [guests, replies, photos] = await Promise.all([
     ids.length
       ? db.select({ n: count() }).from(schema.guests).where(inArray(schema.guests.eventId, ids)).all()
       : none,
@@ -285,7 +278,6 @@ export async function accountFootprint(db: DB, userId: string) {
     isStaff: Boolean(staff),
     workspaceIds: spaces,
     events,
-    domains,
     autoRenew,
     counts: {
       pages: events.length,
@@ -299,7 +291,7 @@ export type AccountFootprint = NonNullable<Awaited<ReturnType<typeof accountFoot
 
 /**
  * Deletes every row of an account in one batch (all or nothing), keeping one row of counts. Deleting the pages
- * removes their guests, replies, groups, reminders, photos, domains and reports; deleting the workspaces removes
+ * removes their guests, replies, groups, reminders, photos and reports; deleting the workspaces removes
  * their members and invites; deleting the user removes sessions, sign-in accounts, memberships elsewhere,
  * feedback and downloads. Photos the person added to someone else's page stay there, without their name.
  *

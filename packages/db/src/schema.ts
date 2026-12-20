@@ -206,32 +206,6 @@ export const events = sqliteTable(
 )
 
 /**
- * A couple's own web address (build roadmap Part 6): a Cloudflare for SaaS custom hostname. When it is
- * active, KV host:<hostname> points at the event and the page server answers on it.
- */
-export const DOMAIN_STATUSES = ['pending', 'active', 'failed'] as const
-export type DomainStatus = (typeof DOMAIN_STATUSES)[number]
-
-export const domains = sqliteTable('domains', {
-  id: text('id').primaryKey(),
-  eventId: text('event_id')
-    .notNull()
-    .unique()
-    .references(() => events.id, { onDelete: 'cascade' }),
-  hostname: text('hostname').notNull().unique(),
-  cfHostnameId: text('cf_hostname_id').notNull(),
-  status: text('status', { enum: DOMAIN_STATUSES }).notNull().default('pending'),
-  /** Plain words for the couple and support when the address needs help. */
-  lastError: text('last_error'),
-  lastCheckedAt: isoTime('last_checked_at'),
-  /** Set once, when the "is live" email is sent. */
-  liveEmailAt: isoTime('live_email_at'),
-  /** The plan ended, so the page no longer answers on this address; a new plan turns it back on. */
-  pausedByPlan: bool('paused_by_plan').notNull().default(false),
-  createdAt: createdAt(),
-})
-
-/**
  * A page's earlier link names (easy link change, 5 Dec 2026): KV slug:<name> keeps pointing at the page, the
  * page server forwards it to the current name, and nobody else can take it. Three per page at most.
  */

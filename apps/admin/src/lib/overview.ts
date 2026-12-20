@@ -28,7 +28,6 @@ const GROUPS: { label: string | null; items: NavItem[] }[] = [
     items: [
       { to: '/people', label: 'People', icon: 'guests', perm: 'users.read' },
       { to: '/pages', label: 'Pages', icon: 'page', perm: 'events.read' },
-      { to: '/domains', label: 'Own domains', icon: 'share', perm: 'domains.read' },
     ],
   },
   {

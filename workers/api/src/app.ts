@@ -11,7 +11,6 @@ import type { Env } from './env'
 import { apiError, errorLabel } from './errors'
 import { resolveMapsLink, type Fetcher } from './maps'
 import { registerErrorTunnel } from './ops'
-import { registerDomainRoutes } from './routes/domains'
 import { registerEventRoutes } from './routes/events'
 import { registerFeedbackRoutes } from './routes/feedback'
 import { registerGuestRoutes } from './routes/guests'
@@ -66,8 +65,6 @@ export interface AppDeps {
   statsFetch?: typeof fetch
   /** Used to fetch Cloudflare Access signing keys (tests pass a fake). */
   accessFetch?: typeof fetch
-  /** Used to call Cloudflare's custom hostnames API for own domains (tests pass a fake). */
-  hostnamesFetch?: typeof fetch
   /** Used to call Razorpay (tests pass a fake; nothing in a test reaches Razorpay). */
   billingFetch?: typeof fetch
   /** Used to tell search engines a website page changed (IndexNow; tests pass a fake). */
@@ -160,7 +157,6 @@ export function createApp(deps: AppDeps = {}) {
   registerAdminRoutes(app, {
     accessFetch: deps.accessFetch,
     sendEmail,
-    hostnamesFetch: deps.hostnamesFetch,
     billingFetch: deps.billingFetch,
     searchFetch: deps.searchFetch,
   })
@@ -174,10 +170,9 @@ export function createApp(deps: AppDeps = {}) {
   registerBillingRoutes(app, billing)
   registerPhotosDownloadRoutes(app)
   registerStatsRoutes(app, { statsFetch: deps.statsFetch })
-  registerDomainRoutes(app, { fetch: deps.hostnamesFetch ?? fetch, sendEmail })
   registerHelperRoutes(app, { sendEmail })
   registerAccountSupport(app)
-  registerDataRoutes(app, { fetch: deps.hostnamesFetch ?? fetch, sendEmail, billingFetch: billing.fetch })
+  registerDataRoutes(app, { sendEmail, billingFetch: billing.fetch })
   registerFeedbackRoutes(app)
   registerMediaRoutes(app)
 

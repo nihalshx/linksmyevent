@@ -13,7 +13,7 @@ Users are often not technical (parents, first-time users). **Simple beats clever
 - No UPI / shagun / gift payments on event pages. We never handle money for couples.
 - No guest photo uploads. Only the couple and their co-editors upload photos.
 - No video uploads.
-- No buying domains inside the app. Couples can only connect a domain they already own.
+- No own domains: couples cannot buy or connect a domain. Every page lives on its Linksmyevent link (owner, 20 Dec 2026).
 - No outside designers, marketplace, designer earnings or payouts. Designers are our own staff.
 - No bulk WhatsApp sending (WhatsApp Business API). Reminders are one-tap `wa.me` links the couple sends themselves.
 - No phone/SMS OTP login. Login is Google or email code.
@@ -33,7 +33,6 @@ Users are often not technical (parents, first-time users). **Simple beats clever
 | Database | Cloudflare D1 (SQLite) with Drizzle ORM and migrations |
 | Fast lookups and published pages | Cloudflare KV |
 | Photos and template files | Cloudflare R2 |
-| Custom domains | Cloudflare for SaaS (custom hostnames API) |
 | Couple app, admin, studio | React + Vite + TypeScript, React Router, TanStack Query |
 | Marketing site | Astro (static) + GSAP |
 | Event page rendering | LiquidJS templates rendered in a Worker |
@@ -54,7 +53,7 @@ apps/
   studio/      React template studio for the design team (studio.linksmyevent.com)
 workers/
   api/         Hono API (api.linksmyevent.com)
-  render/      Event page renderer: *.linksmyevent.com, linksmyevent.com/<slug>, custom domains
+  render/      Event page renderer: *.linksmyevent.com, linksmyevent.com/<slug>
 packages/
   content/     Shared content schema (Zod) + TypeScript types  <- the most important package
   db/          Drizzle schema, migrations, queries

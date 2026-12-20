@@ -34,7 +34,7 @@ import {
   takenDownHtml,
 } from './pages'
 import { songRange } from './song'
-import { belongsToAnotherWorker, handsApexOn, resolveEvent } from './resolve'
+import { belongsToAnotherWorker, resolveEvent } from './resolve'
 import { countVisit } from './visits'
 
 type C = Context<{ Bindings: Env }>
@@ -72,11 +72,9 @@ async function snapshotFor(
   const url = new URL(c.req.url)
   const lookup = resolveEvent(url, c.env.ROOT_DOMAIN)
   if (lookup.kind === 'none') return { snapshot: null, pageUrl: '' }
-  const key = lookup.kind === 'slug' ? kvKeys.slug(lookup.slug) : kvKeys.host(lookup.host)
-  const eventId = await c.env.KV.get(key, { cacheTtl: 30 })
+  const eventId = await c.env.KV.get(kvKeys.slug(lookup.slug), { cacheTtl: 30 })
   const snapshot = eventId ? await loadSnapshot(c.env, eventId) : null
-  const pageUrl = lookup.kind === 'slug' ? eventPageUrl(c, lookup.slug) : `${url.origin}/`
-  return { snapshot, pageUrl, askedSlug: lookup.kind === 'slug' ? lookup.slug : undefined }
+  return { snapshot, pageUrl: eventPageUrl(c, lookup.slug), askedSlug: lookup.slug }
 }
 
 const html = (body: string, status: number, extra: Record<string, string> = {}) =>
@@ -148,8 +146,6 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
   app.use('*', async (c, next) => {
     const here = new URL(c.req.url)
     if (belongsToAnotherWorker(here, c.env.ROOT_DOMAIN)) return fetch(c.req.raw)
-    const opts = { zoneRoute: c.env.ZONE_ROUTE === 'true', viaSite: c.req.header('x-lme-site') === '1' }
-    if (handsApexOn(here, c.env.ROOT_DOMAIN, opts)) return fetch(c.req.raw)
     await next()
   })
 
@@ -429,12 +425,7 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     if (!eventId) {
       try {
         const lookup = resolveEvent(new URL(back), c.env.ROOT_DOMAIN)
-        const key =
-          lookup.kind === 'slug'
-            ? kvKeys.slug(lookup.slug)
-            : lookup.kind === 'host'
-              ? kvKeys.host(lookup.host)
-              : null
+        const key = lookup.kind === 'slug' ? kvKeys.slug(lookup.slug) : null
         eventId = key ? await c.env.KV.get(key) : null
       } catch {
         eventId = null

@@ -60,7 +60,7 @@ Start only when phase 1's "Phase done when" list is complete.
 
 ## D. Sharing and team
 
-### 2.10 Connect your own domain
+### 2.10 Connect your own domain (removed by the owner, 20 Dec 2026)
 - Cloudflare for SaaS custom hostname per event. Screen with step-by-step guide and screenshots for GoDaddy, Hostinger, Namecheap; shows the exact CNAME record to add; live status polling; email when active.
 - Admin: domain status list, re-check, remove.
 - **Check:** a real domain goes live with HTTPS on staging.
@@ -105,7 +105,7 @@ Start only when phase 1's "Phase done when" list is complete.
 ## Phase done when
 - [ ] Real payments work in production; invoices correct; refunds work from admin.
 - [ ] Plan limits are enforced on the server for every action.
-- [ ] A custom domain goes live without developer help.
+- [x] ~~A custom domain goes live without developer help.~~ Own domains were removed (owner, 20 Dec 2026).
 - [ ] Co-editor permissions pass automated tests.
 - [ ] Designers can publish a template through the studio without a developer.
 - [ ] GSAP permission received, or the motion adapter switched to Motion.

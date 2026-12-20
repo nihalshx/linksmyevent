@@ -25,7 +25,7 @@ Plan:
 ## Other services to double-check before launch
 
 - **Google Maps Embed API:** currently free for embeds; confirm on Google's pricing page and restrict the key to your domains.
-- **Cloudflare for SaaS:** 100 custom hostnames free, then $0.10 each per month (checked Nov 2026).
+- **Cloudflare for SaaS:** not used. Own domains were removed (owner, 20 Dec 2026). It was 100 custom hostnames free, then $0.10 each per month (checked Nov 2026).
 - **Workers Paid:** $5/month minimum per account.
 - **Razorpay:** about 2% + 18% GST on the fee per payment; KYC needed.
 - **Resend:** free tier limits on emails per day; upgrade when needed.

@@ -49,7 +49,7 @@ const DeleteSchema = z.object({ confirm: z.string().trim().toLowerCase().pipe(z.
 
 export function registerDataRoutes(
   app: Hono<AppEnv>,
-  deps: { fetch: typeof fetch; sendEmail: SendEmail; billingFetch?: typeof fetch },
+  deps: { sendEmail: SendEmail; billingFetch?: typeof fetch },
 ) {
   app.post('/v1/me/exports', async (c) => {
     const db = createDb(c.env.DB)
