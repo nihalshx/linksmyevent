@@ -18,6 +18,12 @@ heading, the first review admin listed is one big card, and the rest are cards w
 "See their page" as a link when they shared one. No phones, photos or design pictures on this page (the UI check
 `reviews-page` fails if one appears). Boards WebReviews and WebReviewsPhone.
 
+**Invitation guide has its new look (owner approved, 22 Dec 2026). Built.** Same words, the website's own colours.
+"On this page" is a numbered card beside the heading; each of the five parts opens with a big number and one short
+line; the checklist, "When to send what", the wording examples and the mistakes are cards; the closing box is soft
+peach, no longer dark brown. Only "Choose a style" has pictures: the real designs in phones (`ShotPhone`). Save as
+PDF and the Copy buttons work as before. Boards WebGuide and WebGuidePhone.
+
 **Our story page: words only, no pictures (owner, 20 Dec 2026). Built.** The owner's line sits in a quote card
 beside the heading, signed "Nihal N, Founder, Linksmyevent" (the signature is in `apps/site/src/content/site.ts`;
 the line comes from the website settings and the card stays hidden until it is written). Each part of the story is

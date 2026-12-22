@@ -1,11 +1,12 @@
 ---
 /**
- * The invitation guide (board WebGuide; build roadmap Part 7). "Save as PDF" opens the
+ * The invitation guide (board WebGuideNew, owner 22 Dec 2026; build roadmap Part 7): a numbered contents card
+ * beside the heading, then five numbered parts. Only "Choose a style" has pictures: our real designs. "Save as PDF" opens the
  * browser's print menu; the print styles leave out the header, footer and buttons. The only script (well under
  * 1 KB) runs that button and the Copy buttons.
  */
-import RealPhone from '../components/RealPhone.astro'
-import TemplateCover from '../components/TemplateCover.astro'
+import Icon from '../components/Icon.astro'
+import ShotPhone from '../components/ShotPhone.astro'
 import { GUIDE } from '../content/guide'
 import { site } from '../content/site'
 import { templates } from '../content/templates'
@@ -18,12 +19,18 @@ export const prerender = false
 const live = await livePage(Astro)
 
 const toc = [
-  ['checklist', 'Details checklist'],
-  ['when', 'When to send what'],
-  ['wording', 'Wording examples'],
-  ['style', 'Choose a style'],
-  ['mistakes', 'Common mistakes'],
+  ['checklist', 'Details checklist', 'Eight things to gather before you start.'],
+  ['when', 'When to send what', 'Six moments, from the first message to the photos.'],
+  ['wording', 'Wording examples', 'Three ways to say it. Copy one and change the names.'],
+  ['style', 'Choose a style', 'Every design shows the same details. Pick the look you like.'],
+  ['mistakes', 'Common mistakes', 'Four small things that save a lot of phone calls.'],
 ] as const
+const part = (id: (typeof toc)[number][0]) => {
+  const n = toc.findIndex(([x]) => x === id)
+  return { num: String(n + 1).padStart(2, '0'), title: toc[n]![1], lead: toc[n]![2] }
+}
+const QUOTE =
+  'M4 17v-4.500C4 8.900 6 6.500 9.500 6v2.300C7.900 8.800 7 9.900 7 11.500h2.500V17zm10 0v-4.500c0-3.600 2-6 5.500-6.500v2.300c-1.600.500-2.500 1.600-2.500 3.200h2.500V17z'
 ---
 
 <Base
@@ -34,113 +41,174 @@ const toc = [
   preloadAccent
   jsonLd={[organization(), breadcrumbs([{ name: 'Invitation guide', path: '/invitation-guide' }])]}
 >
-  <div class="container guide">
-    <nav class="toc no-print" aria-labelledby="toc-h">
-      <p id="toc-h" class="toc-title">
-        On this page
-      </p>
-      <ul>
-        {toc.map(([id, label]) => (
-          <li>
-            <a href={`#${id}`}>{label}</a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-    <article class="main">
-      <p class="label">Invitation guide · About 6 minutes to read</p>
-      <h1>{GUIDE.h1}</h1>
-      <p class="sub">{GUIDE.sub}</p>
-      <button type="button" class="btn btn-secondary no-print" data-print>
-        Save as PDF
-      </button>
-
-      <section id="checklist" aria-labelledby="checklist-h">
-        <h2 id="checklist-h">Details checklist</h2>
-        <ul class="checks">
-          {GUIDE.checklist.map((c) => (
-            <li>{c}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section id="when" aria-labelledby="when-h">
-        <h2 id="when-h">When to send what</h2>
-        <ol class="when">
-          {GUIDE.when.map((w) => (
+  <article class="container guide">
+    <header class="intro">
+      <div>
+        <p class="label">Invitation guide · About 6 minutes to read</p>
+        <h1>{GUIDE.h1}</h1>
+        <p class="sub">{GUIDE.sub}</p>
+        <button type="button" class="btn btn-secondary no-print" data-print>
+          Save as PDF
+        </button>
+      </div>
+      <nav class="toc no-print" aria-labelledby="toc-h">
+        <p id="toc-h" class="toc-title">
+          On this page
+        </p>
+        <ol>
+          {toc.map(([id, label], i) => (
             <li>
-              <strong>{w.when}</strong>
-              <span>{w.what}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section id="wording" aria-labelledby="wording-h">
-        <h2 id="wording-h">Wording examples</h2>
-        <div class="wording">
-          {GUIDE.wording.map((w) => (
-            <figure>
-              <figcaption>{w.name}</figcaption>
-              <blockquote>{w.text}</blockquote>
-              <button type="button" class="btn btn-secondary btn-sm no-print" data-copy={w.text}>
-                Copy
-              </button>
-            </figure>
-          ))}
-        </div>
-        <p class="copied no-print" role="status" data-copied></p>
-      </section>
-
-      <section id="style" aria-labelledby="style-h">
-        <h2 id="style-h">Choose a style</h2>
-        <ul class="styles">
-          {templates.map((t) => (
-            <li>
-              <RealPhone
-                kind="front"
-                width={150}
-                bg={t.look.bg}
-                fg={t.look.ink}
-                label={`The ${t.name} design`}
-              >
-                <TemplateCover id={t.cover} sizes="150px" />
-              </RealPhone>
-              <strong>{t.name}</strong>
-              <a class="no-print" href={`/_demo/${t.id}`}>
-                Open the demo
+              <a href={`#${id}`}>
+                <span class="n" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span>{label}</span>
+                <Icon name="arrow-right" size={18} />
               </a>
             </li>
           ))}
-        </ul>
-      </section>
+        </ol>
+      </nav>
+    </header>
 
-      <section id="mistakes" aria-labelledby="mistakes-h">
-        <h2 id="mistakes-h">Common mistakes</h2>
-        <ul class="mistakes">
-          {GUIDE.mistakes.map((m) => (
-            <li>
+    <section id="checklist" class="part" aria-labelledby="checklist-h">
+      <div class="head">
+        <span class="num" aria-hidden="true">
+          {part('checklist').num}
+        </span>
+        <div>
+          <h2 id="checklist-h">{part('checklist').title}</h2>
+          <p>{part('checklist').lead}</p>
+        </div>
+      </div>
+      <ul class="checks">
+        {GUIDE.checklist.map((c) => (
+          <li>
+            <span class="tick" aria-hidden="true">
+              <Icon name="check" size={16} />
+            </span>
+            {c}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="when" class="part" aria-labelledby="when-h">
+      <div class="head">
+        <span class="num" aria-hidden="true">
+          {part('when').num}
+        </span>
+        <div>
+          <h2 id="when-h">{part('when').title}</h2>
+          <p>{part('when').lead}</p>
+        </div>
+      </div>
+      <ol class="when">
+        {GUIDE.when.map((w) => (
+          <li>
+            <strong>{w.when}</strong>
+            <span>{w.what}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section id="wording" class="part" aria-labelledby="wording-h">
+      <div class="head">
+        <span class="num" aria-hidden="true">
+          {part('wording').num}
+        </span>
+        <div>
+          <h2 id="wording-h">{part('wording').title}</h2>
+          <p>{part('wording').lead}</p>
+        </div>
+      </div>
+      <div class="wording">
+        {GUIDE.wording.map((w) => (
+          <figure>
+            <div class="top">
+              <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24">
+                <path fill="currentColor" d={QUOTE} />
+              </svg>
+              <figcaption>{w.name}</figcaption>
+            </div>
+            <blockquote>{w.text}</blockquote>
+            <button type="button" class="btn btn-sm copy no-print" data-copy={w.text}>
+              Copy
+            </button>
+          </figure>
+        ))}
+      </div>
+      <p class="copied no-print" role="status" data-copied></p>
+    </section>
+
+    <section id="style" class="part" aria-labelledby="style-h">
+      <div class="head">
+        <span class="num" aria-hidden="true">
+          {part('style').num}
+        </span>
+        <div>
+          <h2 id="style-h">{part('style').title}</h2>
+          <p>{part('style').lead}</p>
+        </div>
+      </div>
+      <ul class="styles">
+        {templates.map((t) => (
+          <li>
+            <a href={`/_demo/${t.id}`}>
+              <span class="pic">
+                <ShotPhone cover={t.cover} part="cover" sizes="180px" />
+              </span>
+              <span class="row">
+                <strong>{t.name}</strong>
+                <span class="open no-print">
+                  Open the demo <Icon name="arrow-right" size={18} />
+                </span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="mistakes" class="part" aria-labelledby="mistakes-h">
+      <div class="head">
+        <span class="num" aria-hidden="true">
+          {part('mistakes').num}
+        </span>
+        <div>
+          <h2 id="mistakes-h">{part('mistakes').title}</h2>
+          <p>{part('mistakes').lead}</p>
+        </div>
+      </div>
+      <ul class="mistakes">
+        {GUIDE.mistakes.map((m) => (
+          <li>
+            <span class="cross" aria-hidden="true">
+              <Icon name="close" size={18} />
+            </span>
+            <div>
               <h3>{m.title}</h3>
               <p>{m.text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
 
-      <section class="closing no-print" aria-labelledby="closing-h">
-        <h2 id="closing-h">Ready when you are</h2>
-        <p>Make your page free with your names and functions.</p>
-        <div class="row">
-          <a class="btn btn-primary btn-lg" href={`${site.brand.appUrl}/make`}>
-            Make your page, free
-          </a>
-          <a class="btn btn-secondary btn-lg" href="/templates">
-            See designs
-          </a>
-        </div>
-      </section>
-    </article>
-  </div>
+    <section class="closing no-print" aria-labelledby="closing-h">
+      <h2 id="closing-h">Ready when you are</h2>
+      <p>Make your page free with your names and functions.</p>
+      <div class="buttons">
+        <a class="btn btn-primary btn-lg" href={`${site.brand.appUrl}/make`}>
+          Make your page, free <Icon name="arrow-right" size={18} />
+        </a>
+        <a class="btn btn-secondary btn-lg" href="/templates">
+          See designs
+        </a>
+      </div>
+    </section>
+  </article>
 </Base>
 
 <script>
@@ -158,177 +226,366 @@ const toc = [
 
 <style>
   .guide {
+    padding-block: clamp(26px, 4vw, 48px) clamp(64px, 9vw, 112px);
+  }
+  .intro {
     display: grid;
-    gap: 32px;
-    padding-block: clamp(32px, 6vw, 64px) clamp(64px, 9vw, 112px);
+    gap: 26px;
   }
-  @media (min-width: 1000px) {
-    .guide {
-      grid-template-columns: 220px 1fr;
-      align-items: start;
+  @media (min-width: 900px) {
+    .intro {
+      grid-template-columns: 1fr minmax(0, 440px);
+      gap: 64px;
+      align-items: center;
     }
-    .toc {
-      position: sticky;
-      top: 100px;
-    }
-  }
-  .toc-title {
-    margin: 0 0 8px;
-    font-weight: 600;
-  }
-  .toc ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  @media (min-width: 1000px) {
-    .toc ul {
-      display: grid;
-    }
-  }
-  .toc a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--ink);
-  }
-  .main {
-    max-width: 760px;
   }
   .label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
     margin: 0;
-    color: var(--primary);
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--section);
+    color: #b23a08;
+    font-size: 14px;
     font-weight: 600;
   }
   h1 {
-    margin: 10px 0 0;
-    font-size: clamp(2.4rem, 1.4rem + 4vw, 4rem);
-    line-height: 1.04;
+    max-width: 8em;
+    margin: 16px 0 0;
+    font-size: clamp(2.75rem, 1.5rem + 5.2vw, 5.25rem);
+    line-height: 0.99;
+    font-weight: 500;
+    letter-spacing: -0.05em;
+  }
+  .sub {
+    max-width: 26em;
+    margin: 16px 0 24px;
+    font-size: clamp(1rem, 0.95rem + 0.4vw, 1.1875rem);
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  /* "On this page": a numbered card with a ring in its corner. */
+  .toc {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(22px, 2.8vw, 34px) clamp(22px, 2.8vw, 36px) clamp(14px, 2vw, 26px);
+    border-radius: clamp(30px, 3.2vw, 40px);
+    background: var(--section);
+  }
+  .toc::before,
+  .closing::before {
+    content: '';
+    position: absolute;
+    right: -70px;
+    top: -90px;
+    width: 260px;
+    height: 260px;
+    border: 2px solid rgba(255, 138, 61, 0.35);
+    border-radius: 50%;
+  }
+  .toc-title {
+    position: relative;
+    margin: 0 0 10px;
+    color: #b23a08;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .toc ol {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .toc li {
+    border-top: 1px solid rgba(35, 24, 21, 0.1);
+  }
+  .toc a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 52px;
+    color: var(--ink);
+    font-size: clamp(1.0625rem, 1.03rem + 0.15vw, 1.125rem);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .toc a:hover span:nth-child(2) {
+    text-decoration: underline;
+  }
+  .toc a span:nth-child(2) {
+    flex: 1;
+  }
+  .n {
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .part {
+    margin-top: clamp(52px, 7vw, 88px);
+    scroll-margin-top: 100px;
+  }
+  .head {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(14px, 1.8vw, 22px);
+    margin-bottom: clamp(18px, 2.2vw, 26px);
+  }
+  @media (min-width: 900px) {
+    .head {
+      align-items: flex-end;
+    }
+  }
+  .num {
+    color: var(--accent, #ff8a3d);
+    font-size: clamp(3rem, 2rem + 3.6vw, 5rem);
+    font-weight: 500;
+    line-height: 0.85;
+    letter-spacing: -0.06em;
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(1.875rem, 1.4rem + 1.9vw, 2.875rem);
+    line-height: 1.05;
     font-weight: 500;
     letter-spacing: -0.045em;
   }
-  .sub {
-    margin: 14px 0 20px;
-    font-size: 1.1875rem;
+  .head p {
+    margin: 8px 0 0;
     color: var(--muted);
-  }
-  section {
-    padding-top: 40px;
-    scroll-margin-top: 90px;
-  }
-  h2 {
-    margin: 0 0 16px;
-    font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem);
-    font-weight: 500;
-    letter-spacing: -0.04em;
+    font-size: clamp(0.9375rem, 0.9rem + 0.2vw, 1.0625rem);
   }
   .checks {
     display: grid;
-    gap: 10px;
-    padding-left: 1.3em;
-    font-size: 1.125rem;
-  }
-  .when {
-    display: grid;
-    gap: 10px;
+    gap: 0 48px;
     margin: 0;
-    padding: 0;
+    padding: clamp(16px, 2.6vw, 30px) clamp(18px, 3vw, 36px);
+    border-radius: clamp(28px, 3vw, 36px);
+    background: var(--surface, #fbf8f5);
     list-style: none;
   }
-  .when li {
-    display: grid;
-    gap: 2px;
-    padding: 16px 20px;
-    border-left: 3px solid var(--primary);
-    border-radius: 0 18px 18px 0;
-    background: var(--section);
+  @media (min-width: 720px) {
+    .checks {
+      grid-template-columns: 1fr 1fr;
+    }
   }
-  .wording {
-    display: grid;
+  .checks li {
+    display: flex;
+    align-items: center;
     gap: 14px;
+    min-height: 52px;
+    font-size: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+    font-weight: 500;
   }
-  figure {
-    display: grid;
-    gap: 8px;
-    justify-items: start;
-    margin: 0;
-    padding: 20px;
-    border: 1px solid var(--line);
-    border-radius: 22px;
-  }
-  figcaption {
-    font-weight: 600;
-  }
-  blockquote {
-    margin: 0;
-    font-size: 1.125rem;
-    line-height: 1.55;
-  }
-  .copied {
-    min-height: 1.5em;
-    color: var(--muted);
-  }
-  .styles {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 16px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .styles li {
-    display: grid;
-    justify-items: start;
-    gap: 6px;
-  }
-  .styles a {
+  .tick {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    color: var(--primary);
-    font-weight: 600;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--white);
   }
+  .when,
+  .wording,
+  .styles,
   .mistakes {
     display: grid;
-    gap: 12px;
+    gap: clamp(10px, 1.4vw, 16px);
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  @media (min-width: 640px) {
+  @media (min-width: 720px) {
+    .when,
     .mistakes {
       grid-template-columns: repeat(2, 1fr);
     }
   }
-  .mistakes li {
-    padding: 18px 20px;
-    border-radius: 20px;
-    background: var(--section);
+  @media (min-width: 1000px) {
+    .when,
+    .wording,
+    .styles {
+      grid-template-columns: repeat(3, 1fr);
+    }
   }
-  .mistakes h3 {
-    margin: 0;
-    font-size: 1.1rem;
-  }
-  .mistakes p {
-    margin: 6px 0 0;
-    color: var(--muted);
-  }
-  .closing {
+  .when li {
     display: grid;
+    align-content: start;
     justify-items: start;
-    gap: 10px;
+    gap: 14px;
+    padding: clamp(20px, 2vw, 24px);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: var(--white);
   }
-  .closing p {
+  .when strong {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: var(--section);
+    color: #b23a08;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .when span {
+    font-size: clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem);
+    line-height: 1.35;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+  figure {
+    display: flex;
+    flex-direction: column;
     margin: 0;
+    padding: clamp(22px, 2.2vw, 26px);
+    border-radius: 28px;
+    background: var(--surface, #fbf8f5);
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--accent, #ff8a3d);
+  }
+  figcaption {
     color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  blockquote {
+    margin: 14px 0 20px;
+    font-size: clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem);
+    line-height: 1.4;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    overflow-wrap: anywhere;
+  }
+  .copy {
+    align-self: flex-start;
+    margin-top: auto;
+    background: var(--white);
+    color: var(--ink);
+  }
+  .copied {
+    min-height: 1.5em;
+    margin: 10px 0 0;
+    color: var(--muted);
+  }
+  .styles a {
+    display: block;
+    padding: 12px 12px 18px;
+    border: 1px solid var(--line);
+    border-radius: 32px;
+    background: var(--white);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .pic {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    height: clamp(260px, 22vw, 300px);
+    border-radius: 22px;
+    background: var(--section);
+    --pw: 170px;
+  }
+  .pic :global(.shot-phone) {
+    position: absolute;
+    top: 34px;
+    left: 50%;
+    margin-left: -85px;
   }
   .row {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin: 16px 8px 0;
+  }
+  .row strong {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    color: var(--primary);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .mistakes li {
+    display: flex;
+    gap: 16px;
+    padding: clamp(20px, 2vw, 24px);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: var(--white);
+  }
+  .cross {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--section);
+    color: #b23a08;
+  }
+  .mistakes h3 {
+    margin: 0;
+    font-size: clamp(1.1875rem, 1.15rem + 0.15vw, 1.3125rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .mistakes p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .closing {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    justify-items: center;
+    margin-top: clamp(52px, 7vw, 88px);
+    padding: clamp(40px, 6.6vw, 80px) 22px;
+    border-radius: clamp(30px, 3.6vw, 44px);
+    background: var(--section);
+    text-align: center;
+  }
+  .closing h2 {
+    position: relative;
+    font-size: clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+  .closing p {
+    position: relative;
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+  }
+  .buttons {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 26px;
+  }
+  .buttons .btn {
+    gap: 8px;
   }
   @media print {
     :global(.header),
@@ -338,11 +595,14 @@ const toc = [
       display: none !important;
     }
     .guide {
-      display: block;
       padding: 0;
+    }
+    .intro {
+      display: block;
     }
     .when li,
     .mistakes li,
+    .styles li,
     figure {
       break-inside: avoid;
     }
