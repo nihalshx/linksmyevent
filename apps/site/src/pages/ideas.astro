@@ -57,8 +57,8 @@ const rest = topic ? guides.filter((a) => a.topic === topic) : guides.slice(1)
       <p>Short, practical guides for invitations, functions and guests, from the team behind Linksmyevent.</p>
     </div>
     <div class="stage" aria-hidden="true">
-      <ShotPhone class="p-left" cover="rose-swan" part="cover" sizes="190px" eager />
-      <ShotPhone class="p-right" cover="simple" part="cover" sizes="190px" eager />
+      <ShotPhone class="p-left" kind="tilt-left" cover="rose-swan" part="cover" sizes="190px" eager />
+      <ShotPhone class="p-right" kind="tilt-right" cover="simple" part="cover" sizes="190px" eager />
       <ShotPhone class="p-mid" cover="celeste" part="cover" sizes="220px" eager />
     </div>
   </section>
@@ -80,13 +80,13 @@ const rest = topic ? guides.filter((a) => a.topic === topic) : guides.slice(1)
       <>
         {newest && (
           <a class="feature" href={`/ideas/${newest.slug}`}>
-            <span class:list={['pic', { photo: newest.photo }]}>
+            <div class:list={['pic', { photo: newest.photo }]}>
               {newest.photo ? (
                 <img src={newest.photo} alt="" width="800" height="600" decoding="async" />
               ) : (
                 <ShotPhone cover={newest.picture[0]} part={newest.picture[1]} sizes="190px" />
               )}
-            </span>
+            </div>
             <span class="text">
               <span class="meta">
                 <span class="new">Newest guide</span>
@@ -122,13 +122,13 @@ const rest = topic ? guides.filter((a) => a.topic === topic) : guides.slice(1)
           {rest.map((a, i) => (
             <li>
               <a class="card" href={`/ideas/${a.slug}`}>
-                <span class:list={['pic', `tint-${i % 3}`, { photo: a.photo }]}>
+                <div class:list={['pic', `tint-${i % 3}`, { photo: a.photo }]}>
                   {a.photo ? (
                     <img src={a.photo} alt="" width="800" height="600" loading="lazy" decoding="async" />
                   ) : (
                     <ShotPhone cover={a.picture[0]} part={a.picture[1]} sizes="170px" />
                   )}
-                </span>
+                </div>
                 <span class="meta">
                   <span class="topic">{TOPIC_NAMES[a.topic]}</span>
                   <span>{a.minutes} min read</span>
@@ -203,22 +203,22 @@ const rest = topic ? guides.filter((a) => a.topic === topic) : guides.slice(1)
     height: 300px;
     border-radius: 32px;
     background: var(--section);
-    --pw: 120px;
+    --phone-w: 120;
   }
   .stage :global(.shot-phone) {
     position: absolute;
     top: 84px;
   }
   .stage :global(.p-left) {
-    left: 14px;
-    transform: rotate(-9deg);
+    --phone-w: 190;
+    left: -44px;
   }
   .stage :global(.p-right) {
-    right: 14px;
-    transform: rotate(9deg);
+    --phone-w: 190;
+    right: -44px;
   }
   .stage :global(.p-mid) {
-    --pw: 140px;
+    --phone-w: 140;
     top: 36px;
     left: 50%;
     margin-left: -70px;
@@ -232,19 +232,21 @@ const rest = topic ? guides.filter((a) => a.topic === topic) : guides.slice(1)
     .stage {
       height: 470px;
       border-radius: 44px;
-      --pw: 190px;
+      --phone-w: 190;
     }
     .stage :global(.shot-phone) {
       top: 120px;
     }
     .stage :global(.p-left) {
-      left: 44px;
+      --phone-w: 300;
+      left: -20px;
     }
     .stage :global(.p-right) {
-      right: 44px;
+      --phone-w: 300;
+      right: -20px;
     }
     .stage :global(.p-mid) {
-      --pw: 220px;
+      --phone-w: 220;
       top: 54px;
       margin-left: -110px;
     }
@@ -260,7 +262,7 @@ const rest = topic ? guides.filter((a) => a.topic === topic) : guides.slice(1)
     height: 230px;
     border-radius: 22px;
     background: var(--section);
-    --pw: 160px;
+    --phone-w: 160;
   }
   .pic.tint-1 {
     background: #f4f9f5;
@@ -272,14 +274,7 @@ const rest = topic ? guides.filter((a) => a.topic === topic) : guides.slice(1)
     position: absolute;
     top: 32px;
     left: 50%;
-    margin-left: calc(var(--pw) / -2);
-    transform: rotate(-4deg);
-  }
-  .pic.tint-1 :global(.shot-phone) {
-    transform: rotate(3deg);
-  }
-  .pic.tint-2 :global(.shot-phone) {
-    transform: rotate(-2deg);
+    margin-left: calc(var(--phone-w) * -0.5px);
   }
   .pic.photo img {
     display: block;
@@ -325,9 +320,6 @@ const rest = topic ? guides.filter((a) => a.topic === topic) : guides.slice(1)
     height: 240px;
     background: #f4f9f5;
   }
-  .feature .pic :global(.shot-phone) {
-    transform: rotate(3deg);
-  }
   .feature .text {
     display: block;
     padding: 12px 8px 0;
@@ -363,7 +355,7 @@ const rest = topic ? guides.filter((a) => a.topic === topic) : guides.slice(1)
     .feature .pic {
       height: 360px;
       border-radius: 28px;
-      --pw: 190px;
+      --phone-w: 190;
     }
     .feature .text {
       padding: 10px 40px 10px 0;
@@ -489,18 +481,16 @@ const rest = topic ? guides.filter((a) => a.topic === topic) : guides.slice(1)
     margin-top: 22px;
   }
   .ready-phones {
-    --pw: 104px;
+    --phone-w: 104;
   }
   .ready-phones :global(.shot-phone) {
     position: absolute;
     right: 96px;
     bottom: -90px;
-    transform: rotate(-7deg);
   }
   .ready-phones :global(.shot-phone + .shot-phone) {
     right: 8px;
     bottom: -106px;
-    transform: rotate(6deg);
   }
   @media (min-width: 900px) {
     .ready {
@@ -511,7 +501,7 @@ const rest = topic ? guides.filter((a) => a.topic === topic) : guides.slice(1)
       max-width: 640px;
     }
     .ready-phones {
-      --pw: 150px;
+      --phone-w: 150;
     }
     .ready-phones :global(.shot-phone) {
       right: 210px;

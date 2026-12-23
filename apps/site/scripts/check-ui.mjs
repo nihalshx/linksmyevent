@@ -325,8 +325,10 @@ check('guide', async () => {
   const designs = await page
     .locator('.styles img')
     .evaluateAll((els) => els.map((el) => el.getAttribute('src')))
-  if (designs.length < 3 || designs.some((src) => !src?.startsWith('/designs/')))
+  if (designs.filter((src) => src?.startsWith('/designs/')).length < 3)
     fail('guide', `"Choose a style" should show real designs: ${designs.join()}`)
+  if (designs.filter((src) => src?.startsWith('/phones/')).length < 3)
+    fail('guide', '"Choose a style" should show the designs in real phone photos')
   const dark = await page
     .locator('.closing')
     .evaluate((el) => getComputedStyle(el).backgroundColor === 'rgb(35, 24, 21)')
@@ -398,14 +400,22 @@ check('ideas-list', async () => {
     const order = await cards.locator('.title').allInnerTexts()
     if (order.join() !== 'Guide with-photo,Guide plan,Guide older')
       fail('ideas-list', `guides are not newest first: ${order.join()}`)
+    // Each guide has one picture: admin's cover photo, or a real design inside one of the owner's real phone
+    // photos (owner, 23 Dec 2026: never a drawn phone).
     const pics = await page
-      .locator('.feature .pic img, .guides .pic img')
-      .evaluateAll((els) => els.map((el) => el.getAttribute('src')))
+      .locator('.feature .pic, .guides .pic')
+      .evaluateAll((els) =>
+        els.map((el) => [...el.querySelectorAll('img')].map((img) => img.getAttribute('src'))),
+      )
     if (pics.length !== 4) fail('ideas-list', `expected a picture on every guide, found ${pics.length}`)
-    if (!pics.some((src) => src?.includes('med_cover01')))
+    if (!pics.some((srcs) => srcs.length === 1 && srcs[0]?.includes('med_cover01')))
       fail('ideas-list', "admin's cover photo is not shown")
-    if (pics.filter((src) => src?.startsWith('/designs/')).length !== 3)
-      fail('ideas-list', 'guides without a cover photo do not show a real design')
+    const inPhones = pics.filter(
+      (srcs) =>
+        srcs.some((src) => src?.startsWith('/designs/')) && srcs.some((src) => src?.startsWith('/phones/')),
+    )
+    if (inPhones.length !== 3)
+      fail('ideas-list', 'guides without a cover photo do not show a real design in a real phone photo')
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     if (wide > 0) fail('ideas-list', `the page scrolls sideways by ${wide}px on a phone`)
     const robots = await page

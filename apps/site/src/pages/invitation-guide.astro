@@ -156,9 +156,9 @@ const QUOTE =
         {templates.map((t) => (
           <li>
             <a href={`/_demo/${t.id}`}>
-              <span class="pic">
+              <div class="pic">
                 <ShotPhone cover={t.cover} part="cover" sizes="180px" />
-              </span>
+              </div>
               <span class="row">
                 <strong>{t.name}</strong>
                 <span class="open no-print">
@@ -493,7 +493,7 @@ const QUOTE =
     height: clamp(260px, 22vw, 300px);
     border-radius: 22px;
     background: var(--section);
-    --pw: 170px;
+    --phone-w: 170;
   }
   .pic :global(.shot-phone) {
     position: absolute;

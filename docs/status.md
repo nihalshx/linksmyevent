@@ -18,10 +18,15 @@ heading, the first review admin listed is one big card, and the rest are cards w
 "See their page" as a link when they shared one. No phones, photos or design pictures on this page (the UI check
 `reviews-page` fails if one appears). Boards WebReviews and WebReviewsPhone.
 
+**Real phone photos only (owner, 23 Dec 2026).** Wherever the website shows a design in a phone, it uses the owner's
+real phone photos (`RealPhone`), never a phone frame drawn in code. The blog list and the invitation guide had drawn
+frames for a few days; `ShotPhone` now wraps `RealPhone` + `DesignShot`, and their checks fail without a real phone
+photo. The same goes for canvas boards.
+
 **Invitation guide has its new look (owner approved, 22 Dec 2026). Built.** Same words, the website's own colours.
 "On this page" is a numbered card beside the heading; each of the five parts opens with a big number and one short
 line; the checklist, "When to send what", the wording examples and the mistakes are cards; the closing box is soft
-peach, no longer dark brown. Only "Choose a style" has pictures: the real designs in phones (`ShotPhone`). Save as
+peach, no longer dark brown. Only "Choose a style" has pictures: the real designs in the real phone photos (`ShotPhone`). Save as
 PDF and the Copy buttons work as before. Boards WebGuide and WebGuidePhone.
 
 **Our story page: words only, no pictures (owner, 20 Dec 2026). Built.** The owner's line sits in a quote card
