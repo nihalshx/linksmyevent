@@ -1,0 +1,12 @@
+{%- assign shown = content.album.photos | slice: 0, 2 -%}
+{%- assign details_after = false -%}
+{%- for s in sections -%}{%- if s.type == "functions" and forloop.index0 > section.index %}{% assign details_after = true %}{% endif -%}{%- endfor -%}
+<section class="bf-moments" id="album" data-part="moments">
+  <h2 class="bf-scr bf-rv">{% render 'sections/_words', key: 'album_heading', content: content %}</h2>
+  <div class="bf-col2 bf-n{{ shown.size }}" data-bf="moments">
+    {% for photo in shown %}
+      <img class="{% if forloop.first %}bf-a{% else %}bf-b{% endif %}" src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 460px) 230px, 50vw" alt="{{ photo.alt }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async">
+    {% endfor %}
+  </div>
+  {% if details_after %}<a class="bf-pill bf-ghost" href="#functions" data-bf-jump>{% render 'sections/_words', key: 'details_button', content: content %}</a>{% endif %}
+</section>

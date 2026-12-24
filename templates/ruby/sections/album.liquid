@@ -1,0 +1,9 @@
+{%- assign shown = content.album.photos | slice: 0, 4 -%}
+<section class="rb-sec rb-dark rb-album" id="album" data-part="moments">
+  <h2 class="rb-scr rb-rv">Our moments</h2>
+  <ul class="rb-frames rb-n{{ shown.size }}">
+    {% for photo in shown %}
+      <li class="rb-arch rb-rv"><img src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 460px) 190px, 42vw" alt="{{ photo.alt }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async"></li>
+    {% endfor %}
+  </ul>
+</section>

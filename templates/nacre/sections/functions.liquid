@@ -1,0 +1,60 @@
+{%- assign many_days = content.functions | day_count -%}
+{%- assign dressed = content.functions | where: "dressCode" -%}
+{%- assign venues = content.functions | map: "venueName" | uniq -%}
+<section class="nc-sec nc-loc" id="functions" data-part="location">
+  {%- assign seen = "|" -%}
+  {% for fn in content.functions %}
+    {%- assign key = "|" | append: fn.venueName | append: "|" -%}
+    {%- unless seen contains key -%}
+      <div class="nc-place">
+        <div class="nc-rv">
+          {% if seen == "|" %}<h2>{% if venues.size > 1 %}{% render 'sections/_words', key: 'locations_heading', content: content %}{% else %}{% render 'sections/_words', key: 'location_heading', content: content %}{% endif %}</h2>{% endif %}
+          <p class="nc-sub{% if fn.venueName.size > 36 %} is-long{% endif %}">{{ fn.venueName }}</p>
+          {% if fn.address %}<p class="nc-caps">{{ fn.address }}</p>{% elsif content.city %}<p class="nc-caps">{{ content.city }}</p>{% endif %}
+        </div>
+        {% if seen == "|" %}<img class="nc-venue nc-rv" src="{{ 'assets/venue.webp' | asset_url }}" alt="" aria-hidden="true" width="720" height="470" loading="lazy">{% endif %}
+        <a class="nc-btn" href="{{ fn | maps_directions }}" target="_blank" rel="noopener">Get directions<span class="sr-only"> to {{ fn.venueName }}</span></a>
+      </div>
+      {%- assign seen = seen | append: fn.venueName | append: "|" -%}
+    {%- endunless -%}
+  {% endfor %}
+</section>
+
+<section class="nc-day" id="day" data-part="schedule">
+  <img class="nc-swag" src="{{ 'assets/swag.webp' | asset_url }}" alt="" aria-hidden="true" width="920" height="216" loading="lazy">
+  <img class="nc-cur nc-cur-l" src="{{ 'assets/curtain.webp' | asset_url }}" alt="" aria-hidden="true" width="300" height="1059" loading="lazy">
+  <img class="nc-cur nc-cur-r" src="{{ 'assets/curtain.webp' | asset_url }}" alt="" aria-hidden="true" width="300" height="1059" loading="lazy">
+  <div class="nc-in">
+    <div class="nc-rv">
+      <h2>{% if many_days > 1 %}{% render 'sections/_words', key: 'days_heading', content: content %}{% else %}{% render 'sections/_words', key: 'day_heading', content: content %}{% endif %}</h2>
+      <p class="nc-lead">{% if many_days > 1 %}{% render 'sections/_words', key: 'days_lead', content: content %}{% else %}{% render 'sections/_words', key: 'day_lead', content: content %}{% endif %}</p>
+    </div>
+    <ol class="nc-tl nc-rv">
+      {% for fn in content.functions %}
+        {%- assign tparts = fn.startsAt | time_local | split: " " -%}
+        <li id="{{ fn.id }}">
+          <span class="nc-t">{{ tparts[0] }} <small>{{ tparts[1] | upcase }}</small></span>
+          <span class="nc-e">{{ fn.name }}</span>
+          {% if many_days > 1 %}<span class="nc-n">{{ fn.startsAt | date_local: "short" }}</span>{% endif %}
+          {% if venues.size > 1 %}<span class="nc-n">{{ fn.venueName }}</span>{% endif %}
+          {% if fn.notes %}<span class="nc-n">{{ fn.notes }}</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+{% if dressed.size > 0 %}
+  <section class="nc-sec nc-dc" id="dress" data-part="dress-code">
+    <div class="nc-arch nc-rv" data-nc="arch">
+      <svg aria-hidden="true"></svg>
+      <h2>{% render 'sections/_words', key: 'dress_heading', content: content %}</h2>
+      {% for fn in dressed %}
+        {% if dressed.size > 1 %}<p class="nc-caps nc-dress-fn">{{ fn.name }}</p>{% endif %}
+        <p class="nc-sub{% if fn.dressCode.size > 28 %} is-long{% endif %}">{{ fn.dressCode }}</p>
+      {% endfor %}
+      <img class="nc-outfits" src="{{ 'assets/outfits.webp' | asset_url }}" alt="" aria-hidden="true" width="440" height="465" loading="lazy">
+      {%- assign seal = 'assets/pearlseal.webp' | asset_url -%}{% render 'sections/_seal', cls: 'nc-pseal', src: seal, content: content %}
+    </div>
+  </section>
+{% endif %}

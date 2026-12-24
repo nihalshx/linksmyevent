@@ -1,0 +1,27 @@
+{%- assign len = content.story.text.size -%}
+{%- assign name_len = content.people.primary.size | plus: content.people.secondary.size -%}
+{% if len > 420 %}
+<section class="rb-letter is-flow" id="story" data-part="invitation" aria-label="A letter from the couple">
+  <div class="rb-card rb-rv">
+    <img class="rb-leaf" src="{{ 'assets/leaf.webp' | asset_url }}" alt="" aria-hidden="true" width="110" height="123" loading="lazy">
+    <h2 class="rb-scr">{% if content.story.heading %}{{ content.story.heading }}{% else %}Dear family<br>and friends{% endif %}</h2>
+    <p>{{ content.story.text | escape | newline_to_br | raw }}</p>
+    <p class="rb-sig rb-scr{% if name_len > 30 %} is-long{% endif %}">{{ content.people.primary }}{% if content.people.secondary %} &amp; {{ content.people.secondary }}{% endif %}</p>
+  </div>
+</section>
+{% else %}
+<section class="rb-letter" id="story" data-part="invitation" aria-label="A letter from the couple">
+  <div class="rb-pin">
+    <div class="rb-env" data-rb="env">
+      <img class="rb-back" src="{{ 'assets/env-back.webp' | asset_url }}" alt="" aria-hidden="true" width="800" height="852" loading="lazy">
+      <div class="rb-slot"><div class="rb-card{% if len > 250 %} is-small{% endif %}" data-rb="card">
+        <img class="rb-leaf" src="{{ 'assets/leaf.webp' | asset_url }}" alt="" aria-hidden="true" width="110" height="123" loading="lazy">
+        <h2 class="rb-scr">{% if content.story.heading %}{{ content.story.heading }}{% else %}Dear family<br>and friends{% endif %}</h2>
+        <p>{{ content.story.text | escape | newline_to_br | raw }}</p>
+        <p class="rb-sig rb-scr{% if name_len > 30 %} is-long{% endif %}">{{ content.people.primary }}{% if content.people.secondary %} &amp; {{ content.people.secondary }}{% endif %}</p>
+      </div></div>
+      <img class="rb-front" src="{{ 'assets/env-front.webp' | asset_url }}" alt="" aria-hidden="true" width="800" height="391" loading="lazy">
+    </div>
+  </div>
+</section>
+{% endif %}

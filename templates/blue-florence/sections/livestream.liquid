@@ -1,0 +1,9 @@
+<section class="bf-m bf-live" id="livestream">
+  <div class="bf-vrow bf-blk bf-rv">
+    <div>
+      <p class="bf-lb">{% render 'sections/_words', key: 'live_label', content: content %}</p>
+      <h2 class="bf-vn">{{ content.livestream.label | default: "Watch live" }}</h2>
+    </div>
+    <a class="bf-go" href="{{ content.livestream.url }}" target="_blank" rel="noopener" aria-label="{{ content.livestream.label | default: "Watch live" }}"><span aria-hidden="true">→</span></a>
+  </div>
+</section>

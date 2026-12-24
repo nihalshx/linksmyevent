@@ -1,0 +1,90 @@
+{
+  "id": "blue-florence",
+  "name": "Blue Florence",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "envelope",
+    "film",
+    "powder blue",
+    "embossed",
+    "petals",
+    "watercolour",
+    "wreath",
+    "romantic",
+    "modern",
+    "photo"
+  ],
+  "palettes": [
+    {
+      "id": "powder-blue",
+      "name": "Powder blue",
+      "vars": {
+        "--bg": "#B3C1DC",
+        "--ink": "#2E3650",
+        "--muted": "#434D6A",
+        "--accent": "#2E3650",
+        "--on-accent": "#FFFFFF",
+        "--card": "#FFFFFF",
+        "--card-ink": "#2E3650",
+        "--card-muted": "#687190",
+        "--wash": "#C9D3E8",
+        "--band": "#8494B6",
+        "--slate": "#6F7FA3",
+        "--pill": "#667597",
+        "--script": "#3A4566",
+        "--label": "#444D65",
+        "--lead": "#3B4564"
+      }
+    }
+  ],
+  "fonts": ["Cormorant Garamond", "Inter", "Pinyon Script"],
+  "fontQuery": "family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600;700;800&family=Pinyon+Script",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Atkinson+Hyperlegible:wght@400;700",
+      "vars": {
+        "--font-display": "'Cormorant Garamond', Georgia, serif",
+        "--font-body": "'Atkinson Hyperlegible', system-ui, sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Jost:wght@400;500;600",
+      "vars": {
+        "--font-display": "'Jost', system-ui, sans-serif",
+        "--font-body": "'Jost', system-ui, sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": false,
+    "gallery": 2
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "parts": [
+    { "id": "envelope", "name": "Envelope" },
+    { "id": "cover", "name": "Cover" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date" },
+    { "id": "invitation", "name": "Invitation" },
+    { "id": "moments", "name": "Our Moments" },
+    { "id": "details", "name": "Details" },
+    { "id": "countdown", "name": "Countdown" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

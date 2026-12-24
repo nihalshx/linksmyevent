@@ -1,0 +1,7 @@
+<section class="nc-sec nc-live" id="livestream">
+  <div class="nc-rv">
+    <h2>{% render 'sections/_words', key: 'live_heading', content: content %}</h2>
+    <p>{% render 'sections/_words', key: 'live_line', content: content %}</p>
+  </div>
+  <a class="nc-btn" href="{{ content.livestream.url }}" target="_blank" rel="noopener">{{ content.livestream.label | default: "Watch live" }}</a>
+</section>

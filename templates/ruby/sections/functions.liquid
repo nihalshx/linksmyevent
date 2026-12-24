@@ -1,0 +1,74 @@
+{%- assign many_days = content.functions | day_count -%}
+{%- assign dressed = content.functions | where: "dressCode" -%}
+{%- assign venues = content.functions | map: "venueName" | uniq -%}
+{%- comment -%} "The evening" when every function starts at four in the afternoon or later on one day; otherwise "The day" or "The celebrations". {%- endcomment -%}
+{%- assign evening = true -%}
+{%- if many_days > 1 %}{% assign evening = false %}{% endif -%}
+{%- for fn in content.functions -%}
+  {%- assign t = fn.startsAt | time_local -%}
+  {%- assign hour = t | split: ":" | first | plus: 0 -%}
+  {%- unless t contains "pm" %}{% assign evening = false %}{% endunless -%}
+  {%- if hour == 12 or hour < 4 %}{% assign evening = false %}{% endif -%}
+{%- endfor -%}
+<section class="rb-functions" id="functions">
+  <div class="rb-ivory" data-part="schedule">
+    <div class="rb-lace" aria-hidden="true"></div>
+    <div class="rb-sec">
+      <div class="rb-rv">
+        <h2 class="rb-scr">{% if evening %}The evening{% elsif many_days > 1 %}The celebrations{% else %}The day{% endif %}</h2>
+        <p class="rb-sub">{% if evening %}How the night will unfold{% elsif many_days > 1 %}How the days will unfold{% else %}How the day will unfold{% endif %}</p>
+      </div>
+      <ol class="rb-tl rb-rv" data-rb="line">
+        {% for fn in content.functions %}
+          {%- assign t = fn.startsAt | time_local | split: " " -%}
+          <li>
+            <span class="rb-t">{{ t[0] }}<small>{{ t[1] | upcase }}</small></span>
+            <div>
+              {% if many_days > 1 %}<p class="rb-tday rb-lab">{{ fn.startsAt | date_local: "short" }}</p>{% endif %}
+              <p class="rb-e rb-scr">{{ fn.name }}</p>
+              <p class="rb-l">{% if fn.notes %}{{ fn.notes }}{% else %}{{ fn.venueName }}{% endif %}</p>
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+    <div class="rb-lace rb-flip" aria-hidden="true"></div>
+  </div>
+
+  <div class="rb-sec rb-dark rb-where" data-part="location">
+    <h2 class="rb-scr rb-rv">Where</h2>
+    {% if content.cover.photo %}
+      <div class="rb-arch rb-rv"><img data-rb="zoom" src="{{ content.cover.photo | img: 800 }}" srcset="{{ content.cover.photo | img_srcset }}" sizes="(min-width: 460px) 320px, 70vw" alt="{{ content.cover.photo.alt }}" width="{{ content.cover.photo.w }}" height="{{ content.cover.photo.h }}" loading="lazy" decoding="async"></div>
+    {% endif %}
+    {%- comment -%} One place for the whole celebration is shown once, as in the kit; otherwise every function has its own. {%- endcomment -%}
+    {%- assign places = content.functions -%}
+    {%- if venues.size == 1 %}{% assign places = content.functions | slice: 0, 1 %}{% endif -%}
+    {% for fn in places %}
+      <article class="rb-place rb-rv" id="{{ fn.id }}">
+        {% if places.size > 1 %}<p class="rb-place-fn rb-lab">{{ fn.name }} · {{ fn.startsAt | date_local: "short" }}, {{ fn.startsAt | time_local }}</p>{% endif %}
+        <p class="rb-vn">{{ fn.venueName }}</p>
+        {% if fn.address %}<p class="rb-ad">{{ fn.address }}</p>{% endif %}
+        <a class="rb-gbtn" href="{{ fn | maps_directions }}" target="_blank" rel="noopener">Get directions<span class="sr-only"> to {{ fn.venueName }}</span></a>
+      </article>
+    {% endfor %}
+  </div>
+
+  {% if dressed.size > 0 %}
+    <div class="rb-sec rb-dark rb-dress" data-part="dress-code">
+      <div class="rb-in">
+        <div class="rb-rv">
+          <h2 class="rb-scr">Dress code</h2>
+          {% for fn in dressed %}
+            <p class="rb-sub">{% if dressed.size > 1 %}<span class="rb-dress-fn rb-lab">{{ fn.name }}</span>{% endif %}{{ fn.dressCode }}</p>
+          {% endfor %}
+        </div>
+        <div class="rb-tiles" aria-hidden="true">
+          <div class="rb-tile rb-rv"><img src="{{ 'assets/fab-satin.webp' | asset_url }}" alt="" width="420" height="420" loading="lazy"></div>
+          <div class="rb-tile rb-rv"><img src="{{ 'assets/fab-velvet.webp' | asset_url }}" alt="" width="420" height="420" loading="lazy"></div>
+          <div class="rb-tile rb-rv"><img src="{{ 'assets/fab-sequins.webp' | asset_url }}" alt="" width="420" height="420" loading="lazy"></div>
+          <div class="rb-tile rb-rv"><img src="{{ 'assets/fab-pearls.webp' | asset_url }}" alt="" width="420" height="420" loading="lazy"></div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</section>

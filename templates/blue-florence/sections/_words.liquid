@@ -1,0 +1,25 @@
+{%- case key -%}
+{%- when "hero_kicker" -%}SAVE THE DATE
+{%- when "invite_1" -%}With love and gratitude, we invite you to share in the joy of our {% if content.occasion == "wedding" %}wedding {% elsif content.occasion == "engagement" %}engagement {% elsif content.occasion == "anniversary" %}anniversary {% elsif content.occasion == "birthday" %}birthday {% endif %}celebration
+{%- when "invite_2" -%}{% if content.occasion == "wedding" or content.occasion == "engagement" %}As we begin this new chapter of our lives, your presence would mean so much to us.{% else %}Your presence would mean so much to us.{% endif %}
+{%- when "reply_heading" -%}RSVP
+{%- when "reply_button" -%}Reply
+{%- when "with_love" -%}With love,
+{%- when "album_heading" -%}Our Moments
+{%- when "details_button" -%}Details ↓
+{%- when "modern_label" -%}{% if content.occasion == "wedding" %}Wedding celebration{% elsif content.occasion == "engagement" %}Engagement celebration{% elsif content.occasion == "anniversary" %}Anniversary celebration{% elsif content.occasion == "birthday" %}Birthday celebration{% else %}Celebration{% endif %}
+{%- when "modern_lead" -%}Together with our families, we joyfully invite you to celebrate with us.
+{%- when "countdown_heading" -%}Counting down to the celebration
+{%- when "countdown_today" -%}Today is the day
+{%- when "countdown_after" -%}Thank you for celebrating with us
+{%- when "attend_question" -%}Will you attend?
+{%- when "attend_yes" -%}Joyfully accepts
+{%- when "attend_no" -%}Regretfully declines
+{%- when "wish_label" -%}{% if content.people.secondary %}A wish for the couple{% else %}A wish for {{ content.people.primary }}{% endif %}
+{%- when "send" -%}Send
+{%- when "live_label" -%}Watching from far away?
+{%- when "live_line" -%}Join us live
+{%- when "links_label" -%}Links
+{%- when "faq_label" -%}Good to know
+{%- when "names" -%}{{ content.people.primary }}{% if content.people.secondary %} &amp; {{ content.people.secondary }}{% endif %}
+{%- endcase -%}

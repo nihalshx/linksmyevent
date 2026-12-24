@@ -1,0 +1,3 @@
+{%- comment -%} The type of the section before (step -1) or after (step 1) this one, so two ivory sections share one lace edge. {%- endcomment -%}
+{%- assign at = index | plus: step -%}
+{%- for s in sections -%}{%- if forloop.index0 == at -%}{{ s.type }}{%- endif -%}{%- endfor -%}

@@ -1,0 +1,5 @@
+<section class="nc-sec nc-links" id="links">
+  <ul class="nc-link-list">
+    {%- for link in content.links -%}<li><a class="nc-btn" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a></li>{%- endfor -%}
+  </ul>
+</section>

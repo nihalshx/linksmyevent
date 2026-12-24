@@ -1,0 +1,28 @@
+{%- assign i1 = content.people.primary | slice: 0 | upcase -%}
+{%- assign i2 = content.people.secondary | slice: 0 | upcase -%}
+{%- assign dparts = content.mainDate | date_local: "day" | split: " " -%}
+{%- capture main_id %}{% render 'sections/_main', content: content %}{% endcapture -%}
+<section class="rb-sec rb-dark rb-date" id="countdown" data-part="save-the-date">
+  <div class="rb-rv"><h2 class="rb-scr">Save the date</h2><p class="rb-sub">Turn the pages to our day</p></div>
+  <div class="rb-cal rb-rv" data-rb="cal" data-date="{{ content.mainDate }}">
+    <img class="rb-board" src="{{ 'assets/board.webp' | asset_url }}" alt="" aria-hidden="true" width="633" height="900" loading="lazy">
+    <img class="rb-pearls" data-rb="pearls" src="{{ 'assets/pearls.webp' | asset_url }}" alt="" aria-hidden="true" width="164" height="720" loading="lazy">
+    <div class="rb-pages" data-rb="pages">
+      <div class="rb-pg">
+        <p class="rb-pg-hd" data-rb="mono">{{ i1 }}{% if i2 != "" %} &amp; {{ i2 }}{% endif %}</p>
+        <p class="rb-mo">{{ dparts[1] }}</p>
+        <p class="rb-yr">{{ dparts[2] }}</p>
+        <p class="rb-one"><span class="rb-day">{{ dparts[0] }}</span></p>
+      </div>
+    </div>
+  </div>
+  <p class="rb-hint rb-lab" data-rb="hint">Tap the calendar to turn the page</p>
+  <div class="rb-when rb-rv">
+    <p class="rb-d">{{ content.mainDate | date_local }}</p>
+    {% for fn in content.functions %}{% if fn.id == main_id %}
+      {%- assign gcal = fn | gcal_url -%}{%- assign ics = fn | ics_url -%}
+      <p class="rb-w">{{ fn.name }} at {{ fn.startsAt | time_local }}</p>
+      {% render 'sections/_calendar', gcal: gcal, ics: ics, label: 'Add to my calendar' %}
+    {% endif %}{% endfor %}
+  </div>
+</section>

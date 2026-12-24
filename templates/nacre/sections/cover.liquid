@@ -1,0 +1,33 @@
+{%- assign people = content.people -%}
+{%- comment -%} The longest word of the names decides how large the script can be on the card. {%- endcomment -%}
+{%- assign both = people.primary | append: " " | append: people.secondary -%}
+{%- assign words = both | split: " " -%}
+{%- assign longest = 0 -%}
+{%- for w in words -%}{%- if w.size > longest %}{% assign longest = w.size %}{% endif -%}{%- endfor -%}
+{%- comment -%} The date as DD.MM.YYYY, worked out from the event's own local day. {%- endcomment -%}
+{%- assign dparts = content.mainDate | date_local: "day" | split: " " -%}
+{%- assign dd = dparts[0] -%}{%- if dd.size == 1 %}{% assign dd = "0" | append: dd %}{% endif -%}
+{%- case dparts[1] -%}
+{%- when "January" %}{% assign mm = "01" %}{% when "February" %}{% assign mm = "02" %}{% when "March" %}{% assign mm = "03" %}
+{%- when "April" %}{% assign mm = "04" %}{% when "May" %}{% assign mm = "05" %}{% when "June" %}{% assign mm = "06" %}
+{%- when "July" %}{% assign mm = "07" %}{% when "August" %}{% assign mm = "08" %}{% when "September" %}{% assign mm = "09" %}
+{%- when "October" %}{% assign mm = "10" %}{% when "November" %}{% assign mm = "11" %}{% else %}{% assign mm = "12" %}
+{%- endcase -%}
+{%- comment -%} The venue of the main day (or of the first function). {%- endcomment -%}
+{%- assign main = content.functions.first -%}
+{%- assign main_day = content.mainDate | date_local: "day" -%}
+{%- for fn in content.functions -%}{%- assign fn_day = fn.startsAt | date_local: "day" -%}{%- if fn_day == main_day %}{% assign main = fn %}{% break %}{% endif -%}{%- endfor -%}
+<header class="nc-cover" id="cover" data-part="cover">
+  <div class="nc-art" aria-hidden="true">
+    <img src="{{ 'assets/card-top.webp' | asset_url }}" alt="" width="900" height="459" fetchpriority="high">
+    <div class="nc-mid"></div>
+    <img src="{{ 'assets/card-bot.webp' | asset_url }}" alt="" width="900" height="459">
+  </div>
+  <div class="nc-txt">
+    <p class="nc-fam{% if people.hosts.size > 60 %} is-long{% endif %}" data-in data-part="above-names">{% if people.hosts %}{{ people.hosts }}{% else %}{% render 'sections/_words', key: 'cover_above', content: content %}{% endif %}</p>
+    <h1 class="nc-names{% if longest > 9 %} is-long{% endif %}{% if longest > 12 %} is-longer{% endif %}{% if longest > 16 or both.size > 44 %} is-longest{% endif %}" data-in data-part="names"><span class="w">{{ people.primary }}</span>{% if people.secondary %}<span class="nc-amp">&amp;</span><span class="w">{{ people.secondary }}</span>{% endif %}</h1>
+    <p class="nc-date" data-in data-part="date"><span class="sr-only">{{ content.mainDate | date_local }}</span><span aria-hidden="true">{{ dd }}.{{ mm }}.{{ dparts[2] }}</span></p>
+    {% if main %}<p class="nc-ven{% if main.venueName.size > 40 %} is-long{% endif %}" data-in>{{ main.venueName }}</p>{% endif %}
+    {% if content.city %}<p class="nc-city nc-caps" data-in>{{ content.city }}</p>{% endif %}
+  </div>
+</header>

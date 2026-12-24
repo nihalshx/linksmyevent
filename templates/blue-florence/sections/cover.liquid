@@ -1,0 +1,18 @@
+{%- assign people = content.people -%}
+{%- assign name_len = people.primary.size | plus: people.secondary.size -%}
+{%- assign has_story = false -%}{%- for s in sections -%}{%- if s.type == "story" %}{% assign has_story = true %}{% endif -%}{%- endfor -%}
+<header class="bf-hero" id="cover" data-part="cover">
+  <div class="bf-ph">{% if content.cover.photo %}<img src="{{ content.cover.photo | img: 800 }}" srcset="{{ content.cover.photo | img_srcset }}" sizes="(min-width: 460px) 460px, 100vw" alt="{{ content.cover.photo.alt }}" width="{{ content.cover.photo.w }}" height="{{ content.cover.photo.h }}" decoding="async">{% endif %}</div>
+  <img class="bf-sprig bf-tl" src="{{ 'assets/sprig.webp' | asset_url }}" alt="" aria-hidden="true" width="248" height="900">
+  <img class="bf-sprig bf-br" src="{{ 'assets/sprig.webp' | asset_url }}" alt="" aria-hidden="true" width="248" height="900">
+  <div class="bf-ht">
+    <p class="bf-sd" data-part="above-names">{% render 'sections/_words', key: 'hero_kicker', content: content %}</p>
+    <h1 class="bf-nm bf-scr{% if name_len > 22 %} is-long{% endif %}{% if name_len > 40 %} is-longer{% endif %}{% if name_len > 70 %} is-longest{% endif %}" data-part="names">{{ people.primary }}{% if people.secondary %} &amp; {{ people.secondary }}{% endif %}</h1>
+  </div>
+  <div class="bf-hb">
+    <p class="bf-dt" data-part="date"><span class="sr-only">{{ content.mainDate | date_local }}</span><span aria-hidden="true">{% render 'sections/_date', key: 'short', content: content %}</span></p>
+    {% if content.city %}<p class="bf-ci bf-scr">{{ content.city }}</p>{% endif %}
+  </div>
+</header>
+{%- comment -%} The classic invitation always follows; it is drawn here when the couple wrote no words of their own. {%- endcomment -%}
+{% unless has_story %}{% include 'sections/_invitation' %}{% endunless %}

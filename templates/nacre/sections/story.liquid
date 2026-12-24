@@ -1,0 +1,8 @@
+{%- assign tagline = content.cover.tagline -%}
+<section class="nc-sec nc-story" id="story">
+  <div class="nc-rv">
+    <h2>{% if content.story.heading %}{{ content.story.heading }}{% else %}{% render 'sections/_words', key: 'story_heading', content: content %}{% endif %}</h2>
+    {% if tagline %}<p class="nc-sub{% if tagline.size > 36 %} is-long{% endif %}">{{ tagline }}</p>{% endif %}
+    <p class="nc-story-text">{{ content.story.text | escape | newline_to_br | raw }}</p>
+  </div>
+</section>

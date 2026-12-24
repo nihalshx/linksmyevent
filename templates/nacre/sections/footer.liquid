@@ -1,0 +1,13 @@
+{%- assign total = content.people.primary.size | plus: content.people.secondary.size -%}
+<footer class="nc-foot" id="footer" data-part="closing">
+  <div class="nc-rv">
+    {%- assign seal = 'assets/pearlseal.webp' | asset_url -%}{% render 'sections/_seal', cls: 'nc-fs', src: seal, content: content %}
+    <p class="nc-cw">{% render 'sections/_words', key: 'footer_hope', content: content %}</p>
+    <p class="nc-wl">{% render 'sections/_words', key: 'footer_love', content: content %}</p>
+    <p class="nc-nm{% if total > 14 %} is-long{% endif %}{% if total > 28 %} is-longer{% endif %}">{% render 'sections/_words', key: 'names', content: content %}</p>
+    <p class="nc-dt">{{ content.mainDate | date_local: "day" }}</p>
+  </div>
+  <p class="nc-legal">
+    {% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a>
+  </p>
+</footer>

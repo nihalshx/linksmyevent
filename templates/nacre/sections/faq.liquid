@@ -1,0 +1,23 @@
+{%- comment -%} The first question sits on the paper card under the stamps; the others each get a pearl ginkgo frame. {%- endcomment -%}
+{%- assign first = content.faq.first -%}
+<section class="nc-tr" id="faq" data-part="good-to-know">
+  <div class="nc-card nc-rv">
+    <img class="nc-stamps" src="{{ 'assets/stamps.webp' | asset_url }}" alt="" aria-hidden="true" width="440" height="305" loading="lazy">
+    <h2>{% render 'sections/_words', key: 'faq_heading', content: content %}</h2>
+    <h3>{{ first.q }}</h3>
+    <p>{{ first.a | escape | newline_to_br | raw }}</p>
+  </div>
+</section>
+{% if content.faq.size > 1 %}
+  <section class="nc-sec nc-stay" id="faq-more">
+    {% for item in content.faq offset: 1 %}
+      <div class="nc-hotel nc-rv">
+        <img src="{{ 'assets/ginkgo.webp' | asset_url }}" alt="" aria-hidden="true" width="680" height="994" loading="lazy">
+        <div class="nc-hin">
+          <h3>{{ item.q }}</h3>
+          <p>{{ item.a | escape | newline_to_br | raw }}</p>
+        </div>
+      </div>
+    {% endfor %}
+  </section>
+{% endif %}

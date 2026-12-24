@@ -1,0 +1,5 @@
+<section class="rb-sec rb-dark rb-links" id="links">
+  <ul class="rb-link-list rb-rv">
+    {%- for link in content.links -%}<li><a class="rb-gbtn" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a></li>{%- endfor -%}
+  </ul>
+</section>

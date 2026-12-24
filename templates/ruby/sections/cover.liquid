@@ -1,0 +1,20 @@
+{%- assign people = content.people -%}
+{%- assign longest = people.primary.size -%}
+{%- if people.secondary.size > longest %}{% assign longest = people.secondary.size %}{% endif -%}
+{%- assign day = content.mainDate | split: "-" -%}
+{%- capture main_id %}{% render 'sections/_main', content: content %}{% endcapture -%}
+{%- assign yrs = content | years_together -%}
+<header class="rb-hero" id="cover" data-part="cover">
+  <div class="rb-stage" aria-hidden="true"></div>
+  <div class="rb-glow" data-rb="glow" aria-hidden="true"></div>
+  <div class="rb-couple" data-rb="couple" aria-hidden="true"><img src="{{ 'assets/couple.webp' | asset_url }}" alt="" width="615" height="900" fetchpriority="high"></div>
+  <div class="rb-names{% if longest > 11 %} is-long{% endif %}{% if longest > 18 %} is-longer{% endif %}{% if longest > 30 %} is-longest{% endif %}">
+    <p class="rb-k" data-w data-part="above-names">{% if people.hosts %}{{ people.hosts }}{% else %}Together with their families{% endif %}</p>
+    <h1 class="rb-who" data-part="names"><span class="rb-n" data-w="name">{{ people.primary }}</span>{% if people.secondary %} <span class="rb-amp" data-w>&amp;</span> <span class="rb-n" data-w="name">{{ people.secondary }}</span>{% endif %}</h1>
+    <p class="rb-inv" data-w>{% if people.secondary %}invite{% else %}invites{% endif %} you to celebrate{% if content.occasion == "wedding" %} their wedding{% elsif content.occasion == "engagement" %} their engagement{% elsif content.occasion == "anniversary" %} their {% if yrs > 0 %}{{ yrs | ordinal }} {% endif %}anniversary{% endif %}</p>
+    <p class="rb-dt" data-w data-part="date"><span class="sr-only">{{ content.mainDate | date_local }}</span><span aria-hidden="true">{{ day[2] }} {{ day[1] }} {{ day[0] }}</span></p>
+    {%- assign place = "" -%}
+    {%- for fn in content.functions %}{% if fn.id == main_id %}{% assign place = fn.venueName %}{% endif %}{% endfor -%}
+    {% if place != "" or content.city %}<p class="rb-pl" data-w>{{ place }}{% if place != "" and content.city %}, {% endif %}{{ content.city }}</p>{% endif %}
+  </div>
+</header>

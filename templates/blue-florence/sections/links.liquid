@@ -1,0 +1,8 @@
+<section class="bf-m bf-links" id="links">
+  <div class="bf-blk bf-rv">
+    <h2 class="bf-lb">{% render 'sections/_words', key: 'links_label', content: content %}</h2>
+    <ul class="bf-link-list">
+      {%- for link in content.links -%}<li><a class="bf-lnk" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }} <span aria-hidden="true">↗</span></a></li>{%- endfor -%}
+    </ul>
+  </div>
+</section>

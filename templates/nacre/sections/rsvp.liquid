@@ -1,0 +1,62 @@
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+{%- assign asking = content.functions | where: "rsvpEnabled", true -%}
+<section class="nc-rsvp" id="rsvp" data-part="reply">
+  <div class="nc-rv">
+    <h2>{% render 'sections/_words', key: 'rsvp_heading', content: content %}</h2>
+    <p class="nc-lede">{% render 'sections/_words', key: 'rsvp_line', content: content %}{% if content.rsvp.deadline %} by {{ content.rsvp.deadline | date_local: "day" }}{% endif %}.</p>
+  </div>
+  <button class="nc-envw" type="button" aria-expanded="false" aria-controls="nc-form" data-nc="env">
+    <img class="nc-body" src="{{ 'assets/env-body.webp' | asset_url }}" alt="" width="620" height="349" loading="lazy">
+    <span class="nc-eflap" data-nc="flap"><img src="{{ 'assets/env-flap.webp' | asset_url }}" alt="" width="620" height="272" loading="lazy"><img class="nc-back" src="{{ 'assets/env-flap.webp' | asset_url }}" alt="" width="620" height="272" loading="lazy"></span>
+    <span class="nc-caps nc-taphint">Tap to open</span>
+    <span class="sr-only">: the reply form</span>
+  </button>
+  <div class="nc-form" id="nc-form" data-nc="form"><div>
+    <form data-rsvp action="{{ runtime.rsvpUrl }}" method="post" novalidate>
+      <label class="nc-k" for="nc-name">Your name</label>
+      <input id="nc-name" name="name" type="text" required maxlength="80" autocomplete="name" placeholder="Your full name">
+      <label class="nc-k" for="nc-phone">Phone (optional)</label>
+      <input id="nc-phone" name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel">
+      {% if asking.size > 0 %}
+        {% for fn in asking %}
+          <fieldset>
+            <legend>{{ fn.name }}</legend>
+            <label class="nc-opt"><input type="radio" name="fn-{{ fn.id }}" value="coming" data-fn="{{ fn.id }}"> Joyfully accepts</label>
+            <label class="nc-opt"><input type="radio" name="fn-{{ fn.id }}" value="no" data-fn="{{ fn.id }}"> Regretfully declines</label>
+          </fieldset>
+        {% endfor %}
+      {% else %}
+        <fieldset>
+          <legend>Will you be attending?</legend>
+          <label class="nc-opt"><input type="radio" name="attending" value="yes" checked> Joyfully accepts</label>
+          <label class="nc-opt"><input type="radio" name="attending" value="no"> Regretfully declines</label>
+        </fieldset>
+      {% endif %}
+      {% if content.rsvp.askGuestCount %}
+        <div data-when-coming>
+          <span class="nc-k" id="nc-people-label">Number of guests</span>
+          <div class="nc-stepper" data-stepper>
+            <button type="button" data-step="-1" aria-label="One guest fewer">−</button>
+            <input name="guestCount" type="number" inputmode="numeric" min="1" max="{{ content.rsvp.maxGuestsPerReply }}" value="1" aria-labelledby="nc-people-label">
+            <button type="button" data-step="1" aria-label="One more guest">+</button>
+          </div>
+        </div>
+      {% endif %}
+      {% if content.rsvp.askFood and content.rsvp.foodOptions.size > 0 %}
+        <div data-when-coming>
+          <label class="nc-k" for="nc-food">Dietary requirements</label>
+          <select id="nc-food" name="food">{% for f in content.rsvp.foodOptions %}<option>{{ f }}</option>{% endfor %}</select>
+        </div>
+      {% endif %}
+      {% if content.rsvp.askMessage %}
+        <label class="nc-k" for="nc-note">A note for the couple</label>
+        <textarea id="nc-note" name="message" maxlength="500" placeholder="Leave a little message, if you’d like"></textarea>
+      {% endif %}
+      <div class="nc-turnstile" data-turnstile></div>
+      <p class="nc-consent">Your reply is shared only with {{ who }}. <a href="https://linksmyevent.com/privacy">Privacy</a></p>
+      <button class="nc-btn nc-send" type="submit">Send RSVP</button>
+      <p class="nc-status" data-rsvp-status role="status" aria-live="polite"></p>
+    </form>
+  </div></div>
+</section>

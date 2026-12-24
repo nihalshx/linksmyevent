@@ -1,0 +1,12 @@
+{%- capture before %}{% render 'sections/_near', sections: sections, index: section.index, step: -1 %}{% endcapture -%}
+{%- capture after %}{% render 'sections/_near', sections: sections, index: section.index, step: 1 %}{% endcapture -%}
+<section class="rb-ivory rb-faq" id="faq" data-part="notes" aria-label="Notes for our guests">
+  {% unless before == "rsvp" %}<div class="rb-lace" aria-hidden="true"></div>{% endunless %}
+  <div class="rb-sec">
+    <img class="rb-flo rb-rv" src="{{ 'assets/flourish.webp' | asset_url }}" alt="" aria-hidden="true" width="360" height="117" loading="lazy">
+    {% for item in content.faq %}
+      <div class="rb-ncard rb-rv"><h3 class="rb-scr">{{ item.q }}</h3><p>{{ item.a }}</p></div>
+    {% endfor %}
+  </div>
+  {% unless after == "rsvp" %}<div class="rb-lace rb-flip" aria-hidden="true"></div>{% endunless %}
+</section>

@@ -1,0 +1,10 @@
+<section class="bf-m bf-faq" id="faq">
+  <div class="bf-blk bf-rv">
+    <h2 class="bf-lb">{% render 'sections/_words', key: 'faq_label', content: content %}</h2>
+    <div class="bf-qa">
+      {% for item in content.faq %}
+        <details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+      {% endfor %}
+    </div>
+  </div>
+</section>

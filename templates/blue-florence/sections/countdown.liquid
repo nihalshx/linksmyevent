@@ -1,0 +1,18 @@
+{%- assign days = content.mainDate | countdown -%}
+<section class="bf-m bf-count" id="countdown" aria-label="Countdown" data-part="countdown">
+  <div class="bf-cd bf-blk bf-rv">
+    {% if days >= 0 %}
+      <p class="bf-lb">{% render 'sections/_words', key: 'countdown_heading', content: content %}</p>
+      <div class="bf-n" data-countdown-clock="{{ content | countdown_target }}">
+        <div><b data-unit="days">{{ days }}</b><small>Days</small></div>
+        <div><b data-unit="hours">00</b><small>Hours</small></div>
+        <div><b data-unit="mins">00</b><small>Minutes</small></div>
+        <div><b data-unit="secs">00</b><small>Seconds</small></div>
+      </div>
+      <p class="bf-today">{% render 'sections/_words', key: 'countdown_today', content: content %}</p>
+    {% else %}
+      <p class="bf-lb">{{ content.mainDate | date_local }}</p>
+      <p class="bf-after">{% render 'sections/_words', key: 'countdown_after', content: content %}</p>
+    {% endif %}
+  </div>
+</section>

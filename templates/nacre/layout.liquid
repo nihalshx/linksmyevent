@@ -1,0 +1,26 @@
+<!doctype html>
+<html {{ page.html_attrs | raw }} style="--nc-paper:url({{ 'assets/paper.webp' | asset_url }});--nc-mop:url({{ 'assets/mop.webp' | asset_url }});--nc-card-mid:url({{ 'assets/card-mid.webp' | asset_url }});--nc-pearls:url({{ 'assets/pearls.webp' | asset_url }});--nc-pearls-v:url({{ 'assets/pearls-v.webp' | asset_url }})">
+  <head>
+    {{ page.head | raw }}
+    {%- unless runtime.preview %}
+    <link rel="preload" as="image" href="{{ 'assets/opening.webp' | asset_url }}" fetchpriority="high">
+    {%- endunless %}
+    <noscript><style>.nc-opening{display:none!important}.page{visibility:visible!important}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- assign i1 = content.people.primary | slice: 0 | upcase -%}
+    {%- assign i2 = content.people.secondary | slice: 0 | upcase -%}
+    {%- comment -%} The opening: a sealed still, then the film (the owner's kit, Nacre). data-cut says which seconds play. {%- endcomment -%}
+    <div class="nc-opening" id="nc-opening" data-part="envelope">
+      <video src="{{ 'assets/opening.mp4' | asset_url }}" data-cut="0.08 8.6" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <img class="nc-still" src="{{ 'assets/opening.webp' | asset_url }}" alt="" width="720" height="1280" fetchpriority="high">
+      <span class="nc-mono" data-at=".505 .4965 .05" aria-hidden="true">{{ i1 }}{% if i2 != "" %}&amp;{{ i2 }}{% endif %}</span>
+      <p class="nc-tip">Tap the seal to open</p>
+      <button type="button" aria-label="Open the invitation"></button>
+    </div>
+    {%- endunless -%}
+    <main class="page">{{ page.sections | raw }}</main>
+    {{ page.scripts | raw }}
+  </body>
+</html>

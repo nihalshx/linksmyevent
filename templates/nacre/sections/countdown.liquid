@@ -1,0 +1,31 @@
+{%- assign days = content.mainDate | countdown -%}
+{%- assign photo = content.cover.photo -%}
+<section class="nc-duo" id="countdown" aria-label="Countdown" data-part="save-the-date">
+  <div class="nc-cd">
+    <div class="nc-rv">
+      {% if days >= 0 %}
+        <h2>{% render 'sections/_words', key: 'countdown_heading', content: content %}</h2>
+        <div class="nc-ticket" data-countdown-clock="{{ content | countdown_target }}">
+          <div><b data-unit="days">{{ days }}</b><span>Days</span></div>
+          <div><b data-unit="hours">00</b><span>Hours</span></div>
+          <div><b data-unit="mins">00</b><span>Minutes</span></div>
+          <div><b data-unit="secs">00</b><span>Seconds</span></div>
+        </div>
+        <p class="nc-soon">{% render 'sections/_words', key: 'countdown_soon', content: content %}</p>
+      {% else %}
+        <h2>{{ content.mainDate | date_local: "day" }}</h2>
+        <p class="nc-soon">{% render 'sections/_words', key: 'countdown_after', content: content %}</p>
+      {% endif %}
+    </div>
+  </div>
+  {% if photo %}
+    <div class="nc-scr">
+      <div class="nc-ph nc-ph-t"></div><div class="nc-ph nc-ph-b"></div><div class="nc-pv nc-pv-l"></div><div class="nc-pv nc-pv-r"></div>
+      <div class="nc-ovl nc-rv">
+        <img class="nc-photo" src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 460px) 220px, 48vw" alt="{{ photo.alt }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async">
+        <canvas data-nc="scratch" hidden></canvas>
+        <img class="nc-fr" src="{{ 'assets/oval.webp' | asset_url }}" alt="" aria-hidden="true" width="560" height="705" loading="lazy">
+      </div>
+    </div>
+  {% endif %}
+</section>

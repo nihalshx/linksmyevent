@@ -1,0 +1,10 @@
+<section class="nc-scr nc-album" id="album">
+  <div class="nc-ph nc-ph-t"></div><div class="nc-ph nc-ph-b"></div><div class="nc-pv nc-pv-l"></div><div class="nc-pv nc-pv-r"></div>
+  <h2 class="sr-only">{% render 'sections/_words', key: 'album_heading', content: content %}</h2>
+  {% for photo in content.album.photos %}
+    <div class="nc-ovl nc-rv">
+      <img class="nc-photo" src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 460px) 220px, 48vw" alt="{{ photo.alt }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async">
+      <img class="nc-fr" src="{{ 'assets/oval.webp' | asset_url }}" alt="" aria-hidden="true" width="560" height="705" loading="lazy">
+    </div>
+  {% endfor %}
+</section>

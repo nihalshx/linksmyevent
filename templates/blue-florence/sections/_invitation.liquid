@@ -1,0 +1,68 @@
+{%- comment -%}
+  The classic invitation. Its lines are the couple's own words (content.story.text, one paragraph each: before
+  the date, after it, and after the wreath); with no words of their own, the design's two lines.
+{%- endcomment -%}
+{%- assign own_words = false -%}{%- assign can_reply = false -%}
+{%- for s in sections -%}{%- if s.type == "story" %}{% assign own_words = true %}{% endif -%}{%- if s.type == "rsvp" %}{% assign can_reply = true %}{% endif -%}{%- endfor -%}
+{%- assign i1 = content.people.primary | slice: 0 | upcase -%}
+{%- assign i2 = content.people.secondary | slice: 0 | upcase -%}
+{%- assign longest = content.people.primary.size -%}{%- if content.people.secondary.size > longest %}{% assign longest = content.people.secondary.size %}{% endif -%}
+{%- assign name_len = content.people.primary.size | plus: content.people.secondary.size -%}
+{%- capture nl %}
+{% endcapture -%}
+{%- assign p1 = "" -%}{%- assign p2 = "" -%}{%- assign p3 = "" -%}{%- assign n = 0 -%}
+{%- if own_words -%}
+  {%- assign lines = content.story.text | split: nl -%}
+  {%- for line in lines -%}
+    {%- assign t = line | strip -%}
+    {%- if t != "" -%}
+      {%- assign n = n | plus: 1 -%}
+      {%- if n == 1 %}{% assign p1 = t %}{% elsif n == 2 %}{% assign p2 = t %}{% elsif n == 3 %}{% assign p3 = t %}{% else %}{% assign p3 = p3 | append: nl | append: t %}{% endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- assign day_words = content.mainDate | date_local | remove: "," | split: " " -%}
+{%- assign main_day = content.mainDate | date_local: "day" -%}
+{%- assign at_time = "" -%}{%- assign at_venue = "" -%}
+{%- for fn in content.functions -%}
+  {%- assign fn_day = fn.startsAt | date_local: "day" -%}
+  {%- if at_venue == "" and fn_day == main_day %}{% assign at_time = fn.startsAt | time_local %}{% assign at_venue = fn.venueName %}{% endif -%}
+{%- endfor -%}
+<section class="bf-sec bf-inv" id="story" data-part="invitation">
+  <div class="bf-names bf-rv{% if longest > 12 %} is-long{% endif %}{% if longest > 18 %} is-longer{% endif %}{% if longest > 30 %} is-longest{% endif %}" data-bf="names">
+    <img class="bf-stroke" src="{{ 'assets/stroke.webp' | asset_url }}" alt="" aria-hidden="true" width="600" height="567" loading="lazy">
+    <p class="bf-scr">{{ content.people.primary }}</p>
+    {% if content.people.secondary %}<p class="bf-scr bf-amp">&amp;</p><p class="bf-scr">{{ content.people.secondary }}</p>{% endif %}
+  </div>
+  {% if own_words %}
+    {% if content.story.heading %}<p class="bf-small bf-kick bf-rv">{{ content.story.heading | upcase }}</p>{% endif %}
+    <p class="bf-t bf-rv">{{ p1 }}</p>
+  {% else %}
+    <p class="bf-t bf-rv">{% render 'sections/_words', key: 'invite_1', content: content %}</p>
+  {% endif %}
+  <div class="bf-when bf-rv">
+    <p class="bf-small bf-mo">{{ day_words[2] | upcase }}</p>
+    <div class="bf-row"><span>{{ day_words[0] }}</span><i></i><b>{{ day_words[1] }}</b>{% if at_time != "" %}<i></i><span>At {{ at_time }}</span>{% endif %}</div>
+    <p class="bf-small bf-yr">{{ day_words[3] }}</p>
+    {% if at_venue != "" %}<p class="bf-venue1">{{ at_venue }}</p>{% endif %}
+    {% if content.city %}<p class="bf-small bf-city">{{ content.city | upcase }}</p>{% endif %}
+  </div>
+  {% if own_words %}
+    {% if p2 != "" %}<p class="bf-t bf-t2 bf-rv">{{ p2 }}</p>{% endif %}
+  {% else %}
+    <p class="bf-t bf-t2 bf-rv">{% render 'sections/_words', key: 'invite_2', content: content %}</p>
+  {% endif %}
+  <div class="bf-wreath{% if i2 == "" %} is-one{% endif %}" data-bf="wreath" role="img" aria-label="{{ i1 }}{% if i2 != "" %} and {{ i2 }}{% endif %}">
+    <img src="{{ 'assets/wreath.webp' | asset_url }}" alt="" width="520" height="505" loading="lazy">
+    <span class="bf-o bf-scr" aria-hidden="true">{{ i1 }}</span>{% if i2 != "" %}<span class="bf-j bf-scr" aria-hidden="true">{{ i2 }}</span>{% endif %}
+  </div>
+  {% if p3 != "" %}<p class="bf-t bf-rv">{{ p3 | escape | newline_to_br | raw }}</p>{% endif %}
+  <div class="bf-rv">
+    {% if can_reply %}
+      <p class="bf-rs">{% render 'sections/_words', key: 'reply_heading', content: content %}</p>
+      <a class="bf-pill" href="#rsvp" data-bf-jump>{% render 'sections/_words', key: 'reply_button', content: content %}</a>
+    {% endif %}
+    <p class="bf-love">{% render 'sections/_words', key: 'with_love', content: content %}</p>
+    <p class="bf-sig bf-scr{% if name_len > 22 %} is-long{% endif %}{% if name_len > 40 %} is-longer{% endif %}">{% render 'sections/_words', key: 'names', content: content %}</p>
+  </div>
+</section>

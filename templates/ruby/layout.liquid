@@ -1,0 +1,32 @@
+<!doctype html>
+<html {{ page.html_attrs | raw }} style="--rb-stage:url({{ 'assets/stage.webp' | asset_url }});--rb-satin:url({{ 'assets/satin.webp' | asset_url }});--rb-paper:url({{ 'assets/paper.webp' | asset_url }});--rb-lace:url({{ 'assets/lace.webp' | asset_url }})">
+  <head>
+    {{ page.head | raw }}
+    {%- unless runtime.preview %}
+    <link rel="preload" as="image" href="{{ 'assets/glitter.webp' | asset_url }}" fetchpriority="high">
+    {%- endunless %}
+    <noscript><style>.rb-opening{display:none!important}.page{visibility:visible!important}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- assign i1 = content.people.primary | slice: 0 | upcase -%}
+    {%- assign i2 = content.people.secondary | slice: 0 | upcase -%}
+    {%- comment -%} The opening (the owner's kit): the glitter waits for a tap, then the film plays. data-cut says which seconds play. {%- endcomment -%}
+    <div class="rb-opening" id="rb-opening" data-part="envelope">
+      <img class="rb-still" src="{{ 'assets/glitter.webp' | asset_url }}" alt="" width="760" height="1140" fetchpriority="high">
+      <canvas class="rb-glints" aria-hidden="true"></canvas>
+      <div class="rb-gtx">
+        <p class="rb-top">An invitation is hiding under the glitter<span class="rb-mono">{{ i1 }}{% if i2 != "" %} &amp; {{ i2 }}{% endif %}</span></p>
+        <div class="rb-bot"><p class="rb-bl">Blow on the glitter</p><p class="rb-tip">or simply tap</p></div>
+      </div>
+      <div class="rb-film"><video src="{{ 'assets/opening.mp4' | asset_url }}" data-cut="0.44 5.52" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video></div>
+      <button type="button" aria-label="Open the invitation"></button>
+    </div>
+    {%- endunless -%}
+    <main class="page">{{ page.sections | raw }}</main>
+    {%- assign replies = false -%}{%- for s in sections -%}{%- if s.type == "rsvp" %}{% assign replies = true %}{% endif -%}{%- endfor -%}
+    {% if replies %}<div class="rb-dock" data-rb="dock"><a class="rb-gbtn" href="#rsvp">Reply to the invitation</a></div>{% endif %}
+    <canvas class="rb-spark" data-rb="spark" aria-hidden="true"></canvas>
+    {{ page.scripts | raw }}
+  </body>
+</html>

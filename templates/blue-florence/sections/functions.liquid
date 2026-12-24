@@ -1,0 +1,66 @@
+{%- assign people = content.people -%}
+{%- assign name_len = people.primary.size | plus: people.secondary.size -%}
+{%- assign many = false -%}{%- if content.functions.size > 1 %}{% assign many = true %}{% endif -%}
+{%- comment -%} The marquee names the place of the main day (or of the first function) and the date. {%- endcomment -%}
+{%- assign main_day = content.mainDate | date_local: "day" -%}
+{%- assign place = "" -%}
+{%- for fn in content.functions -%}
+  {%- assign fn_day = fn.startsAt | date_local: "day" -%}
+  {%- if place == "" and fn_day == main_day %}{% assign place = fn.venueName %}{% endif -%}
+{%- endfor -%}
+{%- if place == "" and content.functions.size > 0 %}{% assign place = content.functions.first.venueName %}{% endif -%}
+<section class="bf-functions" id="functions" data-part="details">
+  <div class="bf-marq" aria-hidden="true">
+    <div class="bf-tr" data-bf="marquee">
+      {%- for i in (1..6) -%}
+        <span>{% if place != "" %}{{ place }}{% if content.city %}, {{ content.city }}{% endif %} ✦ {% elsif content.city %}{{ content.city }} ✦ {% endif %}{% render 'sections/_date', key: 'full', content: content %} ✦</span>
+      {%- endfor -%}
+    </div>
+  </div>
+  <div class="bf-mod">
+    <div class="bf-rv">
+      <p class="bf-lb">{% render 'sections/_words', key: 'modern_label', content: content %}</p>
+      <h2 class="bf-h{% if name_len > 30 %} is-long{% endif %}{% if name_len > 60 %} is-longer{% endif %}">{% render 'sections/_words', key: 'names', content: content %}</h2>
+      <p class="bf-lead">{% if people.hosts %}{{ people.hosts }}{% else %}{% render 'sections/_words', key: 'modern_lead', content: content %}{% endif %}</p>
+    </div>
+    <p class="bf-big bf-rv"><span class="sr-only">{{ content.mainDate | date_local: "day" }}</span><span aria-hidden="true">{% render 'sections/_date', key: 'big', content: content %}</span></p>
+    {% for fn in content.functions %}
+      {%- assign day_words = fn.startsAt | date_local | remove: "," | split: " " -%}
+      {%- assign time_words = fn.startsAt | time_local | split: " " -%}
+      <article class="bf-fn" id="{{ fn.id }}">
+        {% if many %}<h3 class="bf-fn-name bf-rv">{{ fn.name }}</h3>{% endif %}
+        <div class="bf-grid" data-bf="grid">
+          <div>
+            <p class="bf-lb">Date</p>
+            <p class="bf-v">{{ day_words[1] }}</p>
+            <p class="bf-s">{{ day_words[2] }}<small>{{ day_words[0] }} · {{ day_words[3] }}</small></p>
+          </div>
+          <div>
+            <p class="bf-lb">Time</p>
+            <p class="bf-v">{{ time_words[0] }}{% if time_words[1] %}<small> {{ time_words[1] }}</small>{% endif %}</p>
+            {% if fn.endsAt %}<p class="bf-s"><small>Until {{ fn.endsAt | time_local }}</small></p>{% endif %}
+            <a class="bf-lnk" href="{{ fn | gcal_url }}" target="_blank" rel="noopener">Add to Google Calendar <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="bf-vrow bf-rv">
+          <div>
+            <p class="bf-lb">Venue</p>
+            {% if many %}<p class="bf-vn">{{ fn.venueName }}{% unless fn.address %}{% if content.city %},<br>{{ content.city }}{% endif %}{% endunless %}</p>
+            {% else %}<h3 class="bf-vn">{{ fn.venueName }}{% unless fn.address %}{% if content.city %},<br>{{ content.city }}{% endif %}{% endunless %}</h3>{% endif %}
+            {% if fn.address %}<p class="bf-s">{{ fn.address }}</p>{% endif %}
+            {% if fn.dressCode %}<p class="bf-s"><small>Dress code</small>{{ fn.dressCode }}</p>{% endif %}
+            {% if fn.notes %}<p class="bf-s bf-note">{{ fn.notes }}</p>{% endif %}
+          </div>
+          <a class="bf-go" href="{{ fn | maps_directions }}" target="_blank" rel="noopener" aria-label="Open directions to {{ fn.venueName }}"><span aria-hidden="true">→</span></a>
+        </div>
+        {% if forloop.first %}
+          <div class="bf-map" data-bf="map" aria-hidden="true">
+            <img src="{{ 'assets/map.webp' | asset_url }}" alt="" width="900" height="600" loading="lazy">
+            <svg viewBox="0 0 300 200"><path class="bf-route" d="M40 168 L96 168 L118 128 L160 128 L176 92 L198 88" fill="none" stroke="#2E3650" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="168" r="5" fill="#fff" stroke="#2E3650" stroke-width="2.5"/></svg>
+            <div class="bf-pin"><i></i><span>{{ fn.venueName }}{% if content.city %}, {{ content.city }}{% endif %}</span></div>
+          </div>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</section>
