@@ -22,7 +22,14 @@ describe('pictures of the real designs', () => {
       expect(shots!.version, `${t.id}'s pictures are older than the design: take them again`).toBe(
         versionInRepo(t.id),
       )
-      const steps = [...(t.opening ? ['opening'] : []), 'cover', 'functions', 'reply', 'photos'] as const
+      // A design with no album part of its own (Bordeaux, Calla…) has no photos step on its page.
+      const steps = [
+        ...(t.opening ? ['opening'] : []),
+        'cover',
+        'functions',
+        'reply',
+        ...(t.album === false ? [] : ['photos']),
+      ] as const
       for (const part of steps) expect(shots!.parts, `${t.id} ${part}`).toContain(part)
       // 600 px for sharp screens, 450 px for phones (the hero's phone is about 240 px wide), 300 px for small ones.
       for (const part of shots!.parts)

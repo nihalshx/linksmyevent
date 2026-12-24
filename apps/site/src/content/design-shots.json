@@ -10,5 +10,41 @@
   "starter": {
     "version": "1.2.1",
     "parts": ["cover", "countdown", "functions", "reply", "photos", "wishes"]
+  },
+  "nacre": {
+    "version": "1.0.1",
+    "parts": ["opening", "cover", "countdown", "functions", "dress", "reply", "wishes"]
+  },
+  "ruby": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "dress", "reply", "wishes"]
+  },
+  "blue-florence": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
+  },
+  "pearl": {
+    "version": "1.0.1",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "wishes"]
+  },
+  "peony": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "dress", "reply", "wishes"]
+  },
+  "bordeaux": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "functions", "dress", "reply", "wishes"]
+  },
+  "calla": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "functions", "reply", "wishes"]
+  },
+  "midnight-lace": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "functions", "reply", "wishes"]
+  },
+  "photo-booth": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "wishes"]
   }
 }

@@ -31,7 +31,20 @@ describe('site content', () => {
 
 describe('designs (fresh start: the new designs are added as they are built)', () => {
   it('lists the designs that are built', () => {
-    expect(templates.map((t) => t.id)).toEqual(['rose-swan', 'celeste', 'starter'])
+    expect(templates.map((t) => t.id)).toEqual([
+      'rose-swan',
+      'celeste',
+      'nacre',
+      'ruby',
+      'blue-florence',
+      'pearl',
+      'peony',
+      'bordeaux',
+      'calla',
+      'midnight-lace',
+      'photo-booth',
+      'starter',
+    ])
     expect(templateById('rose-swan')).toMatchObject({ name: 'Rosé Swan', tier: 'premium', photos: 4 })
     const celeste = templateById('celeste')
     expect(celeste.tier).toBe('premium')
@@ -59,7 +72,7 @@ describe('designs (fresh start: the new designs are added as they are built)', (
 
   it('suggests other designs, never the same one', () => {
     const related = relatedDesigns(templateById('celeste'))
-    expect(related.map((t) => t.id)).toEqual(['rose-swan', 'starter'])
+    expect(related.map((t) => t.id)).toEqual(['rose-swan', 'nacre', 'ruby'])
     expect(relatedDesigns(templateById('starter')).map((t) => t.id)).not.toContain('starter')
   })
 
@@ -72,7 +85,22 @@ describe('designs (fresh start: the new designs are added as they are built)', (
   })
 
   it('marks the newest designs new and says what each design shows', () => {
-    expect(templates.filter((t) => t.isNew).map((t) => t.id)).toEqual(['rose-swan', 'celeste'])
+    expect(templates.filter((t) => t.isNew).map((t) => t.id)).toEqual(
+      [
+        'rose-swan',
+        'celeste',
+        'nacre',
+        'ruby',
+        'blue-florence',
+        'pearl',
+        'peony',
+        'bordeaux',
+        'calla',
+        'midnight-lace',
+        'photo-booth',
+        'starter',
+      ].filter((id) => id !== 'starter'),
+    )
     expect(showsLine(templateById('rose-swan'))).toBe('Shows Countdown, functions, map, replies, 4 photos')
     expect(showsLine(templateById('celeste'))).toBe('Shows Countdown, functions, map, replies, 6 photos')
     for (const t of templates) expect(t.shows.length).toBeGreaterThan(0)
@@ -86,7 +114,9 @@ describe('designs (fresh start: the new designs are added as they are built)', (
       starter: 'packages/template-kit/template',
     }
     for (const t of templates) {
-      const manifest = JSON.parse(readFileSync(join(root, dirs[t.id]!, 'template.json'), 'utf8'))
+      const manifest = JSON.parse(
+        readFileSync(join(root, dirs[t.id] ?? `templates/${t.id}`, 'template.json'), 'utf8'),
+      )
       const { cover, story, gallery } = manifest.photoSpots
       expect(t.photos, t.id).toBe((cover ? 1 : 0) + (story ? 1 : 0) + gallery)
     }
