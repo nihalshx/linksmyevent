@@ -3,13 +3,12 @@
  * The free pop-up (owner, 6 Dec 2026): what a new visitor sees once when admin picks "Free" in Website →
  * Pop-up. It says the page is free to start and shows no price anywhere. A dialog on computers, a card rising
  * from the bottom on phones; remembered in the browser so it opens by itself only once. With no picture picked
- * in admin, it shows one of the owner's phone photos with a real design whose envelope opens by itself (owner,
- * 25 Dec 2026).
+ * in admin, it shows the owner's garden photo of a hand holding a phone, and a real design plays inside that
+ * phone's screen: the envelope opens, then the page scrolls (owner, 25 Dec 2026). The screen's place in the photo
+ * is measured once (the matrix below); change both together.
  */
 import type { Popup } from '@linksmyevent/content'
 import { siteMediaUrl } from '../lib/media'
-import DesignShot from './DesignShot.astro'
-import RealPhone from './RealPhone.astro'
 
 interface Props {
   popup: Popup
@@ -27,27 +26,39 @@ const picture = popup.picture && apiOrigin ? siteMediaUrl(apiOrigin, popup.pictu
         <img src={picture} alt="" width="420" height="560" loading="lazy" decoding="async" />
       ) : (
         <div class="hi-live" data-live-card>
-          <span class="hi-ring"></span>
-          <svg class="hi-spark one" viewBox="0 0 24 24" width="26" height="26">
-            <path
-              d="M12 0c1 7 4 10 12 12-8 2-11 5-12 12-1-7-4-10-12-12 8-2 11-5 12-12z"
-              fill="#ff8a3d"
-            ></path>
-          </svg>
-          <svg class="hi-spark two" viewBox="0 0 24 24" width="16" height="16">
-            <path
-              d="M12 0c1 7 4 10 12 12-8 2-11 5-12 12-1-7-4-10-12-12 8-2 11-5 12-12z"
-              fill="#ff8a3d"
-            ></path>
-          </svg>
-          <RealPhone kind="front" width={200}>
-            <div class="hi-shots">
-              <DesignShot cover="celeste" part="cover" sizes="200px" />
-              <div class="hi-opening" data-live-opening>
-                <DesignShot cover="celeste" part="opening" sizes="200px" />
-              </div>
+          <div class="hi-scene">
+            <img
+              src="/phones/hand-garden.webp"
+              alt=""
+              width="1024"
+              height="1536"
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="hi-screen" data-live-screen>
+              <img
+                class="hi-page"
+                src="/designs/celeste-page.webp"
+                srcset="/designs/celeste-page-200.webp 200w, /designs/celeste-page.webp 300w"
+                sizes="150px"
+                alt=""
+                width="393"
+                height="2400"
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                class="hi-opening"
+                data-live-opening
+                src="/designs/celeste-opening-300.webp"
+                alt=""
+                width="393"
+                height="852"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
-          </RealPhone>
+          </div>
         </div>
       )}
     </div>
@@ -137,56 +148,89 @@ const picture = popup.picture && apiOrigin ? siteMediaUrl(apiOrigin, popup.pictu
     height: 100%;
     object-fit: cover;
   }
-  .hi-live {
+  /* The whole photo shows, never cropped (owner, 25 Dec 2026), as a 1024 × 1536 scene that is scaled as one
+     piece, so the screen stays glued to the phone in the photo. tan(atan2()) turns two lengths into a number. */
+  .hi-pic.live {
     position: relative;
-    display: grid;
-    place-items: center;
-    padding: 34px 0;
-    --phone-w: 200;
+    display: block;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    container-type: size;
+    background: linear-gradient(160deg, #fce6cc, #ffd9b8 60%, #ffc58f);
   }
-  .hi-ring {
+  .hi-live {
+    position: absolute;
+    inset: 0;
+  }
+  .hi-scene {
+    --s: tan(atan2(min(100cqw, 66.667cqh), 1024px));
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 300px;
-    height: 300px;
-    border: 1.5px solid rgba(255, 255, 255, 0.75);
-    border-radius: 50%;
-    box-shadow: 0 0 0 34px rgba(255, 255, 255, 0.16);
-    transform: translate(-50%, -50%);
+    width: 1024px;
+    height: 1536px;
+    transform: translate(-50%, -50%) scale(var(--s));
   }
-  .hi-spark {
+  .hi-scene > img {
+    display: block;
+    width: 1024px;
+    height: 1536px;
+    max-width: none;
+  }
+  .hi-screen {
     position: absolute;
-    animation: hi-twinkle 3.2s ease-in-out infinite;
-  }
-  .hi-spark.one {
-    left: -34px;
-    top: 70px;
-  }
-  .hi-spark.two {
-    right: -30px;
-    bottom: 110px;
-    animation-delay: 1.4s;
-  }
-  .hi-shots {
-    position: relative;
+    left: 0;
+    top: 0;
     width: 393px;
     height: 852px;
+    border-radius: 38px;
+    overflow: hidden;
+    background: #f4ead9;
+    transform-origin: 0 0;
+    transform: matrix3d(
+      0.868976,
+      0.0108262,
+      0,
+      -3.29641e-7,
+      -0.00511247,
+      0.890387,
+      0,
+      2.59798e-5,
+      0,
+      0,
+      1,
+      0,
+      371.2,
+      345.5,
+      0,
+      1
+    );
+  }
+  .hi-screen img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: block;
+    width: 393px;
+    max-width: none;
+  }
+  .hi-page {
+    height: auto;
+    animation: hi-scroll 12s ease-in-out infinite;
   }
   .hi-opening {
-    position: absolute;
-    inset: 0;
+    height: 852px;
     transform-origin: 50% 45%;
-    animation: hi-open 7s ease-in-out infinite;
+    animation: hi-open 12s ease-in-out infinite;
   }
   @keyframes hi-open {
     0%,
-    26% {
+    16% {
       opacity: 1;
       transform: scale(1);
     }
-    40%,
-    90% {
+    24%,
+    95% {
       opacity: 0;
       transform: scale(1.18);
     }
@@ -195,10 +239,22 @@ const picture = popup.picture && apiOrigin ? siteMediaUrl(apiOrigin, popup.pictu
       transform: scale(1);
     }
   }
-  @keyframes hi-twinkle {
-    50% {
-      opacity: 0.35;
-      transform: scale(0.7) rotate(20deg);
+  @keyframes hi-scroll {
+    0%,
+    36% {
+      transform: translateY(0);
+    }
+    84%,
+    94% {
+      transform: translateY(calc(852px - 100%));
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+  @supports not (width: calc(1px * tan(atan2(1px, 1px)))) {
+    .hi-scene {
+      --s: 0.36;
     }
   }
   .hi-body {
@@ -281,18 +337,14 @@ const picture = popup.picture && apiOrigin ? siteMediaUrl(apiOrigin, popup.pictu
       display: none;
     }
     .hi-pic.live {
-      display: grid;
-      height: 190px;
-      align-items: start;
-      overflow: hidden;
+      aspect-ratio: auto;
+      height: 360px;
       border-radius: 28px 28px 0 0;
     }
-    .hi-live {
-      padding: 20px 0 0;
-      --phone-w: 150;
-    }
-    .hi-ring {
-      top: 150px;
+    .hi-scene {
+      border-radius: 40px;
+      overflow: hidden;
+      --s: tan(atan2(min(100cqw, 66.667cqh - 16px), 1024px));
     }
     .hi-body {
       padding: 26px 20px calc(20px + env(safe-area-inset-bottom));
@@ -312,7 +364,7 @@ const picture = popup.picture && apiOrigin ? siteMediaUrl(apiOrigin, popup.pictu
       animation: none;
     }
     .hi-opening,
-    .hi-spark {
+    .hi-page {
       animation: none;
     }
     .hi-opening {

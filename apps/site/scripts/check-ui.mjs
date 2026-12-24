@@ -1222,7 +1222,8 @@ check('offer-popup', async () => {
   }
 })
 
-// With no picture picked, the free pop-up shows a real phone whose invitation opens by itself (owner, 25 Dec 2026).
+// With no picture picked, the free pop-up shows the owner's garden photo, and the invitation opens and scrolls
+// inside the phone held in it (owner, 25 Dec 2026).
 check('welcome-live', async () => {
   seedPublished({ popup: { ...OFFER_POPUP.popup, show: 'free' } })
   try {
@@ -1238,10 +1239,17 @@ check('welcome-live', async () => {
       const live = dialog.locator('[data-live-card]')
       if (!(await live.isVisible())) fail('welcome-live', `no live card at ${width}px`)
       const srcs = await live.locator('img').evaluateAll((els) => els.map((e) => e.getAttribute('src') ?? ''))
-      if (!srcs.some((x) => x.includes('/phones/') || x.startsWith('data:image')))
-        fail('welcome-live', `the live card is not in a real phone photo at ${width}px`)
-      if (!srcs.some((x) => x.includes('-opening')) || srcs.filter((x) => x.includes('/designs/')).length < 2)
-        fail('welcome-live', `the live card needs the opening and the cover at ${width}px`)
+      if (!srcs.some((x) => x.includes('/phones/hand-garden')))
+        fail('welcome-live', `the live card is not the owner's garden photo at ${width}px`)
+      if (!srcs.some((x) => x.includes('-opening')) || !srcs.some((x) => x.includes('-page')))
+        fail('welcome-live', `the phone in the photo needs the opening and the page at ${width}px`)
+      const screen = await live.locator('[data-live-screen]').evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        const box = el.closest('.hi-pic').getBoundingClientRect()
+        return { w: r.width, h: r.height, inside: r.left >= box.left && r.right <= box.right }
+      })
+      if (screen.w < 65 || screen.h < 1.8 * screen.w || !screen.inside)
+        fail('welcome-live', `the screen in the photo is misplaced at ${width}px: ${JSON.stringify(screen)}`)
       const moving = await live
         .locator('[data-live-opening]')
         .evaluate((el) => getComputedStyle(el).animationName)
