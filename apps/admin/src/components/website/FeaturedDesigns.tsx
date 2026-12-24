@@ -1,9 +1,9 @@
-import { FEATURED_DESIGNS_MAX, HOME_DESIGNS_MAX } from '@linksmyevent/content'
+import { FEATURED_DESIGNS_MAX, HOME_DESIGNS_DEFAULT, HOME_DESIGNS_MAX } from '@linksmyevent/content'
 import { useTemplates } from '../../lib/queries'
 
 /**
  * Designs on the home page (Website → Designs and top line): tick the designs to show and put them in order
- * with the arrows (buttons, so it works by keyboard and on a phone). None ticked means every design in the
+ * with the arrows (buttons, so it works by keyboard and on a phone). None ticked means the first three designs in the
  * usual order. The home page draws the first eight; the designs page always shows them all.
  */
 export function FeaturedDesigns({
@@ -32,9 +32,9 @@ export function FeaturedDesigns({
     <section className="panel stack" aria-labelledby="featured-h">
       <h2 id="featured-h">Designs on the home page</h2>
       <p className="muted small">
-        Tick the designs to show and put them in order with the arrows. Tick none and the home page shows
-        every design. The home page shows the first {HOME_DESIGNS_MAX}; the designs page always shows them
-        all.
+        Tick the designs to show and put them in order with the arrows. Tick none and the home page shows the
+        first {HOME_DESIGNS_DEFAULT} designs. It shows at most {HOME_DESIGNS_MAX} ticked ones (more designs
+        make the home page heavier); the designs page always shows them all.
       </p>
       {designs.isPending && <p className="muted">Loading the designs…</p>}
       {designs.error && (
@@ -106,7 +106,7 @@ export function FeaturedDesigns({
       </ul>
       {value.length > 0 && (
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => onChange([])}>
-          Show every design
+          Show the first {HOME_DESIGNS_DEFAULT}
         </button>
       )}
     </section>

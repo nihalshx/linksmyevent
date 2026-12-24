@@ -129,6 +129,11 @@ const designId = z.string().regex(/^[a-z0-9-]{2,40}$/)
 /** How many designs admin may tick for the home page, and how many of them the home page draws. */
 export const FEATURED_DESIGNS_MAX = 24
 export const HOME_DESIGNS_MAX = 8
+/**
+ * How many the home page draws when admin has chosen none: with twelve designs, eight cards and their pictures
+ * took the home page past its weight budget (672 KB against 512 KB, 26 Dec 2026).
+ */
+export const HOME_DESIGNS_DEFAULT = 3
 
 /**
  * Where the line at the top may lead: a page on this website ("/pricing", "/#how") or an https address.
@@ -343,8 +348,8 @@ export const fromIndiaInput = (local: string): string | null => {
 
 /**
  * The designs the home page draws, from all the designs the website has: admin's chosen ones in admin's order
- * (unknown and retired ids are skipped), or every design when none is chosen or none of the chosen ones is
- * left. Never more than HOME_DESIGNS_MAX; the designs page shows them all.
+ * (unknown and retired ids are skipped, never more than HOME_DESIGNS_MAX), or the first HOME_DESIGNS_DEFAULT
+ * when none is chosen or none of the chosen ones is left. The designs page shows them all.
  */
 export function homeDesigns<T extends { id: string }>(
   s: Pick<SiteSettings, 'featuredDesigns'>,
@@ -352,7 +357,7 @@ export function homeDesigns<T extends { id: string }>(
 ): T[] {
   const byId = new Map(all.map((t) => [t.id, t]))
   const chosen = s.featuredDesigns.flatMap((id) => byId.get(id) ?? [])
-  return (chosen.length ? chosen : [...all]).slice(0, HOME_DESIGNS_MAX)
+  return chosen.length ? chosen.slice(0, HOME_DESIGNS_MAX) : all.slice(0, HOME_DESIGNS_DEFAULT)
 }
 
 /** The story's parts that have words: the owner's own parts stay hidden until they are written. */

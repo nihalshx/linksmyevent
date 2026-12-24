@@ -27,8 +27,21 @@ photo. The same goes for canvas boards.
 Rose Swan, Ruby, Blue Florence, Pearl, Peony, Bordeaux, Calla (each opens with a film), Midnight Lace and Photo
 Booth (code only). Owner: keep each look and animation exactly; the opening film matters most. A design may now
 carry a film (`.mp4`): it is kept in file storage at `tpl/<id>@<version>/<path>` and served in parts by the page
-server. Done: Rosé Swan 1.1.0 with its film, published on staging. To do: the other nine. The kit is not in the
+server. All ten are built, pass the ten design checks and are published on staging as premium (26 Dec 2026): Rosé Swan
+1.1.0, Nacre 1.0.1, Pearl 1.0.1 (its Bismillah is fixed design, owner: "this template is for Muslims"), and Ruby,
+Blue Florence, Peony, Bordeaux, Calla, Midnight Lace, Photo Booth 1.0.0. Each design's notes
+(`docs/design/templates/<id>.md`) list where it differs from the kit and why. All are on the website's designs
+page; the home page shows the first three unless admin picks others (eight cards took it past its weight budget).
+Open for the owner: Blue Florence's drawn map or a Google map; fixed dress-colour dots on Peony, Bordeaux and
+Midnight Lace; Calla's story block. The kit is not in the
 repository (77 MB); films go into a design as web copies (`ffmpeg -crf 21 -preset slow`, same picture size).
+
+**Home page scroll on computers: slow frames (found 26 Dec 2026, open).** The `smooth-computer` page check
+(`apps/site/scripts/check-ui.mjs`, not in CI) now really scrolls the page; before, the site's smooth scrolling made
+its scripted scroll sit at the top. It finds 50 to 80 ms frames while the design strip and the design cards pass,
+with three cards as with eight, and no long task: paint cost in headless Chrome without a graphics card. Not yet
+looked at on a real computer. `smooth-phone` passes. The first-visit pop-up opens only when the visitor has not
+scrolled for half a second, and loads its pictures then, so it never stutters a scroll.
 
 **Demo couple and website pictures (owner's pictures, 24 Dec 2026).** The designs' sample pages show a generated demo couple (not real people): `workers/render/public/_demo/m/med_sample0001`–`0006` (cover, story, four gallery photos). After changing them, retake the design pictures with `scripts/design-shots.mjs`. On staging, the six guides have cover pictures and the design team section has the designers picture, all uploaded in admin → Photos, videos and stickers; they must be uploaded again on production. The first-visit pop-up shows a live card (owner, 25 Dec 2026): one of the real phone photos with Céleste, whose envelope opens by itself, on computers and phones; it shows when admin → Website → Pop-up → Picture is "A design’s cover". A picked picture replaces it (computers only). The phone-in-a-garden picture stays in the library, unused. No stickers were supplied yet.
 

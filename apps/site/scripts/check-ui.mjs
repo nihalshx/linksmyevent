@@ -158,8 +158,9 @@ check('gallery', async () => {
     tiles.evaluateAll((els) =>
       els.filter((e) => !e.closest('[hidden]') && e.offsetParent).map((e) => e.dataset.designCard),
     )
-  if ((await visible()).sort().join(',') !== 'celeste,rose-swan,starter')
-    fail('gallery', 'the gallery does not show the three designs')
+  const EVERY =
+    'blue-florence,bordeaux,calla,celeste,midnight-lace,nacre,pearl,peony,photo-booth,rose-swan,ruby,starter'
+  if ((await visible()).sort().join(',') !== EVERY) fail('gallery', 'the gallery does not show every design')
   const celeste = page.locator('[data-gallery] [data-design-card="celeste"]')
   if (!(await celeste.getByText('Premium', { exact: true }).isVisible()))
     fail('gallery', 'Céleste has no Premium tag')
@@ -193,7 +194,7 @@ check('gallery', async () => {
     fail('gallery', 'the address does not say ?tier=plus')
   // The address picks the filters when the page opens.
   await page.goto(BASE + '/templates?occasion=wedding&tier=plus', { waitUntil: 'load' })
-  if ((await visible()).sort().join(',') !== 'celeste,rose-swan')
+  if ((await visible()).sort().join(',') !== EVERY.replace(',starter', ''))
     fail('gallery', `?occasion=wedding&tier=plus shows ${(await visible()).join(', ')}`)
   await page.close()
 })
@@ -285,7 +286,7 @@ check('design-page', async () => {
     fail('design-page', 'Try it live did not put /_demo/celeste in the phone')
   const full = await page.getByRole('link', { name: 'Open full screen' }).getAttribute('href')
   if (full !== '/_demo/celeste') fail('design-page', `Open full screen goes to ${full}`)
-  if (!(await page.locator('a[href="/templates/simple"]').count()))
+  if (!(await page.locator('a[href="/templates/rose-swan"]').count()))
     fail('design-page', 'no link to another design')
   await page.goto(BASE + '/templates/simple', { waitUntil: 'load' })
   if (!(await page.locator('main').getByText('Free', { exact: true }).first().isVisible()))
@@ -556,7 +557,9 @@ for (const [label, viewport] of [
           const start = performance.now()
           const step = (t) => {
             const p = Math.min(1, (t - start) / 6000)
-            scrollTo(0, end * p)
+            // 'instant': the site scrolls smoothly by itself, and a smooth scroll that is aimed again on every
+            // frame never moves, so the page used to sit at the top for the whole measurement.
+            scrollTo({ top: end * p, behavior: 'instant' })
             if (p < 1) requestAnimationFrame(step)
             else done()
           }
@@ -694,7 +697,23 @@ check('hero-phone-motion', async () => {
 })
 
 // ---------------------------------------------------------------- strip, cards and numbers (Part 3, Task 5)
-const REAL_DESIGNS = { 'rose-swan': 'Rosé Swan', celeste: 'Céleste', starter: 'Simple' }
+// Every design the website has, in the usual order (src/content/templates.ts). With none chosen in admin, the
+// home page draws the first three.
+const REAL_DESIGNS = {
+  'rose-swan': 'Rosé Swan',
+  celeste: 'Céleste',
+  nacre: 'Nacre',
+  ruby: 'Ruby',
+  'blue-florence': 'Blue Florence',
+  pearl: 'Pearl',
+  peony: 'Peony',
+  bordeaux: 'Bordeaux',
+  calla: 'Calla',
+  'midnight-lace': 'Midnight Lace',
+  'photo-booth': 'Photo Booth',
+  starter: 'Simple',
+}
+const HOME_DESIGNS = Object.keys(REAL_DESIGNS).slice(0, 3)
 
 check('strip', async () => {
   for (const reduced of [false, true]) {
@@ -735,8 +754,8 @@ check('design-cards', async () => {
   await page.goto(BASE + '/', { waitUntil: 'load' })
   const cards = page.locator('#designs [data-design-card]:visible')
   const ids = await cards.evaluateAll((els) => els.map((e) => e.dataset.designCard))
-  if (ids.sort().join(',') !== Object.keys(REAL_DESIGNS).sort().join(','))
-    fail('design-cards', `the cards are ${ids.join(', ') || 'none'}, not the real designs`)
+  if (ids.sort().join(',') !== [...HOME_DESIGNS].sort().join(','))
+    fail('design-cards', `the cards are ${ids.join(', ') || 'none'}, not the first three designs`)
   const celeste = page.locator('#designs [data-design-card="celeste"]')
   for (const word of ['New', 'Premium'])
     if (!(await celeste.getByText(word, { exact: true }).isVisible()))

@@ -187,9 +187,9 @@ describe('designs on the home page', () => {
     (await AstroContainer.create()).renderToString(HomeSections, { props: { settings: s } })
   const all = templates.map((t) => t.id)
 
-  it('shows the first eight designs in the usual order when admin has chosen none', async () => {
-    // The home page never draws more than eight (HOME_DESIGNS_MAX); the designs page shows them all.
-    expect(strip(await render(settings()))).toEqual(all.slice(0, 8))
+  it('shows the first three designs in the usual order when admin has chosen none', async () => {
+    // More cards took the home page past its weight budget (HOME_DESIGNS_DEFAULT); the designs page shows all.
+    expect(strip(await render(settings()))).toEqual(all.slice(0, 3))
   })
 
   it('shows admin’s designs in admin’s order, skipping ones the website does not have', async () => {
