@@ -1,0 +1,7 @@
+<section class="pl-sec pl-links" id="links">
+  <p class="pl-k pl-cap pl-rv">{% render 'sections/_words', key: 'links_kicker', content: content %}</p>
+  <h2 class="pl-t pl-rv">{% render 'sections/_words', key: 'links_heading', content: content %}</h2>
+  <ul class="pl-link-list pl-rv">
+    {%- for link in content.links -%}<li><a class="pl-pill" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a></li>{%- endfor -%}
+  </ul>
+</section>

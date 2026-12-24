@@ -1,0 +1,19 @@
+{%- comment -%}
+  A love worth keeping: pearls pour down, then the string appears bead by bead. The couple's own story, when
+  they wrote one, follows under the string.
+{%- endcomment -%}
+{%- assign own_words = false -%}
+{%- for s in sections -%}{%- if s.type == "story" %}{% assign own_words = true %}{% endif -%}{%- endfor -%}
+<section class="pl-sec pl-love" id="story" data-part="love">
+  <p class="pl-k pl-cap pl-rv">{% render 'sections/_words', key: 'love_kicker', content: content %}</p>
+  <h2 class="pl-lovet pl-rv" data-pl="love">{% render 'sections/_words', key: 'love_1', content: content %}<br>{% render 'sections/_words', key: 'love_2', content: content %}</h2>
+  <img class="pl-big pl-rv" src="{{ 'assets/pearl1.webp' | asset_url }}" alt="" aria-hidden="true" width="260" height="261" loading="lazy">
+  <p class="pl-found pl-rv">{% render 'sections/_words', key: 'found_1', content: content %}<br>{% render 'sections/_words', key: 'found_2', content: content %}</p>
+  <div class="pl-string" data-pl="string" aria-hidden="true">
+    {%- for i in (1..13) -%}<img src="{{ 'assets/pearl11.webp' | asset_url }}" alt="" width="120" height="122" loading="lazy">{%- endfor -%}
+  </div>
+  {% if own_words %}
+    {% if content.story.heading %}<p class="pl-k pl-cap pl-story-h pl-rv">{{ content.story.heading }}</p>{% endif %}
+    <p class="pl-sub pl-story pl-rv">{{ content.story.text | escape | newline_to_br | raw }}</p>
+  {% endif %}
+</section>

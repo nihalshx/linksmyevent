@@ -1,0 +1,1194 @@
+/* Pearl: a pearl shell opens in the owner's film onto a taupe cover with the couple's photo in a ring of pearls,
+   then a cream page: a shell that opens on the date, pearls pouring down, a card outlined in pearls and a reply
+   card in a nacre pocket. Built from the owner's kit page ("Wedding templates", Pearl). One 460 px column.
+   --u is one hundredth of the column's width (the kit's cqw); the cover and its panel use real container units.
+   No keyframe rules: every motion is a Web Animations call in script.js, or a transition.
+   Without JavaScript everything simply shows. Asset URLs for masks arrive as variables on <html>. */
+
+/* ---------- base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  --u: min(1vw, 4.6px);
+  --pl-script: var(--font-display, 'Pinyon Script', cursive);
+  --pl-serif: var(--font-body, 'Cormorant Garamond', Georgia, serif);
+  --pl-sans: var(--font-body, 'Montserrat', 'Helvetica Neue', Arial, sans-serif);
+  background: #d9cbc4;
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  overflow-x: clip;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--pl-serif);
+}
+html.pl-locked,
+html.pl-locked body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html.pl-locked body {
+  height: 100svh;
+  touch-action: none;
+}
+img {
+  display: block;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+a {
+  color: inherit;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+  font-weight: 400;
+}
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+html:not(.pl-js) .pl-needs-js {
+  display: none;
+}
+.page {
+  position: relative;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  overflow-x: clip;
+  background: var(--bg);
+  box-shadow: 0 0 60px rgba(90, 60, 50, 0.25);
+}
+.pl-cap {
+  font-family: var(--pl-sans);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+}
+/* Words wait unseen until they come on screen (script.js); only when things may move. */
+html.pl-move .pl-rv {
+  opacity: 0;
+}
+
+/* ---------- cover ---------- */
+/* The opened pearl frame with the arched panel in its window: the last picture of the film.
+   Measured on the image: the window is at 16.35% / 8.57%, 66.11% x 79.76%. */
+.pl-cover {
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  container-type: size;
+  overflow: hidden;
+  /* the whole oval always fits the screen, at the size it has in the film */
+  --ow: min(92cqw, 42.6cqh);
+  background: radial-gradient(90% 70% at 50% 46%, #c9b8ae 0%, #a8958b 60%, #8d7a70 100%);
+}
+.pl-ov {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--ow);
+  aspect-ratio: 780/1166;
+  transform: translate(-50%, -50%) scale(1.08);
+  transform-origin: 49.4% 48.5%;
+}
+.pl-ov > * {
+  position: absolute;
+}
+.pl-gold,
+.pl-frame,
+.pl-brooch,
+.pl-rim {
+  pointer-events: none;
+}
+.pl-gold {
+  inset: 0;
+  background: var(--pl-gold) center/cover;
+  -webkit-mask: var(--pl-window) 0 0/100% 100% no-repeat;
+  mask: var(--pl-window) 0 0/100% 100% no-repeat;
+}
+.pl-fclip {
+  inset: 0;
+  -webkit-mask: var(--pl-fill) 0 0/100% 100% no-repeat;
+  mask: var(--pl-fill) 0 0/100% 100% no-repeat;
+}
+.pl-fclip > * {
+  position: absolute;
+}
+.pl-win {
+  left: 16.35%;
+  top: 8.57%;
+  width: 66.11%;
+  height: 79.76%;
+}
+.pl-panel {
+  position: absolute;
+  left: 50%;
+  top: 51%;
+  width: 96%;
+  aspect-ratio: 760/1299;
+  transform: translate(-50%, -50%);
+  container-type: inline-size;
+}
+.pl-panel > img {
+  width: 100%;
+  height: 100%;
+}
+.pl-warm {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  -webkit-mask: var(--pl-panel) 0 0/100% 100%;
+  mask: var(--pl-panel) 0 0/100% 100%;
+  background: radial-gradient(70% 60% at 50% 45%, rgba(255, 214, 160, 0.5), rgba(240, 170, 100, 0.3));
+}
+.pl-pc {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 0;
+  bottom: 0;
+  text-align: center;
+  color: #6b5a52;
+}
+/* fills the pearl ring (the ring is 46cqw wide) */
+.pl-photo {
+  position: absolute;
+  left: 50%;
+  top: calc(14% - 0.5cqw);
+  width: 47cqw;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.55) 0 7%, transparent 8%),
+    radial-gradient(circle at 74% 36%, rgba(255, 255, 255, 0.35) 0 5%, transparent 6%),
+    radial-gradient(circle at 60% 72%, rgba(255, 255, 255, 0.3) 0 6%, transparent 7%),
+    linear-gradient(170deg, #d9a9a6, #b77c80 60%, #a56d72);
+}
+/* close in on the couple's faces */
+.pl-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  transform: scale(1.55);
+  transform-origin: 50% 22%;
+}
+.pl-photo .pl-arch {
+  position: absolute;
+  left: 33%;
+  right: 33%;
+  bottom: 0;
+  height: 56%;
+  border-radius: 999px 999px 0 0;
+  background: linear-gradient(180deg, #9b6166, #8a555a);
+}
+.pl-beads {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  width: 46%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.pl-beads img {
+  position: absolute;
+  width: 5.6%;
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+.pl-pc .pl-tog {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: 44.5%;
+  font-size: 2.7cqw;
+  letter-spacing: 0.16em;
+  color: #8b7a72;
+}
+.pl-pc .pl-nm {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: 47.5%;
+  font-family: var(--pl-script);
+  font-size: 14cqw;
+  line-height: 1.12;
+  color: #6b5a52;
+  overflow-wrap: anywhere;
+}
+.pl-pc .pl-nm span {
+  display: block;
+}
+.pl-pc .pl-nm i {
+  display: block;
+  font-family: var(--pl-serif);
+  font-style: italic;
+  font-size: 5cqw;
+  line-height: 1.2;
+}
+/* Longer names step down so both still sit between the families line and the invitation. */
+.pl-pc .pl-nm.is-long {
+  font-size: 11cqw;
+  line-height: 1.42;
+}
+.pl-pc .pl-nm.is-longer {
+  font-size: 8.4cqw;
+  line-height: 1.86;
+}
+.pl-pc .pl-nm.is-longest {
+  font-size: 6.4cqw;
+  line-height: 1.22;
+}
+.pl-pc .pl-nm.is-tiny {
+  font-size: 5cqw;
+  line-height: 1.18;
+}
+.pl-pc .pl-nm.is-long i,
+.pl-pc .pl-nm.is-longer i {
+  line-height: 1.2;
+}
+.pl-pc .pl-nm.is-longest i,
+.pl-pc .pl-nm.is-tiny i {
+  font-size: 4cqw;
+  line-height: 1.1;
+}
+.pl-pc .pl-inv {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: 70.5%;
+  font-size: 4.7cqw;
+  line-height: 1.35;
+  color: #7a6a62;
+}
+.pl-pc .pl-dt {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: 81%;
+  font-size: 4.6cqw;
+  letter-spacing: 0.24em;
+  color: #7a6a62;
+}
+.pl-rim {
+  left: 16.35%;
+  top: 8.57%;
+  width: 66.11%;
+  height: 79.76%;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    56% 56% at 50% 50%,
+    transparent 66%,
+    rgba(255, 196, 130, 0.55) 86%,
+    rgba(255, 170, 100, 0.8) 100%
+  );
+}
+.pl-frame {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 18px 30px rgba(60, 35, 25, 0.3));
+}
+.pl-brooch {
+  left: 49.26%;
+  top: 84%;
+  width: 17%;
+  height: auto;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 6px 10px rgba(80, 40, 20, 0.35));
+}
+
+/* ---------- the couple's song: the kit's chip, top left (the page's own button, restyled) ---------- */
+html .lme-song {
+  top: 14px;
+  right: auto;
+  bottom: auto;
+  left: max(14px, calc(50vw - 230px + 14px));
+  min-height: 44px;
+  padding: 0 14px;
+  background: rgba(250, 244, 240, 0.85);
+  color: #6b5a52;
+  font: 500 11px/1 var(--pl-sans);
+  letter-spacing: 0.06em;
+  box-shadow: 0 2px 10px rgba(60, 35, 25, 0.18);
+  backdrop-filter: blur(4px);
+}
+html .lme-song[aria-pressed='true'] {
+  background: rgba(250, 244, 240, 0.85);
+}
+html[data-template='pearl'] body:has(.lme-song:not([hidden])) {
+  padding-bottom: 0;
+}
+
+/* ---------- sections ---------- */
+.pl-sec {
+  position: relative;
+  text-align: center;
+  padding: calc(18 * var(--u)) calc(9 * var(--u));
+  overflow-wrap: anywhere;
+}
+.pl-dot {
+  width: calc(3.4 * var(--u));
+  height: auto;
+  margin: 0 auto;
+}
+.pl-k {
+  font-size: calc(2.4 * var(--u));
+  color: var(--soft);
+  margin-top: calc(5 * var(--u));
+}
+/* The kit's titles are headings at the browser's own bold, which thickens the script. */
+.pl-sd {
+  font-family: var(--pl-script);
+  font-weight: 700;
+  font-size: calc(15 * var(--u));
+  line-height: 1.15;
+  color: var(--ink);
+  margin-top: calc(3 * var(--u));
+}
+.pl-t {
+  font-family: var(--pl-script);
+  font-weight: 700;
+  font-size: calc(10.6 * var(--u));
+  line-height: 1.15;
+  margin-top: calc(4 * var(--u));
+}
+.pl-sub {
+  font-size: calc(4.9 * var(--u));
+  line-height: 1.6;
+  margin-top: calc(4 * var(--u));
+  color: #6f6461;
+}
+.pl-pill {
+  display: inline-block;
+  margin-top: calc(7 * var(--u));
+  padding: calc(3.4 * var(--u)) calc(9 * var(--u));
+  border-radius: 99px;
+  font-family: var(--pl-serif);
+  font-size: calc(4.8 * var(--u));
+  color: var(--ink);
+  text-decoration: none;
+  background: linear-gradient(180deg, #fbf8f6, #efe6e1);
+  border: 1px solid #dccbc4;
+  box-shadow:
+    0 0 0 4px #f6efeb,
+    0 0 0 5px #e3d3cc,
+    0 6px 14px rgba(110, 80, 70, 0.12);
+}
+
+/* ---------- blessing ---------- */
+.pl-bless {
+  background: linear-gradient(180deg, #d9c9c0 0%, var(--band) 22%, #efe7e0 100%);
+  padding-top: calc(22 * var(--u));
+  padding-bottom: calc(2 * var(--u));
+}
+.pl-bless .pl-k {
+  color: #6c635f;
+}
+.pl-lead {
+  font-size: calc(5.4 * var(--u));
+  margin-top: calc(6 * var(--u));
+  color: #70635e;
+}
+.pl-arrow {
+  font-family: var(--pl-sans);
+  font-size: calc(5 * var(--u));
+  margin-top: calc(3 * var(--u));
+  color: #6c635f;
+}
+
+/* ---------- save the date ---------- */
+.pl-date .pl-k:first-child {
+  margin-top: 0;
+  color: #716764;
+}
+.pl-date {
+  padding-top: calc(5 * var(--u));
+  padding-bottom: calc(16 * var(--u));
+  background: linear-gradient(180deg, #efe7e0, var(--bg) 30%);
+}
+.pl-shell {
+  position: relative;
+  display: block;
+  width: calc(80 * var(--u));
+  height: calc(calc(80 * var(--u)) * 0.4813 + calc(72 * var(--u)) * 0.765 * 0.62);
+  margin: calc(16 * var(--u)) auto 0;
+  padding: 0;
+  cursor: pointer;
+}
+.pl-shell img {
+  height: auto;
+}
+.pl-shell .pl-sprig {
+  position: absolute;
+  left: calc(-6 * var(--u));
+  top: 4%;
+  width: calc(16 * var(--u));
+  opacity: 0.9;
+  transform: rotate(-8deg);
+}
+.pl-shell .pl-low {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  filter: drop-shadow(0 6px 10px rgba(110, 80, 70, 0.2));
+}
+.pl-shell .pl-inside {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: calc(calc(80 * var(--u)) * 0.4813 * 0.29);
+  height: calc(calc(80 * var(--u)) * 0.4813 * 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+}
+.pl-shell .pl-inside span {
+  display: block;
+}
+.pl-shell .pl-wd {
+  font-style: italic;
+  font-size: calc(3.4 * var(--u));
+  line-height: 1.15;
+  color: #8a7c78;
+}
+.pl-shell .pl-day {
+  font-size: calc(10.5 * var(--u));
+  line-height: 1;
+  color: var(--ink);
+}
+.pl-shell .pl-my {
+  font-size: calc(4.2 * var(--u));
+  line-height: 1.15;
+  color: #6f6461;
+  white-space: nowrap;
+}
+.pl-shell .pl-tm {
+  font-size: calc(2.2 * var(--u));
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  color: #8a7c78;
+  margin-top: calc(0.6 * var(--u));
+}
+.pl-shell .pl-lid {
+  position: absolute;
+  left: calc(4 * var(--u));
+  width: calc(72 * var(--u));
+  bottom: calc(calc(80 * var(--u)) * 0.4813 * 0.1);
+  transform-origin: 50% 100%;
+  will-change: transform;
+  filter: drop-shadow(0 10px 14px rgba(110, 80, 70, 0.28));
+}
+/* Without JavaScript the shell is simply open. */
+html:not(.pl-js) .pl-shell {
+  cursor: default;
+}
+html:not(.pl-js) .pl-shell .pl-inside {
+  opacity: 1;
+}
+html:not(.pl-js) .pl-shell .pl-lid {
+  transform: translateY(calc(-31.58 * var(--u))) rotateX(-14deg) scaleY(0.96);
+}
+.pl-tapo {
+  font-size: calc(2.3 * var(--u));
+  color: #776e6b;
+  margin-top: calc(2 * var(--u));
+  transition: opacity 0.5s;
+}
+.pl-left {
+  font-family: var(--pl-sans);
+  font-size: calc(2.6 * var(--u));
+  letter-spacing: 0.06em;
+  color: #776e6b;
+  margin-top: calc(4 * var(--u));
+}
+
+/* ---------- a love worth keeping ---------- */
+.pl-love {
+  padding-top: calc(20 * var(--u));
+  padding-bottom: calc(16 * var(--u));
+}
+.pl-lovet {
+  font-family: var(--pl-script);
+  font-weight: 700;
+  font-size: calc(15 * var(--u));
+  line-height: 1.15;
+  margin-top: calc(3 * var(--u));
+}
+.pl-big {
+  width: calc(17 * var(--u));
+  height: auto;
+  margin: calc(7 * var(--u)) auto 0;
+  filter: drop-shadow(0 6px 10px rgba(110, 80, 70, 0.2));
+}
+.pl-found {
+  font-size: calc(5.4 * var(--u));
+  line-height: 1.6;
+  margin-top: calc(6 * var(--u));
+  color: #6f6461;
+}
+.pl-string {
+  display: flex;
+  justify-content: center;
+  gap: calc(0.6 * var(--u));
+  margin-top: calc(5 * var(--u));
+  height: calc(3 * var(--u));
+}
+.pl-string img {
+  width: calc(3 * var(--u));
+  height: calc(3 * var(--u));
+}
+html.pl-js .pl-string img {
+  opacity: 0;
+}
+.pl-story-h {
+  margin-top: calc(12 * var(--u));
+}
+.pl-story {
+  margin-top: calc(6 * var(--u));
+}
+.pl-story-h + .pl-story {
+  margin-top: calc(4 * var(--u));
+}
+.pl-shower {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(100vw, 460px);
+  transform: translateX(-50%);
+  z-index: 30;
+  pointer-events: none;
+  overflow: hidden;
+}
+.pl-shower img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+/* ---------- details: every function, in the page's own words and pills ---------- */
+.pl-fns {
+  padding-top: calc(8 * var(--u));
+  padding-bottom: calc(16 * var(--u));
+}
+.pl-fn {
+  margin-top: calc(12 * var(--u));
+}
+.pl-fn + .pl-fn {
+  margin-top: calc(16 * var(--u));
+}
+.pl-fn-name {
+  font-family: var(--pl-script);
+  font-weight: 700;
+  font-size: calc(10.6 * var(--u));
+  line-height: 1.15;
+  margin-top: calc(4 * var(--u));
+}
+.pl-fn-when {
+  margin-top: calc(3 * var(--u));
+}
+.pl-fn-venue {
+  font-size: calc(5.4 * var(--u));
+  line-height: 1.35;
+  margin-top: calc(5 * var(--u));
+  color: var(--ink);
+}
+.pl-fn-line {
+  font-size: calc(4.4 * var(--u));
+  line-height: 1.5;
+  margin-top: calc(1.5 * var(--u));
+  color: #6f6461;
+}
+.pl-fn-line .pl-cap {
+  display: block;
+  margin-top: calc(4 * var(--u));
+  font-size: calc(2.4 * var(--u));
+  line-height: 2;
+  color: var(--soft);
+}
+.pl-fn-note {
+  font-style: italic;
+  margin-top: calc(4 * var(--u));
+}
+.pl-map {
+  margin-top: calc(7 * var(--u));
+  aspect-ratio: 4/3;
+  border-radius: calc(5 * var(--u));
+  overflow: hidden;
+  box-shadow:
+    0 0 0 4px #f6efeb,
+    0 0 0 5px #e3d3cc,
+    0 6px 14px rgba(110, 80, 70, 0.12);
+}
+.pl-map iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.pl-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(5 * var(--u)) calc(4 * var(--u));
+  margin-top: calc(7 * var(--u));
+}
+.pl-acts .pl-pill {
+  margin-top: 0;
+  padding: calc(3.4 * var(--u)) calc(6 * var(--u));
+  font-size: calc(4.4 * var(--u));
+}
+
+/* ---------- watch live, links, good to know ---------- */
+.pl-live,
+.pl-links,
+.pl-faq {
+  padding-top: calc(8 * var(--u));
+  padding-bottom: calc(16 * var(--u));
+}
+.pl-link-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(5 * var(--u));
+  margin-top: calc(7 * var(--u));
+}
+.pl-link-list .pl-pill {
+  margin-top: 0;
+}
+.pl-qa {
+  margin-top: calc(7 * var(--u));
+  text-align: left;
+}
+.pl-qa details {
+  border-bottom: 1px solid #e3d3cc;
+}
+.pl-qa summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: calc(2 * var(--u)) 0;
+  font-size: calc(4.9 * var(--u));
+  line-height: 1.35;
+  cursor: pointer;
+}
+.pl-qa details p {
+  font-size: calc(4.4 * var(--u));
+  line-height: 1.55;
+  padding-bottom: calc(4 * var(--u));
+  color: #6f6461;
+}
+
+/* ---------- the page's "Leave a wish" block: only its heading takes this design's script ---------- */
+.page .lme-wishes h2 {
+  font-family: var(--pl-script);
+}
+
+/* ---------- closing card ---------- */
+.pl-closing {
+  padding-top: calc(8 * var(--u));
+  padding-bottom: calc(16 * var(--u));
+}
+.pl-card {
+  position: relative;
+  margin: 0 calc(2 * var(--u));
+  padding: calc(20 * var(--u)) calc(9 * var(--u)) calc(16 * var(--u));
+  border-radius: calc(30 * var(--u)) calc(30 * var(--u)) calc(9 * var(--u)) calc(9 * var(--u));
+  background: linear-gradient(180deg, #fbf8f6, #f6efeb);
+}
+.pl-card .pl-border {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pl-card .pl-border img {
+  position: absolute;
+  width: calc(2.6 * var(--u));
+  height: auto;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+.pl-card .pl-p {
+  font-size: calc(4.9 * var(--u));
+  line-height: 1.65;
+  margin-top: calc(6 * var(--u));
+  color: #6f6461;
+}
+.pl-card .pl-nm2 {
+  font-family: var(--pl-script);
+  font-size: calc(13 * var(--u));
+  line-height: 1.05;
+  margin-top: calc(9 * var(--u));
+}
+.pl-card .pl-nm2 span {
+  display: block;
+}
+.pl-card .pl-nm2 i {
+  display: block;
+  font-family: var(--pl-serif);
+  font-style: italic;
+  font-size: calc(5 * var(--u));
+}
+.pl-card .pl-nm2.is-long {
+  font-size: calc(11 * var(--u));
+}
+.pl-card .pl-nm2.is-longer {
+  font-size: calc(8.4 * var(--u));
+  line-height: 1.15;
+}
+.pl-card .pl-nm2.is-longest {
+  font-size: calc(6.4 * var(--u));
+  line-height: 1.2;
+}
+.pl-card .pl-nm2.is-tiny {
+  font-size: calc(5.4 * var(--u));
+}
+.pl-card .pl-dot {
+  margin-top: calc(6 * var(--u));
+}
+.pl-card .pl-sp {
+  position: absolute;
+  right: calc(-3 * var(--u));
+  top: 38%;
+  width: calc(9 * var(--u));
+  height: auto;
+  opacity: 0.85;
+}
+.pl-legal {
+  margin-top: calc(8 * var(--u));
+  font: 500 12px/1.4 var(--pl-sans);
+  color: var(--soft);
+}
+.pl-legal a {
+  display: inline-block;
+  padding: 14px 4px;
+}
+
+/* ---------- RSVP: the nacre pocket and its card ---------- */
+.pl-rsvp {
+  padding-top: calc(8 * var(--u));
+  padding-bottom: calc(16 * var(--u));
+}
+.pl-envl {
+  position: relative;
+  width: calc(80 * var(--u));
+  aspect-ratio: 640/690;
+  margin: calc(9 * var(--u)) auto 0;
+  padding: 0;
+  display: block;
+}
+.pl-envl img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: auto;
+}
+.pl-envl .pl-e-back {
+  z-index: 1;
+}
+.pl-envl .pl-e-front {
+  z-index: 3;
+}
+.pl-envl .pl-e-clip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -70%;
+  bottom: 3.5%;
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: none;
+}
+.pl-envl .pl-e-in {
+  position: absolute;
+  left: 0;
+  top: 42.042%;
+  width: 100%;
+  will-change: transform;
+}
+.pl-envl .pl-e-in img {
+  position: relative;
+  width: 100%;
+}
+.pl-envl .pl-by {
+  position: absolute;
+  left: 54.2%;
+  top: 36%;
+  transform: translateX(-50%);
+  font-family: var(--pl-serif);
+  font-size: calc(3.6 * var(--u));
+  letter-spacing: 0.12em;
+  color: #8a6d45;
+  white-space: nowrap;
+}
+.pl-envl .pl-shadow {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -2%;
+  height: 6%;
+  background: radial-gradient(closest-side, rgba(110, 80, 70, 0.35), transparent);
+  z-index: 0;
+}
+html:not(.pl-js) .pl-envl {
+  cursor: default;
+}
+.pl-reply {
+  display: inline-block;
+  margin-top: calc(6 * var(--u));
+}
+.pl-r-done {
+  margin-top: calc(4 * var(--u));
+  font-style: italic;
+  font-size: calc(4.6 * var(--u));
+  color: #796d6a;
+  min-height: 1em;
+}
+
+/* ---------- the reply form ---------- */
+.pl-sheet {
+  padding: 0 calc(6 * var(--u)) calc(16 * var(--u));
+}
+html.pl-js .pl-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 9200;
+  display: none;
+  padding: 7vh 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: rgba(90, 70, 62, 0.45);
+  backdrop-filter: blur(3px);
+}
+html.pl-js .pl-sheet.on {
+  display: block;
+}
+.pl-form {
+  position: relative;
+  width: min(88vw, 400px);
+  max-width: 100%;
+  margin: 0 auto;
+  background: #fbf8f6;
+  border-radius: 18px;
+  padding: 22px 22px 18px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(60, 35, 25, 0.3);
+}
+.pl-form h2 {
+  font-family: var(--pl-script);
+  font-weight: 400;
+  font-size: 38px;
+  color: var(--ink);
+}
+.pl-form label,
+.pl-form legend {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: var(--pl-sans);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-top: 12px;
+  color: #7d706d;
+}
+.pl-form fieldset {
+  margin-top: 12px;
+}
+.pl-form legend {
+  margin-top: 0;
+}
+.pl-form input,
+.pl-form textarea,
+.pl-form select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  border: 1px solid #e0d2cb;
+  background: #fff;
+  padding: 9px 11px;
+  font: 17px var(--pl-serif);
+  color: #4e4644;
+  border-radius: 10px;
+  outline: none;
+}
+.pl-form input:focus-visible,
+.pl-form textarea:focus-visible,
+.pl-form select:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.pl-form select {
+  min-height: 44px;
+}
+.pl-form textarea {
+  height: 66px;
+  resize: none;
+}
+.pl-form .pl-choice {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.pl-form .pl-choice label {
+  position: relative;
+  flex: 1;
+  width: auto;
+  margin: 0;
+  border: 1px solid #e0d2cb;
+  border-radius: 10px;
+  padding: 10px 4px;
+  text-align: center;
+  font-family: var(--pl-serif);
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 500;
+  background: #fff;
+  cursor: pointer;
+  color: var(--ink);
+}
+.pl-form .pl-choice input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+}
+.pl-form .pl-choice label:has(input:checked) {
+  background: #e9d6d2;
+  border-color: #c9aaa4;
+}
+.pl-form .pl-choice label:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.pl-turnstile:not(:empty) {
+  margin-top: 12px;
+}
+.pl-form .pl-err {
+  color: var(--ink);
+  font-size: 15px;
+  margin-top: 8px;
+  min-height: 1em;
+  font-style: italic;
+}
+.pl-form .pl-err[data-state='error'] {
+  color: #a0505a;
+}
+.pl-form .pl-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+.pl-form .pl-row button {
+  flex: 1;
+  min-height: 44px;
+  padding: 11px;
+  border-radius: 99px;
+  font-family: var(--pl-sans);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.pl-form .pl-send {
+  background: var(--send);
+  color: #4a4240;
+}
+.pl-form .pl-send:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.pl-form .pl-cancel {
+  border: 1px solid #e0d2cb;
+}
+.pl-form .pl-consent {
+  margin-top: 10px;
+  font-size: 14px;
+  font-style: italic;
+  color: #6f6461;
+}
+.pl-form .pl-consent a {
+  display: inline-block;
+  padding: 10px 4px;
+}
+.pl-form .pl-thanks {
+  display: none;
+  font-size: 20px;
+  font-style: italic;
+  padding: 16px 0 6px;
+  color: var(--ink);
+}
+.pl-form.done form {
+  display: none;
+}
+.pl-form.done .pl-thanks {
+  display: block;
+}
+
+/* ---------- drifting petals ---------- */
+.pl-drift {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(100vw, 460px);
+  transform: translateX(-50%);
+  z-index: 20;
+  pointer-events: none;
+  overflow: hidden;
+}
+.pl-drift img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0.95;
+  filter: drop-shadow(0 4px 6px rgba(110, 80, 70, 0.18));
+  will-change: transform;
+}
+
+/* ---------- the opening: a sealed still, then the film (the owner's kit) ---------- */
+.pl-opening {
+  position: fixed;
+  z-index: 9500;
+  top: 0;
+  left: 50%;
+  width: min(100%, 460px);
+  height: max(100svh, 600px);
+  transform: translateX(-50%);
+  overflow: hidden;
+  background: #a8958b;
+  -webkit-tap-highlight-color: transparent;
+}
+.pl-opening.is-gone {
+  display: none;
+}
+/* The page behind the sealed still is covered anyway: keep it unpainted until the guest opens it,
+   so the still is what the phone draws first. */
+.pl-opening:not(.is-gone):not(.is-opening) ~ .page {
+  visibility: hidden;
+}
+.pl-opening video,
+.pl-opening .pl-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  pointer-events: none;
+}
+.pl-opening .pl-still {
+  transition: opacity 0.28s linear;
+}
+.pl-opening .pl-tip {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 2.2%;
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  font-size: min(2.6vw, 1.35svh);
+  color: rgba(90, 70, 62, 0.95);
+  letter-spacing: 0.3em;
+}
+.pl-opening button {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+  outline-offset: -6px;
+}
+
+/* ---------- reduced motion: no opening, nothing moves ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .pl-opening {
+    display: none;
+  }
+  .pl-opening ~ .page {
+    visibility: visible !important;
+  }
+  .pl-tapo {
+    transition: none;
+  }
+}
+[data-reduced-motion='true'] .pl-opening {
+  display: none;
+}
+[data-reduced-motion='true'] .pl-opening ~ .page {
+  visibility: visible !important;
+}

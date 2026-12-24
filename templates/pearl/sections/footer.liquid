@@ -1,0 +1,20 @@
+{%- assign people = content.people -%}
+{%- assign longest = people.primary.size -%}{%- if people.secondary.size > longest %}{% assign longest = people.secondary.size %}{% endif -%}
+{%- assign has_story = false -%}
+{%- for s in sections -%}{%- if s.type == "story" %}{% assign has_story = true %}{% endif -%}{%- endfor -%}
+{%- comment -%} "A love worth keeping" always comes before the closing card; it is drawn here when the couple wrote no story. {%- endcomment -%}
+{% unless has_story %}{% include 'sections/_love' %}{% endunless %}
+<footer class="pl-sec pl-closing" id="footer" data-part="closing">
+  <div class="pl-card" data-pl="card-outline">
+    <div class="pl-border" data-pl="border" aria-hidden="true"></div>
+    <img class="pl-sp" src="{{ 'assets/sprig.webp' | asset_url }}" alt="" aria-hidden="true" width="320" height="958" loading="lazy">
+    <p class="pl-k pl-cap pl-rv">{% if people.hosts %}{{ people.hosts }}{% else %}{% render 'sections/_words', key: 'closing_kicker', content: content %}{% endif %}</p>
+    <h2 class="pl-t pl-rv">{% render 'sections/_words', key: 'closing_1', content: content %}<br>{% render 'sections/_words', key: 'closing_2', content: content %}</h2>
+    <p class="pl-p pl-rv">{% render 'sections/_words', key: 'closing_text', content: content %}</p>
+    <p class="pl-nm2 pl-rv{% if longest > 9 %} is-long{% endif %}{% if longest > 13 %} is-longer{% endif %}{% if longest > 20 %} is-longest{% endif %}{% if longest > 32 %} is-tiny{% endif %}"><span>{{ people.primary }}</span>{% if people.secondary %}<i>&amp;</i><span>{{ people.secondary }}</span>{% endif %}</p>
+    <img class="pl-dot pl-rv" src="{{ 'assets/pearl11.webp' | asset_url }}" alt="" aria-hidden="true" width="120" height="122" loading="lazy">
+  </div>
+  <p class="pl-legal">
+    {% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a>
+  </p>
+</footer>

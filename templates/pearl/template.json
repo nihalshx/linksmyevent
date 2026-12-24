@@ -1,0 +1,80 @@
+{
+  "id": "pearl",
+  "name": "Pearl",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": ["pearl", "shell", "film", "taupe", "blush", "cream", "gold", "petals", "romantic", "photo"],
+  "palettes": [
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "vars": {
+        "--bg": "#F8F3EF",
+        "--ink": "#625C5C",
+        "--muted": "#6F6461",
+        "--accent": "#625C5C",
+        "--on-accent": "#FFFFFF",
+        "--card": "#FBF8F6",
+        "--card-ink": "#625C5C",
+        "--card-muted": "#756B68",
+        "--taupe": "#846E63",
+        "--pearl": "#F2E7E4",
+        "--blush": "#EBD8D4",
+        "--band": "#E7DCD2",
+        "--soft": "#756B68",
+        "--gold": "#C9A15A",
+        "--glow": "#F0BD8B",
+        "--send": "#CFA9A3"
+      }
+    }
+  ],
+  "fonts": ["Cormorant Garamond", "Montserrat", "Pinyon Script"],
+  "fontQuery": "family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@500;600&family=Pinyon+Script",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Atkinson+Hyperlegible:wght@400;700",
+      "vars": {
+        "--font-display": "'Cormorant Garamond', Georgia, serif",
+        "--font-body": "'Atkinson Hyperlegible', system-ui, sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Jost:wght@400;500;600",
+      "vars": {
+        "--font-display": "'Jost', system-ui, sans-serif",
+        "--font-body": "'Jost', system-ui, sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": false,
+    "gallery": 0
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "parts": [
+    { "id": "envelope", "name": "Opening" },
+    { "id": "cover", "name": "Cover" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date" },
+    { "id": "blessing", "name": "Blessing" },
+    { "id": "save-the-date", "name": "Save the Date" },
+    { "id": "love", "name": "A love worth keeping" },
+    { "id": "details", "name": "Details" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "closing", "name": "Closing card" }
+  ]
+}

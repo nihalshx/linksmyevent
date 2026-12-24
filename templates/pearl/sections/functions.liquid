@@ -1,0 +1,23 @@
+<section class="pl-sec pl-fns" id="functions" data-part="details">
+  <p class="pl-k pl-cap pl-rv">{% render 'sections/_words', key: 'details_kicker', content: content %}</p>
+  <h2 class="pl-sd pl-rv">{% render 'sections/_words', key: 'details_heading', content: content %}</h2>
+  {% for fn in content.functions %}
+    {%- assign embed = fn | maps_embed -%}
+    <article class="pl-fn" id="{{ fn.id }}">
+      <img class="pl-dot pl-rv" src="{{ 'assets/pearl11.webp' | asset_url }}" alt="" aria-hidden="true" width="120" height="122" loading="lazy">
+      <h3 class="pl-fn-name pl-rv">{{ fn.name }}</h3>
+      <p class="pl-sub pl-fn-when pl-rv">{{ fn.startsAt | date_local }}<br>{{ fn.startsAt | time_local | upcase }}{% if fn.endsAt %} to {{ fn.endsAt | time_local | upcase }}{% endif %}</p>
+      <div class="pl-rv">
+        <p class="pl-fn-venue">{{ fn.venueName }}</p>
+        {% if fn.address %}<p class="pl-fn-line">{{ fn.address }}</p>{% endif %}
+        {% if fn.dressCode %}<p class="pl-fn-line"><span class="pl-cap">Dress code</span>{{ fn.dressCode }}</p>{% endif %}
+        {% if fn.notes %}<p class="pl-fn-line pl-fn-note">{{ fn.notes }}</p>{% endif %}
+      </div>
+      {% if embed != "" %}<div class="pl-map pl-rv"><iframe src="{{ embed }}" title="Map to {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>{% endif %}
+      <p class="pl-acts pl-rv">
+        <a class="pl-pill" href="{{ fn | maps_directions }}" target="_blank" rel="noopener">{% render 'sections/_words', key: 'directions', content: content %}<span class="sr-only"> to {{ fn.venueName }}</span></a>
+        <a class="pl-pill" href="{{ fn | gcal_url }}" target="_blank" rel="noopener">{% render 'sections/_words', key: 'calendar', content: content %}<span class="sr-only">: {{ fn.name }}</span></a>
+      </p>
+    </article>
+  {% endfor %}
+</section>

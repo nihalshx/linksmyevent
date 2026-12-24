@@ -1,0 +1,46 @@
+{%- assign people = content.people -%}
+{%- assign longest = people.primary.size -%}{%- if people.secondary.size > longest %}{% assign longest = people.secondary.size %}{% endif -%}
+{%- assign has_date = false -%}
+{%- for s in sections -%}{%- if s.type == "countdown" %}{% assign has_date = true %}{% endif -%}{%- endfor -%}
+{%- comment -%} A ring of 40 tiny pearls round the photo: left and top of each, in % of the ring. {%- endcomment -%}
+{%- assign ring = "104.00 50.00,103.34 58.45,101.36 66.69,98.11 74.52,93.69 81.74,88.18 88.18,81.74 93.69,74.52 98.11,66.69 101.36,58.45 103.34,50.00 104.00,41.55 103.34,33.31 101.36,25.48 98.11,18.26 93.69,11.82 88.18,6.31 81.74,1.89 74.52,-1.36 66.69,-3.34 58.45,-4.00 50.00,-3.34 41.55,-1.36 33.31,1.89 25.48,6.31 18.26,11.82 11.82,18.26 6.31,25.48 1.89,33.31 -1.36,41.55 -3.34,50.00 -4.00,58.45 -3.34,66.69 -1.36,74.52 1.89,81.74 6.31,88.18 11.82,93.69 18.26,98.11 25.48,101.36 33.31,103.34 41.55" | split: "," -%}
+<header class="pl-cover" id="cover" data-part="cover">
+  <div class="pl-ov">
+    <div class="pl-gold"></div>
+    <div class="pl-fclip">
+      <div class="pl-win">
+        <div class="pl-panel">
+          <img src="{{ 'assets/panel.webp' | asset_url }}" alt="" aria-hidden="true" width="760" height="1299">
+          <div class="pl-warm"></div>
+          <div class="pl-pc">
+            <div class="pl-photo{% if content.cover.photo %} has{% endif %}" data-pl="photo">
+              {%- if content.cover.photo -%}
+                <img src="{{ content.cover.photo | img: 400 }}" srcset="{{ content.cover.photo | img_srcset }}" sizes="200px" alt="{{ content.cover.photo.alt }}" width="{{ content.cover.photo.w }}" height="{{ content.cover.photo.h }}" decoding="async">
+              {%- else -%}
+                <span class="pl-arch"></span>
+              {%- endif -%}
+            </div>
+            <p class="pl-tog pl-cap pl-crv" data-part="above-names">{% render 'sections/_words', key: 'above_names', content: content %}</p>
+            <h1 class="pl-nm pl-crv{% if longest > 9 %} is-long{% endif %}{% if longest > 13 %} is-longer{% endif %}{% if longest > 20 %} is-longest{% endif %}{% if longest > 32 %} is-tiny{% endif %}" data-part="names"><span>{{ people.primary }}</span>{% if people.secondary %}<i>&amp;</i><span>{{ people.secondary }}</span>{% endif %}</h1>
+            <p class="pl-inv pl-crv">{% render 'sections/_words', key: 'invite_1', content: content %}<br>{% render 'sections/_words', key: 'invite_2', content: content %}</p>
+            <p class="pl-dt pl-crv" data-part="date"><span class="sr-only">{{ content.mainDate | date_local }}</span><span aria-hidden="true">{% render 'sections/_date', day: content.mainDate, content: content %}</span></p>
+          </div>
+          <div class="pl-beads" data-pl="beads" aria-hidden="true">
+            {%- for at in ring -%}{%- assign xy = at | split: " " -%}<img src="{{ 'assets/pearl11.webp' | asset_url }}" alt="" width="120" height="122" style="left:{{ xy[0] }}%;top:{{ xy[1] }}%">{%- endfor -%}
+          </div>
+        </div>
+      </div>
+      <div class="pl-rim"></div>
+    </div>
+    <img class="pl-frame" src="{{ 'assets/frame.webp' | asset_url }}" alt="" aria-hidden="true" width="780" height="1168">
+    <img class="pl-brooch" src="{{ 'assets/brooch.webp' | asset_url }}" alt="" aria-hidden="true" width="360" height="371">
+  </div>
+</header>
+<section class="pl-sec pl-bless" data-part="blessing">
+  <img class="pl-dot pl-rv" src="{{ 'assets/pearl11.webp' | asset_url }}" alt="" aria-hidden="true" width="120" height="122">
+  <p class="pl-k pl-cap pl-rv">{% if content.cover.tagline %}{{ content.cover.tagline }}{% else %}{% render 'sections/_words', key: 'bless_line', content: content %}{% endif %}</p>
+  <p class="pl-lead pl-rv">{% render 'sections/_words', key: 'bless_lead', content: content %}</p>
+  <p class="pl-arrow pl-rv" aria-hidden="true">↓</p>
+</section>
+{%- comment -%} The shell with the date always follows; it is drawn here when the countdown is off. {%- endcomment -%}
+{% unless has_date %}{% include 'sections/_savedate' %}{% endunless %}

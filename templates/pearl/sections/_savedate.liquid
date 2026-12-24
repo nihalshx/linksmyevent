@@ -1,0 +1,37 @@
+{%- comment -%}
+  Save the Date: the shell opens to show the day. The time and the calendar link come from the function on the
+  main day (or else the first one). "N days to go" shows only when the countdown is on.
+{%- endcomment -%}
+{%- assign counting = false -%}
+{%- for s in sections -%}{%- if s.type == "countdown" %}{% assign counting = true %}{% endif -%}{%- endfor -%}
+{%- assign days = content.mainDate | countdown -%}
+{%- assign day_words = content.mainDate | date_local | remove: "," | split: " " -%}
+{%- assign main_day = content.mainDate | date_local: "day" -%}
+{%- assign at_time = "" -%}{%- assign cal = "" -%}{%- assign found = false -%}
+{%- for fn in content.functions -%}
+  {%- assign fn_day = fn.startsAt | date_local: "day" -%}
+  {%- if cal == "" %}{% assign cal = fn | gcal_url %}{% endif -%}
+  {%- if found == false and fn_day == main_day %}{% assign found = true %}{% assign at_time = fn.startsAt | time_local | upcase %}{% assign cal = fn | gcal_url %}{% endif -%}
+{%- endfor -%}
+<section class="pl-sec pl-date" id="countdown" data-part="save-the-date">
+  <p class="pl-k pl-cap pl-rv">{% render 'sections/_words', key: 'date_kicker', content: content %}</p>
+  <h2 class="pl-sd pl-rv">{% render 'sections/_words', key: 'date_heading', content: content %}</h2>
+  <p class="pl-sub pl-rv">{% render 'sections/_words', key: 'date_sub_1', content: content %}<br><span class="pl-needs-js">{% render 'sections/_words', key: 'date_sub_2', content: content %}</span></p>
+  <button class="pl-shell pl-rv" type="button" data-pl="shell" aria-expanded="false" aria-label="Open the shell to see the date">
+    <img class="pl-sprig" src="{{ 'assets/sprig.webp' | asset_url }}" alt="" width="320" height="958" loading="lazy">
+    <img class="pl-low" src="{{ 'assets/shell-low.webp' | asset_url }}" alt="" width="700" height="337" loading="lazy">
+    <span class="pl-inside" data-pl="inside"><span class="pl-wd">{{ day_words[0] }}</span><span class="pl-day">{{ day_words[1] }}</span><span class="pl-my">{{ day_words[2] }} {{ day_words[3] }}</span>{% if at_time != "" %}<span class="pl-tm pl-cap">{{ at_time }}</span>{% endif %}</span>
+    <img class="pl-lid" data-pl="lid" src="{{ 'assets/shell-lid.webp' | asset_url }}" alt="" width="640" height="490" loading="lazy">
+  </button>
+  <p class="sr-only">{{ content.mainDate | date_local }}{% if at_time != "" %}, {{ at_time }}{% endif %}</p>
+  <p class="pl-tapo pl-cap pl-needs-js" data-pl="tapo" aria-hidden="true">{% render 'sections/_words', key: 'date_tap', content: content %}</p>
+  {% if cal != "" %}<a class="pl-pill pl-rv" href="{{ cal }}" target="_blank" rel="noopener">{% render 'sections/_words', key: 'calendar', content: content %}</a>{% endif %}
+  {% if counting %}
+    <p class="pl-left pl-rv">
+      {%- if days > 1 -%}<span data-countdown-days="{{ content.mainDate }}">{{ days }}</span> days to go
+      {%- elsif days == 1 -%}1 day to go
+      {%- elsif days == 0 -%}{% render 'sections/_words', key: 'today', content: content %}
+      {%- else -%}{% render 'sections/_words', key: 'after', content: content %}{%- endif -%}
+    </p>
+  {% endif %}
+</section>

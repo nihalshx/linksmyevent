@@ -1,0 +1,5 @@
+<section class="pl-sec pl-live" id="livestream">
+  <p class="pl-k pl-cap pl-rv">{% render 'sections/_words', key: 'live_kicker', content: content %}</p>
+  <h2 class="pl-t pl-rv">{% render 'sections/_words', key: 'live_heading', content: content %}</h2>
+  <p class="pl-acts pl-rv"><a class="pl-pill" href="{{ content.livestream.url }}" target="_blank" rel="noopener">{{ content.livestream.label | default: "Watch live" }}</a></p>
+</section>

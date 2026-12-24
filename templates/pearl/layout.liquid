@@ -1,0 +1,23 @@
+<!doctype html>
+<html {{ page.html_attrs | raw }} style="--pl-gold:url({{ 'assets/gold.webp' | asset_url }});--pl-window:url({{ 'assets/window-mask.webp' | asset_url }});--pl-fill:url({{ 'assets/frame-fill.webp' | asset_url }});--pl-panel:url({{ 'assets/panel.webp' | asset_url }})">
+  <head>
+    {{ page.head | raw }}
+    {%- unless runtime.preview %}
+    <link rel="preload" as="image" href="{{ 'assets/opening.webp' | asset_url }}" fetchpriority="high">
+    {%- endunless %}
+    <noscript><style>.pl-opening{display:none!important}.page{visibility:visible!important}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening: a sealed still, then the film (the owner's kit, Pearl). data-cut says which seconds play. {%- endcomment -%}
+    <div class="pl-opening" id="pl-opening" data-part="envelope">
+      <video src="{{ 'assets/opening.mp4' | asset_url }}" data-cut="0.48 4.88" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <img class="pl-still" src="{{ 'assets/opening.webp' | asset_url }}" alt="" width="1080" height="1920" fetchpriority="high">
+      <p class="pl-tip pl-cap">Tap the pearl to open</p>
+      <button type="button" aria-label="Open the invitation"></button>
+    </div>
+    {%- endunless -%}
+    <main class="page" data-pl-assets="{{ 'assets/' | asset_url }}">{{ page.sections | raw }}</main>
+    {{ page.scripts | raw }}
+  </body>
+</html>

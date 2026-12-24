@@ -1,0 +1,11 @@
+{%- comment -%} A day as numbers (16 · 10 · 2027), worked out from the event's own local day. {%- endcomment -%}
+{%- assign dparts = day | date_local: "day" | split: " " -%}
+{%- assign dd = dparts[0] -%}{%- if dd.size == 1 %}{% assign dd = "0" | append: dd %}{% endif -%}
+{%- case dparts[1] -%}
+{%- when "January" %}{% assign mm = "01" %}{% when "February" %}{% assign mm = "02" %}{% when "March" %}{% assign mm = "03" %}
+{%- when "April" %}{% assign mm = "04" %}{% when "May" %}{% assign mm = "05" %}{% when "June" %}{% assign mm = "06" %}
+{%- when "July" %}{% assign mm = "07" %}{% when "August" %}{% assign mm = "08" %}{% when "September" %}{% assign mm = "09" %}
+{%- when "October" %}{% assign mm = "10" %}{% when "November" %}{% assign mm = "11" %}{% else %}{% assign mm = "12" %}
+{%- endcase -%}
+{{ dd }} · {{ mm }} · {{ dparts[2] }}
+{%- comment -%} (nothing after the year, not even a line break) {%- endcomment -%}

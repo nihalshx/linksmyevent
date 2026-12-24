@@ -1,0 +1,9 @@
+<section class="pl-sec pl-faq" id="faq">
+  <p class="pl-k pl-cap pl-rv">{% render 'sections/_words', key: 'faq_kicker', content: content %}</p>
+  <h2 class="pl-t pl-rv">{% render 'sections/_words', key: 'faq_heading', content: content %}</h2>
+  <div class="pl-qa">
+    {% for item in content.faq %}
+      <details class="pl-rv"><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+    {% endfor %}
+  </div>
+</section>

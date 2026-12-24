@@ -1,0 +1,43 @@
+{%- case key -%}
+{%- when "above_names" -%}Together with their families
+{%- when "invite_1" -%}invite you to celebrate
+{%- when "invite_2" -%}{% if content.occasion == "wedding" %}their wedding day{% elsif content.occasion == "engagement" %}their engagement{% elsif content.occasion == "anniversary" %}their anniversary{% elsif content.occasion == "birthday" %}this birthday{% else %}this happy day{% endif %}
+{%- when "bless_line" -%}Precious things last forever
+{%- when "bless_lead" -%}Our invitation awaits
+{%- when "date_kicker" -%}A date to treasure
+{%- when "date_heading" -%}Save the Date
+{%- when "date_sub_1" -%}A small treasure from our story.
+{%- when "date_sub_2" -%}Tap the shell to reveal the day.
+{%- when "date_tap" -%}Tap to open
+{%- when "calendar" -%}Add to calendar
+{%- when "today" -%}Today is the day
+{%- when "after" -%}Thank you for celebrating with us
+{%- when "love_kicker" -%}Rare and precious
+{%- when "love_1" -%}A love worth
+{%- when "love_2" -%}keeping
+{%- when "found_1" -%}Found by chance.
+{%- when "found_2" -%}Kept for always.
+{%- when "details_kicker" -%}The celebration
+{%- when "details_heading" -%}The Details
+{%- when "directions" -%}Get directions
+{%- when "live_kicker" -%}Watching from far away?
+{%- when "live_heading" -%}Join us live
+{%- when "links_kicker" -%}More from us
+{%- when "links_heading" -%}Links
+{%- when "faq_kicker" -%}Before the day
+{%- when "faq_heading" -%}Good to know
+{%- when "closing_kicker" -%}Together with our families
+{%- when "closing_1" -%}We would love
+{%- when "closing_2" -%}you there
+{%- when "closing_text" -%}Like a pearl, love grows layer by layer, over time. Now our story has brought us here, and we would love to celebrate it with the people dearest to us.
+{%- when "reply_kicker" -%}Your reply
+{%- when "reply_heading" -%}Will you join us?
+{%- when "reply_button" -%}Reply now
+{%- when "form_heading" -%}Kindly reply
+{%- when "attend_question" -%}Will you attend?
+{%- when "attend_yes" -%}Joyfully accepts
+{%- when "attend_no" -%}Regretfully declines
+{%- when "guests_label" -%}Number of guests, including you
+{%- when "note_label" -%}{% if content.people.secondary %}A note for the couple (optional){% else %}A note for {{ content.people.primary }} (optional){% endif %}
+{%- when "send" -%}Send reply
+{%- endcase -%}
