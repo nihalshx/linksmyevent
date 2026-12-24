@@ -1,0 +1,37 @@
+<!doctype html>
+<html {{ page.html_attrs | raw }} style="--pb-velvet:url({{ 'assets/velvet.webp' | asset_url }});--pb-plate:url({{ 'assets/plate.webp' | asset_url }})">
+  <head>
+    {{ page.head | raw }}
+    {%- unless runtime.preview %}
+    <link rel="preload" as="image" href="{{ 'assets/plate.webp' | asset_url }}" fetchpriority="high">
+    <link rel="preload" as="image" href="{{ 'assets/heart.webp' | asset_url }}" fetchpriority="high">
+    {%- endunless %}
+    <noscript><style>.pb-booth{display:none!important}.page{visibility:visible!important}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    <div class="pb-velvet" aria-hidden="true"></div>
+    {%- unless runtime.preview -%}
+    {%- assign people = content.people -%}
+    {%- assign name_len = people.primary.size | plus: people.secondary.size -%}
+    {%- comment -%} The opening (the owner's kit, Photo Booth): press the heart, the plate flashes blush and steps back, the photo strip prints, then Open invitation. {%- endcomment -%}
+    <div class="pb-booth" id="pb-booth" data-part="envelope">
+      <div class="pb-stage" data-pb="stage">
+        <div class="pb-top" data-pb="top">
+          <p class="pb-kick" data-part="above-names">{% render 'sections/_words', key: 'intro', content: content %}</p>
+          <p class="pb-names{% if name_len > 20 %} is-long{% endif %}{% if name_len > 36 %} is-longer{% endif %}" data-part="names"><span>{{ people.primary }}</span>{% if people.secondary %}<span class="pb-amp">&amp;</span><span>{{ people.secondary }}</span>{% endif %}</p>
+        </div>
+        <div class="pb-pw">
+          <img src="{{ 'assets/plate.webp' | asset_url }}" alt="" width="697" height="1100" fetchpriority="high">
+          <div class="pb-tint" data-pb="tint"></div>
+          <div class="pb-slotclip"><div class="pb-strip" data-pb="strip">{% include 'sections/_strip' %}</div></div>
+          <button class="pb-press" type="button" data-pb="press" aria-label="Press the photo booth button"></button>
+          <button class="pb-heartbtn" type="button" data-pb="heart" aria-label="Press the button to open"><img src="{{ 'assets/heart.webp' | asset_url }}" alt="" width="700" height="658" fetchpriority="high"><span>Press the<br>Button</span></button>
+        </div>
+        <button class="pb-open" type="button" data-pb="open">Open invitation</button>
+      </div>
+    </div>
+    {%- endunless -%}
+    <main class="page" data-pb-assets="{{ 'assets/' | asset_url }}">{{ page.sections | raw }}</main>
+    {{ page.scripts | raw }}
+  </body>
+</html>

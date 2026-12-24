@@ -1,0 +1,8 @@
+{%- assign people = content.people -%}
+<footer class="pb-sec pb-end" id="footer" data-part="closing">
+  <p class="pb-names2 pb-rv"><span>{{ people.primary }}</span>{% if people.secondary %} &amp; <span>{{ people.secondary }}</span>{% endif %}</p>
+  <button class="pb-back pb-rv" type="button" data-pb="back" hidden>Go back</button>
+  <p class="pb-legal">
+    {% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a>
+  </p>
+</footer>

@@ -1,0 +1,10 @@
+{%- comment -%} The photo-booth strip: the couple's first four photos in black and white, then the date. A frame without a photo stays dark, as in the kit. {%- endcomment -%}
+{%- assign shown = content.album.photos | slice: 0, 4 -%}
+{%- assign missing = 4 | minus: shown.size -%}
+<div class="pb-paper">
+  {%- for photo in shown -%}
+    <div class="pb-ph"><img src="{{ photo | img: 400 }}" alt="{{ photo.alt }}" width="{{ photo.w }}" height="{{ photo.h }}" decoding="async"></div>
+  {%- endfor -%}
+  {%- if missing > 0 -%}{%- for i in (1..missing) -%}<div class="pb-ph"></div>{%- endfor -%}{%- endif -%}
+  <p class="pb-dt">{% render 'sections/_date', day: content.mainDate, content: content %}</p>
+</div>

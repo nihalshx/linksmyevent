@@ -1,0 +1,10 @@
+<section class="pb-sec" id="faq">
+  <div class="pb-block">
+    <h2 class="pb-lab pb-rv">Good to know</h2>
+    <div class="pb-qa">
+      {% for item in content.faq %}
+        <details class="pb-rv"><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+      {% endfor %}
+    </div>
+  </div>
+</section>

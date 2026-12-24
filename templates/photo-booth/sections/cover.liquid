@@ -1,0 +1,24 @@
+{%- assign people = content.people -%}
+{%- assign has_count = false -%}
+{%- for s in sections -%}{%- if s.type == "countdown" %}{% assign has_count = true %}{% endif -%}{%- endfor -%}
+{%- assign places = content.city | split: "," -%}
+<header class="pb-collage" id="cover" data-part="cover">
+  <h1 class="sr-only">{{ people.primary }}{% if people.secondary %} &amp; {{ people.secondary }}{% endif %}</h1>
+  <div class="pb-c-plate pb-pc"><img src="{{ 'assets/plate.webp' | asset_url }}" alt="" width="697" height="1100"></div>
+  <div class="pb-c-calla pb-pc"><img src="{{ 'assets/calla.webp' | asset_url }}" alt="" width="476" height="700"></div>
+  <div class="pb-c-mimosa pb-pc"><img src="{{ 'assets/mimosa.webp' | asset_url }}" alt="" width="333" height="760"></div>
+  <div class="pb-c-strip pb-pc">{% include 'sections/_strip' %}</div>
+  <div class="pb-c-carn pb-pc"><img src="{{ 'assets/carnation.webp' | asset_url }}" alt="" width="582" height="900"><p class="pb-sod">Save the<br>Date</p></div>
+  <div class="pb-c-s1 pb-pc"><img src="{{ 'assets/scrap1.webp' | asset_url }}" alt="" width="700" height="344"></div>
+  <div class="pb-c-s3 pb-pc"><img src="{{ 'assets/scrap3.webp' | asset_url }}" alt="" width="302" height="227"></div>
+  <div class="pb-c-s2 pb-pc"><img src="{{ 'assets/scrap2.webp' | asset_url }}" alt="" width="700" height="263"></div>
+  <div class="pb-c-heart pb-pc"><img src="{{ 'assets/heart.webp' | asset_url }}" alt="" width="700" height="658"><p data-part="date"><span class="sr-only">{{ content.mainDate | date_local }}</span><span aria-hidden="true">{% render 'sections/_date', day: content.mainDate, content: content %}</span>{% for place in places limit: 2 %}<span>{{ place | strip }}</span>{% endfor %}</p></div>
+  <div class="pb-c-disc pb-pc" data-pb="disc">
+    <img src="{{ 'assets/disc.webp' | asset_url }}" alt="" width="420" height="410">
+    <div class="pb-face"><span class="pb-ini" aria-hidden="true">{{ people.primary | slice: 0 | upcase }}</span><span class="pb-tri"></span></div>
+    <svg class="pb-arc" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="pb-arcp" d="M 68.5 18 A 37 37 0 0 1 62.7 84.8"/></defs><text><textPath href="#pb-arcp">TAP TO PLAY</textPath></text></svg>
+    <button type="button" data-pb="disc-btn" aria-label="Play our song" hidden></button>
+  </div>
+</header>
+{%- comment -%} "Formal invitation to follow" comes after the countdown; it is drawn here when the countdown is off. {%- endcomment -%}
+{% unless has_count %}{% include 'sections/_formal' %}{% endunless %}

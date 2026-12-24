@@ -1,0 +1,69 @@
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+{%- assign asking = content.functions | where: "rsvpEnabled", true -%}
+<section class="pb-sec" id="rsvp" data-part="reply">
+  <div class="pb-block pb-rsvp pb-rv">
+    <h2 class="pb-lab">Kindly reply</h2>
+    <p class="pb-r-sub">Let us know if you can join us{% if content.rsvp.deadline %} by {{ content.rsvp.deadline | date_local: "day" }}{% endif %}</p>
+    <button class="pb-env" type="button" data-pb="env" aria-haspopup="dialog" aria-controls="pb-sheet" aria-label="Open the RSVP card">
+      <span class="pb-env-shadow"></span>
+      <img class="pb-e-back" src="{{ 'assets/rsvp-back.webp' | asset_url }}" alt="" width="640" height="640" loading="lazy">
+      <span class="pb-e-clip"><img class="pb-e-card" data-pb="ecard" src="{{ 'assets/rsvp-card.webp' | asset_url }}" alt="" width="640" height="814" loading="lazy"></span>
+      <img class="pb-e-front" src="{{ 'assets/rsvp-front.webp' | asset_url }}" alt="" width="640" height="640" loading="lazy">
+    </button>
+    <button class="pb-r-btn pb-needs-js" type="button" data-pb="reply" aria-haspopup="dialog" aria-controls="pb-sheet">RSVP now</button>
+    <p class="pb-r-done" data-pb="done" aria-live="polite"></p>
+  </div>
+</section>
+{%- comment -%} The reply form: a cream sheet over the page when the envelope is tapped; simply on the page without JavaScript. {%- endcomment -%}
+<div class="pb-sheet" id="pb-sheet" data-pb="sheet" aria-labelledby="pb-sheet-h">
+  <div class="pb-card" data-pb="card">
+    <h2 id="pb-sheet-h">RSVP</h2>
+    <form data-rsvp action="{{ runtime.rsvpUrl }}" method="post" novalidate>
+      <label for="pb-name">Your name</label>
+      <input id="pb-name" name="name" type="text" required maxlength="80" autocomplete="name">
+      <label for="pb-phone">Phone (optional)</label>
+      <input id="pb-phone" name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel">
+      {% if asking.size > 0 %}
+        {% for fn in asking %}
+          <fieldset>
+            <legend>{% if asking.size > 1 %}{{ fn.name }}{% else %}Will you attend?{% endif %}</legend>
+            <div class="pb-choice">
+              <label><input type="radio" name="fn-{{ fn.id }}" value="coming" data-fn="{{ fn.id }}">Joyfully accepts</label>
+              <label><input type="radio" name="fn-{{ fn.id }}" value="no" data-fn="{{ fn.id }}">Regretfully declines</label>
+            </div>
+          </fieldset>
+        {% endfor %}
+      {% else %}
+        <fieldset>
+          <legend>Will you attend?</legend>
+          <div class="pb-choice">
+            <label><input type="radio" name="attending" value="yes" checked>Joyfully accepts</label>
+            <label><input type="radio" name="attending" value="no">Regretfully declines</label>
+          </div>
+        </fieldset>
+      {% endif %}
+      {% if content.rsvp.askGuestCount %}
+        <div data-when-coming>
+          <label for="pb-guests">Number of guests, including you</label>
+          <select id="pb-guests" name="guestCount">{% for n in (1..content.rsvp.maxGuestsPerReply) %}<option>{{ n }}</option>{% endfor %}</select>
+        </div>
+      {% endif %}
+      {% if content.rsvp.askFood and content.rsvp.foodOptions.size > 0 %}
+        <div data-when-coming>
+          <label for="pb-food">Food</label>
+          <select id="pb-food" name="food">{% for f in content.rsvp.foodOptions %}<option>{{ f }}</option>{% endfor %}</select>
+        </div>
+      {% endif %}
+      {% if content.rsvp.askMessage %}
+        <label for="pb-note">{% if content.people.secondary %}A note for the couple (optional){% else %}A note for {{ content.people.primary }} (optional){% endif %}</label>
+        <textarea id="pb-note" name="message" maxlength="500"></textarea>
+      {% endif %}
+      <div class="pb-turnstile" data-turnstile></div>
+      <p class="pb-err" data-rsvp-status role="status" aria-live="polite"></p>
+      <div class="pb-row"><button type="button" class="pb-cancel pb-needs-js" data-pb="close">Close</button><button type="submit" class="pb-send">Send reply</button></div>
+      <p class="pb-consent">Your reply is shared only with {{ who }}. <a href="https://linksmyevent.com/privacy">Privacy</a></p>
+    </form>
+    <p class="pb-thanks" data-pb="thanks"></p>
+  </div>
+</div>

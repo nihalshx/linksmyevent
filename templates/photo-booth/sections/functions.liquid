@@ -1,0 +1,13 @@
+<section class="pb-sec" id="functions" data-part="venue">
+  {% for fn in content.functions %}
+    <div class="pb-venue pb-rv" id="{{ fn.id }}">
+      <p class="pb-lab">{% if content.functions.size > 1 %}{{ fn.name }}{% else %}The celebration{% endif %}</p>
+      <p class="pb-v-name">{{ fn.venueName }}</p>
+      {% if fn.address %}<p class="pb-v-addr">{{ fn.address }}</p>{% endif %}
+      <p class="pb-v-time">{{ fn.startsAt | date_local }} · {{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% endif %}</p>
+      {% if fn.dressCode %}<p class="pb-v-addr pb-v-more">Dress code: {{ fn.dressCode }}</p>{% endif %}
+      {% if fn.notes %}<p class="pb-v-addr pb-v-more">{{ fn.notes }}</p>{% endif %}
+      <a class="pb-map" href="{{ fn | maps_directions }}" target="_blank" rel="noopener">View on map<span class="sr-only">: {{ fn.venueName }}</span></a>
+    </div>
+  {% endfor %}
+</section>

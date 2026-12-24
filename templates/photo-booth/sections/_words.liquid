@@ -1,0 +1,4 @@
+{%- case key -%}
+{%- when "intro" -%}{% if content.occasion == "wedding" %}We are getting married!{% elsif content.occasion == "engagement" %}We are getting engaged!{% elsif content.occasion == "anniversary" %}We are celebrating our anniversary!{% else %}We are celebrating!{% endif %}
+{%- when "formal" -%}Formal invitation to follow
+{%- endcase -%}

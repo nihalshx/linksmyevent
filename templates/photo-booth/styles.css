@@ -1,0 +1,1060 @@
+/* Photo Booth: crimson velvet, an antique gold photo-booth plate and a red heart that says "Press the Button".
+   Press it: the plate flashes blush and steps back, the names arrive and the couple's photo strip prints out of
+   the slot. "Open invitation" lets rose petals fall and shows the page: a collage, a countdown, the venue and a
+   reply card in a lace envelope. Built from the owner's kit page ("Wedding templates", Photo Booth).
+   One 460 px column. The opening uses real container units (cqw/cqh of the stage); on the page --u is one
+   hundredth of the column's width (the kit's cqw).
+   No keyframe rules: every motion is a Web Animations call in script.js, or a transition on a class.
+   Without JavaScript everything simply shows. Asset URLs for the backdrop and the mask arrive on <html>. */
+
+/* ---------- base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  --u: min(1vw, 4.6px);
+  --pb-serif: var(--font-body, 'Cormorant Garamond', Georgia, serif);
+  --pb-script: var(--font-display, 'Pinyon Script', 'Snell Roundhand', cursive);
+  background: var(--shadow);
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  overflow-x: clip;
+}
+body {
+  margin: 0;
+  background: var(--shadow);
+  color: var(--ink);
+  font-family: var(--pb-serif);
+}
+html.pb-locked,
+html.pb-locked body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html.pb-locked body {
+  height: 100svh;
+}
+img {
+  display: block;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+a {
+  color: inherit;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+  font-weight: 400;
+}
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--goldhi);
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+html:not(.pb-js) .pb-needs-js {
+  display: none;
+}
+
+/* ---------- the velvet backdrop and the column ---------- */
+.pb-velvet {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(100vw, 460px);
+  transform: translateX(-50%);
+  z-index: 0;
+  background: var(--bg) var(--pb-velvet) center / cover no-repeat;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.5);
+}
+.pb-velvet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 80% at 50% 40%, transparent 40%, rgba(40, 0, 6, 0.45));
+}
+.page {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  overflow-x: clip;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- the opening: the photo booth ---------- */
+.pb-booth {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  overflow: hidden;
+}
+.pb-booth.is-gone {
+  display: none;
+}
+/* The page waits unseen behind the booth until the guest opens the invitation. */
+.pb-booth:not(.is-gone) ~ .page {
+  visibility: hidden;
+}
+.pb-stage {
+  position: relative;
+  width: min(100vw, 460px);
+  height: 100svh;
+  min-height: 560px;
+  margin: 0 auto;
+  container-type: size;
+  overflow: hidden;
+}
+.pb-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 5cqh;
+  text-align: center;
+  opacity: 0;
+}
+.pb-kick {
+  font-size: min(3.2cqw, 1.7cqh);
+  letter-spacing: 0.24em;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+.pb-names {
+  font-family: var(--pb-script);
+  font-size: min(11.5cqw, 6.2cqh);
+  /* The kit's names are a heading at the browser's own bold, which thickens the script. */
+  font-weight: 700;
+  line-height: 1.15;
+  margin-top: 0.6cqh;
+  padding: 0 3cqw;
+  color: var(--ink);
+  text-shadow: 0 2px 10px rgba(40, 0, 8, 0.35);
+  overflow-wrap: anywhere;
+}
+/* Long names step down so they stay above the plate. */
+.pb-names.is-long {
+  font-size: min(8cqw, 4.2cqh);
+}
+.pb-names.is-longer {
+  font-size: min(6cqw, 3.2cqh);
+}
+.pb-names .pb-amp {
+  font-size: 0.8em;
+  padding: 0 0.12em;
+}
+.pb-pw {
+  position: absolute;
+  left: 50%;
+  top: var(--t);
+  width: var(--w);
+  aspect-ratio: 697 / 1100;
+  transform: translateX(-50%);
+  --w: min(86cqw, 50cqh);
+  --t: calc(50cqh - var(--w) * 1.578 / 2);
+  transition:
+    width 1.3s cubic-bezier(0.6, 0, 0.2, 1),
+    top 1.3s cubic-bezier(0.6, 0, 0.2, 1);
+}
+.pb-stage.is-booth .pb-pw {
+  --w: min(64cqw, 33cqh);
+  --t: 18cqh;
+}
+.pb-pw > img {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 1.4cqh 2cqh rgba(30, 0, 5, 0.55));
+}
+.pb-tint {
+  position: absolute;
+  inset: 0;
+  background: var(--blush);
+  mix-blend-mode: color;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask: var(--pb-plate) center / 100% 100% no-repeat;
+  mask: var(--pb-plate) center / 100% 100% no-repeat;
+}
+.pb-slotclip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 20.8%;
+  bottom: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pb-strip {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 36%;
+  margin-left: -18%;
+  transform: translateY(-100%);
+}
+/* The date line is sized once from the large plate, as the kit does (8.5% of the strip's width). */
+.pb-strip .pb-dt {
+  font-size: max(6px, calc(min(86cqw, 50cqh) * 0.0306));
+}
+.pb-paper {
+  background: #fbf8f2;
+  padding: 6% 7% 0;
+  box-shadow: 0 0.6cqh 1.2cqh rgba(40, 10, 0, 0.35);
+}
+.pb-paper .pb-ph {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  background: #222;
+  margin-bottom: 6%;
+  overflow: hidden;
+  filter: grayscale(1) contrast(1.05);
+}
+.pb-paper .pb-ph img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pb-paper .pb-dt {
+  font-family: var(--pb-serif);
+  color: #5a4a3e;
+  text-align: center;
+  letter-spacing: 0.14em;
+  padding: 2% 0 8%;
+}
+.pb-heartbtn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 86%;
+  transform: translate(-50%, -50%) rotate(-9deg);
+  aspect-ratio: 700 / 658;
+  display: grid;
+  place-items: center;
+}
+.pb-heartbtn img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0.8cqh 1.4cqh rgba(40, 0, 6, 0.5));
+}
+.pb-heartbtn span {
+  position: relative;
+  font-family: var(--pb-script);
+  color: var(--ink);
+  font-size: min(10cqw, 5.8cqh);
+  line-height: 0.95;
+  text-align: center;
+  margin-top: -6%;
+  text-shadow: 0 1px 3px rgba(60, 0, 10, 0.4);
+}
+.pb-press {
+  position: absolute;
+  left: 50%;
+  top: 79%;
+  width: 15%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+.pb-open {
+  position: absolute;
+  left: 50%;
+  top: calc(18cqh + min(64cqw, 33cqh) * 1.578 + 2.5cqh);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: min(4.4cqw, 2.4cqh);
+  letter-spacing: 0.22em;
+  font-weight: 500;
+  padding: 1.2cqh 5cqw;
+  opacity: 0;
+  pointer-events: none;
+  text-transform: uppercase;
+}
+.pb-open.on {
+  pointer-events: auto;
+}
+.pb-open::after {
+  content: '';
+  position: absolute;
+  left: 5cqw;
+  right: 5cqw;
+  bottom: 0.5cqh;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+  transform-origin: left;
+  transform: scaleX(var(--pb-line, 0));
+  transition: transform 0.9s ease;
+}
+.pb-open.on::after {
+  --pb-line: 1;
+}
+/* "Go back": crimson covers the screen for a moment. */
+.pb-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 9550;
+  pointer-events: none;
+  opacity: 0;
+}
+.pb-flash .pb-red {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+}
+.pb-petals {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(100vw, 460px);
+  transform: translateX(-50%);
+  z-index: 9600;
+  pointer-events: none;
+  overflow: hidden;
+}
+.pb-petals img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  filter: drop-shadow(0 6px 8px rgba(40, 0, 6, 0.45)) brightness(1.08);
+  will-change: transform;
+}
+
+/* ---------- the invitation page: the collage ---------- */
+.pb-collage {
+  position: relative;
+  height: calc(128 * var(--u));
+  margin-top: calc(3 * var(--u));
+}
+.pb-collage > .pb-pc {
+  position: absolute;
+}
+.pb-collage img {
+  width: 100%;
+  height: auto;
+}
+.pb-c-plate {
+  left: calc(19 * var(--u));
+  top: calc(20 * var(--u));
+  width: calc(62 * var(--u));
+}
+.pb-c-calla {
+  left: calc(55 * var(--u));
+  top: calc(3 * var(--u));
+  width: calc(20 * var(--u));
+  transform: rotate(16deg);
+}
+.pb-c-mimosa {
+  left: calc(76 * var(--u));
+  top: calc(20 * var(--u));
+  width: calc(20 * var(--u));
+  transform: rotate(6deg);
+}
+.pb-c-strip {
+  left: calc(55 * var(--u));
+  top: calc(16 * var(--u));
+  width: calc(23 * var(--u));
+  transform: rotate(4deg);
+}
+.pb-c-strip .pb-paper {
+  box-shadow: 0 0.6svh 1.2svh rgba(40, 10, 0, 0.35);
+}
+.pb-c-strip .pb-paper .pb-dt {
+  font-size: calc(2 * var(--u));
+}
+.pb-c-carn {
+  left: calc(6 * var(--u));
+  top: calc(9 * var(--u));
+  width: calc(50 * var(--u));
+  transform: rotate(-7deg);
+}
+.pb-c-carn .pb-sod {
+  position: absolute;
+  left: 9%;
+  top: 14%;
+  width: 80%;
+  text-align: center;
+  font-family: var(--pb-script);
+  color: var(--paper-script);
+  font-size: calc(11 * var(--u));
+  line-height: 0.95;
+  transform: rotate(-22deg);
+}
+.pb-c-s1 {
+  left: calc(3 * var(--u));
+  top: calc(66 * var(--u));
+  width: calc(34 * var(--u));
+  transform: rotate(-12deg);
+}
+.pb-c-s2 {
+  left: calc(58 * var(--u));
+  top: calc(99 * var(--u));
+  width: calc(30 * var(--u));
+  transform: rotate(8deg);
+}
+.pb-c-s3 {
+  left: calc(27 * var(--u));
+  top: calc(58 * var(--u));
+  width: calc(12 * var(--u));
+  transform: rotate(-20deg);
+}
+.pb-c-heart {
+  left: calc(13 * var(--u));
+  top: calc(77 * var(--u));
+  width: calc(44 * var(--u));
+  transform: rotate(-5deg);
+  display: grid;
+  place-items: center;
+}
+.pb-c-heart p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-weight: 600;
+  font-size: calc(3.3 * var(--u));
+  letter-spacing: 0.14em;
+  line-height: 1.35;
+  color: var(--ink);
+  padding-bottom: 7%;
+  text-transform: uppercase;
+}
+.pb-c-disc {
+  left: calc(60 * var(--u));
+  top: calc(83 * var(--u));
+  width: calc(25 * var(--u));
+}
+.pb-c-disc .pb-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.pb-c-disc .pb-ini {
+  font-family: var(--pb-script);
+  color: var(--paper-script);
+  font-size: calc(12 * var(--u));
+  line-height: 1;
+  margin: calc(-3 * var(--u)) 0 0 calc(-1 * var(--u));
+}
+.pb-c-disc .pb-tri {
+  position: absolute;
+  left: 54%;
+  top: 60%;
+  width: calc(5.4 * var(--u));
+  height: calc(5.4 * var(--u));
+  border-radius: 50%;
+  background: rgba(90, 7, 18, 0.85);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+}
+.pb-c-disc .pb-tri::before {
+  content: '';
+  margin-left: calc(0.5 * var(--u));
+  border-left: calc(1.8 * var(--u)) solid var(--blush);
+  border-top: calc(1.15 * var(--u)) solid transparent;
+  border-bottom: calc(1.15 * var(--u)) solid transparent;
+}
+.pb-c-disc.playing .pb-tri::before {
+  margin: 0;
+  border: 0;
+  width: calc(2 * var(--u));
+  height: calc(2.4 * var(--u));
+  border-left: calc(0.7 * var(--u)) solid var(--blush);
+  border-right: calc(0.7 * var(--u)) solid var(--blush);
+}
+.pb-c-disc .pb-arc {
+  position: absolute;
+  left: -30%;
+  top: -30%;
+  width: 160%;
+  height: 160%;
+  pointer-events: none;
+  overflow: visible;
+}
+.pb-c-disc .pb-arc text {
+  font-family: var(--pb-serif);
+  font-size: 7px;
+  letter-spacing: 0.16em;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.pb-c-disc button {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+/* The play button belongs to the couple's song: without one the disc is only a picture. */
+.pb-c-disc:not(.has-song) .pb-tri,
+.pb-c-disc:not(.has-song) .pb-arc {
+  display: none;
+}
+/* The disc is the song's button, so the page's own floating one is not drawn. */
+html.pb-own-song .lme-song {
+  display: none !important;
+}
+html.pb-own-song body {
+  padding-bottom: 0 !important;
+}
+/* The collage pieces and the lines of the page wait unseen until they land (script.js); only when things may move. */
+html.pb-move .pb-pc,
+html.pb-move .pb-rv {
+  opacity: 0;
+}
+
+/* ---------- the lines of the page ---------- */
+.pb-sec {
+  text-align: center;
+  padding: 0 calc(8 * var(--u));
+}
+.pb-cd-h {
+  font-size: calc(4.6 * var(--u));
+  letter-spacing: 0.14em;
+  font-weight: 500;
+  text-transform: uppercase;
+  margin-top: calc(4 * var(--u));
+}
+.pb-cd {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: calc(1.2 * var(--u));
+  margin-top: calc(3.5 * var(--u));
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.pb-cd div {
+  min-width: calc(13 * var(--u));
+}
+.pb-cd b {
+  display: block;
+  font-weight: 500;
+  font-size: calc(9 * var(--u));
+  line-height: 1;
+}
+.pb-cd small {
+  display: block;
+  font-size: calc(2.4 * var(--u));
+  letter-spacing: 0.16em;
+  margin-top: calc(1.4 * var(--u));
+  font-weight: 600;
+}
+.pb-cd i {
+  font-style: normal;
+  font-size: calc(8 * var(--u));
+  line-height: 1;
+  opacity: 0.9;
+}
+.pb-formal {
+  font-family: var(--pb-script);
+  font-size: calc(8.4 * var(--u));
+  margin-top: calc(10 * var(--u));
+  line-height: 1.1;
+}
+.pb-formal.is-kit {
+  white-space: nowrap;
+}
+.pb-venue {
+  margin-top: calc(11 * var(--u));
+  padding-top: calc(8 * var(--u));
+  position: relative;
+}
+.pb-venue::before,
+.pb-block::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(22 * var(--u));
+  height: 1px;
+  margin-left: calc(-11 * var(--u));
+  background: linear-gradient(90deg, transparent, rgba(238, 217, 176, 0.8), transparent);
+}
+.pb-venue::after {
+  content: '';
+  position: absolute;
+  top: calc(-1.1 * var(--u));
+  left: 50%;
+  width: calc(2.2 * var(--u));
+  height: calc(2.2 * var(--u));
+  margin-left: calc(-1.1 * var(--u));
+  background: var(--goldhi);
+  transform: rotate(45deg);
+  opacity: 0.85;
+}
+.pb-lab {
+  font-size: calc(3.4 * var(--u));
+  letter-spacing: 0.24em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--goldhi);
+}
+.pb-v-name {
+  font-family: var(--pb-script);
+  font-size: calc(10 * var(--u));
+  line-height: 1.15;
+  margin-top: calc(2.4 * var(--u));
+}
+.pb-v-addr {
+  font-style: italic;
+  font-size: calc(4.4 * var(--u));
+  line-height: 1.4;
+  margin-top: calc(2 * var(--u));
+}
+.pb-v-time {
+  font-size: calc(3.8 * var(--u));
+  letter-spacing: 0.16em;
+  font-weight: 500;
+  margin-top: calc(3 * var(--u));
+  text-transform: uppercase;
+}
+.pb-v-more {
+  margin-top: calc(3 * var(--u));
+}
+.pb-map {
+  position: relative;
+  display: inline-block;
+  margin-top: calc(5 * var(--u));
+  font-size: calc(3.3 * var(--u));
+  letter-spacing: 0.2em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  padding: calc(2.6 * var(--u)) calc(6 * var(--u));
+  border: 1px solid rgba(238, 217, 176, 0.6);
+  background: rgba(90, 7, 18, 0.35);
+}
+/* An unseen area makes the kit's small buttons tall enough for a finger. */
+.pb-map::after,
+.pb-r-btn::after,
+.pb-back::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+}
+
+/* ---------- RSVP: the card in its lace envelope ---------- */
+.pb-block {
+  margin-top: calc(12 * var(--u));
+  padding-top: calc(8 * var(--u));
+  position: relative;
+}
+.pb-env {
+  position: relative;
+  width: calc(66 * var(--u));
+  aspect-ratio: 1;
+  margin: calc(9 * var(--u)) auto 0;
+  display: block;
+  padding: 0;
+}
+.pb-env img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: auto;
+}
+.pb-env .pb-e-back {
+  z-index: 1;
+}
+.pb-env .pb-e-clip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -60%;
+  bottom: 3.6%;
+  overflow: hidden;
+  z-index: 2;
+  pointer-events: none;
+}
+.pb-env .pb-e-clip .pb-e-card {
+  top: 38.4615%;
+  will-change: transform;
+}
+.pb-env .pb-e-front {
+  z-index: 3;
+  filter: drop-shadow(0 calc(1.6 * var(--u)) calc(2.4 * var(--u)) rgba(30, 0, 5, 0.45));
+}
+.pb-env-shadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -3%;
+  height: 8%;
+  background: radial-gradient(closest-side, rgba(20, 0, 4, 0.55), transparent);
+  z-index: 0;
+}
+html:not(.pb-js) .pb-env {
+  cursor: default;
+}
+.pb-r-sub {
+  font-style: italic;
+  font-size: calc(4.4 * var(--u));
+  margin-top: calc(2 * var(--u));
+}
+.pb-r-btn {
+  position: relative;
+  display: inline-block;
+  margin-top: calc(5 * var(--u));
+  border: 1px solid rgba(246, 235, 221, 0.8);
+  padding: calc(3 * var(--u)) calc(9 * var(--u));
+  font-size: calc(3.6 * var(--u));
+  letter-spacing: 0.2em;
+  font-weight: 600;
+  text-transform: uppercase;
+  background: rgba(163, 18, 42, 0.35);
+}
+.pb-r-done {
+  margin-top: calc(3 * var(--u));
+  font-size: calc(4.2 * var(--u));
+  font-style: italic;
+  color: var(--goldhi);
+  min-height: 1em;
+}
+
+/* ---------- the reply form: the kit's cream sheet ---------- */
+.pb-sheet {
+  position: relative;
+  z-index: 1;
+  padding: calc(8 * var(--u)) 0 0;
+}
+html.pb-js .pb-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 9200;
+  display: none;
+  padding: 9vh 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: rgba(40, 0, 6, 0.6);
+  backdrop-filter: blur(3px);
+}
+html.pb-js .pb-sheet.on {
+  display: block;
+}
+.pb-card {
+  position: relative;
+  width: min(88vw, 400px);
+  max-width: 100%;
+  margin: 0 auto;
+  background: var(--card);
+  color: var(--card-ink);
+  padding: 22px 22px 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.pb-card:focus {
+  outline: none;
+}
+.pb-card h2 {
+  font-family: var(--pb-script);
+  font-weight: 400;
+  font-size: 34px;
+  color: var(--heart);
+}
+.pb-card label,
+.pb-card legend {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-top: 12px;
+  font-weight: 600;
+}
+.pb-card fieldset {
+  margin-top: 12px;
+}
+.pb-card legend {
+  margin-top: 0;
+}
+.pb-card input,
+.pb-card textarea,
+.pb-card select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  border: 1px solid #c9b48f;
+  background: #fffaf2;
+  padding: 9px 10px;
+  font: 17px var(--pb-serif);
+  color: #3a1218;
+  border-radius: 0;
+}
+.pb-card input:focus-visible,
+.pb-card textarea:focus-visible,
+.pb-card select:focus-visible,
+.pb-card button:focus-visible,
+.pb-card a:focus-visible {
+  outline: 2px solid var(--heart);
+  outline-offset: 1px;
+}
+.pb-card select {
+  min-height: 44px;
+}
+.pb-card textarea {
+  height: 76px;
+  resize: none;
+}
+.pb-card .pb-choice {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.pb-card .pb-choice label {
+  position: relative;
+  flex: 1;
+  width: auto;
+  margin: 0;
+  border: 1px solid #c9b48f;
+  padding: 10px 6px;
+  text-align: center;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  font-size: 16px;
+  font-weight: 500;
+  background: #fffaf2;
+  cursor: pointer;
+}
+.pb-card .pb-choice input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+}
+.pb-card .pb-choice label:has(input:checked) {
+  background: var(--heart);
+  color: var(--ink);
+  border-color: var(--heart);
+}
+.pb-card .pb-choice label:has(input:focus-visible) {
+  outline: 2px solid var(--heart);
+  outline-offset: 2px;
+}
+.pb-card .pb-err {
+  color: var(--heart);
+  font-size: 14px;
+  margin-top: 8px;
+  min-height: 1em;
+  font-style: italic;
+}
+.pb-card .pb-turnstile:not(:empty) {
+  margin-top: 12px;
+}
+.pb-card .pb-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.pb-card .pb-row button {
+  flex: 1;
+  min-height: 44px;
+  padding: 11px;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.pb-card .pb-send {
+  background: var(--heart);
+  color: var(--ink);
+}
+.pb-card .pb-send:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.pb-card .pb-cancel {
+  border: 1px solid #c9b48f;
+}
+.pb-card .pb-consent {
+  margin-top: 12px;
+  font-size: 14px;
+  font-style: italic;
+}
+.pb-card .pb-thanks {
+  display: none;
+  font-size: 19px;
+  font-style: italic;
+  padding: 18px 0 6px;
+}
+.pb-card.done form {
+  display: none;
+}
+.pb-card.done .pb-thanks {
+  display: block;
+}
+
+/* ---------- the end of the page ---------- */
+.pb-names2 {
+  font-family: var(--pb-script);
+  font-size: calc(13 * var(--u));
+  margin-top: calc(12 * var(--u));
+  line-height: 1.1;
+}
+.pb-back {
+  position: relative;
+  margin-top: calc(12 * var(--u));
+  font-size: calc(3.4 * var(--u));
+  letter-spacing: 0.24em;
+  font-weight: 600;
+  padding: calc(3 * var(--u)) calc(6 * var(--u));
+  text-transform: uppercase;
+}
+.pb-end {
+  padding-bottom: 30vh;
+}
+.pb-legal {
+  margin-top: calc(8 * var(--u));
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+.pb-legal a {
+  display: inline-block;
+  padding: 14px 4px;
+  text-decoration: none;
+  border-bottom: 0;
+}
+
+/* ---------- what the kit page has no place for, in its plainest type: story, watch live, links, good to know ---------- */
+.pb-block .pb-v-addr {
+  margin-top: calc(3 * var(--u));
+}
+.pb-link-list {
+  list-style: none;
+}
+.pb-qa {
+  margin-top: calc(2 * var(--u));
+  text-align: left;
+}
+.pb-qa details {
+  border-bottom: 1px solid rgba(238, 217, 176, 0.3);
+}
+.pb-qa summary {
+  padding: calc(3.4 * var(--u)) 0;
+  font-size: calc(4.4 * var(--u));
+  line-height: 1.3;
+  font-weight: 500;
+  cursor: pointer;
+}
+.pb-qa details p {
+  font-style: italic;
+  font-size: calc(4.4 * var(--u));
+  line-height: 1.4;
+  padding: 0 0 calc(3.4 * var(--u));
+}
+/* "Leave a wish" (drawn by Linksmyevent) */
+.page .lme-wishes {
+  max-width: none;
+  padding: calc(12 * var(--u)) calc(8 * var(--u)) 0;
+  font-size: 17px;
+}
+.page .lme-wishes h2 {
+  font-family: var(--pb-script);
+  font-weight: 400;
+  font-size: calc(10 * var(--u));
+  line-height: 1.15;
+}
+.page .lme-wishes-intro {
+  font-style: italic;
+}
+.page .lme-wish-form {
+  border-radius: 0;
+  background: var(--card);
+  color: var(--card-ink);
+  text-align: left;
+}
+.page .lme-wish-form input,
+.page .lme-wish-form textarea {
+  border: 1px solid #c9b48f;
+  border-radius: 0;
+  background: #fffaf2;
+  color: #3a1218;
+}
+.page .lme-wish-form button {
+  border-radius: 0;
+  background: var(--heart);
+  color: var(--ink);
+  font-family: var(--pb-serif);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 13px;
+}
+
+/* ---------- reduced motion: no opening, nothing moves ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .pb-booth {
+    display: none;
+  }
+  .pb-booth ~ .page {
+    visibility: visible !important;
+  }
+  .pb-pw,
+  .pb-open::after {
+    transition: none;
+  }
+}
+[data-reduced-motion='true'] .pb-booth {
+  display: none;
+}
+[data-reduced-motion='true'] .pb-booth ~ .page {
+  visibility: visible !important;
+}

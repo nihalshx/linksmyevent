@@ -1,0 +1,8 @@
+<section class="pb-sec" id="links">
+  <div class="pb-block pb-rv">
+    <h2 class="pb-lab">Links</h2>
+    <ul class="pb-link-list">
+      {%- for link in content.links -%}<li><a class="pb-map" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a></li>{%- endfor -%}
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,12 @@
+{%- assign days = content.mainDate | countdown -%}
+{%- if days < 0 %}{% assign days = 0 %}{% endif -%}
+<section class="pb-sec" id="countdown" aria-label="Countdown" data-part="countdown">
+  <p class="pb-cd-h pb-rv">The countdown has begun</p>
+  <div class="pb-cd pb-rv" data-countdown-clock="{{ content | countdown_target }}">
+    <div><b data-unit="days">{{ days }}</b><small>Days</small></div><i aria-hidden="true">:</i>
+    <div><b data-unit="hours">00</b><small>Hours</small></div><i aria-hidden="true">:</i>
+    <div><b data-unit="mins">00</b><small>Minutes</small></div><i aria-hidden="true">:</i>
+    <div><b data-unit="secs">00</b><small>Seconds</small></div>
+  </div>
+</section>
+{% include 'sections/_formal' %}

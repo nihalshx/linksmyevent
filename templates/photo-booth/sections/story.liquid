@@ -1,0 +1,7 @@
+{%- comment -%} The kit page has no story; the couple's words are set in the kit's plainest type. {%- endcomment -%}
+<section class="pb-sec" id="story">
+  <div class="pb-block pb-rv">
+    <h2 class="pb-lab">{% if content.story.heading %}{{ content.story.heading }}{% else %}Our story{% endif %}</h2>
+    <p class="pb-v-addr">{{ content.story.text | escape | newline_to_br | raw }}</p>
+  </div>
+</section>
