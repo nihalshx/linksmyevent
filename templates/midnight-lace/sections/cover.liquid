@@ -1,0 +1,32 @@
+{%- assign people = content.people -%}
+{%- comment -%} The longest word of the names: the capitals step down in size so it fits the column. {%- endcomment -%}
+{%- assign words = people.primary | append: " " | append: people.secondary | split: " " -%}
+{%- assign longest = 1 -%}
+{%- for w in words -%}{%- if w.size > longest %}{% assign longest = w.size %}{% endif -%}{%- endfor -%}
+{%- comment -%} "Sunday 14 February 2027" in four pieces; the time is the first function on that day. {%- endcomment -%}
+{%- assign day = content.mainDate | date_local | remove: "," | split: " " -%}
+{%- assign main_day = content.mainDate | date_local: "day" -%}
+{%- assign main_fn = nil -%}
+{%- for fn in content.functions -%}
+  {%- assign fn_day = fn.startsAt | date_local: "day" -%}
+  {%- if main_fn == nil and fn_day == main_day %}{% assign main_fn = fn %}{% endif -%}
+{%- endfor -%}
+{%- assign place = main_fn -%}{%- if place == nil %}{% assign place = content.functions.first %}{% endif -%}
+<header class="ml-card ml-cover" id="cover" data-part="cover">
+  <div class="ml-rv">
+    <div class="ml-lace">
+      {%- if content.cover.photo -%}
+        <img class="ml-ph" src="{{ content.cover.photo | img: 800 }}" srcset="{{ content.cover.photo | img_srcset }}" sizes="210px" alt="{{ content.cover.photo.alt }}" width="{{ content.cover.photo.w }}" height="{{ content.cover.photo.h }}" decoding="async">
+      {%- endif -%}
+      <img class="ml-fr" src="{{ 'assets/lace-frame.webp' | asset_url }}" alt="" width="760" height="750">
+    </div>
+    <h1 class="ml-bod ml-names{% if longest > 9 %} is-long{% endif %}{% if longest > 12 %} is-longer{% endif %}{% if longest > 17 %} is-longest{% endif %}" data-part="names">{{ people.primary }}{% if people.secondary %}<span class="ml-amp">&amp;</span>{{ people.secondary }}{% endif %}</h1>
+    <div class="ml-dateb ml-caps" data-part="date">
+      <span class="sr-only">{{ content.mainDate | date_local }}{% if main_fn %}, {{ main_fn.startsAt | time_local }}{% endif %}</span>
+      <span class="ml-m" aria-hidden="true">{{ day[2] }}</span>
+      <div class="ml-row" aria-hidden="true"><span class="ml-s">{{ day[0] }}</span><span class="ml-d">{{ day[1] }}</span><span class="ml-at">{% if main_fn %}At {% render 'sections/_time', at: main_fn.startsAt, style: 'at', content: content %}{% endif %}</span></div>
+      <span class="ml-y" aria-hidden="true">{{ day[3] }}</span>
+    </div>
+    {% if place or content.city %}<p class="ml-ven ml-caps" data-part="venue">{% if place %}{{ place.venueName }}{% if content.city %}<br>{% endif %}{% endif %}{{ content.city }}</p>{% endif %}
+  </div>
+</header>

@@ -1,0 +1,44 @@
+{%- assign many_days = content.functions | day_count -%}
+{%- assign dressed = content.functions | where: "dressCode" -%}
+{%- assign codes = dressed | map: "dressCode" | uniq -%}
+{%- assign venues = content.functions | map: "venueName" | uniq -%}
+{%- if content.functions.size > 0 -%}
+<section class="ml-card" id="functions" data-part="timeline" data-ml="timeline">
+  <div class="ml-framed ml-rv">
+    <h2 class="ml-bod">Timeline</h2>
+    <ol class="ml-tl" data-ml="tl">
+      {% for fn in content.functions %}
+        <li id="{{ fn.id }}"><span class="ml-t">{% if many_days > 1 %}{{ fn.startsAt | date_local: "short" | remove: "," }} · {% endif %}{% render 'sections/_time', at: fn.startsAt, style: 'clock', content: content %}</span><span class="ml-e">{{ fn.name }}</span></li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+<section class="ml-card" id="details" data-part="details" data-ml="details">
+  <div class="ml-framed ml-rv">
+    <h2 class="ml-bod">Details</h2>
+    {% if dressed.size > 0 %}
+      <div class="ml-blk"><span class="ml-lab ml-caps">Dress code</span>
+        <div class="ml-dots" data-ml="dots" aria-hidden="true"><i style="background:#6B1F2E"></i><i style="background:#1F5B3A"></i><i style="background:#141414"></i><i style="background:#7A7A7A"></i><i style="background:#F5F3EE"></i></div>
+        {% if codes.size == 1 %}
+          <p class="ml-addr ml-small ml-up">{{ codes.first }}</p>
+        {% else %}
+          {% for fn in dressed %}<p class="ml-addr ml-small">{{ fn.name }}: {{ fn.dressCode }}</p>{% endfor %}
+        {% endif %}
+      </div>
+    {% endif %}
+    {%- assign seen = "|" -%}
+    {% for fn in content.functions %}
+      {%- assign key = "|" | append: fn.venueName | append: "|" -%}
+      {%- unless seen contains key -%}
+        <div class="ml-blk"><span class="ml-lab ml-caps">{% if venues.size > 1 %}{% for other in content.functions %}{% if other.venueName == fn.venueName %}{% unless other.id == fn.id %} · {% endunless %}{{ other.name }}{% endif %}{% endfor %}{% else %}Location{% endif %}</span>
+          <p class="ml-addr">{{ fn.venueName }}{% if fn.address %}<br>{{ fn.address }}{% endif %}</p>
+          {%- assign notes = content.functions | where: "venueName", fn.venueName | map: "notes" | compact | uniq -%}
+          {% for note in notes %}<p class="ml-addr ml-small">{{ note }}</p>{% endfor %}
+          <a class="ml-lnk" href="{{ fn | maps_directions }}" target="_blank" rel="noopener">Open in Maps<span class="sr-only">: {{ fn.venueName }}</span></a>
+        </div>
+        {%- assign seen = seen | append: fn.venueName | append: "|" -%}
+      {%- endunless -%}
+    {% endfor %}
+  </div>
+</section>
+{%- endif -%}

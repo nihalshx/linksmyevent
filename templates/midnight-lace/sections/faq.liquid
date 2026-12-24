@@ -1,0 +1,8 @@
+<section class="ml-card" id="faq">
+  <div class="ml-framed ml-rv">
+    <h2 class="ml-bod">Good to know</h2>
+    {% for item in content.faq %}
+      <div class="ml-blk"><h3 class="ml-lab ml-caps">{{ item.q }}</h3><p class="ml-addr">{{ item.a | escape | newline_to_br | raw }}</p></div>
+    {% endfor %}
+  </div>
+</section>

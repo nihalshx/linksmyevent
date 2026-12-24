@@ -1,0 +1,12 @@
+{%- comment -%} A time of day as the kit writes it. "clock" is 16:00 (the timeline); "at" is 04:00 PM (the cover). Worked out from the event's own local time. {%- endcomment -%}
+{%- assign tparts = at | time_local | split: " " -%}
+{%- assign hm = tparts[0] | split: ":" -%}
+{%- assign hh = hm[0] | plus: 0 -%}
+{%- case style -%}
+{%- when "clock" -%}
+  {%- if tparts[1] == "pm" and hh < 12 %}{% assign hh = hh | plus: 12 %}{% endif -%}
+  {%- if tparts[1] == "am" and hh == 12 %}{% assign hh = 0 %}{% endif -%}
+  {%- if hh < 10 %}0{% endif %}{{ hh }}:{{ hm[1] }}
+{%- else -%}
+  {%- if hh < 10 %}0{% endif %}{{ hh }}:{{ hm[1] }} {{ tparts[1] | upcase }}
+{%- endcase -%}

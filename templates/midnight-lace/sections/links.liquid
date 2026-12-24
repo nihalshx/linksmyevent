@@ -1,0 +1,8 @@
+<section class="ml-card" id="links">
+  <div class="ml-framed ml-rv">
+    <h2 class="ml-bod">Links</h2>
+    <ul class="ml-links">
+      {%- for link in content.links -%}<li><a class="ml-lnk" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a></li>{%- endfor -%}
+    </ul>
+  </div>
+</section>
