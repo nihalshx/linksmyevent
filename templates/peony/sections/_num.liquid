@@ -1,0 +1,10 @@
+{%- comment -%} The kit numbers its blocks 01 to 06. This counts the numbered blocks before this section (the functions section holds two, or three with a dress code) and adds `add`. {%- endcomment -%}
+{%- assign n = 0 -%}
+{%- assign dressed = content.functions | where: "dressCode" -%}
+{%- for s in sections -%}
+  {%- if forloop.index0 >= index %}{% break %}{% endif -%}
+  {%- if s.type == "countdown" or s.type == "story" or s.type == "rsvp" %}{% assign n = n | plus: 1 %}{% endif -%}
+  {%- if s.type == "functions" %}{% assign n = n | plus: 2 %}{% if dressed.size > 0 %}{% assign n = n | plus: 1 %}{% endif %}{% endif -%}
+{%- endfor -%}
+{%- assign n = n | plus: add -%}
+{%- if n < 10 %}0{% endif %}{{- n -}}

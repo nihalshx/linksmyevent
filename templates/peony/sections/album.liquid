@@ -1,0 +1,10 @@
+{%- comment -%} The kit's page has no photo gallery (photoSpots.gallery is 0), so this section never has photos to show. {%- endcomment -%}
+{% if content.album.photos.size > 0 %}
+<section class="pe-sec pe-album" id="album">
+  <ul class="pe-photos pe-rv">
+    {% for photo in content.album.photos %}
+      <li><img src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 460px) 200px, 44vw" alt="{{ photo.alt }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async"></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

@@ -1,0 +1,5 @@
+<section class="pe-sec pe-links" id="links">
+  <ul class="pe-link-list pe-rv">
+    {%- for link in content.links -%}<li><a class="pe-btn" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a></li>{%- endfor -%}
+  </ul>
+</section>

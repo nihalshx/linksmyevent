@@ -1,0 +1,85 @@
+{%- assign many_days = content.functions | day_count -%}
+{%- assign dressed = content.functions | where: "dressCode" -%}
+{%- assign venues = content.functions | map: "venueName" | uniq -%}
+{%- assign codes = dressed | map: "dressCode" | uniq -%}
+{%- capture n1 %}{% render 'sections/_num', sections: sections, index: section.index, add: 1, content: content %}{% endcapture -%}
+{%- capture n2 %}{% render 'sections/_num', sections: sections, index: section.index, add: 2, content: content %}{% endcapture -%}
+{%- capture n3 %}{% render 'sections/_num', sections: sections, index: section.index, add: 3, content: content %}{% endcapture -%}
+{%- capture main_id %}{% render 'sections/_main', content: content %}{% endcapture -%}
+<section class="pe-functions" id="functions">
+  <div class="pe-sec pe-venue" data-part="location">
+    <div class="pe-rv">
+      <p class="pe-lab">{{ n1 }} / Meet us in the garden</p>
+      <h2 class="pe-scr">A place<br>for our forever</h2>
+    </div>
+    <img class="pe-garden pe-rv" src="{{ 'assets/garden.webp' | asset_url }}" alt="" aria-hidden="true" width="860" height="962" loading="lazy">
+    {%- comment -%} One place for the whole celebration is shown once, as in the kit; otherwise every function has its own plaque. {%- endcomment -%}
+    {% for fn in content.functions %}
+      {%- if venues.size == 1 and fn.id != main_id %}{% continue %}{% endif -%}
+      {%- assign long = fn.venueName.size | plus: fn.address.size -%}
+      <article class="pe-plaque pe-rv{% if fn.venueName.size > 20 %} is-long{% endif %}{% if long > 70 %} is-longer{% endif %}" id="{{ fn.id }}">
+        <div class="pe-in" data-pe-fit="0.9">
+          <p class="pe-lab">{% if venues.size == 1 and content.functions.size > 1 %}The celebration{% else %}{{ fn.name }}{% endif %}</p>
+          <p class="pe-v">{{ fn.venueName }}</p>
+          {% if fn.address %}<p class="pe-c">{{ fn.address }}</p>{% endif %}
+          <p class="pe-w">{{ fn.startsAt | date_local }} · {{ fn.startsAt | time_local | upcase }}</p>
+          <a class="pe-btn" href="{{ fn | maps_directions }}" target="_blank" rel="noopener">Find the garden<span class="sr-only">: directions to {{ fn.venueName }}</span></a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  <div class="pe-ribbons pe-rv" aria-hidden="true"><i></i><i></i></div>
+
+  <div class="pe-sec pe-unfolds" data-part="schedule">
+    <div class="pe-rv">
+      <p class="pe-lab">{{ n2 }} / {% if many_days > 1 %}The days unfold{% else %}The day unfolds{% endif %}</p>
+      <h2 class="pe-scr">{% if many_days > 1 %}Lovely days.{% else %}One lovely day.{% endif %}<br>A thousand<br>memories.</h2>
+    </div>
+    <ol class="pe-tl">
+      {% for fn in content.functions %}
+        {%- assign k = forloop.index0 | modulo: 4 -%}
+        {%- assign note = fn.notes | default: fn.venueName -%}
+        {% unless forloop.first %}<li aria-hidden="true"><span class="pe-link" data-pe="link"></span></li>{% endunless %}
+        <li class="pe-ev pe-rv{% if k == 3 %} is-arch{% endif %}{% if fn.name.size > 18 %} is-long{% endif %}{% if note.size > 48 %} is-wordy{% endif %}">
+          {% case k %}
+          {% when 0 %}<img class="pe-bg" src="{{ 'assets/plq-cloud.webp' | asset_url }}" alt="" aria-hidden="true" width="900" height="585" loading="lazy">
+          {% when 1 %}<img class="pe-bg" src="{{ 'assets/plq-cart.webp' | asset_url }}" alt="" aria-hidden="true" width="900" height="552" loading="lazy">
+          {% when 2 %}<img class="pe-bg" src="{{ 'assets/plq-shell.webp' | asset_url }}" alt="" aria-hidden="true" width="900" height="609" loading="lazy">
+          {% else %}<img class="pe-bg" src="{{ 'assets/plq-arch.webp' | asset_url }}" alt="" aria-hidden="true" width="900" height="615" loading="lazy">
+          {% endcase %}
+          <div class="pe-in" data-pe-fit="{% if k == 3 %}0.9{% else %}0.8{% endif %}">
+            <p class="pe-h">{% if many_days > 1 %}{{ fn.startsAt | date_local: "short" }} · {% endif %}{{ fn.startsAt | time_local }}</p>
+            <p class="pe-ti pe-scr">{{ fn.name }}</p>
+            <p class="pe-d">{{ note }}</p>
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+
+  {% if dressed.size > 0 %}
+    <img class="pe-garland pe-rv" src="{{ 'assets/garland.webp' | asset_url }}" alt="" aria-hidden="true" width="1100" height="381" loading="lazy">
+    <div class="pe-sec pe-dress-sec" data-part="dress-code">
+      <p class="pe-lab pe-rv">{{ n3 }} / A touch of romance</p>
+      <div class="pe-dress pe-rv">
+        <img class="pe-knot" src="{{ 'assets/knot.webp' | asset_url }}" alt="" aria-hidden="true" width="300" height="219" loading="lazy">
+        <h2 class="pe-scr">Dressed<br>for a beautiful day</h2>
+        {%- comment -%} One dress code for every function is written once, as in the kit; otherwise each function has its own line. {%- endcomment -%}
+        {% if codes.size == 1 and dressed.size == content.functions.size %}
+          <p>{{ dressed.first.dressCode | escape | newline_to_br | raw }}</p>
+        {% else %}
+          {% for fn in dressed %}
+            <p><span class="pe-dress-fn pe-lab">{{ fn.name }}</span>{{ fn.dressCode | escape | newline_to_br | raw }}</p>
+          {% endfor %}
+        {% endif %}
+        <div class="pe-sw" data-pe="swatches" aria-hidden="true">
+          <img src="{{ 'assets/swatch1.webp' | asset_url }}" alt="" width="174" height="180" loading="lazy"><img src="{{ 'assets/swatch2.webp' | asset_url }}" alt="" width="173" height="180" loading="lazy"><img src="{{ 'assets/swatch3.webp' | asset_url }}" alt="" width="171" height="180" loading="lazy"><img src="{{ 'assets/swatch4.webp' | asset_url }}" alt="" width="174" height="180" loading="lazy">
+        </div>
+      </div>
+      <div class="pe-pearls pe-rv" aria-hidden="true"></div>
+    </div>
+  {% else %}
+    <div class="pe-pearls pe-rv" aria-hidden="true"></div>
+  {% endif %}
+</section>

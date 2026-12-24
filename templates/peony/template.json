@@ -1,0 +1,78 @@
+{
+  "id": "peony",
+  "name": "Peony",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": ["peony", "petals", "pearls", "blush", "satin", "mother-of-pearl", "garden", "film", "romantic"],
+  "palettes": [
+    {
+      "id": "blush-pearl",
+      "name": "Blush and pearl",
+      "vars": {
+        "--bg": "#F7EDE2",
+        "--ink": "#6B5050",
+        "--muted": "#6E5E59",
+        "--accent": "#6B5050",
+        "--on-accent": "#FFFAF5",
+        "--card": "#FBF5EE",
+        "--card-ink": "#6B5050",
+        "--card-muted": "#6E5E59",
+        "--soft": "#A07C7E",
+        "--soft-ink": "#7E5B5D",
+        "--pink": "#E8B4B8",
+        "--rose": "#CC9FA7",
+        "--gold": "#C9A46A"
+      }
+    }
+  ],
+  "fonts": ["EB Garamond", "Jost", "Pinyon Script"],
+  "fontQuery": "family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@400&family=Pinyon+Script",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Atkinson+Hyperlegible:wght@400;700",
+      "vars": {
+        "--font-display": "'Cormorant Garamond', Georgia, serif",
+        "--font-body": "'Atkinson Hyperlegible', system-ui, sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Jost:wght@400;500;600",
+      "vars": {
+        "--font-display": "'Jost', system-ui, sans-serif",
+        "--font-body": "'Jost', system-ui, sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": false,
+    "gallery": 0
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "parts": [
+    { "id": "envelope", "name": "Opening" },
+    { "id": "cover", "name": "Cover" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date" },
+    { "id": "save-the-date", "name": "A day to keep" },
+    { "id": "invitation", "name": "Letter" },
+    { "id": "location", "name": "Where" },
+    { "id": "schedule", "name": "The day unfolds" },
+    { "id": "dress-code", "name": "Dress code" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

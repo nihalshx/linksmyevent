@@ -1,0 +1,20 @@
+{%- assign people = content.people -%}
+{%- assign longest = people.primary.size -%}
+{%- if people.secondary.size > longest %}{% assign longest = people.secondary.size %}{% endif -%}
+{%- assign day = content.mainDate | split: "-" -%}
+{%- assign yrs = content | years_together -%}
+<header class="pe-cover" id="cover" data-part="cover">
+  <div class="pe-card{% if longest > 9 %} is-long{% endif %}{% if longest > 14 %} is-longer{% endif %}{% if longest > 24 %} is-longest{% endif %}{% if people.hosts.size > 34 %} is-hosted{% endif %}">
+    {% if content.cover.photo %}
+      <div class="pe-ph" data-pe="photo"><img src="{{ content.cover.photo | img: 800 }}" srcset="{{ content.cover.photo | img_srcset }}" sizes="(min-width: 460px) 180px, 40vw" alt="{{ content.cover.photo.alt }}" width="{{ content.cover.photo.w }}" height="{{ content.cover.photo.h }}" fetchpriority="high"></div>
+    {% endif %}
+    <img class="pe-ring" src="{{ 'assets/ring.webp' | asset_url }}" alt="" aria-hidden="true" width="560" height="563">
+    <div class="pe-tx" data-pe="cover-text" data-pe-fit="0.9">
+      <p class="pe-k" data-part="above-names">{% if people.hosts %}{{ people.hosts }}{% else %}Together with our families{% endif %}</p>
+      <h1 class="pe-who" data-part="names"><span class="pe-nm pe-scr">{{ people.primary }}</span>{% if people.secondary %} <span class="pe-amp pe-scr">&amp;</span> <span class="pe-nm pe-scr">{{ people.secondary }}</span>{% endif %}</h1>
+      <p class="pe-inv">{% if people.secondary %}invite{% else %}invites{% endif %} you to celebrate<br>{% if content.occasion == "wedding" %}the beginning of our forever{% elsif content.occasion == "engagement" %}our engagement{% elsif content.occasion == "anniversary" %}our {% if yrs > 0 %}{{ yrs | ordinal }} {% endif %}anniversary{% else %}a very happy day{% endif %}</p>
+      <p class="pe-dt" data-part="date"><span class="sr-only">{{ content.mainDate | date_local }}</span><span aria-hidden="true">{{ day[2] }} · {{ day[1] }} · {{ day[0] }}</span></p>
+    </div>
+  </div>
+  <div class="pe-cameo" aria-hidden="true"></div>
+</header>

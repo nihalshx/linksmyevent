@@ -1,0 +1,36 @@
+{%- assign days = content.mainDate | countdown -%}
+{%- assign long = content.mainDate | date_local | split: ", " -%}
+{%- assign dparts = content.mainDate | date_local: "day" | split: " " -%}
+{%- capture main_id %}{% render 'sections/_main', content: content %}{% endcapture -%}
+{%- capture num %}{% render 'sections/_num', sections: sections, index: section.index, add: 1, content: content %}{% endcapture -%}
+{%- assign at = "" -%}
+{%- for fn in content.functions %}{% if fn.id == main_id %}{% assign at = fn.startsAt | time_local %}{% endif %}{% endfor -%}
+<section class="pe-sec pe-day" id="countdown" data-part="save-the-date">
+  <div class="pe-rv">
+    <p class="pe-lab">{{ num }} / A day to keep</p>
+    <h2 class="pe-scr">Our love,<br>in full bloom</h2>
+    <p class="pe-lead">A little touch.<br>A date to remember.</p>
+  </div>
+  <div class="pe-bud" data-pe="bud">
+    <img class="pe-ruf" data-pe="ruffle" src="{{ 'assets/ruffle.webp' | asset_url }}" alt="" aria-hidden="true" width="771" height="1150" loading="lazy">
+    <div class="pe-dc" data-pe="datecard" role="group" aria-label="{{ content.mainDate | date_local }}{% if at != "" %} at {{ at }}{% endif %}">
+      <div class="pe-in"><p class="pe-d">{{ long[0] }}</p><p class="pe-n">{{ dparts[0] }}</p><p class="pe-m">{{ dparts[1] }} {{ dparts[2] }}</p>{% if at != "" %}<p class="pe-t">At {{ at }}</p>{% endif %}</div>
+    </div>
+    <img class="pe-fly" src="{{ 'assets/drift1.webp' | asset_url }}" alt="" aria-hidden="true" width="216" height="260" loading="lazy" data-fly="-150,-40,-60">
+    <img class="pe-fly" src="{{ 'assets/drift3.webp' | asset_url }}" alt="" aria-hidden="true" width="207" height="260" loading="lazy" data-fly="160,-20,70">
+    <img class="pe-fly" src="{{ 'assets/drift2.webp' | asset_url }}" alt="" aria-hidden="true" width="239" height="260" loading="lazy" data-fly="-120,140,-30">
+    <img class="pe-fly" src="{{ 'assets/drift4.webp' | asset_url }}" alt="" aria-hidden="true" width="260" height="259" loading="lazy" data-fly="140,150,40">
+    <div class="pe-bp pe-l" data-pe="petal-l"><img src="{{ 'assets/bud.webp' | asset_url }}" alt="" aria-hidden="true" width="673" height="1000" loading="lazy"></div>
+    <div class="pe-bp pe-r" data-pe="petal-r"><img src="{{ 'assets/bud.webp' | asset_url }}" alt="" aria-hidden="true" width="673" height="1000" loading="lazy"></div>
+    <button class="pe-pearl" data-pe="pearl" type="button" aria-label="Touch the pearl to open the date"></button>
+    <p class="pe-tp pe-lab" data-pe="touch">Touch the pearl</p>
+  </div>
+  <div class="pe-rv pe-keep">
+    {% if days >= 0 %}{% for fn in content.functions %}{% if fn.id == main_id %}
+      {%- assign gcal = fn | gcal_url -%}{%- assign ics = fn | ics_url -%}
+      {% render 'sections/_calendar', gcal: gcal, ics: ics, label: 'Keep this date' %}
+    {% endif %}{% endfor %}{% endif %}
+    <p class="pe-note">{% if days > 1 %}<span data-countdown-days="{{ content.mainDate }}">{{ days }}</span> days until our next chapter{% elsif days == 1 %}1 day until our next chapter{% else %}Our next chapter has begun{% endif %}</p>
+  </div>
+</section>
+<img class="pe-garland pe-rv" src="{{ 'assets/garland.webp' | asset_url }}" alt="" aria-hidden="true" width="1100" height="381" loading="lazy">

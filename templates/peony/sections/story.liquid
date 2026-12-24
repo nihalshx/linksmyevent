@@ -1,0 +1,20 @@
+{%- assign len = content.story.text.size -%}
+{%- comment -%} An empty line in the couple's words starts a new paragraph, as in the kit's letter. {%- endcomment -%}
+{%- capture nl %}
+{% endcapture -%}
+{%- assign gap = nl | append: nl -%}
+{%- assign paras = content.story.text | split: gap -%}
+{%- assign name_len = content.people.primary.size | plus: content.people.secondary.size -%}
+{%- capture num %}{% render 'sections/_num', sections: sections, index: section.index, add: 1, content: content %}{% endcapture -%}
+<section class="pe-sec pe-note-sec" id="story" data-part="invitation">
+  <p class="pe-lab pe-rv">{{ num }} / A note from our hearts</p>
+  <div class="pe-lw"><div class="pe-letter{% if len > 230 %} is-small{% endif %}{% if len > 330 %} is-flow{% endif %}" data-pe="letter">
+    <div class="pe-in"{% unless len > 330 %} data-pe-fit="0.92"{% endunless %}>
+      <p class="pe-lab">Dear family &amp; friends</p>
+      <h2 class="pe-scr">{% if content.story.heading %}{{ content.story.heading }}{% else %}Some moments<br>are made<br>to be shared{% endif %}</h2>
+      {% for para in paras %}{% if para != "" %}<p>{{ para | escape | newline_to_br | raw }}</p>{% endif %}{% endfor %}
+      <p class="pe-sig pe-scr{% if name_len > 24 %} is-long{% endif %}{% if name_len > 56 %} is-longer{% endif %}">With all our love,<br>{{ content.people.primary }}{% if content.people.secondary %} &amp; {{ content.people.secondary }}{% endif %}</p>
+    </div>
+  </div></div>
+  <div class="pe-pearls pe-rv" aria-hidden="true"></div>
+</section>

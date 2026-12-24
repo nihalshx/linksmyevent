@@ -1,0 +1,70 @@
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+{%- assign asking = content.functions | where: "rsvpEnabled", true -%}
+{%- capture num %}{% render 'sections/_num', sections: sections, index: section.index, add: 1, content: content %}{% endcapture -%}
+<section class="pe-sec pe-rsvp" id="rsvp" data-part="reply">
+  <div class="pe-rv">
+    <p class="pe-lab">{{ num }} / Your place is waiting</p>
+    <h2 class="pe-scr">Will you<br>be there?</h2>
+    {% if content.rsvp.deadline %}<p class="pe-lead">Kindly reply by {{ content.rsvp.deadline | date_local: "day" }}.</p>{% endif %}
+  </div>
+  <div class="pe-env" data-pe="env">
+    <img src="{{ 'assets/env-back.webp' | asset_url }}" alt="" aria-hidden="true" width="800" height="773" loading="lazy">
+    <button class="pe-rc" type="button" aria-haspopup="dialog" aria-controls="pe-sheet" aria-expanded="false" data-pe="open">
+      <span class="pe-k">A little note back</span><span class="pe-r pe-scr">RSVP</span><span class="pe-q">Will you join us?</span><span class="pe-k pe-t">Touch to reply</span>
+    </button>
+    <img class="pe-front" src="{{ 'assets/env-front.webp' | asset_url }}" alt="" aria-hidden="true" width="800" height="773" loading="lazy">
+  </div>
+  <div class="pe-scrim" data-pe="scrim" aria-hidden="true"></div>
+  <div class="pe-sheet" id="pe-sheet" aria-labelledby="pe-sheet-h" data-pe="sheet">
+    <button class="pe-x" type="button" data-pe="close"><span aria-hidden="true">✕</span><span class="sr-only">Close</span></button>
+    <p class="pe-lab pe-sheet-k">A little note back</p>
+    <h3 class="pe-scr" id="pe-sheet-h">RSVP</h3>
+    <form class="pe-form" data-rsvp action="{{ runtime.rsvpUrl }}" method="post" novalidate>
+      <label class="pe-q pe-lab" for="pe-name">Your name</label>
+      <input id="pe-name" name="name" type="text" required maxlength="80" autocomplete="name">
+      <label class="pe-q pe-lab" for="pe-phone">Phone (optional)</label>
+      <input id="pe-phone" name="phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel">
+      {% if asking.size > 0 %}
+        <p class="pe-q pe-lab">Will you join us?</p>
+        {% for fn in asking %}
+          <fieldset class="pe-fn">
+            <legend>{{ fn.name }}</legend>
+            <label class="pe-opt"><input type="radio" name="fn-{{ fn.id }}" value="coming" data-fn="{{ fn.id }}"> Joyfully yes</label>
+            <label class="pe-opt"><input type="radio" name="fn-{{ fn.id }}" value="no" data-fn="{{ fn.id }}"> Sadly no</label>
+          </fieldset>
+        {% endfor %}
+      {% else %}
+        <fieldset>
+          <legend class="pe-q pe-lab">Will you join us?</legend>
+          <label class="pe-opt"><input type="radio" name="attending" value="yes" checked> Joyfully yes</label>
+          <label class="pe-opt"><input type="radio" name="attending" value="no"> Sadly no</label>
+        </fieldset>
+      {% endif %}
+      {% if content.rsvp.askGuestCount %}
+        <div class="pe-people" data-when-coming>
+          <span class="pe-q pe-lab" id="pe-people-label">Guests</span>
+          <div class="pe-step" data-stepper>
+            <button type="button" data-step="-1" aria-label="One fewer guest">−</button>
+            <input name="guestCount" type="number" inputmode="numeric" min="1" max="{{ content.rsvp.maxGuestsPerReply }}" value="1" aria-labelledby="pe-people-label">
+            <button type="button" data-step="1" aria-label="One more guest">+</button>
+          </div>
+        </div>
+      {% endif %}
+      {% if content.rsvp.askFood and content.rsvp.foodOptions.size > 0 %}
+        <div data-when-coming>
+          <label class="pe-q pe-lab" for="pe-food">Food</label>
+          <select id="pe-food" name="food">{% for f in content.rsvp.foodOptions %}<option>{{ f }}</option>{% endfor %}</select>
+        </div>
+      {% endif %}
+      {% if content.rsvp.askMessage %}
+        <label class="pe-q pe-lab" for="pe-msg">A note for us</label>
+        <textarea id="pe-msg" name="message" maxlength="500"></textarea>
+      {% endif %}
+      <div class="pe-turnstile" data-turnstile></div>
+      <p class="pe-consent">Your reply is shared only with {{ who }}. <a href="https://linksmyevent.com/privacy">Privacy</a></p>
+      <button class="pe-btn" type="submit">Send RSVP</button>
+      <p class="pe-status" data-rsvp-status role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>

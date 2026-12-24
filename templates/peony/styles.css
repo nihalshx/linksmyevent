@@ -1,0 +1,1253 @@
+/* Peony: blush peony petals, pearls, satin and mother-of-pearl on warm cream paper.
+   Built from the owner's kit (folder Peony). One 460 px column on the paper tile. Asset URLs arrive as CSS
+   variables on <html> (layout.liquid) because this file is inlined. Every motion is the kit's: a transition
+   on a class, or a Web Animations call in script.js. */
+
+/* ---------- base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  --pe-script: var(--font-display, 'Pinyon Script', 'Noto Serif Malayalam', 'Noto Serif Devanagari', cursive);
+  --pe-body: var(
+    --font-body,
+    'EB Garamond',
+    Garamond,
+    'Noto Serif Malayalam',
+    'Noto Serif Devanagari',
+    Georgia,
+    serif
+  );
+  --pe-jost: Jost, 'Noto Sans Malayalam', 'Noto Sans Devanagari', sans-serif;
+  /* The small labels on mother-of-pearl, and the big date number. */
+  --pe-label-deep: #685853;
+  --pe-number: #9d7779;
+  background: #efe2d6;
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+@media (min-width: 600px) {
+  html {
+    background: #e9dacd;
+  }
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 400 16px/1.55 var(--pe-body);
+  -webkit-font-smoothing: antialiased;
+}
+html.pe-locked body {
+  overflow: hidden;
+  height: 100svh;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+a {
+  color: inherit;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+[hidden] {
+  display: none !important;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.page {
+  position: relative;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  background: var(--bg) var(--pe-paper) 0 0 / 256px;
+  overflow: hidden;
+  overflow: clip;
+}
+.pe-scr {
+  font-family: var(--pe-script);
+  font-weight: 400;
+  line-height: 1.08;
+  color: var(--ink);
+}
+.pe-lab {
+  margin: 1em 0;
+  font: 400 9.5px/1.4 var(--pe-jost);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pe-sec {
+  position: relative;
+  z-index: 2;
+  padding: 72px 22px 40px;
+  text-align: center;
+}
+.pe-sec h2 {
+  margin: 12px 0 14px;
+  font-size: clamp(40px, 11.5vw, 52px);
+  overflow-wrap: anywhere;
+}
+.pe-lead {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+}
+html.pe-js .pe-rv {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 1.1s ease,
+    transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html.pe-js .pe-rv.on {
+  opacity: 1;
+  transform: none;
+}
+.pe-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 26px;
+  border: 1px solid rgba(160, 124, 126, 0.55);
+  border-radius: 14px 4px 14px 4px;
+  background: rgba(255, 250, 245, 0.75);
+  color: var(--ink);
+  font: 400 16px/1 var(--pe-body);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow:
+    0 2px 6px rgba(120, 80, 80, 0.12),
+    inset 0 0 0 3px rgba(255, 255, 255, 0.6);
+}
+.pe-btn:focus-visible,
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 3px;
+}
+.pe-note {
+  margin: 12px 0 1em;
+  font: 400 10.5px/1.4 var(--pe-jost);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.pe-pearls {
+  height: 10px;
+  margin: 28px 30px 0;
+  background: radial-gradient(circle at 50% 50%, #fffaf3 0 2px, #e9dccd 2.6px, transparent 3.2px) 0 50% / 13px
+    10px repeat-x;
+  opacity: 0.9;
+}
+.pe-functions > .pe-pearls {
+  position: relative;
+  z-index: 2;
+  margin: 0 52px;
+}
+
+/* ---------- cover: the last picture of the film, with the live photo and names ---------- */
+.pe-cover {
+  position: relative;
+  z-index: 3;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  container-type: size;
+  background: #e8b0b0 var(--pe-bed) center / cover;
+  --cw: min(84cqw, 38.8cqh);
+}
+.pe-card {
+  position: absolute;
+  left: 50%;
+  top: 46cqh;
+  width: var(--cw);
+  aspect-ratio: 805/1300;
+  transform: translate(-50%, -50%);
+  background: var(--pe-card) center / contain no-repeat;
+  filter: drop-shadow(0 10px 18px rgba(120, 60, 60, 0.28));
+  container-type: inline-size;
+}
+.pe-ph {
+  position: absolute;
+  left: 50%;
+  top: 26.6%;
+  width: 47%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+}
+html.pe-js .pe-ph {
+  opacity: 0;
+}
+html.pe-js .pe-ph.on {
+  opacity: 1;
+}
+.pe-ph img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pe-ring {
+  position: absolute;
+  left: 50%;
+  top: 26.6%;
+  width: 53%;
+  transform: translate(-50%, -50%);
+}
+.pe-tx {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 47%;
+  text-align: center;
+}
+html.pe-js .pe-tx > p,
+html.pe-js .pe-who > span {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 1s ease,
+    transform 1s ease;
+}
+html.pe-js .pe-tx.on > p,
+html.pe-js .pe-tx.on .pe-who > span {
+  opacity: 1;
+  transform: none;
+}
+html.pe-js .pe-tx.on .pe-who > span:nth-child(1) {
+  transition-delay: 0.25s;
+}
+html.pe-js .pe-tx.on .pe-who > span:nth-child(2) {
+  transition-delay: 0.45s;
+}
+html.pe-js .pe-tx.on .pe-who > span:nth-child(3) {
+  transition-delay: 0.65s;
+}
+html.pe-js .pe-tx.on > .pe-inv {
+  transition-delay: 0.85s;
+}
+html.pe-js .pe-tx.on > .pe-dt {
+  transition-delay: 1.05s;
+}
+.pe-k {
+  margin: 0;
+  font: 400 calc(2.6cqw * var(--pe-fit, 1)) / 1.4 var(--pe-jost);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pe-card.is-hosted .pe-k {
+  letter-spacing: 0.16em;
+}
+.pe-who {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 400;
+}
+.pe-who > span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.pe-nm {
+  margin: calc(2cqw * var(--pe-fit, 1)) 0 0;
+  font-size: calc(12.5cqw * var(--pe-fit, 1));
+  line-height: 1;
+}
+.pe-amp + .pe-nm {
+  margin-top: 0;
+}
+.pe-card.is-long .pe-nm {
+  font-size: calc(10cqw * var(--pe-fit, 1));
+}
+.pe-card.is-longer .pe-nm {
+  font-size: calc(7.6cqw * var(--pe-fit, 1));
+}
+.pe-card.is-longest .pe-nm {
+  font-size: calc(5.6cqw * var(--pe-fit, 1));
+  line-height: 1.1;
+}
+.pe-who > .pe-amp {
+  margin: calc(1cqw * var(--pe-fit, 1)) 0;
+  font-size: calc(5cqw * var(--pe-fit, 1));
+  line-height: 1;
+  color: var(--soft-ink);
+}
+.pe-inv {
+  margin: calc(4cqw * var(--pe-fit, 1)) 0 0;
+  font-size: calc(4.2cqw * var(--pe-fit, 1));
+  line-height: 1.5;
+  color: var(--soft-ink);
+}
+.pe-dt {
+  margin: calc(5cqw * var(--pe-fit, 1)) 0 0;
+  font-size: calc(4.4cqw * var(--pe-fit, 1));
+  letter-spacing: 0.3em;
+  color: var(--soft-ink);
+}
+.pe-cameo {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: calc(46cqh + var(--cw) * 0.8);
+  width: min(17cqw, 7.8cqh);
+  aspect-ratio: 320/416;
+  background: var(--pe-cameo) center / contain no-repeat;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 6px 10px rgba(100, 50, 50, 0.35));
+}
+
+/* ---------- a day to keep: the bud opens on the date ----------
+   Without the script, and with reduced motion, the date simply shows. The script closes the bud
+   (.is-shut) so the pearl can open it. */
+.pe-bud {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 400/430;
+  margin: 20px auto 0;
+  container-type: inline-size;
+}
+.pe-bud > * {
+  position: absolute;
+}
+.pe-ruf {
+  left: 50%;
+  top: 50%;
+  width: 80%;
+  transform: translate(-50%, -50%);
+}
+.pe-dc {
+  left: 50%;
+  top: 50%;
+  width: 62%;
+  aspect-ratio: 760/911;
+  transform: translate(-50%, -50%);
+  background: var(--pe-datecard) center / contain no-repeat;
+  container-type: inline-size;
+  filter: drop-shadow(0 6px 12px rgba(120, 60, 60, 0.2));
+}
+.pe-bud.is-shut .pe-ruf {
+  transform: translate(-50%, -50%) scale(0.8);
+  opacity: 0;
+}
+.pe-bud.is-shut .pe-dc {
+  transform: translate(-50%, -44%) scale(0.88);
+  opacity: 0;
+}
+.pe-dc .pe-in {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 33%;
+  text-align: center;
+}
+.pe-bud.is-shut .pe-dc .pe-in > * {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s ease;
+}
+.pe-bud.is-shut .pe-dc.on .pe-in > * {
+  opacity: 1;
+  transform: none;
+}
+.pe-bud.is-shut .pe-dc.on .pe-in > :nth-child(2) {
+  transition-delay: 0.15s;
+}
+.pe-bud.is-shut .pe-dc.on .pe-in > :nth-child(3) {
+  transition-delay: 0.3s;
+}
+.pe-bud.is-shut .pe-dc.on .pe-in > :nth-child(4) {
+  transition-delay: 0.45s;
+}
+.pe-dc .pe-d {
+  margin: 0;
+  font: 400 3.6cqw/1.4 var(--pe-jost);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pe-dc .pe-n {
+  margin: 2cqw 0 0;
+  font: 400 25cqw/1 var(--pe-body);
+  color: var(--pe-number);
+}
+.pe-dc .pe-m {
+  margin: 2cqw 0 0;
+  font-size: 9.5cqw;
+  line-height: 1.1;
+  color: var(--soft-ink);
+}
+.pe-dc .pe-t {
+  margin: 5cqw 0 0;
+  font: 400 3.1cqw/1.4 var(--pe-jost);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pe-bp,
+.pe-pearl,
+.pe-tp,
+.pe-fly {
+  display: none;
+}
+.pe-bud.is-shut .pe-bp,
+.pe-bud.is-shut .pe-pearl,
+.pe-bud.is-shut .pe-tp,
+.pe-bud.is-shut .pe-fly {
+  display: block;
+}
+.pe-bp {
+  top: 2%;
+  width: 62%;
+  will-change: transform;
+}
+.pe-bp.pe-l {
+  left: -1%;
+}
+.pe-bp.pe-r {
+  right: -1%;
+  z-index: 1;
+}
+.pe-bp.pe-r img {
+  transform: scaleX(-1);
+}
+.pe-bp img {
+  filter: drop-shadow(0 6px 10px rgba(140, 60, 70, 0.22));
+}
+.pe-pearl {
+  z-index: 2;
+  left: 50%;
+  top: 60%;
+  width: 14%;
+  aspect-ratio: 240/247;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--pe-pearl) center / contain no-repeat;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  filter: drop-shadow(0 4px 8px rgba(120, 60, 60, 0.3)) drop-shadow(0 0 10px rgba(255, 245, 240, 0.7));
+}
+.pe-tp {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transition: opacity 0.5s;
+}
+.pe-fly {
+  left: 50%;
+  top: 55%;
+  width: 15%;
+  opacity: 0;
+  pointer-events: none;
+}
+.pe-keep {
+  margin-top: 18px;
+}
+.pe-add {
+  position: relative;
+  display: inline-block;
+}
+.pe-add summary {
+  list-style: none;
+}
+.pe-add summary::-webkit-details-marker {
+  display: none;
+}
+.pe-add-list {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: calc(100% + 8px);
+  width: max-content;
+  margin: 0;
+  padding: 4px 18px;
+  list-style: none;
+  transform: translateX(-50%);
+  border: 1px solid rgba(160, 124, 126, 0.55);
+  border-radius: 14px 4px 14px 4px;
+  background: #fffaf5;
+  box-shadow: 0 2px 6px rgba(120, 80, 80, 0.12);
+}
+.pe-add-list a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 16px;
+  text-decoration: none;
+}
+
+/* ---------- dividers ---------- */
+.pe-garland {
+  position: relative;
+  z-index: 2;
+  /* As the kit draws it: the 112% is held to the column's width, so the garland sits 6% to the left. */
+  width: 112%;
+  margin: 30px -6% 0;
+}
+.pe-ribbons {
+  position: relative;
+  z-index: 2;
+  height: 22px;
+  margin: 34px 0 0;
+}
+.pe-ribbons i {
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #e9c0c7 0, #cc9fa7 45%, #b98a93 100%);
+  box-shadow:
+    0 1px 2px rgba(140, 80, 90, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transform-origin: left;
+}
+.pe-ribbons i:last-child {
+  top: 12px;
+  opacity: 0.85;
+}
+html.pe-js .pe-ribbons i {
+  transform: scaleX(0);
+  transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html.pe-js .pe-ribbons i:last-child {
+  transition-delay: 0.2s;
+}
+html.pe-js .pe-ribbons.on i {
+  transform: scaleX(1);
+}
+
+/* ---------- the letter ---------- */
+.pe-note-sec {
+  padding-top: 44px;
+}
+.pe-lw {
+  width: 104%;
+  margin: 22px -2% 0;
+  container-type: inline-size;
+}
+.pe-letter {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 854/1250;
+  background: var(--pe-letter) center / contain no-repeat;
+  container-type: inline-size;
+  transform-origin: 50% 0;
+}
+.pe-letter .pe-in {
+  position: absolute;
+  left: 14%;
+  right: 19%;
+  top: 14%;
+  text-align: center;
+}
+.pe-letter .pe-lab {
+  font-size: calc(2.4cqw * var(--pe-fit, 1));
+}
+.pe-letter h2 {
+  margin: calc(3.5cqw * var(--pe-fit, 1)) 0 calc(4cqw * var(--pe-fit, 1));
+  font-size: calc(9.4cqw * var(--pe-fit, 1));
+}
+.pe-letter p {
+  margin: 0 0 calc(3.5cqw * var(--pe-fit, 1));
+  font-size: calc(4.1cqw * var(--pe-fit, 1));
+  line-height: 1.62;
+  overflow-wrap: anywhere;
+}
+.pe-letter .pe-sig {
+  margin-top: calc(6cqw * var(--pe-fit, 1));
+  text-align: right;
+  font-size: calc(7.4cqw * var(--pe-fit, 1));
+  line-height: 1.15;
+}
+.pe-letter .pe-sig.is-long {
+  font-size: calc(5.4cqw * var(--pe-fit, 1));
+  overflow-wrap: anywhere;
+}
+.pe-letter .pe-sig.is-longer {
+  font-size: calc(4.2cqw * var(--pe-fit, 1));
+}
+.pe-letter.is-small p:not(.pe-sig):not(.pe-lab) {
+  font-size: calc(3.6cqw * var(--pe-fit, 1));
+}
+/* A long letter: the same paper, its middle stretched to hold the words. */
+.pe-letter.is-flow {
+  aspect-ratio: auto;
+  background: none;
+  border-style: solid;
+  border-width: 53.86cqw 0 65.57cqw;
+  border-image: var(--pe-letter) 460 0 560 0 fill / 53.86cqw 0 65.57cqw stretch;
+}
+.pe-letter.is-flow .pe-in {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  margin: -33.4cqw 19% -48cqw 14%;
+}
+
+/* ---------- where ---------- */
+.pe-venue {
+  padding-top: 40px;
+}
+.pe-garden {
+  width: 94%;
+  margin: 24px auto 0;
+}
+.pe-plaque {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 900/604;
+  margin: -4% auto 0;
+  background: var(--pe-venue) center / contain no-repeat;
+  container-type: inline-size;
+  filter: drop-shadow(0 6px 12px rgba(120, 80, 80, 0.18));
+}
+.pe-plaque + .pe-plaque {
+  margin-top: 14px;
+}
+.pe-plaque .pe-in {
+  position: absolute;
+  left: 22%;
+  right: 15%;
+  top: 23%;
+  text-align: center;
+}
+.pe-plaque .pe-lab {
+  font-size: calc(2.1cqw * var(--pe-fit, 1));
+  color: var(--pe-label-deep);
+}
+.pe-plaque .pe-v {
+  margin: calc(2.5cqw * var(--pe-fit, 1)) 0 0;
+  font-size: calc(7.2cqw * var(--pe-fit, 1));
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.pe-plaque .pe-c {
+  margin: calc(1.6cqw * var(--pe-fit, 1)) 0 0;
+  font-size: calc(4cqw * var(--pe-fit, 1));
+  line-height: 1.3;
+}
+.pe-plaque .pe-w {
+  margin: calc(1.6cqw * var(--pe-fit, 1)) 0 0;
+  font: 400 calc(2.5cqw * var(--pe-fit, 1)) / 1.4 var(--pe-jost);
+  letter-spacing: 0.06em;
+  color: var(--pe-label-deep);
+}
+.pe-plaque .pe-btn {
+  margin-top: calc(4cqw * var(--pe-fit, 1));
+  min-height: 40px;
+  font-size: 3.8cqw;
+  padding: 2.4cqw 6cqw;
+}
+.pe-plaque.is-long .pe-v {
+  font-size: calc(5.6cqw * var(--pe-fit, 1));
+}
+.pe-plaque.is-longer .pe-c {
+  font-size: calc(3.4cqw * var(--pe-fit, 1));
+}
+.pe-plaque.is-long .pe-btn,
+.pe-plaque.is-longer .pe-btn {
+  margin-top: calc(2.4cqw * var(--pe-fit, 1));
+}
+
+/* ---------- the day unfolds ---------- */
+.pe-unfolds {
+  padding-top: 50px;
+}
+.pe-tl {
+  position: relative;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pe-ev {
+  position: relative;
+  width: 96%;
+  margin: 0 auto;
+  container-type: inline-size;
+  filter: drop-shadow(0 6px 12px rgba(120, 80, 80, 0.16));
+}
+.pe-ev .pe-bg {
+  width: 100%;
+}
+.pe-ev .pe-in {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  top: 30%;
+  text-align: center;
+}
+.pe-ev.is-arch .pe-in {
+  top: 40%;
+}
+.pe-ev .pe-h {
+  margin: 0;
+  font: 400 calc(2.6cqw * var(--pe-fit, 1)) / 1.4 var(--pe-jost);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--pe-label-deep);
+}
+.pe-ev .pe-ti {
+  margin: calc(1.5cqw * var(--pe-fit, 1)) 0 0;
+  font-size: calc(7.4cqw * var(--pe-fit, 1));
+  overflow-wrap: anywhere;
+}
+.pe-ev.is-long .pe-ti {
+  font-size: calc(5.8cqw * var(--pe-fit, 1));
+}
+.pe-ev .pe-d {
+  margin: calc(1.8cqw * var(--pe-fit, 1)) 0 0;
+  font-size: calc(4.1cqw * var(--pe-fit, 1));
+  line-height: 1.45;
+}
+.pe-ev.is-wordy .pe-d {
+  font-size: calc(3.5cqw * var(--pe-fit, 1));
+  line-height: 1.35;
+}
+.pe-link {
+  display: block;
+  width: 2px;
+  height: 46px;
+  margin: -4px auto;
+  background: radial-gradient(circle, #d9c3b5 0 1.4px, transparent 1.8px) 50% 0/2px 7px repeat-y;
+  transform-origin: top;
+}
+html.pe-js .pe-link {
+  transform: scaleY(0);
+  transition: transform 0.9s ease;
+}
+html.pe-js .pe-link.on {
+  transform: scaleY(1);
+}
+
+/* ---------- dress ---------- */
+.pe-dress-sec {
+  padding-top: 44px;
+}
+.pe-dress {
+  position: relative;
+  margin: 26px 8px 0;
+  padding: 34px 22px 26px;
+  background: var(--card) var(--pe-paper) 0 0 / 256px;
+  box-shadow:
+    0 10px 24px rgba(120, 80, 70, 0.14),
+    0 1px 2px rgba(120, 80, 70, 0.12);
+  rotate: -1.2deg;
+}
+.pe-dress::before {
+  content: '';
+  position: absolute;
+  inset: -6px -4px 6px 4px;
+  z-index: -1;
+  background: #f3e3dc;
+  box-shadow: 0 6px 16px rgba(120, 80, 70, 0.12);
+  rotate: 2.4deg;
+}
+.pe-dress .pe-knot {
+  width: 64px;
+  margin: 0 auto;
+}
+.pe-dress h2 {
+  margin: 10px 0 14px;
+}
+.pe-dress p {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.pe-dress p + p {
+  margin-top: 8px;
+}
+.pe-dress-fn {
+  display: block;
+  margin: 0;
+}
+.pe-sw {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 22px 0 10px;
+}
+.pe-sw img {
+  width: 17%;
+}
+html.pe-js .pe-sw img {
+  transform: scale(0) rotate(-12deg);
+  transition: transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+html.pe-js .pe-sw.on img {
+  transform: none;
+}
+html.pe-js .pe-sw.on img:nth-child(2) {
+  transition-delay: 0.12s;
+}
+html.pe-js .pe-sw.on img:nth-child(3) {
+  transition-delay: 0.24s;
+}
+html.pe-js .pe-sw.on img:nth-child(4) {
+  transition-delay: 0.36s;
+}
+
+/* ---------- reply: the envelope and its card ---------- */
+.pe-rsvp {
+  z-index: auto;
+  padding-top: 44px;
+}
+.pe-rsvp > .pe-rv,
+.pe-env {
+  position: relative;
+  z-index: 2;
+}
+.pe-env {
+  width: 96%;
+  margin: 26px auto 0;
+  aspect-ratio: 800/773;
+  container-type: inline-size;
+}
+/* Without the script the form is simply on the page, and the envelope is not shown. */
+html:not(.pe-js) .pe-env {
+  display: none;
+}
+.pe-env > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pe-env .pe-front {
+  z-index: 3;
+  pointer-events: none;
+}
+.pe-rc {
+  position: absolute;
+  z-index: 2;
+  left: 19%;
+  right: 19%;
+  top: 19%;
+  height: 50%;
+  padding: 6cqw 5cqw 0;
+  border: 0;
+  background: #fffdf9;
+  box-shadow:
+    0 2px 10px rgba(120, 80, 80, 0.18),
+    inset 0 0 0 1.4cqw #fffdf9,
+    inset 0 0 0 calc(1.4cqw + 1px) #d9c6bb;
+  text-align: center;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transform: translateY(34%);
+  transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.pe-env.on .pe-rc {
+  transform: translateY(-24%);
+}
+.pe-rc .pe-k {
+  display: block;
+  font: 400 2.3cqw/1.4 var(--pe-jost);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pe-rc .pe-r {
+  display: block;
+  margin: 2.4cqw 0 0;
+  font-size: 11cqw;
+}
+.pe-rc .pe-q {
+  display: block;
+  margin: 2cqw 0 0;
+  font-size: 4.4cqw;
+}
+.pe-rc .pe-k.pe-t {
+  margin-top: 2.6cqw;
+}
+
+/* The reply form: in the page without the script; with it, a sheet that slides up from the bottom. */
+.pe-sheet {
+  position: relative;
+  z-index: 2;
+  max-width: 400px;
+  margin: 26px auto 0;
+  padding: 26px 26px 30px;
+  border-radius: 18px;
+  background: var(--card) var(--pe-paper) 0 0 / 256px;
+  box-shadow: 0 6px 20px rgba(120, 70, 70, 0.14);
+  text-align: center;
+}
+.pe-scrim,
+.pe-x {
+  display: none;
+}
+html.pe-js .pe-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 9100;
+  display: block;
+  background: rgba(90, 50, 50, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.35s,
+    visibility 0s 0.35s;
+}
+html.pe-js .pe-scrim.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s;
+}
+html.pe-js .pe-sheet {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  z-index: 9200;
+  width: min(100%, 460px);
+  max-width: none;
+  max-height: 92svh;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -8px 30px rgba(120, 70, 70, 0.2);
+  transform: translate(-50%, 105%);
+  visibility: hidden;
+  transition:
+    transform 0.55s cubic-bezier(0.6, 0, 0.2, 1),
+    visibility 0s 0.55s;
+}
+html.pe-js .pe-sheet.is-open {
+  transform: translate(-50%, 0);
+  visibility: visible;
+  transition: transform 0.55s cubic-bezier(0.6, 0, 0.2, 1);
+}
+html.pe-js .pe-x {
+  position: absolute;
+  right: 8px;
+  top: 6px;
+  display: block;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 20px;
+  cursor: pointer;
+}
+.pe-sheet .pe-sheet-k {
+  margin: 0;
+}
+.pe-sheet h3 {
+  margin: 4px 0;
+  font-size: 44px;
+}
+.pe-sheet .pe-q {
+  display: block;
+  margin: 18px 0 8px;
+  padding: 0;
+}
+.pe-sheet input[type='text'],
+.pe-sheet input[type='tel'],
+.pe-sheet select,
+.pe-sheet textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 2px;
+  border: 0;
+  border-bottom: 1px solid rgba(160, 124, 126, 0.45);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 17px/1.4 var(--pe-body);
+  text-align: center;
+  text-align-last: center;
+}
+.pe-sheet textarea {
+  min-height: 70px;
+  resize: vertical;
+}
+.pe-sheet fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pe-sheet .pe-fn {
+  margin-top: 6px;
+}
+.pe-sheet .pe-fn legend {
+  width: 100%;
+  padding: 0;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.pe-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0 8px;
+  font-size: 17px;
+  cursor: pointer;
+}
+.pe-opt input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #c08a92;
+}
+.pe-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+}
+.pe-step button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(160, 124, 126, 0.5);
+  border-radius: 50%;
+  background: #fffaf5;
+  color: var(--ink);
+  font-size: 20px;
+  cursor: pointer;
+}
+.pe-step input {
+  width: 32px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 400 20px var(--pe-body);
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.pe-step input::-webkit-inner-spin-button,
+.pe-step input::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+.pe-turnstile:not(:empty) {
+  margin-top: 18px;
+}
+.pe-consent {
+  margin: 18px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--card-muted);
+}
+.pe-sheet .pe-btn {
+  margin-top: 24px;
+}
+.pe-sheet .pe-consent + .pe-btn {
+  margin-top: 16px;
+}
+.pe-status {
+  min-height: 22px;
+  margin: 14px 0 0;
+  font-size: 16px;
+}
+.pe-status[data-state='error'] {
+  color: #8a2b2b;
+}
+
+/* ---------- the blocks Linksmyevent adds: watch live, links, good to know (plain, in the kit's type) ---------- */
+.pe-acts {
+  margin: 20px 0 0;
+}
+.pe-link-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pe-links {
+  padding-top: 44px;
+}
+.pe-qa {
+  margin: 22px 8px 0;
+}
+.pe-qa h3 {
+  margin: 0 0 4px;
+  font: 500 19px/1.35 var(--pe-body);
+}
+.pe-qa p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.pe-photos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pe-photos img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+/* ---------- closing ---------- */
+.pe-foot {
+  position: relative;
+  z-index: 2;
+  padding: 30px 16px 46px;
+  text-align: center;
+}
+.pe-foot .pe-lab {
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+.pe-fine {
+  margin: 14px 0 0;
+  font: 400 12px/1.4 var(--pe-jost);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.pe-fine a {
+  display: inline-block;
+  padding: 14px 6px;
+}
+
+/* ---------- petals drifting at the page edges ---------- */
+.pe-drift {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 1;
+  width: min(100%, 460px);
+  transform: translateX(-50%);
+  pointer-events: none;
+  overflow: hidden;
+}
+.pe-drift img {
+  position: absolute;
+  max-width: none;
+  opacity: 0.75;
+}
+
+/* ---------- the opening: a sealed still, then the film (the owner's kit) ---------- */
+.pe-opening {
+  position: fixed;
+  z-index: 9500;
+  top: 0;
+  left: 50%;
+  width: min(100%, 460px);
+  height: max(100svh, 600px);
+  transform: translateX(-50%);
+  overflow: hidden;
+  background: #e8b0b0;
+  -webkit-tap-highlight-color: transparent;
+}
+.pe-opening.is-gone {
+  display: none;
+}
+/* The page behind the sealed still is covered anyway: keep it unpainted until the guest opens it,
+   so the still is what the phone draws first. */
+.pe-opening:not(.is-gone):not(.is-opening) ~ .page,
+.pe-opening:not(.is-gone):not(.is-opening) ~ .pe-drift {
+  visibility: hidden;
+}
+.pe-opening video,
+.pe-opening .pe-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.pe-opening .pe-still {
+  transition: opacity 0.28s linear;
+}
+.pe-opening .pe-tip {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 4.5%;
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(120, 50, 60, 0.6);
+}
+.pe-opening button {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+  outline-offset: -6px;
+}
+
+/* ---------- reduced motion: no opening, nothing moves ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .pe-opening {
+    display: none;
+  }
+  html.pe-js .pe-rv,
+  html.pe-js .pe-tx > p,
+  html.pe-js .pe-who > span,
+  html.pe-js .pe-ribbons i,
+  html.pe-js .pe-link,
+  html.pe-js .pe-sw img,
+  .pe-rc,
+  html.pe-js .pe-sheet,
+  html.pe-js .pe-sheet.is-open,
+  html.pe-js .pe-scrim,
+  html.pe-js .pe-scrim.is-open {
+    transition: none;
+  }
+}
+[data-reduced-motion='true'] .pe-opening {
+  display: none;
+}
+[data-reduced-motion='true'] .pe-rv,
+[data-reduced-motion='true'] .pe-tx > p,
+[data-reduced-motion='true'] .pe-who > span,
+[data-reduced-motion='true'] .pe-ribbons i,
+[data-reduced-motion='true'] .pe-link,
+[data-reduced-motion='true'] .pe-sw img,
+[data-reduced-motion='true'] .pe-rc,
+[data-reduced-motion='true'] .pe-sheet,
+[data-reduced-motion='true'] .pe-scrim {
+  transition: none !important;
+}

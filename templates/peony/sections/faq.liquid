@@ -1,0 +1,6 @@
+<section class="pe-sec pe-faq" id="faq">
+  <h2 class="pe-scr pe-rv">Good to know</h2>
+  {% for item in content.faq %}
+    <div class="pe-qa pe-rv"><h3>{{ item.q }}</h3><p>{{ item.a }}</p></div>
+  {% endfor %}
+</section>

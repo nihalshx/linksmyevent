@@ -1,0 +1,24 @@
+<!doctype html>
+<html {{ page.html_attrs | raw }} style="--pe-paper:url({{ 'assets/paper.webp' | asset_url }});--pe-bed:url({{ 'assets/bed.webp' | asset_url }});--pe-card:url({{ 'assets/card.webp' | asset_url }});--pe-cameo:url({{ 'assets/cameo.webp' | asset_url }});--pe-datecard:url({{ 'assets/datecard.webp' | asset_url }});--pe-pearl:url({{ 'assets/pearl.webp' | asset_url }});--pe-letter:url({{ 'assets/letter.webp' | asset_url }});--pe-venue:url({{ 'assets/venue.webp' | asset_url }})">
+  <head>
+    {{ page.head | raw }}
+    {%- unless runtime.preview %}
+    <link rel="preload" as="image" href="{{ 'assets/opening.webp' | asset_url }}" fetchpriority="high">
+    {%- endunless %}
+    <noscript><style>.pe-opening{display:none!important}.page{visibility:visible!important}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening (the owner's kit): the sealed still waits for a tap, then the film plays. data-cut says which seconds play. {%- endcomment -%}
+    <div class="pe-opening" id="pe-opening" data-part="envelope">
+      <video src="{{ 'assets/opening.mp4' | asset_url }}" data-cut="0.36 4.52" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <img class="pe-still" src="{{ 'assets/opening.webp' | asset_url }}" alt="" width="1080" height="1920" fetchpriority="high">
+      <p class="pe-tip pe-lab">Touch the cameo</p>
+      <button type="button" aria-label="Open the invitation"></button>
+    </div>
+    {%- endunless -%}
+    <main class="page">{{ page.sections | raw }}</main>
+    <div class="pe-drift" data-pe="drift" data-petals="{{ 'assets/drift1.webp' | asset_url }} {{ 'assets/drift2.webp' | asset_url }} {{ 'assets/drift3.webp' | asset_url }} {{ 'assets/drift4.webp' | asset_url }}" aria-hidden="true"></div>
+    {{ page.scripts | raw }}
+  </body>
+</html>
