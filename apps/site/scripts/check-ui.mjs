@@ -1222,6 +1222,55 @@ check('offer-popup', async () => {
   }
 })
 
+// With no picture picked, the free pop-up shows a real phone whose invitation opens by itself (owner, 25 Dec 2026).
+check('welcome-live', async () => {
+  seedPublished({ popup: { ...OFFER_POPUP.popup, show: 'free' } })
+  try {
+    for (const [width, height] of [
+      [1280, 800],
+      [390, 844],
+    ]) {
+      const ctx = await browser.newContext({ viewport: { width, height } })
+      const page = await ctx.newPage()
+      await page.goto(BASE + '/', { waitUntil: 'load' })
+      const dialog = page.locator('dialog[data-welcome-pop][open]')
+      await dialog.waitFor({ timeout: 5000 }).catch(() => fail('welcome-live', `no pop-up at ${width}px`))
+      const live = dialog.locator('[data-live-card]')
+      if (!(await live.isVisible())) fail('welcome-live', `no live card at ${width}px`)
+      const srcs = await live.locator('img').evaluateAll((els) => els.map((e) => e.getAttribute('src') ?? ''))
+      if (!srcs.some((x) => x.includes('/phones/') || x.startsWith('data:image')))
+        fail('welcome-live', `the live card is not in a real phone photo at ${width}px`)
+      if (!srcs.some((x) => x.includes('-opening')) || srcs.filter((x) => x.includes('/designs/')).length < 2)
+        fail('welcome-live', `the live card needs the opening and the cover at ${width}px`)
+      const moving = await live
+        .locator('[data-live-opening]')
+        .evaluate((el) => getComputedStyle(el).animationName)
+      if (moving === 'none') fail('welcome-live', `the opening does not move at ${width}px`)
+      await page.waitForTimeout(600)
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/welcome-${width}.png` })
+      const fits = await dialog.evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        return r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1
+      })
+      if (!fits) fail('welcome-live', `the pop-up does not fit the screen at ${width}px`)
+      if (!(await dialog.getByRole('link', { name: 'Make my page, free' }).isVisible()))
+        fail('welcome-live', `the button is not on screen at ${width}px`)
+      await ctx.close()
+    }
+    const calm = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
+    const page = await calm.newPage()
+    await page.goto(BASE + '/', { waitUntil: 'load' })
+    const still = await page
+      .locator('dialog[data-welcome-pop][open] [data-live-opening]')
+      .evaluate((el) => getComputedStyle(el).animationName)
+      .catch(() => 'missing')
+    if (still !== 'none') fail('welcome-live', `reduced motion: the opening still moves (${still})`)
+    await calm.close()
+  } finally {
+    seedPublished(null)
+  }
+})
+
 check('offer-ended', async () => {
   seedOffers([testOffer({ startsAt: hoursFromNow(-48), endsAt: hoursFromNow(-1) })])
   seedPublished(OFFER_POPUP)

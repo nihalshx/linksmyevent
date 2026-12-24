@@ -2,11 +2,14 @@
 /**
  * The free pop-up (owner, 6 Dec 2026): what a new visitor sees once when admin picks "Free" in Website →
  * Pop-up. It says the page is free to start and shows no price anywhere. A dialog on computers, a card rising
- * from the bottom on phones; remembered in the browser so it opens by itself only once.
+ * from the bottom on phones; remembered in the browser so it opens by itself only once. With no picture picked
+ * in admin, it shows one of the owner's phone photos with a real design whose envelope opens by itself (owner,
+ * 25 Dec 2026).
  */
 import type { Popup } from '@linksmyevent/content'
 import { siteMediaUrl } from '../lib/media'
-import TemplateCover from './TemplateCover.astro'
+import DesignShot from './DesignShot.astro'
+import RealPhone from './RealPhone.astro'
 
 interface Props {
   popup: Popup
@@ -19,12 +22,32 @@ const picture = popup.picture && apiOrigin ? siteMediaUrl(apiOrigin, popup.pictu
 
 <dialog class="hi-pop" aria-labelledby="hi-pop-title" data-welcome-pop>
   <div class="hi-card">
-    <div class="hi-pic" aria-hidden="true">
+    <div class:list={['hi-pic', !picture && 'live']} aria-hidden="true">
       {picture ? (
         <img src={picture} alt="" width="420" height="560" loading="lazy" decoding="async" />
       ) : (
-        <div class="hi-cover">
-          <TemplateCover id="celeste" />
+        <div class="hi-live" data-live-card>
+          <span class="hi-ring"></span>
+          <svg class="hi-spark one" viewBox="0 0 24 24" width="26" height="26">
+            <path
+              d="M12 0c1 7 4 10 12 12-8 2-11 5-12 12-1-7-4-10-12-12 8-2 11-5 12-12z"
+              fill="#ff8a3d"
+            ></path>
+          </svg>
+          <svg class="hi-spark two" viewBox="0 0 24 24" width="16" height="16">
+            <path
+              d="M12 0c1 7 4 10 12 12-8 2-11 5-12 12-1-7-4-10-12-12 8-2 11-5 12-12z"
+              fill="#ff8a3d"
+            ></path>
+          </svg>
+          <RealPhone kind="front" width={200}>
+            <div class="hi-shots">
+              <DesignShot cover="celeste" part="cover" sizes="200px" />
+              <div class="hi-opening" data-live-opening>
+                <DesignShot cover="celeste" part="opening" sizes="200px" />
+              </div>
+            </div>
+          </RealPhone>
         </div>
       )}
     </div>
@@ -114,15 +137,69 @@ const picture = popup.picture && apiOrigin ? siteMediaUrl(apiOrigin, popup.pictu
     height: 100%;
     object-fit: cover;
   }
-  .hi-cover {
+  .hi-live {
     position: relative;
-    width: 220px;
-    margin: 28px 0;
-    aspect-ratio: 393 / 852;
-    border-radius: 16px;
-    overflow: hidden;
-    transform: rotate(-3deg);
-    box-shadow: 0 16px 30px rgba(35, 24, 21, 0.2);
+    display: grid;
+    place-items: center;
+    padding: 34px 0;
+    --phone-w: 200;
+  }
+  .hi-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 300px;
+    height: 300px;
+    border: 1.5px solid rgba(255, 255, 255, 0.75);
+    border-radius: 50%;
+    box-shadow: 0 0 0 34px rgba(255, 255, 255, 0.16);
+    transform: translate(-50%, -50%);
+  }
+  .hi-spark {
+    position: absolute;
+    animation: hi-twinkle 3.2s ease-in-out infinite;
+  }
+  .hi-spark.one {
+    left: -34px;
+    top: 70px;
+  }
+  .hi-spark.two {
+    right: -30px;
+    bottom: 110px;
+    animation-delay: 1.4s;
+  }
+  .hi-shots {
+    position: relative;
+    width: 393px;
+    height: 852px;
+  }
+  .hi-opening {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 45%;
+    animation: hi-open 7s ease-in-out infinite;
+  }
+  @keyframes hi-open {
+    0%,
+    26% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    40%,
+    90% {
+      opacity: 0;
+      transform: scale(1.18);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes hi-twinkle {
+    50% {
+      opacity: 0.35;
+      transform: scale(0.7) rotate(20deg);
+    }
   }
   .hi-body {
     position: relative;
@@ -203,6 +280,20 @@ const picture = popup.picture && apiOrigin ? siteMediaUrl(apiOrigin, popup.pictu
     .hi-pic {
       display: none;
     }
+    .hi-pic.live {
+      display: grid;
+      height: 190px;
+      align-items: start;
+      overflow: hidden;
+      border-radius: 28px 28px 0 0;
+    }
+    .hi-live {
+      padding: 20px 0 0;
+      --phone-w: 150;
+    }
+    .hi-ring {
+      top: 150px;
+    }
     .hi-body {
       padding: 26px 20px calc(20px + env(safe-area-inset-bottom));
     }
@@ -219,6 +310,13 @@ const picture = popup.picture && apiOrigin ? siteMediaUrl(apiOrigin, popup.pictu
   @media (prefers-reduced-motion: reduce) {
     .hi-pop[open] {
       animation: none;
+    }
+    .hi-opening,
+    .hi-spark {
+      animation: none;
+    }
+    .hi-opening {
+      opacity: 0;
     }
   }
 </style>
