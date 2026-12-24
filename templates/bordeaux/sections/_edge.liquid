@@ -1,0 +1,19 @@
+{%- comment -%}
+  The edge that hangs over the next part of the page and fades into it: satin when the next part is satin,
+  petals when it is petals (the kit's rule). The countdown and the album draw nothing here, so they are skipped.
+  "to" names the next part when it is in the same file; otherwise it is read from the couple's section order.
+{%- endcomment -%}
+{%- assign next = to | default: "" -%}
+{%- if next == "" -%}
+  {%- for s in sections -%}
+    {%- if next == "" and forloop.index0 > index -%}
+      {%- case s.type -%}
+      {%- when "story", "livestream", "links", "faq" -%}{%- assign next = "satin" -%}
+      {%- when "functions", "rsvp", "cover" -%}{%- assign next = "petals" -%}
+      {%- when "footer" -%}{%- assign next = "end" -%}
+      {%- endcase -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- if next == "" %}{% assign next = "end" %}{% endif -%}
+<div class="bx-edge is-{{ next }}" aria-hidden="true"></div>

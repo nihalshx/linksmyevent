@@ -1,0 +1,78 @@
+{%- assign many_days = content.functions | day_count -%}
+{%- assign dressed = content.functions | where: "dressCode" -%}
+{%- assign codes = dressed | map: "dressCode" | uniq -%}
+{%- assign venues = content.functions | map: "venueName" | uniq -%}
+{%- comment -%} The first function on the main day gives the time under the date. {%- endcomment -%}
+{%- assign main_day = content.mainDate | date_local: "day" -%}
+{%- assign main_time = "" -%}
+{%- for fn in content.functions -%}
+  {%- assign fn_day = fn.startsAt | date_local: "day" -%}
+  {%- if main_time == "" and fn_day == main_day %}{% assign main_time = fn.startsAt | time_local %}{% endif -%}
+{%- endfor -%}
+{%- assign z = 60 | minus: section.index | minus: section.index | minus: section.index -%}
+{%- assign day_words = content.mainDate | date_local | remove: "," | split: " " -%}
+<section class="bx-sec bx-dark bx-petal bx-when" id="functions" data-part="date-and-venue" style="z-index:{{ z }}">
+  <div class="bx-clip"><div class="bx-bg"></div></div>
+  {% if content.functions.size > 0 %}{% render 'sections/_edge', sections: sections, index: section.index, to: 'satin' %}{% elsif dressed.size > 0 %}{% render 'sections/_edge', sections: sections, index: section.index, to: 'petals' %}{% else %}{% render 'sections/_edge', sections: sections, index: section.index, to: '' %}{% endif %}
+  <div class="bx-in">
+    <p class="bx-day bx-cap bx-rv">{{ day_words[0] }}</p>
+    <p class="bx-big bx-rv bx-ghost"><span class="sr-only">{{ content.mainDate | date_local: "day" }}</span><span aria-hidden="true">{% render 'sections/_date', key: 'big', content: content %}</span></p>
+    {% if main_time != "" %}<p class="bx-time bx-cap bx-rv">{{ main_time }}</p>{% endif %}
+    {%- assign seen = "|" -%}
+    {% for fn in content.functions %}
+      {%- assign key = "|" | append: fn.venueName | append: "|" -%}
+      {%- unless seen contains key -%}
+        {%- capture len %}{% render 'sections/_len', text: fn.venueName %}{% endcapture -%}
+        <svg class="bx-orn bx-rv" viewBox="0 0 90 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M2 12h26M62 12h26"/><path d="M30 12c4-7 10-7 12 0-2 7-8 7-12 0zM60 12c-4-7-10-7-12 0 2 7 8 7 12 0z"/><circle cx="45" cy="12" r="2.2" fill="currentColor"/></g></svg>
+        <p class="bx-lab bx-cap bx-rv">{% if venues.size > 1 %}{% for other in content.functions %}{% if other.venueName == fn.venueName %}{% unless other.id == fn.id %} · {% endunless %}{{ other.name }}{% endif %}{% endfor %}{% else %}The venue{% endif %}</p>
+        <p class="bx-venue bx-rv bx-ghost" style="--bx-len:{{ len }}">{{ fn.venueName }}</p>
+        {% if fn.address %}<p class="bx-addr bx-cap bx-rv">{{ fn.address }}</p>{% elsif content.city %}<p class="bx-addr bx-cap bx-rv">{{ content.city }}</p>{% endif %}
+        <a class="bx-pill bx-cap bx-rv" href="{{ fn | maps_directions }}" target="_blank" rel="noopener">View on map<span class="sr-only">: {{ fn.venueName }}</span></a>
+        {%- assign seen = seen | append: fn.venueName | append: "|" -%}
+      {%- endunless -%}
+    {% endfor %}
+  </div>
+</section>
+
+{% if content.functions.size > 0 %}
+<section class="bx-sec bx-light bx-satin bx-schedule" id="schedule" data-part="schedule" style="z-index:{{ z | minus: 1 }}">
+  <div class="bx-clip"><div class="bx-bg"></div></div>
+  {% if dressed.size > 0 %}{% render 'sections/_edge', sections: sections, index: section.index, to: 'petals' %}{% else %}{% render 'sections/_edge', sections: sections, index: section.index, to: '' %}{% endif %}
+  <div class="bx-in">
+    <h2 class="bx-rv bx-ghost">Schedule</h2>
+    <ol class="bx-tl" data-bx="tl" style="--bx-n:{{ content.functions.size }}">
+      <li class="bx-line" aria-hidden="true"></li>
+      {% for fn in content.functions %}
+        {%- assign side = forloop.index0 | modulo: 2 -%}
+        {%- assign icon = forloop.index0 | modulo: 3 | plus: 1 -%}
+        <li class="bx-ev {% if side == 0 %}bx-l{% else %}bx-r{% endif %}" style="--bx-i:{{ forloop.index0 }}">
+          <span class="bx-dot" aria-hidden="true"></span>
+          <div class="bx-card" id="{{ fn.id }}">
+            <img src="{{ 'assets/icon' | append: icon | append: '.webp' | asset_url }}" alt="" width="300" height="307" loading="lazy">
+            <p class="bx-what bx-cap">{{ fn.name }}</p>
+            {% if many_days > 1 %}<p class="bx-at bx-cap">{{ fn.startsAt | date_local: "short" }}</p>{% endif %}
+            <p class="bx-at bx-cap">{{ fn.startsAt | time_local }}</p>
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+{% endif %}
+
+{% if dressed.size > 0 %}
+<section class="bx-sec bx-dark bx-petal bx-dress" id="dress" data-part="dress-code" style="z-index:{{ z | minus: 2 }}">
+  <div class="bx-clip"><div class="bx-bg"></div></div>
+  {% render 'sections/_edge', sections: sections, index: section.index, to: '' %}
+  <div class="bx-in">
+    <h2 class="bx-rv bx-ghost">Dress<br>code</h2>
+    {% if codes.size == 1 %}
+      <p class="bx-para bx-cap bx-rv">{{ codes.first }}</p>
+    {% else %}
+      {% for fn in dressed %}<p class="bx-para bx-cap bx-rv">{{ fn.name }}: {{ fn.dressCode }}</p>{% endfor %}
+    {% endif %}
+    <div class="bx-sw" data-bx="sw" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <img class="bx-gowns bx-rv" src="{{ 'assets/gowns.webp' | asset_url }}" alt="Six evening gowns in the colours of the day" width="820" height="604" loading="lazy">
+  </div>
+</section>
+{% endif %}

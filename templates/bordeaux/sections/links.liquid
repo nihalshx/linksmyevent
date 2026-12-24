@@ -1,0 +1,10 @@
+<section class="bx-sec bx-light bx-satin bx-links" id="links" style="z-index:{{ 60 | minus: section.index | minus: section.index | minus: section.index }}">
+  <div class="bx-clip"><div class="bx-bg"></div></div>
+  {% render 'sections/_edge', sections: sections, index: section.index, to: '' %}
+  <div class="bx-in">
+    <h2 class="bx-rv bx-ghost">Links</h2>
+    <ul>
+      {%- for link in content.links -%}<li class="bx-rv"><a class="bx-pill bx-cap" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a></li>{%- endfor -%}
+    </ul>
+  </div>
+</section>

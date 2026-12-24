@@ -1,0 +1,23 @@
+<!doctype html>
+<html {{ page.html_attrs | raw }} style="--bx-peony:url({{ 'assets/peony.webp' | asset_url }});--bx-petals:url({{ 'assets/petals.webp' | asset_url }});--bx-satin:url({{ 'assets/satin.webp' | asset_url }});--bx-edge-petals:url({{ 'assets/edge-petals.webp' | asset_url }});--bx-edge-satin:url({{ 'assets/edge-satin.webp' | asset_url }})">
+  <head>
+    {{ page.head | raw }}
+    {%- unless runtime.preview %}
+    <link rel="preload" as="image" href="{{ 'assets/opening.webp' | asset_url }}" fetchpriority="high">
+    {%- endunless %}
+    <noscript><style>.bx-opening{display:none!important}.page{visibility:visible!important}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening: a sealed still, then the film (the owner's kit, Bordeaux). data-cut says which seconds play. {%- endcomment -%}
+    <div class="bx-opening" id="bx-opening" data-part="envelope">
+      <video src="{{ 'assets/opening.mp4' | asset_url }}" data-cut="0.28 4.16" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <img class="bx-still" src="{{ 'assets/opening.webp' | asset_url }}" alt="" width="720" height="1280" fetchpriority="high">
+      <p class="bx-tip bx-cap">Tap on<br>the envelope</p>
+      <button type="button" aria-label="Open the invitation"></button>
+    </div>
+    {%- endunless -%}
+    <main class="page">{{ page.sections | raw }}</main>
+    {{ page.scripts | raw }}
+  </body>
+</html>

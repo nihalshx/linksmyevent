@@ -1,0 +1,76 @@
+{
+  "id": "bordeaux",
+  "name": "Bordeaux",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": ["velvet", "envelope", "peony", "satin", "wine", "burgundy", "ivory", "film", "modern", "luxury"],
+  "palettes": [
+    {
+      "id": "wine-ivory",
+      "name": "Wine and ivory",
+      "vars": {
+        "--bg": "#EBD8CC",
+        "--ink": "#442721",
+        "--muted": "#442721",
+        "--accent": "#6D001A",
+        "--on-accent": "#F6EEE8",
+        "--card": "#3A0010",
+        "--card-ink": "#F6EEE8",
+        "--card-muted": "#F6EEE8",
+        "--wine": "#3A0010",
+        "--burg": "#6D001A",
+        "--rose": "#C8666E",
+        "--blush": "#D7B5AE"
+      }
+    }
+  ],
+  "fonts": ["Unbounded", "Montserrat"],
+  "fontQuery": "family=Montserrat:wght@500;600&family=Unbounded:wght@300;400",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Atkinson+Hyperlegible:wght@400;700",
+      "vars": {
+        "--font-display": "'Unbounded', 'Arial Black', sans-serif",
+        "--font-body": "'Atkinson Hyperlegible', system-ui, sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Jost:wght@400;500;600",
+      "vars": {
+        "--font-display": "'Jost', system-ui, sans-serif",
+        "--font-body": "'Jost', system-ui, sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": false,
+    "story": false,
+    "gallery": 0
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "parts": [
+    { "id": "envelope", "name": "Envelope" },
+    { "id": "cover", "name": "Cover" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date" },
+    { "id": "welcome", "name": "Welcome" },
+    { "id": "date-and-venue", "name": "Date and venue" },
+    { "id": "schedule", "name": "Schedule" },
+    { "id": "dress-code", "name": "Dress code" },
+    { "id": "reply", "name": "Guest form" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

@@ -1,0 +1,9 @@
+<section class="bx-sec bx-light bx-satin bx-live" id="livestream" style="z-index:{{ 60 | minus: section.index | minus: section.index | minus: section.index }}">
+  <div class="bx-clip"><div class="bx-bg"></div></div>
+  {% render 'sections/_edge', sections: sections, index: section.index, to: '' %}
+  <div class="bx-in">
+    <h2 class="bx-rv bx-ghost">Watch live</h2>
+    <p class="bx-para bx-cap bx-rv">Join us live from wherever you are.</p>
+    <a class="bx-pill bx-cap bx-rv" href="{{ content.livestream.url }}" target="_blank" rel="noopener">{{ content.livestream.label | default: "Watch live" }}</a>
+  </div>
+</section>

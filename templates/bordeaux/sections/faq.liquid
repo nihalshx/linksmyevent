@@ -1,0 +1,11 @@
+<section class="bx-sec bx-light bx-satin bx-faq" id="faq" style="z-index:{{ 60 | minus: section.index | minus: section.index | minus: section.index }}">
+  <div class="bx-clip"><div class="bx-bg"></div></div>
+  {% render 'sections/_edge', sections: sections, index: section.index, to: '' %}
+  <div class="bx-in">
+    <h2 class="bx-rv bx-ghost">Good<br>to know</h2>
+    {% for item in content.faq %}
+      <h3 class="bx-who bx-cap bx-rv">{{ item.q }}</h3>
+      <p class="bx-para bx-cap bx-rv">{{ item.a | escape | newline_to_br | raw }}</p>
+    {% endfor %}
+  </div>
+</section>

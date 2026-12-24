@@ -1,0 +1,14 @@
+{%- comment -%} The main day as the kit writes it, worked out from the event's own local day. {%- endcomment -%}
+{%- assign dparts = content.mainDate | date_local: "day" | split: " " -%}
+{%- assign dd = dparts[0] -%}{%- if dd.size == 1 %}{% assign dd = "0" | append: dd %}{% endif -%}
+{%- case dparts[1] -%}
+{%- when "January" %}{% assign mm = "01" %}{% when "February" %}{% assign mm = "02" %}{% when "March" %}{% assign mm = "03" %}
+{%- when "April" %}{% assign mm = "04" %}{% when "May" %}{% assign mm = "05" %}{% when "June" %}{% assign mm = "06" %}
+{%- when "July" %}{% assign mm = "07" %}{% when "August" %}{% assign mm = "08" %}{% when "September" %}{% assign mm = "09" %}
+{%- when "October" %}{% assign mm = "10" %}{% when "November" %}{% assign mm = "11" %}{% else %}{% assign mm = "12" %}
+{%- endcase -%}
+{%- assign yy = dparts[2] | slice: 2, 2 -%}
+{%- case key -%}
+{%- when "words" -%}{{ dparts[0] }}<b>/</b>{{ dparts[1] }}<b>/</b>{{ dparts[2] }}
+{%- when "big" -%}{{ dd }}<i>·</i>{{ mm }}<i>·</i>{{ yy }}
+{%- endcase -%}

@@ -1,0 +1,13 @@
+{%- assign people = content.people -%}
+{%- assign both = people.primary | append: " " | append: people.secondary -%}
+{%- capture len %}{% render 'sections/_len', text: both %}{% endcapture -%}
+<header class="bx-sec bx-dark bx-hero" id="cover" data-part="cover" style="z-index:{{ 60 | minus: section.index | minus: section.index | minus: section.index }}">
+  <div class="bx-clip"><div class="bx-par" data-bx="par"><div class="bx-bg" data-bx="hero-bg"></div></div></div>
+  {% render 'sections/_edge', sections: sections, index: section.index, to: '' %}
+  <div class="bx-in">
+    <p class="bx-kick bx-cap bx-rv" data-part="above-names">{% if content.occasion == "wedding" %}Wedding invitation{% elsif content.occasion == "engagement" %}Engagement invitation{% elsif content.occasion == "anniversary" %}Anniversary invitation{% else %}Invitation{% endif %}</p>
+    <h1 class="bx-names bx-rv" data-part="names" style="--bx-len:{{ len }}"><span>{{ people.primary }}</span>{% if people.secondary %}<span class="bx-amp">&amp;</span><span>{{ people.secondary }}</span>{% endif %}</h1>
+    <p class="bx-date bx-cap bx-rv" data-part="date">{% render 'sections/_date', key: 'words', content: content %}</p>
+    <p class="bx-scroll bx-cap bx-rv">Scroll down<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></p>
+  </div>
+</header>

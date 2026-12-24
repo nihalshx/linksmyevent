@@ -1,0 +1,5 @@
+{%- comment -%} The number of letters in the longest word of a line: the wide capitals step down in size so it fits the column. {%- endcomment -%}
+{%- assign words = text | split: " " -%}
+{%- assign longest = 1 -%}
+{%- for w in words -%}{%- if w.size > longest %}{% assign longest = w.size %}{% endif -%}{%- endfor -%}
+{{- longest -}}

@@ -1,0 +1,821 @@
+/* Bordeaux: deep wine velvet, a dark peony and ivory satin. Built from the owner's kit page ("Wedding
+   templates", Bordeaux): one 460 px column; every part is at least one screen tall, its background drifts as
+   you scroll, and an edge of the next part's fabric hangs over it. Sizes are the kit's container units (cqw of
+   the column): each part is its own container, so its padding sits on .bx-in. Asset URLs arrive as CSS
+   variables on <html> (layout.liquid) because this file is inlined. No keyframe rules: every motion is a Web
+   Animations call, a transition or a scroll-driven transform in script.js, with the kit's own timings. */
+
+/* ---------- base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  --bx-wide: var(
+    --font-display,
+    'Unbounded',
+    'Noto Sans Malayalam',
+    'Noto Sans Devanagari',
+    'Arial Black',
+    sans-serif
+  );
+  --bx-sans: var(
+    --font-body,
+    'Montserrat',
+    'Noto Sans Malayalam',
+    'Noto Sans Devanagari',
+    'Helvetica Neue',
+    Arial,
+    sans-serif
+  );
+  --bx-taupe: var(--ink);
+  --bx-ink: var(--card-ink);
+  /* "Bigger text" (Linksmyevent's button) zooms the page; sizes here follow the column, so they grow by this. */
+  --bx-t: 1;
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  background: #160006;
+  color: var(--bx-ink);
+  font-family: var(--bx-sans);
+  overflow-x: clip;
+}
+html.bx-locked body {
+  overflow: hidden;
+}
+html[data-easy='true'] {
+  --bx-t: 1.2;
+}
+[hidden] {
+  display: none !important;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.page {
+  position: relative;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  overflow-x: clip;
+  box-shadow: 0 0 70px rgba(0, 0, 0, 0.6);
+}
+.bx-sec :where(p, h1, h2, h3, ul, ol, li, fieldset, legend),
+.bx-foot :where(p) {
+  margin: 0;
+  padding: 0;
+}
+.bx-sec img {
+  display: block;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.bx-sec :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+.bx-cap {
+  font-family: var(--bx-sans);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- the page ---------- */
+.bx-sec {
+  container-type: inline-size;
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.bx-bg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -9%;
+  height: 118%;
+  background: center / cover no-repeat;
+  will-change: transform;
+  z-index: 0;
+}
+.bx-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+.bx-in {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding: 22cqw 9cqw;
+}
+/* The edge hangs over the next part and fades into it. */
+.bx-edge {
+  position: absolute;
+  left: 0;
+  bottom: -16cqw;
+  width: 100%;
+  z-index: 2;
+  pointer-events: none;
+  background: center / 100% 100% no-repeat;
+  -webkit-mask: linear-gradient(180deg, #000 62%, transparent 100%);
+  mask: linear-gradient(180deg, #000 62%, transparent 100%);
+}
+.bx-edge.is-satin {
+  aspect-ratio: 900 / 394;
+  background-image: var(--bx-edge-satin);
+}
+.bx-edge.is-petals {
+  aspect-ratio: 900 / 352;
+  background-image: var(--bx-edge-petals);
+}
+.bx-dark {
+  color: var(--bx-ink);
+}
+.bx-light {
+  color: var(--bx-taupe);
+}
+.bx-sec h2,
+.lme-wishes h2 {
+  font-family: var(--bx-wide);
+  font-weight: 300;
+  text-transform: uppercase;
+  line-height: 1.08;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+/* Each line waits unseen until it is on screen (script.js); without the script, or with reduced motion, it is simply there. */
+html.bx-js .bx-rv {
+  opacity: 0;
+}
+
+/* ---------- names ---------- */
+.bx-hero .bx-in {
+  padding-top: 30cqw;
+  padding-bottom: 34cqw;
+}
+.bx-kick {
+  font-size: calc(2.9cqw * var(--bx-t));
+}
+.bx-names {
+  font-family: var(--bx-wide);
+  font-weight: 300;
+  /* 11.2 as in the kit; a word longer than eight letters steps down so it stays in the column. */
+  font-size: calc(min(11.2 * var(--bx-t), 96 / var(--bx-len, 1)) * 1cqw);
+  line-height: 1.1;
+  margin-top: 8cqw;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.bx-names .bx-amp {
+  display: block;
+  font-family: var(--bx-sans);
+  font-size: calc(4.2cqw * var(--bx-t));
+  font-weight: 500;
+  margin: 3.4cqw 0;
+}
+.bx-date {
+  font-size: calc(2.9cqw * var(--bx-t));
+  margin-top: 11cqw;
+  letter-spacing: 0.24em;
+}
+.bx-date b {
+  font-weight: 600;
+  padding: 0 0.8em;
+  opacity: 0.7;
+}
+.bx-scroll {
+  margin-top: 15cqw;
+  font-size: calc(2.5cqw * var(--bx-t));
+  opacity: 0.92;
+}
+.bx-scroll svg {
+  display: block;
+  margin: 2cqw auto 0;
+  width: 2.6cqw;
+  height: 2.6cqw;
+}
+.bx-par {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.bx-hero .bx-bg {
+  top: 0;
+  height: 100%;
+  background-image: var(--bx-peony);
+}
+.bx-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(90% 55% at 50% 48%, rgba(30, 0, 8, 0.45), transparent 70%);
+}
+
+/* ---------- satin and petals ---------- */
+.bx-satin .bx-bg {
+  background-image: var(--bx-satin);
+}
+.bx-satin h2 {
+  font-size: calc(min(8.6 * var(--bx-t), 96 / var(--bx-len, 1)) * 1cqw);
+  color: var(--bx-taupe);
+}
+.bx-para {
+  font-size: calc(2.85cqw * var(--bx-t));
+  margin-top: 6cqw;
+  color: var(--bx-taupe);
+  line-height: 1.75;
+}
+.bx-para + .bx-para {
+  margin-top: 2.4cqw;
+}
+.bx-dark .bx-para {
+  color: var(--bx-ink);
+}
+.bx-petal .bx-bg {
+  background-image: var(--bx-petals);
+}
+.bx-petal::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(25, 0, 8, 0.25), rgba(25, 0, 8, 0.05) 40%, rgba(25, 0, 8, 0.3));
+}
+
+/* ---------- date and venue ---------- */
+.bx-day {
+  font-size: calc(2.9cqw * var(--bx-t));
+}
+.bx-big {
+  font-family: var(--bx-wide);
+  font-weight: 300;
+  font-size: calc(12.4cqw * var(--bx-t));
+  margin-top: 4cqw;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.bx-big i {
+  font-style: normal;
+  font-size: 0.55em;
+  vertical-align: 0.22em;
+  padding: 0 0.22em;
+  opacity: 0.85;
+}
+.bx-time {
+  font-size: calc(2.9cqw * var(--bx-t));
+  margin-top: 4cqw;
+}
+.bx-orn {
+  display: block;
+  margin: 9cqw auto;
+  width: 18cqw;
+  height: 5cqw;
+  opacity: 0.85;
+}
+.bx-lab {
+  font-size: calc(2.8cqw * var(--bx-t));
+}
+.bx-venue {
+  font-family: var(--bx-wide);
+  font-weight: 400;
+  font-size: calc(min(8.4 * var(--bx-t), 96 / var(--bx-len, 1)) * 1cqw);
+  margin-top: 3.4cqw;
+  text-transform: uppercase;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.bx-addr {
+  font-size: calc(2.8cqw * var(--bx-t));
+  margin-top: 3.4cqw;
+}
+.bx-pill {
+  position: relative;
+  display: inline-block;
+  margin-top: 6.4cqw;
+  padding: 3cqw 8cqw;
+  border-radius: 99px;
+  font-size: calc(2.7cqw * var(--bx-t));
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid currentColor;
+  background: rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+}
+/* An unseen area makes each pill 44 px tall for a finger; its look is the kit's. */
+.bx-pill::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+.bx-pill:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.bx-dark .bx-pill {
+  background: rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  border-color: rgba(246, 238, 232, 0.7);
+}
+.bx-light .bx-pill {
+  background: rgba(255, 255, 255, 0.35);
+  border-color: rgba(68, 39, 33, 0.55);
+}
+
+/* ---------- schedule: a centre line, a dot and an icon for every function, left then right ---------- */
+.bx-schedule .bx-in {
+  padding-top: 26cqw;
+  padding-bottom: 30cqw;
+}
+.bx-tl {
+  position: relative;
+  list-style: none;
+  margin-top: 10cqw;
+  width: 100%;
+  /* 150 for three, as in the kit; 51 more for each function after that. */
+  height: calc((var(--bx-n) * 51 - 3) * 1cqw);
+}
+.bx-line {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--bx-taupe);
+  opacity: 0.6;
+  transform-origin: top;
+}
+.bx-dot {
+  position: absolute;
+  left: 50%;
+  top: calc((24 + var(--bx-i) * 51) * 1cqw);
+  width: 2.2cqw;
+  height: 2.2cqw;
+  margin-left: -1.1cqw;
+  border-radius: 50%;
+  background: var(--bx-taupe);
+}
+.bx-card {
+  position: absolute;
+  top: calc((1.5 + var(--bx-i) * 51) * 1cqw);
+  width: 42%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.bx-card img {
+  width: 27cqw;
+  height: auto;
+}
+.bx-what {
+  font-size: calc(2.7cqw * var(--bx-t));
+  margin-top: 3cqw;
+  color: var(--bx-taupe);
+}
+.bx-at {
+  font-size: calc(2.7cqw * var(--bx-t));
+  color: var(--bx-taupe);
+  opacity: 0.85;
+}
+.bx-l .bx-card {
+  left: 2%;
+}
+.bx-r .bx-card {
+  right: 2%;
+}
+html.bx-js .bx-line {
+  transform: scaleY(0);
+}
+html.bx-js .bx-dot {
+  transform: scale(0);
+}
+html.bx-js .bx-card {
+  opacity: 0;
+}
+
+/* ---------- dress code ---------- */
+.bx-dress h2,
+.bx-rsvp h2 {
+  font-size: calc(10.4cqw * var(--bx-t));
+}
+.bx-sw {
+  display: flex;
+  justify-content: center;
+  gap: 3.2cqw;
+  margin-top: 8cqw;
+}
+.bx-sw span {
+  width: 12.4cqw;
+  height: 12.4cqw;
+  border-radius: 50%;
+  box-shadow:
+    0 1.2cqw 3cqw rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.bx-sw span:nth-child(1) {
+  background: var(--wine);
+}
+.bx-sw span:nth-child(2) {
+  background: var(--burg);
+}
+.bx-sw span:nth-child(3) {
+  background: var(--rose);
+}
+.bx-sw span:nth-child(4) {
+  background: var(--blush);
+}
+html.bx-js .bx-sw span {
+  transform: scale(0);
+}
+.bx-gowns {
+  width: 96%;
+  height: auto;
+  margin: 9cqw auto 0;
+  filter: drop-shadow(0 3cqw 4cqw rgba(15, 0, 5, 0.55));
+}
+
+/* ---------- good to know, watch live, links: the kit's Contacts page ---------- */
+.bx-who {
+  font-size: calc(2.8cqw * var(--bx-t));
+  margin-top: 6cqw;
+  color: var(--bx-taupe);
+}
+.bx-who + .bx-para {
+  margin-top: 2.4cqw;
+}
+.bx-links ul {
+  list-style: none;
+}
+
+/* ---------- guest form ---------- */
+.bx-form {
+  margin-top: 9cqw;
+  text-align: left;
+  color-scheme: dark;
+}
+.bx-q {
+  display: block;
+  font-size: calc(2.7cqw * var(--bx-t));
+}
+.bx-form > .bx-rv + .bx-rv {
+  margin-top: 8cqw;
+}
+.bx-form fieldset {
+  border: 0;
+  min-width: 0;
+}
+.bx-form div > fieldset {
+  margin-top: 5cqw;
+}
+.bx-sub {
+  font-size: calc(2.5cqw * var(--bx-t));
+  margin-top: 2.4cqw;
+  font-weight: 500;
+  opacity: 0.92;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.bx-form input[type='text'],
+.bx-form input[type='tel'],
+.bx-form input[type='number'],
+.bx-form select,
+.bx-form textarea {
+  display: block;
+  width: 100%;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(246, 238, 232, 0.6);
+  padding: 3cqw 0 2.4cqw;
+  font-size: calc(3.4cqw * var(--bx-t));
+  color: var(--bx-ink);
+  border-radius: 0;
+  outline: none;
+}
+.bx-form textarea {
+  resize: none;
+  height: 15cqw;
+  line-height: 1.5;
+}
+.bx-form ::placeholder {
+  color: rgba(246, 238, 232, 0.42);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: calc(2.8cqw * var(--bx-t));
+}
+.bx-form input:focus,
+.bx-form select:focus,
+.bx-form textarea:focus {
+  border-bottom-color: var(--bx-ink);
+}
+.bx-tick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  margin-top: 3cqw;
+  font-size: calc(2.7cqw * var(--bx-t));
+  cursor: pointer;
+}
+/* The rows keep the kit's spacing; an unseen area makes each one taller for a finger. */
+.bx-tick::before {
+  content: '';
+  position: absolute;
+  inset: -1.5cqw 0;
+}
+.bx-tick input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.bx-box {
+  width: 4.6cqw;
+  height: 4.6cqw;
+  border: 1px solid rgba(246, 238, 232, 0.8);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.bx-box::after {
+  content: '';
+  width: 2.4cqw;
+  height: 2.4cqw;
+  background: var(--bx-ink);
+  transform: scale(0);
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.bx-tick input:checked + .bx-box::after {
+  transform: scale(1);
+}
+.bx-tick input:focus-visible + .bx-box {
+  outline: 2px solid var(--bx-ink);
+  outline-offset: 2px;
+}
+.bx-step {
+  display: flex;
+  align-items: center;
+  gap: 4cqw;
+  margin-top: 3cqw;
+}
+.bx-step button {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid rgba(246, 238, 232, 0.7);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: calc(4.4cqw * var(--bx-t));
+  line-height: 1;
+  cursor: pointer;
+}
+.bx-step button:focus-visible {
+  outline: 2px solid var(--bx-ink);
+  outline-offset: 2px;
+}
+.bx-form .bx-step input {
+  width: 16cqw;
+  padding: 2.4cqw 0;
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.bx-step input::-webkit-outer-spin-button,
+.bx-step input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.bx-turnstile:not(:empty) {
+  margin-top: 6cqw;
+}
+.bx-consent {
+  margin-top: 8cqw;
+}
+.bx-consent a {
+  color: inherit;
+}
+.bx-err {
+  font-size: calc(2.8cqw * var(--bx-t));
+  margin-top: 5cqw;
+  min-height: 1.2em;
+  letter-spacing: 0.02em;
+  font-weight: 500;
+}
+.bx-err[data-state='error'] {
+  color: #ffd7d7;
+}
+.bx-form .bx-send {
+  display: block;
+  margin: 5cqw auto 0;
+  padding: 3.2cqw 12cqw;
+}
+/* The page ends with a long look at the last fabric, as the kit's does. */
+.bx-edge.is-end ~ .bx-in {
+  padding-bottom: calc(22cqw + 36svh);
+}
+.bx-sec:has(+ .lme-wishes) > .bx-in {
+  padding-bottom: 22cqw;
+}
+/* "Leave a wish" is drawn by Linksmyevent after the last part: on satin, so a satin edge leads into it. */
+.bx-sec:has(+ .lme-wishes) > .bx-edge {
+  aspect-ratio: 900 / 394;
+  background-image: var(--bx-edge-satin);
+}
+
+/* ---------- closing: the names, then Linksmyevent's two links ---------- */
+.bx-foot {
+  position: relative;
+  padding: 28px 20px 22px;
+  text-align: center;
+  background: #160006;
+  color: var(--bx-ink);
+}
+.bx-foot .bx-cap {
+  font-size: 11px;
+}
+.bx-legal {
+  margin-top: 6px;
+  font: 500 12px/1.5 var(--bx-sans);
+  letter-spacing: 0.04em;
+}
+.bx-legal a {
+  display: inline-block;
+  padding: 12px 4px;
+  color: inherit;
+}
+
+/* ---------- what Linksmyevent adds: wishes on satin, the song as the kit's round sound button ---------- */
+.page > .lme-wishes {
+  container-type: inline-size;
+  position: relative;
+  max-width: none;
+  padding: 22% 9% calc(22% + 36svh);
+  background: var(--bx-satin) center / cover no-repeat;
+  color: var(--bx-taupe);
+  color-scheme: light;
+}
+.lme-wishes h2 {
+  font-size: calc(8.6cqw * var(--bx-t));
+}
+.lme-wishes .lme-wishes-intro {
+  margin-top: 6cqw;
+  font: 600 calc(2.85cqw * var(--bx-t)) / 1.75 var(--bx-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.page > .lme-song {
+  top: 14px;
+  right: max(14px, calc(50vw - 230px + 14px));
+  bottom: auto;
+  width: 40px;
+  height: 40px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid rgba(246, 238, 232, 0.45);
+  border-radius: 50%;
+  background: rgba(90, 0, 24, 0.82)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F6EEE8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4z' fill='%23F6EEE8'/%3E%3Cpath opacity='.15' d='M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11'/%3E%3C/svg%3E")
+    center / 18px 18px no-repeat;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  font-size: 0;
+  gap: 0;
+  transition: opacity 0.6s;
+}
+.page > .lme-song[aria-pressed='true'] {
+  background-color: rgba(90, 0, 24, 0.82);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F6EEE8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5h3.5L12 5.5v13l-4.5-4H4z' fill='%23F6EEE8'/%3E%3Cpath d='M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11'/%3E%3C/svg%3E");
+}
+/* The button is 40 px as in the kit; an unseen area makes it 44 px for a finger. */
+.page > .lme-song::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+}
+.page > .lme-song:focus-visible {
+  outline: 2px solid var(--bx-ink);
+  outline-offset: 2px;
+}
+.page > .lme-song > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* The sound button sits at the top, so the page needs no room for it at the bottom. */
+html body:has(.page > .lme-song:not([hidden])):not(:has(.lme-thanks)) {
+  padding-bottom: 0;
+}
+
+/* ---------- the opening: a sealed still, then the film (the owner's kit) ---------- */
+.bx-opening {
+  position: fixed;
+  z-index: 9500;
+  top: 0;
+  left: 50%;
+  width: min(100%, 460px);
+  height: 100svh;
+  transform: translateX(-50%);
+  overflow: hidden;
+  background: #46000c;
+  -webkit-tap-highlight-color: transparent;
+}
+.bx-opening.is-gone {
+  display: none;
+}
+/* The page behind the sealed still is covered anyway: keep it unpainted until the guest opens it,
+   so the still is what the phone draws first. */
+.bx-opening:not(.is-gone):not(.is-opening) ~ .page {
+  visibility: hidden;
+}
+/* The sound button shows once the film ends, as in the kit. */
+.bx-opening:not(.is-gone):not(.is-opening) ~ .page > .lme-song {
+  opacity: 0;
+  pointer-events: none;
+}
+.bx-opening video,
+.bx-opening .bx-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.bx-opening .bx-still {
+  transition: opacity 0.28s linear;
+}
+.bx-opening .bx-tip {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  top: 69%;
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  font-size: min(2.9vw, 1.45svh);
+  letter-spacing: 0.14em;
+  line-height: 1.6;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+.bx-opening button {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+  outline-offset: -6px;
+}
+
+/* ---------- reduced motion: no opening, nothing moves ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .bx-opening {
+    display: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+[data-reduced-motion='true'] .bx-opening {
+  display: none;
+}
+/* With "Bigger text" the page is zoomed by 1.2: the opening still fills exactly one screen. */
+html[data-easy='true'] .bx-opening {
+  height: calc(100svh / 1.2);
+}
+[data-reduced-motion='true'] .bx-box::after,
+[data-reduced-motion='true'] .lme-song {
+  transition: none !important;
+}
