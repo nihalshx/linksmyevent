@@ -59,9 +59,9 @@ const browser = await chromium.launch(
 )
 /** Saves a picture `width` px wide, with smaller copies beside it named by their width (<name>-450.webp). */
 const save = async (png, name, width = 600, smaller = [450, 300]) => {
-  const big = await sharp(png).resize({ width }).webp({ quality: 78, effort: 6 }).toFile(`${out}${name}.webp`)
+  const big = await sharp(png).resize({ width }).webp({ quality: 66, effort: 6 }).toFile(`${out}${name}.webp`)
   for (const w of smaller)
-    await sharp(png).resize({ width: w }).webp({ quality: 78, effort: 6 }).toFile(`${out}${name}-${w}.webp`)
+    await sharp(png).resize({ width: w }).webp({ quality: 66, effort: 6 }).toFile(`${out}${name}-${w}.webp`)
   console.log(
     `${name}.webp (${Math.round(big.size / 1024)} KB) and ${smaller.map((w) => `-${w}`).join(', ')}`,
   )
