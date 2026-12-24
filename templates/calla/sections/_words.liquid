@@ -1,0 +1,20 @@
+{%- case key -%}
+{%- when "save" -%}Save
+{%- when "the" -%}THE
+{%- when "date" -%}Date
+{%- when "next" -%}Next
+{%- when "getting" -%}{% if content.occasion == "engagement" %}are getting engaged{% elsif content.occasion == "anniversary" %}are celebrating their anniversary{% elsif content.occasion == "wedding" %}{% if content.people.secondary %}are getting married{% else %}is getting married{% endif %}{% elsif content.people.secondary %}invite you to celebrate{% else %}invites you to celebrate{% endif %}
+{%- when "closing_line" -%}We can’t wait to celebrate with you!
+{%- when "seal_again" -%}Tap the seal to open again
+{%- when "details_heading" -%}The Details
+{%- when "reply_heading" -%}Kindly reply
+{%- when "attend_question" -%}Will you be attending?
+{%- when "attend_yes" -%}Accepts with pleasure
+{%- when "attend_no" -%}Declines with regret
+{%- when "send" -%}Send reply
+{%- when "live_heading" -%}Watch live
+{%- when "links_heading" -%}Links
+{%- when "faq_heading" -%}Good to know
+{%- when "directions" -%}Get directions
+{%- when "calendar" -%}Add to calendar
+{%- endcase -%}

@@ -1,0 +1,8 @@
+<section class="ca-sec ca-faq" id="faq">
+  <h2 class="ca-h ca-scr">{% render 'sections/_words', key: 'faq_heading', content: content %}</h2>
+  <div class="ca-qa">
+    {% for item in content.faq %}
+      <details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+    {% endfor %}
+  </div>
+</section>

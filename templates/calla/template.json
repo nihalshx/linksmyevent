@@ -1,0 +1,79 @@
+{
+  "id": "calla",
+  "name": "Calla",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "envelope",
+    "film",
+    "olive",
+    "sepia",
+    "ivory",
+    "lilies",
+    "silver",
+    "monogram",
+    "save-the-date",
+    "photo"
+  ],
+  "palettes": [
+    {
+      "id": "olive-ivory",
+      "name": "Olive and ivory",
+      "vars": {
+        "--bg": "#28231F",
+        "--ink": "#E9E0CF",
+        "--muted": "#D9CDB6",
+        "--accent": "#E9E0CF",
+        "--on-accent": "#28231F",
+        "--olive": "#4C4431",
+        "--flap": "#51493A",
+        "--mono": "#F1EADC"
+      }
+    }
+  ],
+  "fonts": ["Cormorant Garamond", "Pinyon Script"],
+  "fontQuery": "family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Pinyon+Script",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Atkinson+Hyperlegible:wght@400;700",
+      "vars": {
+        "--font-display": "'Cormorant Garamond', Georgia, serif",
+        "--font-body": "'Atkinson Hyperlegible', system-ui, sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Jost:wght@400;500;600",
+      "vars": {
+        "--font-display": "'Jost', system-ui, sans-serif",
+        "--font-body": "'Jost', system-ui, sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": false,
+    "gallery": 0
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "parts": [
+    { "id": "envelope", "name": "Envelope" },
+    { "id": "cover", "name": "Save the date" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date" },
+    { "id": "details", "name": "Details" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "closing", "name": "Monogram" }
+  ]
+}

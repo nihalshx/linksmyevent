@@ -1,0 +1,683 @@
+/* Calla: a sealed olive envelope opens in the owner's film on four film-like scenes, and closes again at the
+   end. Built from the owner's kit page ("Wedding templates", Calla). One 460 px column; each scene is one full
+   screen and sizes its words from itself (container units), as in the kit.
+   No keyframe rules: every motion is a Web Animations call in script.js, or a transition on a class.
+   Without JavaScript everything simply shows. Picture URLs arrive as variables on <html>. */
+
+/* ---------- base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  --ca-script: var(--font-display, 'Pinyon Script', cursive);
+  --ca-serif: var(--font-body, 'Cormorant Garamond', Garamond, Georgia, serif);
+  --ivory: var(--ink);
+  background: #1c1814;
+  scroll-snap-type: y proximity;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  color: var(--ivory);
+  font: 400 17px/1.5 var(--ca-serif);
+  -webkit-font-smoothing: antialiased;
+}
+html.ca-locked,
+html.ca-locked body {
+  overflow: hidden;
+}
+html.ca-locked body {
+  height: 100svh;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+[hidden] {
+  display: none !important;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.page {
+  position: relative;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  background: var(--bg);
+}
+.ca-scr {
+  font-family: var(--ca-script);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+/* ---------- the scenes ---------- */
+.ca-scene {
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  scroll-snap-align: start;
+  container-type: size;
+  text-align: center;
+}
+.ca-bg {
+  position: absolute;
+  inset: -2%;
+  background-position: center;
+  background-size: cover;
+}
+.ca-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 90% 70% at 50% 50%, transparent 40%, rgba(20, 16, 12, 0.55));
+}
+.ca-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.ca-tx {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2cqh;
+  bottom: 28cqh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-shadow: 0 2px 16px rgba(20, 14, 8, 0.65);
+}
+.ca-tx > * {
+  margin-left: 0;
+  margin-right: 0;
+}
+/* Words wait unseen for their scene (only when the script is there to bring them in). */
+html.ca-js .ca-w {
+  opacity: 0;
+}
+.ca-next {
+  position: absolute;
+  left: 50%;
+  bottom: 23cqh;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 84px;
+  height: 52px;
+  margin-left: -42px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(233, 224, 207, 0.8);
+  font: 500 9.5px/1 var(--ca-serif);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s;
+}
+.ca-next.on {
+  pointer-events: auto;
+  opacity: 1;
+}
+.ca-next svg {
+  width: 22px;
+  height: 22px;
+  order: 2;
+}
+html:not(.ca-js) .ca-next {
+  display: none;
+}
+.ca-next:focus-visible,
+.ca-seal:focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+
+/* 1 Save the date */
+.ca-s1 .ca-bg,
+.ca-s4 .ca-bg {
+  background-image: var(--ca-lilies);
+}
+.ca-sv {
+  margin: 0;
+  font-size: clamp(58px, 17cqw, 76px);
+}
+.ca-the {
+  margin: 2cqh 0;
+  font: 500 clamp(24px, 7cqw, 30px) / 1 var(--ca-serif);
+  letter-spacing: 0.14em;
+}
+
+/* 2 names over the couple's photo */
+.ca-s2 .ca-bg {
+  background: radial-gradient(ellipse 80% 60% at 50% 55%, #3a3226, #1d1914 75%);
+}
+.ca-s2 .ca-bg.ca-has {
+  filter: sepia(0.45) saturate(0.8) brightness(0.72);
+}
+.ca-s2 .ca-bg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+}
+.ca-s2 .ca-tx {
+  bottom: 46cqh;
+}
+.ca-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  margin-top: 0;
+  margin-bottom: 0;
+  font-size: clamp(54px, 16cqw, 72px);
+  font-weight: 400;
+}
+.ca-n {
+  display: block;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 0.2em 0.12em;
+  overflow-wrap: anywhere;
+}
+.ca-amp {
+  display: block;
+  margin: -0.5cqh 0;
+  font-size: clamp(36px, 10cqw, 46px);
+}
+/* Longer names step down so they stay inside the screen (the kit's sample names are seven letters). */
+.ca-names.is-long {
+  font-size: clamp(42px, 12.5cqw, 56px);
+}
+.ca-names.is-longer {
+  font-size: clamp(32px, 9.5cqw, 43px);
+}
+.ca-names.is-longest {
+  font-size: clamp(22px, 6.6cqw, 30px);
+}
+.ca-names.is-long .ca-amp {
+  font-size: 0.64em;
+}
+.ca-gm {
+  margin: 1.5cqh 0 0;
+  font: italic 400 17px/1.3 var(--ca-serif);
+  letter-spacing: 0.04em;
+}
+
+/* 3 the date on linen */
+.ca-s3 .ca-bg {
+  background-image: var(--ca-linen);
+}
+.ca-beam {
+  position: absolute;
+  left: -40%;
+  top: -20%;
+  width: 180%;
+  height: 140%;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 225, 170, 0.12) 47%,
+    rgba(255, 225, 170, 0.18) 50%,
+    rgba(255, 225, 170, 0.12) 53%,
+    transparent 65%
+  );
+  pointer-events: none;
+}
+.ca-d {
+  margin: 0 0 3.5cqh;
+  font-size: clamp(70px, 21cqw, 96px);
+  line-height: 1;
+}
+.ca-pl {
+  margin: 2cqh 0 0;
+  padding: 0 6%;
+  font: italic 400 17px/1 var(--ca-serif);
+  letter-spacing: 0.06em;
+}
+
+/* 4 monogram */
+.ca-frame {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  height: min(62cqh, 128cqw);
+  width: auto;
+  max-width: none;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.6));
+}
+.ca-mono {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 38.5%;
+  transform: translate(-0.22em, calc(-50% + 0.16em));
+  margin: 0;
+  font-size: min(34cqw, 18.5cqh);
+  line-height: 1;
+  letter-spacing: -0.2em;
+  text-indent: -0.2em;
+  color: var(--mono);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+}
+.ca-mono span[aria-hidden] + span[aria-hidden] {
+  display: inline-block;
+  transform: translate(-0.02em, 0.2em);
+}
+.ca-typed {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 21cqh;
+  margin: 0;
+  min-height: 1.4em;
+  font: italic 400 18px/1.4 var(--ca-serif);
+  letter-spacing: 0.03em;
+}
+.ca-caret {
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: var(--ivory);
+}
+
+/* the envelope that closes over scene 4 */
+.ca-env {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.ca-env.on {
+  pointer-events: auto;
+}
+.ca-pocket,
+.ca-flap {
+  position: absolute;
+  inset: 0;
+  background: var(--olive) var(--ca-paper) center / cover;
+  will-change: transform;
+}
+.ca-pocket {
+  clip-path: polygon(0 40%, 30% 51%, 70% 51%, 100% 40%, 100% 100%, 0 100%);
+}
+.ca-flapw {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.45)) drop-shadow(0 14px 22px rgba(0, 0, 0, 0.3));
+}
+.ca-flap {
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 50% 62%, 0 45%);
+  background-color: var(--flap);
+}
+.ca-seal {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 62cqh;
+  width: min(30cqw, 18cqh);
+  aspect-ratio: 380/371;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ca-seal) center / contain no-repeat;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+}
+.ca-hint {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  bottom: 22cqh;
+  margin: 0;
+  font: 500 11px/1 var(--ca-serif);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(233, 224, 207, 0.85);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+.ca-again {
+  bottom: 12cqh;
+  opacity: 0;
+}
+
+/* ---------- the blocks the kit has no page for: the couple's words, set plainly on the page's sepia ---------- */
+.ca-sec {
+  padding: 64px 28px;
+  text-align: center;
+}
+.ca-h {
+  margin: 0 0 22px;
+  font-size: 44px;
+  overflow-wrap: anywhere;
+}
+.ca-p {
+  margin: 0 0 12px;
+  font: italic 400 17px/1.5 var(--ca-serif);
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+.ca-cap {
+  display: block;
+  margin-bottom: 4px;
+  font: 500 11px/1.4 var(--ca-serif);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.ca-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid rgba(233, 224, 207, 0.45);
+  border-radius: 14px;
+  background: rgba(20, 16, 12, 0.25);
+  color: var(--ivory);
+  font: 500 11px/1.4 var(--ca-serif);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.ca-btn:focus-visible,
+.ca-sec a:focus-visible,
+.ca-legal a:focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: 3px;
+}
+.ca-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px 0 0;
+}
+.ca-fn + .ca-fn {
+  margin-top: 48px;
+}
+.ca-fn-name {
+  margin: 0 0 10px;
+  font: 500 24px/1.2 var(--ca-serif);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.ca-map {
+  margin: 18px 0 0;
+  border: 1px solid rgba(233, 224, 207, 0.3);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.ca-map iframe {
+  display: block;
+  width: 100%;
+  height: 220px;
+  border: 0;
+}
+.ca-link-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ca-qa {
+  text-align: left;
+}
+.ca-qa details {
+  border-bottom: 1px solid rgba(233, 224, 207, 0.3);
+}
+.ca-qa summary {
+  padding: 14px 0;
+  font: 500 17px/1.4 var(--ca-serif);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.ca-qa details p {
+  margin: 0;
+  padding: 0 0 16px;
+  font-style: italic;
+}
+
+/* the real reply form, set plainly */
+.ca-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 22px;
+  text-align: left;
+}
+.ca-form label,
+.ca-form legend {
+  font: 500 11px/1.4 var(--ca-serif);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.ca-form > label,
+.ca-form > div > label {
+  display: block;
+  margin-top: 10px;
+}
+.ca-form > div > label {
+  margin-bottom: 8px;
+}
+.ca-form input:not([type='radio']),
+.ca-form select,
+.ca-form textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid rgba(233, 224, 207, 0.45);
+  border-radius: 14px;
+  background: rgba(20, 16, 12, 0.25);
+  color: var(--ivory);
+  font: 400 17px/1.4 var(--ca-serif);
+}
+.ca-form select option {
+  background: var(--bg);
+  color: var(--ivory);
+}
+.ca-form textarea {
+  resize: vertical;
+}
+.ca-form fieldset {
+  min-width: 0;
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+}
+.ca-form legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+.ca-form .ca-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font: italic 400 17px/1.3 var(--ca-serif);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  cursor: pointer;
+}
+.ca-opt input {
+  appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid rgba(233, 224, 207, 0.6);
+  border-radius: 50%;
+  background: rgba(20, 16, 12, 0.25);
+  cursor: pointer;
+}
+.ca-opt input:checked {
+  background: radial-gradient(circle, var(--ivory) 0 5px, transparent 6px), rgba(20, 16, 12, 0.25);
+}
+.ca-opt input:focus-visible,
+.ca-form input:focus-visible,
+.ca-form select:focus-visible,
+.ca-form textarea:focus-visible {
+  outline: 2px solid var(--ivory);
+  outline-offset: 2px;
+}
+.ca-consent {
+  margin: 12px 0 4px;
+  font-size: 15px;
+  font-style: italic;
+}
+.ca-sec a:not(.ca-btn),
+.ca-legal a {
+  color: inherit;
+}
+.ca-form .ca-btn {
+  justify-self: center;
+  min-width: 180px;
+  min-height: 48px;
+}
+.ca-status {
+  margin: 6px 0 0;
+  text-align: center;
+  font-style: italic;
+}
+.ca-status:empty {
+  display: none;
+}
+
+/* the page's "Leave a wish" block: only its heading takes this design's script */
+.page .lme-wishes h2 {
+  font: 400 44px/1.05 var(--ca-script);
+}
+
+/* the line under the last scene */
+.ca-legal {
+  margin: 0;
+  padding: 18px 20px 26px;
+  text-align: center;
+  font: 500 10px/1.4 var(--ca-serif);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.ca-legal a {
+  display: inline-block;
+  padding: 14px 4px;
+}
+
+/* ---------- the opening: a sealed still, then the film (the owner's kit) ---------- */
+.ca-opening {
+  position: fixed;
+  z-index: 9500;
+  top: 0;
+  left: 50%;
+  width: min(100%, 460px);
+  height: 100svh;
+  transform: translateX(-50%);
+  overflow: hidden;
+  background: var(--olive);
+  -webkit-tap-highlight-color: transparent;
+}
+.ca-opening.is-gone {
+  display: none;
+}
+/* The page behind the sealed still is covered anyway: keep it unpainted until the guest opens it,
+   so the still is what the phone draws first. */
+.ca-opening:not(.is-gone):not(.is-opening) ~ .page {
+  visibility: hidden;
+}
+.ca-opening video,
+.ca-opening .ca-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  pointer-events: none;
+}
+.ca-opening .ca-still {
+  transition: opacity 0.28s linear;
+}
+.ca-opening .ca-tip {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 22%;
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.ca-opening button {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+  outline-offset: -6px;
+}
+
+/* ---------- reduced motion: no opening, nothing waits unseen ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ca-opening {
+    display: none;
+  }
+  .ca-opening ~ .page {
+    visibility: visible !important;
+  }
+  html.ca-js .ca-w {
+    opacity: 1;
+  }
+  .ca-next,
+  .ca-hint {
+    transition: none;
+  }
+}
+[data-reduced-motion='true'] .ca-opening {
+  display: none;
+}
+[data-reduced-motion='true'] .ca-opening ~ .page {
+  visibility: visible !important;
+}
+html[data-reduced-motion='true'].ca-js .ca-w {
+  opacity: 1;
+}

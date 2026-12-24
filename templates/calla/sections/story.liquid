@@ -1,0 +1,5 @@
+{%- comment -%} The kit has no page for the couple's story: their words are set plainly, in the kit's type and colours. {%- endcomment -%}
+<section class="ca-sec ca-story" id="story">
+  {% if content.story.heading %}<h2 class="ca-h ca-scr">{{ content.story.heading }}</h2>{% endif %}
+  <p class="ca-p">{{ content.story.text | escape | newline_to_br | raw }}</p>
+</section>

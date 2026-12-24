@@ -1,0 +1,19 @@
+{%- comment -%} The kit shows no schedule: each function is set plainly, in the kit's type and colours. {%- endcomment -%}
+<section class="ca-sec ca-fns" id="functions" data-part="details">
+  <h2 class="ca-h ca-scr">{% render 'sections/_words', key: 'details_heading', content: content %}</h2>
+  {% for fn in content.functions %}
+    {%- assign embed = fn | maps_embed -%}
+    <article class="ca-fn" id="{{ fn.id }}">
+      <h3 class="ca-fn-name">{{ fn.name }}</h3>
+      <p class="ca-p">{{ fn.startsAt | date_local }}<br>{{ fn.startsAt | time_local | upcase }}{% if fn.endsAt %} to {{ fn.endsAt | time_local | upcase }}{% endif %}</p>
+      <p class="ca-p">{{ fn.venueName }}{% if fn.address %}<br>{{ fn.address }}{% endif %}</p>
+      {% if fn.dressCode %}<p class="ca-p"><span class="ca-cap">Dress code</span>{{ fn.dressCode }}</p>{% endif %}
+      {% if fn.notes %}<p class="ca-p">{{ fn.notes }}</p>{% endif %}
+      {% if embed != "" %}<div class="ca-map"><iframe src="{{ embed }}" title="Map to {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>{% endif %}
+      <p class="ca-acts">
+        <a class="ca-btn" href="{{ fn | maps_directions }}" target="_blank" rel="noopener">{% render 'sections/_words', key: 'directions', content: content %}<span class="sr-only"> to {{ fn.venueName }}</span></a>
+        <a class="ca-btn" href="{{ fn | gcal_url }}" target="_blank" rel="noopener">{% render 'sections/_words', key: 'calendar', content: content %}<span class="sr-only">: {{ fn.name }}</span></a>
+      </p>
+    </article>
+  {% endfor %}
+</section>

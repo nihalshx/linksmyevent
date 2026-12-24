@@ -1,0 +1,18 @@
+{%- assign i1 = content.people.primary | slice: 0 | upcase -%}
+{%- assign i2 = content.people.secondary | slice: 0 | upcase -%}
+{%- capture line %}{% render 'sections/_words', key: 'closing_line', content: content %}{% endcapture -%}
+{%- comment -%} 4 · The monogram in its silver frame, the line typing out, then the envelope closes over it. {%- endcomment -%}
+<footer class="ca-end" id="footer">
+  <section class="ca-scene ca-s4" aria-label="{{ line }}" data-ca-scene="4" data-part="closing">
+    <div class="ca-bg"></div><div class="ca-grain"></div>
+    <img class="ca-frame ca-w" src="{{ 'assets/frame.webp' | asset_url }}" alt="" width="681" height="1000" loading="lazy" data-ca="frame">
+    <p class="ca-mono ca-scr ca-w" data-ca="mono"><span class="sr-only">{{ i1 }}{% if i2 != "" %} {{ i2 }}{% endif %}</span><span aria-hidden="true">{{ i1 }}</span>{% if i2 != "" %}<span aria-hidden="true">{{ i2 }}</span>{% endif %}</p>
+    <p class="ca-typed"><span class="sr-only">{{ line }}</span><span aria-hidden="true" data-ca="typed">{{ line }}</span><span class="ca-caret" aria-hidden="true"></span></p>
+    <div class="ca-env" data-ca="env" aria-hidden="true" hidden><div class="ca-pocket"></div><div class="ca-flapw"><div class="ca-flap"></div></div></div>
+    <button class="ca-seal" type="button" data-ca="seal" aria-label="Open the envelope again" hidden></button>
+    <p class="ca-hint ca-again" data-ca="again">{% render 'sections/_words', key: 'seal_again', content: content %}</p>
+  </section>
+  <p class="ca-legal">
+    {% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a>
+  </p>
+</footer>

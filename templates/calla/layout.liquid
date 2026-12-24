@@ -1,0 +1,23 @@
+<!doctype html>
+<html {{ page.html_attrs | raw }} style="--ca-lilies:url({{ 'assets/lilies.webp' | asset_url }});--ca-linen:url({{ 'assets/linen.webp' | asset_url }});--ca-paper:url({{ 'assets/paper.webp' | asset_url }});--ca-seal:url({{ 'assets/seal.webp' | asset_url }})">
+  <head>
+    {{ page.head | raw }}
+    {%- unless runtime.preview %}
+    <link rel="preload" as="image" href="{{ 'assets/opening.webp' | asset_url }}" fetchpriority="high">
+    {%- endunless %}
+    <noscript><style>.ca-opening{display:none!important}.page{visibility:visible!important}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening: a sealed still, then the film (the owner's kit). data-cut says which seconds play. The kit puts no initials on this seal. {%- endcomment -%}
+    <div class="ca-opening" id="ca-opening" data-part="envelope">
+      <video src="{{ 'assets/opening.mp4' | asset_url }}" data-cut="0.64 4" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <img class="ca-still" src="{{ 'assets/opening.webp' | asset_url }}" alt="" width="1080" height="1920" fetchpriority="high">
+      <p class="ca-tip ca-hint">Tap the seal to open</p>
+      <button type="button" aria-label="Open the invitation"></button>
+    </div>
+    {%- endunless -%}
+    <main class="page">{{ page.sections | raw }}</main>
+    {{ page.scripts | raw }}
+  </body>
+</html>
