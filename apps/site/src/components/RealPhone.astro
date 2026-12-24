@@ -19,6 +19,8 @@ interface Props {
   interactive?: boolean
   /** Load the frame eagerly (first screen only). */
   priority?: boolean
+  /** Let the page's first picture load before this one, even when both are on the first screen. */
+  late?: boolean
   class?: string
 }
 const {
@@ -29,6 +31,7 @@ const {
   fg = '#231815',
   interactive = false,
   priority = false,
+  late = false,
   class: cls,
 } = Astro.props
 const f = phones[kind]
@@ -80,7 +83,7 @@ const a11y = interactive
     width={f.w}
     height={f.h}
     loading={priority ? 'eager' : 'lazy'}
-    fetchpriority={priority ? 'high' : 'auto'}
+    fetchpriority={priority ? 'high' : late ? 'low' : 'auto'}
     decoding="async"
   />
 </div>

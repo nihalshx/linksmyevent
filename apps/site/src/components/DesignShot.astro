@@ -13,8 +13,10 @@ interface Props {
   sizes: string
   /** The first screen a visitor sees: load it at once. */
   eager?: boolean
+  /** Let the page's first picture load before this one. */
+  late?: boolean
 }
-const { cover, part, sizes, eager = false } = Astro.props
+const { cover, part, sizes, eager = false, late = false } = Astro.props
 const src = shotSrc(cover, part)
 ---
 
@@ -27,7 +29,7 @@ const src = shotSrc(cover, part)
   width="393"
   height="852"
   loading={eager ? 'eager' : 'lazy'}
-  fetchpriority={eager ? 'high' : 'auto'}
+  fetchpriority={eager ? 'high' : late ? 'low' : 'auto'}
   decoding="async"
 />
 

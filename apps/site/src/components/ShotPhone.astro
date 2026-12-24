@@ -17,11 +17,33 @@ interface Props {
   /** How wide the phone's screen draws, for picking the 300, 450 or 600 px picture. */
   sizes?: string
   eager?: boolean
+  /**
+   * The first phone on a page: its frame is written into the page as a small picture, so it shows with the
+   * first paint (RealPhone does this for a straight-on phone that loads first).
+   */
+  first?: boolean
+  /** Let the page's first picture load before this phone. */
+  late?: boolean
   class?: string
 }
-const { cover, part, kind = 'front', sizes = '170px', eager = false, class: cls } = Astro.props
+const {
+  cover,
+  part,
+  kind = 'front',
+  sizes = '170px',
+  eager = false,
+  first = false,
+  late = false,
+  class: cls,
+} = Astro.props
 ---
 
-<RealPhone kind={kind} width={170} priority={eager} class={['shot-phone', cls].filter(Boolean).join(' ')}>
-  <DesignShot cover={cover} part={part} sizes={sizes} eager={eager} />
+<RealPhone
+  kind={kind}
+  width={first ? 140 : 170}
+  priority={eager}
+  late={late}
+  class={['shot-phone', cls].filter(Boolean).join(' ')}
+>
+  <DesignShot cover={cover} part={part} sizes={sizes} eager={eager} late={late} />
 </RealPhone>
