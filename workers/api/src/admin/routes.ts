@@ -49,7 +49,13 @@ import {
   livePagesOnOtherVersion,
   updateTemplateDetails,
 } from '@linksmyevent/db'
-import { kvKeys, removeSnapshot, writeSnapshot, type PublishedSnapshot } from '@linksmyevent/renderer'
+import {
+  kvKeys,
+  removeSnapshot,
+  writeSnapshot,
+  type PublishedSnapshot,
+  splitStored,
+} from '@linksmyevent/renderer'
 import { checkUpload, uploadProblem } from '@linksmyevent/template-kit/server'
 import type { Context, Hono } from 'hono'
 import type { AppEnv, StaffContext } from '../app'
@@ -727,7 +733,11 @@ export function registerAdminRoutes(
       report,
     )
     if (problem) return c.json({ error: { code: 'cannot_upload', message: problem }, report }, 409)
-    await c.env.KV.put(kvKeys.template(manifest.id, manifest.version), JSON.stringify(server.bundle))
+    // Films go to file storage; the bundle keeps only where they are (packages/renderer stored.ts).
+    const split = splitStored(server.bundle)
+    for (const film of split.stored)
+      await c.env.MEDIA.put(film.key, film.bytes, { httpMetadata: { contentType: film.mime } })
+    await c.env.KV.put(kvKeys.template(manifest.id, manifest.version), JSON.stringify(split.bundle))
     const saved = await saveDesignVersion(db, manifest, report, { by: c.get('staff').id })
     await audit(c, 'template.upload', 'template', manifest.id, { version: manifest.version })
     return c.json({

@@ -6,7 +6,7 @@
  * A version that is live is never replaced: pages using it keep exactly what they had. Change the
  * version in template.json for every change.
  */
-import { kvKeys, type TemplateBundle } from '@linksmyevent/renderer'
+import { kvKeys, splitStored, type TemplateBundle } from '@linksmyevent/renderer'
 import { newId } from '@linksmyevent/content'
 import { sqlValue } from '@linksmyevent/db/cli'
 import type { CheckReport } from './check/types'
@@ -45,7 +45,7 @@ ON CONFLICT(template_id, version) DO UPDATE SET manifest = excluded.manifest, ch
 }
 
 export async function upload(dir: string, argv: string[]) {
-  const { d1Query, d1Run, kvPut, targetFrom } = await import('@linksmyevent/db/cli')
+  const { d1Query, d1Run, kvPut, r2Put, targetFrom } = await import('@linksmyevent/db/cli')
   const { buildBundle } = await import('./bundle')
   const { checkTemplate, printReport } = await import('./check/index')
   const target = targetFrom(argv)
@@ -61,7 +61,10 @@ export async function upload(dir: string, argv: string[]) {
   const problem = uploadProblem(bundle, existing, report)
   if (problem) throw new Error(problem)
   console.log(`Uploading ${id} ${version} to ${target}…`)
-  kvPut(target, kvKeys.template(id, version), JSON.stringify(bundle))
+  // Films go to file storage; the bundle keeps only where they are.
+  const split = splitStored(bundle)
+  for (const film of split.stored) r2Put(target, film.key, film.bytes, film.mime)
+  kvPut(target, kvKeys.template(id, version), JSON.stringify(split.bundle))
   d1Run(target, uploadSql(bundle, report))
   console.log(
     existing?.status === 'published'

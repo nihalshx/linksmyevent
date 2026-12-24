@@ -71,6 +71,34 @@ export function kvPut(target: Target, key: string, value: string) {
   )
 }
 
+const BUCKETS: Record<string, string> = {
+  local: 'lme-media-dev',
+  staging: 'lme-media-staging',
+  production: 'lme-media',
+}
+
+/** Put one file in file storage (R2): a design's film, which is too big for KV. */
+export function r2Put(target: Target, key: string, bytes: Uint8Array, contentType: string) {
+  const dir = mkdtempSync(join(tmpdir(), 'lme-r2-'))
+  const file = join(dir, 'file.bin')
+  try {
+    writeFileSync(file, bytes)
+    wrangler([
+      'r2',
+      'object',
+      'put',
+      `${BUCKETS[target]}/${key}`,
+      '--file',
+      file,
+      '--content-type',
+      contentType,
+      ...(target === 'local' ? ['--local', '--persist-to', '../../.wrangler/state'] : ['--remote']),
+    ])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+
 export function kvExists(target: Target, key: string) {
   try {
     wrangler(['kv', 'key', 'get', key, '--binding', 'KV', ...where(target)])

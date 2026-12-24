@@ -95,10 +95,16 @@ export const REQUIRED_FILES = [
 
 /**
  * A template package as stored in KV (`tpl:<id>@<version>`): the manifest, every text file,
- * and small binary assets as base64.
+ * and small binary assets as base64. A film is too big for that: it is kept in file storage and the bundle
+ * only says where (`stored`, with an empty `base64`); see stored.ts.
  */
+export interface TemplateAsset {
+  mime: string
+  base64: string
+  stored?: { key: string; size: number }
+}
 export interface TemplateBundle {
   manifest: TemplateManifest
   files: Record<string, string>
-  assets: Record<string, { mime: string; base64: string }>
+  assets: Record<string, TemplateAsset>
 }

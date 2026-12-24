@@ -291,6 +291,40 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     }
     const asset = bundle.assets[path]
     if (!asset) return c.notFound()
+    // A film is kept in file storage, not in the bundle, and phones ask for it in parts (iPhones need that).
+    if (asset.stored) {
+      const head = await c.env.MEDIA.head(asset.stored.key)
+      if (!head) return c.notFound()
+      const headers = {
+        'Content-Type': asset.mime,
+        'Cache-Control': ONE_YEAR,
+        'Accept-Ranges': 'bytes',
+        'X-Content-Type-Options': 'nosniff',
+        'Access-Control-Allow-Origin': '*',
+      }
+      const range = songRange(c.req.header('range'), head.size)
+      if (range.kind === 'none')
+        return new Response(null, {
+          status: 416,
+          headers: { ...headers, 'Content-Range': `bytes */${head.size}` },
+        })
+      if (range.kind === 'part') {
+        const length = range.end - range.start + 1
+        const part = await c.env.MEDIA.get(asset.stored.key, { range: { offset: range.start, length } })
+        if (!part) return c.notFound()
+        return new Response(part.body, {
+          status: 206,
+          headers: {
+            ...headers,
+            'Content-Length': String(length),
+            'Content-Range': `bytes ${range.start}-${range.end}/${head.size}`,
+          },
+        })
+      }
+      const whole = await c.env.MEDIA.get(asset.stored.key)
+      if (!whole) return c.notFound()
+      return new Response(whole.body, { headers: { ...headers, 'Content-Length': String(head.size) } })
+    }
     const bytes = Uint8Array.from(atob(asset.base64), (ch) => ch.charCodeAt(0))
     // A design's files are a designer's upload. Opened on their own (an SVG in a tab) they must never run
     // script on this host, which the website and the account share: sandbox them and forbid everything.

@@ -7,7 +7,7 @@ import { execFile, execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
+import { kvKeys, splitStored, type PublishedSnapshot, type StoredFile } from '@linksmyevent/renderer'
 import { buildBundle } from '@linksmyevent/template-kit'
 
 const root = join(import.meta.dirname, '..', '..', '..')
@@ -21,9 +21,13 @@ const dirs = [
 ]
 
 const entries: { key: string; value: string }[] = []
+const films: StoredFile[] = []
 const versions = new Map<string, string>()
 for (const dir of dirs) {
-  const bundle = buildBundle(dir)
+  // Films go to file storage (put below with the sample photos); the bundle keeps only where they are.
+  const split = splitStored(buildBundle(dir))
+  const bundle = split.bundle
+  films.push(...split.stored)
   versions.set(bundle.manifest.id, bundle.manifest.version)
   entries.push({
     key: kvKeys.template(bundle.manifest.id, bundle.manifest.version),
@@ -102,6 +106,40 @@ for (let i = 0; i < puts.length; i += 6) {
   )
 }
 console.log(`${puts.length} sample photos in local R2`)
+
+// Designs' films, at the keys the render worker reads them from.
+if (films.length) {
+  const { mkdtempSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const tmp = mkdtempSync(join(tmpdir(), 'lme-films-'))
+  try {
+    for (const [i, film] of films.entries()) {
+      const path = join(tmp, `${i}.bin`)
+      writeFileSync(path, film.bytes)
+      await run(
+        'npx',
+        [
+          'wrangler',
+          'r2',
+          'object',
+          'put',
+          `lme-media-dev/${film.key}`,
+          '--file',
+          path,
+          '--content-type',
+          film.mime,
+          '--local',
+          '--persist-to',
+          join(root, '.wrangler/state'),
+        ],
+        { cwd: join(root, 'workers/render') },
+      )
+    }
+  } finally {
+    rmSync(tmp, { recursive: true, force: true })
+  }
+  console.log(`${films.length} design films in local R2`)
+}
 
 const file = join(root, '.wrangler', 'kv-dev.json')
 writeFileSync(file, JSON.stringify(entries))

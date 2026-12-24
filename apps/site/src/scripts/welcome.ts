@@ -3,6 +3,7 @@
  * after it was closed (remembered in the browser). Not shown to someone who is already making a page.
  */
 const SEEN = 'lme-welcome-seen'
+const OPEN_AFTER_MS = 6000
 const read = (k: string) => {
   try {
     return localStorage.getItem(k)
@@ -26,7 +27,9 @@ export function initWelcome() {
     if (e.target === pop) pop.close()
   })
   if (read(SEEN)) return
+  // After the visitor has had a look at the page: the pop-up's photo and film-like pictures are heavy, and
+  // loading them at once slowed the first screen (the home page speed check failed with them at 1.2 s).
   setTimeout(() => {
     if (!pop.open && document.visibilityState === 'visible') pop.showModal()
-  }, 1200)
+  }, OPEN_AFTER_MS)
 }

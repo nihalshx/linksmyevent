@@ -1,6 +1,7 @@
 export * from './calendar'
 export * from './dates'
 export * from './manifest'
+export * from './stored'
 export * from './look'
 export * from './render'
 export * from './security'

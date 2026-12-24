@@ -1235,7 +1235,7 @@ check('welcome-live', async () => {
       const page = await ctx.newPage()
       await page.goto(BASE + '/', { waitUntil: 'load' })
       const dialog = page.locator('dialog[data-welcome-pop][open]')
-      await dialog.waitFor({ timeout: 5000 }).catch(() => fail('welcome-live', `no pop-up at ${width}px`))
+      await dialog.waitFor({ timeout: 12000 }).catch(() => fail('welcome-live', `no pop-up at ${width}px`))
       const live = dialog.locator('[data-live-card]')
       if (!(await live.isVisible())) fail('welcome-live', `no live card at ${width}px`)
       const srcs = await live.locator('img').evaluateAll((els) => els.map((e) => e.getAttribute('src') ?? ''))
@@ -1268,6 +1268,10 @@ check('welcome-live', async () => {
     const calm = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
     const page = await calm.newPage()
     await page.goto(BASE + '/', { waitUntil: 'load' })
+    await page
+      .locator('dialog[data-welcome-pop][open]')
+      .waitFor({ timeout: 12000 })
+      .catch(() => {})
     const still = await page
       .locator('dialog[data-welcome-pop][open] [data-live-opening]')
       .evaluate((el) => getComputedStyle(el).animationName)
