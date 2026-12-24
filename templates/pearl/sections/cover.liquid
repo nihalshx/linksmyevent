@@ -38,6 +38,7 @@
 </header>
 <section class="pl-sec pl-bless" data-part="blessing">
   <img class="pl-dot pl-rv" src="{{ 'assets/pearl11.webp' | asset_url }}" alt="" aria-hidden="true" width="120" height="122">
+  <p class="pl-bism pl-rv" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
   <p class="pl-k pl-cap pl-rv">{% if content.cover.tagline %}{{ content.cover.tagline }}{% else %}{% render 'sections/_words', key: 'bless_line', content: content %}{% endif %}</p>
   <p class="pl-lead pl-rv">{% render 'sections/_words', key: 'bless_lead', content: content %}</p>
   <p class="pl-arrow pl-rv" aria-hidden="true">↓</p>

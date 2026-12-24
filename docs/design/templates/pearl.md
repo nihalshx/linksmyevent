@@ -8,7 +8,7 @@ window. Below, on cream: a blessing line, a shell that opens on the date, pearls
 card outlined in pearls and a reply card in a nacre pocket. White petals drift down the whole page.
 
 Made for: wedding, engagement, anniversary. Tier: **premium**. Colours: **Pearl**, the kit's only set.
-Fonts: Pinyon Script, Cormorant Garamond and Montserrat, with the two "easy to read" and "modern" font choices
+Fonts: Pinyon Script, Cormorant Garamond, Montserrat and Amiri (the Bismillah), with the two "easy to read" and "modern" font choices
 like Rosé Swan. Photos: the cover photo only (the kit page has no gallery).
 
 ## The opening
@@ -28,7 +28,7 @@ the tap. The oval on the cover is sized (`--ow`) to match the film's last pictur
 | Page part | Comes from |
 | --- | --- |
 | Cover | `cover.photo` in the ring of pearls (a soft rose placeholder when there is none), "Together with their families", names, "invite you to celebrate / their wedding day" (engagement, anniversary by occasion), `mainDate` as DD · MM · YYYY |
-| Blessing | `cover.tagline` in small capitals (or "Precious things last forever"), "Our invitation awaits" |
+| Blessing | the Bismillah (fixed design text); `cover.tagline` in small capitals (or "Precious things last forever"), "Our invitation awaits" |
 | Save the Date (Countdown section) | `mainDate` in the shell as weekday, day, month and year; the time and "Add to calendar" from the function on that day (or the first one); "N days to go" |
 | A love worth keeping (Story section) | the kit's words and pearls; then `story.heading` and `story.text` under the pearl string |
 | The Details (Functions) | every function: name, date, time, place, address, dress code, notes, map, Get directions, Add to calendar |
@@ -60,8 +60,9 @@ Reduced motion: no opening, no petals or pouring pearls, nothing waits hidden; t
   reply pocket is last). The 34% of a screen of empty space under the kit's reply button (for the kit viewer's
   bottom bar) is not kept, because the page goes on below it.
 - **Live content, not the sample.** Names, date, photo and reply-by day come from the couple.
-- **No Bismillah or Arabic title.** The kit shows them only when filled in; the content has no field for them,
-  so they and the Amiri font are left out.
+- **The Bismillah is fixed** on every page (owner, 24 Dec 2026: "that part of the design … this template is for
+  Muslims"), as the kit draws it: Amiri, the kit's size and colour, above the small capitals line. The kit's
+  optional Arabic title on the cover is empty in the kit and the content has no field for it, so it is not drawn.
 - **No "Add photo" slot.** The kit lets a visitor tap the circle to try a photo; only the couple adds photos, so
   the circle shows `cover.photo` (zoomed on the faces as the kit does for a couple's own photo), or the kit's
   rose placeholder without the words. The kit's sample photo is not shipped.

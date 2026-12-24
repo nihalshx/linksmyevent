@@ -431,6 +431,14 @@ html[data-template='pearl'] body:has(.lme-song:not([hidden])) {
 }
 
 /* ---------- blessing ---------- */
+/* The Bismillah: fixed on every Pearl page, in the kit's Amiri. */
+.pl-bism {
+  font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+  font-size: calc(8.4 * var(--u));
+  color: #9a8a80;
+  margin-top: calc(6 * var(--u));
+  line-height: 1.6;
+}
 .pl-bless {
   background: linear-gradient(180deg, #d9c9c0 0%, var(--band) 22%, #efe7e0 100%);
   padding-top: calc(22 * var(--u));

@@ -1,7 +1,7 @@
 {
   "id": "pearl",
   "name": "Pearl",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": ["pearl", "shell", "film", "taupe", "blush", "cream", "gold", "petals", "romantic", "photo"],
@@ -30,7 +30,7 @@
     }
   ],
   "fonts": ["Cormorant Garamond", "Montserrat", "Pinyon Script"],
-  "fontQuery": "family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@500;600&family=Pinyon+Script",
+  "fontQuery": "family=Amiri&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@500;600&family=Pinyon+Script",
   "fontChoices": [
     {
       "id": "easy",
