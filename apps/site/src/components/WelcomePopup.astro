@@ -148,7 +148,7 @@ const picture = popup.picture && apiOrigin ? siteMediaUrl(apiOrigin, popup.pictu
     height: 100%;
     object-fit: cover;
   }
-  /* The whole photo shows, never cropped (owner, 25 Dec 2026), as a 1024 × 1536 scene that is scaled as one
+  /* On computers the whole photo shows, never cropped (owner, 25 Dec 2026), as a 1024 × 1536 scene that is scaled as one
      piece, so the screen stays glued to the phone in the photo. tan(atan2()) turns two lengths into a number. */
   .hi-pic.live {
     position: relative;
@@ -336,15 +336,16 @@ const picture = popup.picture && apiOrigin ? siteMediaUrl(apiOrigin, popup.pictu
     .hi-pic {
       display: none;
     }
+    /* On phones the photo fills the width and is cut above and below the phone, so the phone stays big. */
     .hi-pic.live {
       aspect-ratio: auto;
-      height: 360px;
+      height: 340px;
       border-radius: 28px 28px 0 0;
     }
     .hi-scene {
-      border-radius: 40px;
-      overflow: hidden;
-      --s: tan(atan2(min(100cqw, 66.667cqh - 16px), 1024px));
+      --s: tan(atan2(100cqw, 1024px));
+      transform: translate(-52.2%, -46.5%) scale(calc(var(--s) * 1.06));
+      transform-origin: 52.2% 46.5%;
     }
     .hi-body {
       padding: 26px 20px calc(20px + env(safe-area-inset-bottom));

@@ -1248,7 +1248,7 @@ check('welcome-live', async () => {
         const box = el.closest('.hi-pic').getBoundingClientRect()
         return { w: r.width, h: r.height, inside: r.left >= box.left && r.right <= box.right }
       })
-      if (screen.w < 65 || screen.h < 1.8 * screen.w || !screen.inside)
+      if (screen.w < 110 || screen.h < 1.8 * screen.w || !screen.inside)
         fail('welcome-live', `the screen in the photo is misplaced at ${width}px: ${JSON.stringify(screen)}`)
       const moving = await live
         .locator('[data-live-opening]')
