@@ -9,6 +9,15 @@ Made for: wedding, engagement, anniversary. Starts as **premium** (published on 
 Colours: **Rosé and burgundy**, the kit's only set (the owner added no other colours, 5 Dec 2026, so couples see no colour choice). Fonts: Cormorant Garamond, Great Vibes
 and Pinyon Script, with the two "easy to read" and "modern" font choices like Céleste.
 
+1.1.0 (25 Dec 2026): the opening is the owner's film (kit "Wedding templates", Rose Swan). A sealed still with
+the couple's live initials on the wax waits for a tap; the film plays once (embossed roses light up in gold, light
+pours out from under the seal, the swan lake appears) and the live names arrive as it fades. Timings are the
+kit's: the still fades as the film starts, the film fades over 0.9 s from 0.35 s before its end, a missing or
+stalled film (4 s) fades straight to the page, reduced motion shows no opening. The film in the design is a web
+copy of the kit's file (same 720 × 1280 picture, about 2 MB instead of 9.5 MB) and the still is 1080 × 1920; the
+coded velvet envelope and its art (env, envgold, flap, seal, card) are gone. Films are kept in file storage, not
+in the design bundle (`packages/renderer/src/stored.ts`), and the page server sends them in parts.
+
 1.0.3 (5 Dec 2026): the envelope and a reminder link scroll only the design's own page, so the website around the
 phone in "Try it live" no longer jumps when the card becomes the cover.
 

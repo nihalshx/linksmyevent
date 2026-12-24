@@ -1,4 +1,4 @@
-// Rosé Swan: the moments the motion presets don't cover, taken from the approved preview: the envelope,
+// Rosé Swan: the moments the motion presets don't cover, taken from the approved preview: the opening film,
 // the cover lines rising after it, the schedule rose, the gold leaves, the reply seal and its sheet.
 // The swans (float), the vine (sway) and the section reveals (fade-on-scroll) are data-anim presets.
 // Nothing moves when the guest prefers reduced motion.
@@ -12,7 +12,6 @@ const EASE = 'cubic-bezier(.6,0,.2,1)'
 const canAnimate = typeof Element !== 'undefined' && 'animate' in Element.prototype
 const play = (el, frames, opts) =>
   el && canAnimate ? el.animate(frames, { fill: 'forwards', easing: EASE, ...opts }) : null
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 // Scroll this page only. (scrollIntoView would also scroll the website around the phone in "Try it live".)
 const scrollToEl = (el) => el && scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: 'auto' })
 
@@ -117,7 +116,7 @@ if (sheet) {
     }
   })
 }
-// A reminder link that ends in #rsvp opens the sheet (after the envelope, when there is one).
+// A reminder link that ends in #rsvp opens the sheet (after the opening, when there is one).
 function openFromLink() {
   if (location.hash !== '#rsvp' || !sheet) return
   scrollToEl($('#rsvp'))
@@ -147,93 +146,109 @@ const startSong = () => {
   if (button && audio && audio.paused) button.click()
 }
 
-// ---------------------------------------------------------------- the envelope
-const intro = $('#rs-intro')
-if (intro && !reduce) {
+// ---------------------------------------------------------------- the opening film
+// One tap plays the film; the live names then arrive over its last picture. No film, or a stalled one:
+// the still fades straight to the page. Reduced motion: no opening at all. Timings are the kit's.
+const opening = $('#rs-opening')
+if (opening && !reduce) {
   root.classList.add('rs-locked')
   hideCover()
-  // The gold glow shows only after the tap, so it loads after the page, never ahead of the envelope.
-  const goldImg = $('.rs-gold', intro)
-  const loadGold = () => goldImg && !goldImg.src && goldImg.dataset.src && (goldImg.src = goldImg.dataset.src)
-  if (document.readyState === 'complete') loadGold()
-  else addEventListener('load', loadGold, { once: true })
-  let opened = false
-  const finish = () => {
-    intro.classList.add('is-gone')
+  const film = $('video', opening)
+  const still = $('.rs-still', opening)
+  const mono = $('.rs-mono', opening)
+  const tip = $('.rs-tip', opening)
+  // The seconds of the film to play; the file itself is untouched.
+  const [IN, OUT] = (film?.dataset.cut ?? '0 0').split(' ').map(Number)
+  let started = false
+  let revealed = false
+  if (film && IN) {
+    if (film.readyState) film.currentTime = IN
+    else film.addEventListener('loadedmetadata', () => (film.currentTime = IN), { once: true })
+  }
+  const reveal = () => {
+    if (revealed) return
+    revealed = true
     root.classList.remove('rs-locked')
+    scrollTo(0, 0)
     placeRose()
-    openFromLink()
+    riseCover()
   }
-  const open = async () => {
-    if (opened) return
-    opened = true
-    intro.classList.add('is-opening')
-    loadGold()
-    startSong()
-    const stage = $('.rs-stage', intro)
-    const seal = $('.rs-seal', intro)
-    const gold = $('.rs-gold', intro)
-    const card = $('.rs-card', intro)
-    const flap = $('.rs-flap', intro)
-    const T = 'translate(-50%,-50%)'
-    // 1. tap: the seal presses in
-    play($('.rs-hint', intro), [{ opacity: 1 }, { opacity: 0 }], { duration: 300 })
-    play(
-      seal,
-      [{ transform: `${T} scale(1)` }, { transform: `${T} scale(.9)` }, { transform: `${T} scale(1)` }],
-      {
-        duration: 450,
-        easing: 'ease-out',
-        fill: 'none',
-      },
-    )
-    await wait(400)
-    // 2. the embossed roses glow gold, then fade
-    play(gold, [{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease-out' })
-    await wait(1300)
-    play(gold, [{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-in' })
-    // 3. the envelope eases back to make room for the flap
-    play(stage, [{ transform: T }, { transform: `${T} translateY(15%) scale(.72)` }], { duration: 1000 })
-    await wait(900)
-    // 4. the flap swings open on its hinge, seal and all
-    play(flap, [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-180deg)' }], {
-      duration: 1200,
-      easing: 'cubic-bezier(.5,0,.25,1)',
-    })
-    await wait(1200)
-    if (flap) flap.style.zIndex = '2'
-    // 5. the invitation card slides up out of the envelope
-    play(card, [{ transform: 'translateY(0)' }, { transform: 'translateY(-62%)' }], {
-      duration: 1200,
-      easing: 'cubic-bezier(.5,0,.2,1)',
-    })
-    await wait(1300)
-    // 6. the card grows to fill the screen and becomes the cover
-    scrollToEl($('#cover'))
-    if (card) card.style.zIndex = '7'
-    play(
-      card,
-      [
-        { transform: 'translateY(-62%) scale(1)', opacity: 1 },
-        { transform: 'translateY(-30%) scale(1.9)', opacity: 0 },
-      ],
-      { duration: 1100, easing: 'cubic-bezier(.6,0,.3,1)' },
-    )
-    play(intro, [{ opacity: 1 }, { opacity: 0 }], { duration: 1000, delay: 150 })
-    setTimeout(riseCover, 450)
-    await wait(1200)
-    finish()
+  // Keeps the initials on the wax, whatever the screen's shape (the film is 9:16 and covers the screen).
+  const placeMono = () => {
+    if (!mono) return
+    const W = opening.clientWidth
+    const H = opening.clientHeight
+    const k = Math.max(W / 9, H / 16)
+    const [x, y, size] = mono.dataset.at.split(' ').map(Number)
+    mono.style.left = W / 2 + (x - 0.5) * 9 * k + 'px'
+    mono.style.top = H / 2 + (y - 0.5) * 16 * k + 'px'
+    mono.style.fontSize = size * 16 * k + 'px'
   }
-  intro.addEventListener('click', open)
-  addEventListener('keydown', (e) => {
-    if (!opened && (e.key === 'Enter' || e.key === ' ')) {
-      e.preventDefault()
-      open()
+  const endOpening = (ms) => {
+    opening.style.pointerEvents = 'none'
+    opening.classList.add('is-opening')
+    reveal()
+    const gone = () => {
+      removeEventListener('resize', placeMono)
+      if (film) {
+        film.removeAttribute('src')
+        film.load()
+      }
+      opening.classList.add('is-gone')
+      openFromLink()
     }
+    const fade = play(opening, [{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-in-out' })
+    if (fade) fade.onfinish = gone
+    else gone()
+  }
+  const startOpening = () => {
+    if (started) return
+    started = true
+    startSong()
+    if (tip) {
+      tip.getAnimations?.().forEach((a) => a.cancel())
+      tip.style.opacity = '0'
+    }
+    if (mono) mono.style.opacity = '0'
+    let last = -1
+    let moved = performance.now()
+    let over = false
+    const end = (ms) => {
+      if (over) return
+      over = true
+      endOpening(ms)
+    }
+    if (!film) return end(700)
+    film.addEventListener('error', () => end(700))
+    const playing = film.play()
+    if (playing?.catch) playing.catch(() => end(700))
+    const watch = (now) => {
+      if (over) return
+      const t = film.currentTime
+      if (t !== last) {
+        last = t
+        moved = now
+      }
+      if (t > IN + 0.02 && still) still.style.opacity = '0'
+      if (film.ended || t >= OUT - 0.35) return end(900)
+      // The network stalled: don't keep the guest waiting.
+      if (now - moved > 4000) return end(700)
+      requestAnimationFrame(watch)
+    }
+    requestAnimationFrame(watch)
+  }
+  placeMono()
+  addEventListener('resize', placeMono)
+  $('button', opening)?.addEventListener('click', startOpening)
+  play(tip, [{ opacity: 1 }, { opacity: 0.5 }, { opacity: 1 }], {
+    duration: 2600,
+    iterations: Infinity,
+    easing: 'ease-in-out',
+    fill: 'none',
   })
 } else {
-  intro?.classList.add('is-gone')
-  if (!intro) {
+  opening?.classList.add('is-gone')
+  if (!opening) {
     hideCover()
     riseCover()
   }

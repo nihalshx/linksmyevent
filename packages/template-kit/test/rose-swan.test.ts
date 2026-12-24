@@ -15,15 +15,20 @@ describe('Rosé Swan (markup)', () => {
   const content = loadSample(SAMPLE)
   const html = renderLocal(buildBundle(dir), content, { origin: 'http://localhost' })
 
-  it('puts the couple’s initials on the wax seal', () => {
-    expect(html).toMatch(/<span class="rs-ini" aria-hidden="true">P&amp;R<\/span>/)
-    expect(html).toContain('<span class="sr-only">Open the invitation</span>')
+  it('puts the couple’s initials on the wax seal of the opening', () => {
+    expect(html).toMatch(
+      /<span class="rs-mono" data-at="\.5 \.4797 \.041" aria-hidden="true">P&amp;R<\/span>/,
+    )
+    expect(html).toContain('aria-label="Open the invitation"')
   })
 
-  it('loads the gold glow after the page, never ahead of the envelope', () => {
-    const gold = html.match(/<img class="rs-gold"[^>]*>/)?.[0] ?? ''
-    expect(gold).toContain('data-src="/_t/rose-swan@1.0.3/assets/envgold.webp"')
-    expect(gold).not.toMatch(/\ssrc=/)
+  it('opens with the owner’s film behind its sealed still, playing only the seconds the kit names', () => {
+    const film = html.match(/<video[^>]*>/)?.[0] ?? ''
+    expect(film).toContain('src="/_t/rose-swan@1.1.0/assets/opening.mp4"')
+    expect(film).toContain('data-cut="0 5.64"')
+    expect(film).toContain('muted')
+    expect(film).toContain('playsinline')
+    expect(html).toContain('<img class="rs-still" src="/_t/rose-swan@1.1.0/assets/opening.webp"')
   })
 
   it('writes the date on the cover as day · month · year', () => {
@@ -69,20 +74,19 @@ async function phone(options: BrowserContextOptions = {}, hash = ''): Promise<Pa
   return page
 }
 
-/** Tap the seal and wait for the envelope to finish (about seven seconds, as in the owner's kit). */
+/** Tap the seal and wait for the opening film to finish (about six seconds, as in the owner's kit). */
 async function openEnvelope(page: Page) {
   await page.getByRole('button', { name: 'Open the invitation' }).click()
-  await page.waitForSelector('#rs-intro.is-gone', { state: 'attached', timeout: 15_000 })
+  await page.waitForSelector('#rs-opening.is-gone', { state: 'attached', timeout: 15_000 })
 }
 
 describe('Rosé Swan in a browser', () => {
-  it('hides the page behind the envelope until the guest taps the seal', async (ctx) => {
+  it('hides the page behind the sealed still until the guest taps it', async (ctx) => {
     if (!browser) return ctx.skip()
     const page = await phone()
     expect(await page.locator('main.page').evaluate((el) => getComputedStyle(el).visibility)).toBe('hidden')
     await openEnvelope(page)
     expect(await page.locator('main.page').evaluate((el) => getComputedStyle(el).visibility)).toBe('visible')
-    expect(await page.locator('.rs-gold').getAttribute('src')).toContain('envgold.webp')
     await page.context().close()
   }, 30_000)
 
@@ -105,7 +109,7 @@ describe('Rosé Swan in a browser', () => {
     await page.context().close()
   }, 30_000)
 
-  it('opens the reply card after the envelope when the link ends in #rsvp', async (ctx) => {
+  it('opens the reply card after the opening when the link ends in #rsvp', async (ctx) => {
     if (!browser) return ctx.skip()
     const page = await phone({}, '#rsvp')
     await openEnvelope(page)
@@ -113,10 +117,10 @@ describe('Rosé Swan in a browser', () => {
     await page.context().close()
   }, 30_000)
 
-  it('skips the envelope with reduced motion; the seal still opens the reply card', async (ctx) => {
+  it('skips the opening with reduced motion; the seal still opens the reply card', async (ctx) => {
     if (!browser) return ctx.skip()
     const page = await phone({ reducedMotion: 'reduce' })
-    expect(await page.locator('#rs-intro').isVisible()).toBe(false)
+    expect(await page.locator('#rs-opening').isVisible()).toBe(false)
     expect(await page.locator('main.page').evaluate((el) => getComputedStyle(el).visibility)).toBe('visible')
     const seal = page.locator('[data-rs="rseal"]')
     await seal.scrollIntoViewIfNeeded()
@@ -129,7 +133,7 @@ describe('Rosé Swan in a browser', () => {
   it('shows the page and the reply form in place without JavaScript', async (ctx) => {
     if (!browser) return ctx.skip()
     const page = await phone({ javaScriptEnabled: false })
-    expect(await page.locator('#rs-intro').isVisible()).toBe(false)
+    expect(await page.locator('#rs-opening').isVisible()).toBe(false)
     expect(await page.locator('main.page').evaluate((el) => getComputedStyle(el).visibility)).toBe('visible')
     const name = page.locator('#rs-sheet input[name="name"]')
     await name.scrollIntoViewIfNeeded()

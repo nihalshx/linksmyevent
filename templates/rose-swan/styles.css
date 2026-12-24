@@ -1056,158 +1056,87 @@ html.rs-js .rs-x {
   list-style: none;
 }
 
-/* ---------- the envelope (intro) ---------- */
-.rs-intro {
+/* ---------- the opening: a sealed still, then the film (the owner's kit, 25 Dec 2026) ---------- */
+.rs-opening {
   position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 50%;
   z-index: 9500;
+  top: 0;
+  left: 50%;
   width: min(100%, 460px);
-  overflow: hidden;
-  background: radial-gradient(90% 60% at 50% 45%, #3a1a12, #1d0c07 75%);
-  cursor: pointer;
+  height: 100svh;
   transform: translateX(-50%);
-  container-type: size;
+  overflow: hidden;
+  background: #2a1209;
+  -webkit-tap-highlight-color: transparent;
 }
-.rs-intro.is-gone {
+.rs-opening.is-gone {
   display: none;
 }
-/* The page behind the sealed envelope is covered anyway: keep it unpainted until the guest opens it,
-   so the envelope is what the phone draws first. */
-.rs-intro:not(.is-gone):not(.is-opening) ~ .page {
+/* The page behind the sealed still is covered anyway: keep it unpainted until the guest opens it,
+   so the still is what the phone draws first. */
+.rs-opening:not(.is-gone):not(.is-opening) ~ .page {
   visibility: hidden;
 }
-.rs-stage {
+.rs-opening video,
+.rs-opening .rs-still {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: max(100cqw, 50cqh);
-  aspect-ratio: 1 / 2;
-  transform: translate(-50%, -50%);
-  perspective: 1500px;
-}
-.rs-stage > * {
-  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   pointer-events: none;
 }
-.rs-back,
-.rs-front,
-.rs-gold {
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
+.rs-opening .rs-still {
+  transition: opacity 0.28s linear;
 }
-.rs-back {
-  z-index: 1;
-  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.55));
-}
-.rs-front,
-.rs-gold {
-  clip-path: polygon(0% 0%, 50% 48.2%, 100% 0%, 100% 100%, 0% 100%);
-}
-.rs-front {
-  z-index: 4;
-}
-.rs-gold {
-  z-index: 5;
-  opacity: 0;
-  filter: sepia(0.35) saturate(1.5) brightness(1.75) drop-shadow(0 0 5px rgba(246, 170, 90, 0.85))
-    drop-shadow(0 0 14px rgba(230, 140, 60, 0.45));
-}
-.rs-card {
-  z-index: 3;
-  left: 11%;
-  top: 7%;
-  width: 78%;
-  height: 56%;
-  border: 5px solid #f7e8de;
-  border-radius: 4px;
-  background: #f7e8de var(--card-art) center / cover;
-  outline: 1px solid #c8a15a;
-  outline-offset: -9px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-}
-.rs-flap {
-  z-index: 6;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 53.08%;
-  transform-origin: 50% 0;
-  transform-style: preserve-3d;
-}
-.rs-flap-face,
-.rs-flap-back {
+.rs-opening .rs-mono {
   position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-.rs-flap-face img {
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
-}
-.rs-flap-back {
-  background: linear-gradient(0deg, #b77064, #a35f54 45%, #8d4c43);
-  box-shadow: inset 0 0 40px rgba(60, 20, 15, 0.35);
-  clip-path: polygon(0% 100%, 100% 100%, 50% 9.2%);
-  transform: rotateX(180deg);
-}
-.rs-seal {
-  position: absolute;
-  left: 50%;
-  top: 90.8%;
-  width: 27%;
-  aspect-ratio: 420 / 434;
-  padding: 0;
-  border: 0;
-  background: var(--seal) center / contain no-repeat;
-  cursor: pointer;
-  pointer-events: auto;
   transform: translate(-50%, -50%);
-  container-type: inline-size;
-  filter: drop-shadow(0 6px 9px rgba(0, 0, 0, 0.5));
-}
-.rs-ini {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  padding-bottom: 2%;
-  color: #b8806f;
-  font: 400 27cqw/1 var(--rs-script);
   white-space: nowrap;
+  line-height: 1;
+  pointer-events: none;
+  transition: opacity 0.35s;
+  color: #b8806f;
+  font-family: 'Pinyon Script', cursive;
   text-shadow:
     0 1px 0 rgba(255, 240, 232, 0.85),
     0 -1px 1px rgba(110, 60, 50, 0.5);
 }
-.rs-seal:focus-visible {
-  outline: 2px solid #f3c48f;
-  outline-offset: 6px;
-  border-radius: 50%;
-}
-.rs-hint {
+.rs-opening .rs-tip {
   position: absolute;
+  z-index: 2;
   left: 0;
   right: 0;
   bottom: 15%;
   margin: 0;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.3s;
   color: #ecd1b2;
   font:
     italic 400 19px/1.3 'Cormorant Garamond',
     Georgia,
     serif;
-  text-align: center;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
 }
+.rs-opening button {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+  outline-offset: -6px;
+}
 
-/* ---------- reduced motion: no envelope, nothing moves ---------- */
+/* ---------- reduced motion: no opening, nothing moves ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .rs-intro {
+  .rs-opening {
     display: none;
   }
   .rs-trose,
@@ -1220,7 +1149,7 @@ html.rs-js .rs-x {
     transition: none;
   }
 }
-[data-reduced-motion='true'] .rs-intro {
+[data-reduced-motion='true'] .rs-opening {
   display: none;
 }
 [data-reduced-motion='true'] .rs-trose,

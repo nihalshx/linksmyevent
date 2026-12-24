@@ -4,7 +4,7 @@
     "parts": ["opening", "cover", "countdown", "functions", "dress", "reply", "photos", "wishes"]
   },
   "rose-swan": {
-    "version": "1.0.3",
+    "version": "1.1.0",
     "parts": ["opening", "cover", "countdown", "functions", "dress", "reply", "photos", "wishes"]
   },
   "starter": {

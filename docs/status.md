@@ -23,6 +23,13 @@ real phone photos (`RealPhone`), never a phone frame drawn in code. The blog lis
 frames for a few days; `ShotPhone` now wraps `RealPhone` + `DesignShot`, and their checks fail without a real phone
 photo. The same goes for canvas boards.
 
+**Opening films (owner's kit "Wedding templates", 25 Dec 2026).** Ten finished designs came as a kit: Nacre,
+Rose Swan, Ruby, Blue Florence, Pearl, Peony, Bordeaux, Calla (each opens with a film), Midnight Lace and Photo
+Booth (code only). Owner: keep each look and animation exactly; the opening film matters most. A design may now
+carry a film (`.mp4`): it is kept in file storage at `tpl/<id>@<version>/<path>` and served in parts by the page
+server. Done: Rosé Swan 1.1.0 with its film, published on staging. To do: the other nine. The kit is not in the
+repository (77 MB); films go into a design as web copies (`ffmpeg -crf 21 -preset slow`, same picture size).
+
 **Demo couple and website pictures (owner's pictures, 24 Dec 2026).** The designs' sample pages show a generated demo couple (not real people): `workers/render/public/_demo/m/med_sample0001`–`0006` (cover, story, four gallery photos). After changing them, retake the design pictures with `scripts/design-shots.mjs`. On staging, the six guides have cover pictures and the design team section has the designers picture, all uploaded in admin → Photos, videos and stickers; they must be uploaded again on production. The first-visit pop-up shows a live card (owner, 25 Dec 2026): one of the real phone photos with Céleste, whose envelope opens by itself, on computers and phones; it shows when admin → Website → Pop-up → Picture is "A design’s cover". A picked picture replaces it (computers only). The phone-in-a-garden picture stays in the library, unused. No stickers were supplied yet.
 
 **Invitation guide has its new look (owner approved, 22 Dec 2026). Built.** Same words, the website's own colours.
