@@ -1,7 +1,7 @@
 {
   "id": "nacre",
   "name": "Nacre",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": ["pearl", "ginkgo", "envelope", "satin", "ivory", "champagne", "navy", "film", "luxury"],

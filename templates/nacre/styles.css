@@ -398,7 +398,7 @@ html.nc-js .nc-rv.on {
   margin: 4px 0 0;
 }
 .nc-loc .nc-caps {
-  margin: 8px auto 18px;
+  margin: 8px 0 18px;
   color: var(--muted);
 }
 .nc-venue {
@@ -805,11 +805,8 @@ html.nc-js .nc-form:not(.open) > div {
 }
 .nc-form fieldset {
   border: 0;
-  margin: 20px 0 0;
+  margin: 0;
   padding: 0;
-}
-.nc-form legend {
-  margin-top: 0;
 }
 .nc-opt {
   display: flex;

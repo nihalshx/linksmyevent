@@ -58,9 +58,8 @@ The kit has no page for these, so they are drawn in the kit's plain page style: 
   for each function, number of guests, the couple's food choices, a note, the privacy line. Same look.
 - **Preview notes** ("Sample photo…", "Sample names and details") are not part of the design.
 - **Quiet text** is `#656A7F` instead of `#6B7085`, so small text reaches 4.5:1 on the ivory paper (rule 6).
-- **Address line in Location** is centred; in the kit page it sits left of centre (a 34ch box without auto margins).
-- **Reply form spacing**: 20 px above each question as the kit's CSS asks (a `legend` margin does not apply in the
-  kit page); answers are 44 px tall (kit 38) and the − / + buttons 44 px (kit 40) for touch.
+- **Reply form touch sizes**: answers are 44 px tall (kit 38) and the − / + buttons 44 px (kit 40), a repo rule.
+  The spacing above each question is as the kit's page shows it.
 - **The cover grows** instead of spilling when names or the hosts line are very long, and long names step down
   in size. With ordinary names it is the kit's card exactly.
 - Art over-sized for a phone was saved again as lossy WebP: `opening` (same size), `ginkgo` 680, `outfits` 440,
@@ -69,5 +68,8 @@ The kit has no page for these, so they are drawn in the kit's plain page style: 
 Left as the kit has it, although below 3:1: "Countdown" and "See you soon!" in white on the slate band (about
 2.1–2.5:1). Changing it would change the kit's colours; it is large display text and the checker's accessibility
 score is 100.
+
+1.0.1 (24 Dec 2026): the address line in Location sits left of centre and the reply form's questions are
+spaced as the kit's page draws them (the owner wants the kit copied strictly, slips included).
 
 Tests: `packages/template-kit/test/nacre.test.ts` (markup, and a real browser when Chromium is installed).
