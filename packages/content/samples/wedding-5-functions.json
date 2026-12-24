@@ -11,13 +11,13 @@
   "timeZone": "Asia/Kolkata",
   "city": "Kochi",
   "cover": {
-    "photo": { "id": "med_sample0001", "w": 1600, "h": 2000, "alt": "Priya and Rahul by the backwaters" },
+    "photo": { "id": "med_sample0001", "w": 1600, "h": 2000, "alt": "Priya and Rahul in a garden" },
     "tagline": "Two families, one celebration"
   },
   "story": {
     "heading": "How it started",
     "text": "We met at a friend’s sangeet in 2019, argued about the best biryani in Kochi, and have been eating together ever since. We would love you to be there as we begin this next chapter.",
-    "photo": { "id": "med_sample0002", "w": 1200, "h": 1200, "alt": "Priya and Rahul laughing" }
+    "photo": { "id": "med_sample0002", "w": 1200, "h": 1200, "alt": "Priya and Rahul laughing at a cafe" }
   },
   "functions": [
     {
@@ -87,10 +87,10 @@
   },
   "album": {
     "photos": [
-      { "id": "med_sample0003", "w": 1600, "h": 1067, "alt": "Engagement ceremony" },
-      { "id": "med_sample0004", "w": 1200, "h": 1600, "alt": "Priya in her engagement saree" },
-      { "id": "med_sample0005", "w": 1600, "h": 1067, "alt": "Families together" },
-      { "id": "med_sample0006", "w": 1600, "h": 1600, "alt": "Rings" }
+      { "id": "med_sample0003", "w": 1600, "h": 1067, "alt": "Priya and Rahul with their families" },
+      { "id": "med_sample0004", "w": 1200, "h": 1600, "alt": "Priya showing her mehendi" },
+      { "id": "med_sample0005", "w": 1600, "h": 1067, "alt": "Priya and Rahul at the ceremony" },
+      { "id": "med_sample0006", "w": 1600, "h": 1600, "alt": "Exchanging rings" }
     ],
     "allowDownload": false,
     "watermark": false
