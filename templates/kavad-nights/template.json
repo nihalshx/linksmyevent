@@ -1,0 +1,87 @@
+{
+  "id": "kavad-nights",
+  "name": "Kavad Nights",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "rajasthan",
+    "indian",
+    "folk-art",
+    "painted",
+    "story-box",
+    "puppets",
+    "elephant",
+    "camel",
+    "colourful",
+    "playful",
+    "film",
+    "traditional"
+  ],
+  "palettes": [
+    {
+      "id": "story-box",
+      "name": "Story box",
+      "vars": {
+        "--bg": "#F4DEB3",
+        "--ink": "#3B2116",
+        "--muted": "#3B2116",
+        "--accent": "#A92A22",
+        "--on-accent": "#FFF8E6",
+        "--desk": "#7A231D",
+        "--cream": "#FFF8E6"
+      }
+    }
+  ],
+  "fonts": ["Yatra One", "Laila"],
+  "fontQuery": "family=Laila:wght@400;500;600;700&family=Noto+Serif+Malayalam:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&family=Yatra+One",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Mukta:wght@400;500;600;700",
+      "vars": {
+        "--font-display": "'Mukta', 'Noto Serif Malayalam', sans-serif",
+        "--font-body": "'Mukta', 'Noto Serif Malayalam', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Jost:wght@400;500;600;700&family=Mukta:wght@400;500;600;700",
+      "vars": {
+        "--font-display": "'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif",
+        "--font-body": "'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 8
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap"],
+  "parts": [
+    { "id": "envelope", "name": "Story box doors" },
+    { "id": "cover", "name": "Cover" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date and city" },
+    { "id": "invitation", "name": "Puppets and photo" },
+    { "id": "countdown", "name": "Days to go" },
+    { "id": "celebrations", "name": "Celebrations" },
+    { "id": "story", "name": "Our story" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "good-to-know", "name": "Good to know" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

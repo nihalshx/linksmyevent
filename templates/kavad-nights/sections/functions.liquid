@@ -1,0 +1,30 @@
+{%- if content.functions.size > 0 -%}
+{%- assign base = 'assets/' | asset_url -%}
+{%- capture kinds %}{% render 'sections/_kinds', content: content %}{% endcapture -%}
+{%- assign kind = kinds | split: "," -%}
+<!--kn:title-->
+<section class="kn-title"><h2 class="kn-write">{% if content.occasion == "engagement" %}The engagement{% elsif content.occasion == "anniversary" %}The anniversary{% else %}The celebrations{% endif %}</h2></section>
+<!--kn:worlds-->
+<section class="kn-days" id="functions" data-part="celebrations">
+  {%- for fn in content.functions -%}
+    {%- assign k = kind[forloop.index0] -%}
+    {%- comment -%} "Friday, 19 November": the weekday, the day and the month, as the kit writes them. {%- endcomment -%}
+    {%- assign long = fn.startsAt | date_local | split: ", " -%}
+    {%- assign dm = fn.startsAt | date_local: "day" | split: " " %}
+  <article class="kn-world kn-far kn-fn" id="{{ fn.id }}" {%- render 'sections/_paint', kind: k, base: base -%}>
+    {%- render 'sections/_people', kind: k, base: base -%}
+    <div class="kn-in"><h3 class="kn-write"><span class="kn-name">{{ fn.name }}</span></h3>
+      <div class="kn-w"><p class="kn-day">{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}</p><p>{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% else %} onwards{% endif %}</p>
+        <address><b>{{ fn.venueName }}</b>{% if fn.address %}<br>{{ fn.address }}{% endif %}</address>
+        {%- if fn.notes %}<p class="kn-note">{{ fn.notes }}</p>{% endif -%}
+        {%- if fn.dressCode %}<p class="kn-note"><b>Dress code</b><br>{{ fn.dressCode }}</p>{% endif -%}
+        <div class="kn-acts"><a href="{{ fn | maps_directions }}" target="_blank" rel="noopener" aria-label="Directions to {{ fn.name }}">Directions</a><a href="{{ fn | ics_url }}" download aria-label="Add to calendar: {{ fn.name }}">Add to calendar</a></div>
+        {%- comment -%} The couple's switch (the kit's own "liveMap"): a live Google map under each function. {%- endcomment -%}
+        {%- if content.settings.liveMap -%}{%- assign embed = fn | maps_embed -%}{%- if embed != "" %}
+        <iframe src="{{ embed }}" title="Map: {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{% endif -%}{%- endif -%}
+      </div>
+    </div>
+  </article>
+  {%- endfor -%}
+</section>
+{%- endif -%}

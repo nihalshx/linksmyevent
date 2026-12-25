@@ -1,0 +1,41 @@
+{%- comment -%}
+  Which painted world each function gets, as a comma list in the functions' order: exactly the kit's KIND list and
+  its way of choosing (pickArt). A name (English, Hindi, Malayalam or Tamil) picks its world; any other name takes
+  the next one that is free; when none is free they go round. `e` folds the spellings the kit allows with repeated
+  letters (meehendi), `s` those of sangeet (sangit, sangiit).
+  Added to the kit's list: the spellings mehandi and mehandhi.
+{%- endcomment -%}
+{%- assign hits = "," -%}
+{%- for f in content.functions -%}
+  {%- assign n = f.name | downcase -%}
+  {%- assign e = n | replace: "eeee", "e" | replace: "eee", "e" | replace: "ee", "e" -%}
+  {%- assign s = n | replace: "i", "e" | replace: "eeee", "e" | replace: "eee", "e" | replace: "ee", "e" -%}
+  {%- assign k = "-" -%}
+  {%- if e contains "mehndi" or e contains "mehendi" or e contains "mehdi" or e contains "mehedi" or e contains "mehandi" or e contains "mehandhi" or n contains "henna" or n contains "teej" or n contains "swing" or n contains "मेह" or n contains "മെഹ" or n contains "മൈലാഞ്ചി" or n contains "மெஹ" -%}{%- assign k = "green" -%}
+  {%- elsif n contains "haldi" or n contains "turmeric" or n contains "mayoun" or n contains "ubtan" or n contains "pool" or n contains "हल्दी" or n contains "ഹൽദി" or n contains "மஞ்சள்" or n contains "நலங்கு" -%}{%- assign k = "yellow" -%}
+  {%- elsif s contains "sanget" or n contains "music" or n contains "danc" or n contains "garba" or n contains "dj" or n contains "cocktail" or n contains "party" or n contains "संगीत" or n contains "സംഗീത" or n contains "சங்கீத" -%}{%- assign k = "indigo" -%}
+  {%- elsif n contains "recept" or n contains "dinner" or n contains "lunch" or n contains "feast" or n contains "engag" or n contains "ring" or n contains "anniv" or n contains "cake" or n contains "रिसेप्शन" or n contains "सगाई" or n contains "भोज" or n contains "റിസപ്ഷൻ" or n contains "നിശ്ചയ" or n contains "സദ്യ" or n contains "வரவேற்பு" or n contains "நிச்சய" -%}{%- assign k = "plum" -%}
+  {%- elsif n contains "ceremony" or n contains "wedding" or n contains "marriage" or n contains "phera" or n contains "vivah" or n contains "shaadi" or n contains "kalyan" or n contains "muhurt" or n contains "muhrt" or n contains "nikah" or n contains "nikkah" or n contains "puja" or n contains "pooja" or n contains "विवाह" or n contains "शादी" or n contains "വിവാഹ" or n contains "കല്യാണ" or n contains "திருமண" or n contains "முகூர்த்த" -%}{%- assign k = "rose" -%}
+  {%- elsif n contains "vida" or n contains "farewell" or n contains "brunch" or n contains "breakfast" or n contains "welcome" or n contains "arriv" or n contains "baraat" or n contains "विदाई" or n contains "बारात" or n contains "സ്വാഗത" -%}{%- assign k = "blue" -%}
+  {%- endif -%}
+  {%- assign hits = hits | append: k | append: "," -%}
+{%- endfor -%}
+{%- assign all = "green,yellow,indigo,rose,plum,blue" | split: "," -%}
+{%- assign free = "" -%}
+{%- for a in all -%}{%- unless hits contains a -%}{%- assign free = free | append: a | append: "," -%}{%- endunless -%}{%- endfor -%}
+{%- assign free = free | split: "," -%}
+{%- assign hit = hits | split: "," -%}
+{%- assign i = 0 -%}
+{%- assign out = "" -%}
+{%- for h in hit -%}
+  {%- if h != "" -%}
+  {%- assign k = h -%}
+  {%- if h == "-" -%}
+    {%- assign k = free[i] -%}
+    {%- assign i = i | plus: 1 -%}
+    {%- unless k -%}{%- assign m = i | modulo: 6 -%}{%- assign k = all[m] -%}{%- assign i = i | plus: 1 -%}{%- endunless -%}
+  {%- endif -%}
+  {%- assign out = out | append: k | append: "," -%}
+  {%- endif -%}
+{%- endfor -%}
+{{- out -}}

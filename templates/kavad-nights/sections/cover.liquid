@@ -1,0 +1,27 @@
+<!--kn:gate-->
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+<header class="kn-cover" id="cover" data-part="cover">
+  <div class="kn-card"><img class="kn-box" src="{{ 'assets/cover.webp' | asset_url }}" width="1152" height="2052" alt="">
+    {%- comment -%} The wedding procession at the foot of the box: the horse and the elephant step, the drummer, the trumpeter and the women bob. {%- endcomment %}
+    <img class="kn-pup" data-m="step" src="{{ 'assets/kopen-horse.webp' | asset_url }}" alt="" width="288" height="386" style="top:76.827%;left:14.323%;width:18.75%;height:14.108%">
+    <img class="kn-pup" data-m="bob" src="{{ 'assets/kopen-drum.webp' | asset_url }}" alt="" width="137" height="242" style="top:82.091%;left:32.943%;width:8.919%;height:8.845%">
+    <img class="kn-pup" data-m="bob" src="{{ 'assets/kopen-horn.webp' | asset_url }}" alt="" width="151" height="266" style="top:81.213%;left:41.862%;width:9.831%;height:9.722%">
+    <img class="kn-pup" data-m="bob" src="{{ 'assets/kopen-pots.webp' | asset_url }}" alt="" width="201" height="285" style="top:80.519%;left:52.018%;width:13.086%;height:10.417%">
+    <img class="kn-pup" data-m="step" src="{{ 'assets/kopen-eleph.webp' | asset_url }}" alt="" width="314" height="346" style="top:78.216%;left:65.299%;width:20.443%;height:12.646%">
+    <div class="kn-words">
+      {%- if people.hosts %}<p class="kn-hosts kn-w0" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+      <h1 data-part="names"><span class="kn-n kn-w0"><span class="kn-name">{{ people.primary }}</span></span>{% if people.secondary %}<span class="kn-amp kn-w0">&amp;</span><span class="kn-n kn-w0"><span class="kn-name">{{ people.secondary }}</span></span>{% endif %}</h1>
+      <p class="kn-when kn-w0" data-part="date">{{ content.mainDate | date_local: "day" }}{% if content.city %}<br>{{ content.city }}{% endif %}</p>
+    </div>
+  </div>
+</header>
+<!--kn:hello-->
+<section class="kn-hello" data-part="invitation">
+  <div class="kn-stage"><button class="kn-puppet kn-b" type="button" aria-label="Make the bride puppet dance"><img src="{{ 'assets/bride.webp' | asset_url }}" alt="" width="480" height="1124"></button><button class="kn-puppet kn-g" type="button" aria-label="Make the groom puppet dance"><img src="{{ 'assets/groom.webp' | asset_url }}" alt="" width="416" height="1118"></button></div>
+  {%- if content.cover.tagline %}<p class="kn-tagline kn-write"><span class="kn-name">{{ content.cover.tagline }}</span></p>{% endif -%}
+  {%- if content.cover.photo %}{% assign face = content.cover.photo -%}
+  <div class="kn-shot kn-w"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 460px) 286px, 62vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></div>
+  {%- endif -%}
+</section>

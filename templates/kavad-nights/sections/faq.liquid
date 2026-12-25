@@ -1,0 +1,6 @@
+<!--kn:wall-->
+<section class="kn-know" id="faq" data-part="good-to-know"><h2 class="kn-write">Good to know</h2>
+  <div class="kn-faq kn-w">
+    {%- for item in content.faq -%}<details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>{%- endfor -%}
+  </div>
+</section>

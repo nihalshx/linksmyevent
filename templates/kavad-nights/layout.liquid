@@ -1,0 +1,76 @@
+<!doctype html>
+<html {{ page.html_attrs | raw }} style="--kn-wall-art:url({{ 'assets/wall.webp' | asset_url }})">
+  <head>
+    {{ page.head | raw }}
+    {%- unless runtime.preview %}
+    <link rel="preload" as="image" href="{{ 'assets/opening.webp' | asset_url }}" fetchpriority="high">
+    {%- endunless %}
+    {%- comment -%} Without JavaScript there is no opening, every world shows its pictures at once, and only the days are counted. {%- endcomment -%}
+    <noscript><style>.kn-opening{display:none!important}.kn-page.kn-page{visibility:visible!important}.kn-world.kn-far{background-image:var(--art)}.kn-count.kn-count{grid-template-columns:minmax(0,25%);justify-content:center}.kn-count div+div{display:none}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening (the owner's kit): the painted doors of a story box wait for a tap, then the film plays. data-cut says which seconds play. {%- endcomment -%}
+    <div class="kn-opening" id="kn-opening" data-part="envelope">
+      <video src="{{ 'assets/opening.mp4' | asset_url }}" data-cut="0.8 8.4" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <img class="kn-still" src="{{ 'assets/opening.webp' | asset_url }}" alt="" width="720" height="1280" fetchpriority="high">
+      <p class="kn-tip">Tap to open the story box</p>
+      <button type="button" aria-label="Open the invitation"></button>
+    </div>
+    {%- endunless -%}
+
+    {%- comment -%}
+      The kit builds the page from a cover, a paper wall, the painted worlds, a second wall and the last world. Each
+      section file starts with a mark that says where it belongs: <!--kn:gate--> the cover, <!--kn:hello--> the
+      puppets, <!--kn:wall--> a part of the wall, <!--kn:title--> the heading over the worlds, <!--kn:worlds--> the
+      worlds, <!--kn:bye--> the last world, <!--kn:made--> the strip at the very end. Couples' words are escaped, so
+      they can never make a mark. Everything stands in the couple's order; a wall with nothing on it is not drawn.
+      "Leave a wish" goes at the end of the last wall, where the kit keeps its place.
+    {%- endcomment -%}
+    {%- assign html = page.sections -%}
+    {%- assign wishes = "" -%}
+    {%- assign cut = html | split: '<section id="lme-wishes"' -%}
+    {%- if cut.size > 1 -%}
+      {%- assign inner = cut[1] | split: "</section>" | first -%}
+      {%- assign wishes = '<section id="lme-wishes"' | append: inner | append: "</section>" -%}
+      {%- assign html = html | remove_first: wishes -%}
+    {%- endif -%}
+    {%- assign pieces = html | split: "<!--kn:" -%}
+    {%- for piece in pieces -%}
+      {%- assign kind = piece | split: "-->" | first -%}
+      {%- assign mark = kind | append: "-->" -%}
+      {%- case kind -%}
+      {%- when "gate" -%}{%- assign gate = piece | remove_first: mark -%}
+      {%- when "hello" -%}{%- assign hello = piece | remove_first: mark -%}
+      {%- when "bye" -%}{%- assign bye = piece | remove_first: mark -%}
+      {%- when "made" -%}{%- assign made = piece | remove_first: mark -%}
+      {%- when "end" -%}{%- assign after = piece | remove_first: mark -%}
+      {%- endcase -%}
+    {%- endfor -%}
+    <main class="page kn-page">
+      {{- gate | raw -}}
+      <div class="kn-wall kn-first">{{- hello | raw -}}
+      {%- assign open = true -%}
+      {%- for piece in pieces -%}
+        {%- assign kind = piece | split: "-->" | first -%}
+        {%- assign mark = kind | append: "-->" -%}
+        {%- if kind == "wall" or kind == "title" -%}
+          {%- unless open -%}<div class="kn-wall">{%- assign open = true -%}{%- endunless -%}
+          {{- piece | remove_first: mark | raw -}}
+        {%- elsif kind == "worlds" -%}
+          {%- if open -%}</div>{%- assign open = false -%}{%- endif -%}
+          {{- piece | remove_first: mark | raw -}}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if wishes != "" -%}
+        {%- unless open -%}<div class="kn-wall">{%- assign open = true -%}{%- endunless -%}
+        {{- wishes | raw -}}
+      {%- endif -%}
+      {%- if open -%}</div>{%- endif -%}
+      {{- bye | raw -}}
+      {{- made | raw -}}
+    </main>
+    {{ after | raw }}
+    {{ page.scripts | raw }}
+  </body>
+</html>

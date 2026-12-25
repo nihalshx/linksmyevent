@@ -1,0 +1,11 @@
+<!--kn:bye-->
+{%- assign base = 'assets/' | asset_url -%}
+<section class="kn-closing" id="footer" data-part="closing">
+  <div class="kn-world kn-far" {%- render 'sections/_paint', kind: "blue", base: base -%}>
+    {%- render 'sections/_people', kind: "blue", base: base -%}
+    <div class="kn-in"><p class="kn-names kn-write"><span class="kn-name">{{ content.people.primary }}</span>{% if content.people.secondary %} <i>&amp;</i> <span class="kn-name">{{ content.people.secondary }}</span>{% endif %}</p></div>
+  </div>
+</section>
+<!--kn:made-->
+<footer class="kn-made"><p>{% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a></p></footer>
+<!--kn:end-->

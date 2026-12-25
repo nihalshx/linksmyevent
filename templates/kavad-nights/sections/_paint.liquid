@@ -1,0 +1,9 @@
+{%- comment -%} One painted world: its three pictures (top, bottom, and the middle that repeats), where the middle starts and how tall one repeat is, the colour of its heading and the room its picture needs at the bottom (the kit's WORLD and TONE tables). {%- endcomment -%}
+{%- case kind -%}
+{%- when "green" %} data-n="green" style="--tone:#23602F;--pb:56cqw;--mid:98.307cqw;--rep:35.677cqw;--art:url({{ base }}green-top.webp),url({{ base }}green-bot.webp),url({{ base }}green-mid.webp)"
+{%- when "yellow" %} data-n="yellow" style="--tone:#9A5A00;--pb:57cqw;--mid:74.349cqw;--rep:12.5cqw;--art:url({{ base }}yellow-top.webp),url({{ base }}yellow-bot.webp),url({{ base }}yellow-mid.webp)"
+{%- when "indigo" %} data-n="indigo" style="--tone:#A3165A;--pb:47cqw;--mid:116.797cqw;--rep:30.729cqw;--art:url({{ base }}indigo-top.webp),url({{ base }}indigo-bot.webp),url({{ base }}indigo-mid.webp)"
+{%- when "rose" %} data-n="rose" style="--tone:#A32036;--pb:47cqw;--mid:117.318cqw;--rep:29.167cqw;--art:url({{ base }}rose-top.webp),url({{ base }}rose-bot.webp),url({{ base }}rose-mid.webp)"
+{%- when "plum" %} data-n="plum" style="--tone:#5E2456;--pb:50cqw;--mid:109.505cqw;--rep:37.76cqw;--art:url({{ base }}plum-top.webp),url({{ base }}plum-bot.webp),url({{ base }}plum-mid.webp)"
+{%- when "blue" %} data-n="blue" style="--tone:#B5361F;--pb:57cqw;--mid:115.755cqw;--rep:45.833cqw;--art:url({{ base }}blue-top.webp),url({{ base }}blue-bot.webp),url({{ base }}blue-mid.webp)"
+{%- endcase -%}
