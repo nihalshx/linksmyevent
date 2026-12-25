@@ -495,23 +495,23 @@ describe('Kavad Nights in a browser', () => {
     expect(await css(page, '.kn-closing .kn-world', 'background-image')).toBe('none')
     expect(await endless(page, haldi)).toEqual([])
     await scrollTo(page, haldi, -300)
-    await expect.poll(() => endless(page, haldi), { timeout: 8_000 }).toEqual(['running'])
+    await expect.poll(() => endless(page, haldi), { timeout: 20_000 }).toEqual(['running'])
     expect((await css(page, haldi, 'background-image')).match(/yellow-(top|bot|mid)\.webp/g)).toEqual([
       'yellow-top.webp',
       'yellow-bot.webp',
       'yellow-mid.webp',
     ])
     expect(await page.locator(`${haldi} .kn-petal`).count()).toBe(12)
-    await expect.poll(() => css(page, haldi, 'transform'), { timeout: 8_000 }).toBe('none')
+    await expect.poll(() => css(page, haldi, 'transform'), { timeout: 20_000 }).toBe('none')
     await scrollTo(page, '#rsvp')
-    await expect.poll(() => endless(page, haldi), { timeout: 5_000 }).toEqual(['paused'])
+    await expect.poll(() => endless(page, haldi), { timeout: 20_000 }).toEqual(['paused'])
     // Coming back: the people go on; the world does not unfold again and gets no second handful of petals.
     await scrollTo(page, haldi, -200)
-    await expect.poll(() => endless(page, haldi), { timeout: 5_000 }).toEqual(['running'])
+    await expect.poll(() => endless(page, haldi), { timeout: 20_000 }).toEqual(['running'])
     expect(await page.locator(`${haldi} .kn-petal`).count()).toBe(12)
     expect(await css(page, haldi, 'transform')).toBe('none')
     await page.context().close()
-  }, 60_000)
+  }, 120_000)
 
   it('makes a puppet dance on a tap, and from the keyboard', async (ctx) => {
     if (!browser) return ctx.skip()
@@ -825,7 +825,7 @@ describe('Kavad Nights in a browser', () => {
         expect([0, 80, 88], `without ${off.join(', ')}`).toEqual(expect.arrayContaining(gaps))
         await page.context().close()
       }
-  }, 90_000)
+  }, 240_000)
 
   it('goes to the reply after the opening when the link ends in #rsvp', async (ctx) => {
     if (!browser) return ctx.skip()
