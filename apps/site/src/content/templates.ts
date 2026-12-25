@@ -449,7 +449,7 @@ export const templates: readonly TemplateCard[] = [
       'A temple elephant that walks between the rooms, and your photos in arches',
       'A reply form for each function, a countdown, and the tower lit up at night',
     ],
-    colours: [{ name: 'Temple festival', bg: '#0A2F8C', accent: '#F3D489' }],
+    colours: [{ name: 'Temple blue', bg: '#0A2F8C', accent: '#F3D489' }],
     tag: 'Wedding',
     blurb: 'Temple doors open to a sky of lanterns and a painted gopuram.',
     occasions: ['wedding', 'engagement', 'anniversary'],
