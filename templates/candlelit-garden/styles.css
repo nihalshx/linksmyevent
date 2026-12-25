@@ -69,6 +69,8 @@ html.cg-locked body {
   overflow: hidden;
   background: var(--cg-cream);
   container-type: inline-size;
+  /* a word too long for its column (an address typed without spaces) breaks instead of running off the page */
+  overflow-wrap: break-word;
 }
 .cg-sec {
   position: relative;
@@ -206,9 +208,6 @@ html.cg-locked body {
 .cg-cover h1 .cg-amp {
   font-size: 0.48em;
   line-height: 1.1;
-}
-.cg-cover h1 .cg-indic {
-  padding: 0;
 }
 .cg-cover .cg-when {
   margin-top: 3cqw;
@@ -703,6 +702,7 @@ html.cg-locked body {
 .cg-step input {
   width: 2.4em;
   min-width: 2.4em;
+  max-height: 52px;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -920,8 +920,9 @@ html:not(.cg-js) .cg-count div + div {
   display: none;
 }
 /* The page behind the silk is covered anyway: keep it unpainted until the guest opens it, so the silk is what
-   the phone draws first. */
-.cg-opening:not(.is-gone):not(.is-opening) ~ .page {
+   the phone draws first. The platform's floating buttons wait with it, so a keyboard finds nothing unseen. */
+.cg-opening:not(.is-gone):not(.is-opening) ~ .page,
+html.cg-locked :is(.lme-easy, .lme-song) {
   visibility: hidden;
 }
 .cg-opening video,

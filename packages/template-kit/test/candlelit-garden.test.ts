@@ -12,7 +12,7 @@ import { loadSample } from '../src/samples'
 
 const dir = join(import.meta.dirname, '..', '..', '..', 'templates', 'candlelit-garden')
 const SAMPLE = 'wedding-5-functions.json'
-const ASSETS = '/_t/candlelit-garden@1.0.0/assets'
+const ASSETS = '/_t/candlelit-garden@1.0.1/assets'
 
 /** The page as the page server draws it with a Google Maps key (the local preview has none). */
 function withMapsKey(content: EventContent) {
@@ -28,7 +28,7 @@ function withMapsKey(content: EventContent) {
       rsvpUrl: '/_rsvp',
       showBadge: true,
       now: new Date('2026-12-25T06:00:00Z'),
-      assetBase: '/_t/candlelit-garden@1.0.0',
+      assetBase: '/_t/candlelit-garden@1.0.1',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',
@@ -105,6 +105,33 @@ describe('Candlelit Garden (markup)', () => {
     expect(none).not.toContain('class="cg-oval')
     expect(none).not.toContain('/_m/')
     expect(none).not.toContain('id="album"')
+  })
+
+  it('still shows the cover photo in the oval when the couple wrote no story, or switched it off', () => {
+    const { story: _story, ...untold } = content
+    const bare = renderLocal(bundle, untold, { origin: 'http://localhost' })
+    const off = renderLocal(
+      bundle,
+      {
+        ...content,
+        sections: content.sections.map((s) => (s.type === 'story' ? { ...s, enabled: false } : s)),
+      },
+      { origin: 'http://localhost' },
+    )
+    for (const page of [bare, off]) {
+      expect(page).not.toContain('id="story"')
+      expect(page.match(/<div class="cg-pic"><img[^>]*>/g) ?? []).toHaveLength(1)
+      expect(page.match(/<div class="cg-pic"><img[^>]*>/)?.[0]).toContain(`/${content.cover.photo!.id}/`)
+      // Under the first garland, right after the cover, as the kit draws it.
+      expect(page).toMatch(
+        /<\/header>\s*<section class="cg-sec cg-story" data-part="story">\s*<div class="cg-garland"><div class="cg-art" data-p="3"/,
+      )
+    }
+    // With a story there is one oval only, and with neither there is no empty garland.
+    expect(html.match(/class="cg-oval/g) ?? []).toHaveLength(1)
+    const { photo: _photo, ...cover } = content.cover
+    const none = renderLocal(bundle, { ...untold, cover }, { origin: 'http://localhost' })
+    expect(none).not.toContain('class="cg-sec cg-story"')
   })
 
   it('gives each celebration its own pair of candles, the four pairs in turn, with its details', () => {
@@ -236,6 +263,16 @@ describe('Candlelit Garden (markup)', () => {
     expect(html).toContain('Report this page')
   })
 
+  it('uses the kit’s own letters for the two font choices, with Malayalam and Hindi letters behind them', () => {
+    const [easy, modern] = bundle.manifest.fontChoices!
+    expect(easy!.query).toContain('family=Mukta')
+    expect(modern!.query).toMatch(/family=Jost.*family=Mukta/)
+    for (const name of ['--font-display', '--font-body'] as const) {
+      expect(easy!.vars[name]).toBe("'Mukta', 'Noto Serif Malayalam', sans-serif")
+      expect(modern!.vars[name]).toBe("'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif")
+    }
+  })
+
   it('offers the couple the live map switch only: the kit has no dress colour dots', () => {
     expect(bundle.manifest.options).toEqual(['liveMap'])
   })
@@ -293,6 +330,22 @@ async function phone(options: BrowserContextOptions = {}, hash = ''): Promise<Pa
   const context = await browser!.newContext({ viewport: { width: 390, height: 844 }, ...options })
   const page = await context.newPage()
   await page.goto(base + hash, { waitUntil: 'load' })
+  return page
+}
+
+/** The page with other words in it, served in place of the preview's own; it stands still unless told otherwise. */
+async function other(
+  content: EventContent,
+  reducedMotion: BrowserContextOptions['reducedMotion'] = 'reduce',
+): Promise<Page> {
+  const html = renderLocal(buildBundle(dir), content, { origin: 'http://localhost' })
+  const context = await browser!.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion,
+  })
+  const page = await context.newPage()
+  await page.route('**/render?**', (route) => route.fulfill({ contentType: 'text/html', body: html }))
+  await page.goto(base, { waitUntil: 'load' })
   return page
 }
 
@@ -489,6 +542,92 @@ describe('Candlelit Garden in a browser', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
     await context.close()
   }, 40_000)
+
+  it('keeps a word that is too long for its column on the page', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const sample = loadSample(SAMPLE)
+    const long = 'Sreepadmanabhaswamytemplemandapamauditorium'
+    const content = {
+      ...sample,
+      functions: [{ ...sample.functions[0]!, venueName: long, address: long }],
+    }
+    const page = await other(content)
+    // Measured by its letters: the column hides what runs over, so the page's own width would not show it.
+    const over = await page.locator('.cg-fn address').evaluate((el) => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      return range.getBoundingClientRect().right - el.closest('.cg-txt')!.getBoundingClientRect().right
+    })
+    expect(over).toBeLessThanOrEqual(1)
+    await page.context().close()
+  }, 40_000)
+
+  it('gives Hindi and Malayalam names the kit’s room above and below, so they come out the kit’s size', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const sample = loadSample(SAMPLE)
+    const page = await other({
+      ...sample,
+      people: { ...sample.people, primary: 'ലക്ഷ്മി', secondary: 'പ്രിയ' },
+    })
+    const name = page.locator('.cg-cover .cg-n .cg-indic').first()
+    // The kit: every span in the names, the Indic letters' own too, has padding .06em 0 .1em.
+    const [size, top, bottom] = await name.evaluate((el) => {
+      const cs = getComputedStyle(el)
+      return [cs.fontSize, cs.paddingTop, cs.paddingBottom].map(parseFloat)
+    })
+    expect(top! / size!).toBeCloseTo(0.06, 2)
+    expect(bottom! / size!).toBeCloseTo(0.1, 2)
+    await page.context().close()
+  }, 40_000)
+
+  it('“easy for elders” is larger with smaller headings, as in the kit, and the reply row keeps its height', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const sample = loadSample(SAMPLE)
+    const look = (page: Page) =>
+      page.evaluate(() => ({
+        classes: [...document.documentElement.classList].filter((c) => /^cg-(plain|easy)$/.test(c)).sort(),
+        text: parseFloat(getComputedStyle(document.querySelector('.cg-storytext')!).fontSize),
+        heading: parseFloat(getComputedStyle(document.querySelector('.cg-story h2')!).fontSize),
+        count: document.querySelector<HTMLElement>('.cg-step input')!.offsetHeight,
+      }))
+    const plain = await other(sample)
+    const drawn = await look(plain)
+    await plain.context().close()
+    const easyPage = await other({ ...sample, look: { ...sample.look, fonts: 'easy' } })
+    const easy = await look(easyPage)
+    await easyPage.context().close()
+    const modernPage = await other({ ...sample, look: { ...sample.look, fonts: 'modern' } })
+    const modern = await look(modernPage)
+    await modernPage.context().close()
+    expect(drawn.classes).toEqual([])
+    expect(easy.classes).toEqual(['cg-easy', 'cg-plain'])
+    expect(modern.classes).toEqual(['cg-plain'])
+    expect(easy.text / drawn.text).toBeCloseTo(1.125, 2)
+    expect(easy.heading / drawn.heading).toBeCloseTo(0.66, 2)
+    expect(modern.heading / drawn.heading).toBeCloseTo(0.66, 2)
+    for (const page of [drawn, easy, modern]) expect(page.count).toBeLessThanOrEqual(52)
+  }, 60_000)
+
+  it('leaves only the silk to tap or tab to until it is opened, and the page cannot scroll behind it', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const page = await other(switched(loadSample(SAMPLE), { easyMode: true }), 'no-preference')
+    const easy = page.locator('.lme-easy')
+    expect(await easy.count()).toBe(1)
+    expect(await easy.isVisible()).toBe(false)
+    await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe(
+      'Open the invitation',
+    )
+    await page.mouse.move(195, 400)
+    await page.mouse.wheel(0, 900)
+    await page.keyboard.press('End')
+    // Two frames, so a scroll that was let through would have happened.
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    await openInvitation(page)
+    expect(await easy.isVisible()).toBe(true)
+    await page.context().close()
+  }, 60_000)
 
   it('live map on: the map’s frame is on screen in the column and nothing scrolls sideways', async (ctx) => {
     if (!browser) return ctx.skip()

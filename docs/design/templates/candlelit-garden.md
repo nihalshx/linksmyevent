@@ -1,14 +1,14 @@
 # Candlelit Garden (premium wedding design)
 
 The owner's design from the second kit (folder Candlelit Garden), built in `templates/candlelit-garden/` on
-25 Dec 2026. An embroidered silk envelope opens onto pale cream, a garden paints itself in, its flowers move in a
+25 Dec 2026 (version 1.0.1 after the review of the same day). An embroidered silk envelope opens onto pale cream, a garden paints itself in, its flowers move in a
 light breeze, and each celebration has its own pair of candles, lit as the guest reaches it. The owner's order:
 the template's look and animations are not changed, and the opening film matters most.
 
 Made for: wedding, engagement, anniversary. Tier: **premium**. Colours: **Cream and wine**, the kit's only set
 (cream `#FCF8EF`, wine `#7A1B2E`, ink `#46202A`, olive `#5E6130`, silk `#5C5A24`). Fonts: Imperial Script and
 EB Garamond (Tiro Devanagari Hindi and Noto Serif Malayalam for Hindi and Malayalam), with the two "easy to read"
-and "modern" font choices.
+and "modern" font choices in the kit's own letters.
 
 ## The opening
 
@@ -17,7 +17,8 @@ initials stitched on it (`data-at=".5 .3 .085"`, the kit's thread-coloured scrip
 full-size button ("Open the invitation"). On the tap the film plays the kit's seconds (`data-cut="0 2.55"`) until
 the silk has opened onto plain cream, then fades over 0.8 s while the garden starts to paint itself in. A missing
 or stalled film (4 s) fades straight to the page (0.7 s); reduced motion shows no opening; without JavaScript the
-page simply shows. The film is the web copy of the kit's file (same picture, 2.0 MB instead of 9.9 MB), never
+page simply shows. Until the tap the silk is the only thing to tap or tab to: the page cannot scroll, and the
+platform's floating buttons ("Bigger text", "Play our song") wait with it. The film is the web copy of the kit's file (same picture, 2.0 MB instead of 9.9 MB), never
 re-timed or cropped. The couple's song starts on the tap.
 
 ## How the content maps
@@ -26,7 +27,7 @@ re-timed or cropped. The couple's song starts on the tap.
 | --- | --- |
 | Silk | the first letters of the two names |
 | Cover, inside the first painting | `people.hosts`, the names around "&", `mainDate` ("9 October 2027") and `city`, `cover.tagline`. Names shrink to fit; if space is short the tagline moves just below the cover |
-| Story, under the first garland | `story.heading`, `story.text`, and in the flowered oval `story.photo`, or else `cover.photo` |
+| Story, under the first garland | `story.heading`, `story.text`, and in the flowered oval `story.photo`, or else `cover.photo`. With no story, or the story switched off, the garland and the oval with `cover.photo` still follow the cover, as in the kit (`sections/_oval.liquid`, drawn by `cover.liquid`) |
 | The celebrations | every function: a pair of candles (the four pairs in turn, left and right), a small painting chosen by its name, name, day ("Friday, 8 October"), time, venue, address, `notes`, `dressCode`, Directions, Add to calendar. The heading is "The engagement" or "The anniversary" for those occasions |
 | Photos | `album.photos`, six at most, to swipe sideways |
 | Reply, under the second garland | "Will you come?", `rsvp.deadline` ("Please tell us by 1 September."), the platform's real form in the kit's shapes |
@@ -85,11 +86,13 @@ kit's own `art()` with its numbers (`sections/_art.liquid`).
   sealed letter and "Thank you, name." take the form's place, as in the kit.
 - **Words with no place in the schema are not drawn:** the line under "Watch live" and the closing line under
   the names were the sample couple's own words.
-- **The oval photo needs the story:** the platform draws the story section only when the couple wrote a story, so
-  a cover photo with no story text has nowhere to show.
-- **Font choices:** the platform's two. "Modern" (Jost) steps headings down to two thirds as the kit's modern
-  does; "Easy for elders" keeps the script for names and headings, sets the text in Atkinson Hyperlegible and is
-  12.5% larger (the kit used Mukta throughout).
+- **One photo in the oval:** when the story has its own photo, the cover photo has no place on this page (the
+  kit's own rule: the story's photo first).
+- **Font choices:** the platform's two names, the kit's letters. "Easy for elders" is Mukta throughout, 12.5%
+  larger; "Modern" is Jost. Both step headings down to two thirds and keep Mukta and Noto Serif Malayalam behind
+  them for Hindi and Malayalam. (Rosé Swan's two choices use other letters.)
+- **A word too long for its column** (an address typed without spaces) breaks onto the next line; in the kit it
+  runs off the page.
 - **Bigger text** is the platform's button (the whole page 1.2 times larger); the cover refits itself.
 - **The countdown** counts to the first function of the main day (the kit counted to one date and time), and
   without JavaScript shows only the days.

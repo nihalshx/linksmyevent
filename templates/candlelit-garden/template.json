@@ -1,7 +1,7 @@
 {
   "id": "candlelit-garden",
   "name": "Candlelit Garden",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": ["silk", "envelope", "garden", "candles", "peony", "wine", "cream", "painted", "film", "romantic"],
@@ -28,20 +28,20 @@
       "id": "easy",
       "name": "Easy for elders to read",
       "hint": "Large, clear letters",
-      "query": "family=Atkinson+Hyperlegible:wght@400;700",
+      "query": "family=Mukta:wght@400;500;600",
       "vars": {
-        "--font-display": "'Imperial Script', 'Snell Roundhand', cursive",
-        "--font-body": "'Atkinson Hyperlegible', system-ui, sans-serif"
+        "--font-display": "'Mukta', 'Noto Serif Malayalam', sans-serif",
+        "--font-body": "'Mukta', 'Noto Serif Malayalam', sans-serif"
       }
     },
     {
       "id": "modern",
       "name": "Modern and plain",
       "hint": "Clean and simple",
-      "query": "family=Jost:wght@400;500;600",
+      "query": "family=Jost:wght@400;500;600&family=Mukta:wght@400;500;600",
       "vars": {
-        "--font-display": "'Jost', system-ui, sans-serif",
-        "--font-body": "'Jost', system-ui, sans-serif"
+        "--font-display": "'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif",
+        "--font-body": "'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif"
       }
     }
   ],

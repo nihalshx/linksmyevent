@@ -17,13 +17,13 @@ const scrollToEl = (el) => el && scrollTo({ top: el.getBoundingClientRect().top 
 root.classList.add('cg-js')
 
 // ---------------------------------------------------------------- the couple's font choice
-// Plain letters are wider than the script, so headings step down (the kit's "modern"); "easy for elders" is
-// 12.5% larger (the kit's "elders").
+// Plain letters are wider than the script, so headings step down in both choices; "easy for elders" (the one
+// whose text starts with Mukta) is also 12.5% larger. Both as the kit has them.
 {
   const cs = getComputedStyle(root)
   const display = cs.getPropertyValue('--font-display')
   if (display.trim() && !/Imperial Script/i.test(display)) root.classList.add('cg-plain')
-  if (/Atkinson/i.test(cs.getPropertyValue('--font-body'))) root.classList.add('cg-easy')
+  if (/^\s*['"]?Mukta/i.test(cs.getPropertyValue('--font-body'))) root.classList.add('cg-easy')
 }
 
 // "Play our song" floats over the page. The column is a size container (the kit's cqw sizes), and some

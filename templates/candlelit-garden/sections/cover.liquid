@@ -11,3 +11,11 @@
     </div>
   </div>
 </header>
+{%- comment -%} The kit shows the cover photo in the oval even when the couple wrote no story; the platform draws the story section only with words in it, so here the cover brings the garland and the oval. {%- endcomment -%}
+{%- assign told = sections | where: "type", "story" -%}
+{%- if told.size == 0 and content.cover.photo %}
+<section class="cg-sec cg-story" data-part="story">
+  <div class="cg-garland">{%- assign painting = 'assets/garden-3.webp' | asset_url -%}{%- render 'sections/_art', which: 'story', src: painting -%}</div>
+  {% include 'sections/_oval' %}
+</section>
+{%- endif %}

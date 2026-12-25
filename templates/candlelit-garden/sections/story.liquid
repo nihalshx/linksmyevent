@@ -1,21 +1,6 @@
-{%- comment -%} The oval holds the story's own photo, or else the cover photo (the kit's rule). {%- endcomment -%}
-{%- assign face = content.story.photo | default: content.cover.photo -%}
-{%- assign who = content.people.primary -%}
-{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
 <section class="cg-sec cg-story" id="story" data-part="story">
   <div class="cg-garland">{%- assign painting = 'assets/garden-3.webp' | asset_url -%}{%- render 'sections/_art', which: 'story', src: painting -%}</div>
   {%- if content.story.heading %}<h2 class="cg-ink">{{ content.story.heading }}</h2>{% endif -%}
   <p class="cg-storytext cg-w">{{ content.story.text }}</p>
-  {% if face %}
-    <div class="cg-oval cg-w">
-      <div class="cg-pic"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 460px) 322px, 70vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></div>
-      <img class="cg-fl cg-sway" src="{{ 'assets/leaf.webp' | asset_url }}" alt="" width="194" height="211" loading="lazy" style="width:21cqw;left:-15%;bottom:17%;rotate:-108deg">
-      <img class="cg-fl cg-sway" src="{{ 'assets/leaf.webp' | asset_url }}" alt="" width="194" height="211" loading="lazy" style="width:19cqw;left:14%;bottom:-11%;rotate:64deg">
-      <img class="cg-fl cg-sway" src="{{ 'assets/ranunculus.webp' | asset_url }}" alt="" width="230" height="226" loading="lazy" style="width:25cqw;left:-9%;bottom:-2%">
-      <img class="cg-fl cg-sway" src="{{ 'assets/jasmine.webp' | asset_url }}" alt="" width="130" height="137" loading="lazy" style="width:14cqw;left:21%;bottom:-6%;rotate:20deg">
-      <img class="cg-fl cg-sway" src="{{ 'assets/leaf.webp' | asset_url }}" alt="" width="194" height="211" loading="lazy" style="width:18cqw;right:-12%;top:19%;rotate:78deg">
-      <img class="cg-fl cg-sway" src="{{ 'assets/anemone.webp' | asset_url }}" alt="" width="220" height="187" loading="lazy" style="width:24cqw;right:-9%;top:3%">
-      <img class="cg-fl cg-sway" src="{{ 'assets/jasmine.webp' | asset_url }}" alt="" width="130" height="137" loading="lazy" style="width:12cqw;right:19%;top:-3%;rotate:-24deg">
-    </div>
-  {% endif %}
+  {% include 'sections/_oval' %}
 </section>
