@@ -56,18 +56,32 @@ async function guest(options: BrowserContextOptions = {}, hash = ''): Promise<Pa
   const context = await browser!.newContext({ viewport: { width: 390, height: 844 }, ...options })
   const page = await context.newPage()
   await page.goto(base + hash, { waitUntil: 'load' })
-  const seal = page.getByRole('button', { name: 'Open the invitation' })
-  if (await seal.isVisible()) {
-    await seal.click()
-    await page.evaluate(() =>
-      document.getAnimations().forEach((a) => a.effect?.getTiming().iterations !== Infinity && a.finish()),
-    )
-    await page.waitForSelector('#cel-intro.is-gone', { state: 'attached', timeout: 10_000 })
-  }
+  await openEnvelope(page)
   return page
 }
 
+async function openEnvelope(page: Page) {
+  const seal = page.getByRole('button', { name: 'Open the invitation' })
+  if (!(await seal.isVisible())) return
+  await seal.click()
+  await page.evaluate(() =>
+    document.getAnimations().forEach((a) => a.effect?.getTiming().iterations !== Infinity && a.finish()),
+  )
+  await page.waitForSelector('#cel-intro.is-gone', { state: 'attached', timeout: 10_000 })
+}
+
 describe('Céleste in a browser', () => {
+  it('starts at the top again after a reload', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const page = await guest()
+    await page.evaluate(() => window.scrollTo({ top: 2_000, behavior: 'instant' }))
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(1_000)
+    await page.reload({ waitUntil: 'load' })
+    await openEnvelope(page)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    await page.context().close()
+  }, 60_000)
+
   it('opens one calendar list at a time', async (ctx) => {
     if (!browser) return ctx.skip()
     const page = await guest({ viewport: { width: 360, height: 780 } })

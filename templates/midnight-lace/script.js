@@ -129,6 +129,9 @@ const startSong = () => {
 const intro = $('#ml-intro')
 if (intro && !reduce) {
   root.classList.add('ml-locked')
+  // A guest who reloads starts at the top again: the opening always ends on the cover.
+  history.scrollRestoration = 'manual'
+  scrollTo(0, 0)
   const seal = $('[data-ml="seal"]', intro)
   const T = 'translate(-50%,-50%)'
   const breathe = play(

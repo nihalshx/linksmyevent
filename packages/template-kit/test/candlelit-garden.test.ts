@@ -12,7 +12,7 @@ import { loadSample } from '../src/samples'
 
 const dir = join(import.meta.dirname, '..', '..', '..', 'templates', 'candlelit-garden')
 const SAMPLE = 'wedding-5-functions.json'
-const ASSETS = '/_t/candlelit-garden@1.0.1/assets'
+const ASSETS = '/_t/candlelit-garden@1.0.2/assets'
 
 /** The page as the page server draws it with a Google Maps key (the local preview has none). */
 function withMapsKey(content: EventContent) {
@@ -28,7 +28,7 @@ function withMapsKey(content: EventContent) {
       rsvpUrl: '/_rsvp',
       showBadge: true,
       now: new Date('2026-12-25T06:00:00Z'),
-      assetBase: '/_t/candlelit-garden@1.0.1',
+      assetBase: '/_t/candlelit-garden@1.0.2',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',
@@ -371,6 +371,18 @@ async function scrollTo(page: Page, selector: string, offset = 0) {
 const lit = (page: Page, selector: string) => page.locator(`${selector} .cg-flame.is-lit`).count()
 
 describe('Candlelit Garden in a browser', () => {
+  it('starts at the top again after a reload', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const page = await phone()
+    await openInvitation(page)
+    await page.evaluate(() => window.scrollTo({ top: 2_000, behavior: 'instant' }))
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(1_000)
+    await page.reload({ waitUntil: 'load' })
+    await openInvitation(page)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    await page.context().close()
+  }, 60_000)
+
   it('hides the page behind the silk until the guest taps it, then plays the film and paints the garden', async (ctx) => {
     if (!browser) return ctx.skip()
     const page = await phone()

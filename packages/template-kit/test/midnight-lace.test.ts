@@ -22,7 +22,7 @@ describe('Midnight Lace (markup)', () => {
     expect(html).toMatch(
       /<span class="ml-seal" data-ml="seal" aria-hidden="true"><span>P&amp;R<\/span><\/span>/,
     )
-    expect(html).toContain('src="/_t/midnight-lace@1.0.1/assets/flap-r.webp"')
+    expect(html).toContain('src="/_t/midnight-lace@1.0.2/assets/flap-r.webp"')
     expect(html).toContain('<p class="ml-l1 ml-bod">You are cordially</p><p class="ml-l2 ml-scr">Invited</p>')
     expect(html).toContain('Tap the seal to open')
     expect(html.match(/aria-label="Open the invitation"/g)).toHaveLength(1)
@@ -191,6 +191,18 @@ async function openEnvelope(page: Page) {
 }
 
 describe('Midnight Lace in a browser', () => {
+  it('starts at the top again after a reload', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const page = await phone()
+    await openEnvelope(page)
+    await page.evaluate(() => window.scrollTo({ top: 2_000, behavior: 'instant' }))
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(1_000)
+    await page.reload({ waitUntil: 'load' })
+    await openEnvelope(page)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    await page.context().close()
+  }, 60_000)
+
   it('hides the page behind the sealed envelope until the guest taps it', async (ctx) => {
     if (!browser) return ctx.skip()
     const page = await phone()

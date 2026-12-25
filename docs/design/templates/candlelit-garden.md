@@ -101,3 +101,5 @@ kit's own `art()` with its numbers (`sections/_art.liquid`).
 - **Without JavaScript** the paintings are plain pictures and the candles stay as painted, unlit.
 - "Play our song" moves out of the page column by script: the column is a size container (the kit's `cqw`
   sizes), and some browsers pin a floating button to a size container instead of the screen.
+
+1.0.2 (25 Dec 2026): after a reload the page starts at the top again, so the opening always ends on the cover (the browser used to put back the old scroll position behind it).

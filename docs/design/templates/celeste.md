@@ -72,3 +72,5 @@ are taken from it, never its art, words or layout. Part 1 of 4 (spec
 
 Tests: `packages/template-kit/test/celeste.test.ts` (markup, and a real browser when Chromium is installed).
 Still to come: dress-code colours, where to stay and getting there, more reply questions.
+
+1.3.2 (25 Dec 2026): after a reload the page starts at the top again, so the opening always ends on the cover (the browser used to put back the old scroll position behind it).

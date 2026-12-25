@@ -779,6 +779,8 @@ if (opening && !RM) {
     }
     requestAnimationFrame(watch)
   }
+  // A guest who reloads starts at the top again: the opening always ends on the cover.
+  history.scrollRestoration = 'manual'
   scrollTo(0, 0)
   placeMono()
   addEventListener('resize', placeMono)

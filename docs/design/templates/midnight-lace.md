@@ -98,3 +98,5 @@ and function names in those scripts read a little loose).
 Result: all ten checks pass; heaviest page about 850 KB; Lighthouse mobile accessibility 100. The design folder is
 about 0.75 MB (no film). Tests: `packages/template-kit/test/midnight-lace.test.ts` (markup, and a real browser when
 Chromium is installed).
+
+1.0.2 (25 Dec 2026): after a reload the page starts at the top again, so the opening always ends on the cover (the browser used to put back the old scroll position behind it).

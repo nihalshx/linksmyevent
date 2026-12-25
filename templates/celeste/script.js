@@ -20,6 +20,9 @@ if (intro) {
     intro.classList.add('is-gone')
   } else {
     root.classList.add('cel-locked')
+    // A guest who reloads starts at the top again: the opening always ends on the cover.
+    history.scrollRestoration = 'manual'
+    scrollTo(0, 0)
     let opened = false
     const finish = () => {
       intro.classList.add('is-gone')
