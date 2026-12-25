@@ -39,6 +39,12 @@ import kesarMahal from './covers/kesar-mahal.html?raw'
 import kesarMahalOpening from './covers/kesar-mahal-opening.html?raw'
 import rajBagh from './covers/raj-bagh.html?raw'
 import rajBaghOpening from './covers/raj-bagh-opening.html?raw'
+import jacarandaHouse from './covers/jacaranda-house.html?raw'
+import jacarandaHouseOpening from './covers/jacaranda-house-opening.html?raw'
+import shikaraLake from './covers/shikara-lake.html?raw'
+import shikaraLakeOpening from './covers/shikara-lake-opening.html?raw'
+import kavadNights from './covers/kavad-nights.html?raw'
+import kavadNightsOpening from './covers/kavad-nights-opening.html?raw'
 import simple from './covers/simple.html?raw'
 
 interface Props {
@@ -67,6 +73,9 @@ const covers: Record<CoverId, string> = {
   thirumanam,
   'kesar-mahal': kesarMahal,
   'raj-bagh': rajBagh,
+  'jacaranda-house': jacarandaHouse,
+  'shikara-lake': shikaraLake,
+  'kavad-nights': kavadNights,
 }
 /** Each design's opening (its envelope) as a picture of the real one, for the looping cards (board SaasHome2). */
 const openings: Partial<Record<CoverId, string>> = {
@@ -86,6 +95,9 @@ const openings: Partial<Record<CoverId, string>> = {
   thirumanam: thirumanamOpening,
   'kesar-mahal': kesarMahalOpening,
   'raj-bagh': rajBaghOpening,
+  'jacaranda-house': jacarandaHouseOpening,
+  'shikara-lake': shikaraLakeOpening,
+  'kavad-nights': kavadNightsOpening,
 }
 const { id, loopOpening = false, sizes } = Astro.props
 /** The opening and the cover draw at the same width, so both take the same picture size. */

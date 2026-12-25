@@ -159,7 +159,7 @@ check('gallery', async () => {
       els.filter((e) => !e.closest('[hidden]') && e.offsetParent).map((e) => e.dataset.designCard),
     )
   const EVERY =
-    'blue-florence,bordeaux,calla,candlelit-garden,celeste,kesar-mahal,midnight-lace,nacre,pearl,peony,photo-booth,raj-bagh,riviera-garden,rose-swan,ruby,starter,thirumanam'
+    'blue-florence,bordeaux,calla,candlelit-garden,celeste,jacaranda-house,kavad-nights,kesar-mahal,midnight-lace,nacre,pearl,peony,photo-booth,raj-bagh,riviera-garden,rose-swan,ruby,shikara-lake,starter,thirumanam'
   if ((await visible()).sort().join(',') !== EVERY) fail('gallery', 'the gallery does not show every design')
   const celeste = page.locator('[data-gallery] [data-design-card="celeste"]')
   if (!(await celeste.getByText('Premium', { exact: true }).isVisible()))
@@ -716,6 +716,9 @@ const REAL_DESIGNS = {
   thirumanam: 'Thirumanam',
   'kesar-mahal': 'Kesar Mahal',
   'raj-bagh': 'Raj Bagh',
+  'jacaranda-house': 'Jacaranda House',
+  'shikara-lake': 'Shikara Lake',
+  'kavad-nights': 'Kavad Nights',
   starter: 'Simple',
 }
 const HOME_DESIGNS = Object.keys(REAL_DESIGNS).slice(0, 3)

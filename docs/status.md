@@ -51,7 +51,9 @@ down must end its opening on the cover, so a design sets `history.scrollRestorat
 while the opening covers the page (fixed in Céleste, Midnight Lace and Candlelit Garden too). Not checked anywhere:
 real iPhones and Safari, a real Google map in the frames, a real song.
 
-**Third kit: Jacaranda House, Shikara Lake, Kavad Nights (owner, 25 Dec 2026).** Being built the same way.
+**Third kit: Jacaranda House, Shikara Lake, Kavad Nights (owner, 25 Dec 2026).** Done: built, checked twice against the kit, published on staging (1.0.0, premium), and listed on the website and in the account. The kit's closing line ("Your boat will be waiting.") is left out until the owner decides on a "Closing line" box; it needs a new content field.
+
+**Shared page fixes found on the way.** On the save-the-date page, long names stay on the screen and photos keep their shape. In the photo viewer, a tapped photo stands whole above the buttons. Two tests now open both in every design.
 
 **No Google Maps key anywhere (found 26 Dec 2026, owner's item).** `MAPS_EMBED_KEY` is empty in
 `workers/render/wrangler.toml` for dev, staging and production, so the `maps_embed` filter returns nothing and no

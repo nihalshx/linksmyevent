@@ -66,5 +66,17 @@
   "raj-bagh": {
     "version": "1.0.0",
     "parts": ["opening", "cover", "functions", "reply", "photos", "wishes"]
+  },
+  "jacaranda-house": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
+  },
+  "shikara-lake": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
+  },
+  "kavad-nights": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
   }
 }

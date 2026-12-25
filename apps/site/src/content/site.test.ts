@@ -48,6 +48,9 @@ describe('designs (fresh start: the new designs are added as they are built)', (
       'thirumanam',
       'kesar-mahal',
       'raj-bagh',
+      'jacaranda-house',
+      'shikara-lake',
+      'kavad-nights',
       'starter',
     ])
     expect(templateById('rose-swan')).toMatchObject({ name: 'Rosé Swan', tier: 'premium', photos: 4 })
@@ -108,6 +111,9 @@ describe('designs (fresh start: the new designs are added as they are built)', (
         'thirumanam',
         'kesar-mahal',
         'raj-bagh',
+        'jacaranda-house',
+        'shikara-lake',
+        'kavad-nights',
         'starter',
       ].filter((id) => id !== 'starter'),
     )

@@ -42,7 +42,14 @@ const PARTS = {
 const OWN_PARTS = {
   'riviera-garden': { functions: '[data-part="location"]' },
   'raj-bagh': { functions: '[data-part="functions"]' },
+  'jacaranda-house': { functions: '.jh-fn' },
+  'shikara-lake': { functions: '.sl-fn' },
 }
+/**
+ * Designs whose functions pass in front of a scene that stays: with motion off they are a plain list, so that one
+ * picture is taken with motion on. The number is how far down the screen the function's own top stands, in px.
+ */
+const MOVING = { 'jacaranda-house': 190, 'shikara-lake': 90 }
 const headers = Object.fromEntries(
   (process.env.DEMO_HEADER ?? '')
     .split('\n')
@@ -148,6 +155,26 @@ for (const pair of pairs) {
       return el ? el.getBoundingClientRect().top + scrollY : null
     }, selector)
     if (top === null) continue
+    if (part === 'functions' && id in MOVING) {
+      const live = await openPage(id, { scale: 2, motion: true })
+      await live.page.getByRole('button', { name: 'Open the invitation' }).click()
+      await live.page.waitForTimeout(12_000)
+      const to = await live.page.evaluate((s) => {
+        const r = document.querySelector(s).getBoundingClientRect()
+        return r.top + scrollY
+      }, selector)
+      // Down in small steps, as a thumb would, so the scene follows.
+      for (let y = 0; y < to - MOVING[id]; y += 300) {
+        await live.page.evaluate((at) => scrollTo({ top: at, behavior: 'instant' }), y)
+        await live.page.waitForTimeout(60)
+      }
+      await live.page.evaluate((at) => scrollTo({ top: at, behavior: 'instant' }), to - MOVING[id])
+      await live.page.waitForTimeout(3000)
+      await save(await live.page.screenshot(), `${cover}-${part}`)
+      await live.ctx.close()
+      parts.push(part)
+      continue
+    }
     if (walk)
       await still.page.evaluate((s) => {
         location.hash = document.querySelector(s).closest('[id]').id

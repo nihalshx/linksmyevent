@@ -60,6 +60,9 @@ const COVER_PICTURES: Record<string, string> = {
   thirumanam: 'thirumanam',
   'kesar-mahal': 'kesar-mahal',
   'raj-bagh': 'raj-bagh',
+  'jacaranda-house': 'jacaranda-house',
+  'shikara-lake': 'shikara-lake',
+  'kavad-nights': 'kavad-nights',
 }
 
 /**
