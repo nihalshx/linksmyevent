@@ -1,7 +1,7 @@
 {
   "id": "blue-florence",
   "name": "Blue Florence",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": [
@@ -70,6 +70,7 @@
   },
   "animations": [],
   "introAnimations": ["none"],
+  "options": ["liveMap"],
   "editable": {
     "palette": true,
     "introAnimation": false

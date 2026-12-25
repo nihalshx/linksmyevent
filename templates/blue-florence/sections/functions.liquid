@@ -24,6 +24,11 @@
       <p class="bf-lead">{% if people.hosts %}{{ people.hosts }}{% else %}{% render 'sections/_words', key: 'modern_lead', content: content %}{% endif %}</p>
     </div>
     <p class="bf-big bf-rv"><span class="sr-only">{{ content.mainDate | date_local: "day" }}</span><span aria-hidden="true">{% render 'sections/_date', key: 'big', content: content %}</span></p>
+    {%- comment -%} The couple's switch "live Google map": each venue that has a place gets its own map, once. {%- endcomment -%}
+    {%- assign live_maps = false -%}{%- assign mapped = "" -%}
+    {%- if content.settings.liveMap -%}
+      {%- for fn in content.functions -%}{%- assign embed = fn | maps_embed -%}{%- if embed != "" %}{% assign live_maps = true %}{% endif -%}{%- endfor -%}
+    {%- endif %}
     {% for fn in content.functions %}
       {%- assign day_words = fn.startsAt | date_local | remove: "," | split: " " -%}
       {%- assign time_words = fn.startsAt | time_local | split: " " -%}
@@ -53,6 +58,13 @@
           </div>
           <a class="bf-go" href="{{ fn | maps_directions }}" target="_blank" rel="noopener" aria-label="Open directions to {{ fn.venueName }}"><span aria-hidden="true">→</span></a>
         </div>
+        {%- if live_maps -%}
+          {%- assign embed = fn | maps_embed -%}{%- assign embed_key = embed | append: "|" -%}
+          {%- if embed != "" -%}{%- unless mapped contains embed_key -%}
+            {%- assign mapped = mapped | append: embed_key %}
+          <div class="bf-map bf-map-live bf-rv"><iframe src="{{ embed }}" title="Map to {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+          {%- endunless -%}{%- endif -%}
+        {%- else %}
         {% if forloop.first %}
           <div class="bf-map" data-bf="map" aria-hidden="true">
             <img src="{{ 'assets/map.webp' | asset_url }}" alt="" width="900" height="600" loading="lazy">
@@ -60,6 +72,7 @@
             <div class="bf-pin"><i></i><span>{{ fn.venueName }}{% if content.city %}, {{ content.city }}{% endif %}</span></div>
           </div>
         {% endif %}
+        {%- endif %}
       </article>
     {% endfor %}
   </div>

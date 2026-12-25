@@ -51,6 +51,17 @@ two letters write on (0.9 s at 0.7 s, 1.1 s at 1.3 s); the two photos slide in f
 1.5 s); the accept and decline pills swap colours (0.3 s). The countdown ticks through the page's own clock.
 Reduced motion: nothing moves and nothing waits hidden.
 
+## Couple switches
+
+1.0.1 (26 Dec 2026). The design lists one switch, `liveMap` ("live Google map", in Functions in the account).
+
+- **Off or never set (the start):** the page is exactly as before: the kit's drawn map, with its route and pin,
+  under the first function.
+- **On:** every venue that has a place (a pin or an address) gets a live Google map, in the drawn map's own
+  frame (same width, three wide to two high, 14 px corners, the same shadow), under that function's place and
+  round directions arrow, which stays. Functions that share a venue share one map, under the first of them.
+  The drawn map steps aside. If no venue can be drawn live, the drawn map stays, so the part is never empty.
+
 ## Where it differs from the kit page (and why)
 
 - **Section order is the couple's.** The kit page runs hero, invitation, moments, marquee, details, countdown,
@@ -60,7 +71,8 @@ Reduced motion: nothing moves and nothing waits hidden.
   the couple. Times read "5:00 pm" (the product's way), not "17:00"; in the modern grid the "pm" is small.
 - **Several functions.** The kit shows one event. Each function repeats the kit's block (name, date and time
   grid, place, directions); the drawn map shows once, under the first.
-- **The map stays the kit's drawing** (art, route and pin with the place's name), not a Google map: the round
+- **The map is the kit's drawing** (art, route and pin with the place's name) unless the couple turns on the
+  live Google map (see Couple switches): the round
   arrow opens real directions. Rosé Swan swapped its drawn map for Google's; here the route and pin are part of
   the motion the owner asked to keep.
 - **Photos.** The kit's three sample photos are not shipped. "Sample photos · tap one to try your own" and its
