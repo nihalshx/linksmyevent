@@ -49,6 +49,19 @@ after the card); the lace border fades in (1.4 s); "Thank You" writes on (1.8 s 
 1 → 1.09 (14 s); the sheet slides up (0.55 s) under a scrim (0.35 s). Reduced motion: no opening, every line shown
 at once, no write-on, no zoom.
 
+## Couple switches
+
+1.0.1 (26 Dec 2026, the owner's decision: the design stays as drawn and the couple gets switches in Functions).
+`template.json` lists `"options": ["liveMap", "dressColours"]`.
+
+- **Live map** (`content.settings.liveMap`). On: each venue's block in the Details card gets a live Google map
+  (`maps_embed`) between its address and "Open in Maps", which stays. The map is the card's full width, 4:3, in the
+  card's own thin silver line with square corners, on envelope navy while it loads, and in black and white like
+  the design's photos. Each venue has one map (functions at the same venue share it); a venue with no address
+  and no pin has none. Off or not chosen: the page is the same, byte for byte, as 1.0.0.
+- **Dress colours** (`content.settings.dressColours`). Off: the five dots are not drawn and the couple's words sit
+  directly under "Dress code". On or not chosen: as drawn.
+
 ## Where it differs from the kit page (and why)
 
 - **Live content, not the sample.** Names, initials, date, time, venue, functions, photos and the reply-by day come
@@ -60,7 +73,7 @@ at once, no write-on, no zoom.
   22 px under "RSVP", where the phone line's gap was.
 - **Dress code.** The kit shows five colour dots as the dress code itself. The content has the dress code only in
   words, so the words are written under the dots and the dots stay as the design's own decoration (hidden from
-  screen readers). **They are always the kit's wine, emerald, black, grey and ivory, whatever the couple wrote.**
+  screen readers). **They are always the kit's wine, emerald, black, grey and ivory, whatever the couple wrote**; the couple can hide them (see Couple switches).
 - **Timeline.** With functions on several days the day is written before the time; the kit's sample is one day.
 - **Reply form.** The kit's mock form became the real one in the same sheet, type and words: phone is optional, an
   answer for each function ("Joyfully yes" / "Sadly no"), guests (− / + round the number, up to the couple's limit),

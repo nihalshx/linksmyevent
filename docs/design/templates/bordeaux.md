@@ -55,6 +55,17 @@ design uses no motion preset, because the kit's own moves differ from them.
   small spring (0.25 s). Reply sent: the thank-you line fades in from a blur (0.9 s).
 - Reduced motion: no opening, nothing moves, nothing waits hidden. Without JavaScript: the same.
 
+## Couple switches
+
+1.0.1 (26 Dec 2026). The design lists both switches (`options` in `template.json`); the couple finds them in
+Functions.
+
+- **Live map** (`settings.liveMap`). On: each venue gets a live Google map between its address and "View on
+  map", once per venue, in a 4:3 frame with the pill's own line and glass. "View on map" stays. Off or
+  missing: the page is as the kit has it, with no map (the markup is the same byte for byte as 1.0.0).
+- **Dress colours** (`settings.dressColours`). Off: the four colour circles are not drawn; the dress code lines
+  are followed by the gown rail. On or missing: as the kit has it.
+
 ## Where it differs from the kit (and why)
 
 - **Section order is the couple's.** A new page runs names, welcome, date and venue, schedule, dress code,

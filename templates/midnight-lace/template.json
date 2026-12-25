@@ -1,7 +1,7 @@
 {
   "id": "midnight-lace",
   "name": "Midnight Lace",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": ["navy", "midnight", "silver", "lace", "envelope", "wax seal", "formal", "evening", "luxury"],
@@ -56,6 +56,7 @@
   },
   "animations": [],
   "introAnimations": ["none"],
+  "options": ["liveMap", "dressColours"],
   "editable": {
     "palette": true,
     "introAnimation": false

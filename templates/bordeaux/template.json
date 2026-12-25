@@ -1,7 +1,7 @@
 {
   "id": "bordeaux",
   "name": "Bordeaux",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": ["velvet", "envelope", "peony", "satin", "wine", "burgundy", "ivory", "film", "modern", "luxury"],
@@ -60,6 +60,7 @@
     "palette": true,
     "introAnimation": false
   },
+  "options": ["liveMap", "dressColours"],
   "parts": [
     { "id": "envelope", "name": "Envelope" },
     { "id": "cover", "name": "Cover" },

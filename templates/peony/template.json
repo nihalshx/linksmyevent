@@ -1,7 +1,7 @@
 {
   "id": "peony",
   "name": "Peony",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": ["peony", "petals", "pearls", "blush", "satin", "mother-of-pearl", "garden", "film", "romantic"],
@@ -57,6 +57,7 @@
   },
   "animations": [],
   "introAnimations": ["none"],
+  "options": ["liveMap", "dressColours"],
   "editable": {
     "palette": true,
     "introAnimation": false

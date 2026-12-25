@@ -506,6 +506,23 @@ html.ml-move .ml-dots.on i {
 .ml-addr + .ml-small {
   margin-top: 6px;
 }
+/* The couple's "live map" switch: a Google map of the venue in the card's own thin silver line, in black and
+   white like the design's photos. Its place is kept while it loads, so nothing below it moves. */
+.ml-map {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin: 14px 0 4px;
+  overflow: hidden;
+  border: 1px solid rgba(220, 224, 232, 0.55);
+  background: #0c1220;
+}
+.ml-map iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  filter: grayscale(1) contrast(1.05);
+}
 .ml-lnk {
   display: inline-block;
   margin-top: 10px;

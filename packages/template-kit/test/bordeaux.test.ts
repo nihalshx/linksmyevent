@@ -2,6 +2,8 @@ import { join } from 'node:path'
 import type { Server } from 'node:http'
 import type { Browser, BrowserContextOptions, Page } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import type { EventContent } from '@linksmyevent/content'
+import { renderEventPage } from '@linksmyevent/renderer'
 import { buildBundle } from '../src/bundle'
 import { launchBrowser } from '../src/check/browser'
 import { renderLocal } from '../src/local-render'
@@ -11,6 +13,31 @@ import { loadSample } from '../src/samples'
 const dir = join(import.meta.dirname, '..', '..', '..', 'templates', 'bordeaux')
 const SAMPLE = 'wedding-5-functions.json'
 
+/** The page as the page server draws it with a Google Maps key (the local preview has none). */
+function withMapsKey(content: EventContent) {
+  return renderEventPage({
+    bundle: buildBundle(dir),
+    content: { ...content, look: { ...content.look, templateId: 'bordeaux', introAnimation: 'none' } },
+    runtime: {
+      eventId: 'evt_preview',
+      pageUrl: 'http://localhost/',
+      rsvpUrl: '/_rsvp',
+      showBadge: true,
+      now: new Date(),
+      assetBase: '/_t/bordeaux@1.0.1',
+      runtimeBase: '/_lme',
+      icsBase: '/_ics/evt_preview',
+      reportUrl: 'https://linksmyevent.com/report',
+      mediaUrl: (ref, w) => `/_m/evt_preview/${ref.id}/${w}.webp`,
+      mapsEmbedKey: 'test-key',
+    },
+  })
+}
+const switched = (content: EventContent, settings: Partial<EventContent['settings']>): EventContent => ({
+  ...content,
+  settings: { ...content.settings, ...settings },
+})
+
 describe('Bordeaux (markup)', () => {
   const content = loadSample(SAMPLE)
   const bundle = buildBundle(dir)
@@ -18,11 +45,11 @@ describe('Bordeaux (markup)', () => {
 
   it('opens with the owner’s film behind its sealed still, playing only the seconds the kit names', () => {
     const film = html.match(/<video[^>]*>/)?.[0] ?? ''
-    expect(film).toContain('src="/_t/bordeaux@1.0.0/assets/opening.mp4"')
+    expect(film).toContain('src="/_t/bordeaux@1.0.1/assets/opening.mp4"')
     expect(film).toContain('data-cut="0.28 4.16"')
     expect(film).toContain('muted')
     expect(film).toContain('playsinline')
-    expect(html).toContain('<img class="bx-still" src="/_t/bordeaux@1.0.0/assets/opening.webp"')
+    expect(html).toContain('<img class="bx-still" src="/_t/bordeaux@1.0.1/assets/opening.webp"')
     expect(html).toContain('<p class="bx-tip bx-cap">Tap on<br>the envelope</p>')
     expect(html).toContain('aria-label="Open the invitation"')
     // The kit's envelope carries a drawn rose, not initials.
@@ -104,6 +131,56 @@ describe('Bordeaux (markup)', () => {
     expect(html).not.toContain('id="album"')
     expect(html).not.toContain('/_m/')
     expect(bundle.manifest.photoSpots).toEqual({ cover: false, story: false, gallery: 0 })
+  })
+
+  it('offers the couple both switches', () => {
+    expect(bundle.manifest.options).toEqual(['liveMap', 'dressColours'])
+  })
+
+  it('live map off or missing: no map, only View on map, as the kit has it', () => {
+    expect(withMapsKey(content)).not.toContain('<iframe')
+    const off = withMapsKey(switched(content, { liveMap: false }))
+    expect(off).not.toContain('<iframe')
+    expect(off).not.toContain('class="bx-map')
+    expect(off).toBe(withMapsKey(content))
+  })
+
+  it('live map on: a Google map for each venue once, above its View on map', () => {
+    const on = withMapsKey(switched(content, { liveMap: true }))
+    const venues = new Set(content.functions.map((fn) => fn.venueName))
+    const maps = on.match(/<div class="bx-map bx-rv"><iframe[^>]*>/g) ?? []
+    expect(maps).toHaveLength(venues.size)
+    for (const map of maps) {
+      expect(map).toContain('src="https://www.google.com/maps/embed/v1/place?key=test-key&amp;q=')
+      expect(map).toContain('loading="lazy"')
+      expect(map).toMatch(/title="Map to [^"]+"/)
+    }
+    expect(on.match(/>View on map</g) ?? []).toHaveLength(venues.size)
+    expect(on).toMatch(/<\/iframe><\/div>\s*<a class="bx-pill bx-cap bx-rv"/)
+    // Three functions at one place share one map.
+    const onePlace = withMapsKey(
+      switched(
+        { ...content, functions: content.functions.map((fn) => ({ ...fn, venueName: 'Rosewood Hall' })) },
+        {
+          liveMap: true,
+        },
+      ),
+    )
+    expect(onePlace.match(/<iframe/g) ?? []).toHaveLength(1)
+  })
+
+  it('dress colours on or missing: the four circles; off: none, and the gown rail stays', () => {
+    const circles = /<div class="bx-sw"/
+    expect(html).toMatch(circles)
+    const on = renderLocal(bundle, switched(content, { dressColours: true }), { origin: 'http://localhost' })
+    expect(on).toMatch(circles)
+    const off = renderLocal(bundle, switched(content, { dressColours: false }), {
+      origin: 'http://localhost',
+    })
+    expect(off).not.toMatch(circles)
+    expect(off).toContain('data-part="dress-code"')
+    expect(off).toContain('assets/gowns.webp')
+    expect(off).toContain('Haldi: Yellow')
   })
 
   it('keeps the reply form the renderer expects, with a reply for each function and the kit’s words', () => {
@@ -250,6 +327,34 @@ describe('Bordeaux in a browser', () => {
     expect(unseen).toBe(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
     await page.context().close()
+  }, 40_000)
+
+  it('live map on: the map’s frame is on screen in the column and nothing scrolls sideways', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const content = loadSample(SAMPLE)
+    const html = withMapsKey(switched(content, { liveMap: true }))
+    const context = await browser.newContext({
+      viewport: { width: 393, height: 852 },
+      reducedMotion: 'reduce',
+    })
+    const page = await context.newPage()
+    // The page with a Maps key, served in place of the preview's own (its files still come from the preview).
+    await page.route('**/render?**', (route) => route.fulfill({ contentType: 'text/html', body: html }))
+    await page.route('https://www.google.com/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '' }),
+    )
+    await page.goto(base, { waitUntil: 'load' })
+    const map = page.locator('.bx-map').first()
+    await scrollTo(page, '.bx-map')
+    expect(await map.isVisible()).toBe(true)
+    const box = (await map.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(393)
+    expect(Math.round((box.width / box.height) * 100)).toBe(133)
+    const frame = (await map.locator('iframe').boundingBox())!
+    expect(frame.width).toBeGreaterThan(box.width - 4)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(393)
+    await context.close()
   }, 40_000)
 
   it('shows the page and the guest form without JavaScript', async (ctx) => {

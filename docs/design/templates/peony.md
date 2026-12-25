@@ -48,6 +48,17 @@ dotted connectors (0.9 s); the swatches (0.6 s, 0.12 s apart); the reply card ri
 four petals drifting at the page edges (9 to 15.9 s); the reply sheet (0.55 s). Reduced motion: no opening, no
 drifting petals, the bud is already open on the date, nothing moves.
 
+## Couple switches
+
+`template.json` lists `"options": ["liveMap", "dressColours"]` (version 1.0.1, owner 26 Dec 2026).
+
+- **Live map** (`settings.liveMap`): on, a live Google map sits under a venue's mother-of-pearl plaque, in the
+  frame of the kit's buttons (the same line, corners and cream), 86% wide and 4:3, and "Find the garden" stays on
+  the plaque. Each venue has one map: functions at the same venue share the first one. A venue with no address or
+  pin gets no map. Off or never set: the page is the same, byte for byte, as before the switch.
+- **Dress colours** (`settings.dressColours`): off, the four swatches on the dress card are not drawn and the
+  card closes under the last line. On or never set: the swatches as drawn.
+
 ## Where it differs from the kit (and why)
 
 - **Small text is darker** (text contrast 4.5:1, rule 6). Labels `#9C8A84` → `#6E5E59` (on mother-of-pearl

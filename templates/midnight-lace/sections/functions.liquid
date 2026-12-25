@@ -18,7 +18,7 @@
     <h2 class="ml-bod">Details</h2>
     {% if dressed.size > 0 %}
       <div class="ml-blk"><span class="ml-lab ml-caps">Dress code</span>
-        <div class="ml-dots" data-ml="dots" aria-hidden="true"><i style="background:#6B1F2E"></i><i style="background:#1F5B3A"></i><i style="background:#141414"></i><i style="background:#7A7A7A"></i><i style="background:#F5F3EE"></i></div>
+        {% unless content.settings.dressColours == false %}<div class="ml-dots" data-ml="dots" aria-hidden="true"><i style="background:#6B1F2E"></i><i style="background:#1F5B3A"></i><i style="background:#141414"></i><i style="background:#7A7A7A"></i><i style="background:#F5F3EE"></i></div>{% endunless %}
         {% if codes.size == 1 %}
           <p class="ml-addr ml-small ml-up">{{ codes.first }}</p>
         {% else %}
@@ -34,6 +34,13 @@
           <p class="ml-addr">{{ fn.venueName }}{% if fn.address %}<br>{{ fn.address }}{% endif %}</p>
           {%- assign notes = content.functions | where: "venueName", fn.venueName | map: "notes" | compact | uniq -%}
           {% for note in notes %}<p class="ml-addr ml-small">{{ note }}</p>{% endfor %}
+          {%- if content.settings.liveMap -%}
+            {%- comment -%} The couple's "live map" switch: one Google map for the venue, from the first of its functions that has a place. {%- endcomment -%}
+            {%- assign embed = "" -%}
+            {%- for other in content.functions -%}{%- if embed == "" and other.venueName == fn.venueName %}{% assign embed = other | maps_embed %}{% endif -%}{%- endfor -%}
+            {%- if embed != "" %}
+          <div class="ml-map"><iframe src="{{ embed }}" title="Map to {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>{% endif -%}
+          {%- endif %}
           <a class="ml-lnk" href="{{ fn | maps_directions }}" target="_blank" rel="noopener">Open in Maps<span class="sr-only">: {{ fn.venueName }}</span></a>
         </div>
         {%- assign seen = seen | append: fn.venueName | append: "|" -%}

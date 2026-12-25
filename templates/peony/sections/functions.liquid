@@ -1,6 +1,8 @@
 {%- assign many_days = content.functions | day_count -%}
 {%- assign dressed = content.functions | where: "dressCode" -%}
 {%- assign venues = content.functions | map: "venueName" | uniq -%}
+{%- comment -%} The couple's switches: a live map under a venue's plaque (each venue once), and the colour swatches on or off. {%- endcomment -%}
+{%- assign mapped = "" -%}
 {%- assign codes = dressed | map: "dressCode" | uniq -%}
 {%- capture n1 %}{% render 'sections/_num', sections: sections, index: section.index, add: 1, content: content %}{% endcapture -%}
 {%- capture n2 %}{% render 'sections/_num', sections: sections, index: section.index, add: 2, content: content %}{% endcapture -%}
@@ -25,7 +27,8 @@
           <p class="pe-w">{{ fn.startsAt | date_local }} · {{ fn.startsAt | time_local | upcase }}</p>
           <a class="pe-btn" href="{{ fn | maps_directions }}" target="_blank" rel="noopener">Find the garden<span class="sr-only">: directions to {{ fn.venueName }}</span></a>
         </div>
-      </article>
+      </article>{% if content.settings.liveMap %}{% assign embed = fn | maps_embed %}{% assign mark = "|" | append: fn.venueName | append: "|" %}{% if embed != "" %}{% unless mapped contains mark %}{% assign mapped = mapped | append: mark %}
+      <div class="pe-map pe-rv"><iframe src="{{ embed }}" title="Map to {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>{% endunless %}{% endif %}{% endif %}
     {% endfor %}
   </div>
 
@@ -73,9 +76,9 @@
             <p><span class="pe-dress-fn pe-lab">{{ fn.name }}</span>{{ fn.dressCode | escape | newline_to_br | raw }}</p>
           {% endfor %}
         {% endif %}
-        <div class="pe-sw" data-pe="swatches" aria-hidden="true">
+        {% unless content.settings.dressColours == false %}<div class="pe-sw" data-pe="swatches" aria-hidden="true">
           <img src="{{ 'assets/swatch1.webp' | asset_url }}" alt="" width="174" height="180" loading="lazy"><img src="{{ 'assets/swatch2.webp' | asset_url }}" alt="" width="173" height="180" loading="lazy"><img src="{{ 'assets/swatch3.webp' | asset_url }}" alt="" width="171" height="180" loading="lazy"><img src="{{ 'assets/swatch4.webp' | asset_url }}" alt="" width="174" height="180" loading="lazy">
-        </div>
+        </div>{% endunless %}
       </div>
       <div class="pe-pearls pe-rv" aria-hidden="true"></div>
     </div>

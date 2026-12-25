@@ -1,5 +1,7 @@
 import { join } from 'node:path'
 import type { Server } from 'node:http'
+import type { EventContent } from '@linksmyevent/content'
+import { renderEventPage } from '@linksmyevent/renderer'
 import type { Browser, BrowserContextOptions, Page } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { buildBundle } from '../src/bundle'
@@ -20,7 +22,7 @@ describe('Midnight Lace (markup)', () => {
     expect(html).toMatch(
       /<span class="ml-seal" data-ml="seal" aria-hidden="true"><span>P&amp;R<\/span><\/span>/,
     )
-    expect(html).toContain('src="/_t/midnight-lace@1.0.0/assets/flap-r.webp"')
+    expect(html).toContain('src="/_t/midnight-lace@1.0.1/assets/flap-r.webp"')
     expect(html).toContain('<p class="ml-l1 ml-bod">You are cordially</p><p class="ml-l2 ml-scr">Invited</p>')
     expect(html).toContain('Tap the seal to open')
     expect(html.match(/aria-label="Open the invitation"/g)).toHaveLength(1)
@@ -80,6 +82,77 @@ describe('Midnight Lace (markup)', () => {
     expect(plain).not.toContain('class="ml-ph"')
     expect(plain).not.toContain('class="ml-pf"')
     expect(plain).toContain('assets/lace-frame.webp')
+  })
+})
+
+/** The page as the page server draws it with a Google Maps key (the local preview has none). */
+function renderWithMaps(settings: Partial<EventContent['settings']>, sample = SAMPLE) {
+  const content = loadSample(sample)
+  const bundle = buildBundle(dir)
+  return renderEventPage({
+    bundle,
+    content: {
+      ...content,
+      settings: { ...content.settings, ...settings },
+      look: { ...content.look, templateId: 'midnight-lace', introAnimation: 'none' },
+    },
+    runtime: {
+      eventId: 'evt_preview',
+      pageUrl: 'http://localhost/',
+      rsvpUrl: '/_rsvp',
+      showBadge: true,
+      now: new Date(),
+      assetBase: `/_t/midnight-lace@${bundle.manifest.version}`,
+      runtimeBase: '/_lme',
+      icsBase: '/_ics/evt_preview',
+      reportUrl: 'https://linksmyevent.com/report',
+      mediaUrl: (ref, w) => `/_m/evt_preview/${ref.id}/${w}.webp`,
+      mapsEmbedKey: 'test-key',
+    },
+  })
+}
+
+describe('Midnight Lace (the couple’s switches)', () => {
+  it('lists both switches for the account', () => {
+    expect(buildBundle(dir).manifest.options).toEqual(['liveMap', 'dressColours'])
+  })
+
+  it('draws no map while the live map is off or not chosen, exactly as before', () => {
+    const missing = renderWithMaps({})
+    expect(missing).not.toContain('<iframe')
+    expect(missing).not.toContain('<div class="ml-map"')
+    expect(renderWithMaps({ liveMap: false })).toBe(missing)
+  })
+
+  it('draws one live map for each venue that has a place when the live map is on, and keeps Open in Maps', () => {
+    const on = renderWithMaps({ liveMap: true })
+    const maps = on.match(/<div class="ml-map"><iframe [^>]*>/g) ?? []
+    // Five functions at five venues, each with an address or a pin.
+    expect(maps).toHaveLength(5)
+    expect(maps[2]).toContain(
+      'src="https://www.google.com/maps/embed/v1/place?key=test-key&amp;q=9.9831%2C76.2672"',
+    )
+    expect(maps[2]).toContain('title="Map to Grand Hyatt Kochi Bolgatty"')
+    expect(maps[2]).toContain('loading="lazy"')
+    expect(maps[2]).toContain('referrerpolicy="no-referrer-when-downgrade"')
+    expect(on.match(/Open in Maps/g)).toHaveLength(5)
+    // Everything else is the page as it is with the switch off.
+    expect(on.replace(/\s*<div class="ml-map">.*?<\/div>/g, '')).toBe(renderWithMaps({}))
+  })
+
+  it('shows one map for a venue that several functions share', () => {
+    const on = renderWithMaps({ liveMap: true }, 'long-names.json')
+    expect(on.match(/<div class="ml-map">/g)).toHaveLength(1)
+  })
+
+  it('draws the five dress-code dots unless the couple hides them; their words stay', () => {
+    const missing = renderWithMaps({})
+    expect(missing.match(/<div class="ml-dots"/g)).toHaveLength(1)
+    expect(renderWithMaps({ dressColours: true })).toBe(missing)
+    const off = renderWithMaps({ dressColours: false })
+    expect(off).not.toContain('<div class="ml-dots"')
+    expect(off).toContain('<span class="ml-lab ml-caps">Dress code</span>')
+    expect(off).toContain('<p class="ml-addr ml-small">Haldi: Yellow</p>')
   })
 })
 
@@ -224,6 +297,46 @@ describe('Midnight Lace in a browser', () => {
     await expect.poll(() => page.locator('#ml-sheet').getAttribute('class')).toContain('is-open')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
     await page.context().close()
+  }, 30_000)
+
+  it('keeps the live map inside the Details card on a 393 px phone', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const context = await browser.newContext({
+      viewport: { width: 393, height: 852 },
+      reducedMotion: 'reduce',
+    })
+    const page = await context.newPage()
+    // The preview has no Maps key: serve the page as the page server would draw it, and keep Google out of the test.
+    await page.route('**/render?**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: renderWithMaps({ liveMap: true }) }),
+    )
+    await context.route(/google\.com/, (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<body style="margin:0;background:#ccc">' }),
+    )
+    await page.goto(base, { waitUntil: 'load' })
+    const map = page.locator('.ml-map').first()
+    await map.evaluate((el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - 200 }))
+    expect(await map.isVisible()).toBe(true)
+    const box = await map.evaluate((el) => {
+      const m = el.getBoundingClientRect()
+      const f = el.closest('.ml-framed')!.getBoundingClientRect()
+      const i = el.querySelector('iframe')!.getBoundingClientRect()
+      return {
+        left: m.left,
+        right: m.right,
+        width: m.width,
+        height: m.height,
+        fl: f.left,
+        fr: f.right,
+        iw: i.width,
+      }
+    })
+    expect(box.left).toBeGreaterThan(box.fl)
+    expect(box.right).toBeLessThan(box.fr)
+    expect(box.height).toBeCloseTo((box.width * 3) / 4, 0)
+    expect(box.iw).toBeGreaterThan(200)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(393)
+    await context.close()
   }, 30_000)
 
   it('shows the page and the reply form in place without JavaScript', async (ctx) => {

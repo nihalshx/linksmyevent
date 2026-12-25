@@ -1,6 +1,8 @@
 import { join } from 'node:path'
 import type { Server } from 'node:http'
 import type { Browser, BrowserContextOptions, Page } from 'playwright-core'
+import type { EventContent } from '@linksmyevent/content'
+import { renderEventPage } from '@linksmyevent/renderer'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { buildBundle } from '../src/bundle'
 import { launchBrowser } from '../src/check/browser'
@@ -17,11 +19,11 @@ describe('Peony (markup)', () => {
 
   it('opens with the owner’s film behind its sealed still, playing only the seconds the kit names', () => {
     const film = html.match(/<video[^>]*>/)?.[0] ?? ''
-    expect(film).toContain('src="/_t/peony@1.0.0/assets/opening.mp4"')
+    expect(film).toContain('src="/_t/peony@1.0.1/assets/opening.mp4"')
     expect(film).toContain('data-cut="0.36 4.52"')
     expect(film).toContain('muted')
     expect(film).toContain('playsinline')
-    expect(html).toContain('<img class="pe-still" src="/_t/peony@1.0.0/assets/opening.webp"')
+    expect(html).toContain('<img class="pe-still" src="/_t/peony@1.0.1/assets/opening.webp"')
     expect(html).toContain('Touch the cameo')
     expect(html.match(/aria-label="Open the invitation"/g)).toHaveLength(1)
   })
@@ -92,6 +94,73 @@ describe('Peony (markup)', () => {
     const page = renderLocal(buildBundle(dir), loadSample('no-photos.json'), { origin: 'http://localhost' })
     expect(page).not.toContain('class="pe-ph"')
     expect(page).toContain('class="pe-ring"')
+  })
+})
+
+// ---- the couple's switches ----
+
+/** The page as the page server renders it with a Maps key (the local preview has none). */
+function withMapsKey(content: EventContent, origin = 'http://localhost') {
+  return renderEventPage({
+    bundle: buildBundle(dir),
+    content: { ...content, look: { ...content.look, templateId: 'peony', introAnimation: 'none' } },
+    runtime: {
+      eventId: 'evt_preview',
+      pageUrl: `${origin}/`,
+      rsvpUrl: '/_rsvp',
+      showBadge: true,
+      now: new Date('2026-12-25T10:00:00Z'),
+      assetBase: '/_t/peony@1.0.1',
+      runtimeBase: '/_lme',
+      icsBase: '/_ics/evt_preview',
+      reportUrl: 'https://linksmyevent.com/report',
+      mapsEmbedKey: 'TESTKEY',
+      mediaUrl: (ref, w) => `/_m/evt_preview/${ref.id}/${w}.webp`,
+    },
+  })
+}
+const switched = (settings: Partial<EventContent['settings']>) => {
+  const content = structuredClone(loadSample(SAMPLE))
+  content.settings = { ...content.settings, ...settings }
+  return content
+}
+
+describe('Peony (the couple’s switches)', () => {
+  it('lists both switches', () => {
+    expect(buildBundle(dir).manifest.options).toEqual(['liveMap', 'dressColours'])
+  })
+
+  it('live map on: a Google map under each venue’s plaque, once for each venue, and the button stays', () => {
+    const content = switched({ liveMap: true })
+    const page = withMapsKey(content)
+    const maps = page.match(/<div class="pe-map pe-rv"><iframe[^>]*>/g) ?? []
+    expect(maps).toHaveLength(content.functions.length)
+    for (const map of maps) {
+      expect(map).toContain('src="https://www.google.com/maps/embed/v1/place?key=TESTKEY&amp;q=')
+      expect(map).toContain('loading="lazy"')
+      expect(map).toMatch(/title="Map to [^"]+"/)
+    }
+    expect(page.match(/Find the garden/g)).toHaveLength(content.functions.length)
+    // Two functions at one venue share one map.
+    content.functions[1]!.venueName = content.functions[0]!.venueName
+    expect(withMapsKey(content).match(/<div class="pe-map/g)).toHaveLength(content.functions.length - 1)
+  })
+
+  it('live map off or never set: no map, the page as drawn', () => {
+    const asDrawn = withMapsKey(loadSample(SAMPLE))
+    expect(asDrawn).not.toContain('class="pe-map')
+    expect(asDrawn).not.toContain('<iframe')
+    expect(withMapsKey(switched({ liveMap: false }))).toBe(asDrawn)
+  })
+
+  it('dress colours off: no swatches; on or never set: the four swatches', () => {
+    const off = withMapsKey(switched({ dressColours: false }))
+    expect(off).toContain('data-part="dress-code"')
+    expect(off).not.toContain('class="pe-sw"')
+    expect(off).not.toContain('swatch1.webp')
+    const asDrawn = withMapsKey(loadSample(SAMPLE))
+    expect(asDrawn.match(/assets\/swatch\d\.webp/g)).toHaveLength(4)
+    expect(withMapsKey(switched({ dressColours: true }))).toBe(asDrawn)
   })
 })
 
@@ -246,6 +315,48 @@ describe('Peony in a browser', () => {
     await expect.poll(() => page.locator('#pe-sheet').getAttribute('class')).toContain('is-open')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
     await page.context().close()
+  }, 30_000)
+
+  it('draws the live map in its frame under the plaque, with no sideways scroll at 393 px', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const context = await browser.newContext({
+      viewport: { width: 393, height: 852 },
+      reducedMotion: 'reduce',
+    })
+    const page = await context.newPage()
+    const origin = new URL(base).origin
+    const html = withMapsKey(switched({ liveMap: true, dressColours: false }), origin)
+    await page.route('**/switches', (route) =>
+      route.fulfill({ contentType: 'text/html; charset=utf-8', body: html }),
+    )
+    // The map itself needs Google: the frame is what this checks.
+    await page.route('https://www.google.com/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<body style="margin:0;background:#dfe8dc"></body>' }),
+    )
+    await page.goto(`${origin}/switches`, { waitUntil: 'load' })
+    const map = page.locator('.pe-map').first()
+    await map.scrollIntoViewIfNeeded()
+    expect(await map.isVisible()).toBe(true)
+    const box = await map.evaluate((el) => {
+      const frame = el.getBoundingClientRect()
+      const plaque = el.previousElementSibling!.getBoundingClientRect()
+      const inner = el.querySelector('iframe')!.getBoundingClientRect()
+      return {
+        left: frame.left,
+        right: frame.right,
+        height: frame.height,
+        below: frame.top >= plaque.bottom,
+        inner: inner.width > 200 && inner.height > 150,
+      }
+    })
+    expect(box.left).toBeGreaterThanOrEqual(0)
+    expect(box.right).toBeLessThanOrEqual(393)
+    expect(box.height).toBeGreaterThan(200)
+    expect(box.below).toBe(true)
+    expect(box.inner).toBe(true)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(393)
+    expect(await page.locator('.pe-sw').count()).toBe(0)
+    await context.close()
   }, 30_000)
 
   it('shows the page, the date and the reply form in place without JavaScript', async (ctx) => {
