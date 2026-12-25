@@ -64,7 +64,7 @@ import { apiError } from '../errors'
 import { signPreview } from '../signed'
 import { accessTestDoor, verifyAccessJwt } from './access'
 import { mergeDesignerReport, type MergedCheck } from './designer-report'
-import { LIMITS as UPLOAD_LIMITS, unzipDesign } from './unzip'
+import { LIMITS as UPLOAD_LIMITS, TOO_BIG, unzipDesign } from './unzip'
 import { open, seal } from './secrets'
 import { newTotpSecret, otpauthUri, verifyTotp } from './totp'
 
@@ -697,8 +697,7 @@ export function registerAdminRoutes(
     const form = await c.req.formData().catch(() => null)
     const file = form?.get('file')
     if (!(file instanceof File)) return apiError(c, 400, 'bad_zip', 'Choose the design’s zip file.')
-    if (file.size > UPLOAD_LIMITS.zipBytes)
-      return apiError(c, 400, 'bad_zip', 'The zip is over 10 MB. Make the pictures smaller.')
+    if (file.size > UPLOAD_LIMITS.zipBytes) return apiError(c, 400, 'bad_zip', TOO_BIG)
     const unzipped = unzipDesign(new Uint8Array(await file.arrayBuffer()))
     if ('problem' in unzipped) return apiError(c, 400, 'bad_zip', unzipped.problem)
     const server = await checkUpload(unzipped.files)
