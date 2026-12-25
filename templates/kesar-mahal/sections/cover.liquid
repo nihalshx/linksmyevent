@@ -1,0 +1,24 @@
+<!--km:gate-->
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+<header class="km-gate" id="cover" data-part="cover"><div class="km-stage">
+  <div class="km-sky"></div><canvas class="km-air" id="km-far" aria-hidden="true"></canvas>
+  <img class="km-palace" src="{{ 'assets/palace.webp' | asset_url }}" width="1300" height="2309" alt="A tall saffron palace with a cream dome, balconies and marigold garlands">
+  <img class="km-court" src="{{ 'assets/court.webp' | asset_url }}" width="1200" height="1559" alt="A courtyard with a fountain, marigolds and a long green carpet"><canvas class="km-water" aria-hidden="true"></canvas>
+  <canvas class="km-air" id="km-near" aria-hidden="true"></canvas>
+  <div class="km-names">
+    {%- if people.hosts %}<p class="km-host km-w" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+    <h1 data-part="names"><span class="km-w km-nm">{{ people.primary }}</span>{% if people.secondary %}<i class="km-w">{% if content.occasion == "wedding" %}weds{% else %}&amp;{% endif %}</i><span class="km-w km-nm">{{ people.secondary }}</span>{% endif %}</h1>
+    <p class="km-when km-w" data-part="date">{{ content.mainDate | date_local: "day" }}{% if content.city %}, {{ content.city }}{% endif %}</p>
+  </div>
+</div></header>
+{% if content.cover.photo or content.cover.tagline %}
+<!--km:hello-->
+<section class="km-hello" data-part="invitation">
+  {%- if content.cover.photo %}{% assign face = content.cover.photo -%}
+  <div class="km-pane km-w"><div class="km-line"></div><div class="km-in"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 460px) 392px, 85vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></div><img class="km-fl km-a km-swing" src="{{ 'assets/blossom.webp' | asset_url }}" width="340" height="387" alt=""><img class="km-fl km-b km-swing" src="{{ 'assets/blossom.webp' | asset_url }}" width="340" height="387" alt=""></div>
+  {%- endif -%}
+  {%- if content.cover.tagline %}<p class="km-tagline km-w">{{ content.cover.tagline }}</p>{% endif -%}
+</section>
+{% endif %}

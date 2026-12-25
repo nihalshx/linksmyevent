@@ -1,0 +1,93 @@
+{
+  "id": "kesar-mahal",
+  "name": "Kesar Mahal",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "royal",
+    "palace",
+    "indian",
+    "rajasthan",
+    "lanterns",
+    "saffron",
+    "marigold",
+    "film",
+    "fountain",
+    "jade",
+    "vintage-car",
+    "luxury"
+  ],
+  "palettes": [
+    {
+      "id": "saffron-palace",
+      "name": "Saffron palace",
+      "vars": {
+        "--bg": "#01224A",
+        "--ink": "#FFF5DF",
+        "--muted": "#F8D98A",
+        "--accent": "#F8D98A",
+        "--on-accent": "#472505",
+        "--gold": "#F8D98A",
+        "--ivory": "#FFF5DF",
+        "--jade": "#327855",
+        "--rose": "#DB93A2",
+        "--ochre": "#E2B03A",
+        "--wine": "#4A1230",
+        "--umber": "#472505",
+        "--button": "#8C2F0A"
+      }
+    }
+  ],
+  "fonts": ["Cormorant", "Alegreya Sans"],
+  "fontQuery": "family=Alegreya+Sans:wght@500;700&family=Cormorant:wght@600&family=Mukta:wght@500;600&family=Noto+Serif+Malayalam:wght@500;600&family=Tiro+Devanagari+Hindi",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Mukta:wght@500;600",
+      "vars": {
+        "--font-display": "'Mukta', 'Noto Serif Malayalam', sans-serif",
+        "--font-body": "'Mukta', 'Noto Serif Malayalam', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Jost:wght@500;600",
+      "vars": {
+        "--font-display": "'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif",
+        "--font-body": "'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 8
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap"],
+  "parts": [
+    { "id": "envelope", "name": "First lantern" },
+    { "id": "cover", "name": "Palace" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date" },
+    { "id": "invitation", "name": "Invitation" },
+    { "id": "celebrations", "name": "Celebrations" },
+    { "id": "story", "name": "Our story" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "good-to-know", "name": "Good to know" },
+    { "id": "countdown", "name": "Countdown" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

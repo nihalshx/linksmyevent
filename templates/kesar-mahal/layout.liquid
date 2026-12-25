@@ -1,0 +1,82 @@
+<!doctype html>
+<html {{ page.html_attrs | raw }} style="--km-sky-art:url({{ 'assets/sky.webp' | asset_url }});--km-tile-art:url({{ 'assets/tile.webp' | asset_url }})">
+  <head>
+    {{ page.head | raw }}
+    {%- unless runtime.preview %}
+    <link rel="preload" as="image" href="{{ 'assets/opening.webp' | asset_url }}" fetchpriority="high">
+    {%- endunless %}
+    {%- comment -%} Without JavaScript nothing climbs: the names stand over the palace, one screen tall, then the rooms. {%- endcomment -%}
+    <noscript><style>.km-opening,.km-page .km-court{display:none!important}.km-page.km-page{visibility:visible!important}.km-page .km-sky{left:50%;width:max(100%,56.25svh);translate:-50% 0}.km-page .km-palace{top:69%;width:max(124cqw,69.75svh);translate:-50% 0}.km-lit .km-on{--r:125%}.km-days h2{font-size:11.2cqw!important}.km-count{grid-template-columns:1fr}.km-count div+div{display:none}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening (the owner's kit): a paper lantern waits on a terrace for a tap, then the film plays. data-cut says which seconds play. {%- endcomment -%}
+    <div class="km-opening" id="km-opening" data-part="envelope">
+      <video src="{{ 'assets/opening.mp4' | asset_url }}" data-cut="0 7.25" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <img class="km-still" src="{{ 'assets/opening.webp' | asset_url }}" alt="" width="1080" height="1924" fetchpriority="high">
+      <p class="km-tip">Tap to light the lantern</p>
+      <button type="button" aria-label="Open the invitation"></button>
+    </div>
+    {%- endunless -%}
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="km-i-cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol><symbol id="km-i-pin" viewBox="0 0 24 24"><path d="M12 21c5-6 7-9 7-12a7 7 0 10-14 0c0 3 2 6 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol></defs></svg>
+
+    {%- comment -%}
+      The kit builds the page from rooms. Each section file starts with a mark that says where it belongs:
+      <!--km:gate--> the palace, <!--km:hello--> the photo and the line under it, <!--km:jade-->, <!--km:rose--> or
+      <!--km:ochre--> a room of that colour, <!--km:count-->, <!--km:bye--> and <!--km:made--> the closing night.
+      Couples' words are escaped, so they can never make a mark. The rooms stand in the couple's order; neighbours
+      of one colour share a room; a car or a lamp stands on every line between two rooms, and the lamp always
+      stands before the night. "Leave a wish" goes into the night, where the kit keeps its place.
+    {%- endcomment -%}
+    {%- assign html = page.sections -%}
+    {%- assign wishes = "" -%}
+    {%- assign cut = html | split: '<section id="lme-wishes"' -%}
+    {%- if cut.size > 1 -%}
+      {%- assign inner = cut[1] | split: "</section>" | first -%}
+      {%- assign wishes = '<section id="lme-wishes"' | append: inner | append: "</section>" -%}
+      {%- assign html = html | remove_first: wishes -%}
+    {%- endif -%}
+    {%- assign pieces = html | split: "<!--km:" -%}
+    {%- for piece in pieces -%}
+      {%- assign kind = piece | split: "-->" | first -%}
+      {%- assign mark = kind | append: "-->" -%}
+      {%- case kind -%}
+      {%- when "gate" -%}{%- assign gate = piece | remove_first: mark -%}
+      {%- when "hello" -%}{%- assign hello = piece | remove_first: mark -%}
+      {%- when "count" -%}{%- assign count = piece | remove_first: mark -%}
+      {%- when "bye" -%}{%- assign bye = piece | remove_first: mark -%}
+      {%- when "made" -%}{%- assign made = piece | remove_first: mark -%}
+      {%- when "end" -%}{%- assign after = piece | remove_first: mark -%}
+      {%- endcase -%}
+    {%- endfor -%}
+    {%- comment -%} What stands on the line under a room (the kit's RIDE): the saffron car under a jade room, the plum car under a rose one, the brass lamp under an ochre one. data-lamps says where its lamps are; script.js lights them. {%- endcomment -%}
+    {%- capture ride_jade -%}<div class="km-seam"><div class="km-ride"><div class="km-car" data-lamps="12.8,50 87.2,50"><div class="km-shade"></div><img src="{{ 'assets/car-saffron.webp' | asset_url }}" width="860" height="645" alt="" loading="lazy"></div></div></div>{%- endcapture -%}
+    {%- capture ride_rose -%}<div class="km-seam"><div class="km-ride"><div class="km-car" data-lamps="30.5,42 69,42"><div class="km-shade"></div><img src="{{ 'assets/car-plum.webp' | asset_url }}" width="860" height="626" alt="" loading="lazy"></div></div></div>{%- endcapture -%}
+    {%- capture ride_ochre -%}<div class="km-seam"><div class="km-ride"><div class="km-car km-wick"><div class="km-halo"></div><img src="{{ 'assets/diya.webp' | asset_url }}" width="769" height="554" alt="" loading="lazy"></div></div></div>{%- endcapture -%}
+    <main class="page km-page" data-km-assets="{{ 'assets/' | asset_url }}">
+      {{- gate | raw -}}
+      <div class="km-room km-jade km-first km-to">{{- hello | raw -}}
+      {%- assign room = "jade" -%}
+      {%- for piece in pieces -%}
+        {%- assign kind = piece | split: "-->" | first -%}
+        {%- if kind == "jade" or kind == "rose" or kind == "ochre" -%}
+          {%- assign mark = kind | append: "-->" -%}
+          {%- if kind != room -%}
+            </div>{%- case room -%}{%- when "jade" -%}{{ ride_jade | raw }}{%- when "rose" -%}{{ ride_rose | raw }}{%- else -%}{{ ride_ochre | raw }}{%- endcase -%}<div class="km-room km-{{ kind }} km-from km-to">
+            {%- assign room = kind -%}
+          {%- endif -%}
+          {{- piece | remove_first: mark | raw -}}
+        {%- endif -%}
+      {%- endfor -%}
+      </div>{{ ride_ochre | raw }}
+      <section class="km-night" id="km-night">
+        <div class="km-late" aria-hidden="true"><canvas class="km-air" id="km-late"></canvas></div>
+        <div class="km-inner">{{ count | raw }}{{ wishes | raw }}{{ bye | raw }}</div>
+        <div class="km-lit"><img class="km-dark" src="{{ 'assets/night.webp' | asset_url }}" width="1040" height="1852" alt="" loading="lazy"><img class="km-on" src="{{ 'assets/night.webp' | asset_url }}" width="1040" height="1852" alt="The palace and its garden lit up at night" loading="lazy"><canvas id="km-sparks" aria-hidden="true"></canvas></div>
+        {{- made | raw -}}
+      </section>
+    </main>
+    {{ after | raw }}
+    {{ page.scripts | raw }}
+  </body>
+</html>

@@ -1,0 +1,10 @@
+<!--km:rose-->
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+<section class="km-story" id="story" data-part="story">
+  {%- if content.story.heading %}<h2 class="km-w">{{ content.story.heading }}</h2>{% endif -%}
+  <p class="km-storytext km-w">{{ content.story.text }}</p>
+  {%- if content.story.photo %}{% assign face = content.story.photo %}
+  <div class="km-photo km-w"><div class="km-win"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 460px) 324px, 71vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></div><img src="{{ 'assets/frame.webp' | asset_url }}" width="820" height="1311" alt="" loading="lazy"></div>
+  {%- endif -%}
+</section>

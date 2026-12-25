@@ -1,0 +1,6 @@
+<!--km:ochre-->
+{%- assign label = content.livestream.label | default: "Open the stream" -%}
+<section class="km-live" id="livestream">
+  <h2 class="km-w">Watch live</h2>
+  <a class="km-ring{% if label.size > 20 %} km-wide{% endif %} km-w" href="{{ content.livestream.url }}" target="_blank" rel="noopener"><svg viewBox="0 0 104 104" aria-hidden="true"><circle class="km-pulse" cx="52" cy="52" r="42"/><circle cx="52" cy="52" r="42" stroke-width="1.4"/><circle class="km-o" cx="52" cy="52" r="48" stroke-width="2.4" stroke-dasharray="1 9.05" stroke-linecap="round"/></svg><span>{{ label }}</span></a>
+</section>

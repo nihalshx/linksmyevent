@@ -1,0 +1,37 @@
+<!--km:jade-->
+{%- capture kinds %}{% render 'sections/_paintings', content: content %}{% endcapture -%}
+{%- assign kind = kinds | split: "," -%}
+<section class="km-days" id="functions" data-part="celebrations">
+  <h2 class="km-w">The<br>{% if content.occasion == "engagement" %}engagement{% elsif content.occasion == "anniversary" %}anniversary{% else %}celebrations{% endif %}</h2>
+  {%- for fn in content.functions -%}
+    {%- comment -%} The painting, where to look at it, how many petals fall in it, and where its lamps glow (the kit's ART list). {%- endcomment -%}
+    {%- assign glows = "" -%}
+    {%- case kind[forloop.index0] -%}
+    {%- when "mehendi" %}{% assign art = 'assets/mehendi.webp' | asset_url %}{% assign at = "50% 60%" %}{% assign petals = 6 -%}
+    {%- when "haldi" %}{% assign art = 'assets/haldi.webp' | asset_url %}{% assign at = "50% 60%" %}{% assign petals = 14 -%}
+    {%- when "sangeet" %}{% assign art = 'assets/sangeet.webp' | asset_url %}{% assign at = "50% 55%" %}{% assign petals = 4 %}{% assign glows = "22,20 50,12 74,22 38,30" -%}
+    {%- when "wedding" %}{% assign art = 'assets/pheras.webp' | asset_url %}{% assign at = "50% 60%" %}{% assign petals = 8 %}{% assign glows = "63,70 20,62" -%}
+    {%- when "night" %}{% assign art = 'assets/night.webp' | asset_url %}{% assign at = "50% 82%" %}{% assign petals = 0 %}{% assign glows = "30,40 68,46 52,70" -%}
+    {%- else %}{% assign art = 'assets/opening.webp' | asset_url %}{% assign at = "50% 78%" %}{% assign petals = 5 %}{% assign glows = "50,62" -%}
+    {%- endcase -%}
+    {%- assign glow = glows | split: " " -%}
+    {%- comment -%} "Friday, 19 November": the weekday, the day and the month, as the kit writes them. {%- endcomment -%}
+    {%- assign long = fn.startsAt | date_local | split: ", " -%}
+    {%- assign dm = fn.startsAt | date_local: "day" | split: " " %}
+  <article class="km-scene" id="{{ fn.id }}">
+    <div class="km-pane km-w"><div class="km-line"></div><div class="km-in" data-petals="{{ petals }}"><img src="{{ art }}" style="object-position:{{ at }}" alt="" loading="lazy">
+      {%- for g in glow -%}{%- assign xy = g | split: "," -%}<i class="km-gl" style="left:{{ xy[0] }}%;top:{{ xy[1] }}%"></i>{%- endfor -%}
+    </div><img class="km-fl km-a km-swing" src="{{ 'assets/blossom.webp' | asset_url }}" width="340" height="387" alt="" loading="lazy"><img class="km-fl km-b km-swing" src="{{ 'assets/blossom.webp' | asset_url }}" width="340" height="387" alt="" loading="lazy"></div>
+    <h3 class="km-w">{{ fn.name }}</h3>
+    <div class="km-w"><p class="km-day">{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}</p><p>{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% else %} onwards{% endif %}</p>
+      <address><p class="km-note"><b>{{ fn.venueName }}</b>{% if fn.address %}<br>{{ fn.address }}{% endif %}</p></address>
+      {%- if fn.notes %}<p class="km-note">{{ fn.notes }}</p>{% endif -%}
+      {%- if fn.dressCode %}<p class="km-dress"><b>Dress code</b> {{ fn.dressCode }}</p>{% endif -%}
+    </div>
+    <div class="km-acts km-w"><a href="{{ fn | maps_directions }}" target="_blank" rel="noopener" aria-label="Directions to {{ fn.name }}"><svg class="km-ico" aria-hidden="true"><use href="#km-i-pin"/></svg>Directions</a><a href="{{ fn | ics_url }}" download aria-label="Add to calendar: {{ fn.name }}"><svg class="km-ico" aria-hidden="true"><use href="#km-i-cal"/></svg>Add to calendar</a></div>
+    {%- comment -%} The couple's switch (the kit's own "liveMap"): a live Google map under each function. {%- endcomment -%}
+    {%- if content.settings.liveMap -%}{%- assign embed = fn | maps_embed -%}{%- if embed != "" %}
+    <iframe src="{{ embed }}" title="Map: {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{% endif -%}{%- endif %}
+  </article>
+  {%- endfor -%}
+</section>

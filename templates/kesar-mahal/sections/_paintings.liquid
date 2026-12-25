@@ -1,0 +1,34 @@
+{%- comment -%}
+  Which painting each function gets, as a comma list in the functions' order: exactly the kit's KIND and PICK
+  lists. A name (English, Hindi or Malayalam) picks its painting; any other name takes the next one that is free;
+  when all are taken they go round again.
+{%- endcomment -%}
+{%- assign hits = "" -%}
+{%- for f in content.functions -%}
+  {%- assign n = f.name | downcase -%}
+  {%- assign k = "-" -%}
+  {%- if n contains "mehnd" or n contains "mehend" or n contains "mehd" or n contains "mehed" or n contains "meehnd" or n contains "meehend" or n contains "meehd" or n contains "meehed" or n contains "henna" or n contains "मेह" or n contains "മെഹ" -%}{%- assign k = "mehendi" -%}
+  {%- elsif n contains "haldi" or n contains "manjal" or n contains "pithi" or n contains "हल्दी" or n contains "ഹൽദി" or n contains "മഞ്ഞൾ" -%}{%- assign k = "haldi" -%}
+  {%- elsif n contains "sangeet" or n contains "sangit" or n contains "sanget" or n contains "sangiit" or n contains "sangeit" or n contains "sangiet" or n contains "garba" or n contains "dance" or n contains "cocktail" or n contains "music" or n contains "संगीत" or n contains "സംഗീത" -%}{%- assign k = "sangeet" -%}
+  {%- elsif n contains "recept" or n contains "dinner" or n contains "party" or n contains "nikah" or n contains "nikkah" or n contains "walima" or n contains "church" or n contains "holy" or n contains "रिसेप्शन" or n contains "റിസപ്ഷൻ" or n contains "നിക്കാഹ്" -%}{%- assign k = "night" -%}
+  {%- elsif n contains "engag" or n contains "ring" or n contains "roka" or n contains "tilak" or n contains "anniv" or n contains "सगाई" or n contains "നിശ്ചയ" -%}{%- assign k = "lantern" -%}
+  {%- elsif n contains "wedding" or n contains "marriage" or n contains "phera" or n contains "vivah" or n contains "shaadi" or n contains "muhurt" or n contains "muhrt" or n contains "kalyan" or n contains "विवाह" or n contains "शादी" or n contains "വിവാഹ" or n contains "കല്യാണ" -%}{%- assign k = "wedding" -%}
+  {%- endif -%}
+  {%- assign hits = hits | append: k | append: "," -%}
+{%- endfor -%}
+{%- assign free = "mehendi,haldi,sangeet,night,lantern" | split: "," -%}
+{%- assign used = hits -%}
+{%- assign n = 0 -%}
+{%- assign out = "" -%}
+{%- assign hit = hits | split: "," -%}
+{%- for h in hit -%}
+  {%- assign k = h -%}
+  {%- if h == "-" -%}
+    {%- assign k = "" -%}
+    {%- for f in free -%}{%- if k == "" -%}{%- unless used contains f -%}{%- assign k = f -%}{%- endunless -%}{%- endif -%}{%- endfor -%}
+    {%- if k == "" -%}{%- assign m = n | modulo: 5 -%}{%- assign k = free[m] -%}{%- assign n = n | plus: 1 -%}{%- endif -%}
+    {%- assign used = used | append: k | append: "," -%}
+  {%- endif -%}
+  {%- assign out = out | append: k | append: "," -%}
+{%- endfor -%}
+{{- out -}}

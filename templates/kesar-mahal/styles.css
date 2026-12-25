@@ -1,0 +1,1023 @@
+/* Kesar Mahal: a lantern lifts off a terrace into a sky full of lanterns; the guest climbs down a saffron palace
+   to its fountain, and the carpet runs on into the celebrations. The look, sizes and colours are the owner's
+   second kit, unchanged. Sizes are in cqw (hundredths of the 460 px column), as in the kit. Every movement is in
+   script.js. */
+:root {
+  --km-gold: var(--gold, #f8d98a);
+  --km-ivory: var(--ivory, #fff5df);
+  --km-jade: var(--jade, #327855);
+  --km-rose: var(--rose, #db93a2);
+  --km-ochre: var(--ochre, #e2b03a);
+  --km-night: var(--bg, #01224a);
+  --km-wine: var(--wine, #4a1230);
+  --km-umber: var(--umber, #472505);
+  --km-button: var(--button, #8c2f0a);
+  --km-show: var(
+    --font-display,
+    'Cormorant',
+    'Tiro Devanagari Hindi',
+    'Noto Serif Malayalam',
+    Georgia,
+    serif
+  );
+  --km-text: var(--font-body, 'Alegreya Sans', 'Mukta', 'Noto Serif Malayalam', 'Gill Sans', sans-serif);
+}
+/* The kit's own sizes: "easy for elders" letters are 12.5% larger, "Bigger text" is 25% larger. The letters grow
+   inside the same painted rooms, so the page itself is not zoomed. */
+html[data-km-fonts='elders'] {
+  font-size: 112.5%;
+}
+html[data-easy='true'] {
+  font-size: 125%;
+}
+html[data-km-fonts='elders'][data-easy='true'] {
+  font-size: 137.5%;
+}
+html[data-easy='true'][data-template] body {
+  zoom: 1;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  background: #10204f;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+body {
+  margin: 0;
+  background: #10204f;
+  font: 500 1.0625rem/1.5 var(--km-text);
+  color: var(--km-ivory);
+  -webkit-tap-highlight-color: transparent;
+}
+html.km-locked body {
+  overflow: hidden;
+}
+/* The page ends with the lit palace, never with an empty strip under it: the platform's floating buttons ("Play our
+   song", "Bigger text") get their room inside the palace, under the two links. */
+html[data-template] body:has(.km-page) {
+  padding-bottom: 0 !important;
+}
+.km-page {
+  position: relative;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  overflow: clip;
+  container-type: inline-size;
+  background: var(--km-jade);
+  /* a word wider than the page breaks instead of running off it */
+  overflow-wrap: break-word;
+}
+.km-page img {
+  display: block;
+  max-width: none;
+  height: auto;
+}
+:where(.km-page, .km-opening) :where(h1, h2, h3, p) {
+  margin: 0;
+}
+.km-page h1,
+.km-page h2,
+.km-page h3 {
+  font-family: var(--km-show);
+  font-weight: 600;
+  text-wrap: balance;
+}
+.km-page a {
+  color: inherit;
+}
+.km-page :focus-visible,
+.km-opening :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.km-ico {
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.km-w {
+  will-change: transform, opacity;
+}
+
+/* ---------- the sky, the palace, the courtyard ---------- */
+.km-gate {
+  position: relative;
+}
+.km-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #d9875f;
+}
+.km-stage > * {
+  position: absolute;
+}
+.km-sky {
+  top: 0;
+  height: 128%;
+  background: var(--km-sky-art) 50% 0/100% 100%;
+  will-change: transform;
+}
+.km-palace,
+.km-court {
+  left: 50%;
+  top: 0;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+canvas.km-air {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.km-water {
+  pointer-events: none;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.km-names {
+  left: 7cqw;
+  right: 7cqw;
+  top: max(74px, 12svh);
+  text-align: center;
+  will-change: transform;
+  text-shadow:
+    0 2px 20px rgba(6, 14, 70, 0.8),
+    0 0 4px rgba(6, 14, 70, 0.55);
+}
+.km-names p {
+  max-width: 19em;
+  margin-inline: auto;
+  text-wrap: balance;
+}
+.km-names .km-host {
+  font-size: 1.125rem;
+  line-height: 1.35;
+  color: var(--km-gold);
+}
+.km-names h1 {
+  font-size: 19cqw;
+  line-height: 1;
+  letter-spacing: 0.015em;
+  margin: 2.2svh 0 2svh;
+}
+.km-names h1 span {
+  display: block;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.km-names h1 i {
+  display: block;
+  font: 600 max(1rem, 4.6cqw) / 1.2 var(--km-show);
+  letter-spacing: 0.3em;
+  margin: 1.2svh 0 1.3svh 0.3em;
+  color: var(--km-gold);
+}
+.km-names .km-when {
+  font-size: 1.1875rem;
+  line-height: 1.35;
+}
+.km-indic {
+  letter-spacing: 0 !important;
+  line-height: 1.32 !important;
+  text-transform: none !important;
+}
+
+/* ---------- the rooms ---------- */
+.km-room {
+  position: relative;
+  padding: 17cqw 7cqw;
+  text-align: center;
+  isolation: isolate;
+}
+.km-room > section {
+  position: relative;
+}
+.km-room > section + section {
+  margin-top: 26cqw;
+}
+.km-room::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--p, 0.12);
+  background: var(--tile);
+  -webkit-mask: var(--km-tile-art) 50% 0/78cqw;
+  mask: var(--km-tile-art) 50% 0/78cqw;
+}
+.km-jade {
+  background: var(--km-jade);
+  --tile: #0e3b22;
+  --p: 0.42;
+}
+.km-rose {
+  background: var(--km-rose);
+  color: var(--km-wine);
+  --tile: #ffe4e2;
+  --p: 0.4;
+}
+.km-ochre {
+  background: var(--km-ochre);
+  color: var(--km-umber);
+  --tile: #fff0b0;
+  --p: 0.5;
+}
+.km-room h2 {
+  font-size: 13.4cqw;
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.km-room p {
+  max-width: 21em;
+  margin-inline: auto;
+  text-wrap: pretty;
+}
+.km-room h2 + p {
+  margin-top: 4cqw;
+}
+.km-hello {
+  padding-top: 5cqw;
+  padding-bottom: 6cqw;
+}
+.km-room .km-tagline {
+  font: 600 7.4cqw/1.16 var(--km-show);
+  color: var(--km-gold);
+  margin-top: 9cqw;
+}
+.km-hello > .km-tagline:first-child {
+  margin-top: 0;
+}
+
+/* the painted windows */
+.km-days h2 {
+  color: var(--km-gold);
+}
+.km-scene {
+  margin-top: 14cqw;
+}
+.km-pane {
+  position: relative;
+  width: 76cqw;
+  margin: 0 auto;
+  aspect-ratio: 76/92;
+}
+.km-pane .km-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50% 50% 50% 50%/42% 42% 42% 42%;
+  background: #8a4a12;
+  isolation: isolate;
+  box-shadow: 0 18px 34px rgba(4, 30, 16, 0.45);
+}
+.km-pane .km-in img {
+  position: absolute;
+  left: -6%;
+  top: -6%;
+  width: 112%;
+  height: 112%;
+  object-fit: cover;
+  will-change: transform;
+}
+.km-pane .km-in::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 12cqw rgba(90, 34, 0, 0.55);
+}
+.km-pane .km-line {
+  position: absolute;
+  inset: -2.2cqw;
+  border: 1px solid var(--km-gold);
+  border-radius: 50%/42%;
+}
+.km-pane .km-fl {
+  position: absolute;
+  width: 29cqw;
+  transform-origin: 50% 60%;
+  filter: drop-shadow(0 5px 7px rgba(3, 30, 16, 0.4));
+}
+.km-pane .km-fl.km-a {
+  right: -6cqw;
+  top: -3cqw;
+}
+.km-pane .km-fl.km-b {
+  left: -6cqw;
+  bottom: -2cqw;
+  scale: -1 1;
+}
+.km-scene:nth-of-type(even) .km-fl.km-a {
+  right: auto;
+  left: -6cqw;
+}
+.km-scene:nth-of-type(even) .km-fl.km-b {
+  left: auto;
+  right: -6cqw;
+}
+.km-pt {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10px;
+  height: 13px;
+  border-radius: 70% 20% 70% 30%;
+  background: linear-gradient(135deg, #ffc23d, #f07a10);
+  z-index: 2;
+}
+.km-gl {
+  position: absolute;
+  width: 34%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+  background: radial-gradient(rgba(255, 214, 110, 0.75), rgba(255, 150, 40, 0.22) 45%, transparent 70%);
+  z-index: 1;
+}
+.km-scene h3 {
+  font-size: 11cqw;
+  line-height: 1.05;
+  margin-top: 7cqw;
+  color: var(--km-gold);
+}
+.km-scene p {
+  margin-top: 1.4cqw;
+}
+.km-scene address {
+  font-style: normal;
+}
+.km-scene .km-day {
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+.km-scene .km-note,
+.km-scene .km-dress {
+  margin-top: 2.4cqw;
+}
+/* The kit's gold (3.9:1 on the jade) is lighter here only: small letters need 4.5:1. This is the nearest gold that has it. */
+.km-dress b {
+  color: #ffed9c;
+  font-weight: 700;
+}
+.km-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6cqw;
+  justify-content: center;
+  margin-top: 1.6cqw;
+}
+.km-acts a,
+.km-more a {
+  min-height: 48px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 700 1.0625rem var(--km-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+.km-scene iframe {
+  display: block;
+  width: 100%;
+  height: 230px;
+  border: 0;
+  border-radius: 18px;
+  margin-top: 5cqw;
+  background: #dfe8dc;
+}
+.km-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  margin: 7cqw auto 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: 600 17px/1.12 var(--km-text);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.km-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+}
+.km-ring .km-o,
+.km-ring .km-pulse {
+  transform-origin: 50% 50%;
+}
+.km-ring span {
+  position: relative;
+  max-width: 74px;
+  overflow-wrap: anywhere;
+}
+/* the couple's own longer words need a larger ring */
+.km-ring.km-wide {
+  width: 164px;
+  height: 164px;
+}
+.km-ring.km-wide span {
+  max-width: 112px;
+}
+
+/* the seams: a car or a lamp stands on the line between two rooms */
+.km-seam {
+  position: relative;
+  z-index: 3;
+  height: 0;
+}
+.km-ride {
+  position: absolute;
+  left: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.km-ride .km-car {
+  position: relative;
+  width: 86cqw;
+  transform-origin: 50% 90%;
+  will-change: transform;
+}
+.km-ride .km-car img {
+  width: 100%;
+  position: relative;
+}
+.km-ride .km-shade {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: -4%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(40, 10, 20, 0.5), transparent);
+}
+.km-beam {
+  position: absolute;
+  width: 44%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: radial-gradient(rgba(255, 250, 214, 0.98), rgba(255, 236, 160, 0.42) 22%, transparent 64%);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+.km-wick .km-halo {
+  position: absolute;
+  left: 50.4%;
+  top: 22%;
+  width: 190%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(rgba(255, 226, 130, 0.85), rgba(255, 160, 50, 0.34) 26%, transparent 62%);
+  mix-blend-mode: screen;
+}
+.km-ride .km-wick {
+  width: 78cqw;
+}
+/* a room makes space for whatever stands on its edge */
+.km-room.km-from {
+  padding-top: 47cqw;
+}
+.km-room.km-to {
+  padding-bottom: 47cqw;
+}
+.km-room.km-first {
+  padding-top: 0;
+}
+
+/* the story's carved frame, and the photos */
+.km-photo {
+  position: relative;
+  width: 80cqw;
+  margin: 9cqw auto 0;
+  aspect-ratio: 1364/2181;
+}
+.km-photo .km-win {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  top: 21%;
+  bottom: 13.5%;
+  overflow: hidden;
+  isolation: isolate;
+  z-index: 0;
+  border-radius: 50%;
+  background: #6b4a3a;
+}
+.km-photo .km-win img {
+  position: absolute;
+  left: 0;
+  top: -6%;
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+}
+.km-photo > img {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  filter: drop-shadow(0 12px 18px rgba(80, 20, 40, 0.36));
+}
+.km-storytext {
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+.km-album {
+  display: flex;
+  gap: 5cqw;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin: 9cqw -7cqw 0;
+  padding: 2cqw 14cqw 6cqw;
+}
+.km-album::-webkit-scrollbar {
+  display: none;
+}
+.km-album figure {
+  margin: 0;
+  flex: none;
+  width: 72cqw;
+  aspect-ratio: 3/4;
+  scroll-snap-align: center;
+  border-radius: 50% 50% 14px 14px/38% 38% 14px 14px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1.6cqw #fff5df,
+    0 14px 26px rgba(80, 20, 40, 0.38);
+}
+.km-album img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.km-album figure:only-child {
+  margin: 0 auto;
+}
+
+/* ---------- the reply ---------- */
+.km-form {
+  display: grid;
+  gap: 26px;
+  margin-top: 9cqw;
+  text-align: left;
+}
+.km-form > * {
+  min-width: 0;
+}
+.km-form fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.km-form legend,
+.km-form .km-t {
+  display: block;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  padding: 0;
+  margin-bottom: 8px;
+}
+.km-form input[type='text'],
+.km-form input[type='tel'],
+.km-form textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--km-umber);
+  border-radius: 12px;
+  background: #fff6dc;
+  color: var(--km-umber);
+  font: 500 1.0625rem/1.4 var(--km-text);
+}
+.km-form textarea {
+  min-height: 104px;
+  resize: vertical;
+}
+.km-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.km-pick label {
+  position: relative;
+  flex: 1 1 auto;
+}
+.km-pick input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.km-pick span {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--km-umber);
+  border-radius: 12px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+}
+.km-pick input:checked + span {
+  background: var(--km-umber);
+  color: #fff3cf;
+}
+.km-pick input:focus-visible + span,
+.km-form input:focus-visible,
+.km-form textarea:focus-visible {
+  outline: 3px solid var(--km-button);
+  outline-offset: 2px;
+}
+.km-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.km-step button {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--km-umber);
+  background: none;
+  color: inherit;
+  font: 700 1.6rem/1 var(--km-text);
+  cursor: pointer;
+}
+.km-step input {
+  width: 2.4em;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: center;
+  font: 600 2.1rem/1 var(--km-show);
+  font-variant-numeric: lining-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.km-step input::-webkit-inner-spin-button,
+.km-step input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.km-send {
+  min-height: 58px;
+  border: 0;
+  border-radius: 29px;
+  background: var(--km-button);
+  color: #fff3cf;
+  font: 700 1.1875rem var(--km-text);
+  cursor: pointer;
+}
+.km-send:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.km-form .km-consent,
+.km-form .km-bad {
+  max-width: none;
+  margin: 0;
+}
+.km-form .km-bad {
+  color: #7a1606;
+  font-weight: 700;
+}
+.km-form .km-bad[data-state='ok'] {
+  color: inherit;
+}
+.km-bad:empty,
+.km-turnstile:empty {
+  display: none;
+}
+.km-room .km-done {
+  font: 600 8cqw/1.15 var(--km-show);
+  margin-top: 8cqw;
+  overflow-wrap: break-word;
+}
+.km-done:focus-visible {
+  outline: none;
+}
+.km-form[hidden],
+.km-done[hidden] {
+  display: none;
+}
+
+/* ---------- good to know, links ---------- */
+.km-faq {
+  margin-top: 8cqw;
+  text-align: left;
+  border-top: 1px solid rgba(71, 37, 5, 0.55);
+}
+.km-faq details {
+  border-bottom: 1px solid rgba(71, 37, 5, 0.55);
+}
+.km-faq summary {
+  min-height: 56px;
+  padding: 12px 36px 12px 0;
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.km-faq summary::-webkit-details-marker {
+  display: none;
+}
+.km-faq summary::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.3s;
+}
+.km-faq details[open] summary::after {
+  transform: translateY(-30%) rotate(225deg);
+}
+.km-faq p {
+  padding: 0 0 16px;
+  max-width: none;
+  white-space: pre-line;
+}
+.km-more {
+  display: grid;
+  justify-items: center;
+  margin-top: 5cqw;
+}
+.km-more,
+.km-form legend {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- the night ---------- */
+.km-night {
+  position: relative;
+  background: var(--km-night);
+  text-align: center;
+  padding-top: 44cqw;
+}
+.km-night .km-inner > * + *,
+.km-bye {
+  margin-top: 9cqw;
+}
+.km-late {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  margin-bottom: -100vh;
+  margin-bottom: -100svh;
+  z-index: 4;
+  pointer-events: none;
+}
+.km-late canvas {
+  position: absolute;
+  -webkit-mask-image: linear-gradient(transparent, #000 16%);
+  mask-image: linear-gradient(transparent, #000 16%);
+}
+.km-night .km-inner {
+  position: relative;
+  z-index: 5;
+  padding: 0 7cqw;
+}
+.km-left h2 {
+  font-size: 12.4cqw;
+  line-height: 1.02;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--km-gold);
+}
+.km-count {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2cqw;
+  margin: 8cqw 0 7cqw;
+}
+.km-count b {
+  display: block;
+  font: 600 14cqw/1.05 var(--km-show);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.km-count span {
+  font-size: 1rem;
+  color: var(--km-gold);
+}
+.km-bye p {
+  font: 600 13cqw/1.02 var(--km-show);
+  color: var(--km-gold);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.km-bye i {
+  font-style: normal;
+  font-size: 0.62em;
+}
+.km-lit {
+  position: relative;
+  z-index: 1;
+  height: 190cqw;
+  margin-top: -34cqw;
+  overflow: hidden;
+}
+.km-lit > * {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+}
+.km-lit img {
+  width: 112cqw;
+  -webkit-mask: linear-gradient(transparent 2%, #000 34%);
+  mask: linear-gradient(transparent 2%, #000 34%);
+}
+.km-lit .km-dark {
+  filter: brightness(0.3) saturate(0.6) hue-rotate(-16deg);
+}
+.km-lit .km-on {
+  clip-path: circle(var(--r, 0%) at 50% 78%);
+  filter: brightness(1.1) saturate(1.08);
+}
+.km-lit canvas {
+  width: 100cqw;
+  height: 100%;
+}
+.km-made {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: 76px;
+  display: grid;
+  place-items: center;
+  padding: 10px 7cqw 14px;
+  background: linear-gradient(transparent, rgba(1, 14, 34, 0.86) 45%);
+}
+.km-made p {
+  font-size: 1rem;
+}
+@media (max-width: 820px) {
+  body:has(.lme-song:not([hidden])) .km-made,
+  body:has(.lme-easy) .km-made {
+    padding-bottom: 74px;
+  }
+}
+.km-made a {
+  display: inline-block;
+  padding: 11px 4px;
+}
+
+/* "Leave a wish" is Linksmyevent's own block: it takes only the night behind it and the headings' letters. */
+.km-night .lme-wishes {
+  padding: 0;
+  text-align: left;
+}
+
+/* ---------- the opening: the first lantern ---------- */
+.km-opening:not(.is-opening):not(.is-gone) ~ .page {
+  visibility: hidden;
+}
+.km-opening:not(.is-opening):not(.is-gone) ~ .lme-song,
+html.km-locked .lme-easy {
+  visibility: hidden;
+}
+.km-opening {
+  position: fixed;
+  z-index: 900;
+  top: 0;
+  left: 50%;
+  width: min(100%, 460px);
+  height: 100vh;
+  height: 100svh;
+  transform: translateX(-50%);
+  overflow: hidden;
+  background: #241636;
+}
+.km-opening.is-gone {
+  display: none;
+}
+.km-opening video,
+.km-opening .km-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.km-opening .km-still {
+  transition: opacity 0.28s linear;
+}
+.km-opening .km-tip {
+  max-width: 86%;
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 5%;
+  margin: 0 auto;
+  width: max-content;
+  padding: 10px 22px;
+  border-radius: 26px;
+  background: rgba(74, 24, 10, 0.84);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  font-size: 1.0625rem;
+  color: var(--km-ivory);
+}
+.km-opening button {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  outline-offset: -6px;
+}
+
+/* ---------- reduced motion: no opening, nothing moves by itself ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .km-opening {
+    display: none;
+  }
+  .km-opening.km-opening ~ .page,
+  .km-opening.km-opening ~ .lme-song {
+    visibility: visible;
+  }
+  .km-page *,
+  .km-page *::after {
+    transition: none !important;
+  }
+  .km-ring .km-pulse {
+    opacity: 0;
+  }
+}
+[data-reduced-motion='true'] .km-opening {
+  display: none;
+}
+[data-reduced-motion='true'] .km-opening.km-opening ~ .page,
+[data-reduced-motion='true'] .km-opening.km-opening ~ .lme-song {
+  visibility: visible;
+}
+[data-reduced-motion='true'] .km-page *,
+[data-reduced-motion='true'] .km-page *::after {
+  transition: none !important;
+}
+[data-reduced-motion='true'] .km-ring .km-pulse {
+  opacity: 0;
+}

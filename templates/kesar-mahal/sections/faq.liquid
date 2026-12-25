@@ -1,0 +1,7 @@
+<!--km:ochre-->
+<section class="km-know" id="faq" data-part="good-to-know">
+  <h2 class="km-w">Good<br>to know</h2>
+  <div class="km-faq km-w">
+    {%- for item in content.faq -%}<details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>{%- endfor -%}
+  </div>
+</section>
