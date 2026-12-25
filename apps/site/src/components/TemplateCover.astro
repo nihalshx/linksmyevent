@@ -29,6 +29,16 @@ import midnightLace from './covers/midnight-lace.html?raw'
 import midnightLaceOpening from './covers/midnight-lace-opening.html?raw'
 import photoBooth from './covers/photo-booth.html?raw'
 import photoBoothOpening from './covers/photo-booth-opening.html?raw'
+import rivieraGarden from './covers/riviera-garden.html?raw'
+import rivieraGardenOpening from './covers/riviera-garden-opening.html?raw'
+import candlelitGarden from './covers/candlelit-garden.html?raw'
+import candlelitGardenOpening from './covers/candlelit-garden-opening.html?raw'
+import thirumanam from './covers/thirumanam.html?raw'
+import thirumanamOpening from './covers/thirumanam-opening.html?raw'
+import kesarMahal from './covers/kesar-mahal.html?raw'
+import kesarMahalOpening from './covers/kesar-mahal-opening.html?raw'
+import rajBagh from './covers/raj-bagh.html?raw'
+import rajBaghOpening from './covers/raj-bagh-opening.html?raw'
 import simple from './covers/simple.html?raw'
 
 interface Props {
@@ -52,6 +62,11 @@ const covers: Record<CoverId, string> = {
   calla,
   'midnight-lace': midnightLace,
   'photo-booth': photoBooth,
+  'riviera-garden': rivieraGarden,
+  'candlelit-garden': candlelitGarden,
+  thirumanam,
+  'kesar-mahal': kesarMahal,
+  'raj-bagh': rajBagh,
 }
 /** Each design's opening (its envelope) as a picture of the real one, for the looping cards (board SaasHome2). */
 const openings: Partial<Record<CoverId, string>> = {
@@ -66,6 +81,11 @@ const openings: Partial<Record<CoverId, string>> = {
   calla: callaOpening,
   'midnight-lace': midnightLaceOpening,
   'photo-booth': photoBoothOpening,
+  'riviera-garden': rivieraGardenOpening,
+  'candlelit-garden': candlelitGardenOpening,
+  thirumanam: thirumanamOpening,
+  'kesar-mahal': kesarMahalOpening,
+  'raj-bagh': rajBaghOpening,
 }
 const { id, loopOpening = false, sizes } = Astro.props
 /** The opening and the cover draw at the same width, so both take the same picture size. */

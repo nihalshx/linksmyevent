@@ -43,6 +43,11 @@ describe('designs (fresh start: the new designs are added as they are built)', (
       'calla',
       'midnight-lace',
       'photo-booth',
+      'riviera-garden',
+      'candlelit-garden',
+      'thirumanam',
+      'kesar-mahal',
+      'raj-bagh',
       'starter',
     ])
     expect(templateById('rose-swan')).toMatchObject({ name: 'Rosé Swan', tier: 'premium', photos: 4 })
@@ -98,6 +103,11 @@ describe('designs (fresh start: the new designs are added as they are built)', (
         'calla',
         'midnight-lace',
         'photo-booth',
+        'riviera-garden',
+        'candlelit-garden',
+        'thirumanam',
+        'kesar-mahal',
+        'raj-bagh',
         'starter',
       ].filter((id) => id !== 'starter'),
     )

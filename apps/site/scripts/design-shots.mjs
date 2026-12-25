@@ -38,6 +38,11 @@ const PARTS = {
   photos: '#album',
   wishes: '#lme-wishes',
 }
+/** A design whose section starts with something else (Riviera Garden's functions start with its welcome). */
+const OWN_PARTS = {
+  'riviera-garden': { functions: '[data-part="location"]' },
+  'raj-bagh': { functions: '[data-part="functions"]' },
+}
 const headers = Object.fromEntries(
   (process.env.DEMO_HEADER ?? '')
     .split('\n')
@@ -89,13 +94,22 @@ const settle = async (page, height) => {
   await page.evaluate(() => {
     for (const el of document.querySelectorAll('body *')) {
       const r = el.getBoundingClientRect()
-      if (getComputedStyle(el).position === 'fixed' && r.width >= innerWidth && r.height >= innerHeight)
-        el.style.display = 'none'
+      const covers =
+        getComputedStyle(el).position === 'fixed' && r.width >= innerWidth && r.height >= innerHeight
+      if (covers && !el.querySelector('#cover')) el.style.display = 'none'
     }
     scrollTo(0, 0)
   })
   await page.waitForTimeout(600)
 }
+
+/** A page that stays still while its rooms pass sideways (Raj Bagh): its parts are reached by their link, not by scrolling. */
+const walks = (page) =>
+  page.evaluate(() => {
+    let el = document.querySelector('#cover')
+    while (el && getComputedStyle(el).position !== 'fixed') el = el.parentElement
+    return Boolean(el)
+  })
 
 const list = JSON.parse(readFileSync(listFile, 'utf8'))
 for (const pair of pairs) {
@@ -126,18 +140,51 @@ for (const pair of pairs) {
   // Each part, from its top, as a guest scrolls to it (motion off, so nothing is caught halfway).
   const still = await openPage(id, { scale: 2, motion: false })
   await settle(still.page, still.height)
-  for (const [part, selector] of Object.entries(PARTS)) {
+  const walk = await walks(still.page)
+  const rooms = []
+  for (const [part, selector] of Object.entries({ ...PARTS, ...OWN_PARTS[id] })) {
     const top = await still.page.evaluate((s) => {
       const el = document.querySelector(s)
       return el ? el.getBoundingClientRect().top + scrollY : null
     }, selector)
     if (top === null) continue
-    await still.page.evaluate((to) => scrollTo(0, to), part === 'cover' ? 0 : Math.max(0, top - STATUS_BAR))
-    await still.page.waitForTimeout(400)
-    await save(await still.page.screenshot(), part === 'cover' ? cover : `${cover}-${part}`)
+    if (walk)
+      await still.page.evaluate((s) => {
+        location.hash = document.querySelector(s).closest('[id]').id
+      }, selector)
+    else
+      await still.page.evaluate((to) => scrollTo(0, to), part === 'cover' ? 0 : Math.max(0, top - STATUS_BAR))
+    await still.page.waitForTimeout(walk ? 1200 : 400)
+    // A part further down its room: read on to it.
+    if (walk) {
+      await still.page.evaluate((q) => {
+        const y = document.querySelector(q).getBoundingClientRect().top
+        if (y > innerHeight / 2) scrollBy(0, y - 160)
+      }, selector)
+      await still.page.waitForTimeout(600)
+    }
+    const shot = await still.page.screenshot()
+    rooms.push(shot)
+    await save(shot, part === 'cover' ? cover : `${cover}-${part}`)
     parts.push(part)
   }
   await still.ctx.close()
+
+  if (walk) {
+    // No long page to photograph: its first rooms, one under the other.
+    const height = SCREEN * 2
+    const sheet = sharp({ create: { width: W * 2, height: SHEET * 2, channels: 3, background: '#000' } })
+    const layers = rooms.slice(0, 3).map((input, i) => ({ input, left: 0, top: i * height }))
+    const last = SHEET * 2 - height * 2
+    if (layers[2])
+      layers[2].input = await sharp(rooms[2])
+        .extract({ left: 0, top: 0, width: W * 2, height: last })
+        .toBuffer()
+    await save(await sheet.composite(layers).png().toBuffer(), `${cover}-page`, 300, [200])
+    list[id] = { version, parts }
+    console.log(`${id}@${version}: ${parts.join(', ')}`)
+    continue
+  }
 
   // The long page. The browser cannot photograph a page taller than about 16,000 dots, so a long one is less sharp.
   const sheet = await openPage(id, {

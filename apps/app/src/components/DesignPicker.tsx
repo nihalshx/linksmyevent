@@ -55,6 +55,11 @@ const COVER_PICTURES: Record<string, string> = {
   calla: 'calla',
   'midnight-lace': 'midnight-lace',
   'photo-booth': 'photo-booth',
+  'riviera-garden': 'riviera-garden',
+  'candlelit-garden': 'candlelit-garden',
+  thirumanam: 'thirumanam',
+  'kesar-mahal': 'kesar-mahal',
+  'raj-bagh': 'raj-bagh',
 }
 
 /**
