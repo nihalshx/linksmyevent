@@ -182,3 +182,16 @@ Built 29 Nov 2026 in admin (spec `docs/superpowers/specs/2026-11-29-studio-uploa
    guests see the fix straight away. Use it for fixes only; a new look waits for the couple to publish.
 
 `pnpm template:upload templates/<id> --env staging|production` still works for developers (same checks and rows).
+
+## Couple switches (`options`)
+
+Owner, 26 Dec 2026. A design may list `"options": ["liveMap", "dressColours"]` in `template.json`. The account then
+shows the couple a switch for each, in Functions.
+
+- `liveMap`: when `content.settings.liveMap` is true the design draws a live Google map of each venue (the
+  `maps_embed` filter, as Rosé Swan does) where it otherwise draws its own map or only a directions button. False
+  or missing is the design as drawn.
+- `dressColours`: when `content.settings.dressColours` is false the design hides its fixed dress-colour dots. True
+  or missing shows them.
+
+A design that lists an option must honour it in both states.
