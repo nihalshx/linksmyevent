@@ -1,0 +1,27 @@
+<!doctype html>
+<html {{ page.html_attrs | raw }} style="--cg-moth:url({{ 'assets/moth.webp' | asset_url }})">
+  <head>
+    {{ page.head | raw }}
+    {%- unless runtime.preview %}
+    <link rel="preload" as="image" href="{{ 'assets/opening.webp' | asset_url }}" fetchpriority="high">
+    {%- endunless %}
+    {%- comment -%} Without JavaScript nothing paints the garden in, so the four paintings are plain pictures. {%- endcomment -%}
+    <noscript><style>.cg-opening{display:none!important}.page{visibility:visible!important}.cg-art[data-p="1"]{background-image:url({{ 'assets/garden-1.webp' | asset_url }})}.cg-art[data-p="2"]{background-image:url({{ 'assets/garden-2.webp' | asset_url }})}.cg-art[data-p="3"]{background-image:url({{ 'assets/garden-3.webp' | asset_url }})}.cg-art[data-p="4"]{background-image:url({{ 'assets/garden-4.webp' | asset_url }})}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- assign i1 = content.people.primary | slice: 0 | upcase -%}
+    {%- assign i2 = content.people.secondary | slice: 0 | upcase -%}
+    {%- comment -%} The opening (the owner's kit): embroidered silk waits for a tap, then the film plays. data-cut says which seconds play; data-at puts the stitched initials on the silk. {%- endcomment -%}
+    <div class="cg-opening" id="cg-opening" data-part="envelope">
+      <video src="{{ 'assets/opening.mp4' | asset_url }}" data-cut="0 2.55" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <img class="cg-cloth" src="{{ 'assets/opening.webp' | asset_url }}" alt="" width="1152" height="2052" fetchpriority="high">
+      <span class="cg-mono" data-at=".5 .3 .085" aria-hidden="true">{{ i1 }}{% if i2 != "" %}&amp;{{ i2 }}{% endif %}</span>
+      <p class="cg-tip">Tap to open</p>
+      <button type="button" aria-label="Open the invitation"></button>
+    </div>
+    {%- endunless -%}
+    <main class="page" data-cg-flame="{{ 'assets/flame.webp' | asset_url }}" data-cg-petals="{{ 'assets/petal-burgundy.webp' | asset_url }} {{ 'assets/petal-blush.webp' | asset_url }} {{ 'assets/petal-plum.webp' | asset_url }} {{ 'assets/jasmine.webp' | asset_url }}">{{ page.sections | raw }}</main>
+    {{ page.scripts | raw }}
+  </body>
+</html>

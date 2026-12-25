@@ -1,0 +1,33 @@
+{%- comment -%}
+  The small painting above a celebration, chosen by its name exactly as the kit's KIND list does (English, Hindi
+  or Malayalam): a coffee pot for breakfasts and lunches; glasses for welcomes, parties and sangeet; a lantern for
+  dinners, receptions and mehendi; lemon blossom for ceremonies, haldi and engagements. Any other name takes the
+  next one that is free. "at" is the function's place in the list (from 0).
+{%- endcomment -%}
+{%- assign hits = "" -%}
+{%- for f in content.functions -%}
+  {%- assign en = f.name | downcase | prepend: " " | append: " " -%}
+  {%- assign ek = "-" -%}
+  {%- if en contains "breakfast" or en contains "brunch" or en contains "lunch" or en contains " tea " or en contains "coffee" or en contains "नाश्ता" or en contains "സദ്യ" -%}{%- assign ek = "coffee" -%}
+  {%- elsif en contains "welcome" or en contains "cocktail" or en contains "toast" or en contains "drinks" or en contains "party" or en contains "sangeet" or en contains "sangit" or en contains "sanget" or en contains "sangiet" or en contains "music" or en contains "dance" or en contains "संगीत" or en contains "സംഗീത" -%}{%- assign ek = "coupes" -%}
+  {%- elsif en contains "dinner" or en contains "supper" or en contains "night" or en contains "recept" or en contains "candle" or en contains "mehendi" or en contains "mehndi" or en contains "mehedi" or en contains "mehdi" or en contains "रिसेप्शन" or en contains "मेह" or en contains "റിസപ്ഷൻ" or en contains "മെഹ" -%}{%- assign ek = "lantern" -%}
+  {%- elsif en contains "ceremony" or en contains "wedding" or en contains "church" or en contains "nikah" or en contains "nikkah" or en contains "vow" or en contains "marriage" or en contains "vivah" or en contains "kalyan" or en contains "muhurt" or en contains "muhrt" or en contains "haldi" or en contains "engag" or en contains "ring" or en contains "विवाह" or en contains "हल्दी" or en contains "വിവാഹ" or en contains "കല്യാണ" or en contains "നിശ്ചയ" or en contains "ഹൽദി" -%}{%- assign ek = "lemons" -%}
+  {%- endif -%}
+  {%- assign hits = hits | append: ek | append: "," -%}
+{%- endfor -%}
+{%- assign free = "" -%}
+{%- assign all = "coupes,lemons,lantern,coffee" | split: "," -%}
+{%- for a in all -%}{%- unless hits contains a -%}{%- assign free = free | append: a | append: "," -%}{%- endunless -%}{%- endfor -%}
+{%- assign free = free | split: "," -%}
+{%- assign spare = "lemons,lantern,coupes,coffee" | split: "," -%}
+{%- assign hit = hits | split: "," -%}
+{%- assign en = 0 -%}
+{%- assign kind = "lemons" -%}
+{%- for h in hit -%}
+  {%- if h != "-" -%}{%- assign ek = h -%}
+  {%- elsif en < free.size -%}{%- assign ek = free[en] -%}{%- assign en = en | plus: 1 -%}
+  {%- else -%}{%- assign en = en | plus: 1 -%}{%- assign m = en | modulo: 4 -%}{%- assign ek = spare[m] -%}{%- assign en = en | plus: 1 -%}
+  {%- endif -%}
+  {%- if forloop.index0 == at -%}{%- assign kind = ek -%}{%- endif -%}
+{%- endfor -%}
+{{- kind -}}

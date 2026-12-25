@@ -1,0 +1,7 @@
+<footer class="cg-closing" id="footer" data-part="closing">
+  {%- assign painting = 'assets/garden-2.webp' | asset_url -%}{%- render 'sections/_art', which: 'closing', src: painting -%}
+  <div class="cg-bye"><p class="cg-names cg-ink"><span>{{ content.people.primary }}</span>{% if content.people.secondary %} <i>&amp;</i> <span>{{ content.people.secondary }}</span>{% endif %}</p></div>
+</footer>
+<p class="cg-made">
+  {% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a>
+</p>

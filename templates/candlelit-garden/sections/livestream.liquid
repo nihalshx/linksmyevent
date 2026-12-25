@@ -1,0 +1,5 @@
+<section class="cg-sec cg-live" id="livestream">
+  <div class="cg-boat" aria-hidden="true"><svg class="cg-water" viewBox="0 0 400 60"><path d="M20 18Q50 10 80 18T140 18" stroke-width="1.6"/><path d="M250 16Q285 8 320 16T385 16" stroke-width="1.6"/><path d="M70 36Q110 28 150 36T230 36T310 36" stroke-width="1.5"/><path d="M140 52Q170 46 200 52T260 52" stroke-width="1.3"/></svg><img src="{{ 'assets/boat.webp' | asset_url }}" width="588" height="357" alt="" loading="lazy"></div>
+  <h2 class="cg-ink">Watch live</h2>
+  <a class="cg-btn cg-w" href="{{ content.livestream.url }}" target="_blank" rel="noopener">{{ content.livestream.label | default: "Open the stream" }}</a>
+</section>

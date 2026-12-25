@@ -1,0 +1,7 @@
+<section class="cg-sec cg-faq-sec" id="faq">
+  <div class="cg-still">{%- assign painting = 'assets/garden-3.webp' | asset_url -%}{%- render 'sections/_art', which: 'faq', src: painting -%}</div>
+  <h2 class="cg-ink">Good to know</h2>
+  <div class="cg-faq cg-w">
+    {%- for item in content.faq -%}<details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>{%- endfor -%}
+  </div>
+</section>

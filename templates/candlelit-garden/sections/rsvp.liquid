@@ -1,0 +1,36 @@
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+{%- assign asking = content.functions | where: "rsvpEnabled", true -%}
+{%- assign by = content.rsvp.deadline | date_local: "day" | split: " " -%}
+<section class="cg-sec cg-reply" id="rsvp" data-part="reply">
+  <div class="cg-garland cg-flip">{%- assign painting = 'assets/garden-4.webp' | asset_url -%}{%- render 'sections/_art', which: 'reply', src: painting -%}</div>
+  <h2 class="cg-ink">Will you come?</h2>
+  {%- if content.rsvp.deadline %}<p class="cg-w">Please tell us by {{ by[0] }} {{ by[1] }}.</p>{% endif %}
+  <form class="cg-form cg-w" data-rsvp action="{{ runtime.rsvpUrl }}" method="post" novalidate>
+    <div><label class="cg-t" for="cg-name">Your name</label><input type="text" id="cg-name" name="name" required maxlength="80" autocomplete="name"></div>
+    <div><label class="cg-t" for="cg-phone">Phone (optional)</label><input type="tel" id="cg-phone" name="phone" inputmode="tel" maxlength="20" autocomplete="tel"></div>
+    {% if asking.size > 0 %}
+      {% for fn in asking %}
+        <fieldset><legend>{{ fn.name }}</legend><div class="cg-pick"><label><input type="radio" name="fn-{{ fn.id }}" value="coming" data-fn="{{ fn.id }}"><span>Coming</span></label><label><input type="radio" name="fn-{{ fn.id }}" value="no" data-fn="{{ fn.id }}"><span>Can’t come</span></label></div></fieldset>
+      {% endfor %}
+    {% else %}
+      <fieldset><legend>Will you come?</legend><div class="cg-pick"><label><input type="radio" name="attending" value="yes" checked><span>Coming</span></label><label><input type="radio" name="attending" value="no"><span>Can’t come</span></label></div></fieldset>
+    {% endif %}
+    {% if content.rsvp.askGuestCount %}
+      <div data-when-coming><span class="cg-t" id="cg-people">How many people, with you</span><div class="cg-step" data-stepper><button type="button" data-step="-1" aria-label="One fewer">−</button><input name="guestCount" type="number" inputmode="numeric" min="1" max="{{ content.rsvp.maxGuestsPerReply }}" value="1" aria-labelledby="cg-people"><button type="button" data-step="1" aria-label="One more">+</button></div></div>
+    {% endif %}
+    {% if content.rsvp.askFood and content.rsvp.foodOptions.size > 0 %}
+      <fieldset data-when-coming><legend>Food</legend><div class="cg-pick">{% for f in content.rsvp.foodOptions %}<label><input type="radio" name="food" value="{{ f }}"><span>{{ f }}</span></label>{% endfor %}</div></fieldset>
+    {% endif %}
+    {% if content.rsvp.askMessage %}
+      <div><label class="cg-t" for="cg-note">A note for us</label><textarea id="cg-note" name="message" maxlength="500"></textarea></div>
+    {% endif %}
+    <div class="cg-turnstile" data-turnstile></div>
+    <p class="cg-consent">Your reply is shared only with {{ who }}. <a href="https://linksmyevent.com/privacy">Privacy</a></p>
+    <p class="cg-bad" data-rsvp-status role="status" aria-live="polite"></p>
+    <button class="cg-btn cg-full" type="submit">Send reply</button>
+  </form>
+  {%- comment -%} After the reply is saved the sealed letter rises in the form's place (script.js). {%- endcomment -%}
+  <div class="cg-sealed" hidden><img src="{{ 'assets/letter.webp' | asset_url }}" alt="" width="570" height="456" loading="lazy"></div>
+  <p class="cg-done" role="status" tabindex="-1" hidden></p>
+</section>

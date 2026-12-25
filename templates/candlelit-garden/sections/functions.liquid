@@ -1,0 +1,41 @@
+<section class="cg-sec cg-days" id="functions" data-part="celebrations">
+  <h2 class="cg-ink">{% if content.occasion == "engagement" %}The engagement{% elsif content.occasion == "anniversary" %}The anniversary{% else %}The celebrations{% endif %}</h2>
+  {% for fn in content.functions %}
+    {%- assign k = forloop.index0 | modulo: 4 -%}
+    {%- assign pair = "pair" | append: k -%}
+    {%- comment -%} The four pairs of candles, in turn: windows onto paintings 3, 4, 2 and 1. {%- endcomment -%}
+    {%- case k -%}
+    {%- when 0 %}{% assign painting = 'assets/garden-3.webp' | asset_url %}
+    {%- when 1 %}{% assign painting = 'assets/garden-4.webp' | asset_url %}
+    {%- when 2 %}{% assign painting = 'assets/garden-2.webp' | asset_url %}
+    {%- else %}{% assign painting = 'assets/garden-1.webp' | asset_url %}
+    {%- endcase -%}
+    {%- capture kind %}{% render 'sections/_emblem', content: content, at: forloop.index0 %}{% endcapture -%}
+    {%- comment -%} "Friday, 8 October": the weekday, the day and the month, as the kit writes them. {%- endcomment -%}
+    {%- assign long = fn.startsAt | date_local | split: ", " -%}
+    {%- assign dm = fn.startsAt | date_local: "day" | split: " " -%}
+    <article class="cg-fn" id="{{ fn.id }}">
+      {%- render 'sections/_art', which: pair, src: painting -%}
+      <div class="cg-txt cg-w">
+        
+        {%- case kind -%}
+        {%- when "coupes" -%}<span class="cg-em cg-coupes" aria-hidden="true"><img src="{{ 'assets/coupes.webp' | asset_url }}" width="299" height="294" alt="" loading="lazy"></span>
+        {%- when "lantern" -%}<span class="cg-em cg-lantern" aria-hidden="true"><img src="{{ 'assets/lantern.webp' | asset_url }}" width="201" height="294" alt="" loading="lazy"><span class="cg-flame" style="left:39.2%;top:61.2%"></span></span>
+        {%- when "coffee" -%}<span class="cg-em cg-coffee" aria-hidden="true"><img src="{{ 'assets/coffee.webp' | asset_url }}" width="360" height="294" alt="" loading="lazy"><svg class="cg-steam" viewBox="0 0 60 70"><path d="M18 68C6 52 30 42 18 24S26 6 20 0" stroke-width="3"/><path d="M40 68C28 54 52 44 40 28S46 12 42 4" stroke-width="2.4"/></svg></span>
+        {%- else -%}<span class="cg-em cg-lemons" aria-hidden="true"><img src="{{ 'assets/lemons.webp' | asset_url }}" width="391" height="294" alt="" loading="lazy"></span>
+        {%- endcase -%}
+        
+        <h3>{{ fn.name }}</h3>
+        <p class="cg-day">{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}</p>
+        <p>{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% else %} onwards{% endif %}</p>
+        <address><b>{{ fn.venueName }}</b>{% if fn.address %}<br>{{ fn.address }}{% endif %}</address>
+        {%- if fn.notes %}<p class="cg-note">{{ fn.notes }}</p>{% endif -%}
+        {%- if fn.dressCode %}<p class="cg-dress"><b>Dress code</b>{{ fn.dressCode }}</p>{% endif -%}
+        <div class="cg-acts"><a href="{{ fn | maps_directions }}" target="_blank" rel="noopener" aria-label="Directions to {{ fn.name }}">Directions</a><a href="{{ fn | ics_url }}" download aria-label="Add {{ fn.name }} to your calendar">Add to calendar</a></div>
+      </div>
+    </article>
+    {%- comment -%} The couple's switch (the kit's own "liveMap"): a live Google map under each celebration. {%- endcomment -%}
+    {%- if content.settings.liveMap -%}{%- assign embed = fn | maps_embed -%}{%- if embed != "" %}
+    <div class="cg-map"><iframe src="{{ embed }}" title="Map: {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>{% endif -%}{%- endif %}
+  {% endfor %}
+</section>

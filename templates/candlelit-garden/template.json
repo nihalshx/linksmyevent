@@ -1,0 +1,73 @@
+{
+  "id": "candlelit-garden",
+  "name": "Candlelit Garden",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": ["silk", "envelope", "garden", "candles", "peony", "wine", "cream", "painted", "film", "romantic"],
+  "palettes": [
+    {
+      "id": "cream-wine",
+      "name": "Cream and wine",
+      "vars": {
+        "--bg": "#FCF8EF",
+        "--ink": "#46202A",
+        "--muted": "#5E6130",
+        "--accent": "#7A1B2E",
+        "--on-accent": "#FFF9EE",
+        "--olive": "#5E6130",
+        "--silk": "#5C5A24",
+        "--around": "#F1E9DA"
+      }
+    }
+  ],
+  "fonts": ["Imperial Script", "EB Garamond"],
+  "fontQuery": "family=EB+Garamond:wght@400;500;600&family=Imperial+Script&family=Noto+Serif+Malayalam:wght@400;500;600&family=Tiro+Devanagari+Hindi",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Atkinson+Hyperlegible:wght@400;700",
+      "vars": {
+        "--font-display": "'Imperial Script', 'Snell Roundhand', cursive",
+        "--font-body": "'Atkinson Hyperlegible', system-ui, sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Jost:wght@400;500;600",
+      "vars": {
+        "--font-display": "'Jost', system-ui, sans-serif",
+        "--font-body": "'Jost', system-ui, sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 6
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "options": ["liveMap"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "parts": [
+    { "id": "envelope", "name": "Envelope" },
+    { "id": "cover", "name": "Cover" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date and place" },
+    { "id": "story", "name": "Story" },
+    { "id": "celebrations", "name": "Celebrations" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "countdown", "name": "Days to go" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

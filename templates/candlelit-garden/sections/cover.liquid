@@ -1,0 +1,13 @@
+{%- assign people = content.people -%}
+<header class="cg-cover" id="cover" data-part="cover">
+  <div class="cg-stage">
+    {%- assign painting = 'assets/garden-1.webp' | asset_url -%}{%- render 'sections/_art', which: 'cover', src: painting -%}
+    <span class="cg-moth" style="left:79%;top:27.5%;rotate:-16deg" aria-hidden="true"><i></i><i></i></span>
+    <div class="cg-words">
+      {%- if people.hosts %}<p class="cg-hosts cg-w" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+      <h1 data-part="names"><span class="cg-n cg-w">{{ people.primary }}</span>{% if people.secondary %}<span class="cg-amp cg-w">&amp;</span><span class="cg-n cg-w">{{ people.secondary }}</span>{% endif %}</h1>
+      <p class="cg-when cg-w" data-part="date">{{ content.mainDate | date_local: "day" }}{% if content.city %}<br>{{ content.city }}{% endif %}</p>
+      {%- if content.cover.tagline %}<p class="cg-tagline cg-w">{{ content.cover.tagline }}</p>{% endif -%}
+    </div>
+  </div>
+</header>
