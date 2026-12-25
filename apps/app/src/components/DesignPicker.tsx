@@ -46,6 +46,15 @@ const COVER_PICTURES: Record<string, string> = {
   starter: 'simple',
   celeste: 'celeste',
   'rose-swan': 'rose-swan',
+  nacre: 'nacre',
+  ruby: 'ruby',
+  'blue-florence': 'blue-florence',
+  pearl: 'pearl',
+  peony: 'peony',
+  bordeaux: 'bordeaux',
+  calla: 'calla',
+  'midnight-lace': 'midnight-lace',
+  'photo-booth': 'photo-booth',
 }
 
 /**

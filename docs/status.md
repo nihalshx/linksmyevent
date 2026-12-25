@@ -32,8 +32,13 @@ server. All ten are built, pass the ten design checks and are published on stagi
 Blue Florence, Peony, Bordeaux, Calla, Midnight Lace, Photo Booth 1.0.0. Each design's notes
 (`docs/design/templates/<id>.md`) list where it differs from the kit and why. All are on the website's designs
 page; the home page shows the first three unless admin picks others (eight cards took it past its weight budget).
-Open for the owner: Blue Florence's drawn map or a Google map; fixed dress-colour dots on Peony, Bordeaux and
-Midnight Lace; Calla's story block. The kit is not in the
+Owner's answers (26 Dec 2026): the designs stay as drawn and the couple gets switches in Functions, for designs
+whose manifest lists them in `options`: "Show a live Google map" (`settings.liveMap`, off as it comes; Blue
+Florence 1.0.1, Nacre 1.0.2, Ruby, Peony, Bordeaux, Midnight Lace, Photo Booth 1.0.1) and "Show the design's dress
+colours" (`settings.dressColours`, on as it comes; Peony, Bordeaux, Midnight Lace). Calla's story block stays.
+The switches were seen working in the account on staging; a real Google map inside the frames was not seen (this
+workspace cannot reach Google). Order when a design's version changes: upload it to staging and retake its website
+pictures (`scripts/design-shots.mjs`) BEFORE pushing the version to main, or the site test stops the deploy. The kit is not in the
 repository (77 MB); films go into a design as web copies (`ffmpeg -crf 21 -preset slow`, same picture size).
 
 **Home page scroll on computers: slow frames (found 26 Dec 2026, open).** The `smooth-computer` page check
