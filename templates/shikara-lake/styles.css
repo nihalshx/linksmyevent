@@ -1,0 +1,939 @@
+/* Shikara Lake: embroidered Kashmiri curtains open onto a lake at dawn, and scrolling rows a wedding boat from
+   landing to landing, one for each celebration. The look, sizes and colours are the owner's third kit, unchanged.
+   Sizes are in cqw (hundredths of the 460 px column), as in the kit. Every movement is in script.js. */
+:root {
+  --sl-paper: var(--bg, #f8f2e6);
+  --sl-ink: var(--ink, #1d3646);
+  --sl-rust: var(--accent, #97381f);
+  --sl-teal: var(--teal, #1f6a6e);
+  --sl-gold: var(--gold, #b98a36);
+  --sl-desk: var(--desk, #24465a);
+  --sl-dusk: var(--dusk, #16284a);
+  --sl-on: #fffcf4;
+  --sl-line: rgba(29, 54, 70, 0.42);
+  --sl-r: 26px;
+  --sl-h: 13cqw;
+  --sl-hs: 1;
+  --sl-script: var(
+    --font-display,
+    'Aref Ruqaa',
+    'Tiro Devanagari Hindi',
+    'Noto Serif Malayalam',
+    Georgia,
+    serif
+  );
+  --sl-text: var(--font-body, 'Alegreya', 'Tiro Devanagari Hindi', 'Noto Serif Malayalam', Georgia, serif);
+}
+/* The couple's font choice: the plain letters are wider, so headings step down; "easy for elders" is 12.5% larger.
+   "Bigger text" is the kit's own: the letters grow 25%, the page itself is not zoomed. */
+html[data-sl-fonts] {
+  --sl-hs: 0.84;
+}
+html[data-sl-fonts='elders'] {
+  font-size: 112.5%;
+}
+html[data-easy='true'] {
+  font-size: 125%;
+}
+html[data-sl-fonts='elders'][data-easy='true'] {
+  font-size: 137.5%;
+}
+html[data-easy='true'][data-template] body {
+  zoom: 1;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--sl-desk);
+  color: var(--sl-ink);
+  font: 400 1.125rem/1.5 var(--sl-text);
+  -webkit-font-smoothing: antialiased;
+}
+html.sl-locked body {
+  overflow: hidden;
+}
+/* The page ends with its own strip, never with an empty one under it: the platform's floating buttons ("Play our
+   song", "Bigger text") get their room inside the strip. */
+html[data-template] body:has(.sl-page) {
+  padding-bottom: 0 !important;
+}
+.sl-page :focus-visible,
+.sl-opening :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.sl-page {
+  position: relative;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  overflow: hidden;
+  overflow: clip;
+  background: var(--sl-paper);
+  container-type: inline-size;
+  /* a word wider than the page breaks instead of running off it */
+  overflow-wrap: break-word;
+}
+.sl-page p,
+.sl-opening p {
+  margin: 0;
+  text-wrap: pretty;
+}
+.sl-page h1,
+.sl-page h2,
+.sl-page h3 {
+  margin: 0;
+  font-family: var(--sl-script);
+  font-weight: 400;
+  text-wrap: balance;
+}
+.sl-page h2 {
+  font-size: calc(var(--sl-h) * var(--sl-hs));
+  line-height: 1.08;
+  color: var(--sl-rust);
+  margin-bottom: 0.14em;
+}
+.sl-page h3 {
+  font-size: calc(var(--sl-h) * var(--sl-hs));
+  line-height: 1.1;
+  color: var(--sl-rust);
+  margin-bottom: 0.14em;
+}
+.sl-page [hidden] {
+  display: none;
+}
+/* Hindi, Malayalam and Tamil letters are taller: the kit draws them at 0.72 of the size (script.js marks them) */
+.sl-indic {
+  line-height: 1.4 !important;
+  font-size: 0.72em;
+}
+.sl-btn {
+  min-height: 50px;
+  padding: 10px 24px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--sl-r);
+  background: transparent;
+  color: inherit;
+  font: 400 1.125rem/1.2 var(--sl-text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.sl-btn:hover,
+.sl-btn.sl-full {
+  background: var(--sl-ink);
+  color: var(--sl-on);
+  border-color: var(--sl-ink);
+}
+
+/* ---------- the cover: the film's last picture, in the film's own place ---------- */
+.sl-cover {
+  position: relative;
+  height: max(100vh, 600px);
+  height: max(100svh, 600px);
+  overflow: hidden;
+  container-type: size;
+}
+.sl-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100cqw, 51.14cqh);
+  height: max(100cqh, 177.78cqw);
+  container-type: size;
+}
+.sl-card > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sl-words {
+  position: absolute;
+  left: 50%;
+  top: 9%;
+  transform: translateX(-50%);
+  width: min(80cqw, 86vw);
+  text-align: center;
+  color: var(--sl-ink);
+}
+.sl-page .sl-hosts {
+  font-size: calc(1.125rem * var(--z, 1));
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.sl-page h1 {
+  margin: 1.6cqh 0 1.4cqh;
+  font-size: calc(19cqw * var(--sl-hs));
+  line-height: 1.12;
+}
+.sl-n {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 0.04em;
+  overflow-wrap: anywhere;
+}
+.sl-amp {
+  font-size: 0.62em;
+  margin: 0 0.22em;
+  color: var(--sl-rust);
+}
+.sl-when {
+  font-size: calc(1.25rem * var(--z, 1));
+  line-height: 1.4;
+}
+
+/* ---------- sheets of paper, with chinar leaves falling behind the words ---------- */
+.sl-paper {
+  position: relative;
+  padding: 22cqw 9cqw;
+  text-align: center;
+  background: var(--sl-paper);
+  overflow: hidden;
+}
+.sl-paper > section {
+  position: relative;
+  z-index: 1;
+}
+.sl-paper > section + section {
+  margin-top: 24cqw;
+}
+.sl-fall {
+  position: absolute;
+  width: 11cqw;
+  height: auto;
+  top: -14cqw;
+  z-index: 0;
+  opacity: 0.9;
+  pointer-events: none;
+}
+.sl-page .sl-tagline {
+  font: 400 calc(10cqw * var(--sl-hs)) / 1.25 var(--sl-script);
+  color: var(--sl-ink);
+  text-wrap: balance;
+}
+/* a carved window for photographs */
+.sl-shot {
+  position: relative;
+  width: 70cqw;
+  aspect-ratio: 3/4;
+  margin: 11cqw auto 0;
+}
+.sl-album img,
+.sl-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  display: block;
+  border-radius: 50% 50% 4px 4px/34% 34% 4px 4px;
+}
+.sl-shot::before,
+.sl-album figure::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border: 1.5px solid var(--sl-gold);
+  border-radius: 50% 50% 8px 8px/34% 34% 8px 8px;
+  outline: 1.5px solid var(--sl-teal);
+  outline-offset: 4px;
+  pointer-events: none;
+}
+.sl-page .sl-storytext {
+  margin-top: 3cqw;
+  white-space: pre-line;
+}
+.sl-album {
+  display: flex;
+  gap: 7cqw;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin: 5cqw -8cqw 0;
+  padding: 4cqw 14cqw 6cqw;
+}
+.sl-album::-webkit-scrollbar {
+  display: none;
+}
+.sl-album figure {
+  position: relative;
+  margin: 0;
+  flex: none;
+  width: 72cqw;
+  aspect-ratio: 3/4;
+  scroll-snap-align: center;
+}
+.sl-album figure:only-child {
+  margin: 0 auto;
+}
+/* the count on four lotus leaves */
+.sl-count {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2cqw;
+  margin: 6cqw -5cqw 0;
+}
+.sl-count div {
+  position: relative;
+}
+.sl-count b {
+  display: grid;
+  place-items: center;
+  height: 21cqw;
+  background: var(--sl-leaf-art) 50% / contain no-repeat;
+  color: #fffdf2;
+  font: 700 calc(7.4cqw * var(--sl-hs)) / 1 var(--sl-script);
+  font-variant-numeric: lining-nums tabular-nums;
+  text-shadow: 0 1px 3px rgba(8, 40, 26, 0.75);
+}
+.sl-count span {
+  font-size: 1.0625rem;
+}
+
+/* ---------- the journey ----------
+   Two layers stay put while the page scrolls: sky and lake at the back, mountains, shore and boat in front. The
+   words travel between them, rising out of the mist over the mountains. */
+.sl-days {
+  position: relative;
+  background: #bfd3dc;
+}
+.sl-lay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sl-back {
+  z-index: 0;
+}
+.sl-front {
+  z-index: 2;
+}
+.sl-pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+}
+.sl-days::before,
+.sl-days::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  height: 26cqw;
+  pointer-events: none;
+}
+.sl-days::before {
+  top: 0;
+  background: linear-gradient(var(--sl-paper), rgba(248, 242, 230, 0));
+}
+.sl-days::after {
+  bottom: 0;
+  background: linear-gradient(rgba(248, 242, 230, 0), var(--sl-paper));
+}
+.sl-pan {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 3136/1344;
+  max-width: none;
+  will-change: transform;
+}
+.sl-front .sl-pan {
+  -webkit-mask-image: linear-gradient(transparent 46%, #000 57%);
+  mask-image: linear-gradient(transparent 46%, #000 57%);
+}
+.sl-stop {
+  position: absolute;
+  left: 50%;
+  bottom: 27%;
+  --w: min(96cqw, 70cqh, var(--a) * 44cqw, var(--a) * 22cqh);
+  width: var(--w);
+  margin-left: calc(var(--w) / -2);
+  will-change: transform;
+}
+.sl-stop img,
+.sl-boat img,
+.sl-box img,
+.sl-lampf img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sl-mirror {
+  transform: scaleY(-1);
+  opacity: 0.34;
+  filter: blur(1.5px);
+  margin-top: -1.5%;
+  -webkit-mask-image: linear-gradient(transparent 45%, #000);
+  mask-image: linear-gradient(transparent 45%, #000);
+}
+.sl-stop .sl-mirror {
+  position: absolute;
+  left: 0;
+  top: 100%;
+}
+.sl-boat {
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  width: min(74cqw, 52cqh);
+  margin-left: calc(min(74cqw, 52cqh) / -2);
+}
+.sl-boat .sl-mirror {
+  position: absolute;
+  left: 0;
+  top: 93%;
+}
+.sl-glint {
+  position: absolute;
+  height: 1.5px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.75);
+}
+.sl-steps {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 9vh 9cqw 0;
+  padding: 9svh 9cqw 0;
+}
+.sl-steps a {
+  scroll-margin: 12vh 0 56vh;
+  scroll-margin: 12svh 0 56svh;
+}
+.sl-steps .sl-first h2 {
+  font-size: calc(15cqw * var(--sl-hs));
+}
+.sl-page .sl-day {
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+.sl-fn address {
+  font-style: normal;
+  margin-top: 10px;
+  line-height: 1.4;
+}
+.sl-fn b {
+  font-weight: 700;
+}
+.sl-page .sl-note {
+  margin-top: 10px;
+  line-height: 1.4;
+}
+.sl-fn iframe {
+  display: block;
+  width: 100%;
+  height: 220px;
+  margin-top: 14px;
+  border: 1px solid var(--sl-line);
+}
+.sl-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 6cqw;
+  margin-top: 2cqw;
+}
+.sl-acts a,
+.sl-more a {
+  min-height: 48px;
+  padding: 0 4px;
+  color: inherit;
+  font: 700 1.0625rem/1.2 var(--sl-text);
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+/* The plain list: reduced motion, and the page without JavaScript. */
+html:not(.sl-sail) .sl-lay {
+  display: none;
+}
+html:not(.sl-sail) .sl-steps {
+  background: linear-gradient(#c8dae6, #f6e3d6 60%, #cfe0dd);
+}
+html:not(.sl-sail) .sl-steps > * {
+  padding-bottom: 16cqw;
+}
+.sl-land {
+  display: block;
+  width: 88cqw;
+  height: auto;
+  margin: 6cqw -3cqw 0;
+}
+/* The journey: script.js puts "sl-sail" on the page. */
+html.sl-sail .sl-steps > * {
+  min-height: 118vh;
+  min-height: 118svh;
+}
+/* The last one keeps room under long words, so they too rise clear of the mist before the lake is left behind. Short
+   words (up to 42svh) fit in the 96svh and change nothing. */
+html.sl-sail .sl-steps > .sl-last {
+  min-height: 96vh;
+  min-height: 96svh;
+  padding-bottom: 54vh;
+  padding-bottom: 54svh;
+}
+html.sl-sail .sl-land {
+  display: none;
+}
+
+/* ---------- the reply, on embroidered cloth ---------- */
+.sl-cloth {
+  position: relative;
+  padding: 18cqw 6cqw 22cqw;
+  background: var(--sl-cloth-art) 50% 0/100cqw auto;
+  text-align: center;
+  box-shadow:
+    inset 0 9px 14px -6px rgba(40, 24, 10, 0.5),
+    inset 0 -9px 14px -6px rgba(40, 24, 10, 0.5);
+}
+.sl-post {
+  position: relative;
+}
+.sl-box {
+  position: relative;
+  width: 70cqw;
+  margin: 0 auto -7cqw;
+  z-index: 1;
+  filter: drop-shadow(0 12px 12px rgba(50, 30, 12, 0.42));
+}
+.sl-box .sl-shut {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  opacity: 0;
+}
+.sl-letter {
+  position: relative;
+  z-index: 2;
+  padding: 12cqw 7cqw 9cqw;
+  background: #fffcf4;
+  border-radius: 4px;
+  outline: 1.5px solid var(--sl-gold);
+  outline-offset: -8px;
+  box-shadow: 0 14px 28px rgba(50, 30, 12, 0.42);
+  transform-origin: 50% 0;
+}
+.sl-page .sl-by {
+  margin-top: 2cqw;
+}
+.sl-form {
+  display: grid;
+  gap: 26px;
+  margin-top: 6cqw;
+  text-align: left;
+}
+.sl-form > * {
+  min-width: 0;
+}
+.sl-form fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.sl-form legend,
+.sl-t {
+  display: block;
+  max-width: 100%;
+  font-weight: 600;
+  font-size: 1.125rem;
+  padding: 0;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+.sl-form input[type='text'],
+.sl-form input[type='tel'],
+.sl-form textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--sl-line);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--sl-ink);
+  font: 400 1.1875rem/1.4 var(--sl-text);
+}
+.sl-form textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+.sl-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sl-pick label {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.sl-pick input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.sl-pick span {
+  display: grid;
+  place-items: center;
+  min-height: 50px;
+  padding: 6px 14px;
+  border: 1px solid var(--sl-line);
+  border-radius: 22px;
+  text-align: center;
+  line-height: 1.2;
+  color: var(--sl-ink);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.sl-pick input:checked + span {
+  background: var(--sl-ink);
+  color: var(--sl-on);
+}
+.sl-pick input:focus-visible + span,
+.sl-form input:focus-visible,
+.sl-form textarea:focus-visible {
+  outline: 3px solid var(--sl-ink);
+  outline-offset: 2px;
+}
+.sl-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sl-step button {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--sl-ink);
+  background: none;
+  color: var(--sl-ink);
+  font: 500 1.6rem/1 var(--sl-text);
+  cursor: pointer;
+}
+.sl-step input {
+  width: 2.4em;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: center;
+  font: 400 2rem/1 var(--sl-text);
+  font-variant-numeric: lining-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.sl-step input::-webkit-inner-spin-button,
+.sl-step input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.sl-send {
+  min-height: 58px;
+  font-size: 1.1875rem;
+}
+.sl-consent a {
+  color: inherit;
+}
+.sl-bad {
+  color: #a3131f;
+  font-weight: 600;
+}
+.sl-bad[data-state='ok'] {
+  color: inherit;
+}
+.sl-bad:empty,
+.sl-turnstile:empty,
+.sl-form[data-sent] .sl-bad {
+  display: none;
+}
+.sl-page .sl-done {
+  font-size: 1.3125rem;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.sl-done b {
+  display: block;
+  font: 400 calc(var(--sl-h) * var(--sl-hs)) / 1.1 var(--sl-script);
+  margin-bottom: 3cqw;
+}
+.sl-page .sl-done:focus {
+  outline: none;
+}
+
+/* ---------- watch live, links, good to know ---------- */
+.sl-live .sl-btn {
+  margin-top: 5cqw;
+}
+.sl-more {
+  display: grid;
+  justify-items: center;
+  margin-top: 3cqw;
+}
+.sl-more a {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sl-faq {
+  margin-top: 6cqw;
+  text-align: left;
+  border-top: 1px solid var(--sl-line);
+}
+.sl-faq details {
+  border-bottom: 1px solid var(--sl-line);
+}
+.sl-faq summary {
+  min-height: 58px;
+  padding: 12px 36px 12px 0;
+  font-weight: 600;
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.sl-faq summary::-webkit-details-marker {
+  display: none;
+}
+.sl-faq summary::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border: solid var(--sl-ink);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.3s;
+}
+.sl-faq details[open] summary::after {
+  transform: translateY(-30%) rotate(225deg);
+}
+.sl-faq p {
+  padding: 0 0 18px;
+  white-space: pre-line;
+}
+/* "Leave a wish" is Linksmyevent's own block: it takes only the paper behind it and the headings' letters. */
+.sl-paper > .lme-wishes {
+  padding: 0;
+  text-align: left;
+}
+.sl-paper > .lme-wishes h2 {
+  margin-bottom: 0.14em;
+}
+
+/* The platform's own photo viewer and save-the-date page: photos keep their shape and stay inside the screen, instead
+   of standing at their full file height over the viewer's buttons. */
+.lme-viewer figure {
+  grid-template-rows: minmax(0, 1fr);
+}
+.lme-viewer figure img,
+.lme-strip img {
+  height: auto;
+}
+
+/* ---------- the lake at dusk ---------- */
+.sl-closing {
+  position: relative;
+  height: 170cqw;
+  overflow: hidden;
+  text-align: center;
+  color: #fff6e4;
+  background: #39466b;
+}
+.sl-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--sl-lake-art) 44% 100% / auto 100%;
+}
+.sl-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgba(27, 34, 84, 0.86),
+    rgba(124, 58, 98, 0.62) 46%,
+    rgba(222, 120, 70, 0.5) 66%,
+    rgba(22, 40, 72, 0.72)
+  );
+}
+.sl-in {
+  position: relative;
+  padding: 20cqw 9cqw 0;
+  text-shadow: 0 1px 10px rgba(20, 20, 60, 0.6);
+}
+.sl-page .sl-names {
+  font: 400 calc(15.5cqw * var(--sl-hs)) / 1.15 var(--sl-script);
+  margin-top: 3cqw;
+  overflow-wrap: anywhere;
+}
+.sl-names i {
+  font-style: normal;
+  font-size: 0.62em;
+}
+.sl-lampf {
+  position: absolute;
+}
+.sl-lampf::before {
+  content: '';
+  position: absolute;
+  inset: -60% -30% -20%;
+  background: radial-gradient(closest-side, rgba(255, 190, 90, 0.62), rgba(255, 170, 80, 0));
+}
+.sl-lampf img {
+  position: relative;
+}
+.sl-made {
+  position: relative;
+  min-height: 76px;
+  display: grid;
+  place-items: center;
+  padding: 12px 8cqw 18px;
+  color: var(--sl-on);
+  background: var(--sl-dusk);
+  text-align: center;
+}
+.sl-made p {
+  font-size: 1rem;
+}
+.sl-made a {
+  display: inline-block;
+  padding: 11px 4px;
+  color: inherit;
+}
+@media (max-width: 820px) {
+  body:has(.lme-song:not([hidden])) .sl-made,
+  body:has(.lme-easy) .sl-made {
+    padding-bottom: 76px;
+  }
+}
+
+/* ---------- the opening: the curtains, then the film ---------- */
+.sl-opening:not(.is-opening):not(.is-gone) ~ .sl-page,
+.sl-opening:not(.is-opening):not(.is-gone) ~ .lme-song,
+html.sl-locked :is(.lme-easy, .lme-song) {
+  visibility: hidden;
+}
+.sl-opening {
+  position: fixed;
+  z-index: 900;
+  top: 0;
+  left: 50%;
+  width: min(100%, 460px);
+  height: max(100vh, 600px);
+  height: max(100svh, 600px);
+  transform: translateX(-50%);
+  overflow: hidden;
+  background: var(--sl-desk);
+  container-type: size;
+  -webkit-tap-highlight-color: transparent;
+}
+.sl-opening.is-gone {
+  display: none;
+}
+.sl-opening video,
+.sl-opening .sl-still {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100cqw, 51.14cqh);
+  height: max(100cqh, 177.78cqw);
+  object-fit: fill;
+  pointer-events: none;
+}
+.sl-opening .sl-still {
+  transition: opacity 0.28s linear;
+}
+.sl-opening .sl-tip {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 6%;
+  margin: 0 auto;
+  width: max-content;
+  max-width: 86%;
+  padding: 9px 24px;
+  border-radius: var(--sl-r);
+  background: rgba(60, 34, 18, 0.86);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  font-size: 1.125rem;
+  color: #fffaf0;
+}
+.sl-opening button {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  outline-offset: -6px;
+}
+
+/* ---------- reduced motion: no opening, and nothing moves ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .sl-opening {
+    display: none;
+  }
+  .sl-opening.sl-opening.sl-opening ~ .sl-page,
+  .sl-opening.sl-opening.sl-opening ~ .lme-song {
+    visibility: visible;
+  }
+  .sl-page *,
+  .sl-page *::after {
+    transition: none !important;
+  }
+}
+[data-reduced-motion='true'] .sl-opening {
+  display: none;
+}
+[data-reduced-motion='true'] .sl-opening.sl-opening.sl-opening ~ .sl-page,
+[data-reduced-motion='true'] .sl-opening.sl-opening.sl-opening ~ .lme-song {
+  visibility: visible;
+}
+[data-reduced-motion='true'] .sl-page *,
+[data-reduced-motion='true'] .sl-page *::after {
+  transition: none !important;
+}

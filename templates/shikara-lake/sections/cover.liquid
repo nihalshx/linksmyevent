@@ -1,0 +1,16 @@
+<!--sl:cover-->
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+<section class="sl-cover" id="cover" data-part="cover"><div class="sl-card"><img src="{{ 'assets/cover.webp' | asset_url }}" alt="" width="1080" height="1924" fetchpriority="high"><div class="sl-words">
+  {%- if people.hosts %}<p class="sl-hosts sl-w0" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+  <h1 data-part="names"><span class="sl-n sl-w0 sl-big">{{ people.primary }}</span>{% if people.secondary %}<span class="sl-amp sl-w0">&amp;</span><span class="sl-n sl-w0 sl-big">{{ people.secondary }}</span>{% endif %}</h1><p class="sl-when sl-w0" data-part="date">{{ content.mainDate | date_local: "day" }}{% if content.city %}<br>{{ content.city }}{% endif %}</p></div></div></section>
+{%- if content.cover.photo or content.cover.tagline %}
+<!--sl:paper-->
+<section class="sl-hello" data-part="invitation">
+  {%- if content.cover.tagline %}<p class="sl-tagline sl-write">{{ content.cover.tagline }}</p>{% endif -%}
+  {%- if content.cover.photo %}{% assign face = content.cover.photo -%}
+  <div class="sl-shot sl-w"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 460px) 322px, 70vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></div>
+  {%- endif -%}
+</section>
+{%- endif %}

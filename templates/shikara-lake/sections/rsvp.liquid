@@ -1,0 +1,34 @@
+<!--sl:cloth-->
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+{%- assign asking = content.functions | where: "rsvpEnabled", true -%}
+{%- assign by = content.rsvp.deadline | date_local: "day" | split: " " -%}
+<section class="sl-cloth" id="rsvp" data-part="reply"><div class="sl-post"><div class="sl-box"><img src="{{ 'assets/boxopen.webp' | asset_url }}" alt="" width="681" height="597" loading="lazy"><img class="sl-shut" src="{{ 'assets/boxshut.webp' | asset_url }}" alt="" width="685" height="385" loading="lazy"></div><div class="sl-letter"><div class="sl-ask">
+  <h2 class="sl-write">Will you come?</h2>
+  {%- if content.rsvp.deadline %}<p class="sl-w sl-by">Please tell us by {{ by[0] }} {{ by[1] }}.</p>{% endif %}
+  <form class="sl-form" data-rsvp action="{{ runtime.rsvpUrl }}" method="post" novalidate>
+    <div><label class="sl-t" for="sl-name">Your name</label><input type="text" id="sl-name" name="name" required maxlength="80" autocomplete="name"></div>
+    <div><label class="sl-t" for="sl-phone">Phone (optional)</label><input type="tel" id="sl-phone" name="phone" inputmode="tel" maxlength="20" autocomplete="tel"></div>
+    {% if asking.size > 0 %}
+      {% for fn in asking %}
+        <fieldset><legend>{{ fn.name }}</legend><div class="sl-pick"><label><input type="radio" name="fn-{{ fn.id }}" value="coming" data-fn="{{ fn.id }}"><span>Coming</span></label><label><input type="radio" name="fn-{{ fn.id }}" value="no" data-fn="{{ fn.id }}"><span>Can’t come</span></label></div></fieldset>
+      {% endfor %}
+    {% else %}
+      <fieldset><legend>Will you come?</legend><div class="sl-pick"><label><input type="radio" name="attending" value="yes" checked><span>Coming</span></label><label><input type="radio" name="attending" value="no"><span>Can’t come</span></label></div></fieldset>
+    {% endif %}
+    {% if content.rsvp.askGuestCount %}
+      <div data-when-coming><span class="sl-t" id="sl-people">How many people, with you</span><div class="sl-step" role="group" aria-labelledby="sl-people" data-stepper><button type="button" data-step="-1" aria-label="One fewer">−</button><input name="guestCount" type="number" inputmode="numeric" min="1" max="{{ content.rsvp.maxGuestsPerReply }}" value="1" aria-labelledby="sl-people"><button type="button" data-step="1" aria-label="One more">+</button></div></div>
+    {% endif %}
+    {% if content.rsvp.askFood and content.rsvp.foodOptions.size > 0 %}
+      <fieldset data-when-coming><legend>Food</legend><div class="sl-pick">{% for f in content.rsvp.foodOptions %}<label><input type="radio" name="food" value="{{ f }}"><span>{{ f }}</span></label>{% endfor %}</div></fieldset>
+    {% endif %}
+    {% if content.rsvp.askMessage %}
+      <div><label class="sl-t" for="sl-note">A note for us</label><textarea id="sl-note" name="message" maxlength="500"></textarea></div>
+    {% endif %}
+    <div class="sl-turnstile" data-turnstile></div>
+    <p class="sl-consent">Your reply is shared only with {{ who }}. <a href="https://linksmyevent.com/privacy">Privacy</a></p>
+    <p class="sl-bad" data-rsvp-status role="status" aria-live="polite"></p>
+    <button class="sl-btn sl-full sl-send" type="submit">Send reply</button>
+  </form></div>
+  {%- comment -%} After the reply is saved the letter goes into the box and the kit's "Thank you" takes its place (script.js). {%- endcomment -%}
+  <p class="sl-done" role="status" tabindex="-1" hidden><b>Thank you</b><span></span></p></div></div></section>

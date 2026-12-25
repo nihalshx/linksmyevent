@@ -1,0 +1,8 @@
+{%- if content.album.photos.size > 0 -%}
+<!--sl:paper-->
+<section class="sl-photos" id="album" data-part="photos"><h2 class="sl-write">Photos</h2><div class="sl-album sl-w" tabindex="0" role="group" aria-label="Photos of the couple">
+  {%- for photo in content.album.photos -%}
+  <figure><img src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 460px) 331px, 72vw" alt="{{ photo.alt | default: 'Photo' }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async"></figure>
+  {%- endfor -%}
+</div></section>
+{%- endif -%}

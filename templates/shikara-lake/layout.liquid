@@ -1,0 +1,78 @@
+<!doctype html>
+<html {{ page.html_attrs | raw }}{% if content.look.fonts == "easy" %} data-sl-fonts="elders"{% elsif content.look.fonts == "modern" %} data-sl-fonts="modern"{% endif %} style="--sl-leaf-art:url({{ 'assets/leaf.webp' | asset_url }});--sl-cloth-art:url({{ 'assets/cloth.webp' | asset_url }});--sl-lake-art:url({{ 'assets/lake.webp' | asset_url }})">
+  <head>
+    {{ page.head | raw }}
+    {%- unless runtime.preview %}
+    <link rel="preload" as="image" href="{{ 'assets/opening.webp' | asset_url }}" fetchpriority="high">
+    {%- endunless %}
+    {%- comment -%} Without JavaScript the journey is the plain list it already is, and the countdown shows only the days. {%- endcomment -%}
+    <noscript><style>.sl-opening{display:none!important}.sl-page.sl-page{visibility:visible!important}.sl-count{grid-template-columns:1fr!important}.sl-count div+div{display:none}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening (the owner's kit): embroidered curtains wait for a tap, then the film plays. data-cut says which seconds play. {%- endcomment -%}
+    <div class="sl-opening" id="sl-opening" data-part="envelope">
+      <video src="{{ 'assets/opening.mp4' | asset_url }}" data-cut="0.6 8.2" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <img class="sl-still" src="{{ 'assets/opening.webp' | asset_url }}" alt="" width="720" height="1280" fetchpriority="high">
+      <p class="sl-tip">Tap to open the curtains</p>
+      <button type="button" aria-label="Open the invitation"></button>
+    </div>
+    {%- endunless -%}
+
+    {%- comment -%}
+      The kit builds the page from four things: the cover, sheets of paper, the journey over the lake, and the reply
+      on its cloth. Each section file starts with a mark that says which it is: <!--sl:cover-->, <!--sl:paper-->,
+      <!--sl:days-->, <!--sl:cloth-->, <!--sl:bye--> (the dusk) and <!--sl:end-->. Couples' words are escaped, so they
+      can never make a mark. The pieces stand in the couple's order; neighbours on paper share one sheet. Five chinar
+      leaves fall over the first sheet, four over the second, three over the others. "Leave a wish" comes last before
+      the dusk, where the kit keeps its place.
+    {%- endcomment -%}
+    {%- assign html = page.sections -%}
+    {%- assign wishes = "" -%}
+    {%- assign cut = html | split: '<section id="lme-wishes"' -%}
+    {%- if cut.size > 1 -%}
+      {%- assign inner = cut[1] | split: "</section>" | first -%}
+      {%- assign wishes = '<section id="lme-wishes"' | append: inner | append: "</section>" -%}
+      {%- assign html = html | remove_first: wishes -%}
+    {%- endif -%}
+    {%- assign pieces = html | split: "<!--sl:" -%}
+    {%- for piece in pieces -%}
+      {%- assign kind = piece | split: "-->" | first -%}
+      {%- assign mark = kind | append: "-->" -%}
+      {%- case kind -%}
+      {%- when "cover" -%}{%- assign cover = piece | remove_first: mark -%}
+      {%- when "bye" -%}{%- assign bye = piece | remove_first: mark -%}
+      {%- when "end" -%}{%- assign after = piece | remove_first: mark -%}
+      {%- endcase -%}
+    {%- endfor -%}
+    {%- assign open = false -%}
+    {%- assign sheets = 0 -%}
+    <main class="page sl-page" data-sl-chinar="{{ 'assets/chinar.webp' | asset_url }}">
+      {{- cover | raw -}}
+      {%- for piece in pieces -%}
+        {%- assign kind = piece | split: "-->" | first -%}
+        {%- if kind == "paper" or kind == "days" or kind == "cloth" -%}
+          {%- assign mark = kind | append: "-->" -%}
+          {%- if kind == "paper" -%}
+            {%- unless open -%}
+              {%- if sheets == 0 -%}{%- assign leaves = 5 -%}{%- elsif sheets == 1 -%}{%- assign leaves = 4 -%}{%- else -%}{%- assign leaves = 3 -%}{%- endif -%}
+              {%- assign sheets = sheets | plus: 1 -%}
+              {%- assign open = true -%}
+              <div class="sl-paper" data-leaves="{{ leaves }}">
+            {%- endunless -%}
+          {%- elsif open -%}
+            {%- assign open = false -%}
+            </div>
+          {%- endif -%}
+          {{- piece | remove_first: mark | raw -}}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if wishes != "" and open == false -%}{%- assign open = true -%}<div class="sl-paper">{%- endif -%}
+      {{- wishes | raw -}}
+      {%- if open -%}</div>{%- endif -%}
+      {{- bye | raw -}}
+    </main>
+    {{ after | raw }}
+    {{ page.scripts | raw }}
+  </body>
+</html>

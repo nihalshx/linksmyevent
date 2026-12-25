@@ -1,0 +1,89 @@
+{
+  "id": "shikara-lake",
+  "name": "Shikara Lake",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "kashmir",
+    "lake",
+    "shikara",
+    "boat",
+    "chinar",
+    "embroidery",
+    "lotus",
+    "dawn",
+    "painted",
+    "film",
+    "destination",
+    "luxury"
+  ],
+  "palettes": [
+    {
+      "id": "lake-at-dawn",
+      "name": "Lake at dawn",
+      "vars": {
+        "--bg": "#F8F2E6",
+        "--ink": "#1D3646",
+        "--muted": "#1D3646",
+        "--accent": "#97381F",
+        "--on-accent": "#FFFCF4",
+        "--teal": "#1F6A6E",
+        "--gold": "#B98A36",
+        "--desk": "#24465A",
+        "--dusk": "#16284A"
+      }
+    }
+  ],
+  "fonts": ["Aref Ruqaa", "Alegreya"],
+  "fontQuery": "family=Alegreya:wght@400;500;600;700&family=Aref+Ruqaa:wght@400;700&family=Noto+Serif+Malayalam:wght@400;500;600;700&family=Tiro+Devanagari+Hindi",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Mukta:wght@400;500;600;700",
+      "vars": {
+        "--font-display": "'Mukta', 'Noto Serif Malayalam', sans-serif",
+        "--font-body": "'Mukta', 'Noto Serif Malayalam', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Jost:wght@400;500;600;700&family=Mukta:wght@400;500;600;700",
+      "vars": {
+        "--font-display": "'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif",
+        "--font-body": "'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 8
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap"],
+  "parts": [
+    { "id": "envelope", "name": "Curtains" },
+    { "id": "cover", "name": "Lake at dawn" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date" },
+    { "id": "invitation", "name": "Invitation" },
+    { "id": "countdown", "name": "Countdown" },
+    { "id": "celebrations", "name": "Celebrations" },
+    { "id": "story", "name": "Our story" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "good-to-know", "name": "Good to know" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

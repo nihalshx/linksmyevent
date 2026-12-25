@@ -1,0 +1,44 @@
+{%- if content.functions.size > 0 -%}
+<!--sl:days-->
+{%- capture names %}{% render 'sections/_landings', content: content %}{% endcapture -%}
+{%- assign landing = names | split: "," -%}
+{%- comment -%}
+  The kit's journey. As written here it is the plain list the kit draws with reduced motion, each landing's picture
+  under its celebration; that is also the page without JavaScript. script.js adds "sl-sail", which lays the lake
+  behind the words and the landings and the boat in front of them.
+{%- endcomment -%}
+<section class="sl-days" id="functions" data-part="celebrations">
+  <div class="sl-lay sl-back" aria-hidden="true"><div class="sl-pin"><img class="sl-pan" src="{{ 'assets/lake.webp' | asset_url }}" alt="" loading="lazy"></div></div>
+  <div class="sl-lay sl-front" aria-hidden="true"><div class="sl-pin"><img class="sl-pan" src="{{ 'assets/lake.webp' | asset_url }}" alt="" loading="lazy">
+    {%- for a in landing -%}
+      {%- case a -%}
+      {%- when "pav" -%}{%- assign w = 903 -%}{%- assign h = 600 -%}{%- assign shape = "1.506" -%}{%- assign art = 'assets/pav.webp' | asset_url -%}
+      {%- when "tent" -%}{%- assign w = 900 -%}{%- assign h = 452 -%}{%- assign shape = "1.991" -%}{%- assign art = 'assets/tent.webp' | asset_url -%}
+      {%- when "isle" -%}{%- assign w = 909 -%}{%- assign h = 420 -%}{%- assign shape = "2.164" -%}{%- assign art = 'assets/isle.webp' | asset_url -%}
+      {%- else -%}{%- assign w = 905 -%}{%- assign h = 252 -%}{%- assign shape = "3.592" -%}{%- assign art = 'assets/hboat.webp' | asset_url -%}
+      {%- endcase -%}
+      <div class="sl-stop" style="--a:{{ shape }}"><img src="{{ art }}" alt="" width="{{ w }}" height="{{ h }}" loading="lazy"><img src="{{ art }}" class="sl-mirror" alt="" width="{{ w }}" height="{{ h }}" loading="lazy"></div>
+    {%- endfor -%}
+    <div class="sl-glints"></div><div class="sl-boat"><img src="{{ 'assets/boat.webp' | asset_url }}" alt="" width="719" height="242" loading="lazy"><img src="{{ 'assets/boat.webp' | asset_url }}" class="sl-mirror" alt="" width="719" height="242" loading="lazy"></div></div></div>
+  <div class="sl-steps"><div class="sl-first"><h2 class="sl-write">{% if content.occasion == "engagement" %}The engagement{% elsif content.occasion == "anniversary" %}The anniversary{% else %}The celebrations{% endif %}</h2></div>
+  {%- for fn in content.functions -%}
+    {%- comment -%} "Friday, 22 October": the weekday, the day and the month, as the kit writes them. {%- endcomment -%}
+    {%- assign long = fn.startsAt | date_local | split: ", " -%}
+    {%- assign dm = fn.startsAt | date_local: "day" | split: " " -%}
+    {%- case landing[forloop.index0] -%}
+    {%- when "pav" -%}{%- assign w = 903 -%}{%- assign h = 600 -%}{%- assign art = 'assets/pav.webp' | asset_url -%}
+    {%- when "tent" -%}{%- assign w = 900 -%}{%- assign h = 452 -%}{%- assign art = 'assets/tent.webp' | asset_url -%}
+    {%- when "isle" -%}{%- assign w = 909 -%}{%- assign h = 420 -%}{%- assign art = 'assets/isle.webp' | asset_url -%}
+    {%- else -%}{%- assign w = 905 -%}{%- assign h = 252 -%}{%- assign art = 'assets/hboat.webp' | asset_url -%}
+    {%- endcase %}
+  <article class="sl-fn{% if forloop.last %} sl-last{% endif %}" id="{{ fn.id }}"><h3 class="sl-write">{{ fn.name }}</h3><div class="sl-w"><p class="sl-day">{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}</p><p>{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% else %} onwards{% endif %}</p><address><b>{{ fn.venueName }}</b>{% if fn.address %}<br>{{ fn.address }}{% endif %}</address>
+    {%- if fn.notes %}<p class="sl-note">{{ fn.notes }}</p>{% endif -%}
+    {%- if fn.dressCode %}<p class="sl-note"><b>Dress code</b><br>{{ fn.dressCode }}</p>{% endif -%}
+    <div class="sl-acts"><a href="{{ fn | maps_directions }}" target="_blank" rel="noopener" aria-label="Directions to {{ fn.name }}">Directions</a><a href="{{ fn | ics_url }}" download aria-label="Add {{ fn.name }} to your calendar">Add to calendar</a></div>
+    {%- comment -%} The couple's switch (the kit's own "liveMap"): a live Google map under each function. {%- endcomment -%}
+    {%- if content.settings.liveMap -%}{%- assign embed = fn | maps_embed -%}{%- if embed != "" -%}<iframe src="{{ embed }}" title="Map: {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{%- endif -%}{%- endif -%}
+    </div><img class="sl-land" src="{{ art }}" alt="" width="{{ w }}" height="{{ h }}" loading="lazy"></article>
+  {%- endfor -%}
+  </div>
+</section>
+{%- endif -%}
