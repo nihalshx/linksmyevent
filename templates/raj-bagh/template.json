@@ -1,0 +1,81 @@
+{
+  "id": "raj-bagh",
+  "name": "Raj Bagh",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": ["royal", "palace", "indian", "rajasthan", "lake", "arches", "film", "elephant", "gold", "luxury"],
+  "palettes": [
+    {
+      "id": "palace",
+      "name": "Palace halls",
+      "vars": {
+        "--bg": "#0C2E35",
+        "--ink": "#FBEFD6",
+        "--muted": "#FBEFD6",
+        "--accent": "#ECCD8C",
+        "--on-accent": "#3A0A14",
+        "--gold": "#ECCD8C",
+        "--ivory": "#FBEFD6",
+        "--crimson": "#6C1022",
+        "--olive": "#3D4D12",
+        "--turmeric": "#9A5605",
+        "--indigo": "#1B2360",
+        "--magenta": "#7A0F48",
+        "--red": "#6E0D1E",
+        "--lake": "#0F4552",
+        "--violet": "#4B1D63"
+      }
+    }
+  ],
+  "fonts": ["Cormorant Upright", "Marcellus"],
+  "fontQuery": "family=Cormorant+Upright:wght@500;600&family=Marcellus&family=Noto+Serif+Malayalam:wght@400;500;600&family=Tiro+Devanagari+Hindi",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Mukta:wght@400;500;600",
+      "vars": {
+        "--font-display": "'Mukta', 'Noto Serif Malayalam', sans-serif",
+        "--font-body": "'Mukta', 'Noto Serif Malayalam', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Jost:wght@400;500;600&family=Mukta:wght@400;500;600",
+      "vars": {
+        "--font-display": "'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif",
+        "--font-body": "'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 8
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap"],
+  "parts": [
+    { "id": "envelope", "name": "Palace doors" },
+    { "id": "cover", "name": "Welcome" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date" },
+    { "id": "invitation", "name": "Invitation" },
+    { "id": "functions", "name": "Functions" },
+    { "id": "story", "name": "Our story" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "good-to-know", "name": "Good to know" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

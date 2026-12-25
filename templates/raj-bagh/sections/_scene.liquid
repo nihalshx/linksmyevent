@@ -1,0 +1,28 @@
+{%- comment -%} The paintings of each function hall (the kit's SCENE list). {%- endcomment -%}
+{%- case kind -%}
+{%- when "mehendi" -%}
+{% render 'sections/_l', a: a, src: 'bougainvillea', css: 'left:11~;top:10~;width:calc(104*var(--u))', d: '0.05', i: 'hang', z: 5, flip: false, alt: '' %}
+{% render 'sections/_l', a: a, src: 'mehendi', css: 'right:3~;bottom:calc(52*var(--u));width:calc(238*var(--u))', d: '0.1', i: '', z: 3, flip: false, alt: 'A peacock on the terrace wall' %}
+{%- when "haldi" -%}
+{% render 'sections/_l', a: a, src: 'toran', css: 'left:50~;margin-left:calc(-52*var(--u));top:4~;width:calc(104*var(--u))', d: '0.04', i: 'hang', z: 3, flip: false, alt: '' %}
+{% render 'sections/_l', a: a, src: 'haldi', css: 'left:5~;bottom:calc(48*var(--u));width:calc(240*var(--u))', d: '0.1', i: '', z: 5, flip: true, alt: 'A swing under a yellow canopy' %}
+{% render 'sections/_l', a: a, src: 'kalash', css: 'right:12~;bottom:calc(76*var(--u));width:calc(62*var(--u))', d: '0.22', i: '', z: 6, flip: false, alt: '' %}
+{%- when "sangeet" -%}
+{% render 'sections/_l', a: a, src: 'lanterns', css: 'right:9~;top:7.5~;width:calc(88*var(--u))', d: '0.06', i: 'hang', z: 5, flip: false, alt: '' %}
+{% render 'sections/_l', a: a, src: 'music', css: 'left:3~;bottom:calc(50*var(--u));width:calc(300*var(--u))', d: '0.1', i: '', z: 3, flip: false, alt: 'A sitar, drums and lanterns' %}
+{%- when "baraat" -%}
+<div class="rj-l" data-d="0.08" style="left:-7%;bottom:calc(54*var(--u));width:calc(230*var(--u));z-index:5"><img src="{{ a }}elephant.webp" alt="A royal elephant" loading="lazy" decoding="async"><canvas class="rj-alive" data-f="0,0,622,720" width="622" height="720" aria-hidden="true" style="position:absolute;max-width:none;left:-18.3908%;top:-4.9475%;width:142.9885%;opacity:0"></canvas></div>
+<div class="rj-l" data-d="0.2" style="right:-5%;bottom:calc(46*var(--u));width:calc(196*var(--u));z-index:6"><img src="{{ a }}horse.webp" alt="A white wedding horse" loading="lazy" decoding="async"><canvas class="rj-alive" data-f="622,0,658,720" width="658" height="720" aria-hidden="true" style="position:absolute;max-width:none;left:-17.3469%;top:-8.2813%;width:134.2857%;opacity:0"></canvas></div>
+{%- when "pheras" -%}
+{% render 'sections/_l', a: a, src: 'mandap', css: 'left:50~;margin-left:calc(-119*var(--u));bottom:calc(58*var(--u));width:calc(238*var(--u))', d: '0.06', i: '', z: 3, flip: false, alt: 'The wedding mandap' %}
+{% render 'sections/_l', a: a, src: 'diya', css: 'left:15~;bottom:calc(58*var(--u));width:calc(58*var(--u))', d: '0.22', i: '', z: 6, flip: false, alt: '' %}
+{% render 'sections/_l', a: a, src: 'diya', css: 'right:14~;bottom:calc(50*var(--u));width:calc(58*var(--u))', d: '0.26', i: '', z: 6, flip: true, alt: '' %}
+{%- when "lamps" -%}
+{% render 'sections/_l', a: a, src: 'lanterns', css: 'left:9~;top:7.5~;width:calc(80*var(--u))', d: '0.06', i: 'hang', z: 5, flip: true, alt: '' %}
+{% render 'sections/_l', a: a, src: 'pavilion', css: 'right:3~;bottom:calc(46*var(--u));width:calc(206*var(--u))', d: '0.1', i: '', z: 3, flip: true, alt: 'A garden pavilion with a peacock' %}
+{% render 'sections/_l', a: a, src: 'diya', css: 'left:15~;bottom:calc(58*var(--u));width:calc(58*var(--u))', d: '0.22', i: '', z: 6, flip: false, alt: '' %}
+{%- else -%}
+{% render 'sections/_l', a: a, src: 'wisteria', css: 'right:10~;top:8~;width:calc(82*var(--u))', d: '0.05', i: 'hang', z: 5, flip: false, alt: '' %}
+{% render 'sections/_l', a: a, src: 'cypress', css: 'left:9~;bottom:calc(60*var(--u));width:calc(128*var(--u))', d: '0.04', i: 'sway', z: 2, flip: false, alt: '' %}
+{% render 'sections/_l', a: a, src: 'kalash', css: 'right:15~;bottom:calc(74*var(--u));width:calc(70*var(--u))', d: '0.2', i: '', z: 6, flip: false, alt: '' %}
+{%- endcase -%}

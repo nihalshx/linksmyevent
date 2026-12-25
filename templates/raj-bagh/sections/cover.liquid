@@ -1,0 +1,29 @@
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+<section class="rj-hall rj-night" id="cover" aria-label="Welcome" data-rj-label="Welcome" data-part="cover">
+  <div class="rj-stage">
+    {% render 'sections/_lake', a: a, end: false %}
+    <div class="rj-l rj-emblem rj-c" style="left:38%;top:12.5%;width:24%;z-index:7"></div>
+    <div class="rj-names">
+      {% if people.hosts %}<p class="rj-hosts rj-w" data-part="above-names">{{ people.hosts }}</p>{% endif %}
+      <h1 data-part="names">{% render 'sections/_names', content: content %}</h1>
+      <p class="rj-d rj-w" data-part="date">{{ content.mainDate | date_local: "day" }}{% if content.city %}, {{ content.city }}{% endif %}</p>
+    </div>
+  </div>
+</section>
+{% if content.cover.tagline or content.cover.photo %}
+<section class="rj-hall" id="invitation" aria-label="Invitation" data-rj-label="Invitation" data-part="invitation" style="--c:#6C1022;--lit:rgba(214,52,76,.5)">
+  {% render 'sections/_frame', a: a, part: 'rail', low: '' %}
+  {% render 'sections/_l', a: a, src: 'cypress', css: 'left:11~;bottom:calc(60*var(--u));width:calc(128*var(--u))', d: '0.04', i: 'sway', z: 2, flip: false, alt: '' %}
+  {% render 'sections/_l', a: a, src: 'pavilion', css: 'right:3~;bottom:calc(46*var(--u));width:calc(186*var(--u))', d: '0.1', i: '', z: 3, flip: true, alt: 'A garden pavilion with a peacock' %}
+  {% render 'sections/_l', a: a, src: 'kalash', css: 'left:15~;bottom:calc(74*var(--u));width:calc(66*var(--u))', d: '0.2', i: '', z: 6, flip: false, alt: '' %}
+  {% render 'sections/_frame', a: a, part: 'arch', low: '' %}
+  <div class="rj-pane" style="--top:max(18%,27cqw);--low:27%"><div class="rj-txt">
+    {% if content.cover.tagline %}<p class="rj-tagline rj-n rj-w">{{ content.cover.tagline }}</p>{% endif %}
+    {% if content.cover.photo %}<div class="rj-port rj-w"><img src="{{ content.cover.photo | img: 800 }}" srcset="{{ content.cover.photo | img_srcset }}" sizes="(min-width: 460px) 260px, 57vw" alt="{{ content.cover.photo.alt | default: who }}" width="{{ content.cover.photo.w }}" height="{{ content.cover.photo.h }}" loading="lazy" decoding="async"></div>{% endif %}
+  </div></div>
+  {% render 'sections/_frame', a: a, part: 'cue', low: '27%' %}
+</section>
+{% endif %}

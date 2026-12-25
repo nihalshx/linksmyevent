@@ -1,0 +1,32 @@
+<!doctype html>
+<html {{ page.html_attrs | raw }} style="--rj-plaster:url({{ 'assets/plaster.webp' | asset_url }});--rj-emblem:url({{ 'assets/emblem.webp' | asset_url }});--rj-arch:url({{ 'assets/arch.webp' | asset_url }})">
+  <head>
+    {{ page.head | raw }}
+    {%- unless runtime.preview %}
+    <link rel="preload" as="image" href="{{ 'assets/opening.webp' | asset_url }}" fetchpriority="high">
+    {%- endunless %}
+    {%- comment -%} Without JavaScript there is no walk: the halls stand one under another, each a screen tall or as tall as its words. {%- endcomment -%}
+    <noscript><style>.rj-opening,.rj-ui,.rj-cue,.rj-alive{display:none!important}html{scroll-snap-type:none}.rj-view.rj-view{position:relative;left:auto;top:auto;transform:none;height:auto;margin:0 auto;overflow:visible;visibility:visible!important;container-type:inline-size}.rj-track{position:static}.rj-hall.rj-hall{position:relative;left:auto;top:auto;bottom:auto;min-height:100vh;min-height:100svh;overflow:hidden;--u:min(.2564cqw,.1185svh)}.rj-hall .rj-pane{position:relative;left:auto;right:auto;top:auto;bottom:auto;margin:max(22svh,36cqw) 15.5% 41svh;overflow:visible}#reply .rj-l[style*="top:4.500%"]{top:4.5svh!important}.rj-night{clip-path:none}.rj-night .rj-stage{width:100cqw}.lme-wishes{background:#1B2360}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening: the palace doors as a still, then the film (the owner's kit, 25 Dec 2026). data-cut says which seconds play. {%- endcomment -%}
+    <div class="rj-opening" id="rj-opening" data-part="envelope">
+      <video src="{{ 'assets/opening.mp4' | asset_url }}" data-cut="0 5.6" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <img class="rj-still" src="{{ 'assets/opening.webp' | asset_url }}" alt="" width="1476" height="2628" fetchpriority="high">
+      <span class="rj-mono" data-at=".5 .6 .02" aria-hidden="true"><span class="rj-back"></span><span class="rj-emblem"></span></span>
+      <p class="rj-tip">Tap to enter</p>
+      <button type="button" aria-label="Open the invitation"></button>
+    </div>
+    {%- endunless -%}
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <symbol id="rj-sep" viewBox="0 0 96 12"><path d="M2 6h32M62 6h32M48 1.5L52.5 6 48 10.5 43.5 6zM38 6l3-2.2L44 6M58 6l-3-2.2L52 6"/></symbol>
+    </defs></svg>
+    <main class="page rj-view" id="rj-view" data-rj-assets="{{ 'assets/' | asset_url }}"><div class="rj-track" id="rj-track">{{ page.sections | raw }}</div></main>
+    <div class="rj-ui rj-tools" id="rj-tools" hidden>
+      <button type="button" id="rj-auto" aria-pressed="false" aria-label="Play the walk by itself"><svg class="rj-ico rj-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><svg class="rj-ico rj-b" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+    </div>
+    <nav class="rj-ui rj-dots" id="rj-dots" aria-label="Parts of the invitation" hidden></nav>
+    {{ page.scripts | raw }}
+  </body>
+</html>

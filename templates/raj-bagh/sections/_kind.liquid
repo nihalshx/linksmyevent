@@ -1,0 +1,11 @@
+{%- comment -%} Which hall suits a function's name (the kit's KIND list, in its order). Nothing when no hall does. {%- endcomment -%}
+{%- assign n = name | downcase -%}
+{%- if n contains "mehend" or n contains "mehnd" or n contains "mehed" or n contains "mehd" or n contains "meehend" or n contains "meehnd" or n contains "henna" or n contains "मेह" or n contains "മെഹ" -%}mehendi
+{%- elsif n contains "haldi" or n contains "manjal" or n contains "pithi" or n contains "हल्दी" or n contains "ഹൽദി" or n contains "മഞ്ഞൾ" -%}haldi
+{%- elsif n contains "sangeet" or n contains "sangit" or n contains "sanget" or n contains "sangeeet" or n contains "garba" or n contains "dance" or n contains "cocktail" or n contains "music" or n contains "संगीत" or n contains "സംഗീത" -%}sangeet
+{%- elsif n contains "baraat" or n contains "barat" or n contains "procession" or n contains "arrival" or n contains "बारात" -%}baraat
+{%- elsif n contains "recept" or n contains "dinner" or n contains "party" or n contains "supper" or n contains "walima" or n contains "रिसेप्शन" or n contains "റിസപ്ഷൻ" -%}lamps
+{%- elsif n contains "engag" or n contains "ring" or n contains "roka" or n contains "tilak" or n contains "anniv" or n contains "puja" or n contains "pooja" or n contains "सगाई" or n contains "നിശ്ചയ" -%}garden
+{%- elsif n contains "wedding" or n contains "marriage" or n contains "phera" or n contains "varmala" or n contains "vivah" or n contains "shaadi" or n contains "muhurt" or n contains "muhrt" or n contains "kalyan" or n contains "nikkah" or n contains "nikah" or n contains "ceremony" or n contains "विवाह" or n contains "शादी" or n contains "വിവാഹ" or n contains "കല്യാണ" -%}pheras
+{%- else -%}none
+{%- endif -%}

@@ -1,0 +1,2 @@
+{%- comment -%} One painted layer. css: where it sits ("~" stands for the per cent sign, which a render tag cannot carry); d: depth (0 moves with the hall, more is nearer); i: idle movement (hang, sway, bob). {%- endcomment -%}
+<div class="rj-l" data-d="{{ d }}" style="{{ css | replace: "~", "%" }};z-index:{{ z }}"><img {% if i != "" %}class="rj-sw" data-i="{{ i }}" {% endif %}src="{{ a }}{{ src }}.webp" alt="{{ alt }}" loading="lazy" decoding="async"{% if flip %} style="scale:-1 1"{% endif %}></div>

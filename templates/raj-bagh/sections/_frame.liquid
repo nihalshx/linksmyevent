@@ -1,0 +1,8 @@
+{%- comment -%} What every hall has behind and around its words: the rail at its foot, then (after the paintings) the arch. {%- endcomment -%}
+{%- if part == "rail" -%}
+<img class="rj-l rj-rail" src="{{ a }}rail.webp" alt="">
+{%- elsif part == "arch" -%}
+<div class="rj-arch"></div>
+{%- else -%}
+<svg class="rj-cue" style="--low:{{ low }}" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+{%- endif -%}

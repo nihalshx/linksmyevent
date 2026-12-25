@@ -1,0 +1,56 @@
+{%- assign a = 'assets/' | asset_url -%}
+{%- comment -%}
+  One hall for each function. A function takes the hall that suits its name; any other name takes the next
+  hall that is free (the kit's PICK, counted the way its script counts).
+{%- endcomment -%}
+{%- assign all = "garden,lamps,mehendi,sangeet,haldi,pheras,baraat" | split: "," -%}
+{%- assign hits = "" -%}
+{%- for fn in content.functions -%}
+  {%- capture k %}{% render 'sections/_kind', name: fn.name %}{% endcapture -%}
+  {%- assign k = k | strip -%}
+  {%- assign hits = hits | append: k | append: "," -%}
+{%- endfor -%}
+{%- assign free = "" -%}
+{%- for a in all -%}{%- unless hits contains a -%}{%- assign free = free | append: a | append: "," -%}{%- endunless -%}{%- endfor -%}
+{%- assign hit = hits | split: "," -%}
+{%- assign free = free | split: "," -%}
+{%- assign n = 0 -%}
+{%- for fn in content.functions -%}
+  {%- assign kind = hit[forloop.index0] -%}
+  {%- if kind == "none" -%}
+    {%- if n < free.size -%}
+      {%- assign kind = free[n] -%}{%- assign n = n | plus: 1 -%}
+    {%- else -%}
+      {%- assign n = n | plus: 1 -%}{%- assign at = n | modulo: 7 -%}{%- assign kind = all[at] -%}{%- assign n = n | plus: 1 -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- assign top = "16%" -%}{%- assign low = "41%" -%}{%- assign flag = "" -%}
+  {%- case kind -%}
+  {%- when "mehendi" -%}{%- assign c = "#3D4D12" -%}{%- assign lit = "rgba(150,170,50,.55)" -%}
+  {%- when "haldi" -%}{%- assign c = "#9A5605" -%}{%- assign lit = "rgba(255,190,60,.55)" -%}{%- assign top = "23.5%" -%}
+  {%- when "sangeet" -%}{%- assign c = "#1B2360" -%}{%- assign lit = "rgba(96,110,220,.5)" -%}{%- assign top = "17%" -%}{%- assign flag = "glow" -%}
+  {%- when "baraat" -%}{%- assign c = "#7A0F48" -%}{%- assign lit = "rgba(226,70,150,.5)" -%}
+  {%- when "pheras" -%}{%- assign c = "#6E0D1E" -%}{%- assign lit = "rgba(220,60,70,.5)" -%}{%- assign top = "15%" -%}{%- assign low = "43%" -%}
+  {%- when "lamps" -%}{%- assign c = "#0F4552" -%}{%- assign lit = "rgba(60,160,170,.5)" -%}
+  {%- else -%}{%- assign c = "#4B1D63" -%}{%- assign lit = "rgba(170,90,210,.45)" -%}
+  {%- endcase -%}
+  {%- assign day = fn.startsAt | date_local | split: " " %}
+<section class="rj-hall" id="{{ fn.id }}" aria-label="{{ fn.name }}" data-rj-label="{{ fn.name }}" data-rj-scene="{{ kind }}"{% if flag != "" %} data-rj-flick="{{ flag }}"{% endif %} data-part="functions" style="--c:{{ c }};--lit:{{ lit }}">
+  {% render 'sections/_frame', a: a, part: 'rail', low: '' %}
+  {% render 'sections/_scene', a: a, kind: kind %}
+  {% render 'sections/_frame', a: a, part: 'arch', low: '' %}
+  <div class="rj-pane" style="--top:max({{ top }},27cqw);--low:{{ low }}"><div class="rj-txt">
+    <h2 class="rj-n rj-w">{{ fn.name }}</h2>
+    <svg class="rj-sep rj-w" aria-hidden="true"><use href="#rj-sep"/></svg>
+    <p class="rj-day rj-w">{{ day[0] }} {{ day[1] }} {{ day[2] }}</p>
+    <p class="rj-w">{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% else %} onwards{% endif %}</p>
+    <address class="rj-note rj-w"><b>{{ fn.venueName }}</b>{% if fn.address %}<br>{{ fn.address }}{% endif %}</address>
+    {% if fn.notes %}<p class="rj-note rj-w">{{ fn.notes }}</p>{% endif %}
+    {% if fn.dressCode %}<p class="rj-note rj-dress rj-w"><b>Dress code</b><br>{{ fn.dressCode }}</p>{% endif %}
+    <div class="rj-links rj-w"><a href="{{ fn | maps_directions }}" target="_blank" rel="noopener" aria-label="Directions to {{ fn.name }}">Directions</a><a href="{{ fn | ics_url }}" download aria-label="Add to calendar: {{ fn.name }}">Add to calendar</a></div>
+    {%- if content.settings.liveMap -%}{%- assign embed = fn | maps_embed -%}{%- if embed != "" %}
+    <iframe class="rj-map rj-w" title="Map: {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="{{ embed }}"></iframe>{% endif -%}{%- endif %}
+  </div></div>
+  {% render 'sections/_frame', a: a, part: 'cue', low: low %}
+</section>
+{%- endfor -%}

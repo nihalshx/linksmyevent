@@ -1,0 +1,4 @@
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign first = "" -%}
+{%- for s in sections -%}{%- if first == "" -%}{%- if s.type == "livestream" or s.type == "faq" or s.type == "links" -%}{%- assign first = s.type -%}{%- endif -%}{%- endif -%}{%- endfor -%}
+{%- if first == section.type -%}{% render 'sections/_know', a: a, content: content, sections: sections %}{%- endif -%}

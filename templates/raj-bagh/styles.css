@@ -1,0 +1,990 @@
+/* Raj Bagh: a royal Indian wedding told as one walk through a palace (the owner's second kit, 25 Dec 2026).
+   The look, sizes and colours are the kit's. Scrolling down moves the camera sideways from hall to hall;
+   script.js lays the halls out. Without JavaScript the halls stand one under another (layout.liquid). */
+:root {
+  --gold: #eccd8c;
+  --ivory: #fbefd6;
+  --show: var(--font-display, 'Cormorant Upright', 'Tiro Devanagari Hindi', 'Noto Serif Malayalam', serif);
+  --text: var(--font-body, 'Marcellus', 'Tiro Devanagari Hindi', 'Noto Serif Malayalam', serif);
+  --gap: 0.32;
+}
+/* The kit's "easy for elders" letters are 12.5% larger; "Bigger text" is 25% larger, inside the same halls. */
+html[data-rj-fonts='elders'] {
+  font-size: 112.5%;
+}
+html[data-easy='true'] {
+  font-size: 125%;
+}
+html[data-rj-fonts='elders'][data-easy='true'] {
+  font-size: 137.5%;
+}
+html[data-easy='true'][data-template] body {
+  zoom: 1;
+}
+.rj-indic {
+  line-height: 1.35 !important;
+  letter-spacing: 0 !important;
+  font-size: 0.72em;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+html[data-template='raj-bagh']:not([data-thank-you]):not([data-save-the-date]) {
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+}
+html[data-template='raj-bagh']:not([data-thank-you]):not([data-save-the-date])::-webkit-scrollbar {
+  display: none;
+}
+html.rj-free[data-template='raj-bagh'] {
+  scroll-snap-type: none !important;
+}
+body {
+  margin: 0;
+  background: #07181c;
+  color: var(--ivory);
+  font: 400 1.0625rem/1.5 var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+html[data-template='raj-bagh'] body {
+  padding-bottom: 0 !important;
+}
+html.rj-locked,
+html.rj-locked body {
+  overflow: hidden;
+}
+.rj-stop {
+  height: 100vh;
+  height: 100svh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+/* no weight of its own, as in the kit: each button's own size below wins */
+:where(.rj-view, .rj-ui, .rj-opening) :where(button, a) {
+  color: inherit;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.rj-view :where(h1, h2, p) {
+  margin: 0;
+  font-weight: 400;
+}
+
+/* the window onto the walk; --u is one design pixel of a 390 x 844 phone */
+.rj-view {
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  width: min(100%, 460px);
+  height: 100vh;
+  height: 100svh;
+  transform: translateX(-50%);
+  overflow: hidden;
+  overflow: clip;
+  container-type: size;
+  background: #0c2e35;
+}
+.rj-track {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.rj-hall {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  --u: min(0.2564cqw, 0.1185cqh);
+  background:
+    radial-gradient(90% 55% at 50% 36%, var(--lit), transparent 75%),
+    var(--rj-plaster) 50% / cover,
+    var(--c);
+  background-blend-mode: normal, soft-light, normal;
+  overflow: visible;
+}
+/* Until the script stands them in their places, the other halls wait beside the screen, as in the kit:
+   stacked on the first hall, all their pictures would load at once. */
+.rj-hall ~ .rj-hall {
+  left: 132%;
+}
+.rj-hall.rj-off {
+  visibility: hidden;
+}
+.rj-hall.rj-night {
+  clip-path: inset(0 -32% 0 -32%);
+}
+.rj-wall {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--gap) * 100% + 2px);
+  --u: min(0.2564cqw, 0.1185cqh);
+  background:
+    linear-gradient(90deg, rgba(30, 4, 10, 0.6), transparent 22%, transparent 78%, rgba(30, 4, 10, 0.6)),
+    var(--rj-emblem) 50% 0 / 62% auto repeat-y,
+    var(--rj-plaster) 50% / cover,
+    #6c1022;
+  background-blend-mode: normal, soft-light, soft-light, normal;
+  overflow: hidden;
+}
+.rj-wall img {
+  position: absolute;
+  max-width: none;
+}
+.rj-l {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  will-change: transform;
+}
+.rj-l > img,
+.rj-l > .rj-sw {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rj-arch {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 84.6cqw 16.3cqw 52cqw;
+  /* the kit's slices (1300 250 800 of a 1536 x 2736 picture), as shares, so the smaller file cuts the same */
+  border-image: var(--rj-arch) 47.5146% 16.276% 29.2398% / 84.6cqw 16.3cqw 52cqw stretch round;
+}
+.rj-rail {
+  left: 14.5%;
+  width: 71%;
+  bottom: 0;
+  z-index: 1;
+}
+.rj-pane {
+  position: absolute;
+  z-index: 6;
+  left: 15.5%;
+  right: 15.5%;
+  top: var(--top, 16%);
+  bottom: var(--low, 41%);
+  overflow: hidden;
+  overflow: clip;
+}
+.rj-pane.rj-more {
+  -webkit-mask-image: linear-gradient(
+    transparent calc(var(--cut, 0px) * 0.55),
+    #000 calc(var(--cut, 0px) + 14px) calc(100% - 46px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    transparent calc(var(--cut, 0px) * 0.55),
+    #000 calc(var(--cut, 0px) + 14px) calc(100% - 46px),
+    transparent
+  );
+}
+.rj-txt {
+  position: relative;
+  padding: 4px 6px 10px;
+  text-align: center;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4);
+  /* only a word wider than the whole hall ever breaks */
+  overflow-wrap: break-word;
+  will-change: transform;
+}
+.rj-txt p {
+  text-wrap: pretty;
+}
+.rj-txt h2 {
+  margin: 0;
+  font: 500 calc(44 * var(--u)) / 1.04 var(--show);
+  color: var(--gold);
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+/* a small arrow while there is more to read in a hall */
+.rj-cue {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  top: calc(100% - var(--low, 41%) - 14px);
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.rj-sep {
+  width: calc(96 * var(--u));
+  height: 12px;
+  margin: calc(8 * var(--u)) auto;
+  display: block;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1;
+  opacity: 0.9;
+}
+.rj-day {
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+.rj-note {
+  margin-top: 0.55em;
+  line-height: 1.4;
+}
+.rj-txt address {
+  font-style: normal;
+}
+.rj-txt address b {
+  font-weight: 400;
+  color: var(--gold);
+  font-size: 1.0625em;
+}
+.rj-dress b {
+  font-weight: 400;
+  color: var(--gold);
+}
+.rj-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin: 12px -8px 0;
+}
+.rj-links a,
+.rj-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 11px;
+  border: 1px solid rgba(236, 205, 140, 0.7);
+  border-radius: 24px;
+  background: rgba(0, 0, 0, 0.24);
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+  color: var(--ivory);
+  transition: background 0.25s;
+}
+.rj-view .rj-links a,
+.rj-view .rj-btn {
+  color: var(--ivory);
+}
+/* a button in the kit, so its words carry no shadow */
+.rj-links a[download] {
+  text-shadow: none;
+}
+.rj-links a:hover,
+.rj-btn:hover {
+  background: rgba(236, 205, 140, 0.24);
+}
+.rj-ico {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.rj-map {
+  display: block;
+  width: 100%;
+  height: 190px;
+  border: 0;
+  border-radius: 12px;
+  margin-top: 14px;
+}
+.rj-tagline {
+  padding: 0 10%;
+  font: 500 calc(27 * var(--u)) / 1.14 var(--show);
+  color: var(--gold);
+  text-wrap: balance;
+}
+.rj-port {
+  position: relative;
+  margin: calc(14 * var(--u)) auto 0;
+  width: 82%;
+  aspect-ratio: 4/5;
+  border-radius: 50% 50% 10px 10px/40% 40% 10px 10px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 2px #eccd8c,
+    0 0 0 7px rgba(24, 6, 10, 0.55),
+    0 0 0 8px rgba(236, 205, 140, 0.75),
+    0 12px 24px rgba(0, 0, 0, 0.4);
+}
+.rj-port img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+.rj-story {
+  white-space: pre-line;
+  margin-top: 0.6em;
+  padding: 0 5%;
+}
+.rj-txt section + section,
+.rj-txt section + .lme-wishes {
+  margin-top: 34px;
+}
+.rj-album {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  gap: 16px;
+  margin: 14px -6px 0;
+  padding: 4px 8% 12px;
+}
+.rj-album::-webkit-scrollbar {
+  display: none;
+}
+.rj-album figure {
+  margin: 0;
+  flex: none;
+  width: 84%;
+  aspect-ratio: 3/4;
+  scroll-snap-align: center;
+  border-radius: 50% 50% 10px 10px/38% 38% 10px 10px;
+  overflow: hidden;
+  box-shadow: 0 0 0 2px #eccd8c;
+}
+.rj-album img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rj-album figure:only-child {
+  margin: 0 auto;
+}
+
+/* the reply: Linksmyevent's form in the kit's boxes */
+.rj-form {
+  display: grid;
+  gap: 22px;
+  margin-top: 16px;
+  text-align: left;
+}
+.rj-form > * {
+  min-width: 0;
+}
+.rj-form fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.rj-form legend,
+.rj-form .rj-t {
+  display: block;
+  padding: 0;
+  margin-bottom: 7px;
+  color: var(--gold);
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+}
+.rj-form input[type='text'],
+.rj-form input[type='tel'],
+.rj-form textarea {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 12px;
+  border: 1px solid rgba(236, 205, 140, 0.85);
+  border-radius: 12px;
+  background: rgba(20, 4, 10, 0.45);
+  color: var(--ivory);
+  font: 400 1.0625rem/1.4 var(--text);
+}
+.rj-form textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+.rj-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rj-pick label {
+  position: relative;
+  flex: 1 1 auto;
+}
+.rj-pick input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.rj-pick span {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 6px 10px;
+  border: 1px solid rgba(236, 205, 140, 0.85);
+  border-radius: 12px;
+  text-align: center;
+  line-height: 1.2;
+  background: rgba(20, 4, 10, 0.3);
+}
+.rj-pick input:checked + span {
+  background: var(--gold);
+  color: #3a0a14;
+  text-shadow: none;
+}
+.rj-pick input:focus-visible + span,
+.rj-form input:focus-visible,
+.rj-form textarea:focus-visible {
+  outline: 3px solid #fff3cf;
+  outline-offset: 2px;
+}
+.rj-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rj-step button {
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(236, 205, 140, 0.85);
+  background: rgba(20, 4, 10, 0.3);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.rj-step input {
+  width: 2em;
+  min-width: 2em;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+  font: 500 2rem/1 var(--show);
+  color: var(--gold);
+  font-variant-numeric: lining-nums;
+  text-shadow: inherit;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.rj-step input::-webkit-outer-spin-button,
+.rj-step input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.rj-send {
+  min-height: 56px;
+  border: 0;
+  border-radius: 28px;
+  background: var(--gold);
+  color: #3a0a14;
+  font-size: 1.1875rem;
+  cursor: pointer;
+}
+.rj-view .rj-send {
+  color: #3a0a14;
+}
+.rj-send:disabled {
+  opacity: 0.7;
+}
+.rj-view .rj-consent {
+  margin: -8px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.rj-view .rj-bad {
+  color: #ffd2a8;
+  margin-top: -10px;
+}
+.rj-bad[data-state='ok'] {
+  color: var(--ivory);
+}
+.rj-bad:empty,
+.rj-turnstile:empty {
+  display: none;
+}
+.rj-faq {
+  margin-top: 12px;
+  text-align: left;
+  border-top: 1px solid rgba(236, 205, 140, 0.5);
+}
+.rj-faq details {
+  border-bottom: 1px solid rgba(236, 205, 140, 0.5);
+}
+.rj-faq summary {
+  min-height: 54px;
+  padding: 10px 28px 10px 0;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  font-size: 1.0625rem;
+}
+.rj-faq summary::-webkit-details-marker {
+  display: none;
+}
+.rj-faq summary::after {
+  content: '';
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border: solid var(--gold);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.3s;
+}
+.rj-faq details[open] summary::after {
+  transform: translateY(-30%) rotate(225deg);
+}
+.rj-faq p {
+  padding: 0 0 14px;
+  opacity: 0.95;
+  white-space: pre-line;
+}
+.rj-list {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+/* "Leave a wish" is Linksmyevent's own block: it only takes the hall's width and the heading's letters */
+.rj-txt .lme-wishes {
+  max-width: none;
+  padding: 0;
+  text-align: left;
+  text-shadow: none;
+}
+.rj-txt .lme-wishes h2 {
+  margin-bottom: 8px;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4);
+}
+.rj-view .rj-made {
+  position: absolute;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: 96px;
+  display: grid;
+  place-content: center;
+  align-items: center;
+  grid-auto-flow: column;
+  gap: 0.35em;
+  padding: 10px 16px 52px;
+  background: linear-gradient(transparent, rgba(3, 18, 22, 0.92) 40%);
+  /* one line at every size, Bigger text included */
+  font-size: min(0.9375rem, 4.5cqw);
+  white-space: nowrap;
+}
+.rj-made a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ivory);
+}
+
+/* cover and farewell: one picture, placed in per cents so the film can end on exactly this */
+.rj-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100cqw, 56.15cqh);
+  aspect-ratio: 1536/2736;
+  container-type: inline-size;
+}
+.rj-hall.rj-night {
+  background:
+    radial-gradient(120% 46% at 50% 62%, rgba(74, 150, 150, 0.55), transparent 70%),
+    radial-gradient(80% 40% at 50% 8%, rgba(40, 60, 110, 0.7), transparent 75%),
+    var(--rj-plaster) 50% / cover,
+    #0c2e35;
+  background-blend-mode: normal, normal, soft-light, normal;
+}
+.rj-emblem {
+  background: linear-gradient(160deg, #f8e6b4, #d9ae62 45%, #f3db9e 70%, #c4934a);
+  -webkit-mask: var(--rj-emblem) 50% / contain no-repeat;
+  mask: var(--rj-emblem) 50% / contain no-repeat;
+  aspect-ratio: 1549/1933;
+}
+.rj-names {
+  position: absolute;
+  z-index: 7;
+  left: max(9%, calc(50% - 45cqw));
+  right: 9%;
+  top: 30%;
+  text-align: center;
+  text-shadow:
+    0 2px 14px rgba(0, 12, 14, 0.8),
+    0 0 5px rgba(0, 12, 14, 0.6);
+}
+.rj-stage .rj-names {
+  left: calc(50% - var(--half, 41cqw));
+  right: calc(50% - var(--half, 41cqw));
+}
+.rj-names .rj-hosts {
+  font-size: calc(1.0625rem * var(--z, 1));
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.rj-names h1,
+.rj-names .rj-h1 {
+  font: 500 12.4cqw/1 var(--show);
+  color: var(--gold);
+  margin: 0.12em 0 0.06em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.rj-names h1 i,
+.rj-names .rj-h1 i {
+  font-style: normal;
+  font-size: 0.55em;
+  color: var(--ivory);
+  padding: 0 0.1em;
+}
+.rj-names .rj-d {
+  font-size: calc(1.0625rem * var(--z, 1));
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  text-wrap: balance;
+}
+/* the closing hall: with the days to go the names sit higher and the emblem makes room, as in the kit */
+.rj-end .rj-names .rj-h1 {
+  margin-top: 0;
+}
+.rj-end.rj-counting .rj-names {
+  top: 16.5%;
+}
+.rj-end.rj-counting .rj-names .rj-h1 {
+  margin-top: 0.55em;
+}
+.rj-end.rj-counting .rj-end-emblem,
+.rj-end:not(.rj-counting) .rj-count-box {
+  display: none;
+}
+.rj-count {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: center;
+  gap: 3.6cqw;
+  margin-top: 1.2cqw;
+}
+.rj-count b {
+  display: block;
+  font: 500 8.4cqw/1 var(--show);
+  color: var(--gold);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.rj-count span {
+  font-size: 1rem;
+}
+.rj-glint {
+  position: absolute;
+  height: 2px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, #ffe2a0, transparent);
+  opacity: 0;
+}
+.rj-star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fff3cf;
+}
+
+/* controls */
+.rj-ui {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  width: min(100%, 460px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.rj-ui[hidden] {
+  display: none;
+}
+.rj-dots {
+  bottom: max(8px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  width: max-content;
+  padding: 0 8px;
+  border-radius: 20px;
+  background: rgba(24, 10, 10, 0.62);
+}
+.rj-dots button {
+  pointer-events: auto;
+  width: min(27px, calc(92vw / var(--n)));
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.rj-dots button::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  rotate: 45deg;
+  border: 1px solid var(--gold);
+  background: rgba(20, 10, 8, 0.55);
+  transition:
+    background 0.3s,
+    scale 0.3s;
+}
+.rj-dots button[aria-current='true']::before {
+  background: var(--gold);
+  scale: 1.25;
+}
+.rj-tools {
+  top: max(12px, env(safe-area-inset-top));
+  display: flex;
+  gap: 8px;
+  padding: 0 12px;
+}
+.rj-tools button {
+  pointer-events: auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(236, 205, 140, 0.6);
+  border-radius: 50%;
+  background: rgba(24, 8, 10, 0.8);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.rj-tools .rj-ico {
+  width: 18px;
+  height: 18px;
+}
+.rj-tools .rj-b {
+  display: none;
+}
+.rj-tools [aria-pressed='true'] .rj-a {
+  display: none;
+}
+.rj-tools [aria-pressed='true'] .rj-b {
+  display: block;
+}
+/* Linksmyevent's photo viewer and its save-the-date page keep the photos' own shape */
+.lme-viewer figure img,
+.lme-strip img {
+  height: auto;
+}
+/* Linksmyevent's own two buttons take the free top right corner, as round as the kit's play button */
+html[data-template='raj-bagh'] .lme-song,
+html[data-template='raj-bagh'] .lme-easy {
+  left: auto;
+  bottom: auto;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, calc(50% - 218px));
+  z-index: 21;
+  width: 44px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+  gap: 0;
+  border: 1px solid rgba(236, 205, 140, 0.6);
+  border-radius: 50%;
+  background: rgba(24, 8, 10, 0.8);
+  color: var(--gold);
+  box-shadow: none;
+  font-size: 0;
+}
+html[data-template='raj-bagh'] .lme-song:has(~ .lme-easy),
+html[data-template='raj-bagh'] .lme-easy ~ .lme-song {
+  right: max(64px, calc(50% - 166px));
+}
+html[data-template='raj-bagh'] .lme-song[aria-pressed='true'],
+html[data-template='raj-bagh'] .lme-easy[aria-pressed='true'] {
+  background: var(--gold);
+  color: #3a0a14;
+}
+html[data-template='raj-bagh'] .lme-song-note {
+  font-size: 18px;
+}
+html[data-template='raj-bagh'] .lme-easy b {
+  font:
+    600 15px/1 system-ui,
+    sans-serif;
+}
+.rj-opening:not(.rj-gone):not(.rj-opened) ~ .lme-song,
+html.rj-locked .lme-easy {
+  visibility: hidden;
+}
+.rj-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+.rj-fore {
+  position: absolute;
+  z-index: 9;
+  bottom: 0;
+  height: min(20.8cqh, 44cqw);
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
+}
+.rj-petal {
+  position: absolute;
+  z-index: 8;
+  pointer-events: none;
+}
+.rj-flick {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(rgba(255, 205, 110, 0.85), rgba(255, 160, 60, 0.25) 45%, transparent 70%);
+  mix-blend-mode: screen;
+}
+
+/* ============ THE OPENING: the palace doors, then the film ============ */
+.rj-opening {
+  position: fixed;
+  z-index: 900;
+  top: 0;
+  left: 50%;
+  width: min(100%, 460px);
+  height: 100vh;
+  height: 100svh;
+  transform: translateX(-50%);
+  overflow: hidden;
+  background: #1c3b35;
+}
+.rj-opening.rj-gone {
+  display: none;
+}
+/* The page behind the doors is covered anyway: keep it unpainted until the guest opens them,
+   so the still is what the phone draws first. */
+.rj-opening:not(.rj-gone):not(.rj-opened) ~ .rj-view,
+.rj-opening:not(.rj-gone):not(.rj-opened) ~ .rj-ui {
+  visibility: hidden;
+}
+.rj-opening video,
+.rj-opening .rj-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.rj-opening .rj-still {
+  transition: opacity 0.28s linear;
+}
+.rj-opening .rj-mono {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition:
+    opacity 0.5s,
+    scale 0.6s;
+  display: grid;
+  place-items: center;
+  width: 6.6em;
+  height: 6.6em;
+}
+.rj-opening .rj-mono .rj-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #a21f3a, #6c1022 62%, #4a0815);
+  box-shadow:
+    0 0 0 0.09em #eccd8c,
+    0 0 0 0.2em #6c1022,
+    0 0 0 0.27em #c99a4e,
+    0 0.3em 0.9em rgba(20, 6, 6, 0.65);
+}
+.rj-opening .rj-mono .rj-emblem {
+  position: relative;
+  width: 4em;
+}
+.rj-opening .rj-tip {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 4.5%;
+  margin: 0 auto;
+  width: max-content;
+  padding: 9px 20px;
+  border-radius: 24px;
+  background: rgba(40, 8, 16, 0.72);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  font-size: 1.0625rem;
+  letter-spacing: 0.04em;
+  color: var(--ivory);
+}
+.rj-opening button {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  outline-offset: -6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+  .rj-opening {
+    display: none;
+  }
+  .rj-opening ~ .rj-view.rj-view,
+  .rj-opening ~ .rj-ui.rj-ui,
+  .rj-opening ~ .lme-song.lme-song {
+    visibility: visible;
+  }
+}
+[data-reduced-motion='true'] .rj-opening {
+  display: none;
+}

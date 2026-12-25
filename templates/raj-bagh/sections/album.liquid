@@ -1,0 +1,18 @@
+{%- assign a = 'assets/' | asset_url -%}
+<section class="rj-hall" id="photos" aria-label="Photos" data-rj-label="Photos" data-part="photos" style="--c:#4B1D63;--lit:rgba(170,90,210,.45)">
+  {% render 'sections/_frame', a: a, part: 'rail', low: '' %}
+  {% render 'sections/_l', a: a, src: 'bougainvillea', css: 'left:11~;top:9~;width:calc(84*var(--u))', d: '0.05', i: 'hang', z: 5, flip: false, alt: '' %}
+  {% render 'sections/_l', a: a, src: 'cypress', css: 'right:8~;bottom:calc(60*var(--u));width:calc(110*var(--u))', d: '0.04', i: 'sway', z: 2, flip: true, alt: '' %}
+  {% render 'sections/_frame', a: a, part: 'arch', low: '' %}
+  <div class="rj-pane" style="--top:max(16%,27cqw);--low:25%"><div class="rj-txt">
+    <section id="album">
+      <h2 class="rj-n rj-w">Photos</h2>
+      <div class="rj-album rj-w" tabindex="0" role="group" aria-label="Photos of the couple">
+        {%- for photo in content.album.photos -%}
+          <figure><img src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 460px) 260px, 57vw" alt="{{ photo.alt | default: 'Photo' }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async"></figure>
+        {%- endfor -%}
+      </div>
+    </section>
+  </div></div>
+  {% render 'sections/_frame', a: a, part: 'cue', low: '25%' %}
+</section>

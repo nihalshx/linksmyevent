@@ -1,0 +1,24 @@
+{%- comment -%}
+  The kit keeps Watch live, Good to know and Links in one indigo hall, in that order. The first of the three
+  sections in the couple's order draws the hall; the other two draw nothing.
+{%- endcomment -%}
+{%- assign has = "" -%}
+{%- for s in sections -%}{%- assign has = has | append: s.type | append: "," -%}{%- endfor -%}
+<section class="rj-hall" id="know" aria-label="Good to know" data-rj-label="Good to know" data-rj-slot="wishes" data-part="good-to-know" style="--c:#1B2360;--lit:rgba(96,110,220,.5)">
+  {% render 'sections/_frame', a: a, part: 'rail', low: '' %}
+  {% render 'sections/_l', a: a, src: 'wisteria', css: 'right:10~;top:8~;width:calc(76*var(--u))', d: '0.05', i: 'hang', z: 5, flip: false, alt: '' %}
+  {% render 'sections/_l', a: a, src: 'diya', css: 'right:15~;bottom:calc(56*var(--u));width:calc(56*var(--u))', d: '0.22', i: '', z: 6, flip: true, alt: '' %}
+  {% render 'sections/_frame', a: a, part: 'arch', low: '' %}
+  <div class="rj-pane" style="--top:max(16%,27cqw);--low:24%"><div class="rj-txt">
+    {% if has contains "livestream" and content.livestream %}
+      <section id="livestream"><h2 class="rj-n rj-w">Watch live</h2><div class="rj-links rj-w"><a href="{{ content.livestream.url }}" target="_blank" rel="noopener">{{ content.livestream.label | default: "Open the stream" }}</a></div></section>
+    {% endif %}
+    {% if has contains "faq" %}
+      <section id="faq"><h2 class="rj-n rj-w">Good to know</h2><div class="rj-faq rj-w">{% for item in content.faq %}<details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>{% endfor %}</div></section>
+    {% endif %}
+    {% if has contains "links" %}
+      <section id="links"><h2 class="rj-n rj-w">Links</h2><div class="rj-list rj-w">{% for link in content.links %}<a class="rj-btn" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a>{% endfor %}</div></section>
+    {% endif %}
+  </div></div>
+  {% render 'sections/_frame', a: a, part: 'cue', low: '24%' %}
+</section>

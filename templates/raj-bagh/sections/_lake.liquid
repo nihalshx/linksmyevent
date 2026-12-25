@@ -1,0 +1,19 @@
+{%- comment -%} The night lake of the first and last hall: stars, the palace on the water, hanging flowers and the garden in front. {%- endcomment -%}
+{%- for i in (0..33) -%}
+  {%- assign x = i | times: 37.3 | modulo: 100 | round: 2 -%}
+  {%- assign y = i | times: 17.9 | modulo: 46 | round: 2 -%}
+  {%- assign o = i | times: 7 | modulo: 10 | divided_by: 16.0 | plus: 0.25 | round: 4 -%}
+  <span class="rj-star" style="left:{{ x }}%;top:{{ y }}%;opacity:{{ o }}"></span>
+{%- endfor %}
+<div class="rj-l" data-d="-0.1" style="left:-31%;width:162%;top:{% if end %}54{% else %}51{% endif %}%;z-index:1"><img src="{{ a }}lake.webp" alt="A palace shining over a lake at night">
+  {%- for i in (0..25) -%}
+    {%- assign x = i | times: 23.7 | modulo: 60 | plus: 20 | round: 2 -%}
+    {%- assign y = i | times: 7.3 | modulo: 21 | plus: 57 | round: 2 -%}
+    {%- assign w = i | times: 5 | modulo: 7 | times: 0.45 | plus: 1.2 | round: 2 -%}
+    <i class="rj-glint" style="left:{{ x }}%;top:{{ y }}%;width:{{ w }}%"></i>
+  {%- endfor -%}
+</div>
+{% render 'sections/_l', a: a, src: 'bougainvillea', css: 'left:4~;top:-1.5~;width:31~', d: '0.05', i: 'hang', z: 4, flip: false, alt: '' %}
+{% render 'sections/_l', a: a, src: 'wisteria', css: 'right:4~;top:-1.5~;width:29~', d: '0.05', i: 'hang', z: 4, flip: false, alt: '' %}
+{% if end %}{% render 'sections/_l', a: a, src: 'lotus', css: 'left:36~;bottom:11.5~;width:25~', d: '0.18', i: 'bob', z: 5, flip: false, alt: '' %}{% else %}{% render 'sections/_l', a: a, src: 'pavilion', css: 'left:-1~;bottom:4~;width:52~', d: '0.12', i: '', z: 5, flip: false, alt: '' %}{% endif %}
+<div class="rj-l" data-d="0.2" style="left:-52%;width:172%;bottom:{% if end %}-9{% else %}-7{% endif %}%;z-index:6"><img src="{{ a }}garden.webp" alt="" style="scale:-1 1"></div>
