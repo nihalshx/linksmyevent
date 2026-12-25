@@ -1,0 +1,9 @@
+{%- comment -%} The id of the first function on the main day (or the first function). {%- endcomment -%}
+{%- assign main_day = content.mainDate | date_local: "day" -%}
+{%- assign main_id = "" -%}
+{%- for fn in content.functions -%}
+  {%- assign fn_day = fn.startsAt | date_local: "day" -%}
+  {%- if forloop.first %}{% assign main_id = fn.id %}{% endif -%}
+  {%- if fn_day == main_day %}{% assign main_id = fn.id %}{% break %}{% endif -%}
+{%- endfor -%}
+{{- main_id -}}

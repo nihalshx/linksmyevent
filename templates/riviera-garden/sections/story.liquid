@@ -1,0 +1,20 @@
+{%- comment -%} An empty line in the couple's words starts a new paragraph. The photographs sit under the story, as in the kit. {%- endcomment -%}
+{%- capture nl %}
+{% endcapture -%}
+{%- assign gap = nl | append: nl -%}
+{%- assign paras = content.story.text | split: gap -%}
+{%- assign has_album = false -%}
+{%- for s in sections %}{% if s.type == "album" %}{% assign has_album = true %}{% endif %}{% endfor -%}
+<section class="rg-sec rg-story" id="story" data-part="story">
+  <img class="rg-s rg-paint" data-in="bloom" data-idle="sway" src="{{ 'assets/blossom.webp' | asset_url }}" alt="" width="192" height="213" loading="lazy" style="left:-34px;top:26px;width:96px;rotate:14deg"><img class="rg-s rg-paint" data-in="bloom" data-idle="sway" src="{{ 'assets/cornflower.webp' | asset_url }}" alt="" width="96" height="203" loading="lazy" style="right:2px;top:20px;width:48px;rotate:12deg">
+  <div class="rg-pair"><span class="rg-bf rg-pink" style="left:calc(50% - 74px);top:0;--w:58px;--r:14deg" data-idle="flutter"><i></i><i></i></span><span class="rg-bf rg-pink" style="left:calc(50% + 14px);top:8px;--w:58px;--r:-14deg" data-idle="flutter"><i></i><i></i></span></div>
+  <h2 class="rg-r">{% if content.story.heading %}{{ content.story.heading }}{% else %}How it all started…{% endif %}</h2>
+  <button class="rg-btn rg-r" type="button" aria-expanded="false" aria-controls="rg-more" data-rg="story-btn">Our Story</button>
+  <div class="rg-more" id="rg-more"><div>{% for para in paras %}{% if para != "" %}<p>{{ para | escape | newline_to_br | raw }}</p>{% endif %}{% endfor %}</div></div>
+  {% if has_album and content.album.photos.size > 0 %}{%- comment -%} The couple's photographs, drifting by themselves until someone touches them. {%- endcomment -%}
+<div class="rg-strip rg-r" id="album" tabindex="0" role="group" aria-label="Photographs" data-rg="strip">
+  {%- for photo in content.album.photos -%}
+    <img src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="240px" alt="{{ photo.alt }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async">
+  {%- endfor -%}
+</div>{% endif %}
+</section>

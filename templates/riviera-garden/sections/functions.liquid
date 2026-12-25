@@ -1,0 +1,118 @@
+{%- assign people = content.people -%}
+{%- assign longest = 1 -%}
+{%- assign words = people.primary | append: " " | append: people.secondary | split: " " -%}
+{%- for w in words %}{% if w.size > longest %}{% assign longest = w.size %}{% endif %}{% endfor -%}
+{%- assign many_days = content.functions | day_count -%}
+{%- assign dressed = content.functions | where: "dressCode" -%}
+{%- assign codes = dressed | map: "dressCode" | uniq -%}
+{%- capture main_id %}{% render 'sections/_main', content: content %}{% endcapture -%}
+{%- assign long = content.mainDate | date_local | split: ", " -%}
+{%- assign yrs = content | years_together -%}
+{%- comment -%} "The Weekend" is the kit's heading; it is kept when every function is on a Friday, Saturday or Sunday. {%- endcomment -%}
+{%- assign weekend = true -%}
+{%- for fn in content.functions -%}
+  {%- assign wd = fn.startsAt | date_local | split: ", " | first -%}
+  {%- unless wd == "Friday" or wd == "Saturday" or wd == "Sunday" %}{% assign weekend = false %}{% endunless -%}
+{%- endfor -%}
+{%- comment -%} The couple's switch: a live map of each venue, once for each venue. {%- endcomment -%}
+{%- assign mapped = "" -%}
+<section class="rg-functions" id="functions">
+  <div class="rg-sec rg-welcome" data-part="welcome" style="--rg-len:{{ longest }}">
+    <img class="rg-s rg-paint" data-in="bloom" data-idle="sway" src="{{ 'assets/eucalyptus.webp' | asset_url }}" alt="" width="156" height="254" loading="lazy" style="left:-16px;top:34%;width:78px;rotate:16deg"><img class="rg-s rg-paint" data-in="bloom" data-idle="sway" src="{{ 'assets/sweetpea.webp' | asset_url }}" alt="" width="148" height="173" loading="lazy" style="right:-20px;top:31%;width:74px;rotate:-8deg">
+    <h2 class="rg-r">Welcome</h2><div class="rg-rule rg-r"></div>
+    <em class="rg-r">{% if people.hosts %}{{ people.hosts }}{% else %}Together with their families{% endif %}</em>
+    <p class="rg-n rg-r rg-gap20">{{ people.primary }}</p>{% if people.secondary %}<p class="rg-caps rg-r">and</p><p class="rg-n rg-r">{{ people.secondary }}</p>{% endif %}
+    <em class="rg-r rg-gap20">{% if people.secondary %}request{% else %}requests{% endif %} the pleasure of your company {% if content.occasion == "engagement" %}as they celebrate their engagement{% elsif content.occasion == "anniversary" %}as they celebrate their {% if yrs > 0 %}{{ yrs | ordinal }} {% endif %}anniversary{% else %}as they exchange their vows by the sea{% endif %}</em>
+    <p class="rg-caps rg-r rg-gap24">On {{ long[0] }}</p>
+    <p class="rg-r rg-words">{% render 'sections/_datewords', key: 'day', content: content %}<br>{% render 'sections/_datewords', key: 'year', content: content %}</p>
+  </div>
+  <img class="rg-meadow rg-paint" data-in="grow" data-idle="breeze" src="{{ 'assets/meadow.webp' | asset_url }}" width="1620" height="511" alt="" loading="lazy">
+
+  {% for fn in content.functions %}{% if fn.id == main_id %}
+  {%- assign when = fn.startsAt | date_local | split: ", " -%}
+  <div class="rg-sec rg-venue" data-part="location">
+    <div class="rg-frame" data-rg-frame="arch" id="{{ fn.id }}">
+      <h2 class="rg-r">{% if content.functions.size == 1 and content.occasion == "wedding" %}Ceremony<br>&amp; Reception{% else %}{{ fn.name }}{% endif %}</h2><div class="rg-rule rg-r"></div>
+      <p class="rg-caps rg-r">Where we celebrate</p><p class="rg-place rg-r">{{ fn.venueName }}</p>{% if content.city %}<p class="rg-caps rg-r">{{ content.city }}</p>{% endif %}
+      <div class="rg-when rg-r"><span>{{ when[0] }}<br>{{ when[1] }}</span><i></i><b>{{ fn.startsAt | time_local }}</b></div>
+      {% if fn.address %}<p class="rg-r">{{ fn.address }}</p>{% endif %}
+      {% if fn.notes %}<p class="rg-note rg-r rg-gap10">{{ fn.notes }}</p>{% endif %}
+      {%- if content.settings.liveMap %}{% assign embed = fn | maps_embed %}{% if embed != "" %}{% assign mapped = "|" | append: fn.venueName | append: "|" %}
+      {% render 'sections/_map', embed: embed, venue: fn.venueName %}{% endif %}{% endif %}
+      <img class="rg-villa rg-paint" data-in="bloom" src="{{ 'assets/villa.webp' | asset_url }}" width="864" height="539" alt="A watercolour of the villa and its garden" loading="lazy">
+    </div>
+    {%- assign dir = fn | maps_directions -%}{%- assign ics = fn | ics_url %}
+    {% render 'sections/_links', dir: dir, ics: ics, venue: fn.venueName, name: fn.name %}
+  </div>
+  {% endif %}{% endfor %}
+
+  {% if dressed.size > 0 %}
+  <div class="rg-sec rg-dress" data-part="dress-code">
+    <div class="rg-frame" data-rg-frame="wave">
+      <img class="rg-s rg-paint" data-in="bloom" data-idle="sway" src="{{ 'assets/corner-lily.webp' | asset_url }}" alt="" width="284" height="327" loading="lazy" style="left:-28px;top:-44px;width:142px">
+      <h2 class="rg-r">Dress Code</h2>
+      {%- comment -%} One dress code for every function is written once, as in the kit; otherwise each function has its own line. {%- endcomment -%}
+      {% if codes.size == 1 %}
+        <p class="rg-big rg-r">{{ codes.first }}</p>
+      {% else %}
+        {% for fn in dressed %}<p class="rg-big rg-r"><span class="rg-caps">{{ fn.name }}</span>{{ fn.dressCode }}</p>{% endfor %}
+      {% endif %}
+      <img class="rg-guests rg-paint" data-in="arrive" src="{{ 'assets/guests.webp' | asset_url }}" width="872" height="320" alt="Guests in long gowns and black dinner suits" loading="lazy">
+    </div>
+  </div>
+  {% endif %}
+
+  {% if content.functions.size > 0 %}
+  <div class="rg-sec rg-day" data-part="schedule">
+    <h2 class="rg-r">{% if content.occasion == "engagement" %}Engagement{% elsif content.occasion == "anniversary" %}Anniversary{% else %}Wedding{% endif %}{% if many_days < 2 %} Day{% endif %} Programme</h2>
+    {%- comment -%} Dated lines and more than the kit's four follow the open space of the wreath: its flowers stand top right and bottom left. {%- endcomment -%}
+    {%- assign count = content.functions.size -%}
+    {%- assign lean = false -%}{%- if many_days > 1 or count > 4 %}{% assign lean = true %}{% endif -%}
+    {%- assign rows = count -%}{%- if rows < 4 %}{% assign rows = 4 %}{% endif -%}
+    <div class="rg-prog{% if lean %} is-lean{% endif %}{% if content.functions.size == 5 %} is-five{% endif %}{% if content.functions.size > 5 %} is-many{% endif %}{% if content.functions.size > 6 %} is-most{% endif %}"><img class="rg-paint" data-in="bloom" src="{{ 'assets/programme.webp' | asset_url }}" alt="" width="960" height="1283" loading="lazy"><ol>
+      {%- for fn in content.functions -%}
+        {%- assign at = forloop.index0 | times: 2 | plus: 1 | minus: count | times: 9 | divided_by: rows | round: 1 -%}
+        <li class="rg-r"{% if lean %} style="left:{{ at }}%"{% endif %}><b>{% if many_days > 1 %}{{ fn.startsAt | date_local: "short" | split: ", " | last }} · {% endif %}{{ fn.startsAt | time_local }}</b><span class="rg-caps">{{ fn.name }}</span></li>
+      {%- endfor -%}
+      </ol>
+      <span class="rg-bf rg-orange" style="left:14%;top:7%;--w:54px;--r:-20deg" data-idle="flutter"><i></i><i></i></span>
+      <img class="rg-s" src="{{ 'assets/hummingbird-green.webp' | asset_url }}" alt="" width="220" height="194" loading="lazy" style="right:5%;top:58%;width:84px" data-idle="hover"></div>
+  </div>
+  {% endif %}
+
+  {% if content.functions.size > 1 %}
+  <img class="rg-medal rg-paint" data-in="bloom" src="{{ 'assets/medallion-chapel.webp' | asset_url }}" width="300" height="399" alt="" loading="lazy">
+  <div class="rg-sec rg-part rg-weekend" data-part="weekend">
+    <h2 class="rg-r">{% if weekend %}The Weekend{% else %}The Celebrations{% endif %}</h2>
+    {%- assign k = 0 -%}
+    {% for fn in content.functions %}{% unless fn.id == main_id %}
+      {%- assign when = fn.startsAt | date_local | split: ", " -%}
+      {%- assign art = k | modulo: 3 -%}{%- assign k = k | plus: 1 -%}
+      <div class="rg-card rg-art{{ art }}{% if fn.name.size > 16 %} is-long{% endif %}" id="{{ fn.id }}">
+        {% case art %}
+        {% when 0 %}
+          <img class="rg-s rg-paint" data-in="bloom" data-idle="sway" src="{{ 'assets/lily.webp' | asset_url }}" alt="" width="270" height="269" loading="lazy" style="right:-24px;top:-46px;width:108px">
+          <img class="rg-s rg-paint" data-in="bloom" src="{{ 'assets/starfish.webp' | asset_url }}" alt="" width="160" height="151" loading="lazy" style="right:-16px;bottom:-22px;width:80px;rotate:14deg">
+        {% when 1 %}
+          <img class="rg-s rg-paint" data-in="hangkey" data-idle="key" src="{{ 'assets/key.webp' | asset_url }}" alt="" width="212" height="187" loading="lazy" style="right:-14px;top:-44px;width:106px">
+          <img class="rg-s rg-paint" data-in="bloom" src="{{ 'assets/door.webp' | asset_url }}" alt="" width="236" height="240" loading="lazy" style="right:-24px;bottom:-34px;width:118px">
+        {% else %}
+          <img class="rg-s rg-paint" data-in="bloom" src="{{ 'assets/loungers.webp' | asset_url }}" alt="" width="248" height="248" loading="lazy" style="left:-24px;top:-58px;width:124px">
+          <img class="rg-s rg-paint" data-in="drive" data-idle="purr" src="{{ 'assets/scooter.webp' | asset_url }}" alt="" width="224" height="201" loading="lazy" style="right:-14px;bottom:-40px;width:112px">
+        {% endcase %}
+        <p class="rg-caps rg-r">{{ fn.name }}</p><h3 class="rg-r">{{ fn.venueName }}</h3>
+        <div class="rg-two rg-r"><span>{{ when[0] }}<br>{{ when[1] }}</span><span>{{ fn.startsAt | time_local }}{% if fn.endsAt %}<br>to {{ fn.endsAt | time_local }}{% endif %}</span></div>
+        {%- comment -%} The kit stands these at a share of the card's height. Hung under the date row they are in the same place, and never over a date when the card is short. {%- endcomment -%}
+        <span class="rg-beside">{% case art %}{% when 0 %}<img class="rg-s" data-idle="hover" src="{{ 'assets/hummingbird-ruby.webp' | asset_url }}" alt="" width="220" height="188" loading="lazy" style="left:-24px;top:7px;width:76px">{% when 1 %}<img class="rg-s rg-paint" data-in="bloom" src="{{ 'assets/suitcases.webp' | asset_url }}" alt="" width="184" height="184" loading="lazy" style="left:-24px;top:0;width:92px">{% else %}<img class="rg-s rg-paint" data-in="bloom" data-idle="hat" src="{{ 'assets/hat.webp' | asset_url }}" alt="" width="184" height="127" loading="lazy" style="right:-22px;top:0;width:92px;rotate:8deg">{% endcase %}</span>
+        {% if fn.address %}<p class="rg-r">{{ fn.address }}</p>{% endif %}
+        {% if fn.notes %}<p class="rg-note rg-r">{{ fn.notes }}</p>{% endif %}
+        {%- if content.settings.liveMap %}{% assign embed = fn | maps_embed %}{% assign mark = "|" | append: fn.venueName | append: "|" %}{% if embed != "" %}{% unless mapped contains mark %}{% assign mapped = mapped | append: mark %}
+        {% render 'sections/_map', embed: embed, venue: fn.venueName %}{% endunless %}{% endif %}{% endif %}
+        {%- assign dir = fn | maps_directions -%}{%- assign ics = fn | ics_url %}
+    {% render 'sections/_links', dir: dir, ics: ics, venue: fn.venueName, name: fn.name %}
+      </div>
+    {% endunless %}{% endfor %}
+  </div>
+  <img class="rg-medal rg-paint" data-in="bloom" src="{{ 'assets/medallion-lemons.webp' | asset_url }}" width="300" height="398" alt="" loading="lazy">
+  {% endif %}
+</section>

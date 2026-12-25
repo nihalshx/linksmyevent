@@ -1,0 +1,1196 @@
+/* Riviera Garden: a watercolour garden invitation by the sea.
+   Built from the owner's kit (second kit, folder Riviera Garden). One 460 px column on cream. Asset URLs that
+   CSS needs arrive as variables on <html> (layout.liquid) because this file is inlined. Every motion is the
+   kit's: a transition on a class, or a Web Animations call in script.js. */
+
+/* ---------- base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  --rg-cream: var(--bg);
+  --rg-paper: var(--card);
+  --rg-soft: var(--muted);
+  --rg-leaf: var(--accent);
+  --rg-script: var(
+    --font-display,
+    'Petit Formal Script',
+    'Snell Roundhand',
+    'Noto Serif Malayalam',
+    'Noto Serif Devanagari',
+    cursive
+  );
+  --rg-serif: var(
+    --font-body,
+    'EB Garamond',
+    'Noto Serif Malayalam',
+    'Noto Serif Devanagari',
+    Georgia,
+    serif
+  );
+  background: #e9e5d6;
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: #e9e5d6;
+  color: var(--ink);
+  font: 400 17px/1.55 var(--rg-serif);
+  -webkit-font-smoothing: antialiased;
+}
+html.rg-locked body {
+  overflow: hidden;
+  height: 100svh;
+}
+.page {
+  position: relative;
+  max-width: 460px;
+  margin: 0 auto;
+  background: var(--rg-cream);
+  overflow: hidden;
+  overflow: clip;
+}
+.page img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.page a {
+  color: inherit;
+}
+.page button,
+.page input,
+.page select,
+.page textarea {
+  font: inherit;
+  color: inherit;
+}
+.page :focus-visible {
+  outline: 2px solid var(--rg-leaf);
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.rg-defs {
+  position: absolute;
+}
+.page h2 {
+  margin: 0;
+  font: 400 clamp(25px, 7.4vw, 33px) / 1.3 var(--rg-script);
+  color: var(--rg-leaf);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.page h3 {
+  margin: 0;
+  font: 400 21px/1.35 var(--rg-script);
+  color: var(--rg-leaf);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.page p {
+  margin: 0;
+}
+.rg-caps {
+  font-size: 12.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rg-soft);
+  line-height: 1.7;
+}
+.rg-rule {
+  width: 34px;
+  height: 1px;
+  background: var(--blush);
+  margin: 18px auto;
+}
+.rg-sec {
+  position: relative;
+  padding: 0 30px;
+  text-align: center;
+}
+html.rg-js .rg-r,
+html.rg-js .rg-paint {
+  opacity: 0;
+}
+.page .rg-s {
+  position: absolute;
+  pointer-events: none;
+  height: auto;
+  max-width: none;
+  z-index: 2;
+}
+.rg-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 22px;
+  margin-top: 20px;
+}
+.rg-links.rg-col {
+  flex-direction: column;
+  align-items: center;
+}
+.rg-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  text-decoration: none;
+  font-size: 12.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rg-leaf);
+  cursor: pointer;
+}
+.rg-ico {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.rg-frame {
+  position: relative;
+}
+.rg-frame > svg.rg-fr {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.rg-frame > :not(.rg-s, .rg-fr) {
+  position: relative;
+}
+.rg-gap10 {
+  margin-top: 10px !important;
+}
+.rg-gap20 {
+  margin-top: 20px !important;
+}
+.rg-gap24 {
+  margin-top: 24px !important;
+}
+.rg-note {
+  font-style: italic;
+  color: var(--rg-soft);
+}
+
+/* a butterfly is two halves of one painting that fold at the body */
+.rg-bf {
+  position: absolute;
+  z-index: 3;
+  width: var(--w, 60px);
+  aspect-ratio: 579/411;
+  perspective: 300px;
+  pointer-events: none;
+  rotate: var(--r, 0deg);
+}
+.rg-bf i {
+  position: absolute;
+  top: 0;
+  width: 50.2%;
+  height: 100%;
+  background: var(--img) 0 0/200% 100% no-repeat;
+}
+.rg-bf i:first-child {
+  left: 0;
+  transform-origin: 100% 50%;
+}
+.rg-bf i:last-child {
+  right: 0;
+  background-position: 100% 0;
+  transform-origin: 0 50%;
+}
+.rg-orange {
+  --img: var(--rg-bf-orange);
+}
+.rg-pink {
+  --img: var(--rg-bf-pink);
+}
+.rg-blue {
+  --img: var(--rg-bf-blue);
+}
+
+/* ---------- cover ---------- */
+.rg-cover {
+  height: max(100svh, 600px);
+  padding: 0;
+  overflow: hidden;
+  container-type: size;
+  background: var(--rg-cream);
+}
+.rg-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100cqw, 56.15cqh);
+  aspect-ratio: 1536/2736;
+  container-type: inline-size;
+}
+.page .rg-stage > .rg-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.rg-oval {
+  position: absolute;
+  left: 21.2%;
+  top: 19.6%;
+  width: 57.6%;
+  height: 51.4%;
+}
+.rg-oval svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.rg-oval .rg-txt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 7cqw;
+}
+.rg-oval h1 {
+  margin: 0;
+  font-weight: 400;
+  display: contents;
+}
+/* The kit's size holds up to eight letters; a longer word is written smaller so it stays inside the oval. */
+.rg-oval .rg-n {
+  max-width: 47cqw;
+  font: 400 calc(9cqw * min(1, 8 / var(--rg-len, 6))) / 1.25 var(--rg-script);
+  color: var(--rg-leaf);
+  margin: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.rg-oval .rg-amp {
+  font: 400 5.4cqw/1.5 var(--rg-script);
+  color: var(--rasp);
+}
+.rg-oval .rg-d {
+  margin-top: 3.4cqw;
+  font-size: max(12px, 2.75cqw);
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  line-height: 1.75;
+  color: var(--ink);
+  text-transform: uppercase;
+  text-align: center;
+}
+.rg-curve {
+  font: 500 34px var(--rg-serif);
+  letter-spacing: 0.2em;
+  fill: var(--ink);
+}
+.page .rg-discover {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  min-height: 44px;
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 30px;
+  background: rgba(255, 251, 244, 0.88);
+  font-size: 12.5px;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--rg-leaf);
+}
+
+/* ---------- countdown / welcome ---------- */
+.rg-count {
+  padding: 74px 24px 20px;
+}
+.rg-count .rg-frame {
+  padding: 50px 26px 46px;
+}
+.rg-until {
+  margin-top: 6px !important;
+}
+.rg-nums {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 16px;
+}
+.rg-nums b {
+  display: block;
+  font: 400 34px/1.2 var(--rg-script);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.rg-nums span {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--rg-soft);
+}
+.page .rg-garland {
+  position: relative;
+  left: 50%;
+  width: 158%;
+  max-width: none;
+  height: auto;
+  margin: 34px 0 0 -79%;
+}
+.rg-welcome {
+  padding-top: 18px;
+  padding-bottom: 26px;
+}
+.rg-welcome .rg-n {
+  /* The kit's size holds up to eleven letters; a longer word is written smaller. */
+  font: 400 calc(clamp(32px, 9.6vw, 42px) * min(1, 11 / var(--rg-len, 6))) / 1.35 var(--rg-script);
+  color: var(--rasp);
+  overflow-wrap: anywhere;
+  /* A name of several words turns to a new line before the sprigs at the sides. */
+  max-width: min(100%, max(72vw, 240px));
+  margin-left: auto;
+  margin-right: auto;
+}
+.rg-welcome em {
+  display: block;
+  font-size: 19px;
+  line-height: 1.6;
+  max-width: 19em;
+  margin: auto;
+}
+.rg-words {
+  font-size: 19px;
+}
+.page .rg-meadow {
+  position: relative;
+  z-index: 3;
+  left: 50%;
+  width: 176%;
+  max-width: none;
+  height: auto;
+  margin: 14px 0 0 -88%;
+}
+
+/* ---------- ceremony and reception ---------- */
+.rg-venue {
+  margin-top: -26px;
+  padding: 64px 26px 0;
+  background: var(--rg-stripes) 50% 0/118% auto;
+}
+.rg-venue::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 90px;
+  background: linear-gradient(var(--rg-cream), rgba(245, 236, 223, 0));
+}
+.rg-venue .rg-frame {
+  padding: 74px 34px 0;
+  z-index: 2;
+}
+.rg-venue .rg-place {
+  font: 400 23px/1.4 var(--rg-script);
+  color: var(--rasp);
+  margin: 14px 0 6px;
+  overflow-wrap: anywhere;
+}
+.rg-venue .rg-when {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  align-items: center;
+  gap: 14px;
+  margin: 22px 0;
+}
+.rg-venue .rg-when i {
+  height: 44px;
+  background: var(--line);
+}
+.rg-venue .rg-when b {
+  font: 400 22px/1.3 var(--rg-script);
+  color: var(--rg-leaf);
+  white-space: nowrap;
+}
+/* The smallest phones: a long venue name, a long date and the time still fit inside the arch. */
+@media (max-width: 340px) {
+  .rg-venue .rg-when {
+    gap: 8px;
+    font-size: 15.5px;
+  }
+  .rg-venue .rg-when b {
+    font-size: 20px;
+  }
+  .rg-venue .rg-place {
+    font-size: 20px;
+  }
+}
+.page .rg-villa {
+  position: relative;
+  z-index: 3;
+  width: calc(100% + 92px);
+  max-width: none;
+  height: auto;
+  margin: 16px -46px 0;
+}
+.rg-venue .rg-links {
+  position: relative;
+  z-index: 3;
+  margin: 0 -26px;
+  padding: 14px 0 12px;
+  background: var(--rg-cream);
+}
+
+/* The couple's switch: a live map of the venue, in the frame of the kit's cards. */
+.rg-map {
+  margin: 22px 0 0;
+  padding: 6px;
+  border: 1px solid var(--line);
+  background: var(--rg-paper);
+}
+.rg-map iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  border: 0;
+}
+
+/* ---------- dress code ---------- */
+.rg-dress {
+  padding: 70px 26px 0;
+}
+.rg-dress .rg-frame {
+  padding: 58px 30px 0;
+}
+.rg-dress h2,
+.rg-dress .rg-big {
+  padding-left: 84px;
+}
+.rg-dress .rg-big {
+  font: 500 24px/1.4 var(--rg-serif);
+  margin: 14px 0 6px;
+  overflow-wrap: anywhere;
+}
+.rg-dress .rg-big .rg-caps {
+  display: block;
+  font-weight: 400;
+}
+.page .rg-guests {
+  position: relative;
+  z-index: 2;
+  width: calc(100% + 88px);
+  max-width: none;
+  height: auto;
+  margin: 26px -44px -34px;
+}
+
+/* ---------- programme ---------- */
+.rg-day {
+  padding: 112px 0 0;
+}
+.rg-day h2 {
+  padding: 0 30px;
+}
+.rg-prog {
+  position: relative;
+  margin: 20px -10px 0;
+  aspect-ratio: 1764/2357;
+}
+.page .rg-prog > img.rg-paint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rg-prog::before {
+  content: '';
+  position: absolute;
+  inset: 4.5% 9%;
+  border-radius: 50%;
+  background: var(--rg-paper);
+  opacity: 0.75;
+}
+.rg-prog ol {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(10px, 3.6vw, 17px);
+  padding: 0 0 15% 5%;
+}
+.rg-prog li {
+  width: 54%;
+  margin: 0 auto;
+}
+.rg-prog .rg-caps {
+  letter-spacing: 0.13em;
+  overflow-wrap: anywhere;
+}
+.rg-prog b {
+  display: block;
+  font: 500 18px/1.3 var(--rg-serif);
+  color: var(--rasp);
+  letter-spacing: 0.03em;
+}
+/* Dated lines, or more than the kit's four: each line stands where the wreath is open (its own `left`), a
+   little smaller, with a halo of the paper so a very long name still reads over a flower. */
+.rg-prog.is-lean li {
+  position: relative;
+  text-shadow:
+    0 0 3px var(--rg-paper),
+    0 0 3px var(--rg-paper),
+    0 0 5px var(--rg-paper);
+}
+.rg-prog.is-lean ol {
+  z-index: 4;
+}
+.rg-prog.is-lean b {
+  font-size: 16px;
+}
+/* Five functions: a touch closer than the kit's four, so the first line stays under the small butterfly. */
+.rg-prog.is-five ol {
+  gap: 9px;
+}
+/* More than five functions: the same oval, with the lines a little closer. */
+.rg-prog.is-many ol {
+  gap: 7px;
+}
+.rg-prog.is-many b {
+  font-size: 16px;
+}
+.rg-prog.is-many .rg-caps {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.rg-prog.is-most ol {
+  gap: 5px;
+}
+.rg-prog.is-most li {
+  width: 50%;
+}
+.rg-prog.is-most b {
+  font-size: 15px;
+}
+.rg-prog.is-most .rg-caps {
+  font-size: 10.5px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- story ---------- */
+.rg-story {
+  padding: 84px 0 0;
+}
+.rg-story h2 {
+  padding: 0 30px;
+}
+.rg-pair {
+  position: relative;
+  height: 62px;
+  margin-bottom: 10px;
+}
+.rg-btn {
+  min-height: 48px;
+  padding: 0 30px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--rg-leaf);
+  color: #fff !important;
+  font-size: 17px !important;
+  cursor: pointer;
+  margin-top: 18px;
+  transition: background 0.25s;
+}
+.rg-btn:hover {
+  background: #3d5634;
+}
+.rg-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 0 40px;
+}
+.rg-more > div {
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0.7s;
+}
+.rg-more.is-open {
+  grid-template-rows: 1fr;
+}
+.rg-more.is-open > div {
+  visibility: visible;
+}
+.rg-more p {
+  padding-top: 22px;
+  text-wrap: pretty;
+}
+/* Without JavaScript the button cannot open the story, so the story is simply there. */
+/* Without JavaScript the frames are not drawn: the venue's words keep a plain paper arch. */
+html:not(.rg-on) .rg-venue .rg-frame {
+  border-radius: 170px 170px 70px 70px;
+  background: var(--rg-paper);
+}
+html:not(.rg-on) .rg-btn {
+  display: none;
+}
+html:not(.rg-on) .rg-more {
+  grid-template-rows: 1fr;
+}
+html:not(.rg-on) .rg-more > div {
+  visibility: visible;
+}
+.rg-strip {
+  display: flex;
+  gap: 10px;
+  margin-top: 30px;
+  padding: 0 24px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.rg-strip::-webkit-scrollbar {
+  display: none;
+}
+.page .rg-strip img {
+  flex: none;
+  height: 320px;
+  width: 240px;
+  max-width: none;
+  object-fit: cover;
+}
+.rg-photos {
+  padding-top: 54px;
+}
+.page .rg-medal {
+  position: relative;
+  width: 150px;
+  height: auto;
+  margin: 64px auto 0;
+}
+
+/* ---------- cards (the weekend, good to know) ---------- */
+.rg-part {
+  padding: 44px 26px 0;
+}
+.rg-card {
+  position: relative;
+  margin-top: 34px;
+  padding: 44px 34px 38px;
+  border: 1px solid var(--line);
+  background: rgba(255, 251, 244, 0.42);
+}
+.rg-card + .rg-card {
+  margin-top: 46px;
+}
+.rg-card.rg-art1 {
+  margin-top: 62px;
+}
+.rg-card.rg-art2 {
+  margin-top: 78px;
+}
+/* The door stands under the calendar link, the scooter clears the next card's lily, and a long function
+   name starts under the painting at the card's top corner. */
+.rg-card.rg-art1 {
+  padding-bottom: 60px;
+}
+.rg-card.rg-art2 + .rg-card {
+  margin-top: 92px;
+}
+.rg-card.is-long {
+  padding-top: 68px;
+}
+.rg-card .rg-caps + h3,
+.rg-card h3 + .rg-caps {
+  margin-top: 6px;
+}
+.rg-card p + p {
+  margin-top: 10px;
+}
+/* A function's address and note keep clear of the paintings at the card's edges. */
+.rg-weekend .rg-card > p:not(.rg-caps) {
+  margin-left: 36px;
+  margin-right: 36px;
+  text-wrap: pretty;
+}
+.rg-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 20px 0;
+}
+/* A line without height, just under the date row, that holds the painting at the card's side. */
+.rg-beside {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+/* The door and the scooter are wide, and links with no address above them stand beside the painting: those
+   keep one under the other on wide phones too. */
+.rg-beside + .rg-links,
+.rg-card.rg-art1 .rg-links,
+.rg-card.rg-art2 .rg-links {
+  flex-direction: column;
+  align-items: center;
+}
+.rg-card hr {
+  border: 0;
+  height: 1px;
+  background: var(--line);
+  margin: 30px 24px;
+}
+.rg-travel {
+  margin-top: 70px;
+  padding-bottom: 108px;
+}
+.rg-travel .rg-a {
+  margin: 12px 30px 0;
+}
+/* A long question keeps clear of the boat, and a long first one starts under the palms, where the kit's own
+   title stands (below its icon). */
+.rg-travel.is-long {
+  padding-top: 78px;
+}
+.rg-travel h3.is-long {
+  margin-left: 36px;
+  margin-right: 36px;
+}
+.rg-live .rg-links,
+.rg-more-links .rg-links {
+  margin-top: 8px;
+}
+.rg-more-links {
+  padding-top: 24px;
+}
+
+@media (max-width: 365px) {
+  .rg-card > .rg-s,
+  .rg-beside > .rg-s,
+  .rg-dress .rg-frame > .rg-s,
+  .rg-welcome > .rg-s {
+    zoom: 0.76;
+  }
+  .rg-card {
+    padding-left: 26px;
+    padding-right: 26px;
+  }
+  .rg-weekend .rg-card > p:not(.rg-caps) {
+    margin-left: 28px;
+    margin-right: 28px;
+  }
+}
+
+/* ---------- portrait + RSVP ---------- */
+.rg-portrait {
+  position: relative;
+  margin-top: 80px;
+  padding: 56px 0 62px;
+  background: var(--rg-stripes) 50% 0/118% auto;
+  isolation: isolate;
+}
+.rg-portrait::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(245, 236, 223, 0.55);
+  z-index: -1;
+}
+.rg-portrait .rg-o {
+  position: relative;
+  width: 62%;
+  margin: auto;
+  aspect-ratio: 3/4.1;
+}
+.page .rg-portrait .rg-o > img.rg-ph {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 78%;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 9px var(--rg-paper),
+    0 0 0 10px var(--sage);
+}
+.rg-rsvp {
+  padding: 78px 24px 0;
+}
+.rg-form {
+  position: relative;
+  margin-top: 96px;
+  padding: 58px 24px 84px;
+  border: 1px solid var(--line);
+  background: rgba(255, 251, 244, 0.6);
+  text-align: left;
+}
+/* After the reply is saved, the thank-you takes the form's place. */
+.rg-done {
+  padding: 20px 6px 26px;
+  text-align: center;
+}
+.rg-done:focus {
+  outline: 0;
+}
+.rg-form fieldset {
+  border: 0;
+  margin: 26px 0 0;
+  padding: 0;
+  min-width: 0;
+}
+.rg-form legend,
+.rg-form .rg-lab {
+  display: block;
+  padding: 0;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+.rg-form .rg-ask {
+  margin: 26px 0 -14px;
+}
+.rg-form .rg-fn legend {
+  font-weight: 400;
+  font-style: italic;
+  margin-bottom: 2px;
+}
+.rg-form input[type='text'],
+.rg-form input[type='tel'],
+.rg-form select,
+.rg-form textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 13px;
+  border: 1px solid #cdbda6;
+  border-radius: 3px;
+  background: var(--rg-paper);
+  font-size: 17px;
+}
+.rg-form textarea {
+  min-height: 104px;
+  resize: vertical;
+}
+.rg-form ::placeholder {
+  color: #7a735f;
+  font-style: italic;
+  opacity: 1;
+}
+.rg-opt {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.rg-opt input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--rasp);
+  border-radius: 50%;
+  background: var(--rg-paper);
+  display: grid;
+  place-items: center;
+}
+.rg-opt input::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rasp);
+  scale: 0;
+  transition: scale 0.2s;
+}
+.rg-opt input:checked::after {
+  scale: 1;
+}
+.rg-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rg-step button {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--blush);
+  border-radius: 4px;
+  background: var(--rg-paper);
+  color: var(--rasp);
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+.rg-step button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.rg-step input {
+  width: 46px;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+  font-size: 20px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.rg-step input::-webkit-outer-spin-button,
+.rg-step input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.rg-turnstile:not(:empty) {
+  margin-top: 22px;
+}
+.rg-consent {
+  margin-top: 22px !important;
+  font-size: 15px;
+  color: var(--rg-soft);
+}
+.rg-send {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 28px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--rasp);
+  color: #fff !important;
+  font-size: 13.5px !important;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.25s;
+}
+.rg-send:hover {
+  background: #8d3158;
+}
+.rg-send:disabled {
+  opacity: 0.6;
+}
+.rg-err {
+  min-height: 1.5em;
+  font-size: 16px;
+  margin-top: 10px !important;
+}
+.rg-err[data-state='error'] {
+  color: #9a2b2b;
+}
+
+/* ---------- closing ---------- */
+.rg-foot {
+  position: relative;
+  padding: 100px 30px 0;
+  text-align: center;
+}
+.rg-foot .rg-n {
+  /* The kit's size holds a word of up to thirteen letters; a longer one is written smaller, never broken. */
+  font: 400 calc(30px * min(1, 13 / var(--rg-len, 6))) / 1.4 var(--rg-script);
+  color: var(--rasp);
+  overflow-wrap: anywhere;
+}
+.rg-foot .rg-meadow {
+  margin-top: 26px;
+}
+.rg-fine {
+  position: relative;
+  z-index: 4;
+  padding: 4px 0 10px;
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  color: var(--rg-soft);
+}
+.rg-fine a {
+  display: inline-block;
+  padding: 14px 6px;
+}
+
+/* ---------- what Linksmyevent adds: wishes on the page's cream, the song as the kit's round button ---------- */
+.page .lme-wishes h2 {
+  margin-bottom: 8px;
+}
+/* The flowers under the reply form hang below it: the wishes start under them. */
+.rg-rsvp + .lme-wishes {
+  padding-top: 104px;
+}
+.rg-rsvp + .rg-part {
+  padding-top: 116px;
+}
+/* So do the wishes after the car. */
+.rg-part + .lme-wishes {
+  padding-top: 72px;
+}
+.page > .lme-song {
+  right: max(16px, calc(50vw - 214px));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 50;
+  width: 46px;
+  height: 46px;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  border-radius: 50%;
+  background: var(--rg-paper)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234B6640' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5'/%3E%3C/svg%3E")
+    center / 16px 16px no-repeat;
+  box-shadow: 0 3px 14px rgba(70, 72, 58, 0.2);
+  font-size: 0;
+}
+.page > .lme-song[aria-pressed='true'] {
+  background-color: var(--rg-paper);
+  background-position: center;
+  background-size: 16px 16px;
+  background-repeat: no-repeat;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234B6640' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11'/%3E%3C/svg%3E");
+}
+.page > .lme-song > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* The kit's button floats over the page, so the page keeps no room for it at the bottom. */
+html body:has(.page > .lme-song:not([hidden])):not(:has(.lme-thanks)) {
+  padding-bottom: 0;
+}
+
+/* ---------- the opening: a sealed envelope, then the film (the owner's kit) ---------- */
+.rg-opening {
+  position: fixed;
+  z-index: 9500;
+  top: 0;
+  left: 50%;
+  width: min(100%, 460px);
+  height: max(100svh, 600px);
+  transform: translateX(-50%);
+  overflow: hidden;
+  background: #a3b08f;
+  -webkit-tap-highlight-color: transparent;
+}
+.rg-opening.is-gone {
+  display: none;
+}
+/* The page behind the sealed envelope is covered anyway: keep it unpainted until the film runs,
+   so the envelope is what the phone draws first. */
+.rg-opening:not(.is-gone):not(.is-opening) ~ .page {
+  visibility: hidden;
+}
+.rg-opening video,
+.rg-opening .rg-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.rg-opening .rg-still {
+  transition: opacity 0.28s linear;
+}
+.rg-opening .rg-mono {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  line-height: 1;
+  pointer-events: none;
+  transition: opacity 0.35s;
+  font-family: var(--rg-script);
+  color: #8c6a2e;
+  text-shadow:
+    0 1px 0 rgba(255, 236, 190, 0.75),
+    0 -1px 0 rgba(94, 66, 20, 0.45);
+}
+.rg-opening .rg-tip {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 11%;
+  margin: 0;
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  font-size: 13px;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  text-transform: uppercase;
+  color: #2f3c28;
+}
+.rg-opening button {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+  outline-offset: -6px;
+}
+/* With "Bigger text" the page is zoomed by 1.2: the opening and the cover still fill exactly one screen. */
+html[data-easy='true'] .rg-opening,
+html[data-easy='true'] .rg-cover {
+  height: max(calc(100svh / 1.2), 600px);
+}
+
+/* ---------- reduced motion: no opening, nothing moves ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .rg-opening {
+    display: none;
+  }
+  .page *,
+  .page *::after {
+    transition: none !important;
+  }
+}
+[data-reduced-motion='true'] .rg-opening {
+  display: none;
+}
+[data-reduced-motion='true'] .page *,
+[data-reduced-motion='true'] .page *::after {
+  transition: none !important;
+}

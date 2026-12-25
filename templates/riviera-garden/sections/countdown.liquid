@@ -1,0 +1,8 @@
+{%- assign days = content.mainDate | countdown -%}
+{%- if days < 0 %}{% assign days = 0 %}{% endif -%}
+<section class="rg-sec rg-count" id="countdown" data-part="save-the-date" aria-label="Countdown">
+  <img class="rg-s rg-paint" data-in="bloom" data-idle="hover" src="{{ 'assets/dragonfly.webp' | asset_url }}" alt="" width="132" height="108" loading="lazy" style="right:14px;top:10px;width:66px;rotate:24deg">
+  <div class="rg-frame" data-rg-frame="plaque"><h2 class="rg-r">Countdown</h2><p class="rg-caps rg-r rg-until">Until {{ content.mainDate | date_local: "day" }}</p>
+    <div class="rg-nums rg-r" role="timer" aria-live="off" data-countdown-clock="{{ content | countdown_target }}"><div><b data-unit="days">{% if days < 10 %}0{% endif %}{{ days }}</b><span>Days</span></div><div><b data-unit="hours">00</b><span>Hours</span></div><div><b data-unit="mins">00</b><span>Minutes</span></div></div></div>
+</section>
+<img class="rg-garland rg-paint" data-in="hang" data-idle="swing" src="{{ 'assets/garland.webp' | asset_url }}" width="1454" height="498" alt="">

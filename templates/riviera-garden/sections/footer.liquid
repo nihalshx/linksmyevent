@@ -1,0 +1,20 @@
+{%- assign has_rsvp = false -%}
+{%- for s in sections %}{% if s.type == "rsvp" %}{% assign has_rsvp = true %}{% endif %}{% endfor -%}
+{% unless has_rsvp %}{%- comment -%} The couple's photo in the oval on sage stripes (the kit's portrait). Nothing is drawn without a photo. {%- endcomment -%}
+{% if content.cover.photo %}
+<div class="rg-portrait"><div class="rg-o rg-r">
+  <img class="rg-ph" src="{{ content.cover.photo | img: 800 }}" srcset="{{ content.cover.photo | img_srcset }}" sizes="(min-width: 460px) 285px, 62vw" alt="{{ content.cover.photo.alt }}" width="{{ content.cover.photo.w }}" height="{{ content.cover.photo.h }}" loading="lazy" decoding="async">
+  <img class="rg-s rg-paint" data-in="bloom" data-idle="sway" src="{{ 'assets/rose.webp' | asset_url }}" alt="" width="262" height="315" loading="lazy" style="left:-19%;bottom:-3%;width:46%">
+  <img class="rg-s rg-paint" data-in="bloom" data-idle="sway" src="{{ 'assets/foxglove.webp' | asset_url }}" alt="" width="194" height="298" loading="lazy" style="right:-17%;top:2%;width:34%;rotate:12deg">
+  <span class="rg-bf rg-blue" style="right:-10%;bottom:16%;--w:52px;--r:18deg" data-idle="flutter"><i></i><i></i></span>
+</div></div>
+{% endif %}{% endunless %}
+{%- assign longest = 1 -%}
+{%- assign words = content.people.primary | append: " " | append: content.people.secondary | split: " " -%}
+{%- for w in words %}{% if w.size > longest %}{% assign longest = w.size %}{% endif %}{% endfor %}
+<footer class="rg-foot" id="footer" data-part="closing" style="--rg-len:{{ longest }}"><p class="rg-caps rg-r">With love</p><p class="rg-n rg-r">{{ content.people.primary }}{% if content.people.secondary %} &amp; {{ content.people.secondary }}{% endif %}</p>
+  <img class="rg-meadow rg-paint" data-in="grow" data-idle="breeze" src="{{ 'assets/meadow.webp' | asset_url }}" width="1620" height="511" alt="" loading="lazy">
+  <p class="rg-fine">
+    {% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a>
+  </p>
+</footer>

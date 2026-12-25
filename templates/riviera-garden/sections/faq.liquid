@@ -1,0 +1,15 @@
+{%- comment -%} Good to know, on the kit's own card for travel notes: a title and a few words, a line between two. {%- endcomment -%}
+<section class="rg-sec rg-part rg-faq" id="faq">
+  <span class="rg-bf rg-orange" style="left:18px;top:26px;--w:46px;--r:-24deg" data-idle="flutter"><i></i><i></i></span>
+  <h2 class="rg-r">Good to Know</h2>
+  <div class="rg-card rg-travel{% if content.faq[0].q.size > 18 %} is-long{% endif %}">
+    <img class="rg-s rg-paint" data-in="grow" data-idle="palm" src="{{ 'assets/palms.webp' | asset_url }}" alt="" width="224" height="310" loading="lazy" style="left:-24px;top:-64px;width:112px">
+    <img class="rg-s rg-paint" data-in="sail" data-idle="rock" src="{{ 'assets/sailboat.webp' | asset_url }}" alt="" width="192" height="269" loading="lazy" style="right:-22px;top:33%;width:96px">
+    <img class="rg-s rg-paint" data-in="bloom" src="{{ 'assets/scallop.webp' | asset_url }}" alt="" width="92" height="83" loading="lazy" style="left:-18px;bottom:23%;width:46px;rotate:-14deg">
+    {% for item in content.faq %}
+      {% unless forloop.first %}<hr>{% endunless %}
+      <h3 class="rg-r{% if item.q.size > 18 %} is-long{% endif %}">{{ item.q }}</h3><p class="rg-r rg-a">{{ item.a }}</p>
+    {% endfor %}
+    <img class="rg-s rg-paint" data-in="drive" data-idle="purr" src="{{ 'assets/car.webp' | asset_url }}" alt="" width="392" height="220" loading="lazy" style="right:-22px;bottom:-40px;width:196px">
+  </div>
+</section>

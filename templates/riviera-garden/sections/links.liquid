@@ -1,0 +1,5 @@
+<section class="rg-sec rg-part rg-more-links" id="links">
+  <div class="rg-links rg-col rg-r">
+    {%- for link in content.links -%}<a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a>{%- endfor -%}
+  </div>
+</section>

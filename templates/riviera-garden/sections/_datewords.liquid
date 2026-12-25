@@ -1,0 +1,15 @@
+{%- comment -%} The main day in words, as the kit writes it: "the twelfth of June" and "two thousand and twenty-seven". {%- endcomment -%}
+{%- assign dparts = content.mainDate | date_local: "day" | split: " " -%}
+{%- assign ords = "-,first,second,third,fourth,fifth,sixth,seventh,eighth,ninth,tenth,eleventh,twelfth,thirteenth,fourteenth,fifteenth,sixteenth,seventeenth,eighteenth,nineteenth,twentieth,twenty-first,twenty-second,twenty-third,twenty-fourth,twenty-fifth,twenty-sixth,twenty-seventh,twenty-eighth,twenty-ninth,thirtieth,thirty-first" | split: "," -%}
+{%- assign units = "-,one,two,three,four,five,six,seven,eight,nine,ten,eleven,twelve,thirteen,fourteen,fifteen,sixteen,seventeen,eighteen,nineteen" | split: "," -%}
+{%- assign tens = "-,-,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety" | split: "," -%}
+{%- assign d = dparts[0] | plus: 0 -%}
+{%- assign y = dparts[2] | plus: 0 -%}
+{%- assign rest = y | modulo: 100 -%}
+{%- case key -%}
+{%- when "day" -%}the {{ ords[d] }} of {{ dparts[1] }}
+{%- when "year" -%}
+  {%- if y >= 2000 and y < 2100 -%}
+    two thousand{% if rest > 0 %} and {% if rest < 20 %}{{ units[rest] }}{% else %}{% assign t = rest | divided_by: 10 | floor %}{% assign o = rest | modulo: 10 %}{{ tens[t] }}{% if o > 0 %}-{{ units[o] }}{% endif %}{% endif %}{% endif %}
+  {%- else -%}{{ y }}{%- endif -%}
+{%- endcase -%}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html {{ page.html_attrs | raw }} style="--rg-stripes:url({{ 'assets/stripes.webp' | asset_url }});--rg-bf-orange:url({{ 'assets/butterfly-orange.webp' | asset_url }});--rg-bf-pink:url({{ 'assets/butterfly-pink.webp' | asset_url }});--rg-bf-blue:url({{ 'assets/butterfly-blue.webp' | asset_url }})">
+  <head>
+    {{ page.head | raw }}
+    {%- unless runtime.preview %}
+    <link rel="preload" as="image" href="{{ 'assets/opening.webp' | asset_url }}" fetchpriority="high">
+    {%- endunless %}
+    <noscript><style>.rg-opening{display:none!important}.page{visibility:visible!important}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- assign i1 = content.people.primary | slice: 0 | upcase -%}
+    {%- assign i2 = content.people.secondary | slice: 0 | upcase -%}
+    {%- comment -%} The opening (the owner's kit): the sealed envelope waits for a tap, then the film plays. data-cut says which seconds play; data-at keeps the initials on the wax. {%- endcomment -%}
+    <div class="rg-opening" id="rg-opening" data-part="envelope">
+      <video src="{{ 'assets/opening.mp4' | asset_url }}" data-cut="0 5.8" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <img class="rg-still" src="{{ 'assets/opening.webp' | asset_url }}" alt="" width="1536" height="2736" fetchpriority="high">
+      <span class="rg-mono" data-at=".5 .519 .036" aria-hidden="true">{{ i1 }}{% if i2 != "" %}&amp;{{ i2 }}{% endif %}</span>
+      <p class="rg-tip">Tap to open</p>
+      <button type="button" aria-label="Open the invitation"></button>
+    </div>
+    {%- endunless -%}
+    <main class="page">
+      <svg class="rg-defs" width="0" height="0" aria-hidden="true"><defs>
+        <symbol id="rg-i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></symbol>
+        <symbol id="rg-i-cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V8M15.5 3.5V8"/></symbol>
+      </defs></svg>
+      {{ page.sections | raw }}
+    </main>
+    {{ page.scripts | raw }}
+  </body>
+</html>

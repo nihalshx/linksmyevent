@@ -1,0 +1,41 @@
+{%- assign people = content.people -%}
+{%- comment -%} The longest word of the names decides how big they are written: the oval is a fixed shape. {%- endcomment -%}
+{%- assign longest = 1 -%}
+{%- assign words = people.primary | append: " " | append: people.secondary | split: " " -%}
+{%- for w in words %}{% if w.size > longest %}{% assign longest = w.size %}{% endif %}{% endfor -%}
+{%- comment -%} Many words wrap onto more lines, so the whole length counts too. {%- endcomment -%}
+{%- assign whole = people.primary.size | plus: people.secondary.size | divided_by: 4 | floor -%}
+{%- if whole > longest %}{% assign longest = whole %}{% endif -%}
+{%- assign dparts = content.mainDate | date_local: "day" | split: " " -%}
+{%- assign yrs = content | years_together -%}
+{%- capture line -%}
+  {%- if content.occasion == "engagement" -%}We’re getting engaged
+  {%- elsif content.occasion == "anniversary" -%}{% if yrs > 0 %}Our {{ yrs | ordinal }} anniversary{% else %}Our anniversary{% endif %}
+  {%- elsif people.secondary -%}We’re getting married
+  {%- else -%}You are invited{%- endif -%}
+{%- endcapture -%}
+{%- assign next_i = section.index | plus: 1 -%}{%- assign next = nil -%}{%- for s in sections -%}{%- if forloop.index0 == next_i %}{% assign next = s %}{% endif -%}{%- endfor -%}
+<section class="rg-sec rg-cover" id="cover" data-part="cover" data-petal="{{ 'assets/petal.webp' | asset_url }}">
+  <div class="rg-stage">
+    <img class="rg-bg" src="{{ 'assets/cover.webp' | asset_url }}" alt="" width="1080" height="1924" fetchpriority="high">
+    <div class="rg-oval" style="--rg-len:{{ longest }}">
+      <svg viewBox="0 0 885 1406" preserveAspectRatio="none" aria-hidden="true">
+        <ellipse cx="442.5" cy="703" rx="442" ry="702" fill="#FFFBF4"/>
+        <ellipse cx="442.5" cy="703" rx="428" ry="688" fill="none" stroke="#7C976B" stroke-width="5"/>
+        <ellipse cx="442.5" cy="703" rx="410" ry="670" fill="none" stroke="#7C976B" stroke-width="2.2"/>
+        <path id="rg-arc" d="M118 640A330 520 0 0 1 767 640" fill="none"/>
+        <text class="rg-curve rg-t" text-anchor="middle"><textPath href="#rg-arc" startOffset="50%">{{ line | upcase }}</textPath></text>
+      </svg>
+      <div class="rg-txt"><p class="sr-only">{{ line }}</p><h1><span class="rg-n rg-t">{{ people.primary }}</span>{% if people.secondary %}<span class="rg-amp rg-t">&amp;</span><span class="rg-n rg-t">{{ people.secondary }}</span>{% endif %}</h1><p class="rg-d rg-t" data-part="date"><span class="sr-only">{{ content.mainDate | date_local }}</span><span aria-hidden="true">{{ dparts[0] }}<br>{{ dparts[1] }}<br>{{ dparts[2] }}</span></p></div>
+    </div>
+    <img class="rg-s rg-c" src="{{ 'assets/lily.webp' | asset_url }}" alt="" width="270" height="269" style="left:11.5%;top:56.5%;width:24%" data-idle="sway">
+    <img class="rg-s rg-c" src="{{ 'assets/peony.webp' | asset_url }}" alt="" width="236" height="265" style="left:66%;top:58%;width:21%;rotate:14deg" data-idle="sway">
+    <img class="rg-s rg-c" src="{{ 'assets/cosmos.webp' | asset_url }}" alt="" width="160" height="207" style="left:15%;top:38%;width:13.5%;rotate:-24deg" data-idle="sway">
+    <img class="rg-s rg-c" src="{{ 'assets/ranunculus.webp' | asset_url }}" alt="" width="160" height="227" style="left:71%;top:43%;width:13.5%;rotate:22deg" data-idle="sway">
+    <img class="rg-s rg-c" src="{{ 'assets/hummingbird-ruby.webp' | asset_url }}" alt="" width="220" height="188" style="left:9.6%;top:28.3%;width:19.4%" data-idle="hover">
+    <img class="rg-s rg-c" src="{{ 'assets/hummingbird-green.webp' | asset_url }}" alt="" width="220" height="194" style="left:69%;top:23.5%;width:19%" data-idle="hover">
+    <span class="rg-bf rg-orange rg-c" style="left:45%;top:15.2%;--w:9.5%;--r:24deg" data-idle="flutter"><i></i><i></i></span>
+    <span class="rg-bf rg-blue rg-c" style="left:27%;top:68.5%;--w:8.5%;--r:-18deg" data-idle="flutter"><i></i><i></i></span>
+  </div>
+  {% if next %}<a class="rg-discover rg-t" href="#{{ next.type }}">Discover</a>{% endif %}
+</section>

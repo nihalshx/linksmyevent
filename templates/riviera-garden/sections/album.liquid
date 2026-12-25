@@ -1,0 +1,13 @@
+{%- comment -%} The kit shows the photographs under the story, so the story draws them. This section draws them only when the page has no story. {%- endcomment -%}
+{%- assign has_story = false -%}
+{%- for s in sections %}{% if s.type == "story" %}{% assign has_story = true %}{% endif %}{% endfor -%}
+{% unless has_story %}{% if content.album.photos.size > 0 %}
+<section class="rg-sec rg-story rg-photos">
+  {%- comment -%} The couple's photographs, drifting by themselves until someone touches them. {%- endcomment -%}
+<div class="rg-strip rg-r" id="album" tabindex="0" role="group" aria-label="Photographs" data-rg="strip">
+  {%- for photo in content.album.photos -%}
+    <img src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="240px" alt="{{ photo.alt }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async">
+  {%- endfor -%}
+</div>
+</section>
+{% endif %}{% endunless %}
