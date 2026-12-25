@@ -64,12 +64,24 @@ opening, no sparkles, nothing moves, pages still turn.
   there is one question for the whole page. The words on the Send button are centred (in the kit they sit at
   the top of the button).
 - **Sections the kit's page does not have** are drawn with its own pieces: photos ("Our moments", up to four
-  in the gold arch), Watch live and links (gold buttons on the dark page). Set `photoSpots.gallery` to 0 to
-  show no photos, as on the kit's page.
+  in the gold arch), Watch live and links (gold buttons on the dark page). `photoSpots.gallery` is 0, so no photos show, as on the
+  kit's page.
 - **Long content:** very long names make the stage taller instead of covering the couple; a letter over 420
   letters lies as a card on the satin instead of in the envelope, where it could not fit.
 - The reply button moves above Linksmyevent's own "Bigger text" and song buttons when the page has them.
 - `cover.tagline` and `story.photo` have no place in this design and are not shown.
 - Art: the kit's files as they are; only the gold leaf was re-saved smaller (it is drawn 34 px wide).
+
+## Couple switches
+
+1.0.1 (26 Dec 2026). `template.json` lists `"options": ["liveMap"]`.
+
+- **Live Google map** (`content.settings.liveMap`). On: every venue that has a place gets a live Google map
+  between its address and "Get directions", in the arch's own double gold line on the dark page (4 : 3, 86% of
+  the column). Functions at one venue share one map; "Get directions" stays. Off or missing: the page is as the
+  kit draws it, with the same markup as 1.0.0 (only "Get directions").
+- **Dress colours** is not offered: this design draws no colour dots. The four fabric tiles are pictures and
+  always stay.
+- The photo gallery is off (`photoSpots.gallery` is 0), as the kit's page has none.
 
 Tests: `packages/template-kit/test/ruby.test.ts` (markup, and a real browser when Chromium is installed).

@@ -43,11 +43,20 @@
     {%- comment -%} One place for the whole celebration is shown once, as in the kit; otherwise every function has its own. {%- endcomment -%}
     {%- assign places = content.functions -%}
     {%- if venues.size == 1 %}{% assign places = content.functions | slice: 0, 1 %}{% endif -%}
+    {%- comment -%} The couple's switch "live Google map": each venue that has a place gets its own map, once. {%- endcomment -%}
+    {%- assign mapped = "" -%}
     {% for fn in places %}
       <article class="rb-place rb-rv" id="{{ fn.id }}">
         {% if places.size > 1 %}<p class="rb-place-fn rb-lab">{{ fn.name }} · {{ fn.startsAt | date_local: "short" }}, {{ fn.startsAt | time_local }}</p>{% endif %}
         <p class="rb-vn">{{ fn.venueName }}</p>
         {% if fn.address %}<p class="rb-ad">{{ fn.address }}</p>{% endif %}
+        {%- if content.settings.liveMap -%}
+          {%- assign embed = fn | maps_embed -%}{%- assign embed_key = embed | append: "|" -%}
+          {%- if embed != "" -%}{%- unless mapped contains embed_key -%}
+            {%- assign mapped = mapped | append: embed_key %}
+        <div class="rb-map"><iframe src="{{ embed }}" title="Map to {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+          {%- endunless -%}{%- endif -%}
+        {%- endif %}
         <a class="rb-gbtn" href="{{ fn | maps_directions }}" target="_blank" rel="noopener">Get directions<span class="sr-only"> to {{ fn.venueName }}</span></a>
       </article>
     {% endfor %}

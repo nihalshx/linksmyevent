@@ -783,6 +783,28 @@ html.rb-js .rb-tl:not(.on)::before {
   color: #d9bf98;
   overflow-wrap: anywhere;
 }
+/* The couple's switch: a live Google map of the venue, in the arch's own double gold line. */
+.rb-map {
+  position: relative;
+  width: 86%;
+  margin: 24px auto 6px;
+  aspect-ratio: 4/3;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #2a0709;
+  box-shadow:
+    0 0 0 1px var(--gold, #c9a24d),
+    0 0 0 7px var(--rb-night),
+    0 0 0 8px rgba(201, 162, 77, 0.6),
+    0 18px 40px rgba(0, 0, 0, 0.5);
+}
+.rb-map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
 .rb-place .rb-gbtn {
   margin-top: 18px;
 }

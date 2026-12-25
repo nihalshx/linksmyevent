@@ -675,6 +675,22 @@ html.pb-move .pb-rv {
   border: 1px solid rgba(238, 217, 176, 0.6);
   background: rgba(90, 7, 18, 0.35);
 }
+/* The couple's switch: a live Google map of the venue, in the frame of the kit's "View on map" button. */
+.pb-live-map {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  margin-top: calc(5 * var(--u));
+  border: 1px solid rgba(238, 217, 176, 0.6);
+  background: rgba(90, 7, 18, 0.35);
+  overflow: hidden;
+}
+.pb-live-map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
 /* An unseen area makes the kit's small buttons tall enough for a finger. */
 .pb-map::after,
 .pb-r-btn::after,

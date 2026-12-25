@@ -1,3 +1,5 @@
+{%- comment -%} The couple's switch "live Google map": each venue that has a place gets its own map, once. {%- endcomment -%}
+{%- assign mapped = "" -%}
 <section class="pb-sec" id="functions" data-part="venue">
   {% for fn in content.functions %}
     <div class="pb-venue pb-rv" id="{{ fn.id }}">
@@ -7,6 +9,13 @@
       <p class="pb-v-time">{{ fn.startsAt | date_local }} · {{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% endif %}</p>
       {% if fn.dressCode %}<p class="pb-v-addr pb-v-more">Dress code: {{ fn.dressCode }}</p>{% endif %}
       {% if fn.notes %}<p class="pb-v-addr pb-v-more">{{ fn.notes }}</p>{% endif %}
+      {%- if content.settings.liveMap -%}
+        {%- assign embed = fn | maps_embed -%}{%- assign embed_key = embed | append: "|" -%}
+        {%- if embed != "" -%}{%- unless mapped contains embed_key -%}
+          {%- assign mapped = mapped | append: embed_key %}
+      <div class="pb-live-map"><iframe src="{{ embed }}" title="Map to {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+        {%- endunless -%}{%- endif -%}
+      {%- endif %}
       <a class="pb-map" href="{{ fn | maps_directions }}" target="_blank" rel="noopener">View on map<span class="sr-only">: {{ fn.venueName }}</span></a>
     </div>
   {% endfor %}

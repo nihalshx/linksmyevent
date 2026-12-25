@@ -1,7 +1,7 @@
 {
   "id": "photo-booth",
   "name": "Photo Booth",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": [
@@ -68,6 +68,7 @@
     "story": false,
     "gallery": 4
   },
+  "options": ["liveMap"],
   "animations": [],
   "introAnimations": ["none"],
   "editable": {

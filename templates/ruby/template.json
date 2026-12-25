@@ -1,7 +1,7 @@
 {
   "id": "ruby",
   "name": "Ruby",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": ["velvet", "glitter", "curtains", "crimson", "gold", "lace", "ballroom", "film", "luxury"],
@@ -54,6 +54,7 @@
     "story": false,
     "gallery": 0
   },
+  "options": ["liveMap"],
   "animations": [],
   "introAnimations": ["none"],
   "editable": {

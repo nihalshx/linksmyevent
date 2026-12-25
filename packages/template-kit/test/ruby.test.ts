@@ -2,6 +2,8 @@ import { join } from 'node:path'
 import type { Server } from 'node:http'
 import type { Browser, BrowserContextOptions, Page } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import type { EventContent } from '@linksmyevent/content'
+import { renderEventPage } from '@linksmyevent/renderer'
 import { buildBundle } from '../src/bundle'
 import { launchBrowser } from '../src/check/browser'
 import { renderLocal } from '../src/local-render'
@@ -10,6 +12,31 @@ import { loadSample } from '../src/samples'
 
 const dir = join(import.meta.dirname, '..', '..', '..', 'templates', 'ruby')
 const SAMPLE = 'wedding-5-functions.json'
+
+/** The page as the page server draws it with a Google Maps key (the local preview has none). */
+function withMapsKey(content: EventContent) {
+  return renderEventPage({
+    bundle: buildBundle(dir),
+    content: { ...content, look: { ...content.look, templateId: 'ruby', introAnimation: 'none' } },
+    runtime: {
+      eventId: 'evt_preview',
+      pageUrl: 'http://localhost/',
+      rsvpUrl: '/_rsvp',
+      showBadge: true,
+      now: new Date(),
+      assetBase: '/_t/ruby@1.0.1',
+      runtimeBase: '/_lme',
+      icsBase: '/_ics/evt_preview',
+      reportUrl: 'https://linksmyevent.com/report',
+      mediaUrl: (ref, w) => `/_m/evt_preview/${ref.id}/${w}.webp`,
+      mapsEmbedKey: 'test-key',
+    },
+  })
+}
+const switched = (content: EventContent, settings: Partial<EventContent['settings']>): EventContent => ({
+  ...content,
+  settings: { ...content.settings, ...settings },
+})
 
 describe('Ruby (markup)', () => {
   const content = loadSample(SAMPLE)
@@ -24,11 +51,11 @@ describe('Ruby (markup)', () => {
 
   it('opens with the owner’s film over the glitter, playing only the seconds the kit names', () => {
     const film = html.match(/<video[^>]*>/)?.[0] ?? ''
-    expect(film).toContain('src="/_t/ruby@1.0.0/assets/opening.mp4"')
+    expect(film).toContain('src="/_t/ruby@1.0.1/assets/opening.mp4"')
     expect(film).toContain('data-cut="0.44 5.52"')
     expect(film).toContain('muted')
     expect(film).toContain('playsinline')
-    expect(html).toContain('<img class="rb-still" src="/_t/ruby@1.0.0/assets/glitter.webp"')
+    expect(html).toContain('<img class="rb-still" src="/_t/ruby@1.0.1/assets/glitter.webp"')
   })
 
   it('never asks for the microphone (event pages do not allow it)', () => {
@@ -76,6 +103,47 @@ describe('Ruby (markup)', () => {
     for (const fn of one.functions) fn.venueName = 'The Hartwell Ballroom'
     const page = renderLocal(buildBundle(dir), one, { origin: 'http://localhost' })
     expect(page.match(/<article class="rb-place/g)).toHaveLength(1)
+  })
+
+  it('offers the couple the live map switch only', () => {
+    expect(buildBundle(dir).manifest.options).toEqual(['liveMap'])
+  })
+
+  it('live map off or missing: no map, only Get directions, as the kit has it', () => {
+    const missing = withMapsKey(content)
+    expect(missing).not.toContain('<iframe')
+    expect(missing).not.toContain('class="rb-map"')
+    expect(withMapsKey(switched(content, { liveMap: false }))).toBe(missing)
+  })
+
+  it('live map on: a Google map for each venue once, above its Get directions', () => {
+    const on = withMapsKey(switched(content, { liveMap: true }))
+    const venues = new Set(content.functions.map((fn) => fn.venueName))
+    const maps = on.match(/<div class="rb-map"><iframe[^>]*>/g) ?? []
+    expect(maps).toHaveLength(venues.size)
+    for (const map of maps) {
+      expect(map).toContain('src="https://www.google.com/maps/embed/v1/place?key=test-key&amp;q=')
+      expect(map).toContain('loading="lazy"')
+      expect(map).toMatch(/title="Map to [^"]+"/)
+    }
+    expect(on.match(/>Get directions</g) ?? []).toHaveLength(content.functions.length)
+    expect(on).toMatch(/<\/iframe><\/div>\s*<a class="rb-gbtn"/)
+    // Every function at one place: one place, one map.
+    const onePlace = withMapsKey(
+      switched(
+        {
+          ...content,
+          functions: content.functions.map((fn) => ({ ...fn, venueName: 'The Hartwell Ballroom' })),
+        },
+        { liveMap: true },
+      ),
+    )
+    expect(onePlace.match(/<iframe/g) ?? []).toHaveLength(1)
+    // Without a Maps key the page stays as drawn.
+    const noKey = renderLocal(buildBundle(dir), switched(content, { liveMap: true }), {
+      origin: 'http://localhost',
+    })
+    expect(noKey).not.toContain('<iframe')
   })
 })
 
@@ -202,6 +270,34 @@ describe('Ruby in a browser', () => {
     expect(hidden).toBe(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
     await page.context().close()
+  }, 30_000)
+
+  it('live map on: the map’s frame is on screen in the column and nothing scrolls sideways', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const context = await browser.newContext({
+      viewport: { width: 393, height: 852 },
+      reducedMotion: 'reduce',
+    })
+    const page = await context.newPage()
+    const html = withMapsKey(switched(loadSample(SAMPLE), { liveMap: true }))
+    await page.route('**/render?**', (route) => route.fulfill({ contentType: 'text/html', body: html }))
+    await page.route('https://www.google.com/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<body style="margin:0;background:#dde">map</body>' }),
+    )
+    await page.goto(base.replace('@1.0.1', ''), { waitUntil: 'load' })
+    const map = page.locator('.rb-map').first()
+    await map.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - 200))
+    const box = await map.boundingBox()
+    expect(box).not.toBeNull()
+    expect(box!.x).toBeGreaterThanOrEqual(0)
+    expect(box!.x + box!.width).toBeLessThanOrEqual(393)
+    expect(box!.width).toBeGreaterThan(250)
+    expect(box!.y).toBeGreaterThanOrEqual(0)
+    expect(box!.y + box!.height).toBeLessThanOrEqual(852)
+    const frame = await map.locator('iframe').boundingBox()
+    expect(Math.round(frame!.width)).toBe(Math.round(box!.width))
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(393)
+    await context.close()
   }, 30_000)
 
   it('shows the page and the reply form without JavaScript', async (ctx) => {

@@ -91,6 +91,14 @@ initial turn once in 6 s while the song plays.
 - No colour had to change for the 4.5:1 rule. The palette's `--accent` is the kit's gold (`#D7B98A`), because
   the checker wants the accent readable on the velvet; the heart red is `--heart`.
 
+## Couple switches
+
+`"options": ["liveMap"]` (version 1.0.1, 26 Dec 2026). **Live Google map** on: each venue that has a place gets
+a live Google map between its details and "View on map", once (functions at one venue share one map). The kit
+has no map, so the frame is the "View on map" button's own: a thin gold line, square corners, the dark wine
+wash, three wide to two high across the column. "View on map" stays for every function. Off or never set: the
+page is exactly as before. The design has no colour dots, so there is no dress-colours switch.
+
 Left as the kit has it: after the strip has printed, the brass button on the plate plays the press again; a tap
 on "Go back" is ignored until the collage has finished landing.
 

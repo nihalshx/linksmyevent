@@ -5,6 +5,7 @@ import type { Browser, BrowserContextOptions, Page } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { buildBundle } from '../src/bundle'
 import { launchBrowser } from '../src/check/browser'
+import { renderEventPage } from '@linksmyevent/renderer'
 import { renderLocal } from '../src/local-render'
 import { startPreview } from '../src/preview'
 import { loadSample } from '../src/samples'
@@ -36,9 +37,9 @@ describe('Photo Booth (markup)', () => {
     expect(opening).toContain('id="pb-booth" data-part="envelope"')
     // The opening is code, not a film.
     expect(html).not.toContain('<video')
-    expect(opening).toContain('src="/_t/photo-booth@1.0.0/assets/plate.webp"')
+    expect(opening).toContain('src="/_t/photo-booth@1.0.1/assets/plate.webp"')
     expect(opening).toMatch(
-      /<button class="pb-heartbtn" type="button" data-pb="heart" aria-label="Press the button to open"><img src="\/_t\/photo-booth@1\.0\.0\/assets\/heart\.webp"[^>]*><span>Press the<br>Button<\/span><\/button>/,
+      /<button class="pb-heartbtn" type="button" data-pb="heart" aria-label="Press the button to open"><img src="\/_t\/photo-booth@1\.0\.1\/assets\/heart\.webp"[^>]*><span>Press the<br>Button<\/span><\/button>/,
     )
     expect(opening).toContain('aria-label="Press the photo booth button"')
     expect(opening).toContain('<p class="pb-kick" data-part="above-names">We are getting married!</p>')
@@ -85,7 +86,7 @@ describe('Photo Booth (markup)', () => {
       'heart',
       'disc',
     ])
-      expect(art).toContain(`/_t/photo-booth@1.0.0/assets/${name}.webp`)
+      expect(art).toContain(`/_t/photo-booth@1.0.1/assets/${name}.webp`)
     expect(art).toContain('<p class="pb-sod">Save the<br>Date</p>')
     expect(art).toMatch(/<span aria-hidden="true">14\.02\.2027<\/span><span>Kochi<\/span><\/p>/)
     expect(art).toContain('<span class="pb-ini" aria-hidden="true">P</span>')
@@ -113,7 +114,7 @@ describe('Photo Booth (markup)', () => {
 
   it('gives every function the kit’s venue block: place, address, day and time, View on map', () => {
     for (const fn of content.functions) expect(html).toContain(`<div class="pb-venue pb-rv" id="${fn.id}">`)
-    expect(html.match(/View on map/g)).toHaveLength(content.functions.length)
+    expect(html.match(/>View on map</g)).toHaveLength(content.functions.length)
     expect(html).toContain('<p class="pb-v-time">Sunday, 14 February 2027 · 10:30 am to 1:00 pm</p>')
     // One function: the kit's own label.
     const one = renderContent({ ...content, functions: content.functions.slice(0, 1) })
@@ -151,6 +152,89 @@ describe('Photo Booth (markup)', () => {
       /<button class="pb-back pb-rv" type="button" data-pb="back" hidden>Go back<\/button>/,
     )
     expect(html).toContain('Made with Linksmyevent')
+  })
+})
+
+/** The page as the page server draws it (it has a Maps key), with the couple's "live Google map" switch set. */
+function withLiveMap(liveMap: boolean | undefined, change: (c: EventContent) => EventContent = (c) => c) {
+  const content = change(loadSample(SAMPLE))
+  return renderEventPage({
+    bundle: buildBundle(dir),
+    content: {
+      ...content,
+      look: { ...content.look, templateId: 'photo-booth', introAnimation: 'none' },
+      settings: { ...content.settings, liveMap },
+    },
+    runtime: {
+      eventId: 'evt_preview',
+      pageUrl: 'http://localhost/',
+      rsvpUrl: '/_rsvp',
+      mapsEmbedKey: 'test-key',
+      showBadge: true,
+      now: NOW,
+      assetBase: '/_t/photo-booth@1.0.1',
+      runtimeBase: '/_lme',
+      icsBase: '/_ics/evt_preview',
+      reportUrl: 'https://linksmyevent.com/report',
+      mediaUrl: (ref, w) => `/_m/evt_preview/${ref.id}/${w}.webp`,
+    },
+  })
+}
+
+describe('Photo Booth: the couple’s live Google map switch', () => {
+  const content = loadSample(SAMPLE)
+
+  it('lists the switch in its manifest', () => {
+    expect(buildBundle(dir).manifest.options).toEqual(['liveMap'])
+  })
+
+  it('draws no map, exactly as before, when the switch is off or was never set', () => {
+    const off = withLiveMap(false)
+    expect(off).not.toContain('<iframe')
+    expect(off).not.toContain('pb-live-map"')
+    expect(off.match(/>View on map</g)).toHaveLength(content.functions.length)
+    // Off and never set give the same page, but for the setting in the page's own data.
+    expect(withLiveMap(undefined)).toBe(off)
+    // And the venue block is the one the design had before the switch.
+    expect(off).toMatch(
+      /<p class="pb-v-time">[^<]+<\/p>\n(?: {6}<p class="pb-v-addr pb-v-more">[^<]+<\/p>\n)* {6}<a class="pb-map"/,
+    )
+  })
+
+  it('draws a live Google map of each venue with a place, once, above View on map, when it is on', () => {
+    const html = withLiveMap(true)
+    const maps =
+      html.match(/<div class="pb-live-map"><iframe [^>]*><\/iframe><\/div>\n\s*<a class="pb-map"/g) ?? []
+    // Five functions at five places in the sample.
+    expect(maps).toHaveLength(5)
+    for (const map of maps) {
+      expect(map).toContain('src="https://www.google.com/maps/embed/v1/place?key=test-key&amp;q=')
+      expect(map).toContain('loading="lazy"')
+      expect(map).toContain('referrerpolicy="no-referrer-when-downgrade"')
+    }
+    expect(html).toContain('title="Map to Grand Hyatt Kochi Bolgatty"')
+    // Directions stay for every function.
+    expect(html.match(/>View on map</g)).toHaveLength(content.functions.length)
+  })
+
+  it('shows one map for functions that share a venue, and none without a Maps key', () => {
+    const shared = withLiveMap(true, (c) => {
+      const first = c.functions[0]!
+      return {
+        ...c,
+        functions: c.functions.map((fn) => ({
+          ...fn,
+          venueName: first.venueName,
+          address: first.address,
+          mapPlace: undefined,
+        })),
+      }
+    })
+    expect(shared.match(/<iframe /g)).toHaveLength(1)
+    expect(shared.match(/>View on map</g)).toHaveLength(content.functions.length)
+    // The local preview has no key: the page is as drawn.
+    const local = renderContent({ ...content, settings: { ...content.settings, liveMap: true } })
+    expect(local).not.toContain('<iframe')
   })
 })
 
@@ -365,10 +449,19 @@ describe('Photo Booth in a browser', () => {
     await page.getByRole('button', { name: 'Play our song' }).click({ force: true })
     await expect.poll(playing, { timeout: 5000 }).toBe(true)
     await expect.poll(() => page.locator('.pb-c-disc.playing').count(), { timeout: 3000 }).toBe(1)
-    expect(await page.locator('.pb-c-disc > img').evaluate((el) => el.getAnimations().length)).toBe(1)
+    const spinning = () =>
+      page.locator('.pb-c-disc > img').evaluate((el) =>
+        el
+          .getAnimations()
+          .map((a) => a.playState)
+          .join(),
+      )
+    await expect.poll(() => spinning(), { timeout: 5000 }).toBe('running')
     await page.getByRole('button', { name: 'Pause our song' }).click({ force: true })
     await expect.poll(playing, { timeout: 5000 }).toBe(false)
-    expect(await page.locator('.pb-c-disc.playing').count()).toBe(0)
+    // The disc stops on the audio's own "pause" event, which the browser sends a moment after the audio is paused.
+    await expect.poll(() => page.locator('.pb-c-disc.playing').count(), { timeout: 5000 }).toBe(0)
+    await expect.poll(() => spinning(), { timeout: 5000 }).toBe('paused')
     await page.context().close()
   }, 60_000)
 
@@ -394,6 +487,38 @@ describe('Photo Booth in a browser', () => {
     expect(await pageShows(page)).toBe('visible')
     await page.context().close()
   }, 90_000)
+
+  it('fits the live map in its frame on a 393 px phone, with no sideways scroll', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const context = await browser.newContext({
+      viewport: { width: 393, height: 852 },
+      reducedMotion: 'reduce',
+    })
+    const page = await context.newPage()
+    // Google's own map needs a real key; only the frame is under test.
+    await page.route('https://www.google.com/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>map</title>' }),
+    )
+    await page.route('**/render?sample=live-map', (route) =>
+      route.fulfill({ contentType: 'text/html', body: withLiveMap(true) }),
+    )
+    await page.goto(base.replace(/sample=.*/, 'sample=live-map'), { waitUntil: 'load' })
+    const frame = page.locator('.pb-live-map').first()
+    await frame.scrollIntoViewIfNeeded()
+    expect(await frame.isVisible()).toBe(true)
+    const box = (await frame.boundingBox())!
+    // The column less its sides (8% each), three wide to two high, in the button's thin gold line.
+    expect(Math.round(box.width)).toBe(Math.round(393 * 0.84))
+    expect(Math.round(box.height)).toBe(Math.round((393 * 0.84 * 2) / 3))
+    const inner = (await frame.locator('iframe').boundingBox())!
+    expect(Math.round(inner.width)).toBe(Math.round(box.width) - 2)
+    expect(await frame.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('1px')
+    // View on map still follows it.
+    const button = (await page.locator('.pb-venue .pb-map').first().boundingBox())!
+    expect(button.y).toBeGreaterThan(box.y + box.height)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(393)
+    await context.close()
+  }, 30_000)
 
   it('skips the opening with reduced motion and keeps nothing hidden', async (ctx) => {
     if (!browser) return ctx.skip()
