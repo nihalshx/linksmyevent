@@ -42,6 +42,9 @@ export const PartSchema = z.object({
 })
 export type Part = z.infer<typeof PartSchema>
 
+export const DESIGN_OPTIONS = ['liveMap', 'dressColours'] as const
+export type DesignOption = (typeof DESIGN_OPTIONS)[number]
+
 export const TemplateManifestSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]{2,40}$/, 'Template ids use small letters, numbers and hyphens.'),
   name: z.string().min(1).max(40),
@@ -68,6 +71,12 @@ export const TemplateManifestSchema = z.object({
   editable: z
     .object({ palette: z.boolean(), introAnimation: z.boolean() })
     .default({ palette: true, introAnimation: true }),
+  /**
+   * The switches this design offers the couple in the account (owner, 26 Dec 2026): `liveMap` shows a live Google
+   * map of each venue where the design draws its own map or none; `dressColours` lets them hide the design's
+   * fixed dress-colour dots. The page reads content.settings.liveMap and content.settings.dressColours.
+   */
+  options: z.array(z.enum(DESIGN_OPTIONS)).max(DESIGN_OPTIONS.length).default([]),
   /** Parts the studio's visual editor can change (look.json). */
   parts: z
     .array(PartSchema)

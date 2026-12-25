@@ -148,12 +148,15 @@ function SectionForm({
   set,
   eventId,
   functionLimit,
+  designOptions,
 }: {
   type: SectionType
   draft: EventContent
   set: Set
   eventId: string
   functionLimit: number | null
+  /** The switches the page's design offers (a live map, hiding its colour dots). */
+  designOptions: readonly string[]
 }) {
   const text = (get: (c: EventContent) => string | undefined, put: (c: EventContent, v: string) => void) => ({
     value: get(draft) ?? '',
@@ -285,7 +288,27 @@ function SectionForm({
         </div>
       )
     case 'functions':
-      return <FunctionsForm draft={draft} set={set} limit={functionLimit} />
+      return (
+        <div className="stack">
+          <FunctionsForm draft={draft} set={set} limit={functionLimit} />
+          {designOptions.includes('liveMap') && (
+            <Toggle
+              label="Show a live Google map"
+              hint="Guests see the real map of each venue on your page and can move it. Off: the page shows the design’s own map or a directions button."
+              checked={draft.settings.liveMap === true}
+              onChange={(v) => set((c) => (c.settings.liveMap = v))}
+            />
+          )}
+          {designOptions.includes('dressColours') && (
+            <Toggle
+              label="Show the design’s dress colours"
+              hint="The colour dots drawn in this design. Turn this off if they don’t match your dress code."
+              checked={draft.settings.dressColours !== false}
+              onChange={(v) => set((c) => (c.settings.dressColours = v))}
+            />
+          )}
+        </div>
+      )
     case 'rsvp':
       return (
         <div className="stack">
@@ -528,6 +551,7 @@ export default function EditSection() {
             set={set}
             eventId={id!}
             functionLimit={event.data?.limits.functions ?? null}
+            designOptions={event.data?.designOptions ?? []}
           />
         </section>
         {error && (

@@ -229,6 +229,8 @@ export async function eventView(env: Env, db: DB, row: PageRow) {
     // The design's name and its photo spots: the Photos tab shows one tile per spot (Part 8d).
     designName: design.name,
     photoSpots: design.photoSpots,
+    // The switches the design offers the couple (a live map, hiding its colour dots).
+    designOptions: design.options,
     plusOpen: limits.premiumDesigns,
     // Whether guests are asked for a password. The hash itself never leaves the server.
     hasPassword: Boolean(e.passwordHash),

@@ -263,6 +263,13 @@ export const EventContentSchema = z
       indexable: z.boolean().optional(),
       /** Guests can leave a wish (on when missing): read it with wishesOn(). */
       wishes: z.boolean().optional(),
+      /**
+       * The couple's design switches (owner, 26 Dec 2026), for designs whose manifest offers them: a live Google
+       * map of each venue (off when missing: the design as drawn), and the design's dress-colour dots (on when
+       * missing). Read them with liveMapOn() and dressColoursOn().
+       */
+      liveMap: z.boolean().optional(),
+      dressColours: z.boolean().optional(),
     }),
     /** Missing on pages made before Part 5: read it with saveTheDateOf(). */
     saveTheDate: SaveTheDateSchema.optional(),

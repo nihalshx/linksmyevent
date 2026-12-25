@@ -1,6 +1,6 @@
 import { DEFAULT_PHOTO_SPOTS, type PhotoSpots } from '@linksmyevent/content'
 import { createDb, getPublishedTemplate, listAllTemplates, setTemplateShows, type DB } from '@linksmyevent/db'
-import { designShows, sectionsShown } from '@linksmyevent/renderer'
+import { designShows, sectionsShown, type DesignOption } from '@linksmyevent/renderer'
 import type { Env } from './env'
 import { loadBundle } from './routes/events'
 
@@ -30,12 +30,14 @@ export async function designOf(
   env: Env,
   db: DB,
   templateId: string,
-): Promise<{ name: string; photoSpots: PhotoSpots }> {
+): Promise<{ name: string; photoSpots: PhotoSpots; options: DesignOption[] }> {
   const template = (await getPublishedTemplate(db, templateId)) ?? (await getPublishedTemplate(db, 'starter'))
   const bundle = template?.version ? await loadBundle(env, template.id, template.version) : null
   return {
     name: template?.name ?? 'Simple',
     photoSpots: bundle?.manifest.photoSpots ?? DEFAULT_PHOTO_SPOTS,
+    // Bundles stored before 26 Dec 2026 have no list: they offer no switches.
+    options: bundle?.manifest.options ?? [],
   }
 }
 

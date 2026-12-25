@@ -63,6 +63,7 @@ beforeAll(async () => {
         id: 'tiny',
         name: 'Tiny',
         photoSpots: { cover: true, story: false, gallery: 1 },
+        options: ['liveMap', 'dressColours'],
       },
     }),
   )
@@ -85,6 +86,8 @@ describe('photos follow the design', () => {
     const view = (await json(await anu.get(`/v1/events/${event.id}`))).event
     expect(view.photoSpots).toEqual({ cover: true, story: true, gallery: 4 })
     expect(view.designName).toBe('Simple')
+    // The switches the design offers the couple (owner, 26 Dec 2026): none on Simple.
+    expect(view.designOptions).toEqual([])
     const list = (await json(await anu.get('/v1/templates'))).templates as any[]
     expect(list.find((t) => t.id === 'tiny').photoSpots).toEqual({ cover: true, story: false, gallery: 1 })
   })
@@ -172,6 +175,7 @@ describe('photos follow the design', () => {
     content.look.templateId = 'tiny'
     const view = await save(event.id, content)
     expect(view.photoSpots).toEqual({ cover: true, story: false, gallery: 1 })
+    expect(view.designOptions).toEqual(['liveMap', 'dressColours'])
     expect(view.designName).toBe('Tiny')
     expect(view.content.album.photos).toHaveLength(4)
     // Tiny shows one gallery photo and has an empty cover spot: three photos are kept, one more fits.

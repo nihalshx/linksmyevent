@@ -9,6 +9,8 @@ import {
   musicOf,
   thankYouOf,
   wishesOn,
+  liveMapOn,
+  dressColoursOn,
   type EventContent,
 } from '../src'
 
@@ -60,5 +62,22 @@ describe('WishInputSchema', () => {
   it('keeps markup and emoji as text', () => {
     const r = WishInputSchema.parse({ name: ' Asha ', message: '<b>hi</b> 🎉' })
     expect(r).toEqual({ name: 'Asha', message: '<b>hi</b> 🎉' })
+  })
+})
+
+// Owner, 26 Dec 2026: couples choose a live Google map of the venue, and may hide a design's dress-colour dots.
+describe('the couple’s design switches', () => {
+  it('a page shows the design as drawn until the couple changes it: no live map, colour dots on', () => {
+    const c = sample()
+    expect(liveMapOn(c)).toBe(false)
+    expect(dressColoursOn(c)).toBe(true)
+  })
+  it('keeps the couple’s choice in the page’s settings', () => {
+    const c = sample()
+    c.settings.liveMap = true
+    c.settings.dressColours = false
+    const kept = EventContentSchema.parse(c)
+    expect(liveMapOn(kept)).toBe(true)
+    expect(dressColoursOn(kept)).toBe(false)
   })
 })

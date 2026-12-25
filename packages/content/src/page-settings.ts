@@ -39,6 +39,16 @@ export function wishesOn(content: EventContent): boolean {
   return content.settings.wishes !== false
 }
 
+/** Whether the page shows a live Google map of each venue: only when the couple turned it on. */
+export function liveMapOn(content: EventContent): boolean {
+  return content.settings.liveMap === true
+}
+
+/** Whether the design's dress-colour dots show: on unless the couple hid them. */
+export function dressColoursOn(content: EventContent): boolean {
+  return content.settings.dressColours !== false
+}
+
 export const PageSettingsSchema = z
   .object({
     allowDownload: z.boolean(),

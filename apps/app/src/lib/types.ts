@@ -44,6 +44,8 @@ export interface EventView {
   /** The design's name and how many photos it shows: photos follow the design (Part 8d). */
   designName: string
   photoSpots: PhotoSpots
+  /** The switches the design offers: a live Google map, hiding its colour dots (owner, 26 Dec 2026). */
+  designOptions?: ('liveMap' | 'dressColours')[]
   /**
    * Free is open to guests for 14 days (Part 8d): when that ends, the days left, and whether guests now see
    * "paused". Null on a paid plan, before the first publish, and while limits are off.

@@ -331,3 +331,17 @@ describe('photos follow the design (Part 8d)', () => {
     expect(html).not.toContain('med_spot0000004')
   })
 })
+
+// Owner, 26 Dec 2026: a design says which couple switches it offers (a live Google map, hiding its colour dots).
+describe('what a design lets the couple switch', () => {
+  it('offers nothing unless its manifest says so', () => {
+    expect(TemplateManifestSchema.parse(bundle.manifest).options).toEqual([])
+  })
+  it('keeps the options a manifest lists and refuses one it does not know', () => {
+    const m = { ...bundle.manifest, options: ['liveMap', 'dressColours'] }
+    expect(TemplateManifestSchema.parse(m).options).toEqual(['liveMap', 'dressColours'])
+    expect(TemplateManifestSchema.safeParse({ ...bundle.manifest, options: ['confetti'] }).success).toBe(
+      false,
+    )
+  })
+})
