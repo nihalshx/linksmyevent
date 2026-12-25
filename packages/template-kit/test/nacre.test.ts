@@ -4,6 +4,7 @@ import type { Browser, BrowserContextOptions, Page } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { buildBundle } from '../src/bundle'
 import { launchBrowser } from '../src/check/browser'
+import { renderEventPage } from '@linksmyevent/renderer'
 import { renderLocal } from '../src/local-render'
 import { startPreview } from '../src/preview'
 import { loadSample } from '../src/samples'
@@ -26,11 +27,11 @@ describe('Nacre (markup)', () => {
 
   it('opens with the owner’s film behind its sealed still, playing only the seconds the kit names', () => {
     const film = html.match(/<video[^>]*>/)?.[0] ?? ''
-    expect(film).toContain('src="/_t/nacre@1.0.1/assets/opening.mp4"')
+    expect(film).toContain('src="/_t/nacre@1.0.2/assets/opening.mp4"')
     expect(film).toContain('data-cut="0.08 8.6"')
     expect(film).toContain('muted')
     expect(film).toContain('playsinline')
-    expect(html).toContain('<img class="nc-still" src="/_t/nacre@1.0.1/assets/opening.webp"')
+    expect(html).toContain('<img class="nc-still" src="/_t/nacre@1.0.2/assets/opening.webp"')
   })
 
   it('writes the cover as the kit does: the hosts line, the names, the date as day.month.year, the main day’s venue', () => {
@@ -88,6 +89,82 @@ describe('Nacre (markup)', () => {
     for (const fn of content.functions) expect(html).toContain(`name="fn-${fn.id}"`)
     expect(html).toContain('href="https://linksmyevent.com/privacy"')
     expect(html).toContain('by 31 January 2027.')
+  })
+})
+
+/** The page as the page server draws it (it has a Maps key), with the couple's "live Google map" switch set. */
+function withLiveMap(liveMap: boolean | undefined, oneVenue = false) {
+  const content = loadSample(SAMPLE)
+  const first = content.functions[0]!
+  return renderEventPage({
+    bundle: buildBundle(dir),
+    content: {
+      ...content,
+      look: { ...content.look, templateId: 'nacre', introAnimation: 'none' },
+      settings: { ...content.settings, liveMap },
+      functions: oneVenue
+        ? content.functions.map((fn) => ({
+            ...fn,
+            venueName: first.venueName,
+            address: first.address,
+            mapPlace: undefined,
+          }))
+        : content.functions,
+    },
+    runtime: {
+      eventId: 'evt_preview',
+      pageUrl: 'http://localhost/',
+      rsvpUrl: '/_rsvp',
+      mapsEmbedKey: 'test-key',
+      showBadge: true,
+      now: new Date('2026-12-25T06:00:00Z'),
+      assetBase: '/_t/nacre@1.0.2',
+      runtimeBase: '/_lme',
+      icsBase: '/_ics/evt_preview',
+      reportUrl: 'https://linksmyevent.com/report',
+      mediaUrl: (ref, w) => `/_m/evt_preview/${ref.id}/${w}.webp`,
+    },
+  })
+}
+
+describe('Nacre: the couple’s live Google map switch', () => {
+  it('lists the switch in its manifest', () => {
+    expect(buildBundle(dir).manifest.options).toEqual(['liveMap'])
+  })
+
+  it('draws no Google map when the switch is off or was never set: the page is the same either way', () => {
+    const off = withLiveMap(false)
+    const body = (html: string) => html.slice(html.indexOf('<body'))
+    expect(off).not.toContain('<iframe')
+    expect(body(off)).not.toContain('nc-map')
+    // The drawn page is the same either way.
+    expect(body(withLiveMap(undefined))).toBe(body(off))
+  })
+
+  it('draws a live Google map of each venue, once, above its Get directions button, when it is on', () => {
+    const html = withLiveMap(true)
+    const maps = html.match(/<div class="nc-map nc-rv"><iframe [^>]*><\/iframe><\/div>/g) ?? []
+    // Five functions at five venues in the sample; each has an address or a pin.
+    expect(maps).toHaveLength(5)
+    for (const map of maps) {
+      expect(map).toContain('src="https://www.google.com/maps/embed/v1/place?key=test-key&amp;q=')
+      expect(map).toContain('loading="lazy"')
+      expect(map).toContain('referrerpolicy="no-referrer-when-downgrade"')
+    }
+    expect(html).toContain('title="Map to Grand Hyatt Kochi Bolgatty"')
+    // The painted view and every Get directions button stay.
+    expect(html.match(/class="nc-venue nc-rv"/g)).toHaveLength(1)
+    expect(
+      html.match(/<a class="nc-btn" href="[^"]+" target="_blank" rel="noopener">Get directions/g),
+    ).toHaveLength(5)
+    // Taking the maps out gives the page with the switch off.
+    const without = html.replace(/\n *<div class="nc-map nc-rv"><iframe [^>]*><\/iframe><\/div>/g, '')
+    const body = (page: string) => page.slice(page.indexOf('<body'))
+    expect(body(without)).toBe(body(withLiveMap(false)))
+  })
+
+  it('gives several functions at one venue one map', () => {
+    expect(withLiveMap(true, true).match(/<iframe /g)).toHaveLength(1)
   })
 })
 
@@ -196,6 +273,38 @@ describe('Nacre in a browser', () => {
     await page.mouse.up()
     await expect.poll(() => coat.getAttribute('class')).toContain('done')
     await page.context().close()
+  }, 40_000)
+
+  it('shows the live map in its frame in Location, with no sideways scroll at 393 px', async (ctx) => {
+    if (!browser) return ctx.skip()
+    const context = await browser.newContext({
+      viewport: { width: 393, height: 852 },
+      reducedMotion: 'reduce',
+    })
+    const page = await context.newPage()
+    // The preview has no Maps key: draw the page as the page server does, and answer for Google with a blank page.
+    await page.route('**/render?live', (route) =>
+      route.fulfill({ contentType: 'text/html; charset=utf-8', body: withLiveMap(true) }),
+    )
+    await page.route('https://www.google.com/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>map</title>' }),
+    )
+    await page.goto(base.replace(/\?.*$/, '?live'), { waitUntil: 'load' })
+    await page.evaluate(() => {
+      const el = document.querySelector('#functions')!
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY })
+    })
+    const frame = page.locator('.nc-map').first()
+    await frame.scrollIntoViewIfNeeded()
+    const box = (await frame.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(393)
+    expect(box.width).toBeGreaterThan(300)
+    expect(Math.round((box.width / box.height) * 100)).toBe(133)
+    const map = (await frame.locator('iframe').boundingBox())!
+    expect(Math.abs(map.width - box.width)).toBeLessThan(3)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(393)
+    await context.close()
   }, 40_000)
 
   it('skips the opening with reduced motion; the envelope still opens the reply form', async (ctx) => {

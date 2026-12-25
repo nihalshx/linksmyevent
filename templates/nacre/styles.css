@@ -407,6 +407,23 @@ html.nc-js .nc-rv.on {
   max-width: 360px;
   margin: 14px auto 22px;
 }
+/* The couple's switch: a live Google map of the venue, in the same double line as the buttons. */
+.nc-map {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  margin: 0 4px 26px;
+  border: 1px solid rgba(78, 84, 104, 0.45);
+  outline: 1px solid rgba(78, 84, 104, 0.25);
+  outline-offset: 3px;
+  background: var(--card);
+}
+.nc-map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
 .nc-place + .nc-place {
   margin-top: 46px;
 }

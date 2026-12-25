@@ -72,4 +72,11 @@ score is 100.
 1.0.1 (24 Dec 2026): the address line in Location sits left of centre and the reply form's questions are
 spaced as the kit's page draws them (the owner wants the kit copied strictly, slips included).
 
+## Couple switches
+
+- **Live Google map** (`options: ["liveMap"]`, 1.0.2, 25 Dec 2026). On: each venue that has a place gets a live
+  Google map in Location, 4:3, in the same double line as the buttons, just under the painted view (first venue)
+  or under the address (the others), above its "Get directions" button, which stays. Several functions at one
+  venue share one map. Off or never set: the page is exactly as before (the test compares the two).
+
 Tests: `packages/template-kit/test/nacre.test.ts` (markup, and a real browser when Chromium is installed).

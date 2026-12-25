@@ -13,6 +13,10 @@
           {% if fn.address %}<p class="nc-caps">{{ fn.address }}</p>{% elsif content.city %}<p class="nc-caps">{{ content.city }}</p>{% endif %}
         </div>
         {% if seen == "|" %}<img class="nc-venue nc-rv" src="{{ 'assets/venue.webp' | asset_url }}" alt="" aria-hidden="true" width="720" height="470" loading="lazy">{% endif %}
+        {%- comment -%} The couple's switch "live Google map": a live map of the venue, in the design's double-line frame. {%- endcomment -%}
+        {%- if content.settings.liveMap -%}{%- assign embed = fn | maps_embed -%}{%- if embed != "" %}
+        <div class="nc-map nc-rv"><iframe src="{{ embed }}" title="Map to {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+        {%- endif -%}{%- endif %}
         <a class="nc-btn" href="{{ fn | maps_directions }}" target="_blank" rel="noopener">Get directions<span class="sr-only"> to {{ fn.venueName }}</span></a>
       </div>
       {%- assign seen = seen | append: fn.venueName | append: "|" -%}
