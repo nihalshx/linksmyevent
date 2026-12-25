@@ -1,0 +1,2 @@
+{%- assign url = content.livestream.url -%}
+<!--tm:lime--><section id="livestream"><h2 class="tm-w">Watch live</h2>{% if content.livestream.label %}<p class="tm-w">{{ content.livestream.label }}</p>{% endif %}{% render 'sections/_ring', url: url, label: "Open the stream" %}</section><!--/tm-->

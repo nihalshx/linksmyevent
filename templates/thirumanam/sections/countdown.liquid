@@ -1,0 +1,5 @@
+{%- assign days = content.mainDate | countdown -%}
+{%- comment -%} The kit counts in the night room, above the closing, and stops 12 hours after the start (script.js). {%- endcomment -%}
+{%- if days >= 0 -%}
+<!--tm:left--><section class="tm-left" id="countdown" data-part="countdown"><h2 class="tm-w">Days to go</h2><div class="tm-count tm-w" role="timer" data-tm-clock="{{ content | countdown_target }}"><div><b data-k="days">{{ days }}</b><span>days</span></div><div><b data-k="hours">0</b><span>hours</span></div><div><b data-k="min">0</b><span>min</span></div><div><b data-k="sec">0</b><span>sec</span></div></div></section><!--/tm-->
+{%- endif -%}

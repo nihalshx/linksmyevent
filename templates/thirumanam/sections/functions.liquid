@@ -1,0 +1,30 @@
+<!--tm:days--><section class="tm-days" id="functions" data-part="celebrations">
+  <img class="tm-bell tm-swing" style="left:-5cqw" src="{{ 'assets/bell.webp' | asset_url }}" width="328" height="615" alt=""><img class="tm-bell tm-swing" style="right:-5cqw" src="{{ 'assets/bell.webp' | asset_url }}" width="328" height="615" alt="">
+  <h2 class="tm-w">The<br>{% if content.occasion == "engagement" %}engagement{% elsif content.occasion == "anniversary" %}anniversary{% else %}celebrations{% endif %}</h2>
+  <div class="tm-cards">
+    {%- for fn in content.functions -%}
+      {%- capture art %}{% render 'sections/_ornament', content: content, at: forloop.index0 %}{% endcapture -%}
+      {%- comment -%} "Friday, 10 September": the weekday, the day and the month, as the kit writes them. {%- endcomment -%}
+      {%- assign long = fn.startsAt | date_local | split: ", " -%}
+      {%- assign dm = fn.startsAt | date_local: "day" | split: " " -%}
+      <article class="tm-card tm-swing" id="{{ fn.id }}"><svg class="tm-plate" aria-hidden="true"></svg><img class="tm-sprig" src="{{ 'assets/jasmine.webp' | asset_url }}" width="638" height="620" alt="" loading="lazy">
+        {%- case art -%}
+        {%- when "kalasam" -%}<img class="tm-art" src="{{ 'assets/kalasam.webp' | asset_url }}" width="565" height="676" alt="" loading="lazy">
+        {%- when "jasmine" -%}<img class="tm-art" src="{{ 'assets/jasmine.webp' | asset_url }}" width="638" height="620" alt="" loading="lazy">
+        {%- when "nadaswaram" -%}<img class="tm-art" src="{{ 'assets/nadaswaram.webp' | asset_url }}" width="637" height="708" alt="" loading="lazy">
+        {%- when "lamp" -%}<img class="tm-art" src="{{ 'assets/lamp.webp' | asset_url }}" width="338" height="751" alt="" loading="lazy">
+        {%- when "lotus" -%}<img class="tm-art" src="{{ 'assets/lotus.webp' | asset_url }}" width="700" height="543" alt="" loading="lazy">
+        {%- else -%}<img class="tm-art" src="{{ 'assets/bell.webp' | asset_url }}" width="328" height="615" alt="" loading="lazy">
+        {%- endcase -%}
+        <h3>{{ fn.name }}</h3>
+        <p class="tm-day">{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}</p>
+        <p>{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% else %} onwards{% endif %}</p>
+        <address><p class="tm-note"><b>{{ fn.venueName }}</b>{% if fn.address %}<br>{{ fn.address }}{% endif %}</p></address>
+        {%- if fn.notes %}<p class="tm-note">{{ fn.notes }}</p>{% endif -%}
+        {%- if fn.dressCode %}<p class="tm-note tm-dress"><b>Dress code</b><br>{{ fn.dressCode }}</p>{% endif -%}
+        <div class="tm-links"><a href="{{ fn | maps_directions }}" target="_blank" rel="noopener" aria-label="Directions to {{ fn.name }}"><svg class="tm-ico" aria-hidden="true"><use href="#tm-i-pin"/></svg>Directions</a><a href="{{ fn | ics_url }}" download aria-label="Add {{ fn.name }} to your calendar"><svg class="tm-ico" aria-hidden="true"><use href="#tm-i-cal"/></svg>Add to calendar</a></div></article>
+      {%- comment -%} The couple's switch (the kit's own "liveMap"): a live Google map under each card. {%- endcomment -%}
+      {%- if content.settings.liveMap -%}{%- assign embed = fn | maps_embed -%}{%- if embed != "" -%}<div class="tm-map"><iframe title="Map: {{ fn.venueName }}" loading="lazy" src="{{ embed }}" referrerpolicy="no-referrer-when-downgrade"></iframe></div>{%- endif -%}{%- endif -%}
+    {%- endfor -%}
+  </div>
+</section><!--/tm-->

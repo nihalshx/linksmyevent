@@ -1,0 +1,99 @@
+<!doctype html>
+<html {{ page.html_attrs | raw }} style="--tm-emblem:url({{ 'assets/emblem.webp' | asset_url }});--tm-sky:url({{ 'assets/sky.webp' | asset_url }});--tm-hall:url({{ 'assets/hall.webp' | asset_url }});--tm-tower:url({{ 'assets/tower.webp' | asset_url }})">
+  <head>
+    {{ page.head | raw }}
+    {%- unless runtime.preview %}
+    <link rel="preload" as="image" href="{{ 'assets/opening.webp' | asset_url }}" fetchpriority="high">
+    {%- endunless %}
+    {%- comment -%} Without JavaScript nobody measures the tower or cuts the gold plates: the cover is one still picture, the words on the carpet stand at the head of the green room, and each card is a plain gold panel. {%- endcomment -%}
+    <noscript><style>.tm-opening{display:none!important}.tm-page{visibility:visible!important}.tm-tower{top:73vh;width:150cqw;margin-left:-75cqw}.tm-stage .tm-welcome{display:none}.tm-card{border-radius:80px 80px 40px 40px;background:linear-gradient(135deg,#FFF0B4,#F6D676 45%,#E2AC3C)}.tm-lit .tm-on{-webkit-mask:none;mask:none}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening (the owner's kit): the temple doors wait for a tap, then the film plays. data-cut says which seconds play. {%- endcomment -%}
+    <div class="tm-opening" id="tm-opening" data-part="envelope">
+      <video src="{{ 'assets/opening.mp4' | asset_url }}" muted playsinline preload="auto" data-cut="0 7.75" disablepictureinpicture aria-hidden="true"></video>
+      <img class="tm-still" src="{{ 'assets/opening.webp' | asset_url }}" alt="" width="1080" height="1924" fetchpriority="high">
+      <p class="tm-tip">Tap to open the doors</p>
+      <button type="button" aria-label="Open the invitation"></button>
+    </div>
+    {%- endunless -%}
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <linearGradient id="tm-gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0B4"/><stop offset=".45" stop-color="#F6D676"/><stop offset="1" stop-color="#E2AC3C"/></linearGradient>
+      <clipPath id="tm-arch" clipPathUnits="objectBoundingBox"><path transform="scale(.005 .0034247)" d="M100 5C112 24 133 22 148 32C178 50 193 82 193 122V250C193 275 179 287 156 287H44C21 287 7 275 7 250V122C7 82 22 50 52 32C67 22 88 24 100 5Z"/></clipPath>
+      <symbol id="tm-i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.500C5 14.800 12 21 12 21zM12 7.200a2.300 2.300 0 100 4.600 2.300 2.300 0 000-4.600z"/></symbol>
+      <symbol id="tm-i-cal" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></symbol>
+    </defs></svg>
+
+    {%- comment -%}
+      The walk is the kit's: the tower, then three painted rooms and the night, with a car, the elephant and a second
+      car standing on the seams. Each section file says which piece it is (an HTML comment before and after it), and
+      the pieces are put in their rooms here. Inside a room they keep the couple's order. What Linksmyevent adds by
+      itself: "Leave a wish" goes where the kit left room for it, and anything else after the page.
+    {%- endcomment -%}
+    {%- assign gate = "" -%}{%- assign green = "" -%}{%- assign lilac = "" -%}{%- assign lime = "" -%}
+    {%- assign left = "" -%}{%- assign wishes = "" -%}{%- assign closing = "" -%}{%- assign lit = "" -%}{%- assign rest = "" -%}
+    {%- assign pieces = page.sections | split: "<!--tm:" -%}
+    {%- for piece in pieces -%}
+      {%- if forloop.first -%}
+        {%- assign after = piece -%}
+      {%- else -%}
+        {%- assign halves = piece | split: "<!--/tm-->" -%}
+        {%- assign kind = halves[0] | split: "-->" | first -%}
+        {%- assign mark = kind | append: "-->" -%}
+        {%- assign html = halves[0] | remove_first: mark -%}
+        {%- assign after = halves[1] | default: "" -%}
+        {%- case kind -%}
+        {%- when "gate" -%}{%- assign gate = html -%}
+        {%- when "hello" -%}{%- assign green = html | append: green -%}
+        {%- when "days" -%}{%- assign green = green | append: html -%}
+        {%- when "lilac" -%}{%- assign lilac = lilac | append: html -%}
+        {%- when "lime" -%}{%- assign lime = lime | append: html -%}
+        {%- when "left" -%}{%- assign left = html -%}
+        {%- when "closing" -%}{%- assign closing = html -%}
+        {%- when "lit" -%}{%- assign lit = html -%}
+        {%- endcase -%}
+      {%- endif -%}
+      {%- if after contains "lme-wishes" -%}{%- assign wishes = wishes | append: after -%}{%- else -%}{%- assign rest = rest | append: after -%}{%- endif -%}
+    {%- endfor -%}
+    {%- comment -%} A room with nothing in it is left out, and the cars and the elephant close the gap (the kit's rule). {%- endcomment -%}
+    {%- comment -%} The film of the elephant (assets/elephant.mp4) is drawn over its painting by script.js. {%- endcomment -%}
+    {%- assign many = 0 -%}
+    {%- if green != "" -%}{%- assign many = many | plus: 1 -%}{%- endif -%}
+    {%- if lilac != "" -%}{%- assign many = many | plus: 1 -%}{%- endif -%}
+    {%- if lime != "" -%}{%- assign many = many | plus: 1 -%}{%- endif -%}
+    {%- if many > 2 -%}{%- assign rides = "teal,tusker,pink" | split: "," -%}{%- else -%}{%- assign rides = "tusker,pink" | split: "," -%}{%- endif -%}
+    {%- assign rooms = "green,lilac,lime" | split: "," -%}
+    {%- assign n = 0 -%}{%- assign from = 0 -%}
+    <main class="tm-page" id="tm-page">
+      {{- gate | raw }}
+      {%- for room in rooms -%}
+        {%- case room -%}
+        {%- when "green" -%}{%- assign html = green -%}
+        {%- when "lilac" -%}{%- assign html = lilac -%}
+        {%- else -%}{%- assign html = lime -%}
+        {%- endcase -%}
+        {%- if html != "" -%}
+          {%- assign ride = rides[n] -%}
+          {%- if ride == "tusker" -%}{%- assign to = 70 -%}{%- else -%}{%- assign to = 49 -%}{%- endif %}
+      <div class="tm-room tm-{{ room }} {% if n == 0 %}tm-first{% else %}tm-from{% endif %} tm-to" style="--from:{{ from }}cqw;--to:{{ to }}cqw">{{ html | raw }}</div>
+      <div class="tm-seam"><div class="tm-ride">
+        {%- case ride -%}
+        {%- when "teal" -%}<div class="tm-car" data-lamps="17.6,51.5 87.4,51.5"><div class="tm-shade"></div><img src="{{ 'assets/car-1.webp' | asset_url }}" width="1434" height="1065" alt="" loading="lazy"></div>
+        {%- when "tusker" -%}<div class="tm-tusker"><img src="{{ 'assets/elephant.webp' | asset_url }}" width="720" height="960" alt="A temple elephant in gold, under a silk parasol" loading="lazy"><canvas id="tm-ele" width="720" height="960" data-film="{{ 'assets/elephant.mp4' | asset_url }}" aria-hidden="true"></canvas></div>
+        {%- when "pink" -%}<div class="tm-car" data-lamps="18.7,50 81.500,50"><div class="tm-shade"></div><img src="{{ 'assets/car-2.webp' | asset_url }}" width="1549" height="998" alt="" loading="lazy"></div>
+        {%- endcase -%}
+      </div></div>
+          {%- assign from = to -%}{%- assign n = n | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor %}
+      <div class="tm-night" id="tm-night">
+        <div class="tm-air2"><canvas class="tm-air" id="tm-late" aria-hidden="true"></canvas></div>
+        <div class="tm-in">{{ left | raw }}{% if wishes != "" %}<div class="tm-slot">{{ wishes | raw }}</div>{% endif %}{{ closing | raw }}</div>
+        {{ lit | raw }}
+      </div>
+    </main>
+    {{ rest | raw }}
+    {{ page.scripts | raw }}
+  </body>
+</html>

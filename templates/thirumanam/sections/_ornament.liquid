@@ -1,0 +1,33 @@
+{%- comment -%}
+  The ornament on a card, chosen by the function's name exactly as the kit's KIND list does (English, Hindi,
+  Malayalam or Tamil): nadaswaram for sangeet and parties, jasmine for mehendi, lotus for receptions, kalasam for
+  nichayam, nalangu and haldi, the lamp for the wedding. Any other name takes the next one that is free.
+  "at" is the function's place in the list (from 0).
+{%- endcomment -%}
+{%- assign hits = "" -%}
+{%- for f in content.functions -%}
+  {%- assign en = f.name | downcase -%}
+  {%- assign ek = "-" -%}
+  {%- if en contains "sanget" or en contains "sangit" or en contains "sangeet" or en contains "sangiet" or en contains "sangeit" or en contains "sangiit" or en contains "music" or en contains "dance" or en contains "cocktail" or en contains "party" or en contains "garba" or en contains "संगीत" or en contains "സംഗീത" or en contains "சங்கீத" -%}{%- assign ek = "nadaswaram" -%}
+  {%- elsif en contains "mehendi" or en contains "mehndi" or en contains "mehend" or en contains "mehnd" or en contains "mehed" or en contains "mehd" or en contains "meehend" or en contains "meehnd" or en contains "meehed" or en contains "meehd" or en contains "henna" or en contains "मेह" or en contains "മെഹ" or en contains "மெஹ" -%}{%- assign ek = "jasmine" -%}
+  {%- elsif en contains "recept" or en contains "dinner" or en contains "lunch" or en contains "feast" or en contains "रिसेप्शन" or en contains "റിസപ്ഷൻ" or en contains "வரவேற்பு" -%}{%- assign ek = "lotus" -%}
+  {%- elsif en contains "nich" or en contains "engag" or en contains "ring" or en contains "roka" or en contains "betroth" or en contains "nalangu" or en contains "nalagu" or en contains "haldi" or en contains "puja" or en contains "pooja" or en contains "सगाई" or en contains "हल्दी" or en contains "നിശ്ചയ" or en contains "ഹൽദി" or en contains "நிச்சய" or en contains "நலங்கு" -%}{%- assign ek = "kalasam" -%}
+  {%- elsif en contains "wedding" or en contains "marriage" or en contains "muhurt" or en contains "muhrt" or en contains "kalyan" or en contains "vivah" or en contains "phera" or en contains "thali" or en contains "विवाह" or en contains "शादी" or en contains "വിവാഹ" or en contains "കല്യാണ" or en contains "முகூர்த்த" or en contains "திருமண" -%}{%- assign ek = "lamp" -%}
+  {%- endif -%}
+  {%- assign hits = hits | append: ek | append: "," -%}
+{%- endfor -%}
+{%- assign all = "bell,lotus,kalasam,jasmine,nadaswaram,lamp" | split: "," -%}
+{%- assign free = "" -%}
+{%- for a in all -%}{%- unless hits contains a -%}{%- assign free = free | append: a | append: "," -%}{%- endunless -%}{%- endfor -%}
+{%- assign free = free | split: "," -%}
+{%- assign hit = hits | split: "," -%}
+{%- assign en = 0 -%}
+{%- assign kind = "bell" -%}
+{%- for h in hit -%}
+  {%- if h != "-" -%}{%- assign ek = h -%}
+  {%- elsif en < free.size -%}{%- assign ek = free[en] -%}{%- assign en = en | plus: 1 -%}
+  {%- else -%}{%- assign en = en | plus: 1 -%}{%- assign m = en | modulo: 6 -%}{%- assign ek = all[m] -%}{%- assign en = en | plus: 1 -%}
+  {%- endif -%}
+  {%- if forloop.index0 == at -%}{%- assign kind = ek -%}{%- endif -%}
+{%- endfor -%}
+{{- kind -}}

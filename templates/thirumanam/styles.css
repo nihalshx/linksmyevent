@@ -1,0 +1,1093 @@
+/* Thirumanam: a South Indian wedding that begins at a temple door, climbs down a painted gopuram and walks in
+   through its doorway (the owner's second kit, 25 Dec 2026). The look, sizes and colours are the kit's, unchanged;
+   sizes are in cqw (hundredths of the 460 px column). Every movement is in script.js. */
+:root {
+  --gold: #f3d489;
+  --ivory: #fff6e0;
+  --green: #00784f;
+  --lilac: #c79bdb;
+  --lime: #cdd63c;
+  --night: #0a1f4e;
+  --plum: #3e0f4a;
+  --leaf: #2c3a06;
+  --wine: #7a1236;
+  --tm-show: var(--font-display, 'Cinzel', 'Arima', 'Tiro Devanagari Hindi', serif);
+  --tm-text: var(--font-body, 'Arima', 'Mukta', 'Trebuchet MS', sans-serif);
+}
+/* The kit's "easy for elders" letters are 12.5% larger (script.js reads the couple's choice), and its "bigger
+   text" makes the words 25% larger while the paintings keep their size. */
+html[data-tm-fonts='elders'] {
+  font-size: 112.5%;
+}
+html[data-easy='true'] {
+  font-size: 125%;
+}
+html[data-tm-fonts='elders'][data-easy='true'] {
+  font-size: 137.5%;
+}
+html[data-easy='true'][data-template] body {
+  zoom: 1;
+}
+.tm-indic {
+  letter-spacing: 0 !important;
+  line-height: 1.35 !important;
+  text-transform: none !important;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+html:has(.tm-page) {
+  overscroll-behavior: none;
+  scrollbar-width: none;
+}
+html:has(.tm-page)::-webkit-scrollbar {
+  display: none;
+}
+body {
+  margin: 0;
+  background: #071638;
+  color: var(--ivory);
+  font: 500 1rem/1.55 var(--tm-text);
+  -webkit-tap-highlight-color: transparent;
+}
+html.tm-locked body {
+  overflow: hidden;
+  height: 100svh;
+}
+/* The save-the-date and thank-you pages wear this file too: their photos keep their shape. */
+:where(img) {
+  height: auto;
+}
+.tm-page img,
+.tm-opening img {
+  display: block;
+  max-width: none;
+  height: auto;
+}
+:where(.tm-page, .tm-opening) :is(h1, h2, h3, p) {
+  margin: 0;
+}
+:where(.tm-page) :is(h1, h2) {
+  font-family: var(--tm-show);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-wrap: balance;
+}
+:where(.tm-page) a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.tm-page {
+  position: relative;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  overflow: clip;
+  container-type: inline-size;
+  background: var(--green);
+}
+.tm-ico {
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.tm-emblem {
+  display: block;
+  aspect-ratio: 900/944;
+  background: currentColor;
+  -webkit-mask: var(--tm-emblem) center/contain no-repeat;
+  mask: var(--tm-emblem) center/contain no-repeat;
+}
+.tm-w {
+  will-change: transform, opacity;
+}
+
+/* ============ 1  the sky, the tower, the way in ============ */
+.tm-gate {
+  position: relative;
+}
+.tm-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #d59a8c;
+}
+.tm-stage > * {
+  position: absolute;
+}
+.tm-sky {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 122%;
+  background: var(--tm-sky) 50% 0 / cover;
+  will-change: transform;
+}
+.tm-hall {
+  left: -2%;
+  top: -2%;
+  width: 104%;
+  height: 104%;
+  will-change: transform;
+  transform-origin: 0 0;
+  background: #c93a5e var(--tm-hall) 50% 50% / cover;
+  visibility: hidden;
+}
+.tm-tower {
+  left: 50%;
+  top: 0;
+  will-change: transform, opacity;
+  transform-origin: 0 0;
+}
+.tm-ground {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 60%;
+  transform-origin: 0 0;
+  visibility: hidden;
+  background: linear-gradient(#8e3e5c, #c76a78 9%, #b4586b);
+}
+.tm-ground i {
+  position: absolute;
+  inset: 0;
+  background: #00784f;
+  clip-path: polygon(41.8% 0, 58.2% 0, 84% 100%, 16% 100%);
+}
+canvas.tm-air {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tm-names {
+  left: 7cqw;
+  right: 7cqw;
+  top: max(74px, 13vh);
+  top: max(74px, 13svh);
+  text-align: center;
+  will-change: transform;
+  text-shadow:
+    0 2px 18px rgba(4, 16, 70, 0.75),
+    0 0 4px rgba(4, 16, 70, 0.5);
+}
+.tm-names .tm-host {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  color: #fff0c4;
+  max-width: 19em;
+  margin-inline: auto;
+  text-wrap: balance;
+}
+.tm-names h1 {
+  font-size: 15.2cqw;
+  line-height: 1.04;
+  letter-spacing: 0.02em;
+  color: var(--ivory);
+  margin: 2.2svh 0;
+}
+.tm-names h1 span {
+  display: block;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.tm-names h1 i {
+  display: block;
+  font: 500 max(1rem, 4.1cqw) / 1 var(--tm-show);
+  letter-spacing: 0.42em;
+  margin: 1.7svh 0 1.7svh 0.42em;
+  color: var(--gold);
+}
+.tm-names .tm-when {
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+.tm-stage .tm-welcome {
+  left: 0;
+  right: 0;
+  bottom: 11vh;
+  bottom: 11svh;
+  text-align: center;
+  color: var(--gold);
+  opacity: 0;
+  text-shadow: 0 1px 10px rgba(0, 50, 30, 0.7);
+}
+.tm-welcome b {
+  display: block;
+  font: 600 7.6cqw/1.3 var(--tm-text);
+  padding: 0 12cqw;
+  text-wrap: balance;
+}
+.tm-flame {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(rgba(255, 226, 140, 0.9), rgba(255, 166, 60, 0.32) 42%, transparent 70%);
+  mix-blend-mode: screen;
+  translate: -50% -50%;
+}
+@media (max-height: 480px) {
+  .tm-names {
+    top: 7svh;
+  }
+  .tm-stage .tm-welcome {
+    bottom: 4svh;
+  }
+}
+
+/* ============ the rooms ============ */
+.tm-room {
+  position: relative;
+  padding: 18cqw 7cqw;
+  text-align: center;
+  isolation: isolate;
+}
+.tm-room::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--p, 0.1);
+  background: var(--shade);
+  -webkit-mask:
+    var(--tm-emblem) 0 0/50cqw 52cqw,
+    var(--tm-emblem) 25cqw 26cqw/50cqw 52cqw;
+  mask:
+    var(--tm-emblem) 0 0/50cqw 52cqw,
+    var(--tm-emblem) 25cqw 26cqw/50cqw 52cqw;
+}
+.tm-green {
+  background: var(--green);
+  --shade: #003d27;
+  --p: 0.17;
+}
+.tm-lilac {
+  background: var(--lilac);
+  color: var(--plum);
+  --shade: #7a3f97;
+  --p: 0.16;
+}
+.tm-lime {
+  background: var(--lime);
+  color: var(--leaf);
+  --shade: #7b8500;
+  --p: 0.2;
+}
+.tm-room h2 {
+  font-size: 10.4cqw;
+  line-height: 1.12;
+}
+.tm-room p {
+  font-size: 1.0625rem;
+  max-width: 21em;
+  margin-inline: auto;
+  text-wrap: pretty;
+}
+.tm-room h2 + p {
+  margin-top: 4cqw;
+}
+
+.tm-room .tm-carpet {
+  margin-bottom: 12cqw;
+  color: var(--gold);
+  font: 600 7.6cqw/1.3 var(--tm-text);
+}
+.tm-hello .tm-emblem {
+  width: 42cqw;
+  margin: 0 auto;
+  color: var(--gold);
+}
+.tm-arch {
+  position: relative;
+  width: 72cqw;
+  aspect-ratio: 200/280;
+  margin: 12cqw auto 0;
+  filter: drop-shadow(0 12px 18px rgba(0, 30, 18, 0.45));
+}
+.tm-arch svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tm-arch .tm-pic {
+  position: absolute;
+  inset: 4.5% 5% 3.6%;
+  clip-path: url(#tm-arch);
+}
+.tm-arch .tm-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+.tm-arch .tm-sprig {
+  position: absolute;
+  width: 27cqw;
+  bottom: -5cqw;
+  left: -11cqw;
+  scale: -1 1;
+}
+.tm-arch .tm-sprig.tm-b {
+  left: auto;
+  right: -11cqw;
+  scale: 1 1;
+}
+
+/* the hanging cards: a gold plate is drawn behind each one to fit its words (script.js) */
+.tm-days h2 {
+  color: var(--gold);
+}
+.tm-bell {
+  position: absolute;
+  top: -19cqw;
+  width: 16cqw;
+  transform-origin: 50% 0;
+}
+.tm-cards {
+  display: grid;
+  gap: 15cqw;
+  margin-top: 19cqw;
+}
+.tm-card {
+  position: relative;
+  transform-origin: 50% -12cqw;
+  color: #5a3206;
+  padding: 15cqw 9cqw 7cqw;
+}
+.tm-card::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 2cqw);
+  width: 1px;
+  height: 15cqw;
+  background: linear-gradient(transparent, var(--gold) 40%);
+}
+.tm-card svg.tm-plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  overflow: visible;
+  filter: drop-shadow(0 8px 14px rgba(0, 30, 18, 0.45));
+}
+.tm-card .tm-art {
+  height: 26cqw;
+  width: auto;
+  margin: 0 auto 2cqw;
+}
+.tm-card .tm-sprig {
+  position: absolute;
+  width: 23cqw;
+  top: 3cqw;
+  right: -5cqw;
+}
+.tm-card:nth-child(odd) .tm-sprig {
+  right: auto;
+  left: -5cqw;
+  scale: -1 1;
+}
+.tm-card h3 {
+  font: 600 7.4cqw/1.15 var(--tm-show);
+  letter-spacing: 0;
+  color: var(--wine);
+  margin-bottom: 1.6cqw;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.tm-card p {
+  font-size: 1.0625rem;
+  line-height: 1.42;
+}
+.tm-card address {
+  font-style: normal;
+}
+.tm-card .tm-day {
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+.tm-card .tm-note {
+  margin-top: 2.6cqw;
+}
+.tm-card .tm-dress b {
+  color: var(--wine);
+}
+.tm-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 6cqw;
+  margin-top: 1.6cqw;
+}
+.tm-links a,
+.tm-more a {
+  min-height: 48px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 700 1.0625rem var(--tm-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+.tm-card .tm-links {
+  color: var(--wine);
+}
+.tm-map iframe {
+  display: block;
+  width: 100%;
+  height: 230px;
+  border: 0;
+  border-radius: 16px;
+  margin-top: -6cqw;
+}
+
+/* the ring */
+.tm-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  margin: 8cqw auto 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: 600 1rem/1.15 var(--tm-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+.tm-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+}
+.tm-ring .tm-o,
+.tm-ring .tm-p {
+  transform-origin: 50% 50%;
+}
+.tm-ring span {
+  position: relative;
+  max-width: 66px;
+}
+
+/* things that arrive over a change of colour */
+.tm-seam {
+  position: relative;
+  z-index: 3;
+  height: 0;
+}
+.tm-ride {
+  position: absolute;
+  left: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.tm-ride .tm-car {
+  position: relative;
+  width: 86cqw;
+  transform-origin: 50% 84%;
+  will-change: transform;
+}
+.tm-ride .tm-car img {
+  width: 100%;
+}
+.tm-ride .tm-shade {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: -3%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(20, 10, 40, 0.5), transparent);
+}
+.tm-beam {
+  position: absolute;
+  width: 44%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: radial-gradient(rgba(255, 250, 214, 0.98), rgba(255, 236, 160, 0.42) 22%, transparent 64%);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+.tm-tusker {
+  width: 96cqw;
+  aspect-ratio: 3/4;
+  position: relative;
+}
+.tm-tusker > * {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* a room makes space for whatever stands on its edge */
+.tm-room > section {
+  position: relative;
+}
+.tm-room > section + section {
+  margin-top: 26cqw;
+}
+.tm-room.tm-from {
+  padding-top: var(--from);
+}
+.tm-room.tm-to {
+  padding-bottom: var(--to);
+}
+.tm-room.tm-first {
+  padding-top: 12cqw;
+}
+.tm-room .tm-story {
+  white-space: pre-line;
+}
+.tm-photo {
+  position: relative;
+  width: 78cqw;
+  margin: 10cqw auto 0;
+  aspect-ratio: 1432/2302;
+}
+.tm-photo .tm-win {
+  position: absolute;
+  left: 17%;
+  right: 17%;
+  top: 23%;
+  bottom: 10%;
+  overflow: hidden;
+  isolation: isolate;
+  z-index: 0;
+  background: #5b2b3a;
+}
+/* A 3:4 photo sits exactly as in the kit; a narrower one is widened until it fills the window. */
+.tm-photo .tm-win img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: auto;
+  min-width: 104%;
+  height: 104%;
+  object-fit: cover;
+  translate: -50% -50%;
+}
+.tm-photo > img {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  filter: drop-shadow(0 12px 18px rgba(62, 15, 74, 0.4));
+}
+.tm-album {
+  display: flex;
+  gap: 5cqw;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin: 9cqw -7cqw 0;
+  padding: 2cqw 14cqw 6cqw;
+}
+.tm-album::-webkit-scrollbar {
+  display: none;
+}
+.tm-album figure {
+  margin: 0;
+  flex: none;
+  width: 72cqw;
+  aspect-ratio: 3/4;
+  scroll-snap-align: center;
+  border-radius: 50% 50% 14px 14px/38% 38% 14px 14px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1.6cqw var(--ivory),
+    0 14px 26px rgba(80, 20, 40, 0.38);
+}
+.tm-album img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tm-album figure:only-child {
+  margin: 0 auto;
+}
+.tm-form {
+  display: grid;
+  gap: 26px;
+  margin-top: 9cqw;
+  text-align: left;
+}
+.tm-form[hidden],
+.tm-form [hidden] {
+  display: none;
+}
+.tm-form > * {
+  min-width: 0;
+}
+.tm-form fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.tm-form legend,
+.tm-t {
+  display: block;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  padding: 0;
+  margin-bottom: 8px;
+}
+span.tm-t {
+  font-size: 1rem;
+}
+.tm-form input[type='text'],
+.tm-form input[type='tel'],
+.tm-form textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--leaf);
+  border-radius: 12px;
+  background: #f6f8d2;
+  color: var(--leaf);
+  font: 500 1.0625rem/1.4 var(--tm-text);
+}
+.tm-form textarea {
+  display: block;
+  min-height: 104px;
+  resize: vertical;
+}
+.tm-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tm-pick label {
+  position: relative;
+  flex: 1 1 auto;
+}
+.tm-pick input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.tm-pick span {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--leaf);
+  border-radius: 12px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+}
+.tm-pick input:checked + span {
+  background: var(--leaf);
+  color: #fff6e0;
+}
+.tm-pick input:focus-visible + span,
+.tm-form input:focus-visible,
+.tm-form textarea:focus-visible {
+  outline: 3px solid var(--wine);
+  outline-offset: 2px;
+}
+.tm-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tm-step button {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1.5px solid var(--leaf);
+  background: none;
+  color: inherit;
+  font: 700 1.6rem/1 var(--tm-text);
+  cursor: pointer;
+}
+/* the number between − and + reads as the kit's plain figure */
+.tm-step input {
+  width: 2.4em;
+  min-width: 2.4em;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  text-align: center;
+  font: 600 2.1rem/1 var(--tm-show);
+  font-variant-numeric: lining-nums;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.tm-step input::-webkit-outer-spin-button,
+.tm-step input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.tm-send {
+  min-height: 58px;
+  border: 0;
+  border-radius: 29px;
+  background: var(--wine);
+  color: #fff6e0;
+  font: 700 1.1875rem var(--tm-text);
+  cursor: pointer;
+}
+.tm-room .tm-bad {
+  max-width: none;
+  margin: -14px 0 0;
+  font-weight: 700;
+}
+.tm-bad[data-state='error'] {
+  color: #7a0a24;
+}
+.tm-bad:empty,
+.tm-turnstile:empty {
+  display: none;
+}
+.tm-room .tm-consent {
+  max-width: none;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.tm-room .tm-done {
+  margin-top: 8cqw;
+  font: 600 8cqw/1.15 var(--tm-show) !important;
+}
+.tm-done:focus {
+  outline: none;
+}
+.tm-faq {
+  margin-top: 8cqw;
+  text-align: left;
+  border-top: 1px solid rgba(44, 58, 6, 0.6);
+}
+.tm-faq details {
+  border-bottom: 1px solid rgba(44, 58, 6, 0.6);
+}
+.tm-faq summary {
+  min-height: 56px;
+  padding: 12px 36px 12px 0;
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.tm-faq summary::-webkit-details-marker {
+  display: none;
+}
+.tm-faq summary::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.3s;
+}
+.tm-faq details[open] summary::after {
+  transform: translateY(-30%) rotate(225deg);
+}
+.tm-room .tm-faq p {
+  padding: 0 0 16px;
+  margin: 0;
+  max-width: none;
+  white-space: pre-line;
+}
+.tm-more {
+  display: grid;
+  justify-items: center;
+  margin-top: 5cqw;
+}
+
+/* ============ the night ============ */
+.tm-night {
+  position: relative;
+  background: linear-gradient(var(--night), #0b2359 40%, #1a2c6b 75%, #43356f);
+  text-align: center;
+  padding-top: 50cqw;
+}
+.tm-air2 {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  margin-bottom: -100vh;
+  margin-bottom: -100svh;
+  z-index: 4;
+  pointer-events: none;
+}
+.tm-air2 canvas {
+  position: absolute;
+}
+.tm-in {
+  position: relative;
+  z-index: 5;
+  padding: 0 7cqw;
+}
+.tm-left + .tm-slot,
+.tm-closing {
+  margin-top: 11cqw;
+}
+.tm-left h2 {
+  font-size: 9.6cqw;
+  line-height: 1.15;
+  color: var(--gold);
+}
+.tm-count {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2cqw;
+  margin: 7cqw 0 0;
+}
+.tm-count b {
+  display: block;
+  font: 500 11.4cqw/1.1 var(--tm-show);
+  color: var(--ivory);
+  font-variant-numeric: tabular-nums;
+}
+.tm-count span {
+  font-size: 1rem;
+  color: var(--gold);
+}
+/* without JavaScript nothing counts the hours, so only the days are shown */
+html:not(.tm-js) .tm-count {
+  grid-template-columns: 1fr;
+}
+html:not(.tm-js) .tm-count div + div {
+  display: none;
+}
+.tm-closing .tm-bye {
+  font: 500 11cqw/1.1 var(--tm-show);
+  color: var(--gold);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.tm-bye i {
+  font-style: normal;
+  font-size: 0.62em;
+}
+/* "Leave a wish" is Linksmyevent's own block, in the place the kit left for it: only the night behind it and its
+   heading's letters are the design's. */
+.tm-slot {
+  margin-inline: -7cqw;
+  text-align: left;
+}
+.tm-slot .lme-wishes {
+  --bg: var(--night);
+}
+.tm-lit {
+  position: relative;
+  z-index: 1;
+  margin-top: 12cqw;
+  height: 273cqw;
+  overflow: hidden;
+}
+.tm-lit > * {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 0;
+}
+.tm-lit img {
+  width: 154cqw;
+}
+.tm-lit .tm-dark {
+  filter: brightness(0.27) saturate(0.75) hue-rotate(-12deg);
+}
+.tm-lit .tm-dusk {
+  width: 154cqw;
+  height: 273cqw;
+  -webkit-mask: var(--tm-tower) 50% 100%/100% auto no-repeat;
+  mask: var(--tm-tower) 50% 100%/100% auto no-repeat;
+  z-index: 1;
+  mix-blend-mode: multiply;
+  background:
+    linear-gradient(90deg, rgba(38, 24, 104, 0.92), rgba(38, 24, 104, 0) 40% 60%, rgba(38, 24, 104, 0.92)),
+    repeating-linear-gradient(0deg, #ffe2a8 0, #ffc98c 9cqw, #9a78b4 21.5cqw, #ffe2a8 23cqw);
+}
+.tm-lit .tm-on {
+  filter: brightness(1.22) saturate(1.1);
+  -webkit-mask: linear-gradient(0deg, #000, #000 46%, transparent 54%) 0 var(--m, 100%) / 100% 220% no-repeat;
+  mask: linear-gradient(0deg, #000, #000 46%, transparent 54%) 0 var(--m, 100%) / 100% 220% no-repeat;
+}
+.tm-lit .tm-aura {
+  width: 180cqw;
+  height: 100%;
+  background: radial-gradient(50% 50% at 50% 60%, rgba(255, 190, 110, 0.55), transparent);
+  opacity: 0;
+}
+.tm-lit .tm-in-hall {
+  width: 19cqw;
+  height: 37cqw;
+  bottom: 7.6cqw;
+  background: var(--tm-hall) 50% 55% / cover;
+  filter: brightness(1.1);
+}
+.tm-lit .tm-window {
+  z-index: 2;
+  translate: -50% 50%;
+  border-radius: 2px;
+  background: radial-gradient(rgba(255, 236, 160, 0.98), rgba(255, 176, 66, 0.85));
+  box-shadow: 0 0 14px 5px rgba(255, 186, 80, 0.75);
+  opacity: 0;
+}
+.tm-lit .tm-lampx {
+  position: absolute;
+  bottom: 0;
+  z-index: 3;
+  width: 21cqw;
+}
+/* the dark strip at the very bottom, for what Linksmyevent adds by itself; the room its floating button needs is
+   made inside the strip, so the page still ends on the tower */
+body:has(.tm-page) {
+  padding-bottom: 0 !important;
+}
+body:has(.lme-song:not([hidden])) .tm-made {
+  padding-bottom: 84px;
+}
+.tm-made {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: 76px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 6px;
+  padding: 10px 7cqw 14px;
+  background: linear-gradient(transparent, rgba(6, 16, 50, 0.88) 45%);
+}
+.tm-made a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-underline-offset: 4px;
+}
+
+/* ============ THE OPENING: the temple doors ============ */
+.tm-opening {
+  position: fixed;
+  z-index: 9500;
+  top: 0;
+  left: 50%;
+  width: min(100%, 460px);
+  height: 100vh;
+  height: 100svh;
+  transform: translateX(-50%);
+  overflow: hidden;
+  background: #2a1408;
+}
+.tm-opening.is-gone {
+  display: none;
+}
+/* The page behind the doors is covered anyway: it is first painted when the guest taps (under the film, so the
+   tower is ready when the film hands over to it). */
+.tm-opening:not(.is-gone):not(.is-playing) ~ .tm-page {
+  visibility: hidden;
+}
+.tm-opening video,
+.tm-opening .tm-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.tm-opening .tm-still {
+  transition: opacity 0.28s linear;
+}
+.tm-opening .tm-tip {
+  max-width: 86%;
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 5%;
+  margin: 0 auto;
+  width: max-content;
+  padding: 10px 22px;
+  border-radius: 26px;
+  background: rgba(74, 12, 34, 0.82);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  font-size: 1rem;
+  color: var(--ivory);
+}
+.tm-opening button {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  outline-offset: -6px;
+}
+
+/* ---------- reduced motion: no opening, nothing moves ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .tm-opening {
+    display: none;
+  }
+  .tm-page * {
+    transition: none !important;
+  }
+  .tm-ring .tm-p {
+    opacity: 0;
+  }
+}
+[data-reduced-motion='true'] .tm-opening {
+  display: none;
+}
+[data-reduced-motion='true'] .tm-page * {
+  transition: none !important;
+}
+[data-reduced-motion='true'] .tm-ring .tm-p {
+  opacity: 0;
+}

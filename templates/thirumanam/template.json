@@ -1,0 +1,91 @@
+{
+  "id": "thirumanam",
+  "name": "Thirumanam",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "south-indian",
+    "tamil",
+    "temple",
+    "gopuram",
+    "elephant",
+    "lanterns",
+    "gold",
+    "painted",
+    "film",
+    "colourful"
+  ],
+  "palettes": [
+    {
+      "id": "temple",
+      "name": "Temple festival",
+      "vars": {
+        "--bg": "#0A2F8C",
+        "--ink": "#FFF6E0",
+        "--muted": "#FFF6E0",
+        "--accent": "#F3D489",
+        "--on-accent": "#3E0F4A",
+        "--gold": "#F3D489",
+        "--ivory": "#FFF6E0",
+        "--green": "#00784F",
+        "--lilac": "#C79BDB",
+        "--lime": "#CDD63C",
+        "--night": "#0A1F4E",
+        "--plum": "#3E0F4A",
+        "--leaf": "#2C3A06",
+        "--wine": "#7A1236"
+      }
+    }
+  ],
+  "fonts": ["Cinzel", "Arima"],
+  "fontQuery": "family=Arima:wght@400;500;600;700&family=Cinzel:wght@400;500;600&family=Mukta:wght@500;600&family=Tiro+Devanagari+Hindi",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Mukta:wght@500;600&family=Noto+Serif+Malayalam:wght@500;600",
+      "vars": {
+        "--font-display": "'Mukta', 'Noto Serif Malayalam', 'Arima', sans-serif",
+        "--font-body": "'Mukta', 'Noto Serif Malayalam', 'Arima', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Jost:wght@500;600&family=Noto+Serif+Malayalam:wght@500;600",
+      "vars": {
+        "--font-display": "'Jost', 'Mukta', 'Noto Serif Malayalam', 'Arima', sans-serif",
+        "--font-body": "'Jost', 'Mukta', 'Noto Serif Malayalam', 'Arima', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 6
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "options": ["liveMap"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "parts": [
+    { "id": "envelope", "name": "Temple doors" },
+    { "id": "cover", "name": "Cover" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date and city" },
+    { "id": "tagline", "name": "Words on the carpet" },
+    { "id": "celebrations", "name": "Celebrations" },
+    { "id": "story", "name": "Story" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "countdown", "name": "Days to go" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}
