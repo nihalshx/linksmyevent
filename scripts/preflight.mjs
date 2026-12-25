@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { businessFactNotes } from './business-facts.mjs'
+import { mapsKeyNotes } from './maps-key.mjs'
 import { razorpayKeyProblems, razorpayPlanNotes } from './razorpay-keys.mjs'
 
 const target = process.argv[2]
@@ -118,6 +119,16 @@ function envVars(lines) {
   )
   problems.push(...plans.problems.map((p) => `workers/api: ${p}`))
   warnings.push(...plans.warnings.map((w) => `workers/api: ${w}`))
+}
+
+// Live maps on guest pages need the Google Maps key.
+{
+  const notes = mapsKeyNotes(
+    target,
+    envVars(envSection(readFileSync(join(root, 'workers/render/wrangler.toml'), 'utf8'))),
+  )
+  problems.push(...notes.problems.map((p) => `workers/render: ${p}`))
+  warnings.push(...notes.warnings.map((w) => `workers/render: ${w}`))
 }
 
 // Who runs the business: the law asks for it on the website before we take payments.

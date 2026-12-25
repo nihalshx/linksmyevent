@@ -50,7 +50,15 @@ step points to the details. Nothing here starts until the owner says **"go live"
    - Redirect URIs: `https://api.linksmyevent.com/v1/auth/callback/google` and
      `https://api.staging.linksmyevent.com/v1/auth/callback/google`.
    - Save the id and secret as the Secrets `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on both API Workers.
-8. Say **"go live"** to Claude.
+8. **Google Maps key** (free; without it no page shows a live map, and the go-live check stops):
+   - console.cloud.google.com → a project named "Linksmyevent" → APIs & Services → Library → **Maps Embed API**
+     → Enable.
+   - Credentials → Create credentials → API key.
+   - On the key: Application restrictions → **Websites** → `https://linksmyevent.com/*` and
+     `https://*.linksmyevent.com/*`. API restrictions → Restrict key → only **Maps Embed API**.
+   - Send the key to Claude. It isn't a secret (every guest's browser sees it); the website limit protects it. It
+     goes into `MAPS_EMBED_KEY` in `workers/render/wrangler.toml`, staging first.
+9. Say **"go live"** to Claude.
 
 ### On the day, in this order
 
