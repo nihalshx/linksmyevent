@@ -41,6 +41,14 @@ workspace cannot reach Google). Order when a design's version changes: upload it
 pictures (`scripts/design-shots.mjs`) BEFORE pushing the version to main, or the site test stops the deploy. The kit is not in the
 repository (77 MB); films go into a design as web copies (`ffmpeg -crf 21 -preset slow`, same picture size).
 
+**No Google Maps key anywhere (found 26 Dec 2026, owner's item).** `MAPS_EMBED_KEY` is empty in
+`workers/render/wrangler.toml` for dev, staging and production, so the `maps_embed` filter returns nothing and no
+design draws a live map (Rosé Swan, Céleste, Simple, Pearl and Calla included, and the couple's "Show a live Google
+map" switch). The owner makes a Google Maps Embed API key (free), restricted by website to
+`*.linksmyevent.com/*` and `linksmyevent.com/*`; it then goes into the staging and production vars (it is not a
+secret: every guest's browser sees it in the map's address, the restriction is what protects it). Until then the
+frames are verified for layout only. This workspace may now reach Google's map hosts.
+
 **Home page scroll on computers: slow frames (found 26 Dec 2026, open).** The `smooth-computer` page check
 (`apps/site/scripts/check-ui.mjs`, not in CI) now really scrolls the page; before, the site's smooth scrolling made
 its scripted scroll sit at the top. It finds 50 to 80 ms frames while the design strip and the design cards pass,
