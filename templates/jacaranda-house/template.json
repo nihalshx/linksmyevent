@@ -1,0 +1,87 @@
+{
+  "id": "jacaranda-house",
+  "name": "Jacaranda House",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "hills",
+    "train",
+    "tea-estate",
+    "bungalow",
+    "jacaranda",
+    "garden",
+    "south-indian",
+    "vintage",
+    "poster",
+    "film",
+    "fireflies",
+    "sunset"
+  ],
+  "palettes": [
+    {
+      "id": "hill-poster",
+      "name": "Hill poster",
+      "vars": {
+        "--bg": "#F8EDD4",
+        "--ink": "#16314D",
+        "--muted": "#16314D",
+        "--accent": "#9E2F22",
+        "--on-accent": "#FFF8E8",
+        "--green": "#3F7A4C",
+        "--desk": "#0E1730"
+      }
+    }
+  ],
+  "fonts": ["Federo", "Average"],
+  "fontQuery": "family=Average&family=Federo&family=Noto+Serif+Malayalam:wght@400;500;600;700&family=Tiro+Devanagari+Hindi",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Mukta:wght@400;500;600;700",
+      "vars": {
+        "--font-display": "'Mukta', 'Noto Serif Malayalam', sans-serif",
+        "--font-body": "'Mukta', 'Noto Serif Malayalam', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Jost:wght@400;500;600;700&family=Mukta:wght@400;500;600;700",
+      "vars": {
+        "--font-display": "'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif",
+        "--font-body": "'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 8
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap"],
+  "parts": [
+    { "id": "envelope", "name": "Train at the platform" },
+    { "id": "cover", "name": "House" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date" },
+    { "id": "invitation", "name": "Invitation" },
+    { "id": "countdown", "name": "Countdown" },
+    { "id": "celebrations", "name": "Celebrations" },
+    { "id": "story", "name": "Our story" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "good-to-know", "name": "Good to know" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

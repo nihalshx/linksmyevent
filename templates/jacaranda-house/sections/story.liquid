@@ -1,0 +1,10 @@
+<!--jh:paper-->
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+<section class="jh-story" id="story" data-part="story">
+  {%- if content.story.heading %}<h2 class="jh-write">{{ content.story.heading }}</h2>{% endif -%}
+  <p class="jh-storytext jh-w">{{ content.story.text }}</p>
+  {%- if content.story.photo %}{% assign face = content.story.photo -%}
+  <div class="jh-shot jh-w"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 460px) 320px, 70vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></div>
+  {%- endif -%}
+</section>

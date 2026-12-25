@@ -1,0 +1,40 @@
+{% if content.functions.size > 0 %}
+<!--jh:days-->
+{%- capture kinds %}{% render 'sections/_objects', content: content %}{% endcapture -%}
+{%- assign object = kinds | split: "," -%}
+<section class="jh-days" id="functions" data-part="celebrations"><div class="jh-lay" aria-hidden="true"><div class="jh-pin"><div class="jh-scene"><img data-l="day" src="{{ 'assets/day.webp' | asset_url }}" alt=""><img data-l="gold" src="{{ 'assets/gold.webp' | asset_url }}" alt="" loading="lazy"><img data-l="dusk" src="{{ 'assets/dusk.webp' | asset_url }}" alt="" loading="lazy"><img data-l="night" src="{{ 'assets/night.webp' | asset_url }}" alt="" loading="lazy"><div class="jh-air"></div></div></div></div><div class="jh-steps"><div class="jh-first"><h2 class="jh-write">{% if content.occasion == "engagement" %}The engagement{% elsif content.occasion == "anniversary" %}The anniversary{% else %}The celebrations{% endif %}</h2></div>
+  {%- for fn in content.functions -%}
+    {%- comment -%} The light on the house at the hour the function starts, by the clock at the venue (the kit's lightAt): day before 4 pm, golden to 6, dusk to 7:15, then night until 5:30 am. {%- endcomment -%}
+    {%- assign clock = fn.startsAt | time_local -%}
+    {%- assign half = clock | split: " " -%}
+    {%- assign hm = half[0] | split: ":" -%}
+    {%- assign hour = hm[0] | plus: 0 | modulo: 12 -%}
+    {%- if half[1] == "pm" %}{% assign hour = hour | plus: 12 %}{% endif -%}
+    {%- assign minute = hour | times: 60 | plus: hm[1] -%}
+    {%- if minute < 330 or minute >= 1155 -%}{%- assign light = "night" %}{% assign view = 'assets/night.webp' | asset_url -%}
+    {%- elsif minute < 960 -%}{%- assign light = "day" %}{% assign view = 'assets/day.webp' | asset_url -%}
+    {%- elsif minute < 1080 -%}{%- assign light = "gold" %}{% assign view = 'assets/gold.webp' | asset_url -%}
+    {%- else -%}{%- assign light = "dusk" %}{% assign view = 'assets/dusk.webp' | asset_url -%}
+    {%- endif -%}
+    {%- case object[forloop.index0] -%}
+    {%- when "basket" -%}{%- assign art = 'assets/basket.webp' | asset_url -%}
+    {%- when "gramophone" -%}{%- assign art = 'assets/gramophone.webp' | asset_url -%}
+    {%- when "tray" -%}{%- assign art = 'assets/tray.webp' | asset_url -%}
+    {%- when "garlands" -%}{%- assign art = 'assets/garlands.webp' | asset_url -%}
+    {%- when "lantern" -%}{%- assign art = 'assets/lantern.webp' | asset_url -%}
+    {%- else -%}{%- assign art = 'assets/teapot.webp' | asset_url -%}
+    {%- endcase -%}
+    {%- comment -%} "Friday, 19 November": the weekday, the day and the month, as the kit writes them. {%- endcomment -%}
+    {%- assign long = fn.startsAt | date_local | split: ", " -%}
+    {%- assign dm = fn.startsAt | date_local: "day" | split: " " %}
+  <article class="jh-fn" id="{{ fn.id }}" data-light="{{ light }}"><img class="jh-view" src="{{ view }}" alt="" width="1200" height="2138" loading="lazy"><div class="jh-ticket"><img class="jh-prop" src="{{ art }}" alt="" loading="lazy"><h3 class="jh-write">{{ fn.name }}</h3><div class="jh-w"><p class="jh-day">{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}</p><p>{{ clock }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% else %} onwards{% endif %}</p><address><b>{{ fn.venueName }}</b>{% if fn.address %}<br>{{ fn.address }}{% endif %}</address>
+    {%- if fn.notes %}<p class="jh-note">{{ fn.notes }}</p>{% endif -%}
+    {%- if fn.dressCode %}<p class="jh-note"><b>Dress code</b><br>{{ fn.dressCode }}</p>{% endif -%}
+    <div class="jh-acts"><a href="{{ fn | maps_directions }}" target="_blank" rel="noopener" aria-label="Directions to {{ fn.name }}">Directions</a><a href="{{ fn | ics_url }}" download aria-label="Add to calendar: {{ fn.name }}">Add to calendar</a></div>
+    {%- comment -%} The couple's switch (the kit's own "liveMap"): a live Google map under each function. {%- endcomment -%}
+    {%- if content.settings.liveMap -%}{%- assign embed = fn | maps_embed -%}{%- if embed != "" -%}
+    <iframe title="Map: {{ fn.venueName }}" loading="lazy" src="{{ embed }}" referrerpolicy="no-referrer-when-downgrade"></iframe>{%- endif -%}{%- endif -%}
+  </div></div></article>
+  {%- endfor -%}
+  <div class="jh-tail"></div></div></section>
+{% endif %}

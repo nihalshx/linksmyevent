@@ -1,0 +1,6 @@
+<!--jh:count-->
+{%- assign days = content.mainDate | countdown -%}
+{%- comment -%} The kit's station board. It goes 12 hours after the start (script.js), and is not drawn after the day. {%- endcomment -%}
+{%- if days >= 0 -%}
+<section class="jh-left" id="countdown" data-part="countdown"><h2 class="jh-write">Days to go</h2><div class="jh-count jh-w" role="timer" data-jh-clock="{{ content | countdown_target }}"><div><b data-k="days">{{ days }}</b><span>days</span></div><div><b data-k="hours">0</b><span>hours</span></div><div><b data-k="min">0</b><span>min</span></div><div><b data-k="sec">0</b><span>sec</span></div></div></section>
+{%- endif -%}

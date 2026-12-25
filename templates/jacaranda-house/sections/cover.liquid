@@ -1,0 +1,19 @@
+<!--jh:cover-->
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+<section class="jh-cover" id="cover" data-part="cover"><div class="jh-card"><img src="{{ 'assets/day.webp' | asset_url }}" alt="" width="1200" height="2138">
+  <div class="jh-words">
+    {%- if people.hosts %}<p class="jh-hosts jh-w0" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+    <h1 data-part="names"><span class="jh-n jh-w0 jh-big">{{ people.primary }}</span>{% if people.secondary %}<span class="jh-amp jh-w0">&amp;</span><span class="jh-n jh-w0 jh-big">{{ people.secondary }}</span>{% endif %}</h1></div>
+  <div class="jh-lawn"><p class="jh-when jh-w0" data-part="date">{{ content.mainDate | date_local: "day" }}{% if content.city %}<br>{{ content.city }}{% endif %}</p></div>
+</div></section>
+{% if content.cover.photo or content.cover.tagline %}
+<!--jh:hello-->
+<section class="jh-hello" data-part="invitation">
+  {%- if content.cover.tagline %}<p class="jh-tagline jh-write">{{ content.cover.tagline }}</p>{% endif -%}
+  {%- if content.cover.photo %}{% assign face = content.cover.photo -%}
+  <div class="jh-shot jh-w"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 460px) 320px, 70vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></div>
+  {%- endif -%}
+</section>
+{% endif %}

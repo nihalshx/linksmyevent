@@ -1,0 +1,34 @@
+{%- comment -%}
+  Which object stands on each ticket, as a comma list in the functions' order: exactly the kit's KIND list and
+  pickArt rule, plus two more spellings of mehndi ("mehandi", "mehandhi"). A name (English, Hindi, Malayalam or Tamil) picks its object; any other name takes the next one
+  that is free; when all are taken they go round again the way the kit counts.
+{%- endcomment -%}
+{%- assign hits = "" -%}
+{%- for f in content.functions -%}
+  {%- assign n = f.name | downcase -%}
+  {%- assign k = "-" -%}
+  {%- if n contains "breakfast" or n contains "brunch" or n contains "lunch" or n contains "picnic" or n contains "sadhya" or n contains "haldi" or n contains "हल्दी" or n contains "സദ്യ" or n contains "ഹൽദി" -%}{%- assign k = "basket" -%}
+  {%- elsif n contains "danc" or n contains "music" or n contains "sangeet" or n contains "sangit" or n contains "sanget" or n contains "sangiit" or n contains "sangeit" or n contains "sangiet" or n contains "party" or n contains "garba" or n contains "dj" or n contains "संगीत" or n contains "സംഗീത" or n contains "சங்கீத" -%}{%- assign k = "gramophone" -%}
+  {%- elsif n contains "drink" or n contains "cocktail" or n contains "toast" or n contains "welcome" or n contains "aperitif" or n contains "स्वागत" or n contains "സ്വാഗത" -%}{%- assign k = "tray" -%}
+  {%- elsif n contains "ceremony" or n contains "wedding" or n contains "marriage" or n contains "vow" or n contains "church" or n contains "nikah" or n contains "nikkah" or n contains "engag" or n contains "ring" or n contains "phera" or n contains "vivah" or n contains "kalyan" or n contains "muhurt" or n contains "muhrt" or n contains "विवाह" or n contains "शादी" or n contains "सगाई" or n contains "വിവാഹ" or n contains "കല്യാണ" or n contains "നിശ്ചയ" or n contains "திருமண" or n contains "நிச்சய" -%}{%- assign k = "garlands" -%}
+  {%- elsif n contains "recept" or n contains "dinner" or n contains "supper" or n contains "feast" or n contains "night" or n contains "anniv" or n contains "रिसेप्शन" or n contains "भोज" or n contains "റിസപ്ഷൻ" or n contains "வரவேற்பு" -%}{%- assign k = "lantern" -%}
+  {%- elsif n contains "tea" or n contains "mehndi" or n contains "mehendi" or n contains "mehdi" or n contains "mehedi" or n contains "meehndi" or n contains "meehendi" or n contains "meehdi" or n contains "meehedi" or n contains "mehandi" or n contains "mehandhi" or n contains "puja" or n contains "pooja" or n contains "bless" or n contains "मेह" or n contains "മെഹ" or n contains "மெஹ" -%}{%- assign k = "teapot" -%}
+  {%- endif -%}
+  {%- assign hits = hits | append: k | append: "," -%}
+{%- endfor -%}
+{%- assign all = "teapot,garlands,tray,lantern,basket,gramophone" | split: "," -%}
+{%- assign left = "" -%}
+{%- for a in all -%}{%- unless hits contains a -%}{%- assign left = left | append: a | append: "," -%}{%- endunless -%}{%- endfor -%}
+{%- assign free = left | split: "," -%}
+{%- assign n = 0 -%}
+{%- assign out = "" -%}
+{%- assign hit = hits | split: "," -%}
+{%- for h in hit -%}
+  {%- assign k = h -%}
+  {%- if h == "-" -%}
+    {%- if n < free.size -%}{%- assign k = free[n] -%}{%- else -%}{%- assign n = n | plus: 1 -%}{%- assign m = n | modulo: 6 -%}{%- assign k = all[m] -%}{%- endif -%}
+    {%- assign n = n | plus: 1 -%}
+  {%- endif -%}
+  {%- assign out = out | append: k | append: "," -%}
+{%- endfor -%}
+{{- out -}}

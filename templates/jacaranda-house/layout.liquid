@@ -1,0 +1,72 @@
+<!doctype html>
+<html {{ page.html_attrs | raw }}>
+  <head>
+    {{ page.head | raw }}
+    {%- unless runtime.preview %}
+    <link rel="preload" as="image" href="{{ 'assets/opening.webp' | asset_url }}" fetchpriority="high">
+    {%- endunless %}
+    <noscript><style>.jh-opening{display:none!important}.jh-page.jh-page{visibility:visible!important}.jh-count{grid-template-columns:1fr!important}.jh-count div+div{display:none}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening (the owner's kit): the carriage waits at the platform for a tap, then the film plays. data-cut says which seconds play. {%- endcomment -%}
+    <div class="jh-opening" id="jh-opening" data-part="envelope">
+      <video src="{{ 'assets/opening.mp4' | asset_url }}" data-cut="0.6 9.4" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+      <img class="jh-still" src="{{ 'assets/opening.webp' | asset_url }}" alt="" width="720" height="1280" fetchpriority="high">
+      <p class="jh-tip">Tap to let the train leave</p>
+      <button type="button" aria-label="Open the invitation"></button>
+    </div>
+    {%- endunless -%}
+    {%- comment -%}
+      The kit builds the page from the cover, sheets of cream paper, the day at the house and the closing night. Each
+      section file starts with a mark that says where it belongs: <!--jh:cover-->, <!--jh:hello--> (the tagline and
+      the photo), <!--jh:count-->, <!--jh:paper-->, <!--jh:days-->, <!--jh:bye-->. Couples' words are escaped, so
+      they can never make a mark. What stands before the functions shares the first sheet, what stands after them the
+      second, in the couple's order; the little train always runs on the line above the functions (or under the
+      countdown when there are none). "Leave a wish" ends the last sheet, where the kit keeps its place.
+    {%- endcomment -%}
+    {%- assign html = page.sections -%}
+    {%- assign wishes = "" -%}
+    {%- assign cut = html | split: '<section id="lme-wishes"' -%}
+    {%- if cut.size > 1 -%}
+      {%- assign inner = cut[1] | split: "</section>" | first -%}
+      {%- assign wishes = '<section id="lme-wishes"' | append: inner | append: "</section>" -%}
+      {%- assign html = html | remove_first: wishes -%}
+    {%- endif -%}
+    {%- assign pieces = html | split: "<!--jh:" -%}
+    {%- assign days = "" -%}
+    {%- for piece in pieces -%}
+      {%- assign kind = piece | split: "-->" | first -%}
+      {%- if kind == "days" -%}{%- assign days = piece | remove_first: "days-->" -%}{%- endif -%}
+    {%- endfor -%}
+    {%- assign first = "" -%}
+    {%- assign second = "" -%}
+    {%- assign past = false -%}
+    {%- for piece in pieces -%}
+      {%- assign kind = piece | split: "-->" | first -%}
+      {%- assign mark = kind | append: "-->" -%}
+      {%- assign body = piece | remove_first: mark | strip -%}
+      {%- case kind -%}
+      {%- when "cover" -%}{%- assign cover = body -%}
+      {%- when "hello" -%}{%- assign first = body | append: first -%}
+      {%- when "days" -%}{%- assign past = true -%}
+      {%- when "bye" -%}{%- assign bye = body -%}
+      {%- when "end" -%}{%- assign after = body -%}
+      {%- when "count" or "paper" -%}
+        {%- if days == "" and kind == "paper" -%}{%- assign past = true -%}{%- endif -%}
+        {%- if past -%}{%- assign second = second | append: body -%}{%- else -%}{%- assign first = first | append: body -%}{%- endif -%}
+      {%- endcase -%}
+    {%- endfor -%}
+    {%- assign second = second | append: wishes -%}
+    <main class="page jh-page">
+      {{- cover | raw -}}
+      {%- if first != "" %}<div class="jh-paper">{{ first | raw }}</div>{% endif -%}
+      <div class="jh-line" aria-hidden="true"><img class="jh-train" src="{{ 'assets/train.webp' | asset_url }}" alt="" width="1030" height="244" loading="lazy"><img class="jh-hedge" src="{{ 'assets/hedge.webp' | asset_url }}" alt="" width="1178" height="320" loading="lazy"></div>
+      {{- days | raw -}}
+      {%- if second != "" %}<div class="jh-paper">{{ second | raw }}</div>{% endif -%}
+      {{- bye | raw -}}
+    </main>
+    {{ after | raw }}
+    {{ page.scripts | raw }}
+  </body>
+</html>
