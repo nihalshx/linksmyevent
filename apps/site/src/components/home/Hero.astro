@@ -11,7 +11,8 @@ import { ratingLine, type HomeSection, type SiteSettings } from '@linksmyevent/c
 import { site } from '../../content/site'
 import { heroLines } from '../../lib/settings'
 import AutoPhone from './AutoPhone.astro'
-import { HERO_PHONE_WIDTH } from '../../content/design-shots'
+import { HERO_PHONE_WIDTH, heroScreens } from '../../content/design-shots'
+import { designPath, templateById } from '../../content/templates'
 import Stickers from './Stickers.astro'
 
 interface Props {
@@ -40,6 +41,8 @@ const words = (line: string) =>
     .split(' ')
     .filter(Boolean)
     .map((text) => ({ text, i: wi++ }))
+// The phone opens the page of the design it plays.
+const shown = templateById(heroScreens(settings.heroDesign).id)
 ---
 
 <section class="hero" aria-labelledby="hero-h">
@@ -146,6 +149,11 @@ const words = (line: string) =>
         <div class="glow" aria-hidden="true"></div>
         <div class="phone-spot up" data-hero-phone>
           <AutoPhone width={HERO_PHONE_WIDTH} priority design={settings.heroDesign} />
+          <a
+            class="phone-link"
+            href={designPath(shown)}
+            aria-label={site.designPage.seeDesign.replace('{name}', shown.name)}
+          />
         </div>
         <Stickers place="hero" ids={section.stickers} apiOrigin={apiOrigin} />
       </div>
@@ -327,6 +335,11 @@ const words = (line: string) =>
     left: 50%;
     top: 4px;
     margin-left: -132px;
+  }
+  .phone-link {
+    position: absolute;
+    inset: 0;
+    border-radius: 44px;
   }
   .glow {
     position: absolute;

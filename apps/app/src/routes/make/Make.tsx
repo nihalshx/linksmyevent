@@ -2,7 +2,7 @@ import { ApiError, Icon, Logo, Sheet } from '@linksmyevent/ui'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router'
 import { sortForOccasion } from '../../components/DesignPicker'
-import { PreviewFrame } from '../../components/Preview'
+import { PreviewFrame, useOpening } from '../../components/Preview'
 import { RequireAuth } from '../../components/Shell'
 import {
   MAKE_STEPS,
@@ -122,7 +122,15 @@ function MakeSteps() {
   const box = useRef<HTMLDivElement>(null)
   const { pass, problem: passProblem, renew } = useMakePass(box)
   const shown = useMemo(() => previewDraft(draft), [draft])
-  const preview = useDraftPreview(shown, pass, renew)
+  // Choosing a design plays its opening; from the names on, the page itself shows (the button plays it again).
+  const settled = designs.data
+    ?.find((t) => t.id === draft.look.templateId)
+    ?.palettes.some((p) => p.id === draft.look.palette)
+  const { opening, setOpening } = useOpening(
+    idx === 0 && settled ? draft.look.templateId : undefined,
+    JSON.stringify(shown),
+  )
+  const preview = useDraftPreview(shown, pass, renew, opening)
   // A refused pass is replaced quietly; other trouble shows only when there is no page to show.
   const previewError =
     preview.data || (preview.error instanceof ApiError && preview.error.status === 401) ? null : preview.error
@@ -158,6 +166,8 @@ function MakeSteps() {
       error={previewError}
       retry={() => void preview.refetch()}
       showModes={modes}
+      opening={opening}
+      onOpening={setOpening}
     />
   )
 

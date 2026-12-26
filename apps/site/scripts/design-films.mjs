@@ -145,6 +145,15 @@ async function film(id) {
   await page.waitForLoadState('networkidle')
   await page.evaluate(() => document.fonts.ready)
   await page.waitForTimeout(2500)
+  // A design with a film of its own plays that film when its opening is tapped: have all of it here first.
+  const own = await page.evaluate(async () => {
+    const v = document.querySelector('[data-part="envelope"] video')
+    if (!v) return 0
+    for (let i = 0; i < 100 && v.readyState < 4; i++) await new Promise((r) => setTimeout(r, 200))
+    const [from, to] = (v.dataset.cut ?? '0 0').split(' ').map(Number)
+    return v.readyState < 4 ? -1 : to - from
+  })
+  if (own < 0) throw new Error('its own opening film did not load')
 
   const cdp = await ctx.newCDPSession(page)
   await cdp.send('Animation.enable')
@@ -202,6 +211,7 @@ async function film(id) {
     if (at > tapped + 16_000) throw new Error('the opening never ended')
   }
   const opened = at
+  if (opened - tapped < own * 800) throw new Error('its own opening film was skipped')
   while ((at = await shoot()) < opened + (WALKS.has(id) ? 9500 : 2800));
   if (!WALKS.has(id)) {
     const from = at
@@ -262,12 +272,16 @@ let failed = 0
 await Promise.all(
   Array.from({ length: JOBS }, async () => {
     for (let id = waiting.shift(); id; id = waiting.shift())
-      try {
-        await film(id)
-      } catch (e) {
-        failed++
-        console.error(`${id}: ${e.message}`)
-      }
+      for (let go = 1; ; go++)
+        try {
+          await film(id)
+          break
+        } catch (e) {
+          console.error(`${id}: ${e.message}${go < 3 ? ', filming again' : ''}`)
+          if (go < 3) continue
+          failed++
+          break
+        }
   }),
 )
 await browser.close()

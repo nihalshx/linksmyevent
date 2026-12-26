@@ -71,7 +71,7 @@ export function TryDesign({
         )}
       </div>
       <div className="tryon-view">
-        <Preview eventId={event.id} content={tried} showModes={roomy} />
+        <Preview eventId={event.id} content={tried} showModes={roomy} openingFor={template.id} />
       </div>
       <div className="tryon-actions">
         {locked ? (

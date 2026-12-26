@@ -99,6 +99,14 @@ describe('renderEventPage', () => {
     expect(on).toContain('<body data-intro="curtain-reveal">')
     const preview = renderEventPage({ bundle, content: wedding, runtime: runtime({ preview: true }) })
     expect(preview).not.toContain('data-intro')
+    // Picking a design in the account: the preview starts on the opening, and still sends nothing.
+    const opening = renderEventPage({
+      bundle,
+      content: wedding,
+      runtime: runtime({ preview: true, opening: true }),
+    })
+    expect(opening).toContain('<body data-intro="curtain-reveal">')
+    expect(opening).toMatch(/"preview":true/)
     const notOffered = structuredClone(wedding)
     notOffered.look.introAnimation = 'envelope-open'
     expect(renderEventPage({ bundle, content: notOffered, runtime: runtime() })).not.toContain('data-intro')

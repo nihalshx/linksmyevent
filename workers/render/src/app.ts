@@ -1,4 +1,11 @@
-import { DEFAULT_PHOTO_SPOTS, fitToSpots, musicOf, planLimits, type MediaRef } from '@linksmyevent/content'
+import {
+  DEFAULT_PHOTO_SPOTS,
+  fitToSpots,
+  musicOf,
+  planLimits,
+  byteRange,
+  type MediaRef,
+} from '@linksmyevent/content'
 import {
   checkPagePassword,
   checkPassCookie,
@@ -33,7 +40,6 @@ import {
   reportFormHtml,
   takenDownHtml,
 } from './pages'
-import { songRange } from './song'
 import { belongsToAnotherWorker, resolveEvent } from './resolve'
 import { countVisit } from './visits'
 
@@ -302,7 +308,7 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
         'X-Content-Type-Options': 'nosniff',
         'Access-Control-Allow-Origin': '*',
       }
-      const range = songRange(c.req.header('range'), head.size)
+      const range = byteRange(c.req.header('range'), head.size)
       if (range.kind === 'none')
         return new Response(null, {
           status: 416,
@@ -379,7 +385,7 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
       'Accept-Ranges': 'bytes',
       'Cache-Control': snapshot.passwordHash ? 'private, max-age=86400' : 'public, max-age=86400',
     }
-    const range = songRange(c.req.header('range'), head.size)
+    const range = byteRange(c.req.header('range'), head.size)
     if (range.kind === 'none')
       return new Response(null, {
         status: 416,

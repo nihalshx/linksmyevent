@@ -1,10 +1,10 @@
 /**
- * Which bytes of the song to send (build roadmap Part 8): phones ask for parts of an audio file with a Range
+ * Which bytes of a song or film to send (build roadmap Part 8): phones ask for parts of a media file with a Range
  * header. Only one range is honoured; a header we can't read is ignored (the whole file is sent).
  */
-export type SongRange = { kind: 'all' } | { kind: 'part'; start: number; end: number } | { kind: 'none' }
+export type ByteRange = { kind: 'all' } | { kind: 'part'; start: number; end: number } | { kind: 'none' }
 
-export function songRange(header: string | undefined, size: number): SongRange {
+export function byteRange(header: string | undefined, size: number): ByteRange {
   const m = header?.trim().match(/^bytes=(\d*)-(\d*)$/)
   if (!m || (m[1] === '' && m[2] === '')) return { kind: 'all' }
   if (m[1] === '') {

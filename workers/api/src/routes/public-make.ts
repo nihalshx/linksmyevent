@@ -13,7 +13,12 @@ import { eventUrl, loadBundle } from './events'
 type C = Context<AppEnv>
 
 const PassSchema = z.object({ turnstileToken: z.string().max(4096).optional() })
-const PreviewSchema = z.object({ pass: z.string().max(200).optional(), draft: z.unknown() })
+const PreviewSchema = z.object({
+  pass: z.string().max(200).optional(),
+  draft: z.unknown(),
+  /** Start on the design's opening, as a guest does. */
+  opening: z.boolean().optional(),
+})
 
 /** A signed-out visitor's requests, counted per connection. Answers a 429 response when over the limit. */
 async function overLimit(c: C, what: 'pass' | 'preview') {
@@ -142,6 +147,7 @@ export function registerPublicMake(app: Hono<AppEnv>, verify: VerifyTurnstile) {
         reportUrl: '#',
         mediaUrl: () => '',
         preview: true,
+        opening: input.opening,
       },
     })
     return c.html(html, 200, { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' })

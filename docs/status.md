@@ -2,6 +2,23 @@
 
 Updated 26 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
+**The openings play wherever a design is shown (owner, 26 Dec 2026: "the opening animations are not seen
+everywhere").** The website used to show still pictures only, and the account's preview skipped the opening.
+- **Films of the real designs.** `cd apps/site && node scripts/design-films.mjs <page server> <design id>…` records
+  the real page (closed, a tap, the opening, the names, a glide down) into `public/designs/films/<id>.mp4` and
+  `<id>-360.mp4`, with the version in `src/content/design-films.json`. The page server can be the local one
+  (`node e2e/with-stack.mjs sleep 14000`, then `http://localhost:8788`). It refuses a film whose opening was skipped.
+  **Film a design again whenever its version changes, before pushing to main**: the site test
+  `design-films.test.ts` fails otherwise, like the still pictures.
+- **Where they play:** the home hero, the home row, every design card, the design page's phone and the account's design
+  cards. One player (`@linksmyevent/ui/films`): only on screen, at most 3 at once on phones and 7 on computers,
+  never with less motion, data saver or 2G (the still picture stays).
+- `worker/film.ts` sends films in parts; without that iPhones play nothing.
+- **Tap to open.** On a design page, tapping the phone loads the real page and opens it. The hero phone goes to its
+  design's page.
+- **Account preview:** picking a design starts on its opening; editing goes straight to the page. "Play the opening" and
+  "Skip the opening" sit under the preview. It is the renderer's `opening` option; no design file was changed.
+
 **Simple is gone; Midnight Lace is the free design (owner, 26 Dec 2026).** The website, the account and new
 databases no longer have the Simple design. Midnight Lace is the only free one: a new page starts on it, "Go live
 free with…" uses it, and a preview falls back to it (`FREE_DESIGN`). The starter kit in

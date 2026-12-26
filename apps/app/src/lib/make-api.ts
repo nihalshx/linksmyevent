@@ -110,8 +110,11 @@ export function useMakePass(box: RefObject<HTMLDivElement | null>) {
   return { pass, problem, renew }
 }
 
-/** The draft drawn by the real renderer, redrawn 600 ms after the visitor stops typing. */
-export function useDraftPreview(draft: MakeDraft, pass: string | null, renew: () => void) {
+/**
+ * The draft drawn by the real renderer, redrawn 600 ms after the visitor stops typing; with `opening` it starts on the
+ * design's opening, as guests see it.
+ */
+export function useDraftPreview(draft: MakeDraft, pass: string | null, renew: () => void, opening: boolean) {
   const key = JSON.stringify(draft)
   const [settled, setSettled] = useState(key)
   useEffect(() => {
@@ -119,13 +122,13 @@ export function useDraftPreview(draft: MakeDraft, pass: string | null, renew: ()
     return () => clearTimeout(t)
   }, [key])
   return useQuery({
-    queryKey: ['make-preview', settled, pass],
+    queryKey: ['make-preview', settled, pass, opening],
     enabled: pass !== null,
     queryFn: async () => {
       try {
         return await api<string>('/v1/public/make/preview', {
           method: 'POST',
-          json: { pass, draft: JSON.parse(settled) as MakeDraft },
+          json: { pass, draft: JSON.parse(settled) as MakeDraft, opening },
         })
       } catch (e) {
         // The pass ran out or was refused: get a new one quietly and keep showing the last page.

@@ -320,6 +320,10 @@ export const site = {
     allDesigns: 'See all designs',
     tryLive: 'Try it live',
     trying: 'Playing live',
+    /** The home page's phone opens the page of the design it shows. */
+    seeDesign: 'See the {name} design',
+    tapPhone: 'Tap the phone to open it yourself',
+    openIt: 'Open the {name} invitation',
     fullScreen: 'Open full screen',
     liveNote: 'A sample couple, with your names it looks just as good. Replies on the sample are not sent.',
     screens: {

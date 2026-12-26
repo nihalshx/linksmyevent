@@ -31,6 +31,7 @@ const csp = [
   `style-src 'self' 'unsafe-inline' ${t.pages} https://fonts.googleapis.com`,
   `font-src 'self' ${t.pages} https://fonts.gstatic.com`,
   `img-src 'self' data: blob: ${t.api} ${t.pages}`,
+  `media-src 'self' ${t.api} ${t.pages}`,
   `connect-src 'self' ${t.api} https://challenges.cloudflare.com ${RAZORPAY.connect}`,
   `frame-src https://challenges.cloudflare.com https://www.google.com https://www.youtube-nocookie.com https://www.youtube.com ${RAZORPAY.frame}`,
   "worker-src 'self' blob:",

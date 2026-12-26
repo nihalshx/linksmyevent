@@ -11,6 +11,8 @@ export function renderLocal(
     intro?: boolean
     showBadge?: boolean
     now?: Date
+    /** The couple's preview in the account: on the page itself, or starting on the opening. */
+    preview?: 'page' | 'opening'
   } = {
     origin: 'http://localhost',
   },
@@ -31,6 +33,8 @@ export function renderLocal(
       assetBase: `/_t/${id}@${version}`,
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
+      preview: options.preview !== undefined,
+      opening: options.preview === 'opening',
       reportUrl: 'https://linksmyevent.com/report',
       mediaUrl: (ref, w) => `/_m/evt_preview/${ref.id}/${w}.webp`,
     },

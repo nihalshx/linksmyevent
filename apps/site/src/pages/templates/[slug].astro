@@ -9,6 +9,7 @@ import Faq from '../../components/Faq.astro'
 import DesignShot from '../../components/DesignShot.astro'
 import RealPhone from '../../components/RealPhone.astro'
 import Couples from '../../components/home/Couples.astro'
+import { filmTag } from '../../content/design-films'
 import type { ShotPart } from '../../content/design-shots'
 import { site } from '../../content/site'
 import { designPath, relatedDesigns, templates, useItUrl, type TemplateCard } from '../../content/templates'
@@ -89,11 +90,17 @@ const crumbs = [
           <div class="screen" data-live-screen>
             <div class="steps-screen" role="img" aria-label={screens[0]?.name} data-steps-screen>
               {screens.map((x, i) => (
-                <div class="step-screen" data-step-screen={x.id} hidden={i !== 0}>
+                <div
+                  class="step-screen"
+                  data-step-screen={x.id}
+                  data-film={i === 0 ? filmTag(t.id) : undefined}
+                  hidden={i !== 0}
+                >
                   <DesignShot cover={t.cover} part={x.id} sizes="270px" eager={i === 0} />
                 </div>
               ))}
             </div>
+            <button type="button" class="open-it" aria-label={name(w.openIt)} data-live-open />
           </div>
         </RealPhone>
         <button type="button" class="arrow prev" aria-label={w.previous} data-step-prev>
@@ -121,6 +128,9 @@ const crumbs = [
           </svg>
         </button>
       </div>
+      <p class="tap-hint" aria-hidden="true">
+        {w.tapPhone}
+      </p>
       <div class="thumbs" role="group" aria-label={w.screensLabel}>
         {screens.map((x, i) => (
           <button
@@ -247,6 +257,24 @@ const crumbs = [
     position: absolute;
     inset: 0;
   }
+  .open-it {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .open-it:focus-visible {
+    outline: 8px solid var(--ink);
+    outline-offset: -20px;
+    border-radius: 60px;
+  }
+  .tap-hint {
+    margin: 14px 0 0;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
   .step-screen[hidden] {
     display: none;
   }
@@ -300,6 +328,7 @@ const crumbs = [
   }
   /* Once the real design plays in the phone, the arrows and screens step aside. */
   .stage:global(.is-live) .arrow,
+  .stage:global(.is-live) .tap-hint,
   .stage:global(.is-live) .thumbs {
     display: none;
   }

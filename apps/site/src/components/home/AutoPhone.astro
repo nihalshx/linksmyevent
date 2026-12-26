@@ -2,9 +2,11 @@
 /**
  * The hero phone (board SaasHome2, round 3): the owner's phone photo with a real design's sample page that plays
  * by itself: the opening (the invitation a guest taps), the cover, the functions, the reply, photos, and back to
- * the start, each a picture of that page (content/design-shots.ts). Admin picks the design in Website (owner,
+ * the start, each a picture of that page (content/design-shots.ts). The film of the real opening plays over them
+ * once the page has loaded (content/design-films.ts). Admin picks the design in Website (owner,
  * 6 Dec 2026). The screen stands still on the first one for visitors who ask for less motion. Decorative: one label describes it. The sample couple and places are made up.
  */
+import { filmTag } from '../../content/design-films'
 import { heroScreens, heroShotSizes } from '../../content/design-shots'
 import { templateById } from '../../content/templates'
 import DesignShot from '../DesignShot.astro'
@@ -33,7 +35,7 @@ const sizes = heroShotSizes(width)
   fg={design.look.ink}
   priority={priority}
 >
-  <div class="view">
+  <div class="view" data-film={filmTag(design.id)}>
     <div class="auto" data-auto-screens data-shots="motion" data-n={parts.length}>
       {parts.map((part, i) => (
         <DesignShot cover={design.cover} part={part} sizes={sizes} eager={priority && i === 0} />
@@ -61,6 +63,9 @@ const sizes = heroShotSizes(width)
     }
     .auto[data-n='6'] {
       animation: play6 20s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+    .view:global(.is-film) .auto {
+      animation: none;
     }
     @keyframes play {
       0%,

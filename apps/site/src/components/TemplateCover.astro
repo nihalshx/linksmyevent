@@ -3,9 +3,11 @@
  * The first screen of each design, as it looks on a guest's phone: a picture of the real design (cover after
  * the intro) in public/designs/<id>.webp, 600 px wide, with a 300 px copy for small phones; both taken from the
  * real sample page by scripts/design-shots.mjs.
+ * On top of the pictures plays the film of the real opening (content/design-films.ts, @linksmyevent/ui/films).
  * Animations play only while the phone is on screen (class "is-live", set by scripts/live-covers.ts)
  * and never for visitors who asked for reduced motion.
  */
+import { filmTag } from '../content/design-films'
 import type { CoverId } from '../content/templates'
 import { waiting } from '../lib/later'
 import celeste from './covers/celeste.html?raw'
@@ -58,6 +60,8 @@ interface Props {
    * carries `data-later` and scripts/later-pictures.ts fills them in; without JavaScript they show as usual.
    */
   later?: boolean
+  /** Play the film of the real opening over the picture (off where it draws only as big as a stamp). */
+  film?: boolean
 }
 /** Each new design adds its cover here: import cover from './covers/<id>.html?raw'. */
 const covers: Record<CoverId, string> = {
@@ -103,7 +107,8 @@ const openings: Partial<Record<CoverId, string>> = {
   'shikara-lake': shikaraLakeOpening,
   'kavad-nights': kavadNightsOpening,
 }
-const { id, loopOpening = false, sizes, later = false } = Astro.props
+const { id, loopOpening = false, sizes, later = false, film = true } = Astro.props
+const playing = film ? filmTag(id) : undefined
 /** The opening and the cover draw at the same width, so both take the same picture size. */
 const sized = (html: string) => {
   const drawn = sizes ? html.replace('sizes="180px"', `sizes="${sizes}"`) : html
@@ -114,12 +119,14 @@ const cover = sized(covers[id] ?? '')
 ---
 
 {opening ? (
-  <div class="cover cover-loop" data-cover>
+  <div class="cover cover-loop" data-cover data-film={playing}>
     <div class="cv-a" set:html={opening} />
     <div class="cv-b" set:html={cover} />
   </div>
 ) : (
-  <div class="cover" data-cover set:html={cover} />
+  <div class="cover" data-cover data-film={playing}>
+    <Fragment set:html={cover} />
+  </div>
 )}
 
 <style is:global>
@@ -144,6 +151,10 @@ const cover = sized(covers[id] ?? '')
     .is-live .cover-loop .cv-b {
       animation: cv-open-b 7s ease-in-out -5.4s infinite;
     }
+  }
+  /* The film covers the pictures, so they rest under it. */
+  .is-live .is-film.cover-loop > div {
+    animation: none;
   }
   @keyframes cv-open-a {
     0%,

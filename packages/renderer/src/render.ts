@@ -57,6 +57,8 @@ export interface RenderRuntime {
   ogImageUrl?: string | undefined
   /** Editor preview: no animations that cover the page, links open nothing. */
   preview?: boolean | undefined
+  /** With `preview`: show the design's opening too, as a guest first sees it (picking a design in the account). */
+  opening?: boolean | undefined
   /** The website's "Try it live" sample: the page as guests see it, but replies are never sent. */
   demo?: boolean | undefined
   /** Keep the page out of search engines whatever the couple chose (a password page, a sample page). */
@@ -206,6 +208,10 @@ export function pickFontChoice(bundle: TemplateBundle, id: string | undefined): 
 export function searchable(content: EventContent, runtime: RenderRuntime): boolean {
   return content.settings.indexable === true && !runtime.hidden && !runtime.preview && !runtime.demo
 }
+
+/** Does the design start with an opening the guest taps (its `envelope` part)? */
+const hasOpening = (bundle: TemplateBundle) =>
+  (bundle.files['layout.liquid'] ?? '').includes('data-part="envelope"')
 
 /** The album as the page script needs it: the photo viewer, Download and the names line. */
 function albumForScript(content: EventContent, runtime: RenderRuntime) {
@@ -359,8 +365,10 @@ export function renderEventPage({ bundle, content: stored, runtime }: RenderInpu
   const engine = engineFor(bundle)
   const palette = pickPalette(bundle, content.look.palette)
   const sections = visibleSections(content)
+  // The couple's preview starts on the cover, unless they are looking at the opening.
+  const noOpening = Boolean(runtime.preview && !runtime.opening)
   const intro =
-    !runtime.preview &&
+    !noOpening &&
     content.look.introAnimation &&
     content.look.introAnimation !== 'none' &&
     (bundle.manifest.introAnimations as readonly string[]).includes(content.look.introAnimation)
@@ -380,7 +388,8 @@ export function renderEventPage({ bundle, content: stored, runtime }: RenderInpu
       now: runtime.now.toISOString(),
       pageUrl: runtime.pageUrl,
       reportUrl: runtime.reportUrl,
-      preview: Boolean(runtime.preview),
+      // To a design, "preview" means one thing: leave the opening out.
+      preview: noOpening,
     },
     // Filters read the full runtime from here; templates never see it.
     __runtime: runtime,
@@ -413,7 +422,10 @@ export function renderEventPage({ bundle, content: stored, runtime }: RenderInpu
     `data-template="${escapeHtml(bundle.manifest.id)}"`,
     // The guest's own tap turns on data-easy (page.js); the couple only shows the button.
     content.settings.easyMode ? 'data-easy-button="true"' : '',
-    runtime.preview ? 'data-preview="true"' : '',
+    // Designs rest on their page when they read this; with the opening they behave as for a guest.
+    noOpening ? 'data-preview="true"' : '',
+    // The account offers "Play the opening" only when the design has one.
+    runtime.preview && hasOpening(bundle) ? 'data-has-opening="true"' : '',
   ]
     .filter(Boolean)
     .join(' ')

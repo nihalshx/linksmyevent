@@ -11,6 +11,8 @@ directory = "./dist"
 binding = "ASSETS"
 html_handling = "auto-trailing-slash"
 not_found_handling = "none"
+# The designs' films go through the Worker, which sends them in the parts iPhones ask for (worker/film.ts).
+run_worker_first = ["/designs/films/*"]
 
 [[services]]
 binding = "RENDER"

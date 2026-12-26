@@ -649,7 +649,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     const { db, row } = await eventFor(c, 'editor', { builder: true })
     if (!row) return apiError(c, 404, 'not_found', 'We could not find that page.')
     let content = row.event.draftContent as EventContent
-    const raw = (await c.req.json().catch(() => ({}))) as { content?: unknown }
+    const raw = (await c.req.json().catch(() => ({}))) as { content?: unknown; opening?: unknown }
     if (raw.content) {
       const parsed = EventContentSchema.safeParse(raw.content)
       if (parsed.success) content = parsed.data
@@ -690,6 +690,8 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
         mediaUrl: (ref, w) =>
           `${api}/v1/public/media/${row.event.id}/${ref.id}/${w}.webp?exp=${exp}&sig=${sigs.get(ref.id) ?? ''}`,
         preview: true,
+        // Picking a design: start on its opening, as a guest does.
+        opening: raw.opening === true,
       },
     })
     return c.html(html, 200, { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' })

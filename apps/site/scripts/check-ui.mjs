@@ -295,6 +295,54 @@ check('design-page', async () => {
   await page.close()
 })
 
+// "The opening animations are not seen everywhere we show the designs" (owner, 26 Dec 2026).
+check('design-films', async () => {
+  const playing = (page, inside) =>
+    page
+      .waitForFunction(
+        (sel) =>
+          [...document.querySelectorAll(`${sel} video[data-film-player]`)].some(
+            (v) => !v.paused && v.currentTime > 0.2 && v.parentElement.classList.contains('is-film'),
+          ),
+        inside,
+        { timeout: 12_000 },
+      )
+      .then(() => true)
+      .catch(() => false)
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  await page.goto(BASE + '/', { waitUntil: 'load' })
+  if (!(await playing(page, '.phone-spot'))) fail('design-films', 'no film in the home page’s phone')
+  const link = await page.locator('.phone-spot a').getAttribute('href')
+  if (!link?.startsWith('/templates/')) fail('design-films', `the home page’s phone goes to ${link}`)
+  await page.goto(BASE + '/templates', { waitUntil: 'load' })
+  const tags = await page.locator('main [data-film]').count()
+  const cards = await page.locator('main [data-design-card]').count()
+  if (!tags || tags < cards) fail('design-films', `${tags} films on ${cards} design cards`)
+  await page.locator('main [data-film]').nth(1).scrollIntoViewIfNeeded()
+  if (!(await playing(page, 'main'))) fail('design-films', 'no film on the design cards')
+  const many = await page.evaluate(
+    () => [...document.querySelectorAll('video[data-film-player]')].filter((v) => !v.paused).length,
+  )
+  if (many > 3) fail('design-films', `${many} films play at once on a phone`)
+  await page.goto(BASE + '/templates/celeste', { waitUntil: 'load' })
+  if (!(await playing(page, '[data-live-screen]'))) fail('design-films', 'no film on the design page')
+  // Tapping the phone itself opens the real design in it.
+  await page.getByRole('button', { name: 'Open the Céleste invitation' }).click()
+  const frame = page.locator('[data-live-screen] iframe')
+  await frame.waitFor({ state: 'attached', timeout: 3000 }).catch(() => {})
+  if ((await frame.getAttribute('src').catch(() => null)) !== '/_demo/celeste')
+    fail('design-films', 'tapping the phone did not start the real design')
+  await page.close()
+
+  const still = await browser.newContext({ reducedMotion: 'reduce' })
+  const calm = await still.newPage()
+  await calm.goto(BASE + '/', { waitUntil: 'load' })
+  await calm.waitForTimeout(1500)
+  if (await calm.locator('video[data-film-player]').count())
+    fail('design-films', 'films play for a visitor who asked for less motion')
+  await still.close()
+})
+
 check('pricing-page', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await page.goto(BASE + '/pricing', { waitUntil: 'load' })

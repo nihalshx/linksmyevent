@@ -2,7 +2,8 @@ import { spotCount, type EventContent } from '@linksmyevent/content'
 import type { EventView, TemplateInfo } from '../lib/types'
 import { names } from '../lib/words'
 import { Icon } from '@linksmyevent/ui'
-import { useState } from 'react'
+import { watchFilm } from '@linksmyevent/ui/films'
+import { useEffect, useRef, useState } from 'react'
 import { PlansLink } from './PlansLink'
 
 /** A premium design this page can't go live with: Plus is locked, and the live page isn't already on it. */
@@ -90,6 +91,9 @@ export function DesignCard({
   // the picture shows the design's first colours; another colour set is drawn so the choice shows
   const picture =
     p.id === template.palettes[0]?.id && !pictureFailed ? COVER_PICTURES[template.id] : undefined
+  // Over the picture plays the film of the design's real opening, while the card is on screen.
+  const film = useRef<HTMLSpanElement>(null)
+  useEffect(() => (film.current && picture ? watchFilm(film.current, { id: picture }) : undefined), [picture])
   return (
     <button
       type="button"
@@ -103,7 +107,7 @@ export function DesignCard({
       }}
     >
       {picture ? (
-        <span className="design-mini design-picture" aria-hidden="true">
+        <span className="design-mini design-picture" aria-hidden="true" ref={film}>
           <img
             src={`/designs/${picture}-300.webp`}
             alt=""

@@ -1,11 +1,10 @@
 /**
  * A design's page (build roadmap Part 3): the arrows and the screen buttons step the phone through the design's
- * screens. "Try it live" swaps all of this for the real design (scripts/try-live.ts), and the arrows step aside.
+ * screens. "Try it live" swaps all of this for the real design and puts the arrows away (scripts/try-live.ts).
  */
 export function initSteps(): void {
   const shot = document.querySelector<HTMLElement>('[data-steps]')
   if (!shot) return
-  const stage = shot.closest<HTMLElement>('.stage')
   const view = shot.querySelector<HTMLElement>('[data-steps-screen]')
   const screens = [...shot.querySelectorAll<HTMLElement>('[data-step-screen]')]
   const thumbs = [...document.querySelectorAll<HTMLButtonElement>('[data-step-thumb]')]
@@ -20,5 +19,4 @@ export function initSteps(): void {
   shot.querySelector('[data-step-prev]')?.addEventListener('click', () => step(-1))
   shot.querySelector('[data-step-next]')?.addEventListener('click', () => step(1))
   thumbs.forEach((t, i) => t.addEventListener('click', () => show(i)))
-  document.querySelector('[data-try-live]')?.addEventListener('click', () => stage?.classList.add('is-live'))
 }
