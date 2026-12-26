@@ -11,7 +11,7 @@ const ACCOUNT_LINKS = [
   { to: '/photos', label: 'Photos' },
   { to: '/share', label: 'Share' },
   { to: '/page/settings', label: 'Page settings' },
-  { to: '/more', label: 'Your pages and more' },
+  { to: '/more', label: 'More' },
 ]
 
 /** The website's menu when signed in: the account's screens, the website's pages, and Sign out. */

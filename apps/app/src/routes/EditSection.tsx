@@ -1,5 +1,7 @@
 import {
   EventContentSchema,
+  OCCASION_LABELS,
+  OPEN_OCCASIONS,
   SECTION_LABELS,
   SECTION_TYPES,
   friendlyIssues,
@@ -8,8 +10,9 @@ import {
   type MediaRef,
   type SectionType,
 } from '@linksmyevent/content'
-import { useEffect, useState, type ReactNode } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
+import { Link, Navigate, useBlocker, useNavigate, useParams } from 'react-router'
 import {
   errorMessage,
   ErrorState,
@@ -23,10 +26,11 @@ import {
 } from '@linksmyevent/ui'
 import { FunctionSheet } from '../components/FunctionSheet'
 import { Preview } from '../components/Preview'
-import { SectionNav, useWide } from '../components/SectionList'
 import { mediaUrl } from '../lib/api'
-import { useCurrentEventId, useEvent, useSaveContent } from '../lib/queries'
+import { useCurrentEventId, useEditContent, useEvent } from '../lib/queries'
+import { hasWords, isOn, turn, madeTitle, putPart } from '../lib/sections'
 import { formatWhen } from '../lib/time'
+import { useWide } from '../lib/use-wide'
 import { PlansLink } from '../components/PlansLink'
 
 type Set = (fn: (c: EventContent) => void) => void
@@ -61,7 +65,14 @@ function ListEditor<T>({
     <div className="stack">
       {items.map((item, i) => (
         <div key={i} className="card list-item">
-          {render(item, (patch) => onChange(items.map((x, j) => (j === i ? { ...x, ...patch } : x))))}
+          {render(item, (patch) =>
+            onChange(
+              items.map((x, j) =>
+                // A food choice is a word, not a form: the new word takes its place.
+                j !== i ? x : typeof x === 'object' ? { ...x, ...patch } : (patch as T),
+              ),
+            ),
+          )}
           <button
             type="button"
             className="link-btn"
@@ -166,6 +177,28 @@ function SectionForm({
     case 'cover':
       return (
         <div className="stack">
+          <fieldset className="stack-sm help-topics">
+            <legend>What are you celebrating?</legend>
+            <div className="chips">
+              {[...new Set([...OPEN_OCCASIONS, draft.occasion])].map((o) => (
+                <button
+                  key={o}
+                  type="button"
+                  className="chip"
+                  aria-pressed={draft.occasion === o}
+                  onClick={() =>
+                    set((c) => {
+                      c.occasion = o
+                      // Years together belong to an anniversary; a wedding page must not count them.
+                      if (o !== 'anniversary') delete c.people.marriedYear
+                    })
+                  }
+                >
+                  {OCCASION_LABELS[o]}
+                </button>
+              ))}
+            </div>
+          </fieldset>
           <TextField
             label="Name"
             {...text(
@@ -248,15 +281,6 @@ function SectionForm({
           </Field>
         </div>
       )
-    case 'countdown':
-      return (
-        <Toggle
-          label="Show the countdown"
-          hint="Days to go until the main day. It disappears after the day."
-          checked={draft.settings.showCountdown}
-          onChange={(v) => set((c) => (c.settings.showCountdown = v))}
-        />
-      )
     case 'story':
       return (
         <div className="stack">
@@ -274,7 +298,7 @@ function SectionForm({
           />
           <TextArea
             label="A few lines about you"
-            hint="How you met, or a note for your guests. Leave empty to hide this section."
+            hint="How you met, or a note for your guests."
             value={draft.story?.text ?? ''}
             onChange={(e) =>
               set((c) => (c.story = e.target.value ? { ...c.story, text: e.target.value } : undefined))
@@ -312,11 +336,6 @@ function SectionForm({
     case 'rsvp':
       return (
         <div className="stack">
-          <Toggle
-            label="Take replies on my page"
-            checked={draft.rsvp.enabled}
-            onChange={(v) => set((c) => (c.rsvp.enabled = v))}
-          />
           <TextField
             label="Reply by (optional)"
             type="date"
@@ -370,19 +389,6 @@ function SectionForm({
           <p className="small muted">
             Each function has its own “Ask guests if they’re coming” switch under Functions.
           </p>
-        </div>
-      )
-    case 'album':
-      return (
-        <div className="stack">
-          <p className="muted">
-            {draft.album.photos.length
-              ? 'Your gallery photos are on the page.'
-              : 'Your gallery is empty, so this section is hidden.'}
-          </p>
-          <Link className="btn btn-secondary" to="/photos">
-            <Icon name="photos" /> Add or remove photos
-          </Link>
         </div>
       )
     case 'livestream':
@@ -477,40 +483,90 @@ function SectionForm({
           )}
         />
       )
-    case 'footer':
-      return (
-        <p className="muted">
-          The footer shows your names, a Share button and a small “Made with Linksmyevent” link. There’s
-          nothing to change here.
-        </p>
-      )
+    default:
+      return null
   }
 }
 
+/** Parts that have a screen of their own, and those with nothing to write. */
+const ELSEWHERE: Partial<Record<SectionType, string>> = {
+  album: '/photos',
+  countdown: '/page/arrange',
+  footer: '/page',
+}
+/** What the switch at the top of each form is called. The names and the functions are always there. */
+const SWITCH: Partial<Record<SectionType, string>> = {
+  story: 'Show our story on my page',
+  rsvp: 'Take replies on my page',
+  livestream: 'Show the live stream on my page',
+  links: 'Show these links on my page',
+  faq: 'Show these questions on my page',
+}
+/** Hidden long ago on an older page: a switch to bring them back. */
+const BRING_BACK: Partial<Record<SectionType, string>> = {
+  cover: 'Show the names and date on my page',
+  functions: 'Show the functions on my page',
+}
+
 export default function EditSection() {
-  const params = useParams()
-  const type = params.section as SectionType
+  const type = useParams().section as SectionType
+  // A new form for each part, so nothing typed in one is left in another.
+  return <EditPart key={type} type={type} />
+}
+
+function EditPart({ type }: { type: SectionType }) {
   const { id } = useCurrentEventId()
   const event = useEvent(id)
-  const save = useSaveContent(id)
+  const { edit, isPending } = useEditContent(id)
   const toast = useToast()
   const navigate = useNavigate()
   const [draft, setDraft] = useState<EventContent | null>(null)
+  const [changed, setChanged] = useState(false)
+  const [wasHidden, setWasHidden] = useState(false)
+  /** The title is the one we made, so it follows the names and the occasion until they write their own. */
+  const autoTitle = useRef(false)
   const [error, setError] = useState<string | null>(null)
   const wide = useWide()
 
   useEffect(() => {
-    if (event.data && !draft) setDraft(structuredClone(event.data.content))
-  }, [event.data, draft])
+    if (!event.data || draft) return
+    const start = structuredClone(event.data.content)
+    // Opening an empty part means they want it: its switch starts on.
+    if (SWITCH[type] && !hasWords(start, type)) turn(start, type, true)
+    setWasHidden(!isOn(start, type))
+    autoTitle.current = start.title.trim() === madeTitle(start)
+    setDraft(start)
+  }, [event.data, draft, type])
+
+  // Leaving with something typed and not saved: ask, so it is never lost by a stray tap.
+  const leaving = useBlocker(changed)
+  useEffect(() => {
+    if (leaving.state !== 'blocked') return
+    if (confirm('Leave without saving? What you changed here will be lost.')) leaving.proceed()
+    else leaving.reset()
+  }, [leaving])
+
+  // Closing the tab or loading it again: the browser asks.
+  useEffect(() => {
+    if (!changed) return
+    const ask = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', ask)
+    return () => window.removeEventListener('beforeunload', ask)
+  }, [changed])
 
   if (!SECTION_TYPES.includes(type)) return <Navigate to="/page" replace />
+  if (ELSEWHERE[type]) return <Navigate to={ELSEWHERE[type]} replace />
   if (event.isLoading || !draft) return event.error ? <ErrorState error={event.error} /> : <Loading />
-  const set: Set = (fn) =>
+  const set: Set = (fn) => {
+    setChanged(true)
     setDraft((d) => {
       const next = structuredClone(d!)
       fn(next)
+      if (next.title !== d!.title) autoTitle.current = false
+      else if (autoTitle.current && next.people.primary.trim()) next.title = madeTitle(next)
       return next
     })
+  }
 
   async function submit() {
     if (!draft) return
@@ -522,7 +578,8 @@ export default function EditSection() {
     if (!check.success) return setError(friendlyIssues(check.error)[0]?.message ?? 'Please check the form.')
     setError(null)
     try {
-      const saved = await save.mutateAsync(check.data)
+      const saved = await edit((c) => putPart(c, check.data, type))
+      flushSync(() => setChanged(false))
       toast(saved.status === 'live' ? 'Saved. Tap “Publish changes” to show it on your page.' : 'Saved')
       navigate('/page')
     } catch (e) {
@@ -530,21 +587,30 @@ export default function EditSection() {
     }
   }
 
+  const { name, hint } = SECTION_LABELS[type]
+  const shown = isOn(draft, type)
+  const switchWords = SWITCH[type] ?? (wasHidden ? BRING_BACK[type] : undefined)
   return (
     <div className="screen edit-layout">
-      <SectionNav sections={draft.sections} current={type} />
       <div className="edit-form stack">
-        <header className="row edit-head">
-          <Link to="/page" className="icon-btn" aria-label="Back to My page">
-            <Icon name="back" />
+        <header className="edit-head">
+          <Link to="/page" className="edit-back">
+            <Icon name="back" size={20} /> My page
           </Link>
-          <div>
-            <p className="xs muted edit-kicker">Editing</p>
-            <h1>{SECTION_LABELS[type].name}</h1>
-            <p className="small muted">{SECTION_LABELS[type].hint}</p>
-          </div>
+          <h1>{name}</h1>
+          <p className="muted">{hint}</p>
         </header>
-        <section className="card">
+        {switchWords && (
+          <section className="card edit-switch">
+            <Toggle
+              label={switchWords}
+              hint={shown ? undefined : 'Off. Guests don’t see this part.'}
+              checked={shown}
+              onChange={(on) => set((c) => turn(c, type, on))}
+            />
+          </section>
+        )}
+        <section className="card" data-off={(switchWords && !shown) || undefined}>
           <SectionForm
             type={type}
             draft={draft}
@@ -559,18 +625,16 @@ export default function EditSection() {
             {error}
           </p>
         )}
-        {type !== 'footer' && (
-          <div className="save-bar">
-            <button
-              type="button"
-              className="btn btn-primary btn-lg btn-block"
-              onClick={submit}
-              disabled={save.isPending}
-            >
-              {save.isPending ? 'Saving…' : 'Save'}
-            </button>
-          </div>
-        )}
+        <div className="save-bar">
+          <button
+            type="button"
+            className="btn btn-primary btn-lg btn-block"
+            onClick={submit}
+            disabled={isPending}
+          >
+            {isPending ? 'Saving…' : 'Save'}
+          </button>
+        </div>
       </div>
       {wide && (
         <aside className="edit-preview" aria-label="Live preview">

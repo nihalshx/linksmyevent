@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ApiError } from './api'
+import { ApiError, PlainError } from './api'
 import { Icon, type IconName } from './Icon'
 
 export function Loading({ label = 'Loading' }: { label?: string }) {
@@ -36,5 +36,7 @@ export function Empty({ icon, title, children }: { icon: IconName; title: string
 }
 
 export function errorMessage(error: unknown) {
-  return error instanceof ApiError ? error.message : 'Something went wrong. Please try again.'
+  return error instanceof ApiError || error instanceof PlainError
+    ? error.message
+    : 'Something went wrong. Please try again.'
 }

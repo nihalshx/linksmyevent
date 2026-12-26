@@ -101,6 +101,33 @@ export async function testApi({ failEmail, ...deps }: AppDeps & { failEmail?: (m
       )
     return {
       cookie,
+      /**
+       * Another page for an account that already has one, as accounts from before 26 Dec 2026 may hold (one
+       * account, one page since). The other pages step aside while the real route makes it.
+       */
+      addPage: async (body: unknown) => {
+        const me = (await (await call('GET', '/v1/me')).json()) as { user: { id: string } }
+        const mine = (await t.db.select().from(schema.workspaces).all()).find(
+          (w) => w.ownerUserId === me.user.id,
+        )
+        if (!mine) return call('POST', '/v1/events', body)
+        const workspaceId = mine.id
+        await t.db
+          .insert(schema.users)
+          .values({ id: 'usr_aside', name: 'Aside', email: 'aside@example.com' })
+          .onConflictDoNothing()
+        await t.db
+          .insert(schema.workspaces)
+          .values({ id: 'wsp_aside', name: 'Aside', ownerUserId: 'usr_aside' })
+          .onConflictDoNothing()
+        const move = 'UPDATE events SET workspace_id = ? WHERE workspace_id = ?'
+        await t.d1.prepare(move).bind('wsp_aside', workspaceId).run()
+        try {
+          return await call('POST', '/v1/events', body)
+        } finally {
+          await t.d1.prepare(move).bind(workspaceId, 'wsp_aside').run()
+        }
+      },
       get: (p: string) => call('GET', p),
       post: (p: string, b?: unknown) => call('POST', p, b ?? {}),
       put: (p: string, b: unknown) => call('PUT', p, b),

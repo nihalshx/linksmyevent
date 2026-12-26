@@ -2,7 +2,7 @@ import { errorMessage, ErrorState, Loading, useToast } from '@linksmyevent/ui'
 import { useEffect, useState } from 'react'
 import { PaletteDots } from '../components/DesignPicker'
 import { Preview } from '../components/Preview'
-import { useCurrentEventId, useEvent, usePublish, useSaveContent, useTemplates } from '../lib/queries'
+import { useCurrentEventId, useEvent, usePublish, useEditContent, useTemplates } from '../lib/queries'
 
 /**
  * Colours, fonts and opening (board LookPicker; plan 2026-12-02-page-features): what the page's design
@@ -41,7 +41,7 @@ export default function Look() {
   const { id } = useCurrentEventId()
   const event = useEvent(id)
   const templates = useTemplates()
-  const save = useSaveContent(id)
+  const { edit, isPending } = useEditContent(id)
   const publish = usePublish(id)
   const toast = useToast()
   const [choice, setChoice] = useState<Choice | null>(null)
@@ -60,7 +60,7 @@ export default function Look() {
   const fonts = design.fontChoices ?? []
   const fontChoice = fonts.some((f) => f.id === choice.fonts) ? choice.fonts : undefined
   const openings = design.editable?.introAnimation ? design.introAnimations : []
-  const busy = save.isPending || publish.isPending
+  const busy = isPending || publish.isPending
 
   // The page with the choices on it: the preview shows it, Save keeps it.
   const look = { ...e.content.look, palette: choice.palette }
@@ -71,7 +71,7 @@ export default function Look() {
 
   async function store() {
     try {
-      await save.mutateAsync(chosen)
+      await edit((c) => (c.look = { ...look, templateId: c.look.templateId }))
       if (e.status === 'live') await publish.mutateAsync()
       toast('Your page has the new look.')
     } catch (err) {

@@ -26,7 +26,7 @@ let event: { id: string; slug: string; content: Record<string, any> }
 async function newEvent(client: Client, primary: string) {
   const created = (
     await json(
-      await client.post('/v1/events', {
+      await client.addPage({
         occasion: 'wedding',
         primary,
         secondary: 'Arjun',

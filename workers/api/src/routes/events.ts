@@ -22,14 +22,16 @@ import {
   type Occasion,
   isNewDesign,
   isPlanId,
+  photoFiles,
   todayInIndia,
   withCurrentOccasion,
+  storedPhotosOnly,
 } from '@linksmyevent/content'
 import {
   DbError,
   countLiveEvents,
   createDb,
-  createEvent,
+  createOnlyEvent,
   ensurePersonalWorkspace,
   flagPageAutomatically,
   getEventForUser,
@@ -52,6 +54,7 @@ import {
   addPageVersion,
   latestPageVersion,
   type DB,
+  existingMediaIds,
 } from '@linksmyevent/db'
 import {
   hashPagePassword,
@@ -110,7 +113,13 @@ async function eventFor(
 function dbErrorResponse(c: C, err: unknown) {
   if (err instanceof DbError) {
     const status =
-      err.code === 'slug_taken' ? 409 : err.code === 'not_found' ? 404 : err.code === 'forbidden' ? 403 : 400
+      err.code === 'slug_taken' || err.code === 'one_page'
+        ? 409
+        : err.code === 'not_found'
+          ? 404
+          : err.code === 'forbidden'
+            ? 403
+            : 400
     return apiError(c, status, err.code, err.message)
   }
   throw err
@@ -279,8 +288,13 @@ async function checkForScamWords(db: DB, eventId: string, content: EventContent)
  */
 function keepCoupleChoices(incoming: EventContent, theirs: EventContent): EventContent {
   const { saveTheDate: _s, thankYou: _t, music: _m, ...rest } = incoming
+  // The builder may move these two parts; whether they show is part of the settings kept below.
+  const shown = (type: string) => theirs.sections.find((s) => s.type === type)?.enabled
   return {
     ...rest,
+    sections: incoming.sections.map((s) =>
+      s.type === 'rsvp' || s.type === 'countdown' ? { ...s, enabled: shown(s.type) ?? s.enabled } : s,
+    ),
     rsvp: theirs.rsvp,
     settings: theirs.settings,
     album: {
@@ -322,7 +336,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     }
     const slug = await firstFreeSlug(db, input.primary, input.secondary, Number(input.mainDate.slice(0, 4)))
     try {
-      const event = await createEvent(db, { workspaceId, slug, content })
+      const event = await createOnlyEvent(db, { workspaceId, slug, content })
       const row = await getEventForUser(db, event.id, user.id)
       return c.json({ event: await eventView(c.env, db, row!) }, 201)
     } catch (err) {
@@ -352,7 +366,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     }
     const slug = await firstFreeSlug(db, draft.primary, draft.secondary, Number(draft.date.slice(0, 4)))
     try {
-      const event = await createEvent(db, { workspaceId, slug, content })
+      const event = await createOnlyEvent(db, { workspaceId, slug, content })
       const row = await getEventForUser(db, event.id, user.id)
       return c.json({ event: await eventView(c.env, db, row!) }, 201)
     } catch (err) {
@@ -375,9 +389,13 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       await saveDraft(
         db,
         row.event.id,
-        row.role === 'builder'
-          ? keepCoupleChoices(parsed.data.content, row.event.draftContent)
-          : parsed.data.content,
+        // A form opened before a photo was changed elsewhere still names the old picture.
+        storedPhotosOnly(
+          row.role === 'builder'
+            ? keepCoupleChoices(parsed.data.content, row.event.draftContent)
+            : parsed.data.content,
+          await existingMediaIds(db, row.event.id),
+        ),
       )
     } catch (err) {
       return dbErrorResponse(c, err)
@@ -538,7 +556,7 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
           c,
           403,
           'limit_reached',
-          'Your plan has no more live pages. Unpublish another page or upgrade.',
+          'Only one page can be live at a time. Take your other page offline first, then make this one live.',
         )
       }
     }
@@ -664,13 +682,10 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     const render = c.env.RENDER_ORIGIN
     // Sign every photo the page may show (the renderer's mediaUrl is synchronous).
     const exp = previewExpiry()
-    const refs = [content.cover.photo, content.story?.photo, ...content.album.photos].filter(
-      (m) => m !== undefined,
-    )
     const sigs = new Map(
       await Promise.all(
-        refs.map(
-          async (m) => [m.id, await signMedia(c.env.BETTER_AUTH_SECRET, row.event.id, m.id, exp)] as const,
+        photoFiles(content).map(
+          async (id) => [id, await signMedia(c.env.BETTER_AUTH_SECRET, row.event.id, id, exp)] as const,
         ),
       ),
     )

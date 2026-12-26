@@ -55,7 +55,12 @@
       }
     }
   ],
-  "photoSpots": { "cover": true, "story": true, "gallery": 4 },
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 4,
+    "shapes": { "cover": 0.75, "story": 0.75, "gallery": [0.75] }
+  },
   "animations": ["fade-on-scroll", "rise-by-word"],
   "introAnimations": ["none"],
   "editable": {

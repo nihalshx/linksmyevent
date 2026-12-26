@@ -181,9 +181,20 @@ export async function listBuilderEvents(db: DB, userId: string) {
     .all()
 }
 
-/** Removes a draft page that was made for a request that then was not stored. Never a live page. */
+/**
+ * Removes a draft page that was made for a request that then was not stored. Never a live page, and never one a
+ * request already sits on: deleting the page would take that request with it.
+ */
 export async function deleteUnusedDraft(db: DB, eventId: string) {
-  await db.delete(schema.events).where(and(eq(schema.events.id, eventId), eq(schema.events.status, 'draft')))
+  await db
+    .delete(schema.events)
+    .where(
+      and(
+        eq(schema.events.id, eventId),
+        eq(schema.events.status, 'draft'),
+        sql`NOT EXISTS (SELECT 1 FROM build_requests WHERE event_id = ${eventId})`,
+      ),
+    )
 }
 
 /** The email of the staff member building a request (for "the couple asked for changes"). */

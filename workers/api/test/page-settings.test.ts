@@ -20,7 +20,7 @@ afterAll(() => api.dispose())
 /** A page with one function, so it can go live. */
 async function newPage(who: Client = couple, names = ['Anu', 'Rahul']) {
   const created = await json(
-    await who.post('/v1/events', {
+    await who.addPage({
       occasion: 'wedding',
       primary: names[0],
       secondary: names[1],

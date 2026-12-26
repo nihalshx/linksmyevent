@@ -1,7 +1,7 @@
 {
   "id": "rose-swan",
   "name": "Rosé Swan",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": [
@@ -64,7 +64,8 @@
   "photoSpots": {
     "cover": false,
     "story": false,
-    "gallery": 4
+    "gallery": 4,
+    "shapes": { "gallery": [0.58] }
   },
   "animations": ["fade-on-scroll", "sway", "float"],
   "introAnimations": ["none"],

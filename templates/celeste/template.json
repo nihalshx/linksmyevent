@@ -1,7 +1,7 @@
 {
   "id": "celeste",
   "name": "Céleste",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": ["french", "rococo", "pastel", "blue", "lace", "swans", "watercolour", "luxury"],
@@ -54,7 +54,8 @@
   "photoSpots": {
     "cover": true,
     "story": true,
-    "gallery": 4
+    "gallery": 4,
+    "shapes": { "cover": 0.68, "story": 0.68, "gallery": [0.68] }
   },
   "animations": ["fade-on-scroll", "rise-by-word", "twinkle", "sway", "float", "soft-zoom", "falling-petals"],
   "introAnimations": ["none"],

@@ -1,7 +1,7 @@
 {
   "id": "shikara-lake",
   "name": "Shikara Lake",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": [
@@ -62,7 +62,8 @@
   "photoSpots": {
     "cover": true,
     "story": true,
-    "gallery": 8
+    "gallery": 8,
+    "shapes": { "cover": 0.75, "story": 0.75, "gallery": [0.75] }
   },
   "animations": [],
   "introAnimations": ["none"],

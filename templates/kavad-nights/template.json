@@ -1,7 +1,7 @@
 {
   "id": "kavad-nights",
   "name": "Kavad Nights",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": [
@@ -60,7 +60,8 @@
   "photoSpots": {
     "cover": true,
     "story": true,
-    "gallery": 8
+    "gallery": 8,
+    "shapes": { "cover": 0.74, "story": 0.74, "gallery": [0.74] }
   },
   "animations": [],
   "introAnimations": ["none"],

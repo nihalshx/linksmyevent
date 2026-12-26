@@ -12,7 +12,7 @@ import { loadSample } from '../src/samples'
 
 const dir = join(import.meta.dirname, '..', '..', '..', 'templates', 'kavad-nights')
 const SAMPLE = 'wedding-5-functions.json'
-const ASSETS = '/_t/kavad-nights@1.0.0/assets'
+const ASSETS = '/_t/kavad-nights@1.0.1/assets'
 
 /** The page as the page server draws it with a Google Maps key (the local preview has none). */
 function withMapsKey(content: EventContent, songUrl?: string) {
@@ -28,7 +28,7 @@ function withMapsKey(content: EventContent, songUrl?: string) {
       rsvpUrl: '/_rsvp',
       showBadge: true,
       now: new Date('2026-12-25T06:00:00Z'),
-      assetBase: '/_t/kavad-nights@1.0.0',
+      assetBase: '/_t/kavad-nights@1.0.1',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',
@@ -291,7 +291,7 @@ describe('Kavad Nights (markup)', () => {
   })
 
   it('shows the photos to swipe sideways', () => {
-    expect(bundle.manifest.photoSpots).toEqual({ cover: true, story: true, gallery: 8 })
+    expect(bundle.manifest.photoSpots).toMatchObject({ cover: true, story: true, gallery: 8 })
     expect(html).toContain('role="group" aria-label="Photos of the couple"')
     expect(html.match(/<figure><img/g) ?? []).toHaveLength(content.album.photos.length)
   })

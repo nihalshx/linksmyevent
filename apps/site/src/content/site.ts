@@ -255,7 +255,7 @@ export const site = {
       },
       {
         q: 'What happens when my plan ends?',
-        a: 'Your page stays online as a memory. Extra pages are hidden, never deleted, until you choose a plan again.',
+        a: 'Your page stays online as a memory. Nothing is deleted, and everything opens again when you choose a plan.',
       },
       {
         q: 'Do I get a receipt?',

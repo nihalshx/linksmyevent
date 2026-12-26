@@ -25,7 +25,7 @@ const form = () => {
 }
 const upload = (id: string, who: Client = anu) => who.form(`/v1/events/${id}/media`, form())
 async function page(primary: string) {
-  const res = await anu.post('/v1/events', { occasion: 'wedding', primary, mainDate: '2027-02-14' })
+  const res = await anu.addPage({ occasion: 'wedding', primary, mainDate: '2027-02-14' })
   return (await json(res)).event as { id: string; content: EventContent }
 }
 const save = async (id: string, content: EventContent) => {
@@ -84,7 +84,9 @@ describe('photos follow the design', () => {
   it('tells the account how many photos the design shows', async () => {
     const event = await page('Anu')
     const view = (await json(await anu.get(`/v1/events/${event.id}`))).event
-    expect(view.photoSpots).toEqual({ cover: true, story: true, gallery: 4 })
+    expect(view.photoSpots).toMatchObject({ cover: true, story: true, gallery: 4 })
+    // And the shape of each, for placing and cutting photos.
+    expect(view.photoSpots.shapes.gallery.length).toBeGreaterThan(0)
     expect(view.designName).toBe('Midnight Lace')
     // The switches the design offers the couple (owner, 26 Dec 2026): none on Midnight Lace.
     expect(view.designOptions).toEqual([])
@@ -154,6 +156,27 @@ describe('photos follow the design', () => {
     expect((await anu.post(`/v1/events/${event.id}/publish`)).status).toBe(200)
     expect((await anu.del(`/v1/events/${event.id}/media/${gone.id}`)).status).toBe(200)
     expect((await anu.get(`/v1/events/${event.id}/media/${gone.id}/400.webp`)).status).toBe(404)
+  })
+
+  it('a photo changed on a live page does not hold a place once the change is published', async () => {
+    const event = await page('Isha')
+    const { content } = await fill(event, 6)
+    content.functions = [
+      {
+        id: 'fn_wedding0001',
+        name: 'Wedding',
+        startsAt: '2027-02-14T10:30:00+05:30',
+        venueName: 'Bolgatty',
+        rsvpEnabled: true,
+      },
+    ] as EventContent['functions']
+    await save(event.id, content)
+    expect((await anu.post(`/v1/events/${event.id}/publish`)).status).toBe(200)
+    const gone = content.album.photos.pop()!
+    await save(event.id, content)
+    expect((await json(await anu.del(`/v1/events/${event.id}/media/${gone.id}`))).kept).toBe(true)
+    expect((await anu.post(`/v1/events/${event.id}/publish`)).status).toBe(200)
+    expect((await upload(event.id)).status).toBe(201)
   })
 
   it('applies on every plan: the old "100 photos on Free" rule is gone', async () => {
@@ -232,6 +255,54 @@ describe('photos follow the design', () => {
     const res = await upload(event.id)
     expect(res.status).toBe(403)
     expect((await json(res)).error.code).toBe('limit_reached')
+  })
+
+  it('takes a cut of a photo on a full page, keeps the whole photo, and clears an old cut away', async () => {
+    const event = await page('Lekha')
+    const { refs, content } = await fill(event, 6)
+    const cut = (of: string) => anu.form(`/v1/events/${event.id}/media?cropOf=${of}`, form())
+    const first = await cut(refs[2]!.id)
+    expect(first.status).toBe(201)
+    const cropped = (await json(first)).media as MediaRef
+    const at = content.album.photos.findIndex((p) => p.id === refs[2]!.id)
+    const crop = { x: 0.1, y: 0, w: 0.5, h: 1 }
+    content.album.photos[at] = { ...cropped, full: refs[2]!, crop }
+    await save(event.id, content)
+
+    // Only a photo that is on the page can be cut, and a full page still takes no new photo.
+    expect((await cut('med_nothere0001')).status).toBe(404)
+    expect((await upload(event.id)).status).toBe(403)
+
+    // "Change photo": a new photo may come in the place of one that is there, and again when the save failed.
+    const instead = () => anu.form(`/v1/events/${event.id}/media?insteadOf=${refs[0]!.id}`, form())
+    const swapped = await instead()
+    expect(swapped.status).toBe(201)
+    const again = await instead()
+    expect(again.status).toBe(201)
+    for (const res of [swapped, again])
+      await anu.del(`/v1/events/${event.id}/media/${(await json(res)).media.id}`)
+
+    // Saved again from a phone that still has the page as it was: a cut that is gone reads as the whole photo.
+    const gone = (await json(await cut(refs[4]!.id))).media as MediaRef
+    const stale = structuredClone(content)
+    const where = stale.album.photos.findIndex((p) => p.id === refs[4]!.id)
+    if (where < 0) throw new Error('no photo to cut')
+    stale.album.photos[where] = { ...gone, full: refs[4]!, crop }
+    await anu.del(`/v1/events/${event.id}/media/${gone.id}`)
+    const saved = await json(await anu.put(`/v1/events/${event.id}/content`, { content: stale }))
+    expect(saved.event.content.album.photos[where]).toEqual(refs[4])
+
+    // The preview shows the cut, and an old cut that nothing uses goes; the whole photo stays.
+    const old = (await json(await cut(refs[2]!.id))).media as MediaRef
+    await api.d1
+      .prepare("UPDATE media SET created_at = '2026-01-01T00:00:00.000Z' WHERE event_id = ?")
+      .bind(event.id)
+      .run()
+    expect((await cut(refs[3]!.id)).status).toBe(201)
+    const left = await api.d1.prepare('SELECT id FROM media WHERE event_id = ?').bind(event.id).all()
+    const ids = left.results.map((r) => r.id)
+    expect(ids).not.toContain(old.id)
+    expect(ids).toEqual(expect.arrayContaining([cropped.id, ...refs.map((r) => r.id)]))
   })
 })
 

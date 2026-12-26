@@ -2,6 +2,15 @@
 
 Updated 26 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
+**One account, one page, one link; My page and Photos redesigned (owner, 26 Dec 2026).**
+- Couples never make, copy or switch pages: they change the design, names and dates of the one they have. The server
+  refuses a second page (`one_page`). Older accounts with several keep them, reached from More → "Pages you can open".
+- **My page** is one list where a tap only opens a part; arranging is its own screen (`/page/arrange`).
+- **Photos** arrange themselves into the design's places, by shape; tapping one moves, zooms, swaps or changes it.
+  Designs say the shape of their places in `photoSpots.shapes` (width ÷ height). Every design got them with a patch version
+  and no change to its look, so the films and still pictures only had their version number raised.
+- Journeys: `pnpm e2e:one-page`, `pnpm e2e:photo-spots`.
+
 **Céleste 1.4.0 opens with the owner's film (26 Dec 2026).** The envelope lifts, the curtains part, and the film's last
 picture is the cover, with the names inside its swan oval. Notes in `docs/design/templates/celeste.md`. Staging's
 saved website settings use the new stickers since version 15.

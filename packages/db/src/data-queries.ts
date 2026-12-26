@@ -147,7 +147,8 @@ export async function exportData(db: DB, userId: string) {
       db
         .select({ id: schema.media.id, r2Key: schema.media.r2Key, mime: schema.media.mime })
         .from(schema.media)
-        .where(eq(schema.media.eventId, event.id))
+        // Whole photos only: a moved or zoomed photo is a piece of one of them.
+        .where(and(eq(schema.media.eventId, event.id), isNull(schema.media.cropOf)))
         .orderBy(asc(schema.media.createdAt))
         .all(),
     ])
@@ -270,7 +271,11 @@ export async function accountFootprint(db: DB, userId: string) {
       ? db.select({ n: count() }).from(schema.rsvps).where(inArray(schema.rsvps.eventId, ids)).all()
       : none,
     spaces.length
-      ? db.select({ n: count() }).from(schema.media).where(inArray(schema.media.workspaceId, spaces)).all()
+      ? db
+          .select({ n: count() })
+          .from(schema.media)
+          .where(and(inArray(schema.media.workspaceId, spaces), isNull(schema.media.cropOf)))
+          .all()
       : none,
   ])
   return {
@@ -338,12 +343,15 @@ export async function eraseAccount(db: DB, f: AccountFootprint, day: string) {
 
 /** One page's photos, oldest first, for "Download all photos" (build roadmap Part 8). */
 export async function photosOfEvent(db: DB, eventId: string) {
-  return db
-    .select({ id: schema.media.id, r2Key: schema.media.r2Key })
-    .from(schema.media)
-    .where(eq(schema.media.eventId, eventId))
-    .orderBy(asc(schema.media.createdAt), asc(schema.media.id))
-    .all()
+  return (
+    db
+      .select({ id: schema.media.id, r2Key: schema.media.r2Key })
+      .from(schema.media)
+      // The whole photos; a couple's cuts are made from these.
+      .where(and(eq(schema.media.eventId, eventId), isNull(schema.media.cropOf)))
+      .orderBy(asc(schema.media.createdAt), asc(schema.media.id))
+      .all()
+  )
 }
 
 /** Who asked, and for which page (for the photos download's email and file names). */

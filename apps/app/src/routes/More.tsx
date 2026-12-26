@@ -63,7 +63,7 @@ function Row({
 const PLAN_NAME = { free: 'Free', plus: 'Plus' } as const
 
 export default function More() {
-  const { many, current } = useManyPages()
+  const { many, current, own } = useManyPages()
   const [pagesOpen, setPagesOpen] = useState(false)
   const me = useMe()
   const { id } = useCurrentEventId()
@@ -177,7 +177,7 @@ export default function More() {
         </>
       )}
 
-      <h2 className="more-h">More pages</h2>
+      <h2 className="more-h">Your page</h2>
       <section className="card more-group">
         <ul className="list">
           {many && (
@@ -185,29 +185,20 @@ export default function More() {
               <Row
                 icon="swap"
                 tint="#EAE2FA"
-                label="Your pages"
+                label="Pages you can open"
                 hint={current ? `Now on ${current.title}` : undefined}
                 onClick={() => setPagesOpen(true)}
               />
             </li>
           )}
-          <li>
-            <Row
-              icon="plus"
-              tint="#FFF0D1"
-              label="Make another page"
-              hint="Engagement, wedding or anniversary"
-              to="/make"
-            />
-          </li>
-          {isOwner(role) && (
+          {!own && (
             <li>
               <Row
-                icon="copy"
-                tint="#FCE6CC"
-                label="Make a copy of a page"
-                hint="Same guests for your next function"
-                to="/more/pages"
+                icon="plus"
+                tint="#FFF0D1"
+                label="Make your own page"
+                hint="Wedding, engagement or anniversary"
+                to="/make"
               />
             </li>
           )}

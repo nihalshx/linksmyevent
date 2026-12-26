@@ -226,6 +226,11 @@ html.pl-move .pl-rv {
   transform: scale(1.55);
   transform-origin: 50% 22%;
 }
+/* a couple who moved and zoomed the photo themselves see exactly that */
+.pl-photo.own-cut img {
+  object-position: 50% 50%;
+  transform: none;
+}
 .pl-photo .pl-arch {
   position: absolute;
   left: 33%;

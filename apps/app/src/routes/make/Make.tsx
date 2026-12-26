@@ -1,4 +1,4 @@
-import { ApiError, Icon, Logo, Sheet } from '@linksmyevent/ui'
+import { ApiError, Icon, Loading, Logo, Sheet } from '@linksmyevent/ui'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router'
 import { sortForOccasion } from '../../components/DesignPicker'
@@ -20,7 +20,7 @@ import {
 } from '../../lib/draft'
 import { useDraftPreview, useMakeDesigns, useMakePass } from '../../lib/make-api'
 import { forgetPickedDesign, pickedDesign } from '../../lib/picked-design'
-import { useMe } from '../../lib/queries'
+import { ownPageOf, rememberEvent, useEvents, useMe, useRememberedEvent } from '../../lib/queries'
 import { SITE_URL } from '../../lib/site'
 import { GoLive, ImportDraft, MakeLink, Ready } from './Live'
 import { SoFar, StepBody, Summary } from './steps'
@@ -39,9 +39,41 @@ export default function Make() {
         <Route path="go-live" element={<GoLive />} />
         <Route path="ready" element={<Ready />} />
       </Route>
-      <Route path=":step?" element={<MakeSteps />} />
+      <Route path=":step?" element={<OnePage />} />
     </Routes>
   )
+}
+
+/**
+ * One account has one page (owner, 26 Dec 2026). Someone signed in who has theirs doesn't make another: a design
+ * they picked opens on their page to try, and "Make my page" is their page.
+ */
+function OnePage() {
+  const me = useMe()
+  const events = useEvents(Boolean(me.data))
+  const open = useRememberedEvent()
+  const [params] = useSearchParams()
+  const [design] = useState(() => arrivingDesign(params.get('design'), pickedDesign()))
+  // `isFetched`, not `isLoading`: asking again who is signed in (the steps do) must not take the steps away.
+  if (!me.isFetched || (me.data && !events.isFetched)) return <Loading />
+  const own = me.data && ownPageOf(events.data, open)
+  if (own) return <ToMyPage id={own.id} design={design} />
+  return <MakeSteps />
+}
+
+function ToMyPage({ id, design }: { id: string; design: string | null }) {
+  const navigate = useNavigate()
+  useEffect(() => {
+    forgetPickedDesign()
+    // Their own page, even when a relative's page they help with was open last.
+    rememberEvent(id)
+    // Names they typed before signing in: say plainly what happens to them, instead of dropping them.
+    const typed = !design && loadDraft()?.primary.trim()
+    navigate(design ? `/page?design=${encodeURIComponent(design)}` : typed ? '/make/live' : '/', {
+      replace: true,
+    })
+  }, [id, design, navigate])
+  return <Loading />
 }
 
 /** Computers get the preview beside the steps; phones open it with "See my page". */

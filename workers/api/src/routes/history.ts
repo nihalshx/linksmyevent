@@ -1,4 +1,4 @@
-import { applyPageSettings, pageSettingsOf, type EventContent, type MediaRef } from '@linksmyevent/content'
+import { applyPageSettings, pageSettingsOf, storedPhotosOnly, type EventContent } from '@linksmyevent/content'
 import {
   existingMediaIds,
   getEventForUser,
@@ -31,17 +31,7 @@ function when(date: Date, timeZone: string) {
 /** An old version with today's settings, and without photos that were deleted since. */
 export function restoredContent(old: EventContent, draft: EventContent, photos: Set<string>): EventContent {
   const content = applyPageSettings(structuredClone(old), pageSettingsOf(draft))
-  const keep = (m: MediaRef | undefined) => (m && photos.has(m.id) ? m : undefined)
-  const cover = keep(content.cover.photo)
-  if (cover) content.cover.photo = cover
-  else delete content.cover.photo
-  if (content.story) {
-    const story = keep(content.story.photo)
-    if (story) content.story.photo = story
-    else delete content.story.photo
-  }
-  content.album = { ...content.album, photos: content.album.photos.filter((m) => photos.has(m.id)) }
-  return content
+  return storedPhotosOnly(content, photos)
 }
 
 /**

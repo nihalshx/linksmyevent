@@ -12,7 +12,7 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
-import { latestCode } from './lib/couple.mjs'
+import { latestCode, signIn } from './lib/couple.mjs'
 import { APP } from './lib/urls.mjs'
 
 const API = (process.env.API_URL ?? 'http://localhost:8787').replace(/\/$/, '')
@@ -195,49 +195,48 @@ try {
   step('back to /make/live: still one page')
 
   // ---- Part 3: signed in, beta off, a premium design follows the plan lock ----
-  // Free has one live page once the beta switch is off, so take Meera's page down first.
-  const down = await page.evaluate(
-    async ([api, id]) =>
-      (await fetch(`${api}/v1/events/${id}/unpublish`, { method: 'POST', credentials: 'include' })).status,
-    [API, made[0]?.id],
-  )
-  if (down !== 200) fail(`could not take the first page down (${down})`)
+  // One account has one page (owner, 26 Dec 2026), so this is another couple, signed in before they start.
+  await context.close()
+  const third = await browser.newContext(PHONE)
+  const riyaPage = await third.newPage()
+  await signIn(riyaPage, `try-riya-${Date.now()}@example.com`, LOG)
+  await riyaPage.waitForURL(/\/make/)
   betaSwitch(false)
-  await page.goto(`${APP}/make?design=celeste`)
-  await heading(page, 'Whose wedding is it?')
-  await back(page)
-  await heading(page, 'Pick a design')
-  const again = page.locator('.design-card', { hasText: 'Céleste' })
+  await riyaPage.goto(`${APP}/make?design=celeste`)
+  await heading(riyaPage, 'Whose wedding is it?')
+  await back(riyaPage)
+  await heading(riyaPage, 'Pick a design')
+  const again = riyaPage.locator('.design-card', { hasText: 'Céleste' })
   await again.waitFor()
   if ((await again.getAttribute('aria-pressed')) !== 'true') fail('part 3 did not start on Céleste')
-  await next(page)
-  await page.getByLabel('First name', { exact: true }).fill('Riya')
-  await page.getByLabel('Second name', { exact: true }).fill('Kabir')
-  await next(page)
-  await page.getByLabel('Date', { exact: true }).fill('2027-05-02')
-  await page.getByLabel('Time', { exact: true }).fill('18:00')
-  await page.getByLabel('Place', { exact: true }).fill('Rose Garden')
-  await page.getByRole('button', { name: 'Make my page live' }).click()
-  await page.waitForURL(/\/make\/(live|link)/)
-  await page.waitForURL(/\/make\/link/)
+  await next(riyaPage)
+  await riyaPage.getByLabel('First name', { exact: true }).fill('Riya')
+  await riyaPage.getByLabel('Second name', { exact: true }).fill('Kabir')
+  await next(riyaPage)
+  await riyaPage.getByLabel('Date', { exact: true }).fill('2027-05-02')
+  await riyaPage.getByLabel('Time', { exact: true }).fill('18:00')
+  await riyaPage.getByLabel('Place', { exact: true }).fill('Rose Garden')
+  await riyaPage.getByRole('button', { name: 'Make my page live' }).click()
+  await riyaPage.waitForURL(/\/make\/(live|link)/)
+  await riyaPage.waitForURL(/\/make\/link/)
   step('signed in: "Make my page live" skips sign-in')
-  await page.getByRole('button', { name: 'Use this link' }).click()
-  await page.waitForURL(/\/make\/go-live/)
-  await page.getByText('Céleste is a premium design. Choose how to go live:').waitFor({ timeout: 10_000 })
+  await riyaPage.getByRole('button', { name: 'Use this link' }).click()
+  await riyaPage.waitForURL(/\/make\/go-live/)
+  await riyaPage.getByText('Céleste is a premium design. Choose how to go live:').waitFor({ timeout: 10_000 })
   if (process.env.SHOTS)
-    await page.screenshot({ path: `${process.env.SHOTS}/golive-locked.png`, fullPage: true })
-  const plans = await page.getByRole('link', { name: 'See Plus plans' }).getAttribute('href')
+    await riyaPage.screenshot({ path: `${process.env.SHOTS}/golive-locked.png`, fullPage: true })
+  const plans = await riyaPage.getByRole('link', { name: 'See Plus plans' }).getAttribute('href')
   if (!plans?.endsWith('/pricing')) fail(`"See Plus plans" goes to ${plans}`)
-  await page.getByRole('radio', { name: /Go live free with Midnight Lace/ }).click()
-  await page.getByRole('button', { name: 'Go live free' }).click()
-  await page.waitForURL(/\/make\/ready/)
-  const riya = (await events(page)).find((e) => e.content.people.primary === 'Riya')
+  await riyaPage.getByRole('radio', { name: /Go live free with Midnight Lace/ }).click()
+  await riyaPage.getByRole('button', { name: 'Go live free' }).click()
+  await riyaPage.waitForURL(/\/make\/ready/)
+  const riya = (await events(riyaPage)).find((e) => e.content.people.primary === 'Riya')
   if (riya?.content.look.templateId !== 'midnight-lace')
     fail(`the locked page went live on ${riya?.content.look.templateId}`)
   if (riya?.status !== 'live') fail('the free choice did not go live')
   step('locked: Plus links to plans; "Go live free" went live on Midnight Lace')
 
-  await context.close()
+  await third.close()
 
   // Final review: "Use it" keeps its design even when Next is tapped before the designs arrive.
   const slow = await browser.newContext(PHONE)

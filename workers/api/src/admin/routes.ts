@@ -48,6 +48,7 @@ import {
   countLivePagesOnOtherVersion,
   livePagesOnOtherVersion,
   updateTemplateDetails,
+  pageOfWorkspace,
 } from '@linksmyevent/db'
 import {
   kvKeys,
@@ -569,6 +570,15 @@ export function registerAdminRoutes(
     const workspace = await ensurePersonalWorkspace(db, { id: target.id, name: target.name })
     if (workspace === event.workspaceId)
       return apiError(c, 400, 'same_owner', 'That person already owns this page.')
+    // One account, one page (owner, 26 Dec 2026).
+    const has = await pageOfWorkspace(db, workspace)
+    if (has)
+      return apiError(
+        c,
+        409,
+        'one_page',
+        `That person already has a page (${has.slug}), and an account has only one. If they don’t need it, ask them to delete their account in More, Your data, and sign in again. Then move this page.`,
+      )
     await movePhotos(c.env, db, event.id, workspace)
     await moveEvent(db, event.id, workspace)
     const snap = await snapshotOf(c.env, event.id)

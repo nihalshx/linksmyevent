@@ -130,7 +130,7 @@ describe('Bordeaux (markup)', () => {
     expect(html).not.toContain('data-countdown-clock')
     expect(html).not.toContain('id="album"')
     expect(html).not.toContain('/_m/')
-    expect(bundle.manifest.photoSpots).toEqual({ cover: false, story: false, gallery: 0 })
+    expect(bundle.manifest.photoSpots).toMatchObject({ cover: false, story: false, gallery: 0 })
   })
 
   it('offers the couple both switches', () => {

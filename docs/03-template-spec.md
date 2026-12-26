@@ -65,6 +65,10 @@ my-template/
 Rules for templates:
 - No external `<script>` or tracking. No `fetch` except the RSVP form post.
 - Fonts from Google Fonts or files in `assets/` with a web licence.
+- Say how many photos the design shows, and the shape of each place, in `template.json`: `"photoSpots": { "cover": true,
+  "story": true, "gallery": 4, "shapes": { "cover": 0.75, "story": 0.75, "gallery": [0.75] } }`. A shape is width ÷ height as
+  drawn on a phone, from 0.3 to 3; in `gallery` the last one repeats. The account uses it to put each photo where it fits
+  and to show the couple the exact frame when they move or zoom a photo (owner, 26 Dec 2026).
 - Every section must look right with: 1 to 8 functions, very long names, no photos, Malayalam/Hindi text, `prefers-reduced-motion`.
 - Page weight: no limit, free or premium (owner, 5 Dec 2026: the design team looks after quality). The checker shows the heaviest page. Images WebP at the size phones draw them, lazy-loaded below the fold.
 - Mobile first. Must also look good at 768 px and 1280 px.

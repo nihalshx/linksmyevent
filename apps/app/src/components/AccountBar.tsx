@@ -5,7 +5,6 @@ import { canEdit, isBuilder } from '../lib/role'
 import { shortDate } from '../lib/time'
 import { names, occasionWord } from '../lib/words'
 import { EventBadge } from './EventBadge'
-import { useManyPages } from './PageSwitcher'
 
 /** The account's screens, in plain words (golden rule 8), on phones and computers alike. */
 const TABS: {
@@ -32,11 +31,10 @@ export function tabIsCurrent(tab: { to: string; also?: string[] }, pathname: str
 }
 
 /** Under the header (boards AppHome, AppHomeDesk). Phones: the six tabs side by side, each with its picture, no sliding (new look, 17 Dec 2026).
- * Computers: the page's badge (it switches pages when there are several), the tabs, and "View my page". */
-export function AccountBar({ onSwitch }: { onSwitch: () => void }) {
+ * Computers: the page's badge, the tabs, and "View my page". */
+export function AccountBar() {
   const { id } = useCurrentEventId()
   const event = useEvent(id)
-  const { many, current } = useManyPages()
   const e = event.data
   const c = e?.content
   const { pathname } = useLocation()
@@ -49,22 +47,7 @@ export function AccountBar({ onSwitch }: { onSwitch: () => void }) {
   )
   return (
     <div className="account-bar no-print">
-      <div className="event-bar">
-        {badge &&
-          (many ? (
-            <button
-              type="button"
-              className="event-badge-btn"
-              aria-label={`Switch page: ${current?.title ?? names(c)}`}
-              onClick={onSwitch}
-            >
-              {badge}
-              <Icon name="swap" size={18} />
-            </button>
-          ) : (
-            badge
-          ))}
-      </div>
+      <div className="event-bar">{badge}</div>
       <nav className="account-tabs" aria-label="Your account">
         {TABS.filter((t) => (isBuilder(e?.role) ? t.builder : t.viewer || !e || canEdit(e.role))).map((t) => (
           <Link

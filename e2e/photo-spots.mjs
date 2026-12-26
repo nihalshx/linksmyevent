@@ -16,6 +16,9 @@ const LOG = process.env.API_LOG
 const API = process.env.API_URL ?? 'http://localhost:8787'
 const root = new URL('..', import.meta.url).pathname
 const PHOTO = join(root, 'packages/template-kit/sample-photos/med_sample0003/1600.webp')
+const SAMPLES = [1, 2, 3, 4, 5].map((n) =>
+  join(root, `packages/template-kit/sample-photos/med_sample000${n}/1600.webp`),
+)
 const PHONE = { viewport: { width: 390, height: 844 } }
 
 const started = Date.now()
@@ -68,6 +71,9 @@ const addTo = async (key) => {
   await spot(key).locator('input[type=file]').setInputFiles(PHOTO)
   await spot(key).locator('img').waitFor({ timeout: 30_000 })
 }
+const headers = { origin: new URL(APP).origin }
+const pageId = async () =>
+  (await (await couple.request.get(`${API}/v1/events`, { headers })).json()).events[0].id
 const changeDesign = async (name) => {
   await couple.goto(`${APP}/page?design=1`)
   const card = couple.locator('.design-card', { hasText: name })
@@ -98,8 +104,49 @@ try {
   if ((await couple.locator('.spot').count()) !== 6) fail('the Photos tab does not show six spots')
   if (!(await spot('story').innerText()).includes('Write your story first'))
     fail('the story spot does not ask for the story first')
-  for (const key of ['cover', 'gallery-1', 'gallery-2', 'gallery-3', 'gallery-4']) await addTo(key)
-  await couple.getByText('5 of 6 photos added').waitFor()
+  // Many at once: each goes to a place by itself (owner, 26 Dec 2026).
+  await couple.locator('.photos-add input[type=file]').setInputFiles([...SAMPLES, PHOTO, PHOTO])
+  await couple.getByText('5 of 6 photos added').waitFor({ timeout: 60_000 })
+  await couple.getByText(/^2 photos had no place/).waitFor()
+  await shot(couple, 'photo-spots-arranged')
+  step('seven photos picked: five placed by themselves, two said to have no place')
+
+  // ---- move and zoom a photo inside its place, and put it somewhere else ----
+  const content = async () =>
+    (await (await couple.request.get(`${API}/v1/events/${await pageId()}`, { headers })).json()).event.content
+  const open = async (key) => {
+    await spot(key)
+      .getByRole('button', { name: /^Change photo/ })
+      .click()
+    await couple.locator('dialog[open] [data-crop] img').waitFor()
+  }
+  await open('gallery-1')
+  const frame = couple.locator('[data-crop]')
+  const box = await frame.boundingBox()
+  if (Math.abs(box.width / box.height - 0.75) > 0.02) fail(`the frame is ${box.width} × ${box.height}`)
+  await couple.getByRole('slider', { name: 'Zoom' }).fill('2')
+  await couple.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await couple.mouse.down()
+  await couple.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2 + 40, { steps: 5 })
+  await couple.mouse.up()
+  await shot(couple, 'photo-crop')
+  await couple.getByRole('button', { name: 'Save photo' }).click()
+  await couple.getByText('Photo saved').waitFor({ timeout: 30_000 })
+  const cutPhoto = (await content()).album.photos[0]
+  if (!cutPhoto.full || !cutPhoto.crop) fail(`the cut photo is ${JSON.stringify(cutPhoto)}`)
+  else {
+    const shape = cutPhoto.w / cutPhoto.h
+    if (Math.abs(shape - 0.75) > 0.01) fail(`the cut photo's shape is ${shape}`)
+    if (cutPhoto.crop.x + cutPhoto.crop.w / 2 >= 0.5) fail('dragging right did not show more of the left')
+  }
+  // Opened again, the frame shows the same piece of the whole photo.
+  await open('gallery-1')
+  if (Math.abs(Number(await couple.getByRole('slider', { name: 'Zoom' }).inputValue()) - 2) > 0.05)
+    fail('the crop does not open where it was left')
+  await couple.getByRole('button', { name: /Swap with\s*Cover photo/ }).click()
+  await couple.getByText('Photos swapped').waitFor()
+  if ((await content()).cover.photo.id !== cutPhoto.id) fail('the photo did not move to the cover')
+  step('a photo moved, zoomed, saved, and swapped with the cover')
   await spot('story').getByRole('link', { name: 'Write your story first' }).click()
   await couple.getByLabel('A few lines about you').fill('We met in Kochi, over filter coffee.')
   await couple.getByRole('button', { name: /^Save/ }).first().click()
@@ -111,14 +158,11 @@ try {
   step('six spots filled, one photo each')
 
   // ---- the server refuses the seventh ----
-  const events = await (
-    await couple.request.get(`${API}/v1/events`, { headers: { origin: new URL(APP).origin } })
-  ).json()
-  const eventId = events.events[0].id
+  const eventId = await pageId()
   const bytes = readFileSync(PHOTO)
   const part = { name: 'p.webp', mimeType: 'image/webp', buffer: bytes }
   const seventh = await couple.request.post(`${API}/v1/events/${eventId}/media`, {
-    headers: { origin: new URL(APP).origin },
+    headers,
     multipart: { width: '1600', height: '1067', w400: part, w800: part, w1600: part },
   })
   const refusal = await seventh.json()
@@ -146,10 +190,51 @@ try {
   step(`back in ${first}: all six photos returned`)
 
   // ---- removing one frees its spot ----
-  await spot('gallery-4').getByRole('button', { name: 'Remove photo: Gallery 4' }).click()
+  await spot('gallery-4').getByRole('button', { name: 'Change photo: Gallery 4' }).click()
+  await couple.locator('dialog[open]').getByRole('button', { name: 'Remove' }).click()
   await couple.getByText('5 of 6 photos added').waitFor()
   await spot('gallery-4').locator('input[type=file]').waitFor({ state: 'attached' })
   step('removing a photo frees its spot')
+
+  // ---- a slow phone: a photo is changed while another is removed, and the screen is left and opened again ----
+  const was = (await content()).album.photos.map((p) => p.id)
+  await couple.route(/\/media\?/, async (route) => {
+    await new Promise((r) => setTimeout(r, 4000))
+    await route.continue()
+  })
+  await open('gallery-2')
+  await couple.locator('dialog[open] input[type=file]').setInputFiles(PHOTO)
+  await spot('gallery-2').locator('.spot-busy').waitFor()
+  await open('gallery-1')
+  await couple.locator('dialog[open]').getByRole('button', { name: 'Remove' }).click()
+  await couple.getByText('Photo removed').waitFor()
+  await couple.locator('.account-tab', { hasText: 'My page' }).click()
+  await couple.getByRole('heading', { name: 'My page', level: 1 }).waitFor()
+  await couple.locator('.account-tab', { hasText: 'Photos' }).click()
+  await spot('gallery-2').locator('.spot-busy').waitFor({ timeout: 2000 })
+  await couple.getByText('Photo changed').waitFor({ timeout: 30_000 })
+  await couple.unroute(/\/media\?/)
+  const is = (await content()).album.photos.map((p) => p.id)
+  if (is.length !== 2 || was.includes(is[0]) || is[1] !== was[2])
+    fail(`the gallery was ${was}, one removed and one changed, and is now ${is}`)
+  for (const id of is) {
+    const got = await couple.request.get(`${API}/v1/events/${await pageId()}/media/${id}/400.webp`, {
+      headers,
+    })
+    if (!got.ok()) fail(`the file of ${id} is gone (${got.status()})`)
+  }
+  step('on a slow phone the right photo changes, whatever moved meanwhile')
+
+  // ---- a hidden gallery says so, and comes back with one tap ----
+  await couple.goto(`${APP}/page/arrange`)
+  await couple.getByRole('switch', { name: 'Show Photos on my page' }).click()
+  await couple.getByRole('link', { name: 'Done' }).click()
+  await couple.locator('.part-row[data-part="album"]', { hasText: 'Gallery hidden from guests' }).waitFor()
+  await couple.locator('.account-tab', { hasText: 'Photos' }).click()
+  await couple.getByRole('button', { name: 'Show the gallery' }).click()
+  await couple.getByText('The gallery is on your page').waitFor()
+  await couple.getByRole('button', { name: 'Show the gallery' }).waitFor({ state: 'detached' })
+  step('a hidden gallery is brought back from Photos')
 } catch (e) {
   fail(e.stack ?? String(e))
   await couple

@@ -28,7 +28,7 @@ async function storeBaseReport() {
     id: 'tpv_starterbase01',
     templateId: 'tpl_midnight-lace',
     version: '1.0.0',
-    r2Key: 'kv:tpl:midnight-lace@1.0.0',
+    r2Key: 'kv:tpl:midnight-lace@1.0.3',
     manifest: {},
     checkReport: {
       passed: true,

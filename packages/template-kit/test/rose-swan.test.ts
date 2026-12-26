@@ -24,11 +24,11 @@ describe('Rosé Swan (markup)', () => {
 
   it('opens with the owner’s film behind its sealed still, playing only the seconds the kit names', () => {
     const film = html.match(/<video[^>]*>/)?.[0] ?? ''
-    expect(film).toContain('src="/_t/rose-swan@1.1.0/assets/opening.mp4"')
+    expect(film).toContain('src="/_t/rose-swan@1.1.1/assets/opening.mp4"')
     expect(film).toContain('data-cut="0 5.64"')
     expect(film).toContain('muted')
     expect(film).toContain('playsinline')
-    expect(html).toContain('<img class="rs-still" src="/_t/rose-swan@1.1.0/assets/opening.webp"')
+    expect(html).toContain('<img class="rs-still" src="/_t/rose-swan@1.1.1/assets/opening.webp"')
   })
 
   it('writes the date on the cover as day · month · year', () => {

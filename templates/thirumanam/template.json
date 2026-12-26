@@ -1,7 +1,7 @@
 {
   "id": "thirumanam",
   "name": "Thirumanam",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": [
@@ -65,7 +65,8 @@
   "photoSpots": {
     "cover": true,
     "story": true,
-    "gallery": 6
+    "gallery": 6,
+    "shapes": { "cover": 0.7, "story": 0.8, "gallery": [0.75] }
   },
   "animations": [],
   "introAnimations": ["none"],

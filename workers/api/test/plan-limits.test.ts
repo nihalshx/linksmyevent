@@ -26,7 +26,7 @@ const fn = (n: number) => ({
 
 async function newPage(functions: number) {
   const created = await json(
-    await couple.post('/v1/events', {
+    await couple.addPage({
       occasion: 'wedding',
       primary: 'Anu',
       secondary: 'Rahul',

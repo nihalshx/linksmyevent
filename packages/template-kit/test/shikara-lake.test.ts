@@ -12,7 +12,7 @@ import { loadSample } from '../src/samples'
 
 const dir = join(import.meta.dirname, '..', '..', '..', 'templates', 'shikara-lake')
 const SAMPLE = 'wedding-5-functions.json'
-const ASSETS = '/_t/shikara-lake@1.0.0/assets'
+const ASSETS = '/_t/shikara-lake@1.0.1/assets'
 const SONG = '/_s/sng_testsong1'
 
 /** The page as the page server draws it, with a Google Maps key and a song (the local preview has neither). */
@@ -29,7 +29,7 @@ function served(content: EventContent) {
       rsvpUrl: '/_rsvp',
       showBadge: true,
       now: new Date('2026-12-25T06:00:00Z'),
-      assetBase: '/_t/shikara-lake@1.0.0',
+      assetBase: '/_t/shikara-lake@1.0.1',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',
@@ -238,7 +238,7 @@ describe('Shikara Lake (markup)', () => {
   })
 
   it('shows the photos to swipe sideways, and ships none of the kit’s sample photos', () => {
-    expect(bundle.manifest.photoSpots).toEqual({ cover: true, story: true, gallery: 8 })
+    expect(bundle.manifest.photoSpots).toMatchObject({ cover: true, story: true, gallery: 8 })
     expect(html).toContain(
       '<div class="sl-album sl-w" tabindex="0" role="group" aria-label="Photos of the couple">',
     )

@@ -1,7 +1,7 @@
 {
   "id": "nacre",
   "name": "Nacre",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": ["pearl", "ginkgo", "envelope", "satin", "ivory", "champagne", "navy", "film", "luxury"],
@@ -51,7 +51,8 @@
   "photoSpots": {
     "cover": true,
     "story": false,
-    "gallery": 0
+    "gallery": 0,
+    "shapes": { "cover": 0.76 }
   },
   "animations": [],
   "introAnimations": ["none"],

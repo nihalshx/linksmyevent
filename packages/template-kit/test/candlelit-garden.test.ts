@@ -12,7 +12,7 @@ import { loadSample } from '../src/samples'
 
 const dir = join(import.meta.dirname, '..', '..', '..', 'templates', 'candlelit-garden')
 const SAMPLE = 'wedding-5-functions.json'
-const ASSETS = '/_t/candlelit-garden@1.0.2/assets'
+const ASSETS = '/_t/candlelit-garden@1.0.3/assets'
 
 /** The page as the page server draws it with a Google Maps key (the local preview has none). */
 function withMapsKey(content: EventContent) {
@@ -28,7 +28,7 @@ function withMapsKey(content: EventContent) {
       rsvpUrl: '/_rsvp',
       showBadge: true,
       now: new Date('2026-12-25T06:00:00Z'),
-      assetBase: '/_t/candlelit-garden@1.0.2',
+      assetBase: '/_t/candlelit-garden@1.0.3',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',
@@ -191,7 +191,7 @@ describe('Candlelit Garden (markup)', () => {
   })
 
   it('shows the photos to swipe sideways, six at most', () => {
-    expect(bundle.manifest.photoSpots).toEqual({ cover: true, story: true, gallery: 6 })
+    expect(bundle.manifest.photoSpots).toMatchObject({ cover: true, story: true, gallery: 6 })
     expect(html).toContain(
       '<div class="cg-album cg-w" tabindex="0" role="group" aria-label="Photos of the couple">',
     )

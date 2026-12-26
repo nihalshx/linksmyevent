@@ -1,13 +1,10 @@
 import { z } from 'zod'
-import { DEFAULT_LOOK, defaultTitle } from './defaults'
-import { newId } from './ids'
 import { musicOf, saveTheDateOf, thankYouOf, wishesOn, type PageSettings } from './page-settings'
-import { OPEN_OCCASIONS, type EventContent, type Occasion } from './schema'
+import type { EventContent } from './schema'
 
 /**
  * Account tools (build roadmap Part 8, plan 2026-12-02-account-tools): what a page's settings are (so going back
- * to an old version keeps today's settings), a copy of a page for the next celebration, and the plain-words
- * summary of what changed between two publishes.
+ * to an old version keeps today's settings), and the plain-words summary of what changed between two publishes.
  */
 
 /** Every page setting a content has now (the page password lives outside content). */
@@ -22,30 +19,6 @@ export function pageSettingsOf(c: EventContent): Required<PageSettings> {
     music: musicOf(c),
     wishes: wishesOn(c),
   }
-}
-
-/**
- * A copy for a new page: the same words and functions (with new ids), for another occasion. A copy starts
- * plain: no save-the-date, no thank-you page, and not the couple's own song (it belongs to the old page).
- */
-export function copyContent(
-  c: EventContent,
-  opts: { occasion: Occasion; keepDesign: boolean; photos: boolean },
-): EventContent {
-  const copy = structuredClone(c)
-  copy.occasion = opts.occasion
-  copy.title = defaultTitle(opts.occasion, c.people.primary, c.people.secondary)
-  copy.functions = copy.functions.map((f) => ({ ...f, id: newId('fn') }))
-  delete copy.saveTheDate
-  delete copy.thankYou
-  if (musicOf(c).song?.kind !== 'library') delete copy.music
-  if (!opts.keepDesign) copy.look = { ...DEFAULT_LOOK[opts.occasion] }
-  if (!opts.photos) {
-    copy.album = { ...copy.album, photos: [] }
-    delete copy.cover.photo
-    if (copy.story) delete copy.story.photo
-  }
-  return copy
 }
 
 /** "14 February 2027" for a YYYY-MM-DD day. */
@@ -106,12 +79,3 @@ export const ReplyEmailsSchema = z.object({
   alsoTo: z.array(z.string().min(1).max(64)).max(10).default([]),
 })
 export type ReplyEmails = z.infer<typeof ReplyEmailsSchema>
-
-/** "Make a copy" (board CopyPage). Replies never copy. */
-export const CopyPageSchema = z.object({
-  occasion: z.enum(OPEN_OCCASIONS, { error: 'Please choose what the new page is for.' }),
-  design: z.boolean(),
-  guests: z.boolean(),
-  photos: z.boolean(),
-})
-export type CopyPage = z.infer<typeof CopyPageSchema>

@@ -1,6 +1,6 @@
 /**
  * Couple steps shared by the e2e scripts: sign in with an email code read from the API log, and make a
- * page through the design-first steps. Moved from e2e/page-switcher.mjs (plan 2026-11-30-one-website, Task 6).
+ * page through the design-first steps. (Plan 2026-11-30-one-website, Task 6.)
  */
 import { readFileSync } from 'node:fs'
 import { APP } from './urls.mjs'

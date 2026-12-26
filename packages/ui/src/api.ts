@@ -11,6 +11,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Something we can say in plain words without asking the server (a photo that can't be opened here). */
+export class PlainError extends Error {}
+
 export type ApiInit = RequestInit & { json?: unknown }
 
 /** `base` is the API's address: the full URL (couple app) or a same-origin prefix like "/api" (admin). */

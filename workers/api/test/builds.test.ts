@@ -1,3 +1,4 @@
+import { deleteUnusedDraft, schema } from '@linksmyevent/db'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { ADMIN, APP, staffClient, testApi } from './helpers'
 
@@ -95,6 +96,50 @@ describe('a couple asks our team to build their page', () => {
   })
 })
 
+describe('a couple who already have a page', () => {
+  it('asks our team to work on that page: no second page is made', async () => {
+    const theirs = await api.signIn('oldpage@example.com')
+    const made = await theirs.post('/v1/events', {
+      occasion: 'wedding',
+      primary: 'Isha',
+      mainDate: '2027-02-14',
+    })
+    const own = (await json(made)).event
+    const res = await theirs.post('/v1/builds', { ...sent, primary: 'Isha' })
+    expect(res.status).toBe(201)
+    const { build } = await json(res)
+    expect(build.eventId).toBe(own.id)
+    expect((await json(await theirs.get('/v1/events'))).events).toHaveLength(1)
+    expect((await theirs.post('/v1/builds', sent)).status).toBe(409)
+    await api.d1.prepare('DELETE FROM build_requests WHERE id = ?').bind(build.id).run()
+  })
+
+  it('an older account with several pages: the open one is built, never someone else’s', async () => {
+    const theirs = await api.signIn('twopages@example.com')
+    const first = (
+      await json(
+        await theirs.post('/v1/events', { occasion: 'wedding', primary: 'Tara', mainDate: '2027-02-14' }),
+      )
+    ).event
+    // A second page, as accounts could have before 26 Dec 2026.
+    const row = (await api.db.select().from(schema.events).all()).find((e) => e.id === first.id)
+    await api.db.insert(schema.events).values({ ...row!, id: 'evt_secondpage01', slug: 'tara-second-2027' })
+    const someoneElse = await theirs.post('/v1/builds', { ...sent, eventId })
+    const wrong = (await json(someoneElse)).build
+    expect(wrong.eventId).not.toBe(eventId)
+    await api.d1.prepare('DELETE FROM build_requests WHERE id = ?').bind(wrong.id).run()
+    const { build } = await json(await theirs.post('/v1/builds', { ...sent, eventId: 'evt_secondpage01' }))
+    expect(build.eventId).toBe('evt_secondpage01')
+
+    // Cleaning up after a request that was not stored never takes a page another request sits on.
+    await deleteUnusedDraft(api.db, 'evt_secondpage01')
+    expect((await theirs.get('/v1/events/evt_secondpage01')).status).toBe(200)
+    await api.d1.prepare('DELETE FROM build_requests WHERE id = ?').bind(build.id).run()
+    await deleteUnusedDraft(api.db, 'evt_secondpage01')
+    expect((await theirs.get('/v1/events/evt_secondpage01')).status).toBe(404)
+  })
+})
+
 describe('our team’s queue', () => {
   it('is for the people who build pages', async () => {
     expect((await moderator.get('/v1/admin/builds')).status).toBe(403)
@@ -169,6 +214,12 @@ describe('only the person building the page can open it', () => {
     const content = structuredClone(before)
     content.settings = { ...content.settings, indexable: true, easyMode: !before.settings.easyMode }
     content.rsvp = { ...content.rsvp, enabled: !before.rsvp.enabled }
+    // From the order screen: replies and the countdown moved to the front, and switched the other way.
+    const theirs = (type: string) => before.sections.find((s: { type: string }) => s.type === type)
+    content.sections = [
+      ...['rsvp', 'countdown'].map((type) => ({ ...theirs(type), enabled: !theirs(type).enabled })),
+      ...before.sections.filter((s: { type: string }) => s.type !== 'rsvp' && s.type !== 'countdown'),
+    ]
     content.album = { ...content.album, allowDownload: !before.album.allowDownload }
     content.saveTheDate = { on: true, scratch: false, photoStrip: false, countdown: true }
     content.thankYou = { on: true }
@@ -178,6 +229,7 @@ describe('only the person building the page can open it', () => {
     expect(after.cover.tagline).toBe('Two families, one celebration')
     expect(after.settings).toEqual(before.settings)
     expect(after.rsvp).toEqual(before.rsvp)
+    expect(after.sections.slice(0, 2)).toEqual([theirs('rsvp'), theirs('countdown')])
     expect(after.album.allowDownload).toBe(before.album.allowDownload)
     expect(after.saveTheDate).toEqual(before.saveTheDate)
     expect(after.thankYou).toEqual(before.thankYou)

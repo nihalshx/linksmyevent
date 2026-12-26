@@ -2,12 +2,12 @@ import type { Occasion, SectionType } from './schema'
 
 /** Plain words for the app UI (golden rule 8). */
 export const SECTION_LABELS: Record<SectionType, { name: string; hint: string }> = {
-  cover: { name: 'Cover', hint: 'Names, date and your main photo' },
+  cover: { name: 'Names and date', hint: 'Your names, the day and the city' },
   countdown: { name: 'Countdown', hint: 'Days to go until the big day' },
   story: { name: 'Our story', hint: 'A few lines about you' },
   functions: { name: 'Functions', hint: 'Each function with time, venue and map' },
-  rsvp: { name: 'RSVP', hint: 'Guests tell you if they are coming' },
-  album: { name: 'Photos', hint: 'Your photo album' },
+  rsvp: { name: 'Guest replies', hint: 'Guests tell you if they are coming' },
+  album: { name: 'Photos', hint: 'Your photos' },
   livestream: { name: 'Live stream', hint: 'A link for guests who can’t come' },
   links: { name: 'Links', hint: 'Instagram, YouTube and more' },
   faq: { name: 'Questions', hint: 'Parking, dress code, stay' },

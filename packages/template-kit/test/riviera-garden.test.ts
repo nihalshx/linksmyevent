@@ -12,7 +12,7 @@ import { loadSample } from '../src/samples'
 
 const dir = join(import.meta.dirname, '..', '..', '..', 'templates', 'riviera-garden')
 const SAMPLE = 'wedding-5-functions.json'
-const ASSETS = '/_t/riviera-garden@1.0.0/assets'
+const ASSETS = '/_t/riviera-garden@1.0.1/assets'
 
 describe('Riviera Garden (markup)', () => {
   const content = loadSample(SAMPLE)
@@ -162,7 +162,7 @@ function withMapsKey(content: EventContent, origin = 'http://localhost', songUrl
       rsvpUrl: '/_rsvp',
       showBadge: true,
       now: new Date('2026-12-25T10:00:00Z'),
-      assetBase: '/_t/riviera-garden@1.0.0',
+      assetBase: '/_t/riviera-garden@1.0.1',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',

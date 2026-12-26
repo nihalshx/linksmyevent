@@ -28,7 +28,6 @@ import { subscriptionEvents } from './billing/subscription-events'
 import { registerBillingRoutes } from './routes/billing'
 import { registerBuildRoutes } from './routes/builds'
 import { registerRazorpayWebhook, WEBHOOK_PATH } from './routes/razorpay-webhook'
-import { registerCopyRoutes } from './routes/copy'
 import { registerPhotosDownloadRoutes } from './routes/photos-download'
 import { registerMusicRoutes } from './routes/music'
 import { registerPublicWishes, registerWishRoutes } from './routes/wishes'
@@ -165,7 +164,6 @@ export function createApp(deps: AppDeps = {}) {
   registerWishRoutes(app)
   registerMusicRoutes(app)
   registerReplyEmailRoutes(app)
-  registerCopyRoutes(app)
   registerBuildRoutes(app, { sendEmail })
   registerBillingRoutes(app, billing)
   registerPhotosDownloadRoutes(app)

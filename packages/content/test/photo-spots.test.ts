@@ -6,14 +6,23 @@ import {
   EventContentSchema,
   PhotoSpotsSchema,
   fitToSpots,
+  freeSpotFor,
+  movePhoto,
+  photoFiles,
+  photoForShape,
   photoInSpot,
   photoUsed,
+  planPhotos,
   setSpotPhoto,
+  spotShape,
   photosByUse,
   spotCount,
+  spotOfPhoto,
+  storedPhotosOnly,
   spotList,
   type EventContent,
   type MediaRef,
+  type PhotoSpots,
 } from '../src'
 
 const wedding = EventContentSchema.parse(
@@ -122,5 +131,139 @@ describe('photo spots: photos follow the design', () => {
     expect(photoUsed(c, photo(0).id)).toBe(true)
     setSpotPhoto(c, 'gallery-1', undefined)
     expect(photoUsed(c, photo(0).id)).toBe(false)
+  })
+})
+
+// Photos arrange themselves, and each can be cut and moved (owner, 26 Dec 2026).
+describe('photo shapes', () => {
+  const spots: PhotoSpots = {
+    cover: true,
+    story: true,
+    gallery: 3,
+    shapes: { cover: 0.46, story: 0.8, gallery: [0.75, 1.5] },
+  }
+  const sized = (n: number, w: number, h: number): MediaRef => ({ ...photo(n), w, h })
+  const cut = (n: number, w: number, h: number): MediaRef => ({
+    ...sized(n, w, h),
+    full: { id: photo(n + 500).id, w: 1600, h: 1200 },
+    crop: { x: 0.2, y: 0, w: 0.5, h: 1 },
+  })
+  const empty = () => {
+    const c = structuredClone(withPhotos(0)) as EventContent
+    delete c.cover.photo
+    delete c.story!.photo
+    return c
+  }
+
+  it('says the shape of each spot; the last gallery shape repeats, and old designs get a sensible one', () => {
+    expect(spotShape(spots, 'cover')).toBe(0.46)
+    expect(spotShape(spots, 'story')).toBe(0.8)
+    expect([1, 2, 3].map((n) => spotShape(spots, `gallery-${n}`))).toEqual([0.75, 1.5, 1.5])
+    expect(spotShape(DEFAULT_PHOTO_SPOTS, 'cover')).toBe(0.75)
+    expect(spotShape(DEFAULT_PHOTO_SPOTS, 'gallery-2')).toBe(0.75)
+  })
+
+  it('puts each new photo in the free spot it fits best', () => {
+    const wide = { w: 1600, h: 1067 }
+    const tall = { w: 900, h: 1950 }
+    const portrait = { w: 1200, h: 1600 }
+    const plan = planPhotos(empty(), spots, [wide, portrait, tall, portrait, wide])
+    expect(plan[2]).toBe('cover')
+    expect([plan[0], plan[4]].sort()).toEqual(['gallery-2', 'gallery-3'])
+    expect([plan[1], plan[3]].sort()).toEqual(['gallery-1', 'story'])
+    // With fewer photos than spots the first spots are filled, so the gallery has no gap.
+    expect(planPhotos(empty(), spots, [wide, tall]).sort()).toEqual(['cover', 'story'])
+  })
+
+  it('fills the gallery without a gap, leaves taken spots alone, and says which photos have no room', () => {
+    const c = empty()
+    setSpotPhoto(c, 'cover', photo(1))
+    c.album.photos = [photo(2)]
+    delete c.story
+    const p = { w: 1200, h: 1600 }
+    // The story waits for its words, so only gallery 2 and 3 are free.
+    expect(planPhotos(c, spots, [p, p, p]).filter(Boolean).sort()).toEqual(['gallery-2', 'gallery-3'])
+    expect(planPhotos(c, spots, [p])).toEqual(['gallery-2'])
+  })
+
+  it('swaps two photos, and moves one to a free spot', () => {
+    const c = withPhotos(2) as EventContent
+    movePhoto(c, 'cover', 'gallery-2')
+    expect(c.cover.photo?.id).toBe(photo(1).id)
+    expect(c.album.photos.map((p) => p.id)).toEqual([photo(0).id, photo(100).id])
+    movePhoto(c, 'story', 'gallery-3')
+    expect(c.story?.photo).toBeUndefined()
+    expect(c.album.photos.map((p) => p.id)).toEqual([photo(0).id, photo(100).id, photo(101).id])
+    movePhoto(c, 'gallery-1', 'gallery-4')
+    expect(c.album.photos.map((p) => p.id)).toEqual([photo(100).id, photo(101).id, photo(0).id])
+    movePhoto(c, 'gallery-1', 'story')
+    expect(c.story?.photo?.id).toBe(photo(100).id)
+    expect(c.album.photos).toHaveLength(2)
+  })
+
+  it('does not lose a photo moved to a story that has no words yet', () => {
+    const c = empty()
+    delete c.story
+    setSpotPhoto(c, 'cover', photo(1))
+    movePhoto(c, 'cover', 'story')
+    expect(c.cover.photo?.id).toBe(photo(1).id)
+  })
+
+  it('shows the cut in a spot of its shape and the whole photo anywhere else', () => {
+    const c = cut(1, 600, 800)
+    expect(photoForShape(c, 0.75).id).toBe(c.id)
+    expect(photoForShape(c, 1.5)).toEqual({ id: c.full!.id, w: 1600, h: 1200 })
+    expect(photoForShape(photo(3), 1.5)).toEqual(photo(3))
+    const content = { ...withPhotos(0), album: { ...wedding.album, photos: [c, c] } } as EventContent
+    expect(fitToSpots(content, spots).album.photos.map((p) => p.id)).toEqual([c.id, c.full!.id])
+  })
+
+  it('counts the whole photo behind a cut as used, so its file is kept', () => {
+    const c = { ...withPhotos(1), album: { ...wedding.album, photos: [cut(1, 600, 800)] } } as EventContent
+    expect(photoFiles(c)).toEqual([photo(100).id, photo(101).id, photo(1).id, photo(501).id])
+    expect(photoUsed(c, photo(501).id)).toBe(true)
+    expect(EventContentSchema.safeParse(c).success).toBe(true)
+  })
+})
+
+describe('photos while the phone is busy', () => {
+  const cutOf = (p: MediaRef, id: string): MediaRef => ({
+    id,
+    w: 600,
+    h: 800,
+    full: p,
+    crop: { x: 0, y: 0, w: 0.5, h: 1 },
+  })
+
+  it('finds a photo where it is by now, cut or not', () => {
+    const c = structuredClone(withPhotos(3))
+    movePhoto(c, 'gallery-1', 'gallery-3')
+    expect(spotOfPhoto(c, photo(0), 'gallery-1')).toBe('gallery-3')
+    setSpotPhoto(c, 'gallery-3', cutOf(photo(0), 'med_cut0000000'))
+    expect(spotOfPhoto(c, photo(0), 'gallery-1')).toBe('gallery-3')
+    setSpotPhoto(c, 'gallery-3', undefined)
+    expect(spotOfPhoto(c, photo(0), 'gallery-1')).toBeNull()
+  })
+
+  it('never puts a new photo on one that arrived first', () => {
+    const c = structuredClone(withPhotos(1))
+    expect(freeSpotFor(c, DEFAULT_PHOTO_SPOTS, 'gallery-2', photo(9))).toBe('gallery-2')
+    setSpotPhoto(c, 'gallery-2', photo(8))
+    expect(freeSpotFor(c, DEFAULT_PHOTO_SPOTS, 'gallery-2', photo(9))).toBe('gallery-3')
+    const full = structuredClone(withPhotos(4))
+    expect(freeSpotFor(full, DEFAULT_PHOTO_SPOTS, 'gallery-2', photo(9))).toBeNull()
+  })
+
+  it('an old copy of the page never names a picture that is gone', () => {
+    const c = structuredClone(withPhotos(3))
+    c.album.photos[1] = cutOf(photo(1), 'med_cutgone000')
+    c.cover.photo = cutOf(photo(100), 'med_cutkept000')
+    const stored = new Set(
+      [photo(0), photo(1), photo(100), photo(101)].map((p) => p.id).concat('med_cutkept000'),
+    )
+    const read = storedPhotosOnly(c, stored)
+    expect(read.album.photos).toEqual([photo(0), photo(1)])
+    expect(read.cover.photo).toEqual(c.cover.photo)
+    expect(read.story?.photo).toEqual(photo(101))
   })
 })

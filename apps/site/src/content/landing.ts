@@ -120,7 +120,7 @@ export const OCCASION_PAGES: readonly OccasionPage[] = [
     faq: [
       {
         q: 'Can we make the wedding page later?',
-        a: 'Yes. Make another page for the wedding from your account when you are ready. Your engagement page stays as it is.',
+        a: 'Yes, on the same link. When you are ready, change the names, dates, functions and design of your page for the wedding. Guests keep the link they have.',
       },
       {
         q: 'Our engagement is small. Is this too much?',

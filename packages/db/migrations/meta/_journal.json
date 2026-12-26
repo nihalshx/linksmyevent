@@ -204,6 +204,13 @@
       "when": 1797757316801,
       "tag": "0028_no_own_domains",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1798313476448,
+      "tag": "0029_photo_cuts",
+      "breakpoints": true
     }
   ]
 }

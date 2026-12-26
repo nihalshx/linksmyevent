@@ -9,7 +9,16 @@ import { FeedbackForm } from '../../components/Feedback'
 import { LinkForm } from '../../components/LinkForm'
 import { api } from '../../lib/api'
 import { forgetDraft, KIND, loadDraft, mainFunction, readyDraft, stepPath } from '../../lib/draft'
-import { rememberEvent, useEvent, usePublish, useSaveContent, useTemplates } from '../../lib/queries'
+import {
+  ownPageOf,
+  rememberEvent,
+  useEvent,
+  useEvents,
+  useRememberedEvent,
+  usePublish,
+  useEditContent,
+  useTemplates,
+} from '../../lib/queries'
 import { asset, SITE_URL } from '../../lib/site'
 import type { EventView } from '../../lib/types'
 import { inviteMessage, names, whatsappUrl } from '../../lib/words'
@@ -46,7 +55,11 @@ function LiveFrame({ title, sub, children }: { title: ReactNode; sub?: ReactNode
   )
 }
 
-/** /make/live: the draft becomes this account's page, once. */
+/**
+ * /make/live: the draft becomes this account's page, once. An account has one page and one link (owner, 26 Dec
+ * 2026), so someone who made a draft and then signed in to an account with a page keeps that page: they can try
+ * the new design on it.
+ */
 export function ImportDraft() {
   const navigate = useNavigate()
   const qc = useQueryClient()
@@ -55,25 +68,38 @@ export function ImportDraft() {
   const [attempt, setAttempt] = useState(0)
   const started = useRef(-1)
   const ready = draft ? readyDraft(draft) : null
+  const events = useEvents()
+  const own = ownPageOf(events.data, useRememberedEvent())
+  const free = Boolean(events.data) && !own
+  const [made, setMade] = useState(false)
 
   useEffect(() => {
     // Strict mode runs effects twice; the ref keeps it to one page per attempt.
-    if (!ready?.ok || started.current === attempt) return
+    if (!free || !ready?.ok || started.current === attempt) return
     started.current = attempt
     api<{ event: EventView }>('/v1/events/from-draft', { method: 'POST', json: { draft: ready.draft } }).then(
       (res) => {
+        setMade(true)
         forgetDraft()
         rememberEvent(res.event.id)
         qc.setQueryData(['event', res.event.id], res.event)
         void qc.invalidateQueries({ queryKey: ['events'] })
         navigate(`/make/link?e=${res.event.id}`, { replace: true })
       },
-      (e: unknown) => setError(errorMessage(e)),
+      (e: unknown) => {
+        // Made on another phone a moment ago: show that page instead.
+        if (e instanceof ApiError && e.code === 'one_page') void events.refetch()
+        else setError(errorMessage(e))
+      },
     )
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [attempt])
+  }, [attempt, free])
 
   if (!draft) return <Navigate to="/" replace />
+  // (The page this screen made a moment ago is on its way to the next one.)
+  if (own && !made) return <HavePage id={own.id} title={own.title} design={draft.look.templateId} />
+  if (events.error) return <ErrorState error={events.error} retry={() => void events.refetch()} />
+  if (!events.data) return <Loading />
   if (ready && !ready.ok) return <Navigate to={stepPath(ready.step)} replace />
   return (
     <LiveFrame title={error ? 'We couldn’t make your page yet' : 'Making your page'}>
@@ -101,6 +127,38 @@ export function ImportDraft() {
       ) : (
         <Loading label="Making your page" />
       )}
+    </LiveFrame>
+  )
+}
+
+/** They have their page already: keep it, or see it in the design they just picked. */
+function HavePage({ id, title, design }: { id: string; title: string; design: string }) {
+  const navigate = useNavigate()
+  const templates = useTemplates()
+  const name = templates.data?.find((t) => t.id === design)?.name
+  const go = (to: string) => {
+    forgetDraft()
+    rememberEvent(id)
+    navigate(to, { replace: true })
+  }
+  return (
+    <LiveFrame
+      title="You already have your page"
+      sub={`${title}. Each account has one page and one link. You can change its design, names and dates any time.`}
+    >
+      <p className="hint">
+        The names, date and functions you just typed are not added to it. You can change them in My page.
+      </p>
+      <button
+        type="button"
+        className="btn btn-primary btn-lg btn-block"
+        onClick={() => go(`/page?design=${encodeURIComponent(design)}`)}
+      >
+        {name ? `See my page in ${name}` : 'See my page in this design'}
+      </button>
+      <button type="button" className="btn btn-secondary btn-lg btn-block" onClick={() => go('/')}>
+        Keep my page as it is
+      </button>
     </LiveFrame>
   )
 }
@@ -135,7 +193,7 @@ export function GoLive() {
   const id = params.get('e')
   const event = useEvent(id)
   const templates = useTemplates()
-  const save = useSaveContent(id)
+  const { edit, isPending } = useEditContent(id)
   const publish = usePublish(id)
   const navigate = useNavigate()
   const toast = useToast()
@@ -148,7 +206,7 @@ export function GoLive() {
   const current = templates.data.find((t) => t.id === content.look.templateId)
   const locked = current ? isLocked(current, event.data) : false
   const free = firstFreeDesign(templates.data, content.occasion)
-  const busy = save.isPending || publish.isPending
+  const busy = isPending || publish.isPending
 
   // Every function starts on the main day's time and place; say so when there is more than one.
   const kind = KIND[content.occasion]
@@ -162,7 +220,7 @@ export function GoLive() {
 
   async function live(look?: { templateId: string; palette: string }) {
     try {
-      if (look) await save.mutateAsync({ ...content, look: { ...content.look, ...look } })
+      if (look) await edit((c) => (c.look = { ...c.look, ...look }))
       await publish.mutateAsync()
       navigate(`/make/ready?e=${id}`, { replace: true })
     } catch (e) {

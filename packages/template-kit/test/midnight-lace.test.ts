@@ -22,7 +22,7 @@ describe('Midnight Lace (markup)', () => {
     expect(html).toMatch(
       /<span class="ml-seal" data-ml="seal" aria-hidden="true"><span>P&amp;R<\/span><\/span>/,
     )
-    expect(html).toContain('src="/_t/midnight-lace@1.0.2/assets/flap-r.webp"')
+    expect(html).toContain('src="/_t/midnight-lace@1.0.3/assets/flap-r.webp"')
     expect(html).toContain('<p class="ml-l1 ml-bod">You are cordially</p><p class="ml-l2 ml-scr">Invited</p>')
     expect(html).toContain('Tap the seal to open')
     expect(html.match(/aria-label="Open the invitation"/g)).toHaveLength(1)

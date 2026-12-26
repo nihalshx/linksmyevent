@@ -1,4 +1,4 @@
-import { publishProblems, type EventContent, type Section, type SectionType } from '@linksmyevent/content'
+import { publishProblems } from '@linksmyevent/content'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import {
@@ -12,8 +12,9 @@ import { errorMessage, ErrorState, Icon, type IconName, Loading, Sheet, useToast
 import { MiniPhone } from '../components/MiniPhone'
 import { Preview } from '../components/Preview'
 import { TryDesign, type TryOn } from '../components/TryDesign'
-import { SectionList, useWide } from '../components/SectionList'
-import { useCurrentEventId, useEvent, usePublish, useSaveContent, useTemplates } from '../lib/queries'
+import { orderWords, PartList } from '../components/PartList'
+import { useWide } from '../lib/use-wide'
+import { useCurrentEventId, useEvent, usePublish, useEditContent, useTemplates } from '../lib/queries'
 import { isBuilder, isOwner } from '../lib/role'
 import type { TemplateInfo } from '../lib/types'
 
@@ -48,50 +49,38 @@ export default function MyPage() {
   const { id } = useCurrentEventId()
   const event = useEvent(id)
   const templates = useTemplates()
-  const save = useSaveContent(id)
+  const { edit } = useEditContent(id)
   const publish = usePublish(id)
   const toast = useToast()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const [sections, setSections] = useState<Section[]>([])
   const designOpen = params.has('design')
   const setDesignOpen = (open: boolean) => setParams(open ? { design: '1' } : {}, { replace: true })
   const [previewOpen, setPreviewOpen] = useState(false)
   // Change design: the design being tried on before it is used (preview first, 5 Dec 2026).
   const [trying, setTrying] = useState<TryOn | null>(null)
   const [using, setUsing] = useState(false)
+  // "Use it" on the website, for someone who has a page: that design opens on their own page, to try first.
+  const wanted = params.get('design')
+  const sent = wanted && wanted !== '1' ? templates.data?.find((t) => t.id === wanted) : undefined
+  const look = event.data?.content.look
+  useEffect(() => {
+    if (!wanted || wanted === '1' || !templates.data || !look) return
+    if (sent)
+      setTrying({
+        templateId: sent.id,
+        palette: sent.id === look.templateId ? look.palette : sent.palettes[0]!.id,
+      })
+    setDesignOpen(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wanted, templates.data, look])
   const wide = useWide()
   const roomy = useWide('(min-width: 900px)')
-
-  useEffect(() => {
-    if (event.data) setSections(event.data.content.sections)
-  }, [event.data])
 
   if (event.isLoading) return <Loading />
   if (event.error || !event.data) return <ErrorState error={event.error} retry={() => event.refetch()} />
   const e = event.data
   const content = e.content
-
-  async function store(next: EventContent, message?: string) {
-    try {
-      await save.mutateAsync(next)
-      if (message) toast(message)
-    } catch (err) {
-      toast(errorMessage(err), 'error')
-      setSections(content.sections)
-    }
-  }
-
-  function reorder(next: Section[]) {
-    setSections(next)
-    void store({ ...content, sections: next })
-  }
-
-  function toggle(type: SectionType, enabled: boolean) {
-    const next = sections.map((s) => (s.type === type ? { ...s, enabled } : s))
-    setSections(next)
-    void store({ ...content, sections: next })
-  }
 
   async function goLive() {
     // The server refuses it too; say why here instead of trying (the design sheet offers a free one).
@@ -123,7 +112,7 @@ export default function MyPage() {
   async function applyDesign(t: TemplateInfo, palette: string) {
     setUsing(true)
     try {
-      await save.mutateAsync({ ...current, look: { ...content.look, templateId: t.id, palette } })
+      await edit((c) => (c.look = { ...c.look, templateId: t.id, palette }))
     } catch (err) {
       toast(errorMessage(err), 'error')
       setUsing(false)
@@ -152,7 +141,6 @@ export default function MyPage() {
   // Our team's builder gets the page ready; making it live stays with the couple (Built for you).
   const builder = isBuilder(e.role)
   const needsPublish = !builder && (e.status !== 'live' || e.hasUnpublishedChanges)
-  const current = { ...content, sections }
   const willPublish = e.status === 'live' && !builder
   const tryTemplate = trying && templates.data?.find((t) => t.id === trying.templateId)
   const tryFree = () => {
@@ -216,14 +204,19 @@ export default function MyPage() {
           </div>
         </section>
 
-        <section aria-labelledby="sections-h" className="sections-block">
-          <h2 id="sections-h">What guests see</h2>
-          <p className="small muted">
-            Top to bottom. Tap a part to change its words and photos. Drag to change the order.
-          </p>
-          <div className="card sections-card">
-            <SectionList sections={sections} content={current} onToggle={toggle} onReorder={reorder} />
+        <section aria-labelledby="parts-h" className="parts-block">
+          <h2 id="parts-h">Change my page</h2>
+          <PartList event={e} />
+        </section>
+
+        <section className="card order-card" aria-labelledby="order-h">
+          <div>
+            <h2 id="order-h">Order of your page</h2>
+            <p className="small muted">{orderWords(e, template?.shows ?? null)}</p>
           </div>
+          <Link to="/page/arrange" className="btn btn-secondary btn-sm">
+            <Icon name="swap" size={18} /> Change the order
+          </Link>
         </section>
 
         {!builder && (
@@ -256,12 +249,12 @@ export default function MyPage() {
 
       {wide && (
         <aside className="editor-preview" aria-label="Preview">
-          <Preview eventId={e.id} content={current} />
+          <Preview eventId={e.id} content={content} />
         </aside>
       )}
 
       <Sheet open={previewOpen} onClose={() => setPreviewOpen(false)} title="Preview" wide>
-        <Preview eventId={e.id} content={current} />
+        <Preview eventId={e.id} content={content} />
       </Sheet>
 
       <Sheet
@@ -273,7 +266,7 @@ export default function MyPage() {
         {tryTemplate ? (
           <TryDesign
             event={e}
-            content={current}
+            content={content}
             template={tryTemplate}
             palette={trying.palette}
             onPalette={(p) => setTrying({ ...trying, palette: p })}

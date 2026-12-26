@@ -38,7 +38,7 @@ describe('updating live pages to a fixed design version', () => {
   }
   async function page(primary: string, templateId: string, publish: boolean) {
     const { event } = await json(
-      await couple.post('/v1/events', {
+      await couple.addPage({
         occasion: 'wedding',
         primary,
         secondary: 'Rahul',

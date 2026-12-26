@@ -28,11 +28,11 @@ describe('Blue Florence (markup)', () => {
 
   it('opens with the owner’s film behind its sealed still, playing only the seconds the kit names', () => {
     const film = html.match(/<video[^>]*>/)?.[0] ?? ''
-    expect(film).toContain('src="/_t/blue-florence@1.0.1/assets/opening.mp4"')
+    expect(film).toContain('src="/_t/blue-florence@1.0.2/assets/opening.mp4"')
     expect(film).toContain('data-cut="0 4.44"')
     expect(film).toContain('muted')
     expect(film).toContain('playsinline')
-    expect(html).toContain('<img class="bf-still" src="/_t/blue-florence@1.0.1/assets/opening.webp"')
+    expect(html).toContain('<img class="bf-still" src="/_t/blue-florence@1.0.2/assets/opening.webp"')
   })
 
   it('writes the date as day · month · year: two figures on the hero, four in the marquee and footer', () => {
@@ -108,7 +108,7 @@ function withLiveMap(sample: string, liveMap: boolean | undefined) {
       mapsEmbedKey: 'test-key',
       showBadge: true,
       now: new Date(),
-      assetBase: '/_t/blue-florence@1.0.1',
+      assetBase: '/_t/blue-florence@1.0.2',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',
@@ -172,7 +172,7 @@ describe('Blue Florence: the couple’s live Google map switch', () => {
         mapsEmbedKey: 'test-key',
         showBadge: true,
         now: new Date(),
-        assetBase: '/_t/blue-florence@1.0.1',
+        assetBase: '/_t/blue-florence@1.0.2',
         runtimeBase: '/_lme',
         icsBase: '/_ics/evt_preview',
         reportUrl: 'https://linksmyevent.com/report',

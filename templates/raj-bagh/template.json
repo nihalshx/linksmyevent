@@ -1,7 +1,7 @@
 {
   "id": "raj-bagh",
   "name": "Raj Bagh",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": ["royal", "palace", "indian", "rajasthan", "lake", "arches", "film", "elephant", "gold", "luxury"],
@@ -55,7 +55,8 @@
   "photoSpots": {
     "cover": true,
     "story": true,
-    "gallery": 8
+    "gallery": 8,
+    "shapes": { "cover": 0.8, "story": 0.8, "gallery": [0.75] }
   },
   "animations": [],
   "introAnimations": ["none"],

@@ -35,7 +35,7 @@ const Join = lazy(() => import('./routes/Join'))
 const Wishes = lazy(() => import('./routes/Wishes'))
 const Music = lazy(() => import('./routes/Music'))
 const ReplyEmails = lazy(() => import('./routes/ReplyEmails'))
-const Pages = lazy(() => import('./routes/Pages'))
+const Arrange = lazy(() => import('./routes/Arrange'))
 const History = lazy(() => import('./routes/History'))
 const BuiltForYou = lazy(() => import('./routes/BuiltForYou'))
 const Plan = lazy(() => import('./routes/Plan'))
@@ -85,7 +85,7 @@ const router = createBrowserRouter(
                 { path: '/more/data', element: page(<YourData />) },
                 { path: '/wishes', element: page(<Wishes />) },
                 { path: '/more/emails', element: page(<ReplyEmails />) },
-                { path: '/more/pages', element: page(<Pages />) },
+                { path: '/more/pages', element: <Navigate to="/more" replace /> },
                 { path: '/more/built-for-you', element: page(<BuiltForYou />) },
                 { path: '/more/plan', element: page(<Plan />) },
                 {
@@ -102,6 +102,7 @@ const router = createBrowserRouter(
                     { path: '/page/look', element: page(<Look />) },
                     { path: '/page/music', element: page(<Music />) },
                     { path: '/page/history', element: page(<History />) },
+                    { path: '/page/arrange', element: page(<Arrange />) },
                     { path: '/page/:section', element: page(<EditSection />) },
                     { path: '/photos', element: page(<Photos />) },
                     // The photo album is gone (owner, 20 Dec 2026): old links and emails open Photos.

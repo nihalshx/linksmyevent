@@ -180,7 +180,7 @@ export const subscriptionEvent = (
 /** A page with one function, ready to publish. */
 export async function makePage(owner: Client, primary: string, functions = 1) {
   const created = await json(
-    await owner.post('/v1/events', {
+    await owner.addPage({
       occasion: 'wedding',
       primary,
       secondary: 'Rahul',

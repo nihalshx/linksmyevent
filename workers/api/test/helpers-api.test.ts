@@ -91,7 +91,7 @@ describe('inviting', () => {
     // Only the sender's sign-in address names them: nothing they typed (their name, the page's title) is in it.
     expect(`${mail.subject} ${mail.text} ${mail.html}`).not.toContain('evil.example')
     expect(mail.text).toContain('anu@example.com would like your help')
-    expect(mail.text).toContain('every page in their account')
+    expect(mail.text).not.toContain('every page')
     await rename(names.name)
     await api.db.update(schema.events).set({ title: names.title })
     const token = tokenFor('amma@example.com')

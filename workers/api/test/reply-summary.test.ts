@@ -15,7 +15,7 @@ const pages: Record<string, { id: string; owner: string }> = {}
 
 async function livePage(who: Client, owner: string, key: string) {
   const created = await json(
-    await who.post('/v1/events', {
+    await who.addPage({
       occasion: 'wedding',
       primary: key,
       secondary: 'Rahul',

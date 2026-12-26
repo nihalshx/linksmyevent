@@ -1,4 +1,4 @@
-import { newId, photosByUse, spotCount, type EventContent, type MediaRef } from '@linksmyevent/content'
+import { newId, photoFiles, photosByUse, spotCount, type EventContent } from '@linksmyevent/content'
 import {
   addMedia,
   createDb,
@@ -7,6 +7,7 @@ import {
   getMedia,
   listEventMedia,
   mediaIdsInOrder,
+  letGoOfMedia,
 } from '@linksmyevent/db'
 import { kvKeys, type PublishedSnapshot } from '@linksmyevent/renderer'
 import type { Hono } from 'hono'
@@ -21,15 +22,12 @@ const MAX_FILE = 8 * 1024 * 1024
 const MAX_TOTAL = 15 * 1024 * 1024 // docs/01-architecture.md: max 15 MB
 /** No page holds more than this, whatever its content says (the roomiest design shows 26). */
 export const PAGE_PHOTO_CAP = 40
+/** Whole photos and the cuts made from them. */
+const PAGE_FILE_CAP = 120
 /** An upload that has not reached the page after this long never will: its file is cleared away. */
 const UPLOAD_WAIT_MS = 10 * 60 * 1000
 
-const photoRefs = (content: EventContent | undefined) =>
-  content
-    ? [content.cover.photo, content.story?.photo, ...content.album.photos].filter(
-        (m): m is MediaRef => m !== undefined,
-      )
-    : []
+const filesOf = (content: EventContent | undefined) => (content ? photoFiles(content) : [])
 const roomLine = (n: number) =>
   n === 0 ? 'shows no photos' : `has room for ${n === 1 ? '1 photo' : `${n} photos`}`
 
@@ -59,8 +57,8 @@ export function registerMediaRoutes(app: Hono<AppEnv>) {
     const draft = row.event.draftContent
     const design = await designOf(c.env, db, draft.look.templateId)
     const live = await c.env.KV.get<PublishedSnapshot>(kvKeys.published(row.event.id), 'json')
-    const onPage = new Set(photoRefs(draft).map((m) => m.id))
-    const inUse = new Set([...onPage, ...photoRefs(live?.content).map((m) => m.id)])
+    const onPage = new Set(filesOf(draft))
+    const inUse = new Set([...onPage, ...filesOf(live?.content)])
     const stored = await listEventMedia(db, row.event.id)
     const cutoff = Date.now() - UPLOAD_WAIT_MS
     const lost = stored.filter((m) => !inUse.has(m.id) && m.createdAt.getTime() < cutoff)
@@ -68,11 +66,21 @@ export function registerMediaRoutes(app: Hono<AppEnv>) {
       await c.env.MEDIA.delete(SIZES.map((size) => `${m.r2Key}/${size}.webp`))
       await deleteMedia(db, row.event.id, m.id)
     }
-    const held = stored.length - lost.length
+    const kept = stored.filter((m) => !lost.includes(m))
+    // A cut of a photo already on the page (the couple moved or zoomed it): it takes that photo's place, so
+    // the design's room does not matter. Only the number of files is held down.
+    const cropOf = c.req.query('cropOf')
+    if (cropOf && !(onPage.has(cropOf) && stored.some((m) => m.id === cropOf && !m.cropOf)))
+      return apiError(c, 404, 'not_found', 'We could not find that photo.')
+    if (cropOf && kept.length >= PAGE_FILE_CAP)
+      return apiError(c, 403, 'limit_reached', 'Too many changes to photos at once. Try again in 10 minutes.')
+    const held = kept.filter((m) => !m.cropOf).length
     // Uploaded a moment ago and not yet placed: each is on its way to a spot.
-    const onTheWay = stored.filter((m) => !inUse.has(m.id) && m.createdAt.getTime() >= cutoff).length
+    const onTheWay = kept.filter((m) => !inUse.has(m.id) && !m.cropOf).length
     const room = spotCount(design.photoSpots)
-    if (photosByUse(draft, design.photoSpots).shown.length + onTheWay >= room)
+    // "Change photo": the new one takes the place of one on the page, so the design's room does not matter.
+    const swapping = onPage.has(c.req.query('insteadOf') ?? '')
+    if (!cropOf && !swapping && photosByUse(draft, design.photoSpots).shown.length + onTheWay >= room)
       return apiError(
         c,
         403,
@@ -81,7 +89,7 @@ export function registerMediaRoutes(app: Hono<AppEnv>) {
           ? `Your design, ${design.name}, shows no photos. Pick a design with photos to add one.`
           : `Your design, ${design.name}, ${roomLine(room)}. Remove one to add another.`,
       )
-    if (held >= PAGE_PHOTO_CAP)
+    if (!cropOf && held >= PAGE_PHOTO_CAP)
       return apiError(
         c,
         403,
@@ -142,13 +150,15 @@ export function registerMediaRoutes(app: Hono<AppEnv>) {
       bytes: total,
       mime: files[0]!.mime,
       uploadedBy: c.get('user').id,
+      ...(cropOf ? { cropOf } : {}),
     })
     const order = (await mediaIdsInOrder(db, row.event.id)).filter((id) => !lost.some((m) => m.id === id))
     const mine = order.indexOf(mediaId)
     const waitingBeforeMe = order.slice(0, mine).filter((id) => !inUse.has(id)).length
     if (
-      photosByUse(draft, design.photoSpots).shown.length + waitingBeforeMe >= room ||
-      mine >= PAGE_PHOTO_CAP
+      !cropOf &&
+      ((!swapping && photosByUse(draft, design.photoSpots).shown.length + waitingBeforeMe >= room) ||
+        mine >= PAGE_PHOTO_CAP)
     ) {
       await deleteMedia(db, row.event.id, mediaId)
       return apiError(
@@ -222,7 +232,11 @@ export function registerMediaRoutes(app: Hono<AppEnv>) {
     // Guests still see it until the change is published: keep the files. They are cleared away later, once
     // neither the draft nor the live page uses the photo (the "lost" sweep at the next upload).
     const live = await c.env.KV.get<PublishedSnapshot>(kvKeys.published(row.event.id), 'json')
-    if (photoRefs(live?.content).some((m) => m.id === media.id)) return c.json({ ok: true, kept: true })
+    if (filesOf(live?.content).includes(media.id)) {
+      // It had its place, so it is not a new photo on its way to one: it must not hold a place at the next upload.
+      await letGoOfMedia(db, media.id, new Date(Date.now() - UPLOAD_WAIT_MS - 1000))
+      return c.json({ ok: true, kept: true })
+    }
     await c.env.MEDIA.delete(SIZES.map((s) => `${media.r2Key}/${s}.webp`))
     await deleteMedia(db, row.event.id, media.id)
     return c.json({ ok: true })

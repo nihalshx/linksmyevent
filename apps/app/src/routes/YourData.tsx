@@ -19,7 +19,7 @@ interface ExportView {
 }
 
 const WHAT: [IconName, string, string][] = [
-  ['page', 'Your pages', 'Words, functions and settings'],
+  ['page', 'Your page', 'Words, functions and settings'],
   ['guests', 'Guests and replies', 'As a spreadsheet'],
   ['photos', 'Photos', 'As one ZIP file, by email link'],
 ]
@@ -144,7 +144,7 @@ function Delete() {
     <section className="card data-card stack" aria-labelledby="data-delete">
       <h2 id="data-delete">Delete my account</h2>
       <p className="muted">
-        Deletes your pages, photos and guest list. Replies are kept only as numbers, without names.
+        Deletes your page, photos and guest list. Replies are kept only as numbers, without names.
       </p>
       <button type="button" className="btn btn-danger btn-lg btn-block" onClick={() => setOpen(true)}>
         Delete my account
@@ -166,10 +166,10 @@ function Delete() {
           }}
         >
           <p>
-            Your pages go offline, photos are deleted and guest names are removed from replies. This can’t be
+            Your page goes offline, photos are deleted and guest names are removed from replies. This can’t be
             undone.
           </p>
-          {Boolean(helpers.data) && <p className="data-warn">Your helpers lose these pages too.</p>}
+          {Boolean(helpers.data) && <p className="data-warn">Your helpers lose this page too.</p>}
           {paymentsOn && (
             <p className="muted small">
               If you pay every month, we stop that first, so you are not charged again. Receipts for what you

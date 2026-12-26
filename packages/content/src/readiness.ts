@@ -14,16 +14,12 @@ export function publishProblems(content: EventContent): ReadinessProblem[] {
   if (content.functions.length === 0) {
     problems.push({ path: 'functions', message: 'Add at least one function so guests know when and where.' })
   }
-  if (content.rsvp.enabled && !content.functions.some((f) => f.rsvpEnabled)) {
+  // On the page only when both its switch and its place are on (visibleSections says the same).
+  const replies = content.rsvp.enabled && content.sections.some((s) => s.type === 'rsvp' && s.enabled)
+  if (replies && !content.functions.some((f) => f.rsvpEnabled)) {
     problems.push({ path: 'rsvp', message: 'RSVP is on, but no function asks for replies.' })
   }
-  const enabled = (t: string) => content.sections.some((s) => s.type === t && s.enabled)
-  if (enabled('livestream') && !content.livestream) {
-    problems.push({ path: 'livestream', message: 'Add the live stream link, or hide that section.' })
-  }
-  if (enabled('faq') && !content.faq?.length) {
-    problems.push({ path: 'faq', message: 'Add a question, or hide that section.' })
-  }
+  // An empty part that is switched on is no problem: guests never see it (visibleSections).
   return problems
 }
 

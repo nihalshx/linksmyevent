@@ -13,7 +13,7 @@
           <img src="{{ 'assets/panel.webp' | asset_url }}" alt="" aria-hidden="true" width="760" height="1299">
           <div class="pl-warm"></div>
           <div class="pl-pc">
-            <div class="pl-photo{% if content.cover.photo %} has{% endif %}" data-pl="photo">
+            <div class="pl-photo{% if content.cover.photo %} has{% endif %}{% if content.cover.photo.crop %} own-cut{% endif %}" data-pl="photo">
               {%- if content.cover.photo -%}
                 <img src="{{ content.cover.photo | img: 400 }}" srcset="{{ content.cover.photo | img_srcset }}" sizes="200px" alt="{{ content.cover.photo.alt }}" width="{{ content.cover.photo.w }}" height="{{ content.cover.photo.h }}" decoding="async">
               {%- else -%}

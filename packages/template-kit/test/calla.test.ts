@@ -30,11 +30,11 @@ describe('Calla (markup)', () => {
 
   it('opens with the owner’s film behind its sealed still, playing only the seconds the kit names', () => {
     const film = html.match(/<video[^>]*>/)?.[0] ?? ''
-    expect(film).toContain('src="/_t/calla@1.0.0/assets/opening.mp4"')
+    expect(film).toContain('src="/_t/calla@1.0.1/assets/opening.mp4"')
     expect(film).toContain('data-cut="0.64 4"')
     expect(film).toContain('muted')
     expect(film).toContain('playsinline')
-    expect(html).toContain('<img class="ca-still" src="/_t/calla@1.0.0/assets/opening.webp"')
+    expect(html).toContain('<img class="ca-still" src="/_t/calla@1.0.1/assets/opening.webp"')
     expect(html).toContain('Tap the seal to open')
     expect(html).toContain('aria-label="Open the invitation"')
     // The kit puts no initials on this seal.

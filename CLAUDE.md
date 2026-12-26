@@ -20,6 +20,7 @@ Users are often not technical (parents, first-time users). **Simple beats clever
 - No personal guest links, invite-only functions or per-guest function invites. One page link for everyone; every guest sees every function and replies with their name (owner, 30 Nov 2026).
 - No photo slideshow for a TV or projector at the venue (owner, 30 Nov 2026).
 - No festival pages (Onam, Diwali, Christmas, Eid): functions only (owner, 3 Dec 2026).
+- One account, one page, one link (owner, 26 Dec 2026): couples change its design, names and dates; they never make, copy or switch between pages. (A helper can still open the page they help with.)
 - No monthly plans. Paid plans are for one year, paid once (owner, 14 Dec 2026): Plus ₹399 with 1 live page. Free is open to guests for 14 days.
 - No Pro plan, no photo album after the day and no face search (owner, 20 Dec 2026). The plans are Free and Plus. The page's own Photos section stays.
 - No Business plan: no planner workspaces, planner dashboard, team seats, white label or planner subdomains (owner, 30 Nov 2026).

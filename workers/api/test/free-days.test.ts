@@ -72,7 +72,7 @@ const wish = (id = eventId) =>
 
 async function makePage(primary: string) {
   const created = await json(
-    await owner.post('/v1/events', {
+    await owner.addPage({
       occasion: 'wedding',
       primary,
       secondary: 'Rahul',

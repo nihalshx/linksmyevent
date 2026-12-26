@@ -96,7 +96,7 @@ describe('the help form in the account', () => {
   it('sends with the account’s email and page, no Turnstile needed', async () => {
     const couple = await api.signIn('anu@example.com')
     const created = await json(
-      await couple.post('/v1/events', { occasion: 'wedding', primary: 'Anu', mainDate: '2027-02-14' }),
+      await couple.addPage({ occasion: 'wedding', primary: 'Anu', mainDate: '2027-02-14' }),
     )
     // Turnstile on for the website's form; the signed-in form doesn't need it.
     api.env.TURNSTILE_SECRET_KEY = 'secret'
@@ -115,7 +115,7 @@ describe('the help form in the account', () => {
     const other = await api.signIn('other@example.com')
     const anu = await api.signIn('anu@example.com')
     const mine = await json(
-      await anu.post('/v1/events', { occasion: 'wedding', primary: 'Anu', mainDate: '2027-02-14' }),
+      await anu.addPage({ occasion: 'wedding', primary: 'Anu', mainDate: '2027-02-14' }),
     )
     await other.post('/v1/support', { topic: 'help', message: 'Hello', eventId: mine.event.id })
     expect((await api.db.select().from(schema.supportMessages).all()).at(-1)!.eventId).toBeNull()

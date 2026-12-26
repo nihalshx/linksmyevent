@@ -26,7 +26,7 @@ export function chunk<T>(items: T[], size: number): T[][] {
 /** Thrown for problems the person can fix. `code` goes into the API error shape. */
 export class DbError extends Error {
   constructor(
-    readonly code: 'slug_invalid' | 'slug_taken' | 'content_invalid' | 'not_found' | 'forbidden',
+    readonly code: 'slug_invalid' | 'slug_taken' | 'one_page' | 'content_invalid' | 'not_found' | 'forbidden',
     message: string,
   ) {
     super(message)
@@ -177,6 +177,44 @@ export async function createEvent(
   }
   await db.insert(schema.events).values(row)
   return row
+}
+
+/** The account's page, when it has one (its first, should an old account hold more). */
+export async function pageOfWorkspace(db: DB, workspaceId: string) {
+  return db
+    .select()
+    .from(schema.events)
+    .where(eq(schema.events.workspaceId, workspaceId))
+    .orderBy(sql`rowid`)
+    .limit(1)
+    .get()
+}
+
+/**
+ * One account, one page, one link (owner, 26 Dec 2026). Makes the account's page, or refuses when it has one.
+ * Two taps at once both write; the one the database wrote first stays.
+ */
+export async function createOnlyEvent(
+  db: DB,
+  input: { workspaceId: string; slug: string; content: EventContentInput },
+) {
+  const refuse = () =>
+    new DbError(
+      'one_page',
+      'Your account has one page and one link. You can change its design, names and dates at any time.',
+    )
+  if (await pageOfWorkspace(db, input.workspaceId)) throw refuse()
+  let row: Awaited<ReturnType<typeof createEvent>>
+  try {
+    row = await createEvent(db, input)
+  } catch (err) {
+    // The other tap took the same free link name a moment before.
+    if (await pageOfWorkspace(db, input.workspaceId)) throw refuse()
+    throw err
+  }
+  if ((await pageOfWorkspace(db, input.workspaceId))?.id === row.id) return row
+  await db.delete(schema.events).where(eq(schema.events.id, row.id))
+  throw refuse()
 }
 
 export async function saveDraft(db: DB, eventId: string, input: EventContentInput) {

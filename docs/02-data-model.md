@@ -199,6 +199,14 @@ members and invites), the person's support messages, invites to their email, pen
 someone else's page stay there without their name. The staff audit log keeps its ids; backups age out in 30 days.
 
 ### Photo spots, Free's 14 days, Built for you (built 3 Dec 2026)
+**One account, one page (owner, 26 Dec 2026).** `createOnlyEvent` is the only way a page is made: it answers
+`one_page` (409) when the workspace has one. Older accounts with several keep them all.
+
+**A photo moved or zoomed by the couple.** The page keeps `full: { id, w, h }` (the whole photo) and `crop: { x, y, w,
+h }` (fractions of it) beside the cut picture it shows; `media.crop_of` marks the cut's row. Only whole photos count
+towards the 40, the design's room and the download. When a design's place has another shape than the cut, the page
+shows the whole photo instead (`photoForShape`), so changing design never shows a badly cut picture.
+
 **Photos follow the design.** A design's manifest says how many photos it shows: `photoSpots: { cover, story,
 gallery }` (`PhotoSpotsSchema` in `packages/content/src/photo-spots.ts`; without it, a cover, a story photo and 4
 gallery photos). The content keeps every photo; `photosByUse` says which the design shows and which are kept, and

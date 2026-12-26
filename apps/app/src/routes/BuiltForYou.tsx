@@ -18,7 +18,7 @@ import { errorMessage, ErrorState, Icon, Loading, TextArea, TextField } from '@l
 import { api } from '../lib/api'
 import { useBilling } from '../lib/billing'
 import { pay } from '../lib/pay'
-import { rememberEvent, useMe, useTemplates } from '../lib/queries'
+import { ownPageOf, rememberEvent, useCurrentEventId, useEvents, useMe, useTemplates } from '../lib/queries'
 
 /**
  * Built for you (build roadmap Part 8d; boards BuiltForYou, BuiltForYouPhone): the couple sends their details and
@@ -99,6 +99,10 @@ function Ask() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const email = me.data?.user.email
+  // The page they have: the open one when it is theirs (an older account may have several).
+  const events = useEvents()
+  const { id } = useCurrentEventId()
+  const page = ownPageOf(events.data, id)
   const billing = useBilling()
   // Payments on: sending is followed by paying (the next screen opens the payment window).
   const price = billing.data?.canPay ? rupees(billing.data.prices.build.now) : ''
@@ -123,7 +127,10 @@ function Ask() {
     setBusy(true)
     setErrors({})
     try {
-      const { build } = await api<{ build: Build }>('/v1/builds', { method: 'POST', json: parsed.data })
+      const { build } = await api<{ build: Build }>('/v1/builds', {
+        method: 'POST',
+        json: { ...parsed.data, ...(page ? { eventId: page.id } : {}) },
+      })
       // The page is theirs already: switch to it, so "Add your photos" lands on the right one.
       rememberEvent(build.eventId)
       await qc.invalidateQueries()
@@ -144,7 +151,12 @@ function Ask() {
       <form className="card built-form" onSubmit={send} noValidate>
         <div className="stack" style={{ gap: 4 }}>
           <h2>Send us your details</h2>
-          {email && <p className="small muted">Signed in as {email}. We build the page in your account.</p>}
+          {email && (
+            <p className="small muted">
+              Signed in as {email}.{' '}
+              {page ? `Our team will work on ${page.title}.` : 'We build the page in your account.'}
+            </p>
+          )}
         </div>
         <fieldset className="stack-sm help-topics">
           <legend>The occasion</legend>

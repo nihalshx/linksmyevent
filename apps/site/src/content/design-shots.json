@@ -1,30 +1,30 @@
 {
   "celeste": {
-    "version": "1.4.0",
+    "version": "1.4.1",
     "parts": ["opening", "cover", "countdown", "functions", "dress", "reply", "photos", "wishes"]
   },
   "rose-swan": {
-    "version": "1.1.0",
+    "version": "1.1.1",
     "parts": ["opening", "cover", "countdown", "functions", "dress", "reply", "photos", "wishes"]
   },
   "nacre": {
-    "version": "1.0.2",
+    "version": "1.0.3",
     "parts": ["opening", "cover", "countdown", "functions", "dress", "reply", "wishes"]
   },
   "ruby": {
-    "version": "1.0.1",
+    "version": "1.0.2",
     "parts": ["opening", "cover", "countdown", "functions", "dress", "reply", "wishes"]
   },
   "blue-florence": {
-    "version": "1.0.1",
+    "version": "1.0.2",
     "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
   },
   "pearl": {
-    "version": "1.0.1",
+    "version": "1.0.2",
     "parts": ["opening", "cover", "countdown", "functions", "reply", "wishes"]
   },
   "peony": {
-    "version": "1.0.1",
+    "version": "1.0.2",
     "parts": ["opening", "cover", "countdown", "functions", "dress", "reply", "wishes"]
   },
   "bordeaux": {
@@ -32,47 +32,47 @@
     "parts": ["opening", "cover", "functions", "dress", "reply", "wishes"]
   },
   "calla": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "parts": ["opening", "cover", "functions", "reply", "wishes"]
   },
   "midnight-lace": {
-    "version": "1.0.2",
+    "version": "1.0.3",
     "parts": ["opening", "cover", "functions", "reply", "wishes"]
   },
   "photo-booth": {
-    "version": "1.0.1",
+    "version": "1.0.2",
     "parts": ["opening", "cover", "countdown", "functions", "reply", "wishes"]
   },
   "riviera-garden": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "parts": ["opening", "cover", "countdown", "functions", "dress", "reply", "photos", "wishes"]
   },
   "thirumanam": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
   },
   "kesar-mahal": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
   },
   "candlelit-garden": {
-    "version": "1.0.2",
+    "version": "1.0.3",
     "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
   },
   "raj-bagh": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "parts": ["opening", "cover", "functions", "reply", "photos", "wishes"]
   },
   "jacaranda-house": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
   },
   "shikara-lake": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
   },
   "kavad-nights": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
   }
 }

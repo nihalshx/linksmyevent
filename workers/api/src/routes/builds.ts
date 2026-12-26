@@ -10,15 +10,17 @@ import {
   builderEmail,
   createBuild,
   createDb,
-  createEvent,
+  createOnlyEvent,
   deleteUnusedDraft,
   ensurePersonalWorkspace,
   getBuild,
   getPublishedTemplate,
   listBuildsOf,
   openBuildOf,
+  pageOfWorkspace,
   type BuildRow,
   type DB,
+  getEventById,
 } from '@linksmyevent/db'
 import type { Hono } from 'hono'
 import type { z } from 'zod'
@@ -70,7 +72,8 @@ export function registerBuildRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
   })
 
   app.post('/v1/builds', async (c) => {
-    const parsed = BuildRequestSchema.safeParse(await c.req.json().catch(() => null))
+    const sent = (await c.req.json().catch(() => null)) as { eventId?: unknown } | null
+    const parsed = BuildRequestSchema.safeParse(sent)
     if (!parsed.success) return invalid(c, parsed.error)
     const details = parsed.data
     const db = createDb(c.env.DB)
@@ -84,6 +87,21 @@ export function registerBuildRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       )
     if (await openBuildOf(db, user.id)) return already()
     const workspaceId = await ensurePersonalWorkspace(db, { id: user.id, name: user.name })
+    // One account, one page (owner, 26 Dec 2026): our team works on the page they have; else on a new one.
+    // An older account with several pages: the one they have open.
+    const opened = typeof sent?.eventId === 'string' ? await getEventById(db, sent.eventId) : undefined
+    const theirs = opened?.workspaceId === workspaceId ? opened : await pageOfWorkspace(db, workspaceId)
+    if (theirs?.status === 'taken_down')
+      return apiError(
+        c,
+        403,
+        'taken_down',
+        'This page was taken down by our team. Please write to us from Help.',
+      )
+    if (theirs) {
+      const build = await createBuild(db, { workspaceId, eventId: theirs.id, userId: user.id, details })
+      return build ? c.json({ build: view(build) }, 201) : already()
+    }
     const content = defaultContent(details.occasion, {
       primary: details.primary,
       secondary: details.secondary,
@@ -91,11 +109,11 @@ export function registerBuildRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     })
     content.look = { ...content.look, ...(await lookFor(db, details, workspaceId)) }
     const slug = await firstFreeSlug(db, details.primary, details.secondary, Number(details.date.slice(0, 4)))
-    let event: Awaited<ReturnType<typeof createEvent>>
+    let event: Awaited<ReturnType<typeof createOnlyEvent>>
     try {
-      event = await createEvent(db, { workspaceId, slug, content })
+      event = await createOnlyEvent(db, { workspaceId, slug, content })
     } catch {
-      // Two taps at once chose the same link name: the other one is making the request.
+      // Two taps at once: the other one is making the request.
       return already()
     }
     const build = await createBuild(db, { workspaceId, eventId: event.id, userId: user.id, details })

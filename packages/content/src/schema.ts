@@ -76,6 +76,22 @@ export const MediaRefSchema = z.object({
   w: z.number().int().positive(),
   h: z.number().int().positive(),
   alt: optionalText('the photo description', 200),
+  /**
+   * A photo the couple cut to fit its spot (owner, 26 Dec 2026). `id` is the cut picture, so designs draw it
+   * like any other; `full` is the whole photo it came from, kept so it can be cut again or shown in a spot of
+   * another shape; `crop` is the part they chose, as fractions of the whole photo.
+   */
+  full: z
+    .object({ id: prefixedId('med'), w: z.number().int().positive(), h: z.number().int().positive() })
+    .optional(),
+  crop: z
+    .object({
+      x: z.number().min(0).max(1),
+      y: z.number().min(0).max(1),
+      w: z.number().positive().max(1),
+      h: z.number().positive().max(1),
+    })
+    .optional(),
 })
 export type MediaRef = z.infer<typeof MediaRefSchema>
 

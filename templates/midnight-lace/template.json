@@ -1,7 +1,7 @@
 {
   "id": "midnight-lace",
   "name": "Midnight Lace",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "free",
   "tags": ["navy", "midnight", "silver", "lace", "envelope", "wax seal", "formal", "evening", "luxury"],
@@ -52,7 +52,8 @@
   "photoSpots": {
     "cover": true,
     "story": false,
-    "gallery": 1
+    "gallery": 1,
+    "shapes": { "cover": 1, "gallery": [0.8] }
   },
   "animations": [],
   "introAnimations": ["none"],

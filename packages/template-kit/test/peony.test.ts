@@ -19,11 +19,11 @@ describe('Peony (markup)', () => {
 
   it('opens with the owner’s film behind its sealed still, playing only the seconds the kit names', () => {
     const film = html.match(/<video[^>]*>/)?.[0] ?? ''
-    expect(film).toContain('src="/_t/peony@1.0.1/assets/opening.mp4"')
+    expect(film).toContain('src="/_t/peony@1.0.2/assets/opening.mp4"')
     expect(film).toContain('data-cut="0.36 4.52"')
     expect(film).toContain('muted')
     expect(film).toContain('playsinline')
-    expect(html).toContain('<img class="pe-still" src="/_t/peony@1.0.1/assets/opening.webp"')
+    expect(html).toContain('<img class="pe-still" src="/_t/peony@1.0.2/assets/opening.webp"')
     expect(html).toContain('Touch the cameo')
     expect(html.match(/aria-label="Open the invitation"/g)).toHaveLength(1)
   })
@@ -110,7 +110,7 @@ function withMapsKey(content: EventContent, origin = 'http://localhost') {
       rsvpUrl: '/_rsvp',
       showBadge: true,
       now: new Date('2026-12-25T10:00:00Z'),
-      assetBase: '/_t/peony@1.0.1',
+      assetBase: '/_t/peony@1.0.2',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',

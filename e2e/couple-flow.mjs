@@ -319,9 +319,9 @@ try {
 
   // ---- 1.15 My page: add a function, toggle a section, preview, publish ----
   await page.getByRole('navigation', { name: 'Your account' }).getByRole('link', { name: 'My page' }).click()
-  await page.waitForSelector('.section-row')
+  await page.waitForSelector('.part-row')
   // The steps start the page with its main function; more are added here, each with its own time and map.
-  await page.click('.section-link:has-text("Functions")')
+  await page.click('.part-row[data-part="functions"]')
   await page.waitForSelector('.fn-card:has-text("Wedding")')
   await page.getByRole('button', { name: 'Add a function' }).click()
   await page.fill('dialog[open] label:has-text("Name") input', 'Haldi')
@@ -338,8 +338,7 @@ try {
   await shot(page, '12a-functions')
   await page.click('button:has-text("Save")')
   await page.waitForURL(/\/page$/)
-  await page.click('[aria-label="Show Questions on my page"]')
-  await page.click('.section-link:has-text("Questions")')
+  await page.click('.part-row[data-part="faq"]')
   await page.click('text=Add a question')
   await page.fill('label:has-text("Question") input', 'Is there parking?')
   await page.fill('label:has-text("Answer") textarea', 'Yes, at the temple.')
@@ -354,31 +353,25 @@ try {
   await page.waitForSelector('text=Published. Everyone sees the changes within a minute.')
   await shot(page, '13-mypage')
   await look(page, 'my page', { contrast: true })
-  if (
-    !(await page
-      .getByText('Top to bottom. Tap a part to change its words and photos. Drag to change the order.')
-      .waitFor({ timeout: 5000 })
-      .then(
-        () => true,
-        () => false,
-      ))
-  )
-    fail('my page: the sections hint is missing')
+  await page.getByRole('link', { name: 'Change the order' }).click()
+  await page.waitForURL(/\/page\/arrange$/)
+  await page.waitForSelector('.arrange-row')
+  await look(page, 'order of my page', { contrast: true })
   const switches = await page
-    .locator('.section-row input.toggle')
+    .locator('.arrange-row input.toggle')
     .evaluateAll((els) =>
       els.map((el) => ({ role: el.getAttribute('role'), h: Math.round(el.getBoundingClientRect().height) })),
     )
   if (!switches.length || switches.some((t) => t.role !== 'switch' || t.h < 44))
     fail(`my page: switches ${JSON.stringify(switches)}`)
-  await page.locator('.section-link').first().focus()
+  await page.locator('.arrange-row[data-part="functions"] .arrange-move').last().focus()
   await page.keyboard.press('Tab')
   const onSwitch = await page.evaluate(() => ({
     role: document.activeElement.getAttribute('role'),
     ring: getComputedStyle(document.activeElement).outlineStyle,
   }))
   if (onSwitch.role !== 'switch' || onSwitch.ring === 'none')
-    fail(`my page: Tab after a section name lands on ${JSON.stringify(onSwitch)}`)
+    fail(`my page: Tab after a part's arrows lands on ${JSON.stringify(onSwitch)}`)
   // Chromium resolves *.localhost; Node's HTTP client doesn't, so read the live page in a tab.
   // Pages are cached at the edge; a publish reaches everyone within about a minute (KV read cache).
   const check = await context.newPage()
@@ -431,18 +424,15 @@ try {
     await look(page, name, { contrast: true })
     if (path === '/page/cover') {
       const cols = await page.evaluate(() =>
-        ['.edit-sections', '.edit-form', '.edit-preview'].map((sel) => {
+        ['.edit-form', '.edit-preview'].map((sel) => {
           const r = document.querySelector(sel)?.getBoundingClientRect()
           return r && r.width > 0 ? { left: r.left, right: r.right, top: r.top } : null
         }),
       )
-      const [list, form, preview] = cols
+      const [form, preview] = cols
       const side =
-        list && form && preview && list.right <= form.left && form.right <= preview.left
-          ? Math.max(list.top, form.top, preview.top) - Math.min(list.top, form.top, preview.top) < 120
-          : false
-      if (!side)
-        fail(`editor (computer): sections, form and preview not side by side ${JSON.stringify(cols)}`)
+        form && preview && form.right <= preview.left ? Math.abs(form.top - preview.top) < 120 : false
+      if (!side) fail(`editor (computer): form and preview not side by side ${JSON.stringify(cols)}`)
     }
     if (path === '/') {
       const computerShell = await page.evaluate(() => {

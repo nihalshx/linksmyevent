@@ -395,15 +395,14 @@ describe('admin panel', () => {
     expect(unpublish.status).toBe(403)
     expect((await json(unpublish)).error.code).toBe('taken_down')
     expect((await json(await couple.post(`/v1/events/${eventId}/publish`))).error.code).toBe('taken_down')
-    // Nor is copying it to a new link, or a team member's plain "unpublish".
-    const copied = await couple.post(`/v1/events/${eventId}/copy`, {
+    // Nor is a new page: an account has one page. A team member’s plain “unpublish” is no way round either.
+    const another = await couple.post('/v1/events', {
       occasion: 'wedding',
-      design: true,
-      guests: false,
-      photos: false,
+      primary: 'Priya',
+      mainDate: '2027-02-14',
     })
-    expect(copied.status).toBe(403)
-    expect((await json(copied)).error.code).toBe('taken_down')
+    expect(another.status).toBe(409)
+    expect((await json(another)).error.code).toBe('one_page')
     const staffUnpublish = await admin.post(`/v1/admin/events/${eventId}/unpublish`, { reason: 'tidy up' })
     expect(staffUnpublish.status).toBe(409)
     expect((await json(staffUnpublish)).error.code).toBe('taken_down')
@@ -422,6 +421,13 @@ describe('admin panel', () => {
 
   it('transfers a page to another person, photos included', async () => {
     await api.signIn('anjali@example.com')
+    // One account, one page: someone who has theirs can't be given another, and nothing moves.
+    const full = await api.signIn('haspage@example.com')
+    await full.post('/v1/events', { occasion: 'wedding', primary: 'Nila', mainDate: '2027-02-14' })
+    const refused = await admin.post(`/v1/admin/events/${eventId}/transfer`, { email: 'haspage@example.com' })
+    expect(refused.status).toBe(409)
+    expect((await json(refused)).error.code).toBe('one_page')
+    expect((await couple.get(`/v1/events/${eventId}`)).status).toBe(200)
     expect(
       (await admin.post(`/v1/admin/events/${eventId}/transfer`, { email: 'nobody@example.com' })).status,
     ).toBe(404)

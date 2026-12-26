@@ -1,7 +1,7 @@
 {
   "id": "kesar-mahal",
   "name": "Kesar Mahal",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": [
@@ -66,7 +66,8 @@
   "photoSpots": {
     "cover": true,
     "story": true,
-    "gallery": 8
+    "gallery": 8,
+    "shapes": { "cover": 0.83, "story": 0.6, "gallery": [0.75] }
   },
   "animations": [],
   "introAnimations": ["none"],

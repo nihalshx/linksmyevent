@@ -125,10 +125,9 @@ try {
   await page.waitForURL((u) => !/\/sign(up|in)/.test(u.pathname)).catch(() => {})
   if (await page.getByText('Something went wrong').count()) fail('/signup?design=nope crashed')
   await page.goto(`${APP}/make?design=nope`)
-  await heading('Whose wedding is it?')
-  await back()
-  await heading('Pick a design')
-  await page.locator('.design-card[aria-pressed="true"]').waitFor({ timeout: 10_000 })
+  // They have their page, so the website's "Use it" opens My page; with no such design, the list of designs.
+  await page.waitForURL(/\/page\?design=1$/)
+  await page.locator('dialog[open] .design-card[aria-pressed="true"]').waitFor({ timeout: 10_000 })
   if (await page.getByText('Something went wrong').count()) fail('/make?design=nope crashed')
   step('an unknown design is ignored')
 } catch (err) {

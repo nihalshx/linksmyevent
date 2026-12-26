@@ -336,6 +336,8 @@ export const media = sqliteTable(
     height: integer('height').notNull(),
     bytes: integer('bytes').notNull(),
     mime: text('mime').notNull(),
+    /** This picture is a cut of another one (a couple's crop): it takes no spot of its own. */
+    cropOf: text('crop_of'),
     uploadedBy: text('uploaded_by').references(() => users.id, { onDelete: 'set null' }),
     createdAt: createdAt(),
   },

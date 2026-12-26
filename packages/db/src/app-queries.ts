@@ -1,5 +1,5 @@
 import { newId } from '@linksmyevent/content'
-import { and, asc, desc, eq, gte, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, isNull, sql, gt } from 'drizzle-orm'
 import type { DB } from './queries'
 import * as schema from './schema'
 import type { Attending, EventStatus } from './schema'
@@ -497,6 +497,8 @@ export async function addMedia(
     bytes: number
     mime: string
     uploadedBy: string
+    /** The photo this one was cut from. */
+    cropOf?: string
   },
 ) {
   const id = input.r2Key.split('/').at(-1)!
@@ -504,12 +506,12 @@ export async function addMedia(
   return id
 }
 
-/** A page's photo ids in the order the database wrote them (the order photos took their spots). */
+/** A page's photo ids in the order the database wrote them (the order photos took their spots); cuts take none. */
 export async function mediaIdsInOrder(db: DB, eventId: string) {
   const rows = await db
     .select({ id: schema.media.id })
     .from(schema.media)
-    .where(eq(schema.media.eventId, eventId))
+    .where(and(eq(schema.media.eventId, eventId), isNull(schema.media.cropOf)))
     .orderBy(sql`rowid`)
   return rows.map((r) => r.id)
 }
@@ -526,10 +528,23 @@ export async function deleteMedia(db: DB, eventId: string, mediaId: string) {
   await db.delete(schema.media).where(and(eq(schema.media.id, mediaId), eq(schema.media.eventId, eventId)))
 }
 
+/** The draft let go of a photo guests still see. As an older file it is cleared once the live page changes too. */
+export async function letGoOfMedia(db: DB, mediaId: string, before: Date) {
+  await db
+    .update(schema.media)
+    .set({ createdAt: before })
+    .where(and(eq(schema.media.id, mediaId), gt(schema.media.createdAt, before)))
+}
+
 /** Every photo stored for a page: the upload rule counts them against the design's room (Part 8d). */
 export async function listEventMedia(db: DB, eventId: string) {
   return db
-    .select({ id: schema.media.id, r2Key: schema.media.r2Key, createdAt: schema.media.createdAt })
+    .select({
+      id: schema.media.id,
+      r2Key: schema.media.r2Key,
+      cropOf: schema.media.cropOf,
+      createdAt: schema.media.createdAt,
+    })
     .from(schema.media)
     .where(eq(schema.media.eventId, eventId))
     .all()
@@ -590,48 +605,4 @@ export async function feedbackSentToday(db: DB, userId: string) {
 /** Sets or removes the page password's hash (plan 2026-12-02-page-features). */
 export async function setEventPassword(db: DB, eventId: string, passwordHash: string | null) {
   await db.update(schema.events).set({ passwordHash }).where(eq(schema.events.id, eventId))
-}
-
-// ---------------------------------------------------------------- copy a page (build roadmap Part 8)
-
-/** Copies a page's groups and guests to another page (never replies). Returns how many guests. */
-export async function copyGuests(db: DB, fromEventId: string, toEventId: string) {
-  const groups = await db
-    .select()
-    .from(schema.guestGroups)
-    .where(eq(schema.guestGroups.eventId, fromEventId))
-    .all()
-  const groupIds = new Map(groups.map((g) => [g.id, newId('grp')]))
-  const guests = await db.select().from(schema.guests).where(eq(schema.guests.eventId, fromEventId)).all()
-  const writes = [
-    ...groups.map((g) =>
-      db.insert(schema.guestGroups).values({ id: groupIds.get(g.id)!, eventId: toEventId, name: g.name }),
-    ),
-    ...guests.map((g) =>
-      db.insert(schema.guests).values({
-        id: newId('gst'),
-        eventId: toEventId,
-        name: g.name,
-        phone: g.phone,
-        email: g.email,
-        partySize: g.partySize,
-        groupId: g.groupId ? (groupIds.get(g.groupId) ?? null) : null,
-        tags: g.tags,
-        notes: g.notes,
-      }),
-    ),
-  ]
-  // D1 runs a batch as one transaction; an empty batch isn't allowed.
-  if (writes.length) await db.batch(writes as [(typeof writes)[number], ...(typeof writes)[number][]])
-  return guests.length
-}
-
-/** The page's photos with these ids (to copy them). */
-export async function mediaForEvent(db: DB, eventId: string, ids: string[]) {
-  if (!ids.length) return []
-  return db
-    .select()
-    .from(schema.media)
-    .where(and(eq(schema.media.eventId, eventId), inArray(schema.media.id, ids)))
-    .all()
 }

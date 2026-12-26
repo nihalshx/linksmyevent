@@ -2,11 +2,9 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
-  CopyPageSchema,
   EventContentSchema,
   ReplyEmailsSchema,
   applyPageSettings,
-  copyContent,
   describeChanges,
   musicOf,
   pageSettingsOf,
@@ -39,48 +37,6 @@ describe('pageSettingsOf', () => {
     expect(musicOf(back)).toEqual(now.music)
     expect(thankYouOf(back)).toEqual({ on: true })
     expect(saveTheDateOf(back).on).toBe(false)
-  })
-})
-
-describe('copyContent', () => {
-  const from = () => {
-    const c = sample()
-    c.occasion = 'engagement'
-    c.saveTheDate = { on: true, scratch: true, photoStrip: true, countdown: true }
-    c.thankYou = { on: true }
-    c.music = { on: true, song: { kind: 'own', id: 'sng_ownsong00001', title: 'Ours' } }
-    c.album = { ...c.album, photos: [photo(1), photo(2)] }
-    c.cover = { ...c.cover, photo: photo(1) }
-    return c
-  }
-
-  it('makes a fresh page for the new occasion with the same words and functions', () => {
-    const c = from()
-    const copy = copyContent(c, { occasion: 'wedding', keepDesign: true, photos: true })
-    expect(copy.occasion).toBe('wedding')
-    expect(copy.title).toBe('Priya & Rahul’s wedding')
-    expect(copy.functions.map((f) => f.name)).toEqual(c.functions.map((f) => f.name))
-    for (const [i, f] of copy.functions.entries()) {
-      expect(f.id).toMatch(/^fn_/)
-      expect(f.id).not.toBe(c.functions[i]!.id)
-    }
-    expect(copy.look).toEqual(c.look)
-    expect(saveTheDateOf(copy).on).toBe(false)
-    expect(thankYouOf(copy).on).toBe(false)
-    expect(musicOf(copy)).toEqual({ on: false })
-    expect(copy.album.photos).toHaveLength(2)
-    expect(EventContentSchema.safeParse(copy).success).toBe(true)
-  })
-
-  it('keeps a library song, and leaves out photos when asked', () => {
-    const c = from()
-    c.music = { on: true, song: { kind: 'library', id: 'med_song00000001', title: 'Shehnai' } }
-    const copy = copyContent(c, { occasion: 'wedding', keepDesign: true, photos: false })
-    expect(musicOf(copy)).toEqual(c.music)
-    expect(copy.album.photos).toEqual([])
-    expect(copy.cover.photo).toBeUndefined()
-    expect(copy.story?.photo).toBeUndefined()
-    expect(EventContentSchema.safeParse(copy).success).toBe(true)
   })
 })
 
@@ -129,7 +85,7 @@ describe('describeChanges', () => {
 })
 
 describe('the inputs', () => {
-  it('checks the reply emails choice and the copy request', () => {
+  it('checks the reply emails choice', () => {
     expect(ReplyEmailsSchema.parse({ mode: 'every', alsoTo: ['usr_x'] })).toEqual({
       mode: 'every',
       alsoTo: ['usr_x'],
@@ -138,11 +94,5 @@ describe('the inputs', () => {
     expect(ReplyEmailsSchema.safeParse({ mode: 'daily', alsoTo: Array(11).fill('usr_x') }).success).toBe(
       false,
     )
-    expect(
-      CopyPageSchema.safeParse({ occasion: 'wedding', design: true, guests: true, photos: false }).success,
-    ).toBe(true)
-    expect(
-      CopyPageSchema.safeParse({ occasion: 'reception', design: true, guests: true, photos: false }).success,
-    ).toBe(false)
   })
 })

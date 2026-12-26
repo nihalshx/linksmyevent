@@ -218,8 +218,9 @@ describe('POST /v1/events/from-draft', () => {
     const simple = (await json(await api.client(couple.cookie).get('/v1/templates'))).templates.find(
       (t: { id: string }) => t.id === 'midnight-lace',
     )
+    const other = await api.signIn('tara2@example.com')
     const nope = await json(
-      await couple.post('/v1/events/from-draft', {
+      await other.post('/v1/events/from-draft', {
         draft: { ...draft, primary: 'Tara', look: { templateId: 'midnight-lace', palette: 'nope' } },
       }),
     )
@@ -239,6 +240,29 @@ describe('POST /v1/events/from-draft', () => {
       secondary: 'Mary',
       marriedYear: 2002,
     })
+  })
+
+  // One account, one page, one link (owner, 26 Dec 2026).
+  it('an account that has a page gets no second one, not even from two taps at once', async () => {
+    const couple = await api.signIn('nila@example.com')
+    const twice = await Promise.all([
+      couple.post('/v1/events/from-draft', { draft: { ...draft, primary: 'Nila' } }),
+      couple.post('/v1/events/from-draft', { draft: { ...draft, primary: 'Nila' } }),
+    ])
+    expect(twice.map((r) => r.status).sort()).toEqual([201, 409])
+    for (const path of ['/v1/events/from-draft', '/v1/events']) {
+      const body = path.endsWith('draft')
+        ? { draft: { ...draft, primary: 'Nila' } }
+        : { occasion: 'wedding', primary: 'Nila', mainDate: '2027-02-14' }
+      const again = await couple.post(path, body)
+      expect(again.status).toBe(409)
+      expect((await json(again)).error).toEqual({
+        code: 'one_page',
+        message:
+          'Your account has one page and one link. You can change its design, names and dates at any time.',
+      })
+    }
+    expect((await json(await couple.get('/v1/events'))).events).toHaveLength(1)
   })
 
   it('an unfinished draft is refused', async () => {

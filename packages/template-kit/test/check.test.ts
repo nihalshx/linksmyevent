@@ -172,7 +172,7 @@ describe('template checker (photo spots)', () => {
     const dir = mkdtempSync(join(tmpdir(), 'lme-spots-'))
     cpSync(join(root, 'packages/template-kit/template'), dir, { recursive: true })
     const manifest = JSON.parse(readFileSync(join(dir, 'template.json'), 'utf8'))
-    expect(manifest.photoSpots).toEqual({ cover: true, story: true, gallery: 4 })
+    expect(manifest.photoSpots).toMatchObject({ cover: true, story: true, gallery: 4 })
     delete manifest.photoSpots
     writeFileSync(join(dir, 'template.json'), JSON.stringify(manifest))
     const report = await checkTemplate(dir, { browser: false })

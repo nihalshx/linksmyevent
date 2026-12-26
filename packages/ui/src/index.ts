@@ -1,4 +1,4 @@
-export { ApiError, createApi, type ApiInit } from './api'
+export { ApiError, PlainError, createApi, type ApiInit } from './api'
 export { Crash } from './Crash'
 export { Field, TextArea, TextField, Toggle } from './Field'
 export { Icon, type IconName } from './Icon'

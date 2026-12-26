@@ -1,6 +1,6 @@
 import { Icon, Sheet, useToast } from '@linksmyevent/ui'
-import { Link, useNavigate } from 'react-router'
-import { rememberEvent, useCurrentEventId, useEvents } from '../lib/queries'
+import { useNavigate } from 'react-router'
+import { ownPageOf, rememberEvent, useCurrentEventId, useEvents } from '../lib/queries'
 import { shortDate } from '../lib/time'
 import type { EventSummaryRow } from '../lib/types'
 import { occasionWord } from '../lib/words'
@@ -21,22 +21,29 @@ export const pageInitials = (title: string) =>
     .filter(Boolean)
     .join('&') || '?'
 
-/** Two or more pages in this account: only then is there anything to switch (task 2.13). */
+/**
+ * One account has one page and one link (owner, 26 Dec 2026). Someone who also helps with a relative's page (or
+ * our team, building one) can open more than one: only then is there anything to choose, in More.
+ */
 export function useManyPages() {
   const events = useEvents()
   const { id } = useCurrentEventId()
   const list = events.data ?? []
-  return { many: list.length >= 2, current: list.find((e) => e.id === id) ?? null }
+  return {
+    many: list.length >= 2,
+    current: list.find((e) => e.id === id) ?? null,
+    own: ownPageOf(list, id),
+  }
 }
 
-/** "Your pages": every page in the account; picking one switches the whole app to it. */
+/** "Pages you can open": picking one opens the whole account on it. */
 export function PagesSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const events = useEvents()
   const { id } = useCurrentEventId()
   const navigate = useNavigate()
   const toast = useToast()
   return (
-    <Sheet open={open} onClose={onClose} title="Your pages">
+    <Sheet open={open} onClose={onClose} title="Pages you can open">
       <div className="stack">
         <ul className="list page-list">
           {(events.data ?? []).map((e) => {
@@ -63,6 +70,7 @@ export function PagesSheet({ open, onClose }: { open: boolean; onClose: () => vo
                     <span className="xs muted">
                       {occasionWord(e.occasion as Parameters<typeof occasionWord>[0])}
                       {e.mainDate ? `, ${shortDate(e.mainDate)}` : ''}
+                      {e.role === 'owner' ? '' : '. You help with this page.'}
                     </span>
                   </span>
                   <span className={`pill ${tone}`}>{word}</span>
@@ -72,29 +80,7 @@ export function PagesSheet({ open, onClose }: { open: boolean; onClose: () => vo
             )
           })}
         </ul>
-        <Link className="btn btn-secondary btn-block" to="/make" onClick={onClose}>
-          <Icon name="plus" /> Make another page
-        </Link>
       </div>
     </Sheet>
-  )
-}
-
-/** On phones, above every screen: which page this is, and the way to the others. */
-export function PagePill({ onOpen }: { onOpen: () => void }) {
-  const { many, current } = useManyPages()
-  if (!many || !current) return null
-  return (
-    <div className="page-pill-row">
-      <button
-        type="button"
-        className="page-pill"
-        aria-label={`Switch page: ${current.title}`}
-        onClick={onOpen}
-      >
-        <span className="page-pill-name">{current.title}</span>
-        <Icon name="swap" size={16} />
-      </button>
-    </div>
   )
 }

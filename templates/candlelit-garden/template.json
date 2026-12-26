@@ -1,7 +1,7 @@
 {
   "id": "candlelit-garden",
   "name": "Candlelit Garden",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": ["silk", "envelope", "garden", "candles", "peony", "wine", "cream", "painted", "film", "romantic"],
@@ -48,7 +48,8 @@
   "photoSpots": {
     "cover": true,
     "story": true,
-    "gallery": 6
+    "gallery": 6,
+    "shapes": { "cover": 0.75, "story": 0.75, "gallery": [0.75] }
   },
   "animations": [],
   "introAnimations": ["none"],

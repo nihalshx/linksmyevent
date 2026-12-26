@@ -1,7 +1,7 @@
 {
   "id": "riviera-garden",
   "name": "Riviera Garden",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": [
@@ -63,7 +63,8 @@
   "photoSpots": {
     "cover": true,
     "story": false,
-    "gallery": 4
+    "gallery": 4,
+    "shapes": { "cover": 0.73, "gallery": [0.75] }
   },
   "animations": [],
   "introAnimations": ["none"],

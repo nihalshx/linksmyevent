@@ -12,7 +12,7 @@ import { loadSample } from '../src/samples'
 
 const dir = join(import.meta.dirname, '..', '..', '..', 'templates', 'raj-bagh')
 const SAMPLE = 'wedding-5-functions.json'
-const ASSETS = '/_t/raj-bagh@1.0.0/assets'
+const ASSETS = '/_t/raj-bagh@1.0.1/assets'
 
 /** The page as the page server draws it with a Google Maps key (the local preview has none). */
 function withMapsKey(content: EventContent) {
@@ -25,7 +25,7 @@ function withMapsKey(content: EventContent) {
       rsvpUrl: '/_rsvp',
       showBadge: true,
       now: new Date(),
-      assetBase: '/_t/raj-bagh@1.0.0',
+      assetBase: '/_t/raj-bagh@1.0.1',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',
@@ -148,7 +148,7 @@ describe('Raj Bagh (markup)', () => {
   })
 
   it('shows the cover photo, the story photo and up to eight photos to swipe', () => {
-    expect(bundle.manifest.photoSpots).toEqual({ cover: true, story: true, gallery: 8 })
+    expect(bundle.manifest.photoSpots).toMatchObject({ cover: true, story: true, gallery: 8 })
     expect(html.match(/<div class="rj-port rj-w">/g) ?? []).toHaveLength(2)
     expect(html.match(/<figure>/g) ?? []).toHaveLength(content.album.photos.length)
   })

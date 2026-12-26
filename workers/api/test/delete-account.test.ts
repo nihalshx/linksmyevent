@@ -20,7 +20,7 @@ const eventsOf = async (workspaceId: string) =>
 
 async function newPage(client: Client, primary: string, secondary: string) {
   const created = await json(
-    await client.post('/v1/events', { occasion: 'wedding', primary, secondary, mainDate: '2027-02-14' }),
+    await client.addPage({ occasion: 'wedding', primary, secondary, mainDate: '2027-02-14' }),
   )
   const content = created.event.content
   content.functions = [

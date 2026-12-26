@@ -124,7 +124,7 @@ try {
   await card.getByText('Your page is paused for guests').waitFor({ timeout: 15_000 })
   await shot(couple, 'free-paused')
   await couple.goto(`${APP}/page`)
-  await couple.waitForSelector('.section-row')
+  await couple.waitForSelector('.part-row')
   step('day 15: guests see "paused"; the couple still opens and changes the page')
 
   // ---- limits off again: the page opens ----

@@ -64,7 +64,7 @@ try {
   await page.goto(`${APP}/more`)
   await page.getByRole('link', { name: /Your data/ }).click()
   await page.getByRole('heading', { name: 'Your data', level: 1 }).waitFor()
-  for (const what of ['Your pages', 'Guests and replies', 'Photos'])
+  for (const what of ['Your page', 'Guests and replies', 'Photos'])
     if (!(await page.locator('.data-what').getByText(what, { exact: true }).isVisible()))
       fail(`"${what}" is not listed`)
   await shot(page, 'your-data')

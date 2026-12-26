@@ -12,7 +12,7 @@ import { loadSample } from '../src/samples'
 
 const dir = join(import.meta.dirname, '..', '..', '..', 'templates', 'jacaranda-house')
 const SAMPLE = 'wedding-5-functions.json'
-const ASSETS = '/_t/jacaranda-house@1.0.0/assets'
+const ASSETS = '/_t/jacaranda-house@1.0.1/assets'
 const NOW = new Date('2026-12-25T06:00:00Z')
 const LONG = 'Sreepadmanabhaswamikshetramkalyanamandapam'
 
@@ -30,7 +30,7 @@ function served(content: EventContent, now = NOW) {
       rsvpUrl: '/_rsvp',
       showBadge: true,
       now,
-      assetBase: '/_t/jacaranda-house@1.0.0',
+      assetBase: '/_t/jacaranda-house@1.0.1',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',
@@ -292,7 +292,7 @@ describe('Jacaranda House (markup)', () => {
   })
 
   it('shows the story photo and the photos to swipe sideways', () => {
-    expect(bundle.manifest.photoSpots).toEqual({ cover: true, story: true, gallery: 8 })
+    expect(bundle.manifest.photoSpots).toMatchObject({ cover: true, story: true, gallery: 8 })
     const story = html.match(/<section class="jh-story".*?<\/section>/s)?.[0] ?? ''
     expect(story).toContain('<h2 class="jh-write">How it started</h2>')
     expect(story).toContain(`/${content.story!.photo!.id}/`)
@@ -778,7 +778,7 @@ describe('Jacaranda House in a browser', () => {
         rsvpUrl: '/_rsvp',
         showBadge: true,
         now: NOW,
-        assetBase: '/_t/jacaranda-house@1.0.0',
+        assetBase: '/_t/jacaranda-house@1.0.1',
         runtimeBase: '/_lme',
         icsBase: '/_ics/evt_preview',
         reportUrl: 'https://linksmyevent.com/report',

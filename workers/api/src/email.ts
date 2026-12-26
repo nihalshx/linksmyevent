@@ -153,7 +153,7 @@ export function helperInviteEmail(
 ): Email {
   const can =
     role === 'editor'
-      ? 'You’ll be able to change their pages: words, functions, photos and guests.'
+      ? 'You’ll be able to change their page: words, functions, photos and guests.'
       : 'You’ll be able to see replies and the headcount. You won’t be able to change anything.'
   // Only the sender's sign-in address names them. Nothing they typed (a name, a page title) goes in, so this
   // email can't be made to carry someone's own message to a stranger.
@@ -163,7 +163,6 @@ export function helperInviteEmail(
     [
       `${inviterEmail} would like your help with their page on Linksmyevent.`,
       can,
-      'As a helper you see every page in their account.',
       'Tap the button and sign in with this email address. The link works for 14 days.',
       'If you don’t know this person, you can ignore this email.',
     ],
@@ -187,7 +186,7 @@ export function exportReadyEmail(to: string, url: string): Email {
     to,
     'Your download is ready',
     [
-      'The download you asked for is ready: your pages, guest lists, replies and photos in one ZIP file.',
+      'The download you asked for is ready: your page, guest list, replies and photos in one ZIP file.',
       'Open Your data in your account to download it. It stays there for 7 days, and only you can open it when you’re signed in.',
     ],
     [{ label: 'Open Your data', url }],
@@ -199,7 +198,7 @@ export function exportFailedEmail(to: string, url: string): Email {
     to,
     'We couldn’t prepare your download',
     [
-      'We tried a few times but couldn’t prepare the download you asked for. Nothing on your pages was changed.',
+      'We tried a few times but couldn’t prepare the download you asked for. Nothing on your page was changed.',
       'Please try again from Your data in your account. If it keeps happening, reply to this email and we’ll help.',
     ],
     [{ label: 'Open Your data', url }],
@@ -305,7 +304,7 @@ export function photosFailedEmail(to: string, url: string): Email {
 /** The last email, after "Delete my account" (build roadmap Part 7). */
 export function accountDeletedEmail(to: string): Email {
   return noteEmail(to, 'Your Linksmyevent account is deleted', [
-    'We’ve deleted your Linksmyevent account, as you asked. Your pages, guest lists, replies and photos are gone, and your links no longer open.',
+    'We’ve deleted your Linksmyevent account, as you asked. Your page, guest list, replies and photos are gone, and your link no longer opens.',
     'Copies in our nightly backups disappear within 30 days.',
     'If you didn’t ask for this, reply to this email straight away.',
     'Thank you for celebrating with us.',
@@ -370,7 +369,7 @@ export function planEndedEmail(to: string, plan: { url: string }): Email {
     'Your plan has ended',
     [
       'Your Linksmyevent plan has ended. Your page stays online as a memory: guests can still open it.',
-      'Nothing is deleted. Your photos, guests and replies are all kept. Extra pages are offline until you choose a plan again.',
+      'Nothing is deleted. Your photos, guests and replies are all kept.',
       'Choose a plan again and everything opens up as it was.',
     ],
     [{ label: 'Open Plan and billing', url: plan.url }],

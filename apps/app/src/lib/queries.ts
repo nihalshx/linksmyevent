@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
+import { inTurn } from './photo-work'
 import type { EventContent } from '@linksmyevent/content'
 import { noteSignedIn } from '@linksmyevent/ui'
 import { ApiError, api } from './api'
@@ -47,13 +48,14 @@ async function fetchMe(): Promise<Me> {
 
 export const useMe = () => useQuery({ queryKey: ['me'], queryFn: fetchMe, retry: false, staleTime: 60_000 })
 
-export const useEvents = () =>
+export const useEvents = (enabled = true) =>
   useQuery({
+    enabled,
     queryKey: ['events'],
     queryFn: async () => (await api<{ events: EventSummaryRow[] }>('/v1/events')).events,
   })
 
-/** The page the couple is working on: the one they last opened, or their most recent. */
+/** The page the person works on: their own (one account, one page), or the one they last opened in More. */
 export function useCurrentEventId(): { id: string | null; loading: boolean } {
   const events = useEvents()
   const remembered = useRememberedEvent()
@@ -61,7 +63,11 @@ export function useCurrentEventId(): { id: string | null; loading: boolean } {
   // An empty list from before their first page may be cached; wait for the refresh rather than send them
   // back to /make.
   if (events.isLoading || (events.isFetching && list.length === 0)) return { id: null, loading: true }
-  const id = list.find((e) => e.id === remembered)?.id ?? list[0]?.id ?? null
+  const id =
+    list.find((e) => e.id === remembered)?.id ??
+    list.find((e) => e.role === 'owner')?.id ??
+    list[0]?.id ??
+    null
   return { id, loading: false }
 }
 
@@ -95,6 +101,12 @@ export const useWishes = (id: string | null, enabled = true) =>
   })
 
 /** Save the whole draft. The server validates it with the shared schema. */
+/** What a page's design draws, in plain words; null when that is not known (yet). */
+export function useShows(templateId: string | undefined): string[] | null {
+  const templates = useTemplates()
+  return templates.data?.find((t) => t.id === templateId)?.shows ?? null
+}
+
 export function useSaveContent(id: string | null) {
   const qc = useQueryClient()
   return useMutation({
@@ -119,11 +131,40 @@ export function useSaveContent(id: string | null) {
   })
 }
 
+/**
+ * Change one thing on the page: the change is made to what is stored by the time its turn comes, so a design
+ * picked while photos upload, or a part moved twice in a second, never puts an older page back.
+ */
+export function useEditContent(id: string | null) {
+  const qc = useQueryClient()
+  const save = useSaveContent(id)
+  const edit = (fn: (c: EventContent) => void) =>
+    inTurn(id!, () => {
+      const stored = qc.getQueryData<EventView>(['event', id])
+      if (!stored) throw new ApiError(0, 'not_loaded', 'Your page is still loading. Please try again.')
+      const next = structuredClone(stored.content)
+      fn(next)
+      return save.mutateAsync(next)
+    })
+  return { edit, isPending: save.isPending }
+}
+
+/** Their own page among those they can open: the open one when it is theirs (an older account may have several). */
+export const ownPageOf = (list: EventSummaryRow[] | undefined, open: string | null) => {
+  const own = (list ?? []).filter((e) => e.role === 'owner')
+  return own.find((e) => e.id === open) ?? own[0] ?? null
+}
+
 export function usePublish(id: string | null) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async () =>
-      (await api<{ event: EventView }>(`/v1/events/${id}/publish`, { method: 'POST', json: {} })).event,
+    // After the saves still on their way, so what goes live is what the screen shows.
+    mutationFn: () =>
+      inTurn(
+        id!,
+        async () =>
+          (await api<{ event: EventView }>(`/v1/events/${id}/publish`, { method: 'POST', json: {} })).event,
+      ),
     onSuccess: (event) => {
       qc.setQueryData(['event', event.id], event)
       qc.invalidateQueries({ queryKey: ['events'] })

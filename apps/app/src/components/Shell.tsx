@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Navigate, Outlet, useLocation, useSearchParams } from 'react-router'
+import { Navigate, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { ApiError } from '../lib/api'
-import { builderMayOpen, canEdit, isBuilder } from '../lib/role'
+import { builderMayOpen, canEdit, isBuilder, isOwner } from '../lib/role'
 import { usePickedPlan } from '../lib/picked-plan'
 import { rememberEvent, useCurrentEventId, useEvent, useEvents, useMe } from '../lib/queries'
 import { Loading } from '@linksmyevent/ui'
 import { AccountBar } from './AccountBar'
-import { PagePill, PagesSheet } from './PageSwitcher'
+import { PagesSheet, useManyPages } from './PageSwitcher'
 import { SiteFooter } from './SiteFooter'
 import { SiteHeader } from './SiteHeader'
 
@@ -32,7 +32,6 @@ export function RequireAuth() {
 export function Shell() {
   const { id, loading } = useCurrentEventId()
   const event = useEvent(id)
-  const [pagesOpen, setPagesOpen] = useState(false)
   const { pathname } = useLocation()
   const opening = useOpenPage()
   usePickedPlan()
@@ -46,20 +45,62 @@ export function Shell() {
   return (
     <div className="shell">
       <SiteHeader pageTitle={event.data?.content.title} />
-      {id && <PagePill onOpen={() => setPagesOpen(true)} />}
-      {id && <AccountBar onSwitch={() => setPagesOpen(true)} />}
+      {id && <AccountBar />}
       <main className="main" id="main">
         {builder && (
-          <p className="builder-note" role="status" data-builder>
-            You are building this page for a couple. You can change its words, design and photos. Every time
-            you open or change it is recorded.
-          </p>
+          <div className="builder-note" role="status" data-builder>
+            <p>
+              You are building this page for a couple. You can change its words, design and photos. Every time
+              you open or change it is recorded.
+            </p>
+            <OtherPages />
+          </div>
+        )}
+        {event.data && !builder && !isOwner(event.data.role) && (
+          <HelpingNote title={event.data.content.title} />
         )}
         {/* One frame per page: switching remounts every screen, so nothing of the last page lingers. */}
         <Outlet key={id} />
       </main>
       <SiteFooter />
-      <PagesSheet open={pagesOpen} onClose={() => setPagesOpen(false)} />
+    </div>
+  )
+}
+
+/** Our team's builder can't open More, so the way to their own page, or the next one they build, is here. */
+function OtherPages() {
+  const { many } = useManyPages()
+  const [open, setOpen] = useState(false)
+  if (!many) return null
+  return (
+    <>
+      <button type="button" className="link-btn" onClick={() => setOpen(true)}>
+        Pages you can open
+      </button>
+      <PagesSheet open={open} onClose={() => setOpen(false)} />
+    </>
+  )
+}
+
+/** A helper always sees whose page this is, and the way back to their own. */
+function HelpingNote({ title }: { title: string }) {
+  const { own } = useManyPages()
+  const navigate = useNavigate()
+  return (
+    <div className="helping-note" role="status" data-helping>
+      <p>You are helping with {title}.</p>
+      {own && (
+        <button
+          type="button"
+          className="link-btn"
+          onClick={() => {
+            rememberEvent(own.id)
+            navigate('/')
+          }}
+        >
+          Go to my page
+        </button>
+      )}
     </div>
   )
 }

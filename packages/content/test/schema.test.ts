@@ -47,6 +47,16 @@ describe('sample data', () => {
     expect(result.success).toBe(true)
     expect(publishProblems(EventContentSchema.parse(data))).toEqual([])
   })
+
+  it('asks for a function with replies only while replies are on the page', () => {
+    const content = EventContentSchema.parse(samples[0]![1])
+    content.rsvp.enabled = true
+    for (const f of content.functions) f.rsvpEnabled = false
+    content.sections = content.sections.map((s) => (s.type === 'rsvp' ? { ...s, enabled: true } : s))
+    expect(publishProblems(content)).toHaveLength(1)
+    content.sections = content.sections.map((s) => (s.type === 'rsvp' ? { ...s, enabled: false } : s))
+    expect(publishProblems(content)).toEqual([])
+  })
 })
 
 describe('functions only (owner, 3 Dec 2026)', () => {
@@ -226,6 +236,17 @@ describe('migrateContent', () => {
   })
   it('refuses content from a newer version', () => {
     expect(() => migrateContent({ version: 99 })).toThrow(ContentVersionError)
+  })
+})
+
+describe('a switched-on part with nothing in it', () => {
+  it('does not stop the page going live: guests never see it', () => {
+    const c = EventContentSchema.parse(samples[0]![1])
+    c.sections = c.sections.map((x) => ({ ...x, enabled: true }))
+    delete c.livestream
+    delete c.faq
+    expect(publishProblems(c)).toEqual([])
+    expect(visibleSections(c).map((x) => x.type)).not.toEqual(expect.arrayContaining(['faq']))
   })
 })
 

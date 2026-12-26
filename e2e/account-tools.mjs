@@ -72,9 +72,8 @@ try {
 
   // ---- page history: publish a change, then go back ----
   await tab(couple, 'My page')
-  await couple.waitForSelector('.section-row')
-  await couple.click('[aria-label="Show Questions on my page"]')
-  await couple.click('.section-link:has-text("Questions")')
+  await couple.waitForSelector('.part-row')
+  await couple.click('.part-row[data-part="faq"]')
   await couple.click('text=Add a question')
   await couple.fill('label:has-text("Question") input', 'Is there parking?')
   await couple.fill('label:has-text("Answer") textarea', 'Yes, at the temple.')
@@ -96,19 +95,6 @@ try {
     fail('going back left the new question on the page')
   await visitor.close()
   step('page history: going back published the first version')
-
-  // ---- copy the page ----
-  await couple.goto(`${APP}/more`)
-  await couple.getByRole('link', { name: /Make a copy of a page/ }).click()
-  await couple.getByRole('heading', { name: 'Your pages', level: 1 }).waitFor()
-  await couple.getByRole('button', { name: 'Copy' }).click()
-  const sheet = couple.getByRole('dialog')
-  await sheet.getByRole('button', { name: 'Anniversary' }).click()
-  await shot(couple, 'copy-sheet')
-  await sheet.getByRole('button', { name: 'Make the copy' }).click()
-  await couple.getByText('Your copy is ready: Anu & Rahul’s anniversary').waitFor({ timeout: 15_000 })
-  await couple.waitForURL(/\/page$/)
-  step('copied the page as an anniversary; the account is on the copy')
 
   // ---- download all photos ----
   await tab(couple, 'Photos')

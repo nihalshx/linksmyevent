@@ -34,7 +34,7 @@ afterAll(() => api.dispose())
 
 describe('creating a page from who and when', () => {
   it('creates a draft with a free link name and a published design', async () => {
-    const res = await priya.post('/v1/events', {
+    const res = await priya.addPage({
       occasion: 'wedding',
       primary: 'Priya',
       secondary: 'Rahul',
@@ -54,7 +54,7 @@ describe('creating a page from who and when', () => {
 
   it('keeps the year an anniversary couple married', async () => {
     const joseph = await api.signIn('joseph@example.com')
-    const res = await joseph.post('/v1/events', {
+    const res = await joseph.addPage({
       occasion: 'anniversary',
       primary: 'Joseph',
       secondary: 'Mary',
@@ -67,7 +67,7 @@ describe('creating a page from who and when', () => {
 
   it('explains a year married after the celebration', async () => {
     const joseph = await api.signIn('joseph@example.com')
-    const res = await joseph.post('/v1/events', {
+    const res = await joseph.addPage({
       occasion: 'anniversary',
       primary: 'Joseph',
       secondary: 'Mary',
@@ -79,7 +79,7 @@ describe('creating a page from who and when', () => {
   })
 
   it('gives the next couple with the same names a different link', async () => {
-    const res = await priya.post('/v1/events', {
+    const res = await priya.addPage({
       occasion: 'wedding',
       primary: 'Priya',
       secondary: 'Rahul',
@@ -92,7 +92,7 @@ describe('creating a page from who and when', () => {
     const status = (s: string) =>
       api.d1.prepare(`UPDATE templates SET status = '${s}' WHERE slug = 'midnight-lace'`).run()
     await status('draft')
-    const res = await priya.post('/v1/events', {
+    const res = await priya.addPage({
       occasion: 'engagement',
       primary: 'Aarav',
       secondary: 'Diya',
@@ -104,13 +104,13 @@ describe('creating a page from who and when', () => {
 
   // Owner, 26 Dec 2026: hidden until they have designs of their own.
   it.each(['birthday', 'baby_shower', 'other'])('does not start a new %s page', async (occasion) => {
-    const res = await priya.post('/v1/events', { occasion, primary: 'Aarav', mainDate: '2027-03-20' })
+    const res = await priya.addPage({ occasion, primary: 'Aarav', mainDate: '2027-03-20' })
     expect(res.status).toBe(400)
     expect((await json(res)).error.message).toBe('Please choose what you are celebrating.')
   })
 
   it('explains missing answers in plain words', async () => {
-    const res = await priya.post('/v1/events', { occasion: 'wedding', primary: '', mainDate: '2027-02-14' })
+    const res = await priya.addPage({ occasion: 'wedding', primary: '', mainDate: '2027-02-14' })
     expect(await json(res)).toMatchObject({ error: { message: 'Please add a name.' } })
   })
 
@@ -173,7 +173,7 @@ describe('editing and link names', () => {
 describe('publishing', () => {
   it('refuses a page that is not ready, with the reason', async () => {
     const { event: empty } = await json(
-      await priya.post('/v1/events', { occasion: 'wedding', primary: 'Nisha', mainDate: '2027-01-01' }),
+      await priya.addPage({ occasion: 'wedding', primary: 'Nisha', mainDate: '2027-01-01' }),
     )
     const content = { ...empty.content, functions: [] }
     expect((await priya.put(`/v1/events/${empty.id}/content`, { content })).status).toBe(200)
@@ -461,7 +461,7 @@ describe('Premium designs (premium lock)', () => {
   /** A page that is ready to go live, on the given design. */
   async function readyPage(templateId: string, primary = 'Meera') {
     const { event } = await json(
-      await meera.post('/v1/events', {
+      await meera.addPage({
         occasion: 'wedding',
         primary,
         secondary: 'Arjun',
@@ -554,7 +554,7 @@ describe('Premium designs (premium lock)', () => {
     await betaSwitch(false)
     await plus.d1.prepare("UPDATE templates SET status = 'draft' WHERE slug = 'midnight-lace'").run()
     const { event } = await json(
-      await meera.post('/v1/events', { occasion: 'engagement', primary: 'Riya', mainDate: '2027-04-01' }),
+      await meera.addPage({ occasion: 'engagement', primary: 'Riya', mainDate: '2027-04-01' }),
     )
     expect(event.content.look.templateId).not.toBe('deluxe')
     await plus.d1.prepare("UPDATE templates SET status = 'published' WHERE slug = 'midnight-lace'").run()

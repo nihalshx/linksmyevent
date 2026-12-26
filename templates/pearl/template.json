@@ -1,7 +1,7 @@
 {
   "id": "pearl",
   "name": "Pearl",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": ["pearl", "shell", "film", "taupe", "blush", "cream", "gold", "petals", "romantic", "photo"],
@@ -56,7 +56,8 @@
   "photoSpots": {
     "cover": true,
     "story": false,
-    "gallery": 0
+    "gallery": 0,
+    "shapes": { "cover": 1 }
   },
   "animations": [],
   "introAnimations": ["none"],
