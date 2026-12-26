@@ -1,3 +1,4 @@
+import { createReadStream, existsSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
@@ -18,11 +19,30 @@ const accountWithoutSlash: Plugin = {
   },
 }
 
+// On the website the designs' films stand beside the account (apps/site/public/designs/films); locally, read them there.
+const designFilms: Plugin = {
+  name: 'design-films',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const name = /^\/designs\/films\/([a-z0-9-]+\.mp4)(?:\?|$)/.exec(req.url ?? '')?.[1]
+      const file = new URL(`../site/public/designs/films/${name}`, import.meta.url)
+      if (!name || !existsSync(file)) return next()
+      res.setHeader('Content-Type', 'video/mp4')
+      createReadStream(file).pipe(res)
+    })
+  },
+}
+
 export default defineConfig({
-  plugins: [react(), accountWithoutSlash],
+  plugins: [react(), accountWithoutSlash, designFilms],
   // The account lives on the website at /account (build roadmap Part 1); the site's Worker forwards it.
   base: '/account/',
-  server: { port: 5173, strictPort: true },
+  server: {
+    port: 5173,
+    strictPort: true,
+    // The scripts of the designs in a preview: on the website the page server answers this address too.
+    proxy: { '/_lme': 'http://localhost:8788' },
+  },
   build: {
     target: 'es2020',
     outDir: 'dist/account',
