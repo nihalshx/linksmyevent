@@ -59,6 +59,14 @@ function report(error: unknown, file = '') {
 addEventListener('error', (ev) => report(ev.error ?? ev.message, ev.filename))
 addEventListener('unhandledrejection', (ev) => report(ev.reason))
 
+// ---- the website's design pages: a tap on the phone there opens the sample's invitation ----
+// The sample is boxed in as a stranger to the website, so the website asks for it (apps/site try-live.ts).
+if (runtime.demo && window.parent !== window)
+  addEventListener('message', (ev) => {
+    if (ev.source === window.parent && ev.data === 'lme:open')
+      document.querySelector<HTMLElement>('[data-part="envelope"] button')?.click()
+  })
+
 // ---- opening animation, then the template's data-anim presets ----
 // Loaded after this script runs, so the error reporter and countdowns never wait on it. The cover
 // over the page lifts once the animation has started, or at once if the animation can't load.

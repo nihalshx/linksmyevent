@@ -14,7 +14,8 @@ everywhere").** The website used to show still pictures only, and the account's 
   cards. One player (`@linksmyevent/ui/films`): only on screen, at most 3 at once on phones and 7 on computers,
   never with less motion, data saver or 2G (the still picture stays).
 - `worker/film.ts` sends films in parts; without that iPhones play nothing.
-- **Tap to open.** On a design page, tapping the phone loads the real page and opens it. The hero phone goes to its
+- **Tap to open.** On a design page, tapping the phone loads the real page and opens it (the sample is
+  boxed in, so the website asks it with a `lme:open` message; `workers/render/runtime/page.ts` answers). The hero phone goes to its
   design's page.
 - **Account preview:** picking a design starts on its opening; editing goes straight to the page. "Play the opening" and
   "Skip the opening" sit under the preview. It is the renderer's `opening` option; no design file was changed.

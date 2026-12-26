@@ -327,11 +327,24 @@ check('design-films', async () => {
   await page.goto(BASE + '/templates/celeste', { waitUntil: 'load' })
   if (!(await playing(page, '[data-live-screen]'))) fail('design-films', 'no film on the design page')
   // Tapping the phone itself opens the real design in it.
+  await page.route('**/_demo/celeste', (r) =>
+    r.fulfill({
+      contentType: 'text/html',
+      headers: { 'content-security-policy': 'sandbox allow-scripts' },
+      body: `<script>addEventListener('message', (e) => (document.title = e.data))</script>`,
+    }),
+  )
   await page.getByRole('button', { name: 'Open the Céleste invitation' }).click()
   const frame = page.locator('[data-live-screen] iframe')
   await frame.waitFor({ state: 'attached', timeout: 3000 }).catch(() => {})
   if ((await frame.getAttribute('src').catch(() => null)) !== '/_demo/celeste')
     fail('design-films', 'tapping the phone did not start the real design')
+  await page.waitForTimeout(1200)
+  const asked = await page
+    .frames()
+    .find((f) => f.url().endsWith('/_demo/celeste'))
+    ?.title()
+  if (asked !== 'lme:open') fail('design-films', 'the tap did not ask the sample to open its invitation')
   await page.close()
 
   const still = await browser.newContext({ reducedMotion: 'reduce' })

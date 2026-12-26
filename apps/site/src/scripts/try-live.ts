@@ -23,7 +23,8 @@ export function initTryLive(): void {
           frame.style.opacity = ''
           before.forEach((el) => el.remove())
           frame.focus({ preventScroll: true })
-          if (openIt) setTimeout(() => openInvitation(frame), 500)
+          // The tap was meant for the design's seal: ask the sample to open it (workers/render/runtime/page.ts).
+          if (openIt) setTimeout(() => frame.contentWindow?.postMessage('lme:open', '*'), 500)
         },
         { once: true },
       )
@@ -36,14 +37,5 @@ export function initTryLive(): void {
     }
     button.addEventListener('click', () => play(false))
     screen.querySelector('[data-live-open]')?.addEventListener('click', () => play(true))
-  }
-}
-
-/** The tap that started the design was meant for its seal: pass it on. */
-function openInvitation(frame: HTMLIFrameElement): void {
-  try {
-    frame.contentDocument?.querySelector<HTMLElement>('[data-part="envelope"] button')?.click()
-  } catch {
-    // A sample on another address can't be reached: the visitor taps its seal.
   }
 }
