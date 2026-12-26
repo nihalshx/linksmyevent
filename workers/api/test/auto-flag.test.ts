@@ -62,7 +62,9 @@ describe('scam word check on publish (task 1.23)', () => {
     // (the answer carries the couple's own page text, so look at everything else)
     const { content: _own, ...rest } = body.event
     expect(Object.keys(body.event)).toEqual(Object.keys(clean.event))
-    expect(JSON.stringify(rest)).not.toMatch(/flag|kyc|report|scam/i)
+    // (nor at ids: their random letters can spell "kyc")
+    const said = JSON.stringify(rest).replace(/\b[a-z]{3}_[\w-]{10,}/g, '')
+    expect(said).not.toMatch(/flag|kyc|report|scam/i)
     expect(await autoReports()).toMatchObject([
       { eventId, reason: 'scam', status: 'open', details: 'Words found: KYC (Story)', reporterIpHash: null },
     ])
