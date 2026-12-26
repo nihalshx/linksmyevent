@@ -55,11 +55,12 @@ const s = site.showcase
   </div>
 
   <div class="container">
-    <div class="cards">
+    <div class="cards" data-later>
       {list.map((t) => (
         <DesignTile
           template={t}
           reveal
+          later="row"
           isNew={isNewOnSite(Astro.props.designs ?? {}, t)}
           shotSizes={t.id === heroId ? heroShotSizes() : undefined}
         />

@@ -126,6 +126,7 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
             template={t}
             hidden={!matches(t)}
             priority={i === templates.findIndex(matches)}
+            later={i === templates.findIndex(matches) ? undefined : 'card'}
             isNew={isNewOnSite(designs, t)}
           />
         ))}
@@ -143,6 +144,8 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
 <script>
   import { initGallery } from '../scripts/templates'
   import { initHearts } from '../scripts/hearts'
+  import { initLaterPictures } from '../scripts/later-pictures'
+  initLaterPictures()
   initHearts()
   initGallery()
 </script>

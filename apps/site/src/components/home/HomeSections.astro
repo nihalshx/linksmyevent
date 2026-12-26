@@ -1,6 +1,7 @@
 ---
 import {
   homeDesigns,
+  rowDesigns,
   type Offer,
   type SectionId,
   type SiteMediaMap,
@@ -49,15 +50,17 @@ const drawn: SectionId[] = [
   'seo',
 ]
 const sections = settings.home.sections.filter((s) => s.shown && drawn.includes(s.id))
-// Designs on the home page: admin's chosen ones in admin's order, or every design; never more than eight.
-// The designs page (/templates) always shows them all.
+// The cards: admin's chosen designs in admin's order, or the website's first ones; never more than nine.
+// The moving row and the designs page (/templates) always show them all.
 const featured = homeDesigns(settings, templates)
 ---
 
 {sections.map((s) => (
   <div class="sec" data-section={s.id}>
     {s.id === 'hero' && <Hero section={s} settings={settings} apiOrigin={apiOrigin} />}
-    {s.id === 'strip' && <Strip section={s} list={featured} heroDesign={settings.heroDesign} />}
+    {s.id === 'strip' && (
+      <Strip section={s} list={rowDesigns(settings, templates)} heroDesign={settings.heroDesign} />
+    )}
     {s.id === 'designs' && (
       <Showcase section={s} designs={Astro.props.designs} list={featured} heroDesign={settings.heroDesign} />
     )}

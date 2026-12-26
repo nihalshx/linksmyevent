@@ -7,6 +7,7 @@
  * and never for visitors who asked for reduced motion.
  */
 import type { CoverId } from '../content/templates'
+import { waiting } from '../lib/later'
 import celeste from './covers/celeste.html?raw'
 import celesteOpening from './covers/celeste-opening.html?raw'
 import roseSwan from './covers/rose-swan.html?raw'
@@ -53,6 +54,11 @@ interface Props {
   loopOpening?: boolean
   /** How wide the cover draws, for picking the 300 or 600 px picture (default 180px). */
   sizes?: string
+  /**
+   * Leave the pictures unloaded until the visitor gets near (home page: many designs, a small page). A parent
+   * carries `data-later` and scripts/later-pictures.ts fills them in; without JavaScript they show as usual.
+   */
+  later?: boolean
 }
 /** Each new design adds its cover here: import cover from './covers/<id>.html?raw'. */
 const covers: Record<CoverId, string> = {
@@ -99,9 +105,12 @@ const openings: Partial<Record<CoverId, string>> = {
   'shikara-lake': shikaraLakeOpening,
   'kavad-nights': kavadNightsOpening,
 }
-const { id, loopOpening = false, sizes } = Astro.props
+const { id, loopOpening = false, sizes, later = false } = Astro.props
 /** The opening and the cover draw at the same width, so both take the same picture size. */
-const sized = (html: string) => (sizes ? html.replace('sizes="180px"', `sizes="${sizes}"`) : html)
+const sized = (html: string) => {
+  const drawn = sizes ? html.replace('sizes="180px"', `sizes="${sizes}"`) : html
+  return later ? waiting(drawn) : drawn
+}
 const opening = loopOpening && openings[id] ? sized(openings[id]) : undefined
 const cover = sized(covers[id] ?? '')
 ---
@@ -130,11 +139,12 @@ const cover = sized(covers[id] ?? '')
     opacity: 0;
   }
   @media (prefers-reduced-motion: no-preference) {
+    /* It starts with the cover, as it stood while the page scrolled, and turns to the opening a second later. */
     .is-live .cover-loop .cv-a {
-      animation: cv-open-a 7s ease-in-out infinite;
+      animation: cv-open-a 7s ease-in-out -5.4s infinite;
     }
     .is-live .cover-loop .cv-b {
-      animation: cv-open-b 7s ease-in-out infinite;
+      animation: cv-open-b 7s ease-in-out -5.4s infinite;
     }
   }
   @keyframes cv-open-a {

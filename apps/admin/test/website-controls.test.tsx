@@ -45,7 +45,7 @@ describe('Website → Designs on the home page', () => {
     const html = draw(<FeaturedDesigns value={[]} onChange={noop} />, { templates })
     expect(rows(html)).toEqual(['celeste', 'starter'])
     expect(html).not.toContain('checked=""')
-    expect(html).toContain('Tick none and the home page shows the first 3 designs')
+    expect(html).toContain('Tick none and the home page shows the first 9 designs')
     expect(html).not.toContain('Move ')
   })
 

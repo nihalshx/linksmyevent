@@ -16,7 +16,7 @@ import Ticker from './Ticker.astro'
 
 interface Props {
   section: HomeSection
-  /** The designs to show (admin's choice and order); every design when left out. */
+  /** Every design, admin's chosen ones first; the website's own order when left out. */
   list?: readonly TemplateCard[]
   /** The design in the hero phone (admin's choice). */
   heroDesign?: string | null
@@ -44,7 +44,7 @@ const names = list.map((t) => t.name).join(', ')
       </a>
     </div>
   </div>
-  <div class="view" data-drift-view tabindex="0" role="group" aria-label={`Our designs: ${names}`}>
+  <div class="view" data-drift-view data-later tabindex="0" role="group" aria-label={`Our designs: ${names}`}>
     <div class="drift" data-drift>
       <div class="copy">
         {items.map(({ t, dy }) => (
@@ -58,6 +58,7 @@ const names = list.map((t) => t.name).join(', ')
             <span class="flat">
               <TemplateCover
                 id={t.cover}
+                later
                 sizes={t.id === heroId ? heroShotSizes() : '(min-width: 720px) 198px, 160px'}
               />
             </span>
@@ -74,7 +75,10 @@ const names = list.map((t) => t.name).join(', ')
 
 <script>
   import { initDrift } from '../../scripts/drift'
+  import { initLaterPictures } from '../../scripts/later-pictures'
+  // The row is repeated first, so its copies get their pictures too.
   initDrift()
+  initLaterPictures()
 </script>
 
 <style>

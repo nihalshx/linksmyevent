@@ -54,7 +54,7 @@ async function faded(page) {
           `${el.tagName.toLowerCase()} "${el.textContent.trim().slice(0, 40)}" opacity ${o.toFixed(2)}`,
         )
     }
-    return out.slice(0, 8)
+    return out.slice(0, 9)
   })
 }
 
@@ -698,10 +698,18 @@ check('hero-phone-motion', async () => {
 
 // ---------------------------------------------------------------- strip, cards and numbers (Part 3, Task 5)
 // Every design the website has, in the usual order (src/content/templates.ts). With none chosen in admin, the
-// home page draws the first three.
+// home page's moving row shows them all and its cards are the first nine.
 const REAL_DESIGNS = {
   'rose-swan': 'Rosé Swan',
   celeste: 'Céleste',
+  'jacaranda-house': 'Jacaranda House',
+  'shikara-lake': 'Shikara Lake',
+  'kavad-nights': 'Kavad Nights',
+  'raj-bagh': 'Raj Bagh',
+  'kesar-mahal': 'Kesar Mahal',
+  thirumanam: 'Thirumanam',
+  'riviera-garden': 'Riviera Garden',
+  'candlelit-garden': 'Candlelit Garden',
   nacre: 'Nacre',
   ruby: 'Ruby',
   'blue-florence': 'Blue Florence',
@@ -711,17 +719,9 @@ const REAL_DESIGNS = {
   calla: 'Calla',
   'midnight-lace': 'Midnight Lace',
   'photo-booth': 'Photo Booth',
-  'riviera-garden': 'Riviera Garden',
-  'candlelit-garden': 'Candlelit Garden',
-  thirumanam: 'Thirumanam',
-  'kesar-mahal': 'Kesar Mahal',
-  'raj-bagh': 'Raj Bagh',
-  'jacaranda-house': 'Jacaranda House',
-  'shikara-lake': 'Shikara Lake',
-  'kavad-nights': 'Kavad Nights',
   starter: 'Simple',
 }
-const HOME_DESIGNS = Object.keys(REAL_DESIGNS).slice(0, 3)
+const HOME_DESIGNS = Object.keys(REAL_DESIGNS).slice(0, 9)
 
 check('strip', async () => {
   for (const reduced of [false, true]) {
@@ -734,13 +734,31 @@ check('strip', async () => {
     const ids = await page
       .locator('[data-strip] [data-strip-design]')
       .evaluateAll((els) => els.map((e) => e.dataset.stripDesign))
-    if (!ids.length) fail('strip', 'no design covers in the strip')
+    const missing = Object.keys(REAL_DESIGNS).filter((id) => !ids.includes(id))
+    if (missing.length) fail('strip', `the strip leaves out ${missing.join(', ')}`)
     const fake = ids.filter((id) => !(id in REAL_DESIGNS))
     if (fake.length) fail('strip', `the strip shows designs that don't exist: ${fake.join(', ')}`)
     // The row moves by itself (not with reduced motion) and is a real sideways scroller a finger can swipe.
     const view = page.locator('[data-strip] [data-drift-view]')
     await view.scrollIntoViewIfNeeded()
     await page.waitForTimeout(400)
+    // The pictures wait until a visitor gets near, then they are all there (the row and the cards).
+    const empty = await page
+      .waitForFunction(
+        () => {
+          const box = document.querySelector('[data-strip] [data-drift-view]').getBoundingClientRect()
+          const seen = [...document.querySelectorAll('[data-strip] [data-strip-design] img')].filter((i) => {
+            const b = i.getBoundingClientRect()
+            return b.right > box.left && b.left < box.right
+          })
+          return seen.length && seen.every((i) => i.complete && i.naturalWidth > 50)
+        },
+        null,
+        { timeout: 8000 },
+      )
+      .then(() => false)
+      .catch(() => true)
+    if (empty) fail('strip', 'a design cover on screen has no picture')
     const before = await view.evaluate((el) => el.scrollLeft)
     await page.waitForTimeout(700)
     const after = await view.evaluate((el) => el.scrollLeft)
@@ -763,7 +781,7 @@ check('design-cards', async () => {
   const cards = page.locator('#designs [data-design-card]:visible')
   const ids = await cards.evaluateAll((els) => els.map((e) => e.dataset.designCard))
   if (ids.sort().join(',') !== [...HOME_DESIGNS].sort().join(','))
-    fail('design-cards', `the cards are ${ids.join(', ') || 'none'}, not the first three designs`)
+    fail('design-cards', `the cards are ${ids.join(', ') || 'none'}, not the first nine designs`)
   const celeste = page.locator('#designs [data-design-card="celeste"]')
   for (const word of ['New', 'Premium'])
     if (!(await celeste.getByText(word, { exact: true }).isVisible()))
@@ -782,6 +800,21 @@ check('design-cards', async () => {
     fail('design-cards', 'Simple (free) carries a Premium tag')
   if (!(await page.locator('#designs').getByRole('link', { name: 'See all designs' }).count()))
     fail('design-cards', 'no "See all designs" link')
+  // The openings play while a card is on screen, but none starts while the page is still scrolling.
+  const started = await page.evaluate(async () => {
+    const live = () => document.querySelectorAll('#designs .is-live').length
+    const cards = document.querySelector('#designs .cards')
+    const top = cards.getBoundingClientRect().top + scrollY - 200
+    for (let i = 1; i <= 30; i++) {
+      scrollTo({ top: top - 300 + i * 10, behavior: 'instant' })
+      await new Promise((r) => requestAnimationFrame(r))
+    }
+    const during = live()
+    await new Promise((r) => setTimeout(r, 600))
+    return { during, after: live() }
+  })
+  if (started.during) fail('design-cards', 'an opening starts while the page scrolls')
+  if (!started.after) fail('design-cards', 'the openings do not play when the page stands still')
   // The heart is remembered in this browser.
   const heart = celeste.getByRole('button', { name: 'Save Céleste' })
   await heart.click()

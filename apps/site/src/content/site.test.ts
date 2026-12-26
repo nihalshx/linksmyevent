@@ -34,6 +34,14 @@ describe('designs (fresh start: the new designs are added as they are built)', (
     expect(templates.map((t) => t.id)).toEqual([
       'rose-swan',
       'celeste',
+      'jacaranda-house',
+      'shikara-lake',
+      'kavad-nights',
+      'raj-bagh',
+      'kesar-mahal',
+      'thirumanam',
+      'riviera-garden',
+      'candlelit-garden',
       'nacre',
       'ruby',
       'blue-florence',
@@ -43,14 +51,6 @@ describe('designs (fresh start: the new designs are added as they are built)', (
       'calla',
       'midnight-lace',
       'photo-booth',
-      'riviera-garden',
-      'candlelit-garden',
-      'thirumanam',
-      'kesar-mahal',
-      'raj-bagh',
-      'jacaranda-house',
-      'shikara-lake',
-      'kavad-nights',
       'starter',
     ])
     expect(templateById('rose-swan')).toMatchObject({ name: 'Rosé Swan', tier: 'premium', photos: 4 })
@@ -80,7 +80,7 @@ describe('designs (fresh start: the new designs are added as they are built)', (
 
   it('suggests other designs, never the same one', () => {
     const related = relatedDesigns(templateById('celeste'))
-    expect(related.map((t) => t.id)).toEqual(['rose-swan', 'nacre', 'ruby'])
+    expect(related.map((t) => t.id)).toEqual(['rose-swan', 'jacaranda-house', 'shikara-lake'])
     expect(relatedDesigns(templateById('starter')).map((t) => t.id)).not.toContain('starter')
   })
 
@@ -97,6 +97,14 @@ describe('designs (fresh start: the new designs are added as they are built)', (
       [
         'rose-swan',
         'celeste',
+        'jacaranda-house',
+        'shikara-lake',
+        'kavad-nights',
+        'raj-bagh',
+        'kesar-mahal',
+        'thirumanam',
+        'riviera-garden',
+        'candlelit-garden',
         'nacre',
         'ruby',
         'blue-florence',
@@ -106,14 +114,6 @@ describe('designs (fresh start: the new designs are added as they are built)', (
         'calla',
         'midnight-lace',
         'photo-booth',
-        'riviera-garden',
-        'candlelit-garden',
-        'thirumanam',
-        'kesar-mahal',
-        'raj-bagh',
-        'jacaranda-house',
-        'shikara-lake',
-        'kavad-nights',
         'starter',
       ].filter((id) => id !== 'starter'),
     )

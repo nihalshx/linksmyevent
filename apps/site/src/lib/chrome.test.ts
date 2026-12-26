@@ -187,16 +187,29 @@ describe('designs on the home page', () => {
     (await AstroContainer.create()).renderToString(HomeSections, { props: { settings: s } })
   const all = templates.map((t) => t.id)
 
-  it('shows the first three designs in the usual order when admin has chosen none', async () => {
-    // More cards took the home page past its weight budget (HOME_DESIGNS_DEFAULT); the designs page shows all.
-    expect(strip(await render(settings()))).toEqual(all.slice(0, 3))
+  const cards = (html: string) => [...html.matchAll(/data-design-card="([^"]+)"/g)].map((m) => m[1])
+
+  // Owner, 26 Dec 2026: the row still showed three designs when the website had twenty.
+  it('the moving row shows every design, and the cards the first nine, when admin has chosen none', async () => {
+    const html = await render(settings())
+    expect(strip(html)).toEqual(all)
+    expect(cards(html)).toEqual(all.slice(0, 9))
+  })
+
+  it('its pictures wait until the visitor gets near, and still show without JavaScript', async () => {
+    const html = await render(settings())
+    const row = html.slice(html.indexOf('data-section="strip"'), html.indexOf('data-section="how"'))
+    const waiting = row.replace(/<noscript>[\s\S]*?<\/noscript>/g, '')
+    expect(waiting).toContain('data-srcset')
+    expect(waiting).not.toMatch(/\ssrc(set)?="[^"]*\/designs\//)
+    expect(row).toMatch(/<noscript>\s*<img[^>]*\ssrc="\/designs\//)
   })
 
   it('shows admin’s designs in admin’s order, skipping ones the website does not have', async () => {
     const last = all.at(-1)!
     const html = await render(settings({ featuredDesigns: ['retired-design', last] }))
-    expect(strip(html)).toEqual([last])
-    // The cards follow the same list.
-    expect([...html.matchAll(/data-design-card="([^"]+)"/g)].map((m) => m[1])).toEqual([last])
+    // The row begins with them and goes on with all the others; the cards are only the chosen ones.
+    expect(strip(html)).toEqual([last, ...all.slice(0, -1)])
+    expect(cards(html)).toEqual([last])
   })
 })

@@ -89,7 +89,7 @@ describe('designs on the home page', () => {
 
   it(`shows the first ${HOME_DESIGNS_DEFAULT} when none is chosen, and never more than ${HOME_DESIGNS_MAX} chosen ones`, () => {
     const many = Array.from({ length: 30 }, (_, i) => ({ id: `design-${i}` }))
-    expect(homeDesigns(d(), many).map((t) => t.id)).toEqual(['design-0', 'design-1', 'design-2'])
+    expect(homeDesigns(d(), many)).toEqual(many.slice(0, HOME_DESIGNS_DEFAULT))
     expect(homeDesigns(d(), many)).toHaveLength(HOME_DESIGNS_DEFAULT)
     const s = { ...d(), featuredDesigns: many.map((t) => t.id).slice(0, FEATURED_DESIGNS_MAX) }
     expect(homeDesigns(s, many)).toHaveLength(HOME_DESIGNS_MAX)

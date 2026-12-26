@@ -52,6 +52,7 @@ while the opening covers the page (fixed in Céleste, Midnight Lace and Candleli
 real iPhones and Safari, a real Google map in the frames, a real song.
 
 **Third kit: Jacaranda House, Shikara Lake, Kavad Nights (owner, 25 Dec 2026).** Done: built, checked twice against the kit, published on staging (1.0.0, premium), and listed on the website and in the account. The kit's closing line ("Your boat will be waiting.") is left out until the owner decides on a "Closing line" box; it needs a new content field.
+- **Home page shows the new designs** (26 Dec 2026): the moving row shows every design (admin's ticked ones first) and the cards nine (`HOME_DESIGNS_DEFAULT`), newest near the front. Their pictures wait until the visitor gets near (`apps/site/src/lib/later.ts`), and a card's opening plays once scrolling stops.
 
 **Shared page fixes found on the way.** On the save-the-date page, long names stay on the screen and photos keep their shape. In the photo viewer, a tapped photo stands whole above the buttons. Two tests now open both in every design.
 

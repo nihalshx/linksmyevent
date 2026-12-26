@@ -8,6 +8,7 @@
  */
 import { site } from '../content/site'
 import { designPath, type TemplateCard } from '../content/templates'
+import { waiting } from '../lib/later'
 import RealPhone from './RealPhone.astro'
 import TemplateCover from './TemplateCover.astro'
 
@@ -21,11 +22,20 @@ interface Props {
   shotSizes?: string
   /** The first card on a page where it is the largest thing on screen: load its phone first. */
   priority?: boolean
+  /**
+   * Its pictures wait until the visitor gets near this card ('card': a long page of designs) or the row it is in
+   * ('row': the row carries `data-later`). The page runs scripts/later-pictures.ts.
+   */
+  later?: 'card' | 'row'
   /** Shows the New badge: admin sets its last day (build roadmap Part 7); pages built ahead of time leave it off. */
   isNew?: boolean
 }
-const { template: t, reveal = false, hidden = false, priority = false, isNew = false } = Astro.props
+const { template: t, reveal = false, hidden = false, priority = false, isNew = false, later } = Astro.props
 const s = site.showcase
+const page =
+  `<img src="/designs/${t.cover}-page.webp" ` +
+  `srcset="/designs/${t.cover}-page-200.webp 200w, /designs/${t.cover}-page.webp 300w" ` +
+  `sizes="114px" alt="" width="300" height="1832" loading="${priority ? 'eager' : 'lazy'}" decoding="async">`
 const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'
 ---
 
@@ -35,6 +45,7 @@ const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 1
   data-occasions={t.occasions.join(' ')}
   data-tier={t.tier === 'premium' ? 'plus' : 'free'}
   data-reveal={reveal ? '' : undefined}
+  data-later={later === 'card' ? '' : undefined}
   hidden={hidden}
 >
   <button type="button" class="heart" aria-label={`Save ${t.name}`} aria-pressed="false" data-heart={t.id}>
@@ -47,20 +58,16 @@ const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 1
       {isNew && <span class="tag t-new">New</span>}
       <span class="ph" data-live-phone>
         <RealPhone kind="front" width={136} bg={t.look.bg} fg={t.look.ink} priority={priority}>
-          <TemplateCover id={t.cover} loopOpening sizes={Astro.props.shotSizes ?? '140px'} />
+          <TemplateCover
+            id={t.cover}
+            loopOpening
+            later={Boolean(later)}
+            sizes={Astro.props.shotSizes ?? '140px'}
+          />
         </RealPhone>
       </span>
       <span class="sheet" aria-hidden="true">
-        <img
-          src={`/designs/${t.cover}-page.webp`}
-          srcset={`/designs/${t.cover}-page-200.webp 200w, /designs/${t.cover}-page.webp 300w`}
-          sizes="114px"
-          alt=""
-          width="300"
-          height="1832"
-          loading={priority ? 'eager' : 'lazy'}
-          decoding="async"
-        />
+        <Fragment set:html={later ? waiting(page) : page} />
       </span>
     </span>
     <span class="title">
@@ -160,10 +167,11 @@ const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 1
       0 18px 28px rgba(60, 40, 25, 0.2);
     overflow: hidden;
   }
-  .sheet img {
+  .sheet :global(img) {
     display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: 300 / 1832;
   }
   .title {
     display: flex;
@@ -189,14 +197,14 @@ const heart = 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 1
     .stage :global(.phone) {
       transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
-    .sheet img {
+    .sheet :global(img) {
       transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
     .link:hover .stage :global(.phone) {
       transform: translateY(-6px);
     }
     /* The long page glides up, as if a guest scrolled it. */
-    .link:hover .sheet img {
+    .link:hover .sheet :global(img) {
       transform: translateY(-62%);
       transition-duration: 5s;
       transition-timing-function: cubic-bezier(0.3, 0, 0.3, 1);

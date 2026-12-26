@@ -128,12 +128,12 @@ const Seo = z.object({ title: z.string().min(1).max(70), description: z.string()
 const designId = z.string().regex(/^[a-z0-9-]{2,40}$/)
 /** How many designs admin may tick for the home page, and how many of them the home page draws. */
 export const FEATURED_DESIGNS_MAX = 24
-export const HOME_DESIGNS_MAX = 8
+export const HOME_DESIGNS_MAX = 9
 /**
- * How many the home page draws when admin has chosen none: with twelve designs, eight cards and their pictures
- * took the home page past its weight budget (672 KB against 512 KB, 26 Dec 2026).
+ * How many cards the home page draws when admin has chosen none: three full lines on a computer. Their pictures wait until the visitor gets near
+ * (apps/site/src/scripts/later-pictures.ts), so they don't weigh on the first look at the page.
  */
-export const HOME_DESIGNS_DEFAULT = 3
+export const HOME_DESIGNS_DEFAULT = 9
 
 /**
  * Where the line at the top may lead: a page on this website ("/pricing", "/#how") or an https address.
@@ -358,6 +358,15 @@ export function homeDesigns<T extends { id: string }>(
   const byId = new Map(all.map((t) => [t.id, t]))
   const chosen = s.featuredDesigns.flatMap((id) => byId.get(id) ?? [])
   return chosen.length ? chosen.slice(0, HOME_DESIGNS_MAX) : all.slice(0, HOME_DESIGNS_DEFAULT)
+}
+
+/** The home page's moving row: every design the website has, admin's chosen ones first (owner, 26 Dec 2026). */
+export function rowDesigns<T extends { id: string }>(
+  s: Pick<SiteSettings, 'featuredDesigns'>,
+  all: readonly T[],
+): T[] {
+  const first = s.featuredDesigns.flatMap((id) => all.find((t) => t.id === id) ?? [])
+  return [...first, ...all.filter((t) => !first.includes(t))]
 }
 
 /** The story's parts that have words: the owner's own parts stay hidden until they are written. */
