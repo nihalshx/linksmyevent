@@ -8,6 +8,7 @@ describe('films of the designs', () => {
   it('takes the small film for cards and the sharper one for a big phone', () => {
     expect(filmSrc({ id: 'celeste', version: '1.3.2' }, 480)).toBe('/designs/films/celeste-360.mp4?v=1.3.2')
     expect(filmSrc({ id: 'celeste', version: '1.3.2' }, 800)).toBe('/designs/films/celeste.mp4?v=1.3.2')
+    expect(filmSrc({ id: 'celeste' }, 800, true)).toBe('/designs/films/celeste-360.mp4')
     expect(filmSrc({ id: 'pearl' }, 300)).toBe('/designs/films/pearl-360.mp4')
   })
   it('plays nothing for less motion, saved data or a very slow connection', () => {

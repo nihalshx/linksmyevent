@@ -9,6 +9,14 @@ const SHARED = {
   'total-byte-weight': ['error', { maxNumericValue: 512000 }],
 }
 
+/**
+ * Pages whose first screen shows a design: its film (packages/ui/src/films.ts) starts once the page itself has loaded,
+ * so it has a limit of its own on top of the page's 500 KB. Every speed and load time limit above still counts.
+ */
+const PAGE = SHARED['total-byte-weight'][1].maxNumericValue
+const FILM = 768_000
+const FILM_PAGES = '^http://localhost:4321/(templates(/[a-z-]+)?)?$'
+
 module.exports = {
   ci: {
     collect: {
@@ -35,7 +43,18 @@ module.exports = {
       // /ideas and /reviews stay out of Google until admin publishes something for them (noindex), which
       // Lighthouse's crawlable audit marks down. Every other SEO audit still has to pass on them.
       assertMatrix: [
-        { matchingUrlPattern: '^(?!.*/(ideas|reviews)$).*$', assertions: SHARED },
+        {
+          matchingUrlPattern: '^(?!.*:4321/(templates(/[a-z-]+)?)?$)(?!.*/(ideas|reviews)$).*$',
+          assertions: SHARED,
+        },
+        {
+          matchingUrlPattern: FILM_PAGES,
+          assertions: {
+            ...SHARED,
+            'total-byte-weight': ['error', { maxNumericValue: PAGE + FILM }],
+            'resource-summary:media:size': ['error', { maxNumericValue: FILM }],
+          },
+        },
         {
           matchingUrlPattern: '/(ideas|reviews)$',
           assertions: {

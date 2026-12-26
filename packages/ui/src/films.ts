@@ -18,9 +18,9 @@ export interface Film {
   version?: string | undefined
 }
 
-/** The film's address: the small one for cards, the sharper one where the phone is drawn larger. */
-export function filmSrc({ id, version }: Film, dots: number): string {
-  return `${FOLDER}${id}${dots > 640 ? '' : '-360'}.mp4${version ? `?v=${version}` : ''}`
+/** The film's address: the small one for cards and 3G, the sharper one where the phone is drawn larger. */
+export function filmSrc({ id, version }: Film, dots: number, slow = false): string {
+  return `${FOLDER}${id}${dots > 640 && !slow ? '' : '-360'}.mp4${version ? `?v=${version}` : ''}`
 }
 
 interface Connection {
@@ -28,10 +28,12 @@ interface Connection {
   effectiveType?: string
 }
 
+const connection = (win: Window) => (win.navigator as Navigator & { connection?: Connection }).connection
+
 /** Films are for people who welcome motion, on a connection that can carry them. */
 export function filmsWelcome(win: Window = window): boolean {
   if (win.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
-  const net = (win.navigator as Navigator & { connection?: Connection }).connection
+  const net = connection(win)
   return !net?.saveData && !/(^|-)2g$/.test(net?.effectiveType ?? '')
 }
 
@@ -61,7 +63,11 @@ function start(holder: Element, film: Film): void {
       video?.remove()
       unwatchFilm(holder)
     })
-    video.src = filmSrc(film, holder.getBoundingClientRect().width * devicePixelRatio)
+    video.src = filmSrc(
+      film,
+      holder.getBoundingClientRect().width * devicePixelRatio,
+      connection(window)?.effectiveType === '3g',
+    )
     holder.append(video)
   }
   if (video.paused) video.play().catch(() => holder.classList.remove('is-film'))

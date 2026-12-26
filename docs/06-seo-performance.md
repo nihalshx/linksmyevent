@@ -11,6 +11,10 @@ Speed and search are product features. A slow or invisible marketing site means 
 | Couples' event pages (`workers/render`) | shown, no limit | n/a (noindex) | 90+ | 95+ | no limit (owner, 5 Dec 2026) |
 | Couple app screens | 80+ | n/a | 95+ | 95+ | first screen JS under 200 KB gzip |
 
+The designs' films (home page, designs, design pages) load only after the page itself has loaded, so they have their own
+limit of 750 KB on top of the page's 500 KB (`apps/site/lighthouserc.cjs`, 26 Dec 2026). Speed and load time count as
+before.
+
 Core Web Vitals (75th percentile of real users): **LCP < 2.5 s, CLS < 0.1, INP < 200 ms.** Watch them in Google Search Console and Cloudflare Web Analytics.
 
 ## How the marketing site stays fast

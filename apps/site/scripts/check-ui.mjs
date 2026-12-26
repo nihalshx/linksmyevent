@@ -723,21 +723,26 @@ check('hero-stickers', async () => {
 })
 
 check('hero-phone-motion', async () => {
-  for (const reduced of [false, true]) {
+  // The film of the design's opening plays; when it can't load, the pictures glide; with less motion all stands still.
+  for (const mode of ['film', 'pictures', 'still']) {
     const ctx = await browser.newContext({
       viewport: { width: 1280, height: 800 },
-      reducedMotion: reduced ? 'reduce' : 'no-preference',
+      reducedMotion: mode === 'still' ? 'reduce' : 'no-preference',
     })
     const page = await ctx.newPage()
+    if (mode === 'pictures') await page.route('**/designs/films/**', (r) => r.abort())
     await page.goto(BASE + '/', { waitUntil: 'load' })
     await page.waitForTimeout(4200)
-    const moved = await page
+    const seen = await page
       .locator('[data-auto-screens]')
-      .evaluate((el) => el.getBoundingClientRect().top !== el.parentElement.getBoundingClientRect().top)
+      .evaluate((el) => ({
+        glides: el.getBoundingClientRect().top !== el.parentElement.getBoundingClientRect().top,
+        film: (el.parentElement.querySelector('video')?.currentTime ?? 0) > 0.5,
+      }))
       .catch(() => null)
-    if (moved === null) fail('hero-phone-motion', 'no playing phone in the hero')
-    else if (reduced && moved) fail('hero-phone-motion', 'the phone screen moves with reduced motion')
-    else if (!reduced && !moved) fail('hero-phone-motion', 'the phone screen does not play')
+    if (!seen) fail('hero-phone-motion', 'no playing phone in the hero')
+    else if (seen.film !== (mode === 'film') || seen.glides !== (mode === 'pictures'))
+      fail('hero-phone-motion', `${mode}: film ${seen.film}, pictures glide ${seen.glides}`)
     await ctx.close()
   }
 })
