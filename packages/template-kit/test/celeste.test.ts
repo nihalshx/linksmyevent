@@ -151,7 +151,7 @@ describe('Céleste in a browser', () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
     // The app's preview is the same page rendered with <html data-preview="true">.
     await context.route('**/render?*', async (route) => {
-      const response = await route.fetch()
+      const response = await route.fetch({ maxRetries: 3 })
       const body = (await response.text()).replace('<html ', '<html data-preview="true" ')
       await route.fulfill({ response, body })
     })

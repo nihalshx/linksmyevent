@@ -814,7 +814,7 @@ describe('Shikara Lake in a browser', () => {
     )
     // The live worker lets its files be read from a boxed page; the preview does not say so itself.
     await page.route(/\/(_t|_lme)\//, async (route) => {
-      const response = await route.fetch()
+      const response = await route.fetch({ maxRetries: 3 })
       await route.fulfill({
         response,
         headers: { ...response.headers(), 'access-control-allow-origin': '*' },

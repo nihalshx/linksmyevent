@@ -79,6 +79,21 @@ try {
   const celeste = page.locator('.design-card', { hasText: 'Céleste' })
   await celeste.waitFor()
   if ((await celeste.getAttribute('aria-pressed')) !== 'true') fail('"Use it" did not pick Céleste')
+  // Picking a design starts its preview on the opening, and a tap plays it (owner, 26 Dec 2026).
+  await page.getByRole('button', { name: 'Preview' }).click()
+  const opened = page.frameLocator('.sheet iframe[title="Preview of your page"]')
+  await opened.locator('[data-part="envelope"]').waitFor()
+  await page.waitForTimeout(1500)
+  await opened.locator('[data-part="envelope"] button').first().click()
+  await opened
+    .locator('[data-part="envelope"]')
+    .waitFor({ state: 'hidden', timeout: 20_000 })
+    .catch(() => fail('tapping the envelope in the preview does not open it'))
+  await page.getByRole('button', { name: 'Skip the opening' }).click()
+  await opened.locator('[data-part="envelope"]').waitFor({ state: 'detached' })
+  await page.getByRole('button', { name: 'Play the opening' }).waitFor()
+  await page.keyboard.press('Escape')
+  step('the preview plays the opening of the design, and can skip it')
   // Céleste comes in one set of colours (the owner's art is blue), so there is nothing to pick.
   const palette = 'Powder blue'
   await next(page)

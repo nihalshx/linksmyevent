@@ -683,7 +683,7 @@ describe('Jacaranda House in a browser', () => {
     page.on('pageerror', (e) => errors.push(e.message))
     // As the page server sends it: the page in a sandbox, its files readable by any address.
     await page.route('**/render?**', async (route) => {
-      const response = await route.fetch()
+      const response = await route.fetch({ maxRetries: 3 })
       const headers = {
         ...response.headers(),
         'content-security-policy': 'sandbox allow-scripts allow-forms',
@@ -691,7 +691,7 @@ describe('Jacaranda House in a browser', () => {
       await route.fulfill({ response, headers })
     })
     await page.route(/\/(_t|_lme)\//, async (route) => {
-      const response = await route.fetch()
+      const response = await route.fetch({ maxRetries: 3 })
       await route.fulfill({
         response,
         headers: { ...response.headers(), 'access-control-allow-origin': '*' },

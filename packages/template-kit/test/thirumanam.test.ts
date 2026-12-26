@@ -452,14 +452,14 @@ describe('Thirumanam in a browser', () => {
     const page = await context.newPage()
     // As the page server sends it: the page in a sandbox, its files readable by any address.
     await page.route('**/render?**', async (route) => {
-      const response = await route.fetch()
+      const response = await route.fetch({ maxRetries: 3 })
       await route.fulfill({
         response,
         headers: { ...response.headers(), 'content-security-policy': 'sandbox allow-scripts allow-forms' },
       })
     })
     await page.route(/\/(_t|_lme)\//, async (route) => {
-      const response = await route.fetch()
+      const response = await route.fetch({ maxRetries: 3 })
       await route.fulfill({
         response,
         headers: { ...response.headers(), 'access-control-allow-origin': '*' },

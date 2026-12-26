@@ -283,7 +283,7 @@ async function phone(options: BrowserContextOptions = {}, hash = '', withSong = 
   if (withSong) {
     // The page as the page server sends it when the couple chose a song: its own button and audio.
     await page.route('**/render?*', async (route) => {
-      const response = await route.fetch()
+      const response = await route.fetch({ maxRetries: 3 })
       const body = (await response.text()).replace(
         '</main>',
         '<button type="button" class="lme-song" data-lme-song aria-pressed="false" hidden><span data-lme-song-label>Play our song</span></button>' +

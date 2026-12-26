@@ -131,6 +131,8 @@ export async function startPreview(dir: string, port = 5190, options: { quiet?: 
       )
     }
   })
+  // Node hangs up on a quiet connection after 5 s; a browser test that used it just then lost its request.
+  server.keepAliveTimeout = 0
   await new Promise<void>((resolve) => server.listen(port, resolve))
   const address = server.address()
   const actual = typeof address === 'object' && address ? address.port : port

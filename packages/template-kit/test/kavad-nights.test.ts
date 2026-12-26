@@ -867,7 +867,7 @@ describe('Kavad Nights in a browser', () => {
     )
     // A boxed-in page is a stranger to its own address: its scripts are asked for across origins.
     await page.route('**/*.js', async (route) => {
-      const res = await route.fetch()
+      const res = await route.fetch({ maxRetries: 3 })
       await route.fulfill({
         response: res,
         headers: { ...res.headers(), 'access-control-allow-origin': '*' },
