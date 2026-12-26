@@ -2,7 +2,8 @@
 /**
  * Stickers around a section (board SaasHome2, round 3). Admin picks which stickers (our own, cut from our designs, or uploaded ones); where they sit is fixed
  * here, so a sticker can never land on the words (owner, 30 Nov 2026). Only the hero has places. They float gently and stand still for visitors who ask for less motion.
- * Decorative only: drawn as backgrounds, so a missing one shows nothing, and slots hidden on phones load nothing.
+ * Decorative only: drawn as backgrounds, so a missing one shows nothing, and slots hidden on phones load nothing. They load after
+ * the page itself and fade in, so they never hold back the words and the phone.
  *
  * A place is an offset from the left or right edge and from the top or bottom of the section (or, in the hero,
  * of the stage around the phone), a width and a tilt; one for computers and, where it fits, a smaller one for
@@ -93,12 +94,32 @@ const vars = (s: Slot) => {
           'st-pb': (slot.phone ?? slot.wide).bottom,
         },
       ]}
-      style={`${vars(slot)};background-image:url(${picture})`}
-      data-sticker
+      style={`${vars(slot)};--pic:url(${picture})`}
+      data-sticker={picture}
       aria-hidden="true"
     />
   )
 })}
+
+<script>
+  const show = () => {
+    for (const el of document.querySelectorAll<HTMLElement>('[data-sticker]')) {
+      const load = () => {
+        if (el.dataset.loaded !== undefined || getComputedStyle(el).display === 'none') return
+        el.dataset.loaded = ''
+        const picture = new Image()
+        picture.fetchPriority = 'low'
+        picture.onload = () => el.classList.add('on')
+        picture.src = el.dataset.sticker!
+      }
+      load()
+      // A phone turned sideways, or a window made wider, has more places.
+      matchMedia('(min-width: 720px)').addEventListener('change', load)
+    }
+  }
+  if (document.readyState === 'complete') show()
+  else addEventListener('load', show, { once: true })
+</script>
 
 <style>
   .st {
@@ -112,6 +133,9 @@ const vars = (s: Slot) => {
     background: center / contain no-repeat;
     transform: rotate(var(--pr));
     filter: drop-shadow(0 12px 18px rgba(35, 24, 21, 0.14));
+  }
+  .st.on {
+    background-image: var(--pic);
   }
   .st.st-pr {
     left: auto;
@@ -147,8 +171,16 @@ const vars = (s: Slot) => {
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .st {
-      animation: st-float 7s ease-in-out var(--d) infinite;
+    .st.on {
+      animation:
+        st-in 0.6s ease-out 0.2s backwards,
+        st-float 7s ease-in-out var(--d) infinite;
+    }
+    /* The short wait lets the picture settle in place while still clear, so it fades in whole. */
+    @keyframes st-in {
+      from {
+        opacity: 0;
+      }
     }
     @keyframes st-float {
       0%,

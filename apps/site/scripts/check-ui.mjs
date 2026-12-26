@@ -90,6 +90,7 @@ check('no-sideways-scroll', async () => {
   await page.close()
 })
 
+const HOME_STICKER_COUNT = 8
 check('home-hero', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await page.goto(BASE + '/', { waitUntil: 'load' })
@@ -100,14 +101,15 @@ check('home-hero', async () => {
   if (shots.length !== 6) fail('home-hero', `expected the hero phone to play 6 screens, saw ${shots.length}`)
   if (!shots.every((src) => /^\/designs\/celeste(-[a-z]+)?\.webp$/.test(src ?? '')))
     fail('home-hero', `the hero phone does not show pictures of Céleste: ${shots.join(', ')}`)
-  // Our own stickers sit around the phone until admin chooses others, and every picture is there.
-  const stickers = await page
-    .locator('[data-sticker]')
-    .evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundImage.slice(5, -2)))
-  if (stickers.length !== 8) fail('home-hero', `expected 8 stickers around the phone, saw ${stickers.length}`)
-  for (const src of stickers)
-    if (!/\/stickers\/[a-z-]+\.webp$/.test(src) || !(await page.request.get(src)).ok())
-      fail('home-hero', `the sticker ${src} is missing`)
+  // Our own stickers sit around the phone until admin chooses others, and every picture arrives.
+  const sticks = page.locator('[data-sticker]')
+  if ((await sticks.count()) !== HOME_STICKER_COUNT)
+    fail('home-hero', `expected ${HOME_STICKER_COUNT} stickers around the phone, saw ${await sticks.count()}`)
+  await page.waitForTimeout(1500)
+  const missing = await sticks.evaluateAll((els) =>
+    els.filter((e) => getComputedStyle(e).backgroundImage === 'none').map((e) => e.dataset.sticker),
+  )
+  if (missing.length) fail('home-hero', `stickers did not appear: ${missing.join(', ')}`)
   await page.close()
 })
 

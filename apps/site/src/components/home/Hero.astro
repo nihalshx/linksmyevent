@@ -97,7 +97,13 @@ const shown = templateById(heroScreens(settings.heroDesign).id)
             <span class="icons pop" aria-hidden="true">
               {['kalash', 'music', 'heart'].map((name, i) => (
                 <span class={`ic ic-${i + 1}`}>
-                  <img src={`/stickers/mini-${name}.webp`} alt="" width="48" height="48" />
+                  <img
+                    src={`/stickers/mini-${name}.webp`}
+                    alt=""
+                    width="48"
+                    height="48"
+                    fetchpriority="low"
+                  />
                 </span>
               ))}
             </span>
