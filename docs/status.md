@@ -2,6 +2,10 @@
 
 Updated 26 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
+**Céleste 1.4.0 opens with the owner's film (26 Dec 2026).** The envelope lifts, the curtains part, and the film's last
+picture is the cover, with the names inside its swan oval. Notes in `docs/design/templates/celeste.md`. Staging's
+saved website settings use the new stickers since version 15.
+
 **The home page's stickers are cut from our own designs (owner, 26 Dec 2026).** Hummingbird, two sky lanterns (they replaced the jasmine garlands),
 gramophone, butterfly, lotus, a candle with flowers (it replaced the car, owner's choice) and a sealed letter sit
 around the phone; the headline's three circles show a haldi pot, music and a heart. The list is

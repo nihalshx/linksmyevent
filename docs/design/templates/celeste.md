@@ -16,7 +16,7 @@ and Pinyon Script.
 
 | Page part | Comes from |
 | --- | --- |
-| Envelope monogram | First letters of `people.primary` and `people.secondary` |
+| Letters on the wax seal | First letters of `people.primary` and `people.secondary` |
 | Cover | names, `mainDate`, `city`, `people.hosts`, `cover.tagline`; `cover.photo` appears in the oval behind sheer curtains |
 | Save the date | `mainDate` countdown, calendar file from the first function |
 | Programme | every function: time, day (when more than one day), venue, notes, map, directions, calendar |
@@ -27,9 +27,9 @@ and Pinyon Script.
 
 ## Motion
 
-- Presets: `fade-on-scroll`, `rise-by-word`, `twinkle`, `sway` (tassel, lantern), `float` (music box),
+- Presets: `fade-on-scroll`, `rise-by-word`, `twinkle`, `sway` (lantern), `float` (music box),
   `soft-zoom`, `falling-petals`.
-- The design's own `script.js` adds the moments the presets don't cover: the envelope and curtain intro, the
+- The design's own `script.js` adds the moments the presets don't cover: the opening film, the
   bird flight, the ribbon bands, the sheer curtains, the photo cross-fade and the music box glint. It imports
   only from `@linksmyevent/motion`, does nothing under reduced motion and pauses the birds off screen. The
   owner allowed a design's own animation code on 29 Nov 2026 ("Allow it").
@@ -74,3 +74,20 @@ Tests: `packages/template-kit/test/celeste.test.ts` (markup, and a real browser 
 Still to come: dress-code colours, where to stay and getting there, more reply questions.
 
 1.3.2 (25 Dec 2026): after a reload the page starts at the top again, so the opening always ends on the cover (the browser used to put back the old scroll position behind it).
+
+## 1.4.0 (26 Dec 2026): the owner's opening film
+
+The owner sent `hf_…_a4879fc0….mp4` ("This is celestial intro. Update the template"). It replaces the drawn
+envelope and curtains:
+
+- One tap plays the film: the flap lifts, a flash of light, the silk curtains part and show the swan oval. The
+  names then arrive inside that oval. The first still second is skipped, so a tap answers at once.
+- **The cover is the film's last picture** (`assets/cover.webp`), in the same place on every screen
+  (`.cel-film`), so the film turns into the page with no jump. The names, date and place stand in the oval and
+  shrink to fit it (`fitCover` in `script.js`); the families' line and the short line stand between the curtains.
+- The couple's letters are on the wax seal. Very long names are left off the envelope and wait for the cover.
+- The film is 712 by 1266, without sound (2.4 MB; the owner's file was 9.2 MB with a thin grey line at its top
+  edge, cut off here). No film, or one that stalls for 4 seconds: the envelope fades straight to the page.
+- Reduced motion or no JavaScript: no opening, the cover shows at once.
+- The old envelope, flap, seal, tassel, curtain and cover frame pictures are gone. Everything below the cover is
+  unchanged.

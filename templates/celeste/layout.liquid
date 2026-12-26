@@ -3,10 +3,7 @@
   <head>
     {{ page.head | raw }}
     {%- unless runtime.preview %}
-    <link rel="preload" as="image" href="{{ 'assets/curtain.webp' | asset_url }}" fetchpriority="high">
-    <link rel="preload" as="image" href="{{ 'assets/envelope.webp' | asset_url }}" fetchpriority="high">
-    <link rel="preload" as="image" href="{{ 'assets/flap.webp' | asset_url }}">
-    <link rel="preload" as="image" href="{{ 'assets/seal.webp' | asset_url }}">
+    <link rel="preload" as="image" href="{{ 'assets/opening.webp' | asset_url }}" fetchpriority="high">
     {%- endunless %}
     <noscript><style>.cel-intro{display:none!important}.page{visibility:visible!important}</style></noscript>
   </head>
@@ -14,26 +11,21 @@
     {%- unless runtime.preview -%}
     {%- assign i1 = content.people.primary | slice: 0 | upcase -%}
     {%- assign i2 = content.people.secondary | slice: 0 | upcase -%}
-    <div class="cel-intro" id="cel-intro">
-      <div class="cel-curtain cel-l" aria-hidden="true"><img src="{{ 'assets/curtain.webp' | asset_url }}" alt="" fetchpriority="high"></div>
-      <div class="cel-curtain cel-r" aria-hidden="true"><img src="{{ 'assets/curtain.webp' | asset_url }}" alt="" fetchpriority="high"></div>
-      <img class="cel-valance" src="{{ 'assets/valance.webp' | asset_url }}" alt="" aria-hidden="true">
-      <div class="cel-env-wrap">
-        <div class="cel-env" data-part="envelope">
-          <img class="cel-env-body" src="{{ 'assets/envelope.webp' | asset_url }}" alt="" fetchpriority="high">
-          <div class="cel-flapgrp">
-            <img class="cel-flap" src="{{ 'assets/flap.webp' | asset_url }}" alt="" fetchpriority="high">
-            <div class="cel-tassel"><img src="{{ 'assets/tassel.webp' | asset_url }}" alt="" data-anim="sway" data-anim-strength="gentle"></div>
-            <button class="cel-seal" type="button">
-              <img src="{{ 'assets/seal.webp' | asset_url }}" alt="" fetchpriority="high">
-              <span class="cel-mono">{{ i1 }}{% if i2 != "" %}<i>&amp;</i>{{ i2 }}{% endif %}</span>
-              <span class="sr-only">Open the invitation</span>
-            </button>
-          </div>
-          <p class="cel-hint"><span class="cel-hint-script">You are invited</span><span class="cel-hint-tap">Tap the seal to open</span></p>
-          <p class="cel-env-names">{{ content.people.primary }}{% if content.people.secondary %} &amp; {{ content.people.secondary }}{% endif %}<span aria-hidden="true"> · </span>{{ content.mainDate | date_local: "short" }}</p>
+    {%- comment -%} The opening (the owner's film, 26 Dec 2026): the sealed envelope waits for a tap, then the film plays: the flap lifts, the curtains part, and its last picture is the cover. data-cut says which seconds play. {%- endcomment -%}
+    <div class="cel-intro" id="cel-intro" data-part="envelope">
+      <div class="cel-film">
+        <video src="{{ 'assets/opening.mp4' | asset_url }}" data-cut="0.92 8" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+        <img class="cel-still" src="{{ 'assets/opening.webp' | asset_url }}" alt="" width="712" height="1266" fetchpriority="high">
+        <span class="cel-mono" aria-hidden="true">{{ i1 }}{% if i2 != "" %}<i>&amp;</i>{{ i2 }}{% endif %}</span>
+        <div class="cel-hint">
+          <p class="cel-hint-script">You are invited</p>
+          <p class="cel-hint-tap">Tap the seal to open</p>
+          {%- assign name_len = content.people.primary.size | plus: content.people.secondary.size %}
+          {%- comment -%} Very long names wait for the cover, so they never run over the envelope's embossing. {%- endcomment %}
+          <p class="cel-env-names">{% if name_len < 41 %}{{ content.people.primary }}{% if content.people.secondary %} &amp; {{ content.people.secondary }}{% endif %}<span aria-hidden="true"> · </span>{% endif %}{{ content.mainDate | date_local: "short" }}</p>
         </div>
       </div>
+      <button type="button" aria-label="Open the invitation"></button>
     </div>
     {%- endunless -%}
     <main class="page">{{ page.sections | raw }}</main>

@@ -8,6 +8,7 @@
  * list of what was taken, and from which published version, goes to src/content/design-shots.json; a test fails
  * when a design changes and its pictures do not. Run after a design is published or changed, against a site that serves /_demo/<id>:
  *   node scripts/design-shots.mjs https://linksmyevent.com celeste:celeste rose-swan:rose-swan
+ * With the local stack up: API=http://localhost:8787 and the site http://localhost:8788.
  * (each pair is <design id>:<cover name>). DEMO_HEADER="Name: value" sends extra headers to the site (one per line).
  */
 import { execFileSync } from 'node:child_process'
@@ -22,7 +23,7 @@ if (!base || pairs.length === 0) {
 }
 const out = new URL('../public/designs/', import.meta.url).pathname
 const listFile = new URL('../src/content/design-shots.json', import.meta.url).pathname
-const api = `${new URL(base).protocol}//api.${new URL(base).host}`
+const api = process.env.API ?? `${new URL(base).protocol}//api.${new URL(base).host}`
 const W = 393
 const SCREEN = 852
 const SHEET = 2400
@@ -65,6 +66,7 @@ const browser = await chromium.launch(
           server: `${proxy.protocol}//${proxy.host}`,
           username: decodeURIComponent(proxy.username),
           password: decodeURIComponent(proxy.password),
+          bypass: process.env.NO_PROXY,
         },
       }
     : {},

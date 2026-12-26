@@ -91,7 +91,7 @@ export const templates: readonly TemplateCard[] = [
     description:
       'A French-romantic wedding invitation: a sealed envelope opens, blue silk curtains part, and lace frames, swans and birds carry your day.',
     features: [
-      'A sealed envelope with a wax seal and tassel that opens with a tap',
+      'A film that starts with one tap: the wax-sealed envelope opens and its tassel swings away',
       'Blue silk curtains that part to show your names in a lace frame with swans',
       'Every function on a painted band, with directions and Add to calendar',
       'Your photo behind sheer curtains, and an album that fades through your photos',

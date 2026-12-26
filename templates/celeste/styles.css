@@ -1,4 +1,4 @@
-/* Céleste: French-romantic wedding invitation. Powder-blue lace, swans and a sealed envelope.
+/* Céleste: French-romantic wedding invitation. Powder-blue lace, swans and the film of a sealed envelope.
    Asset URLs arrive as CSS variables on <html> (layout.liquid) because this file is inlined.
    Loops run through motion presets; the signature moments run in script.js. */
 
@@ -179,34 +179,52 @@ textarea {
   width: 100%;
 }
 
-/* ---------- cover ---------- */
-.cover {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 100svh;
-  padding: 0 0 36px;
+/* ---------- the film's picture: the opening and the cover share it, so one becomes the other ---------- */
+.cel-intro,
+.cover-scene {
+  --w: min(100vw, 460px);
+  --h: max(100vh, 560px);
+  --h: max(100svh, 560px);
+  /* the film is 712 by 1266 and covers the screen */
+  --fw: max(var(--w), var(--h) * 0.5624);
+  --fh: calc(var(--fw) * 1.7781);
 }
-.cover-valance {
-  width: 112%;
-  max-width: none;
-  margin: -4px -6% 0;
+.cel-film {
+  position: absolute;
+  top: calc((var(--h) - var(--fh)) / 2);
+  left: 50%;
+  width: var(--fw);
+  height: var(--fh);
+  transform: translateX(-50%);
 }
-.cover-frame {
-  position: relative;
-  width: min(92%, 410px);
-  aspect-ratio: 1000 / 1488;
-  margin-top: -8px;
-}
-.cover-art {
+.cel-film > video,
+.cel-film > img {
   position: absolute;
   inset: 0;
   width: 100%;
+  max-width: none;
   height: 100%;
+  object-fit: fill;
+}
+
+/* ---------- cover ---------- */
+.cover-scene {
+  position: relative;
+  min-height: var(--h);
+  overflow: hidden;
+  overflow: clip;
+}
+.cover-art {
+  -webkit-mask-image: linear-gradient(#000 93%, transparent);
+  mask-image: linear-gradient(#000 93%, transparent);
 }
 .cover-in {
+  --z: 1;
   position: absolute;
-  inset: 21% 16% 20%;
+  top: 33%;
+  left: 32%;
+  width: 37%;
+  height: 24%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -215,57 +233,69 @@ textarea {
 .cover-kicker {
   margin: 0;
   color: var(--accent);
-  font-size: clamp(22px, 6.4vw, 28px);
-  line-height: 1.2;
+  font-size: max(12px, var(--fw) * 0.042 * var(--z));
+  line-height: 1.15;
 }
 .cover-names {
-  margin: 8px 0 2px;
-  font-size: clamp(40px, 12vw, 56px);
-  font-weight: 300;
-  line-height: 1.02;
+  width: 100%;
+  margin: calc(var(--fw) * 0.008) 0 0;
+  font-size: calc(var(--fw) * 0.1 * var(--z));
+  font-weight: 400;
+  line-height: 1;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
 .cover-names.is-long {
-  font-size: clamp(32px, 9.4vw, 44px);
+  font-size: calc(var(--fw) * 0.078 * var(--z));
 }
 .cover-names.is-longer {
-  font-size: clamp(26px, 7.6vw, 34px);
+  font-size: max(12px, var(--fw) * 0.06 * var(--z));
 }
 .cover-names .amp {
   display: block;
-  margin: 2px 0;
+  margin: 0;
   color: var(--accent);
   font-family: var(--font-display, 'Pinyon Script', 'Cormorant Garamond', cursive);
   font-size: 0.6em;
 }
 .cover-date {
-  max-width: 88%;
-  margin: 14px 0 0;
-  font-size: clamp(11.5px, 3.3vw, 13px);
+  max-width: 84%;
+  margin: calc(var(--fw) * 0.016) 0 0;
+  font-size: max(10.5px, var(--fw) * 0.0255 * var(--z));
   font-weight: 600;
-  letter-spacing: clamp(0.1em, 0.6vw, 0.2em);
+  line-height: 1.35;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   text-wrap: balance;
 }
 .cover-place {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   color: var(--muted);
-  font-size: 17px;
+  font-size: max(12px, var(--fw) * 0.036 * var(--z));
   font-style: italic;
+  line-height: 1.25;
+}
+/* The words under the oval, between the curtains. */
+.cover-more {
+  position: relative;
+  width: min(var(--fw) * 0.68, var(--w) - 44px);
+  margin: 0 auto;
+  padding: calc((var(--h) - var(--fh)) / 2 + var(--fh) * 0.715) 0 18px;
 }
 .cover-hosts,
 .cover-tagline {
-  margin: 6px 28px 0;
+  margin: 0 0 8px;
   color: var(--muted);
   font-style: italic;
+  line-height: 1.4;
+  text-wrap: balance;
 }
 .scroll-cue {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 14px;
   color: var(--muted);
   font-size: 13px;
   letter-spacing: 0.2em;
@@ -273,12 +303,13 @@ textarea {
 }
 .scroll-cue span {
   width: 1px;
-  height: 34px;
+  height: 30px;
   background: linear-gradient(var(--accent), transparent);
 }
 .sparkles {
   position: absolute;
-  inset: 0;
+  /* around the oval */
+  inset: 17% 19% 29% 20%;
   pointer-events: none;
 }
 .sparkles i {
@@ -1194,140 +1225,47 @@ textarea {
   color: var(--accent);
 }
 
-/* ---------- intro: the sealed envelope, then the curtains ---------- */
+/* ---------- the opening: the sealed envelope, then the film ---------- */
 .cel-intro {
   position: fixed;
-  inset: 0;
   z-index: 9000;
+  top: 0;
+  left: 50%;
+  width: var(--w);
+  height: var(--h);
+  transform: translateX(-50%);
+  overflow: hidden;
+  background: #efe3d2;
+  -webkit-tap-highlight-color: transparent;
 }
 .cel-intro.is-gone {
   display: none;
 }
-.cel-intro.is-through,
-.cel-intro.is-through .cel-seal {
-  pointer-events: none;
-}
 /* The page behind the sealed envelope is covered anyway: keep it unpainted until the guest opens it,
-   so the envelope is what the phone draws first. It shows as soon as the seal is tapped. */
+   so the envelope is what the phone draws first. It is painted while the film runs. */
 .cel-intro:not(.is-gone):not(.is-opening) ~ .page {
   visibility: hidden;
 }
-.cel-curtain {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 56%;
-  overflow: hidden;
-  will-change: transform;
+.cel-still,
+.cel-hint,
+.cel-mono {
+  transition: opacity 0.3s linear;
 }
-.cel-curtain img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: right center;
-}
-.cel-l {
-  left: 0;
-  transform-origin: left center;
-}
-.cel-r {
-  right: 0;
-  transform-origin: right center;
-}
-.cel-r img {
-  transform: scaleX(-1);
-}
-.cel-valance {
-  position: absolute;
-  top: -2px;
-  left: 50%;
-  z-index: 2;
-  width: max(110%, 560px);
-  max-width: none;
-  transform: translateX(-50%);
-}
-.cel-env-wrap {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  overflow: hidden;
-  background: var(--envelope-bg, var(--bg)) var(--paper) 0 0 / 300px;
-}
-.cel-env {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  height: 100%;
-  aspect-ratio: 1086 / 1448;
-  transform: translateX(-50%);
-  perspective: 1600px;
-  cursor: pointer;
-}
-.cel-env-body {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.cel-flapgrp {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  transform-origin: 50% 0;
-  pointer-events: none;
-}
-.cel-flap {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  filter: drop-shadow(0 10px 14px rgba(36, 50, 77, 0.22));
-}
-.cel-tassel {
-  position: absolute;
-  top: 38.5%;
-  left: 50%;
-  z-index: 4;
-  width: 16%;
-  margin-left: -8%;
-  transform-origin: 50% 2%;
-}
-.cel-tassel img {
-  width: 100%;
-  transform-origin: 50% 0;
-  filter: drop-shadow(0 8px 10px rgba(36, 50, 77, 0.22));
-}
-.cel-seal {
-  position: absolute;
-  top: 31%;
-  left: 50%;
-  z-index: 5;
-  width: 30%;
-  aspect-ratio: 560 / 554;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  transform: translate(-50%, -50%);
-  pointer-events: auto;
-  cursor: pointer;
-  filter: drop-shadow(0 8px 12px rgba(80, 60, 30, 0.28));
-}
-.cel-seal img {
-  width: 100%;
-  height: 100%;
+.cel-intro.is-playing :is(.cel-hint, .cel-mono) {
+  opacity: 0;
 }
 .cel-mono {
   position: absolute;
-  inset: 25% 19% 21%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #9c8160;
+  top: 30.7%;
+  left: 50.3%;
+  transform: translate(-50%, -50%);
+  color: #8a6f4c;
   font:
-    italic 500 clamp(18px, 6.2vh, 46px) / 1 'Cormorant Garamond',
+    italic 500 calc(var(--fh) * 0.046) / 1 'Cormorant Garamond',
     serif;
+  white-space: nowrap;
   text-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.7),
+    0 1px 0 rgba(255, 255, 255, 0.75),
     0 -1px 0 rgba(120, 90, 50, 0.25);
 }
 .cel-mono i {
@@ -1340,43 +1278,47 @@ textarea {
 }
 .cel-hint {
   position: absolute;
-  top: 73%;
-  right: 0;
-  left: 0;
-  z-index: 2;
-  margin: 0;
-  color: var(--accent);
+  top: 69%;
+  left: 50%;
+  width: calc(var(--w) - 32px);
+  transform: translateX(-50%);
   text-align: center;
-  pointer-events: none;
+}
+.cel-hint p {
+  margin: 0;
 }
 .cel-hint-script {
-  display: block;
+  color: var(--accent);
   font-family: var(--font-display, 'Pinyon Script', 'Cormorant Garamond', cursive);
-  font-size: clamp(26px, 4.6vh, 40px);
+  font-size: calc(var(--fh) * 0.044);
   line-height: 1.1;
 }
-.cel-hint-tap {
-  display: block;
-  margin-top: 8px;
+.cel-hint .cel-hint-tap,
+.cel-hint .cel-env-names {
+  margin-top: calc(var(--fh) * 0.009);
   color: var(--muted);
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.22em;
+  line-height: 1.35;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
+  text-wrap: balance;
 }
-.cel-env-names {
+.cel-hint .cel-env-names {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+.cel-intro > button {
   position: absolute;
-  right: 0;
-  bottom: 7%;
-  left: 0;
-  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-align: center;
-  text-transform: uppercase;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  outline-offset: -6px;
 }
 
 /* ---------- wider screens ---------- */

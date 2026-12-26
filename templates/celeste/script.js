@@ -1,5 +1,5 @@
 // Céleste: the signature moments that the motion presets don't cover.
-// Loops (tassel and lantern sway, music box float, sparkles, petals, word rise) are data-anim presets.
+// Loops (the lantern sways, music box float, sparkles, petals, word rise) are data-anim presets.
 // Everything here does nothing when the guest prefers reduced motion.
 import { animate, prefersReducedMotion } from '@linksmyevent/motion'
 
@@ -9,122 +9,111 @@ const $ = (s, r = document) => r.querySelector(s)
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s))
 const play = (el, frames, opts) => (el && el.animate ? el.animate(frames, opts) : null)
 const EASE = 'cubic-bezier(.6,0,.2,1)'
-const EASE_CURTAIN = 'cubic-bezier(.65,0,.25,1)'
 
 root.classList.add('cel-js')
 
-// ---------------------------------------------------------------- intro: seal, flap, curtains
+// ---------------------------------------------------------------- the names keep inside the oval
+// Long names and dates shrink until they fit it; a word still too long breaks instead.
+const oval = $('.cover-in')
+const fitCover = () => {
+  const names = $('.cover-names', oval)
+  if (!oval || !oval.clientHeight || !names) return
+  names.style.overflowWrap = 'normal'
+  const fits = () => {
+    const last = oval.lastElementChild
+    const tall = last.offsetTop + last.offsetHeight - oval.firstElementChild.offsetTop
+    return tall <= oval.clientHeight + 1 && names.scrollWidth <= names.clientWidth + 1
+  }
+  let z = 1
+  oval.style.setProperty('--z', z)
+  while (z > 0.6 && !fits()) oval.style.setProperty('--z', (z -= 0.04).toFixed(2))
+  names.style.overflowWrap = ''
+}
+fitCover()
+document.fonts?.ready.then(fitCover)
+addEventListener('resize', fitCover)
+
+// ---------------------------------------------------------------- the opening
+// One tap plays the owner's film: the flap lifts, the curtains part, and its last picture is the cover, where the
+// names then arrive. No film, or a stalled one: the envelope fades straight to the page.
 const intro = $('#cel-intro')
-if (intro) {
-  if (reduce) {
-    intro.classList.add('is-gone')
-  } else {
-    root.classList.add('cel-locked')
-    // A guest who reloads starts at the top again: the opening always ends on the cover.
-    history.scrollRestoration = 'manual'
+if (intro && reduce) {
+  intro.classList.add('is-gone')
+} else if (intro) {
+  root.classList.add('cel-locked')
+  // A guest who reloads starts at the top again: the opening always ends on the cover.
+  history.scrollRestoration = 'manual'
+  scrollTo(0, 0)
+  const film = $('video', intro)
+  // The seconds of the film to play; the first still second is skipped so a tap answers at once.
+  const [IN, OUT] = film.dataset.cut.split(' ').map(Number)
+  if (film.readyState) film.currentTime = IN
+  else film.addEventListener('loadedmetadata', () => (film.currentTime = IN), { once: true })
+  let opened = false
+  let over = false
+  const end = (ms) => {
+    if (over) return
+    over = true
+    intro.style.pointerEvents = 'none'
+    intro.classList.add('is-opening')
+    root.classList.remove('cel-locked')
     scrollTo(0, 0)
-    let opened = false
-    const finish = () => {
+    fitCover()
+    animate('.cover-kicker', 'fade-on-scroll', { delay: 0.15 })
+    animate('.cover-names', 'rise-by-word', { delay: 0.3 })
+    animate('.cover-date, .cover-place', 'fade-on-scroll', { delay: 0.9 })
+    animate('.cover-hosts, .cover-tagline', 'fade-on-scroll', { delay: 1.2 })
+    const gone = () => {
+      film.removeAttribute('src')
+      film.load()
       intro.classList.add('is-gone')
-      root.classList.remove('cel-locked')
       openFromLink()
     }
-    const revealCover = () => {
-      animate('.cover-names', 'rise-by-word', { delay: 0.15 })
-      animate('.cover-kicker', 'fade-on-scroll', { delay: 0.05 })
-      animate('.cover-date, .cover-place', 'fade-on-scroll', { delay: 0.9 })
-    }
-    const open = () => {
-      if (opened) return
-      opened = true
-      intro.classList.add('is-opening')
-      const seal = $('.cel-seal', intro)
-      const grp = $('.cel-flapgrp', intro)
-      const tassel = $('.cel-tassel', intro)
-      const env = $('.cel-env', intro)
-      const fadeOut = { duration: 400, fill: 'forwards' }
-      play($('.cel-hint', intro), [{ opacity: 1 }, { opacity: 0 }], fadeOut)
-      play($('.cel-env-names', intro), [{ opacity: 1 }, { opacity: 0 }], { ...fadeOut, delay: 200 })
-      // 1. the seal is pressed
-      play(
-        seal,
-        [
-          { transform: 'translate(-50%,-50%) scale(1)' },
-          { transform: 'translate(-50%,-50%) scale(.92)', offset: 0.4 },
-          { transform: 'translate(-50%,-50%) scale(1)' },
-        ],
-        { duration: 420, easing: 'ease-out' },
-      )
-      // 2. flap, seal and tassel lift away together while the view eases closer
-      play(
-        grp,
-        [
-          { transform: 'translateY(0) rotateX(0)' },
-          { transform: 'translateY(-3%) rotateX(4deg)', offset: 0.22 },
-          { transform: 'translateY(-118%) rotateX(38deg)' },
-        ],
-        { duration: 1700, delay: 380, easing: EASE, fill: 'forwards' },
-      )
-      play(
-        tassel,
-        [
-          { transform: 'rotate(0)' },
-          { transform: 'rotate(-4deg)', offset: 0.18 },
-          { transform: 'rotate(16deg)', offset: 0.45 },
-          { transform: 'rotate(-9deg)', offset: 0.7 },
-          { transform: 'rotate(5deg)' },
-        ],
-        { duration: 1700, delay: 380, easing: 'ease-in-out', fill: 'forwards' },
-      )
-      play(env, [{ transform: 'translateX(-50%) scale(1)' }, { transform: 'translateX(-50%) scale(1.07)' }], {
-        duration: 2200,
-        delay: 300,
-        easing: 'cubic-bezier(.4,0,.2,1)',
-        fill: 'forwards',
-      })
-      // 3. the envelope melts away to the closed curtains
-      play($('.cel-env-wrap', intro), [{ opacity: 1 }, { opacity: 0, filter: 'blur(4px)' }], {
-        duration: 900,
-        delay: 1750,
-        easing: 'ease-in-out',
-        fill: 'forwards',
-      })
-      // 4. the curtains part and gather to the sides, the valance lifts
-      const part = (el, dir) =>
-        play(
-          el,
-          [
-            { transform: 'none' },
-            { transform: 'scaleX(.34)', offset: 0.62 },
-            { transform: `translateX(${dir * 105}%) scaleX(.3)` },
-          ],
-          { duration: 2600, delay: 2450, easing: EASE_CURTAIN, fill: 'forwards' },
-        )
-      part($('.cel-l', intro), -1)
-      const last = part($('.cel-r', intro), 1)
-      play(
-        $('.cel-valance', intro),
-        [{ transform: 'translateX(-50%)' }, { transform: 'translateX(-50%) translateY(-110%)' }],
-        { duration: 1400, delay: 3550, easing: EASE_CURTAIN, fill: 'forwards' },
-      )
-      // Once the envelope has melted (1750 + 900 ms) only the parting curtains are left: let taps and
-      // scrolling reach the page while they finish.
-      setTimeout(() => {
-        intro.classList.add('is-through')
-        root.classList.remove('cel-locked')
-      }, 2650)
-      setTimeout(revealCover, 3050)
-      if (last && last.finished) last.finished.then(finish, finish)
-      else setTimeout(finish, 5100)
-    }
-    $('.cel-env', intro)?.addEventListener('click', open)
-    addEventListener('keydown', (e) => {
-      if (!opened && (e.key === 'Enter' || e.key === ' ')) {
-        e.preventDefault()
-        open()
-      }
+    const fade = play(intro, [{ opacity: 1 }, { opacity: 0 }], {
+      duration: ms,
+      easing: 'ease-in-out',
+      fill: 'forwards',
     })
+    if (fade) fade.onfinish = gone
+    else gone()
   }
+  const open = () => {
+    if (opened) return
+    opened = true
+    intro.classList.add('is-playing')
+    film.addEventListener('error', () => end(700))
+    film.play()?.catch(() => end(700))
+    let last = -1
+    let moved = performance.now()
+    const watch = (now) => {
+      if (over) return
+      const t = film.currentTime
+      if (t !== last) {
+        last = t
+        moved = now
+      }
+      if (t > IN + 0.02) $('.cel-still', intro).style.opacity = '0'
+      // The page is painted behind the film, so the last picture never waits for it.
+      if (t > IN + 1) intro.classList.add('is-opening')
+      if (film.ended || t >= OUT) return end(700)
+      // Stalled for 4 s: don't keep the guest waiting.
+      if (now - moved > 4000) return end(700)
+      requestAnimationFrame(watch)
+    }
+    requestAnimationFrame(watch)
+  }
+  $('button', intro).addEventListener('click', open)
+  addEventListener('keydown', (e) => {
+    if (!opened && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault()
+      open()
+    }
+  })
+  play($('.cel-hint-tap', intro), [{ opacity: 1 }, { opacity: 0.6 }, { opacity: 1 }], {
+    duration: 2600,
+    iterations: Infinity,
+    easing: 'ease-in-out',
+  })
 }
 
 // ---------------------------------------------------------------- reveal on scroll

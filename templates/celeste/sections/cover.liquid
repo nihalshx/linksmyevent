@@ -1,20 +1,25 @@
 {%- assign people = content.people -%}
 {%- assign name_len = people.primary.size | plus: people.secondary.size -%}
 <header class="cover" id="cover" data-part="cover">
-  <img class="cover-valance" src="{{ 'assets/valance.webp' | asset_url }}" alt="" aria-hidden="true">
-  <span class="petal-host" data-anim="falling-petals" data-anim-strength="gentle" data-anim-delay="3" aria-hidden="true"></span>
-  <div class="cover-frame" data-part="frame">
-    <img class="cover-art" src="{{ 'assets/cover-frame.webp' | asset_url }}" alt="" width="1000" height="1488" fetchpriority="low">
-    <span class="sparkles" data-anim="twinkle" aria-hidden="true">{% for i in (1..7) %}<i data-star class="s{{ i }}"><svg viewBox="0 0 20 20"><path d="M10 0C11 7 13 9 20 10 13 11 11 13 10 20 9 13 7 11 0 10 7 9 9 7 10 0Z"/></svg></i>{% endfor %}</span>
-    <div class="cover-in">
-      <p class="cover-kicker" data-part="above-names">{% render 'sections/_words', key: 'cover_kicker', content: content %}</p>
-      <h1 data-part="names" class="cover-names{% if name_len > 18 %} is-long{% endif %}{% if name_len > 30 %} is-longer{% endif %}" data-anim="rise-by-word" data-anim-delay="0.4">{{ people.primary }}{% if people.secondary %} <span class="amp">&amp;</span> {{ people.secondary }}{% endif %}</h1>
-      <p class="cover-date" data-part="date">{{ content.mainDate | date_local }}</p>
-      {% if content.city %}<p class="cover-place" data-part="place">{{ content.city }}</p>{% endif %}
+  {%- comment -%} The last picture of the opening film: the names stand in its oval, in the same place on every screen. {%- endcomment -%}
+  <div class="cover-scene">
+    <div class="cel-film cover-film" data-part="frame">
+      <img class="cover-art" src="{{ 'assets/cover.webp' | asset_url }}" alt="" width="712" height="1266"{% if runtime.preview %} fetchpriority="high"{% endif %}>
+      <span class="sparkles" data-anim="twinkle" aria-hidden="true">{% for i in (1..7) %}<i data-star class="s{{ i }}"><svg viewBox="0 0 20 20"><path d="M10 0C11 7 13 9 20 10 13 11 11 13 10 20 9 13 7 11 0 10 7 9 9 7 10 0Z"/></svg></i>{% endfor %}</span>
+      <div class="cover-in">
+        <p class="cover-kicker" data-part="above-names">{% render 'sections/_words', key: 'cover_kicker', content: content %}</p>
+        <h1 data-part="names" class="cover-names{% if name_len > 18 %} is-long{% endif %}{% if name_len > 30 %} is-longer{% endif %}" data-anim="rise-by-word" data-anim-delay="0.4">{{ people.primary }}{% if people.secondary %} <span class="amp">&amp;</span> {{ people.secondary }}{% endif %}</h1>
+        <p class="cover-date" data-part="date">{{ content.mainDate | date_local }}</p>
+        {% if content.city %}<p class="cover-place" data-part="place">{{ content.city }}</p>{% endif %}
+      </div>
+    </div>
+    <span class="petal-host" data-anim="falling-petals" data-anim-strength="gentle" data-anim-delay="3" aria-hidden="true"></span>
+    <div class="cover-more">
+      {% if people.hosts %}<p class="cover-hosts" data-anim="fade-on-scroll">{{ people.hosts }}</p>{% endif %}
+      {% if content.cover.tagline %}<p class="cover-tagline" data-anim="fade-on-scroll">{{ content.cover.tagline }}</p>{% endif %}
+      <span class="scroll-cue" aria-hidden="true">Scroll<span></span></span>
     </div>
   </div>
-  {% if people.hosts %}<p class="cover-hosts" data-anim="fade-on-scroll">{{ people.hosts }}</p>{% endif %}
-  {% if content.cover.tagline %}<p class="cover-tagline" data-anim="fade-on-scroll">{{ content.cover.tagline }}</p>{% endif %}
   {% if content.cover.photo %}
     <div class="sheer-stage" data-celeste="sheer">
       <div class="oval">
@@ -25,5 +30,4 @@
       <div class="sheer sheer-r" aria-hidden="true"><img src="{{ 'assets/sheer.webp' | asset_url }}" alt="" loading="lazy" fetchpriority="low"></div>
     </div>
   {% endif %}
-  <span class="scroll-cue" aria-hidden="true">Scroll<span></span></span>
 </header>

@@ -71,6 +71,34 @@ async function openEnvelope(page: Page) {
 }
 
 describe('Céleste in a browser', () => {
+  it('plays the film of the opening, then writes the names inside its oval', async (ctx) => {
+    if (!browser) return ctx.skip()
+    for (const [sample, width, height] of [
+      [SAMPLE, 390, 844],
+      ['long-names.json', 360, 780],
+      ['malayalam.json', 375, 667],
+    ] as const) {
+      const context = await browser.newContext({ viewport: { width, height } })
+      const page = await context.newPage()
+      await page.goto(base.replace(SAMPLE, sample), { waitUntil: 'load' })
+      expect(await page.locator('#cel-intro video').getAttribute('src')).toMatch(/opening\.mp4/)
+      await openEnvelope(page)
+      const out = await page.evaluate(() => {
+        // Places before any movement: the words are still rising into the oval.
+        const oval = document.querySelector<HTMLElement>('.cover-in')!
+        const outside = [...oval.querySelectorAll<HTMLElement>(':scope > *')].filter(
+          (el) =>
+            el.offsetTop < -6 ||
+            el.offsetTop + el.offsetHeight > oval.clientHeight + 6 ||
+            el.scrollWidth > oval.clientWidth + 2,
+        )
+        return { outside: outside.map((el) => el.className), wide: document.documentElement.scrollWidth }
+      })
+      expect(out, `${sample} at ${width}px`).toEqual({ outside: [], wide: width })
+      await context.close()
+    }
+  }, 60_000)
+
   it('starts at the top again after a reload', async (ctx) => {
     if (!browser) return ctx.skip()
     const page = await guest()
