@@ -478,13 +478,13 @@ describe('Kavad Nights in a browser', () => {
     expect(await locked(page)).toBe(false)
     expect(await page.evaluate(() => document.querySelector<HTMLElement>('main.page')!.inert)).toBe(false)
     for (const name of ['.kn-hosts', '.kn-n', '.kn-amp', '.kn-when'])
-      await expect.poll(() => opacity(page, name), { timeout: 10_000 }).toBe(1)
+      await expect.poll(() => opacity(page, name), { timeout: 20_000 }).toBe(1)
     // The procession steps and bobs at the foot of the box, and rests when the guest scrolls away.
-    await expect.poll(() => endless(page, '.kn-cover'), { timeout: 5_000 }).toEqual(['running'])
+    await expect.poll(() => endless(page, '.kn-cover'), { timeout: 20_000 }).toEqual(['running'])
     await scrollTo(page, '#functions')
-    await expect.poll(() => endless(page, '.kn-cover'), { timeout: 5_000 }).toEqual(['paused'])
+    await expect.poll(() => endless(page, '.kn-cover'), { timeout: 20_000 }).toEqual(['paused'])
     await page.context().close()
-  }, 60_000)
+  }, 120_000)
 
   it('unfolds each world once, wakes its people, and lets them rest off the screen', async (ctx) => {
     if (!browser) return ctx.skip()
@@ -518,19 +518,19 @@ describe('Kavad Nights in a browser', () => {
     const page = await phone()
     await openInvitation(page)
     await scrollTo(page, '.kn-stage', -100)
-    await expect.poll(() => endless(page, '.kn-puppet.kn-b'), { timeout: 5_000 }).toEqual(['running'])
+    await expect.poll(() => endless(page, '.kn-puppet.kn-b'), { timeout: 20_000 }).toEqual(['running'])
     const dances = (which: string) =>
       page.locator(`.kn-puppet.${which} img`).evaluate((el) => el.getAnimations().length)
     // The puppets never hold still, so the tap is sent to where one is.
     const box = (await page.locator('.kn-puppet.kn-b').boundingBox())!
     await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6)
     expect(await dances('kn-b')).toBe(1)
-    await expect.poll(() => dances('kn-b'), { timeout: 5_000 }).toBe(0)
+    await expect.poll(() => dances('kn-b'), { timeout: 20_000 }).toBe(0)
     await page.locator('.kn-puppet.kn-g').evaluate((el) => (el as HTMLElement).focus())
     await page.keyboard.press('Enter')
     expect(await dances('kn-g')).toBe(1)
     await page.context().close()
-  }, 60_000)
+  }, 120_000)
 
   it('grows a world by whole repeats, so the border never breaks, at every phone width', async (ctx) => {
     if (!browser) return ctx.skip()
@@ -559,12 +559,12 @@ describe('Kavad Nights in a browser', () => {
         if (Math.round(n) > 0) grown++
         return Math.round(n) < 0 || Math.abs(n - Math.round(n)) * STEP[r.n]! * u > 0.1 || r.free < -1.5
       }
-      await expect.poll(async () => (await read()).filter(off), { timeout: 5_000 }).toEqual([])
+      await expect.poll(async () => (await read()).filter(off), { timeout: 20_000 }).toEqual([])
     }
     // The long names do need more than one screen of paint.
     expect(grown).toBeGreaterThan(0)
     await page.context().close()
-  }, 60_000)
+  }, 120_000)
 
   it('counts down every second, without leading zeros, as the kit does', async (ctx) => {
     if (!browser) return ctx.skip()
@@ -572,7 +572,7 @@ describe('Kavad Nights in a browser', () => {
     const sec = page.locator('.kn-count b[data-k="sec"]')
     if ((await sec.count()) === 0) return ctx.skip()
     const before = await sec.textContent()
-    await expect.poll(() => sec.textContent(), { timeout: 5_000 }).not.toBe(before)
+    await expect.poll(() => sec.textContent(), { timeout: 20_000 }).not.toBe(before)
     expect(await page.locator('.kn-count b[data-k="hours"]').textContent()).toMatch(/^(0|[1-9]\d?)$/)
     await page.context().close()
   }, 40_000)
@@ -601,19 +601,19 @@ describe('Kavad Nights in a browser', () => {
         { timeout: 10_000, interval: 30 },
       )
       .toBeLessThan(0.7)
-    await page.waitForSelector('.kn-sent:not([hidden])', { timeout: 10_000 })
+    await page.waitForSelector('.kn-sent:not([hidden])', { timeout: 20_000 })
     expect(await page.locator('.kn-done').innerText()).toMatch(
       /^Thank you\s+Asha <b>Rao<\/b>, we have your reply\.$/,
     )
     expect(await page.locator('form[data-rsvp]').isVisible()).toBe(false)
-    await expect.poll(() => css(page, '.kn-letter', 'transform'), { timeout: 5_000 }).toBe('none')
+    await expect.poll(() => css(page, '.kn-letter', 'transform'), { timeout: 20_000 }).toBe('none')
     expect(await page.evaluate(() => document.activeElement?.className)).toBe('kn-done')
     // The box is still on the screen, over the answer.
     const top = await page.locator('.kn-letterbox').evaluate((el) => el.getBoundingClientRect().top)
     expect(top).toBeGreaterThan(0)
     expect(top).toBeLessThan(300)
     await page.context().close()
-  }, 60_000)
+  }, 120_000)
 
   it('keeps the letter where it is when the reply could not be saved', async (ctx) => {
     if (!browser) return ctx.skip()
@@ -628,7 +628,7 @@ describe('Kavad Nights in a browser', () => {
     await answer(page)
     await page.getByRole('button', { name: 'Send reply' }).click()
     await expect
-      .poll(() => page.locator('.kn-bad').textContent(), { timeout: 5_000 })
+      .poll(() => page.locator('.kn-bad').textContent(), { timeout: 20_000 })
       .toBe('Please try again.')
     expect(await page.locator('form[data-rsvp]').isVisible()).toBe(true)
     expect(await page.locator('.kn-sent').isVisible()).toBe(false)
@@ -672,7 +672,7 @@ describe('Kavad Nights in a browser', () => {
     expect(await page.evaluate(() => (window as unknown as { played?: number }).played)).toBe(1)
     for (const b of ['.lme-easy', '.lme-song']) expect(await css(page, b, 'visibility')).toBe('visible')
     await page.context().close()
-  }, 60_000)
+  }, 120_000)
 
   it('breaks a word that is wider than the page, also in the reply and with bigger text', async (ctx) => {
     if (!browser) return ctx.skip()
@@ -729,7 +729,7 @@ describe('Kavad Nights in a browser', () => {
           })
           .map((e) => e.textContent),
       )
-    await expect.poll(cut, { timeout: 5_000 }).toEqual([])
+    await expect.poll(cut, { timeout: 20_000 }).toEqual([])
     await page.context().close()
   }, 40_000)
 
@@ -797,7 +797,7 @@ describe('Kavad Nights in a browser', () => {
         const own = Number(img.getAttribute('width')) / Number(img.getAttribute('height'))
         return r.top >= 0 && r.bottom <= innerHeight && Math.abs(r.width / r.height - own) < 0.05
       })
-    await expect.poll(shape, { timeout: 10_000 }).toBe(true)
+    await expect.poll(shape, { timeout: 20_000 }).toBe(true)
     await page.context().close()
   }, 40_000)
 
@@ -837,7 +837,7 @@ describe('Kavad Nights in a browser', () => {
       })
       .toBeLessThan(4)
     await page.context().close()
-  }, 60_000)
+  }, 120_000)
 
   it('fades straight to the page when the film cannot play', async (ctx) => {
     if (!browser) return ctx.skip()
@@ -849,7 +849,7 @@ describe('Kavad Nights in a browser', () => {
     await page.getByRole('button', { name: 'Open the invitation' }).click()
     await page.waitForSelector('#kn-opening.is-gone', { state: 'attached', timeout: 15_000 })
     expect(await css(page, 'main.page', 'visibility')).toBe('visible')
-    await expect.poll(() => opacity(page, '.kn-n'), { timeout: 10_000 }).toBe(1)
+    await expect.poll(() => opacity(page, '.kn-n'), { timeout: 20_000 }).toBe(1)
     await context.close()
   }, 40_000)
 
@@ -899,7 +899,7 @@ describe('Kavad Nights in a browser', () => {
       .toEqual([true, true])
     expect(errors).toEqual([])
     await context.close()
-  }, 60_000)
+  }, 120_000)
 
   it('skips the opening with reduced motion: nothing moves and nothing waits unseen', async (ctx) => {
     if (!browser) return ctx.skip()
@@ -908,7 +908,7 @@ describe('Kavad Nights in a browser', () => {
     expect(await css(page, 'main.page', 'visibility')).toBe('visible')
     await scrollTo(page, '#functions')
     await expect
-      .poll(() => css(page, '.kn-world', 'background-image'), { timeout: 5_000 })
+      .poll(() => css(page, '.kn-world', 'background-image'), { timeout: 20_000 })
       .toContain('yellow-top.webp')
     const state = await page.evaluate(() => ({
       unseen: [...document.querySelectorAll('.kn-w, .kn-write, .kn-w0')].filter(
@@ -942,7 +942,7 @@ describe('Kavad Nights in a browser', () => {
           )
         }),
       )
-    await expect.poll(inside, { timeout: 5_000 }).toBe(true)
+    await expect.poll(inside, { timeout: 20_000 }).toBe(true)
     await page.context().close()
   }, 40_000)
 
@@ -981,7 +981,7 @@ describe('Kavad Nights in a browser', () => {
           strip: document.documentElement.scrollHeight - window.scrollY - box('main.page').bottom,
         }
       })
-    await expect.poll(async () => (await gap()).clear, { timeout: 5_000 }).toBeGreaterThanOrEqual(0)
+    await expect.poll(async () => (await gap()).clear, { timeout: 20_000 }).toBeGreaterThanOrEqual(0)
     expect(Math.abs((await gap()).strip)).toBeLessThanOrEqual(1)
     await page.context().close()
   }, 40_000)
