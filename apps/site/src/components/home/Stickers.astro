@@ -1,6 +1,6 @@
 ---
 /**
- * Stickers around a section (board SaasHome2, round 3). Admin picks which stickers; where they sit is fixed
+ * Stickers around a section (board SaasHome2, round 3). Admin picks which stickers (our own, cut from our designs, or uploaded ones); where they sit is fixed
  * here, so a sticker can never land on the words (owner, 30 Nov 2026). Only the hero has places. They float gently and stand still for visitors who ask for less motion.
  * Decorative only: drawn as backgrounds, so a missing one shows nothing, and slots hidden on phones load nothing.
  *
@@ -8,6 +8,7 @@
  * of the stage around the phone), a width and a tilt; one for computers and, where it fits, a smaller one for
  * phones. Slots with no phone place hide on phones.
  */
+import { designStickerPath, isDesignSticker } from '@linksmyevent/content'
 import { siteMediaUrl } from '../../lib/media'
 
 interface Pos {
@@ -40,7 +41,9 @@ const SLOTS = {
   // Around the hero phone: a 640 × 740 stage on computers, 350 × 600 on phones.
   hero: [
     { wide: at(30, 40, 120, -8), phone: at(-12, 20, 70, -8), delay: 0 },
-    { wide: at(430, 0, 200, 0), phone: at(236, 0, 120, 0), delay: -4 },
+    // Two side by side at the top right (the two lanterns; owner, 26 Dec 2026).
+    { wide: at(436, -4, 138, 4), phone: at(250, -10, 82, 4), delay: -4 },
+    { wide: at(550, 84, 96, 0), phone: at(304, 72, 54, 0), delay: -6 },
     { wide: at(0, 270, 130, -10), phone: at(-16, 250, 80, -10), delay: -2 },
     { wide: at(520, 230, 105, 6), phone: at(292, 210, 58, 6), delay: -5 },
     { wide: at(-10, 480, 160, 0), phone: null, delay: -3 },
@@ -57,7 +60,9 @@ interface Props {
 }
 const { place, ids, apiOrigin } = Astro.props
 const slots: readonly Slot[] = SLOTS[place]
-const shown = apiOrigin ? ids.slice(0, slots.length) : []
+const src = (id: string) =>
+  isDesignSticker(id) ? designStickerPath(id) : apiOrigin && siteMediaUrl(apiOrigin, id, 'sticker.webp')
+const shown = ids.flatMap((id) => src(id) || []).slice(0, slots.length)
 const vars = (s: Slot) => {
   const p = s.phone ?? s.wide
   return [
@@ -74,7 +79,7 @@ const vars = (s: Slot) => {
 }
 ---
 
-{shown.map((id, i) => {
+{shown.map((picture, i) => {
   const slot = slots[i]!
   return (
     <span
@@ -88,7 +93,7 @@ const vars = (s: Slot) => {
           'st-pb': (slot.phone ?? slot.wide).bottom,
         },
       ]}
-      style={`${vars(slot)};background-image:url(${siteMediaUrl(apiOrigin!, id, 'sticker.webp')})`}
+      style={`${vars(slot)};background-image:url(${picture})`}
       data-sticker
       aria-hidden="true"
     />

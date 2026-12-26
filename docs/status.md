@@ -2,6 +2,13 @@
 
 Updated 26 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
+**The home page's stickers are cut from our own designs (owner, 26 Dec 2026).** Hummingbird, two sky lanterns (they replaced the jasmine garlands),
+gramophone, butterfly, lotus, a candle with flowers (it replaced the car, owner's choice) and a sealed letter sit
+around the phone; the headline's three circles show a haldi pot, music and a heart. The list is
+`packages/content/src/design-stickers.ts` (`art_…` ids beside uploaded `med_…` ones), the pictures come from
+`apps/site/scripts/design-stickers.mjs`, and admin → Website → the top section picks among them. Saved settings
+that name older stickers keep them until someone publishes a new choice.
+
 **The openings play wherever a design is shown (owner, 26 Dec 2026: "the opening animations are not seen
 everywhere").** The website used to show still pictures only, and the account's preview skipped the opening.
 - **Films of the real designs.** `cd apps/site && node scripts/design-films.mjs <page server> <design id>…` records

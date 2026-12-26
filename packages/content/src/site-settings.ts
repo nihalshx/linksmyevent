@@ -1,3 +1,4 @@
+import { isDesignSticker, type DesignStickerId } from './design-stickers'
 import { z } from 'zod'
 import { defaultSiteSettings } from './site-defaults'
 
@@ -46,6 +47,8 @@ export const BRAND_COLOURS = ['#C2410C', '#B4235A', '#1F6F5C', '#3B4FB8', '#6B3F
 const WORD_MAX = 300
 const id = z.string().min(1).max(40)
 const mediaId = z.string().regex(/^med_[A-Za-z0-9_-]{1,40}$/)
+/** A sticker admin uploaded, or one of our own cut from our designs. */
+const stickerId = z.union([mediaId, z.custom<DesignStickerId>(isDesignSticker)])
 /** A web address (http or https only): these become links on the public website, so never script or data. */
 const url = z
   .string()
@@ -60,7 +63,7 @@ const SectionSchema = z
     words: z.record(z.string(), z.string().max(WORD_MAX)),
     photos: z.array(mediaId).max(12),
     video: mediaId.nullable(),
-    stickers: z.array(mediaId).max(12),
+    stickers: z.array(stickerId).max(12),
   })
   .superRefine((s, ctx) => {
     const allowed = SECTION_WORDS[s.id]
@@ -258,15 +261,19 @@ export function resolveSiteSettings(stored: unknown): SiteSettings {
     for (const [k, v] of Object.entries(obj(r.words))) {
       if (SECTION_WORDS[sid].includes(k) && typeof v === 'string' && v.length <= WORD_MAX) words[k] = v
     }
-    const ids = (v: unknown) =>
-      Array.isArray(v) ? v.filter((x) => mediaId.safeParse(x).success).slice(0, 12) : []
+    const ids = (v: unknown, of: z.ZodType<string> = mediaId) =>
+      Array.isArray(v) ? v.filter((x) => of.safeParse(x).success).slice(0, 12) : []
     sections.push({
       id: sid,
       shown: typeof r.shown === 'boolean' ? r.shown : base.shown,
       words,
       photos: 'photos' in r ? ids(r.photos) : base.photos,
       video: mediaId.safeParse(r.video).success ? (r.video as string) : 'video' in r ? null : base.video,
-      stickers: STICKER_SECTIONS.includes(sid) ? ('stickers' in r ? ids(r.stickers) : base.stickers) : [],
+      stickers: STICKER_SECTIONS.includes(sid)
+        ? 'stickers' in r
+          ? ids(r.stickers, stickerId)
+          : base.stickers
+        : [],
     })
   }
   for (const sec of d.home.sections) if (!seen.has(sec.id)) sections.push(sec)
@@ -404,11 +411,12 @@ export interface SiteMediaInfo {
 }
 export type SiteMediaMap = Record<string, SiteMediaInfo>
 
-/** Every media id the settings point at (section photos, videos and stickers, couples' videos), once each. */
+/** Every uploaded media id the settings point at (section photos, videos and stickers, couples' videos), once each.
+ * Our own stickers (art_…) are files of the website, not uploads. */
 export function mediaIdsIn(s: SiteSettings): string[] {
   const ids = new Set<string>()
   for (const sec of s.home.sections) {
-    for (const id of [...sec.photos, ...sec.stickers]) ids.add(id)
+    for (const id of [...sec.photos, ...sec.stickers]) if (!isDesignSticker(id)) ids.add(id)
     if (sec.video) ids.add(sec.video)
   }
   for (const c of s.couples) if (c.mediaId) ids.add(c.mediaId)

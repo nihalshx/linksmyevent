@@ -100,7 +100,14 @@ check('home-hero', async () => {
   if (shots.length !== 6) fail('home-hero', `expected the hero phone to play 6 screens, saw ${shots.length}`)
   if (!shots.every((src) => /^\/designs\/celeste(-[a-z]+)?\.webp$/.test(src ?? '')))
     fail('home-hero', `the hero phone does not show pictures of Céleste: ${shots.join(', ')}`)
-  if (await page.locator('[data-sticker]').count()) fail('home-hero', 'stickers show with none chosen')
+  // Our own stickers sit around the phone until admin chooses others, and every picture is there.
+  const stickers = await page
+    .locator('[data-sticker]')
+    .evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundImage.slice(5, -2)))
+  if (stickers.length !== 8) fail('home-hero', `expected 8 stickers around the phone, saw ${stickers.length}`)
+  for (const src of stickers)
+    if (!/\/stickers\/[a-z-]+\.webp$/.test(src) || !(await page.request.get(src)).ok())
+      fail('home-hero', `the sticker ${src} is missing`)
   await page.close()
 })
 
@@ -710,11 +717,11 @@ check('hero-rating', async () => {
 })
 
 check('hero-stickers', async () => {
-  seedPublished(heroWith(['med_a', 'med_b', 'med_c', 'med_d', 'med_e', 'med_f', 'med_g']))
+  seedPublished(heroWith(['med_a', 'med_b', 'med_c', 'med_d', 'med_e', 'med_f', 'med_g', 'med_h']))
   try {
     for (const [width, want] of [
-      [1280, 7],
-      [390, 4],
+      [1280, 8],
+      [390, 5],
     ]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } })
       await page.goto(BASE + '/', { waitUntil: 'load' })

@@ -1,4 +1,5 @@
 import {
+  DESIGN_STICKERS,
   ratingLine,
   REVIEW_OCCASIONS,
   isOpenOccasion,
@@ -7,11 +8,13 @@ import {
   SECTIONS_WITH_LIVE_WORDS,
   STICKER_SECTIONS,
   type Couple,
+  type DesignStickerId,
   type HomeSection,
   type Review,
   type SiteSettings,
 } from '@linksmyevent/content'
 import { TextArea, TextField } from '@linksmyevent/ui'
+import { designStickerSrc } from '../../lib/design-stickers'
 import { mediaUrl, OCCASION_WORDS, SECTION_NAMES, WORD_LABELS, type SiteMedia } from '../../lib/website'
 
 const newId = () => Math.random().toString(36).slice(2, 10)
@@ -38,7 +41,16 @@ export function SectionEditor({
   const photos = media.filter((m) => m.kind === 'photo')
   const videos = media.filter((m) => m.kind === 'video')
   // The Quran sticker belongs on Nikah pages only, never on the home page (owner, 30 Nov 2026).
-  const stickers = media.filter((m) => m.kind === 'sticker' && !/quran/i.test(m.name))
+  const uploaded = media.filter((m) => m.kind === 'sticker' && !/quran/i.test(m.name))
+  // Ours, cut from our designs, come first; then the ones uploaded in Photos and videos.
+  const stickers = [
+    ...(Object.keys(DESIGN_STICKERS) as DesignStickerId[]).map((id) => ({
+      id,
+      name: DESIGN_STICKERS[id],
+      src: designStickerSrc(id),
+    })),
+    ...uploaded.map((m) => ({ id: m.id, name: m.name, src: mediaUrl(m) })),
+  ]
   const rating = section.id === 'hero' ? ratingLine(settings.reviews) : null
 
   return (
@@ -100,35 +112,30 @@ export function SectionEditor({
         <fieldset className="stack-sm">
           <legend>Stickers</legend>
           <p className="muted small">
-            Tap to add or remove. They float gently and stop for visitors who ask for less motion.
+            Tap to add or remove, up to 8. They sit in the order you tap, and the first 5 show on phones. They
+            float gently and stop for visitors who ask for less motion.
           </p>
-          {stickers.length ? (
-            <div className="sticker-grid">
-              {stickers.map((m) => {
-                const on = section.stickers.includes(m.id)
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    className="sticker-pick"
-                    aria-pressed={on}
-                    onClick={() =>
-                      setSection({
-                        stickers: on
-                          ? section.stickers.filter((x) => x !== m.id)
-                          : [...section.stickers, m.id],
-                      })
-                    }
-                  >
-                    <img src={mediaUrl(m)} alt="" width={56} height={56} loading="lazy" />
-                    <span className="small">{m.name}</span>
-                  </button>
-                )
-              })}
-            </div>
-          ) : (
-            <p className="small">No stickers yet. Add them in Photos and videos.</p>
-          )}
+          <div className="sticker-grid">
+            {stickers.map((m) => {
+              const on = section.stickers.includes(m.id)
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  className="sticker-pick"
+                  aria-pressed={on}
+                  onClick={() =>
+                    setSection({
+                      stickers: on ? section.stickers.filter((x) => x !== m.id) : [...section.stickers, m.id],
+                    })
+                  }
+                >
+                  <img src={m.src} alt="" width={56} height={56} loading="lazy" />
+                  <span className="small">{m.name}</span>
+                </button>
+              )
+            })}
+          </div>
         </fieldset>
       )}
 

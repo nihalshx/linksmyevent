@@ -3,6 +3,7 @@ import {
   autoPopup,
   countdown,
   defaultSiteSettings,
+  HOME_STICKERS,
   SECTIONS_WITH_LIVE_WORDS,
   liveOffer,
   mediaIdsIn,
@@ -128,6 +129,23 @@ describe('website settings (build roadmap Part 2)', () => {
     const r = resolveSiteSettings(old)
     expect(r.home.sections.map((s) => s.id).sort()).toEqual([...SECTION_IDS].sort())
     expect(SiteSettingsSchema.safeParse(r).success).toBe(true)
+  })
+
+  it('puts our own stickers around the phone until admin chooses others, and drops names we do not have', () => {
+    const hero = (r: ReturnType<typeof resolveSiteSettings>) => r.home.sections.find((s) => s.id === 'hero')!
+    expect(hero(resolveSiteSettings(null)).stickers).toEqual([...HOME_STICKERS])
+    expect(SiteSettingsSchema.safeParse(defaultSiteSettings()).success).toBe(true)
+    const saved = (stickers: string[]) =>
+      hero(
+        resolveSiteSettings({
+          home: {
+            sections: [{ id: 'hero', shown: true, words: {}, photos: ['art_lotus'], video: null, stickers }],
+          },
+        }),
+      )
+    expect(saved([]).stickers).toEqual([])
+    expect(saved(['art_lotus', 'art_gone', 'art_toString', 'med_a']).stickers).toEqual(['art_lotus', 'med_a'])
+    expect(saved([]).photos).toEqual([])
   })
 
   it('refuses stickers outside the hero when saving', () => {

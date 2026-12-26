@@ -3,7 +3,7 @@
  * The split hero (boards SaasHome2 and SaasHome2Mobile, round 3): the rating line (real reviews only), the
  * headline with its pill and function icons, the words, the button and "Compare plans" on the left; on the
  * right one phone playing a sample page, with admin's stickers in fixed slots around it. On phones: the words,
- * then the phone, with the first four stickers, smaller.
+ * then the phone, with the first five stickers, smaller.
  * Every word comes from the website settings (golden rule 10); the rating line hides until there are verified
  * reviews, and the couples number until admin enters a real one.
  */
@@ -95,34 +95,11 @@ const shown = templateById(heroScreens(settings.heroDesign).id)
               </span>
             ))}
             <span class="icons pop" aria-hidden="true">
-              <span class="ic ic-1">
-                <svg viewBox="0 0 16 16">
-                  <circle cx="6" cy="9.5" r="3.8" fill="none" stroke="#231815" stroke-width="1.6" />
-                  <circle cx="10.4" cy="9.5" r="3.8" fill="none" stroke="#231815" stroke-width="1.6" />
-                  <path d="M4.6 4.6L6 2.6l1.4 2z" fill="#231815" />
-                </svg>
-              </span>
-              <span class="ic ic-2">
-                <svg viewBox="0 0 16 16">
-                  <path
-                    d="M6 12V3.2l7-1.6v8.8"
-                    fill="none"
-                    stroke="#231815"
-                    stroke-width="1.6"
-                    stroke-linejoin="round"
-                  />
-                  <circle cx="4.4" cy="12" r="1.9" fill="#231815" />
-                  <circle cx="11.4" cy="10.4" r="1.9" fill="#231815" />
-                </svg>
-              </span>
-              <span class="ic ic-3">
-                <svg viewBox="0 0 16 16">
-                  <path
-                    d="M8 13.6S2.4 10.1 2.4 6.2a2.8 2.8 0 0 1 5.6-1.3 2.8 2.8 0 0 1 5.6 1.3c0 3.9-5.6 7.4-5.6 7.4z"
-                    fill="#231815"
-                  />
-                </svg>
-              </span>
+              {['kalash', 'music', 'heart'].map((name, i) => (
+                <span class={`ic ic-${i + 1}`}>
+                  <img src={`/stickers/mini-${name}.webp`} alt="" width="48" height="48" />
+                </span>
+              ))}
             </span>
             {words(lines[3]).map(({ text, i }) => (
               <span class="w" style={`--i:${i}`}>
@@ -267,9 +244,11 @@ const shown = templateById(heroScreens(settings.heroDesign).id)
   .ic + .ic {
     margin-left: -0.24em;
   }
-  .ic svg {
-    width: 58%;
-    height: 58%;
+  /* Small pictures from our designs (scripts/design-stickers.mjs). */
+  .ic img {
+    width: 84%;
+    height: 84%;
+    object-fit: contain;
   }
   .ic-1 {
     background: #ffd84d;

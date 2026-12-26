@@ -1,3 +1,4 @@
+import { HOME_STICKERS } from './design-stickers'
 import type { SectionId, SiteSettings } from './site-settings'
 
 /**
@@ -89,7 +90,8 @@ export function defaultSiteSettings(): SiteSettings {
         words: { ...WORDS[id] },
         photos: [],
         video: null,
-        stickers: [],
+        // Our own, cut from our designs (owner, 26 Dec 2026).
+        stickers: id === 'hero' ? [...HOME_STICKERS] : [],
       })),
     },
     reviews: [],
