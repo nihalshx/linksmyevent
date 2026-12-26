@@ -1,4 +1,16 @@
 {
+  "blue-florence": {
+    "version": "1.0.1",
+    "seconds": 14.6
+  },
+  "bordeaux": {
+    "version": "1.0.1",
+    "seconds": 15.9
+  },
+  "calla": {
+    "version": "1.0.0",
+    "seconds": 13.5
+  },
   "candlelit-garden": {
     "version": "1.0.2",
     "seconds": 13
@@ -27,6 +39,14 @@
     "version": "1.0.2",
     "seconds": 20.7
   },
+  "pearl": {
+    "version": "1.0.1",
+    "seconds": 17.1
+  },
+  "peony": {
+    "version": "1.0.1",
+    "seconds": 14.3
+  },
   "photo-booth": {
     "version": "1.0.1",
     "seconds": 18.8
@@ -45,7 +65,7 @@
   },
   "ruby": {
     "version": "1.0.1",
-    "seconds": 17.3
+    "seconds": 17.2
   },
   "shikara-lake": {
     "version": "1.0.0",
