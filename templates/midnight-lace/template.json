@@ -3,7 +3,7 @@
   "name": "Midnight Lace",
   "version": "1.0.2",
   "occasions": ["wedding", "engagement", "anniversary"],
-  "tier": "premium",
+  "tier": "free",
   "tags": ["navy", "midnight", "silver", "lace", "envelope", "wax seal", "formal", "evening", "luxury"],
   "palettes": [
     {

@@ -25,7 +25,7 @@ describe('updating live pages to a fixed design version', () => {
     api.kv.get<PublishedSnapshot>(kvKeys.published(id), 'json') as Promise<PublishedSnapshot | null>
   const row = async (client: Client) =>
     (await json(await client.get('/v1/admin/templates'))).templates.find(
-      (t: { slug: string }) => t.slug === 'starter',
+      (t: { slug: string }) => t.slug === 'midnight-lace',
     )
 
   async function staff(email: string, role: 'designer' | 'lead_reviewer', id: string) {
@@ -67,18 +67,20 @@ describe('updating live pages to a fixed design version', () => {
   beforeAll(async () => {
     api = await testApi()
     couple = await api.signIn('priya@example.com')
-    live = await page('Priya', 'starter', true)
-    draft = await page('Meera', 'starter', false)
+    live = await page('Priya', 'midnight-lace', true)
+    draft = await page('Meera', 'midnight-lace', false)
     other = await page('Asha', 'deluxe', true)
     lead = await staff('lead@linksmyevent.com', 'lead_reviewer', 'stf_lead0000001')
     designer = await staff('designer@linksmyevent.com', 'designer', 'stf_desg0000001')
-    // A fix version of Simple is uploaded and published; the live page still shows 1.0.0.
-    const bundle = JSON.parse((await api.kv.get(kvKeys.template('starter', '1.0.0')))!)
+    // A fix version of Midnight Lace is uploaded and published; the live page still shows 1.0.0.
+    const bundle = JSON.parse((await api.kv.get(kvKeys.template('midnight-lace', '1.0.0')))!)
     await api.kv.put(
-      kvKeys.template('starter', '1.0.1'),
+      kvKeys.template('midnight-lace', '1.0.1'),
       JSON.stringify({ ...bundle, manifest: { ...bundle.manifest, version: '1.0.1' } }),
     )
-    expect((await lead.post('/v1/admin/templates/starter/publish', { version: '1.0.1' })).status).toBe(200)
+    expect((await lead.post('/v1/admin/templates/midnight-lace/publish', { version: '1.0.1' })).status).toBe(
+      200,
+    )
   })
   afterAll(() => api.dispose())
 
@@ -88,13 +90,13 @@ describe('updating live pages to a fixed design version', () => {
   })
 
   it('lets only someone who publishes designs move them', async () => {
-    expect((await designer.post('/v1/admin/templates/starter/update-live-pages')).status).toBe(403)
+    expect((await designer.post('/v1/admin/templates/midnight-lace/update-live-pages')).status).toBe(403)
     expect((await snapshot(live))!.templateVersion).toBe('1.0.0')
   })
 
   it('moves the live pages to the published version, words and photos untouched', async () => {
     const before = (await snapshot(live))!
-    const res = await lead.post('/v1/admin/templates/starter/update-live-pages')
+    const res = await lead.post('/v1/admin/templates/midnight-lace/update-live-pages')
     expect(res.status).toBe(200)
     expect(await json(res)).toEqual({ moved: 1, left: 0, version: '1.0.1' })
     const after = (await snapshot(live))!
@@ -107,18 +109,18 @@ describe('updating live pages to a fixed design version', () => {
 
   it('records the change in the page history and the audit log', async () => {
     const { versions } = await json(await couple.get(`/v1/events/${live}/versions`))
-    expect(versions[0].summary).toBe('Design updated to Simple 1.0.1 by Linksmyevent (a fix)')
+    expect(versions[0].summary).toBe('Design updated to Midnight Lace 1.0.1 by Linksmyevent (a fix)')
     const entries = await api.db.select().from(schema.auditLog).all()
     const entry = entries.find((e) => e.action === 'template.update_live_pages')!
     expect([entry.staffId, entry.targetId, entry.details]).toEqual([
       'stf_lead0000001',
-      'starter',
+      'midnight-lace',
       { version: '1.0.1', moved: 1 },
     ])
   })
 
   it('does nothing the second time', async () => {
-    expect(await json(await lead.post('/v1/admin/templates/starter/update-live-pages'))).toEqual({
+    expect(await json(await lead.post('/v1/admin/templates/midnight-lace/update-live-pages'))).toEqual({
       moved: 0,
       left: 0,
       version: '1.0.1',
@@ -126,7 +128,7 @@ describe('updating live pages to a fixed design version', () => {
   })
 
   it('refuses a design that is not published', async () => {
-    expect((await lead.post('/v1/admin/templates/starter/retire')).status).toBe(200)
-    expect((await lead.post('/v1/admin/templates/starter/update-live-pages')).status).toBe(409)
+    expect((await lead.post('/v1/admin/templates/midnight-lace/retire')).status).toBe(200)
+    expect((await lead.post('/v1/admin/templates/midnight-lace/update-live-pages')).status).toBe(409)
   })
 })

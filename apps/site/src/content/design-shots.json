@@ -7,10 +7,6 @@
     "version": "1.1.0",
     "parts": ["opening", "cover", "countdown", "functions", "dress", "reply", "photos", "wishes"]
   },
-  "starter": {
-    "version": "1.2.1",
-    "parts": ["cover", "countdown", "functions", "reply", "photos", "wishes"]
-  },
   "nacre": {
     "version": "1.0.2",
     "parts": ["opening", "cover", "countdown", "functions", "dress", "reply", "wishes"]

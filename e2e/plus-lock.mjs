@@ -91,13 +91,13 @@ try {
     fail('"Make my page live" offered with a locked design')
   if (!(await page.getByRole('link', { name: 'See Plus plans' }).getAttribute('href'))?.endsWith('/pricing'))
     fail('"See Plus plans" does not go to the pricing page')
-  await page.getByRole('radio', { name: /Go live free with Simple/ }).click()
+  await page.getByRole('radio', { name: /Go live free with Midnight Lace/ }).click()
   await page.getByRole('button', { name: 'Go live free' }).click()
   await page.waitForURL(/\/make\/ready/)
   const live = await ourPage()
-  if (live?.content.look.templateId !== 'starter' || live?.status !== 'live')
+  if (live?.content.look.templateId !== 'midnight-lace' || live?.status !== 'live')
     fail(`the free choice went ${live?.status} on ${live?.content.look.templateId}`)
-  step('locked: the plan choice, then "Go live free" went live on Simple')
+  step('locked: the plan choice, then "Go live free" went live on Midnight Lace')
 
   // ---- My page: Céleste can be previewed, but explains instead of offering "Use this design" ----
   await page.goto(`${APP}/page?design=1`)
@@ -109,13 +109,13 @@ try {
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/plus-mypage.png` })
   if (await page.getByRole('button', { name: 'Use this design' }).count())
     fail('"Use this design" offered for a locked design')
-  // "Use a free design" shows the free one: Simple, which this page already wears, so it offers to keep it.
+  // "Use a free design" shows the free one: Midnight Lace, which this page already wears, so it offers to keep it.
   await page.getByRole('button', { name: 'Use a free design' }).click()
-  await page.getByRole('heading', { name: 'Simple' }).waitFor({ timeout: 5000 })
+  await page.getByRole('heading', { name: 'Midnight Lace' }).waitFor({ timeout: 5000 })
   await page.getByRole('button', { name: 'Keep this design' }).click()
   await page.getByRole('button', { name: 'Done' }).click()
   const after = await ourPage()
-  if (after?.content.look.templateId !== 'starter')
+  if (after?.content.look.templateId !== 'midnight-lace')
     fail(`trying designs changed the page to ${after?.content.look.templateId}`)
   step('My page: Céleste previews with the notice, no "Use this design"; trying changes nothing')
 

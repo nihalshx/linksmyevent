@@ -5,7 +5,7 @@ import { isGoogleMapsUrl } from './maps'
 import {
   MARRIED_AFTER_MESSAGE,
   MarriedYearSchema,
-  OCCASIONS,
+  OPEN_OCCASIONS,
   marriedAfter,
   type EventContent,
 } from './schema'
@@ -22,7 +22,7 @@ export const MAKE_FUNCTION_LIMIT = 12
 const name = (max: number, message: string) => z.string({ error: message }).trim().min(1, message).max(max)
 
 const MakeDraftFields = z.object({
-  occasion: z.enum(OCCASIONS, { error: 'Please choose what you are celebrating.' }),
+  occasion: z.enum(OPEN_OCCASIONS, { error: 'Please choose what you are celebrating.' }),
   primary: name(80, 'Please add a name.'),
   secondary: z.string().trim().max(80).optional(),
   /** Anniversaries: "Which year did you marry?" (the page counts the years together). */

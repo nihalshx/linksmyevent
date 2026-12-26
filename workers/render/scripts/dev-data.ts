@@ -7,11 +7,13 @@ import { execFile, execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
+import { FREE_DESIGN } from '@linksmyevent/content'
 import { kvKeys, splitStored, type PublishedSnapshot, type StoredFile } from '@linksmyevent/renderer'
 import { buildBundle } from '@linksmyevent/template-kit'
 
 const root = join(import.meta.dirname, '..', '..', '..')
 const dirs = [
+  // The design team's starter kit: tests and the studio use it; it is never offered to couples.
   join(root, 'packages/template-kit/template'),
   ...(existsSync(join(root, 'templates'))
     ? readdirSync(join(root, 'templates'))
@@ -39,7 +41,7 @@ for (const dir of dirs) {
 const content = JSON.parse(
   readFileSync(join(root, 'packages/content/samples/wedding-5-functions.json'), 'utf8'),
 )
-const templateId = versions.has(content.look.templateId) ? content.look.templateId : 'starter'
+const templateId = versions.has(content.look.templateId) ? content.look.templateId : FREE_DESIGN
 const snapshot: PublishedSnapshot = {
   eventId: 'evt_seedpriyarahul',
   workspaceId: 'wsp_seedcouple01',

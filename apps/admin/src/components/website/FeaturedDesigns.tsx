@@ -15,7 +15,7 @@ export function FeaturedDesigns({
 }) {
   const designs = useTemplates()
   const published = (designs.data?.templates ?? []).filter((t) => t.status === 'published')
-  // The website knows a design by its slug (`starter`), not by the row's id (`tpl_starter`): save the slug.
+  // The website knows a design by its slug (`pearl`), not by the row's id (`tpl_pearl`): save the slug.
   const byId = new Map(published.map((t) => [t.slug, t]))
   const rest = published.filter((t) => !value.includes(t.slug))
   const full = value.length >= FEATURED_DESIGNS_MAX

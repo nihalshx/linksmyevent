@@ -40,7 +40,7 @@ const RENDERED = {
   '/templates': 'templates.html',
   '/templates/celeste': 'templates/celeste.html',
   '/templates/rose-swan': 'templates/rose-swan.html',
-  '/templates/simple': 'templates/simple.html',
+  '/templates/midnight-lace': 'templates/midnight-lace.html',
   '/ideas': 'ideas.html',
   '/reviews': 'reviews.html',
   '/our-story': 'our-story.html',

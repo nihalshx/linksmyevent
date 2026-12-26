@@ -134,7 +134,7 @@ describe('copy a page', () => {
 
   it('starts with the occasion’s design when asked', async () => {
     const { event } = await json(await copy({ design: false, guests: false }))
-    expect(event.content.look.templateId).toBe('starter')
+    expect(event.content.look.templateId).toBe('midnight-lace')
     expect((await json(await owner.get(`/v1/events/${event.id}/guests`))).guests).toEqual([])
   })
 

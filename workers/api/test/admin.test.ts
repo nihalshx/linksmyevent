@@ -299,7 +299,7 @@ describe('admin panel', () => {
 
   it('the designs list says how many live pages use each design', async () => {
     const { templates } = await json(await admin.get('/v1/admin/templates'))
-    const simple = templates.find((t: { slug: string }) => t.slug === 'starter')
+    const simple = templates.find((t: { slug: string }) => t.slug === 'midnight-lace')
     expect(simple.livePages).toBe(1)
     expect(templates.every((t: { livePages: number }) => typeof t.livePages === 'number')).toBe(true)
   })
@@ -318,7 +318,7 @@ describe('admin panel', () => {
     // the page's drawer names its design as staff know it, not by its id
     const one = await json(await admin.get(`/v1/admin/events/${events[0].id}`))
     expect(one.event.publishedTemplate).toBeTruthy()
-    expect(one.event.publishedTemplateName).toBe('Simple')
+    expect(one.event.publishedTemplateName).toBe('Midnight Lace')
   })
 
   it('shows a read-only view of what the person sees, and audits it', async () => {
@@ -445,18 +445,20 @@ describe('admin panel', () => {
       currentVersion: '1.0.0',
     })
     expect((await admin.post('/v1/admin/templates/garden/publish', { version: '1.0.0' })).status).toBe(409)
-    expect((await admin.post('/v1/admin/templates/starter/retire')).status).toBe(200)
+    expect((await admin.post('/v1/admin/templates/midnight-lace/retire')).status).toBe(200)
     expect(
       (await json(await couple.get('/v1/templates'))).templates.map((t: { id: string }) => t.id),
     ).toEqual(['deluxe'])
-    expect((await admin.post('/v1/admin/templates/starter/publish', { version: '1.0.0' })).status).toBe(200)
+    expect((await admin.post('/v1/admin/templates/midnight-lace/publish', { version: '1.0.0' })).status).toBe(
+      200,
+    )
   })
 
   it('lets the design team choose free or premium for each design', async () => {
-    expect((await admin.post('/v1/admin/templates/starter/tier', { tier: 'premium' })).status).toBe(200)
+    expect((await admin.post('/v1/admin/templates/midnight-lace/tier', { tier: 'premium' })).status).toBe(200)
     const list = await json(await admin.get('/v1/admin/templates'))
-    expect(list.templates.find((t: { slug: string }) => t.slug === 'starter').tier).toBe('premium')
-    expect((await admin.post('/v1/admin/templates/starter/tier', { tier: 'free' })).status).toBe(200)
+    expect(list.templates.find((t: { slug: string }) => t.slug === 'midnight-lace').tier).toBe('premium')
+    expect((await admin.post('/v1/admin/templates/midnight-lace/tier', { tier: 'free' })).status).toBe(200)
     const { entries } = await json(await admin.get('/v1/admin/audit'))
     const changes = entries.filter((e: { action: string }) => e.action === 'template.tier')
     expect(changes.map((e: { details: unknown }) => e.details)).toEqual(
@@ -483,7 +485,7 @@ describe('admin panel', () => {
   })
 
   it('explains an unknown choice or design', async () => {
-    const bad = await admin.post('/v1/admin/templates/starter/tier', { tier: 'gold' })
+    const bad = await admin.post('/v1/admin/templates/midnight-lace/tier', { tier: 'gold' })
     expect(bad.status).toBe(400)
     expect((await json(bad)).error.message).toBe('Choose Free or Premium.')
     expect((await admin.post('/v1/admin/templates/nope/tier', { tier: 'free' })).status).toBe(404)
@@ -497,7 +499,7 @@ describe('admin panel', () => {
     await api.db.insert(schema.staff).values({ id: 'stf_moderator01', userId: user.id, role: 'moderator' })
     const setup = await json(await mod.post('/v1/admin/2fa/setup'))
     await mod.post('/v1/admin/2fa/enable', { code: await totpCode(setup.secret, stepAt()) })
-    const res = await mod.post('/v1/admin/templates/starter/tier', { tier: 'premium' })
+    const res = await mod.post('/v1/admin/templates/midnight-lace/tier', { tier: 'premium' })
     expect(res.status).toBe(403)
     expect((await json(res)).error.code).toBe('not_allowed')
   })

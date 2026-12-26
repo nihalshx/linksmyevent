@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { DEFAULT_LOOK, defaultTitle } from './defaults'
 import { newId } from './ids'
 import { musicOf, saveTheDateOf, thankYouOf, wishesOn, type PageSettings } from './page-settings'
-import { OCCASIONS, type EventContent, type Occasion } from './schema'
+import { OPEN_OCCASIONS, type EventContent, type Occasion } from './schema'
 
 /**
  * Account tools (build roadmap Part 8, plan 2026-12-02-account-tools): what a page's settings are (so going back
@@ -109,7 +109,7 @@ export type ReplyEmails = z.infer<typeof ReplyEmailsSchema>
 
 /** "Make a copy" (board CopyPage). Replies never copy. */
 export const CopyPageSchema = z.object({
-  occasion: z.enum(OCCASIONS, { error: 'Please choose what the new page is for.' }),
+  occasion: z.enum(OPEN_OCCASIONS, { error: 'Please choose what the new page is for.' }),
   design: z.boolean(),
   guests: z.boolean(),
   photos: z.boolean(),

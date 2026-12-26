@@ -12,6 +12,14 @@ export const CONTENT_VERSION = 1 as const
 
 export const OCCASIONS = ['wedding', 'engagement', 'birthday', 'baby_shower', 'anniversary', 'other'] as const
 export type Occasion = (typeof OCCASIONS)[number]
+/**
+ * What a new page can be for: the celebrations that have designs (owner, 26 Dec 2026). Birthdays, baby showers and
+ * other functions are hidden until they get their own; a page already made for one keeps working (OCCASIONS).
+ */
+export const OPEN_OCCASIONS = ['wedding', 'engagement', 'anniversary'] as const satisfies readonly Occasion[]
+export type OpenOccasion = (typeof OPEN_OCCASIONS)[number]
+export const isOpenOccasion = (v: unknown): v is OpenOccasion =>
+  (OPEN_OCCASIONS as readonly unknown[]).includes(v)
 
 export const SECTION_TYPES = [
   'cover',

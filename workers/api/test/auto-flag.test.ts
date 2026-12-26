@@ -106,7 +106,7 @@ describe('scam word check on publish (task 1.23)', () => {
     const t = await testApi({ failEmail: (m) => m.subject.includes('taken down') })
     const c = await t.signIn('meera@example.com')
     const { event } = await json(
-      await c.post('/v1/events', { occasion: 'birthday', primary: 'Meera', mainDate: '2027-03-01' }),
+      await c.post('/v1/events', { occasion: 'engagement', primary: 'Meera', mainDate: '2027-03-01' }),
     )
     const admin = await t.signIn('admin@linksmyevent.com', 'http://localhost:5174')
     const me = (await t.db.select().from(schema.users).all()).find(

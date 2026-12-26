@@ -1,4 +1,4 @@
-import { OCCASION_LABELS, OCCASIONS, draftToContent } from '@linksmyevent/content'
+import { OCCASION_LABELS, OPEN_OCCASIONS, draftToContent } from '@linksmyevent/content'
 import { Icon, Loading, TextField } from '@linksmyevent/ui'
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { DesignCard, PaletteDots } from '../../components/DesignPicker'
@@ -129,7 +129,7 @@ function Design({ draft, update, designs, designsLoading }: StepProps) {
           It’s for a
         </p>
         <div className="make-chips" role="group" aria-labelledby="make-for">
-          {OCCASIONS.map((o) => (
+          {OPEN_OCCASIONS.map((o) => (
             <button
               key={o}
               type="button"

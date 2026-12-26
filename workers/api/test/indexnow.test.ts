@@ -49,7 +49,7 @@ const article = (slug: string) => ({
   topic: 'guests',
   body: 'Most couples send the invitation and wait.',
   seoTitle: 'How to get your relatives to reply',
-  seoDescription: 'Simple ways to get faster replies.',
+  seoDescription: 'Midnight Lace ways to get faster replies.',
   coverMediaId: null,
 })
 
@@ -125,7 +125,7 @@ describe('designs', () => {
   })
 
   it('only the New badge’s day: nothing to tell', async () => {
-    await admin.patch('/v1/admin/templates/starter', { newUntil: null })
+    await admin.patch('/v1/admin/templates/midnight-lace', { newUntil: null })
     expect(sent).toEqual([])
   })
 })

@@ -127,14 +127,14 @@ describe('page history', () => {
     await owner.put(`/v1/events/${eventId}/content`, { content })
     await publish()
     const deluxe = (await versions())[0]
-    content.look = { templateId: 'starter', palette: 'light' }
+    content.look = { templateId: 'midnight-lace', palette: 'light' }
     content.story = { ...(content.story ?? {}), text: 'Unpublished words' }
     await owner.put(`/v1/events/${eventId}/content`, { content })
     await api.d1.prepare("UPDATE templates SET status = 'retired' WHERE id = 'tpl_deluxe'").run()
     const res = await owner.post(`/v1/events/${eventId}/versions/${deluxe.id}/restore`)
     expect(res.status).toBe(409)
     const now = await draft()
-    expect(now.look.templateId).toBe('starter')
+    expect(now.look.templateId).toBe('midnight-lace')
     expect(now.story.text).toBe('Unpublished words')
     await api.d1.prepare("UPDATE templates SET status = 'published' WHERE id = 'tpl_deluxe'").run()
   })

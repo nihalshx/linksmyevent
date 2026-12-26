@@ -43,7 +43,6 @@ export const photosLine = (n: number) => (n === 0 ? 'No photos' : n === 1 ? '1 p
  * (a design new from the studio) is drawn in its own colours instead.
  */
 const COVER_PICTURES: Record<string, string> = {
-  starter: 'simple',
   celeste: 'celeste',
   'rose-swan': 'rose-swan',
   nacre: 'nacre',
@@ -87,7 +86,6 @@ export function DesignCard({
 }) {
   const p = template.palettes.find((x) => x.id === palette) ?? template.palettes[0]!
   const v = p.vars
-  const serif = template.id !== 'starter'
   const [pictureFailed, setPictureFailed] = useState(false)
   // the picture shows the design's first colours; another colour set is drawn so the choice shows
   const picture =
@@ -118,9 +116,9 @@ export function DesignCard({
         </span>
       ) : (
         <span className="design-mini" aria-hidden="true">
-          {serif && <span className="design-arch" />}
+          <span className="design-arch" />
           <span className="design-kicker">You’re invited</span>
-          <span className={serif ? 'design-names accent' : 'design-names'}>{names(content)}</span>
+          <span className="design-names accent">{names(content)}</span>
           <span className="design-date">{content.mainDate.split('-').reverse().join(' · ')}</span>
           <span className="design-btn">RSVP</span>
         </span>

@@ -210,10 +210,16 @@ try {
   const guest = await context.newPage()
   const res = await guest.goto(url)
   if (res.status() !== 200) fail(`live page answered ${res.status()}`)
-  await guest.fill('input[name=name]', 'Meera Menon')
-  await guest.fill('input[name=phone]', '98950 12345')
-  await guest.click('button:has-text("Send my reply")')
-  await guest.waitForSelector('text=can’t wait to see you')
+  // The design every new page starts on (Midnight Lace): open the envelope, then the reply sheet.
+  await guest.getByRole('button', { name: 'Open the invitation' }).click()
+  await guest.getByRole('button', { name: 'Reply online' }).click({ timeout: 15_000 })
+  const sheet = guest.locator('#ml-sheet')
+  await sheet.getByLabel('Your name').fill('Meera Menon')
+  await sheet.getByLabel('Phone (optional)').fill('98950 12345')
+  await sheet.getByText('Joyfully yes').first().click()
+  await shot(guest, '08-guest-reply')
+  await sheet.getByRole('button', { name: 'Send RSVP' }).click()
+  await sheet.getByRole('status').filter({ hasText: /\S/ }).first().waitFor({ timeout: 15_000 })
   await guest.close()
   step('a guest replied on the live page')
 
@@ -500,10 +506,9 @@ try {
       },
       { url: API + path, method, body },
     )
-  // The launch set the seed publishes: the built-in Simple design and every design in templates/.
+  // The launch set the seed publishes: every design in templates/.
   const manifestAt = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
   const designs = [
-    manifestAt('../packages/template-kit/template/template.json'),
     ...readdirSync(new URL('../templates/', import.meta.url))
       .filter((id) => existsSync(new URL(`../templates/${id}/template.json`, import.meta.url)))
       .sort()

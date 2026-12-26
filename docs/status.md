@@ -1,6 +1,15 @@
 # Where we are (read this after CLAUDE.md)
 
-Updated 20 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
+Updated 26 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
+
+**Simple is gone; Midnight Lace is the free design (owner, 26 Dec 2026).** The website, the account and new
+databases no longer have the Simple design. Midnight Lace is the only free one: a new page starts on it, "Go live
+free with…" uses it, and a preview falls back to it (`FREE_DESIGN`). The starter kit in
+`packages/template-kit/template` stays as the design team's kit and a test design; it is never published.
+**Birthdays, baby showers and other functions are hidden** until the owner gives designs for them: new pages are
+for weddings, engagements and anniversaries (`OPEN_OCCASIONS` in `packages/content`; the server refuses the others).
+Pages already made keep working. To bring one back: add it to `OPEN_OCCASIONS`, give a design that occasion, and
+restore its website page, filter and footer link (`HIDDEN_PAGES` in `apps/site/worker/route.ts`).
 
 **Design team section is orange (owner, 20 Dec 2026).** The home page's design team section is no longer dark
 brown: an orange gradient (`#FFC27A → #FF9A3D → #F2701D`) with dark words, the video in a white frame, the three

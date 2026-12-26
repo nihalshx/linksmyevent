@@ -57,7 +57,7 @@ describe('GET /v1/public/make/designs', () => {
     expect(res.headers.get('cache-control')).toBe('public, max-age=300')
     const { designs } = await json(res)
     const ids = designs.map((d: { id: string }) => d.id)
-    expect(ids).toEqual(expect.arrayContaining(['starter', 'deluxe']))
+    expect(ids).toEqual(expect.arrayContaining(['midnight-lace', 'deluxe']))
     const deluxe = designs.find((d: { id: string }) => d.id === 'deluxe')
     expect(deluxe.tier).toBe('premium')
     expect(deluxe.palettes.length).toBeGreaterThan(0)
@@ -124,7 +124,7 @@ describe('POST /v1/public/make/preview', () => {
     expect(res.status).toBe(200)
   })
 
-  it('an unknown design shows Simple', async () => {
+  it('an unknown design shows Midnight Lace', async () => {
     const res = await preview({
       pass: await getPass(),
       draft: { ...draft, look: { templateId: 'gone', palette: 'light' } },
@@ -214,13 +214,13 @@ describe('POST /v1/events/from-draft', () => {
         draft: { ...draft, primary: 'Tara', look: { templateId: 'gone', palette: 'light' } },
       }),
     )
-    expect(gone.event.content.look.templateId).toBe('starter')
+    expect(gone.event.content.look.templateId).toBe('midnight-lace')
     const simple = (await json(await api.client(couple.cookie).get('/v1/templates'))).templates.find(
-      (t: { id: string }) => t.id === 'starter',
+      (t: { id: string }) => t.id === 'midnight-lace',
     )
     const nope = await json(
       await couple.post('/v1/events/from-draft', {
-        draft: { ...draft, primary: 'Tara', look: { templateId: 'starter', palette: 'nope' } },
+        draft: { ...draft, primary: 'Tara', look: { templateId: 'midnight-lace', palette: 'nope' } },
       }),
     )
     expect(nope.event.content.look.palette).toBe(simple.palettes[0].id)

@@ -31,6 +31,9 @@ export async function signIn(page, email, log, start = APP) {
   await page.fill('input[autocomplete="one-time-code"]', await latestCode(log, logStart))
 }
 
+/** The design team's starter kit, offered on the local stack only (with-stack.mjs), never to couples. */
+export const TEST_DESIGN = 'Starter kit'
+
 /**
  * Makes a page the way a new person does (design first, owner 4 Dec 2026): pick the celebration on the design
  * step, names, the day, then the link and "go live", ending on "Your page is ready" (/make/ready). Nothing
@@ -40,6 +43,8 @@ export async function signIn(page, email, log, start = APP) {
 export async function makePage(page, occasion, [first, second], date, fn) {
   await page.waitForURL(/\/make/)
   await page.click(`.make-chips .chip:has-text("${occasion}")`)
+  // The plain test design (with-stack.mjs): no opening to tap, six photo spots, the reply form on the page.
+  await page.locator('.design-card', { hasText: TEST_DESIGN }).click()
   const fns = [fn ?? []].flat()
   if (fns.length && fns.join() !== occasion) {
     // Once the designs are in, nothing rewrites the saved draft before the reload.

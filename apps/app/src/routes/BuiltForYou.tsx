@@ -5,7 +5,7 @@ import {
   BuildRequestSchema,
   friendlyIssues,
   OCCASION_LABELS,
-  OCCASIONS,
+  OPEN_OCCASIONS,
   type BuildChange,
   type BuildRequest,
   type BuildStatus,
@@ -149,7 +149,7 @@ function Ask() {
         <fieldset className="stack-sm help-topics">
           <legend>The occasion</legend>
           <div className="chips">
-            {OCCASIONS.map((o) => (
+            {OPEN_OCCASIONS.map((o) => (
               <button
                 key={o}
                 type="button"

@@ -5,7 +5,7 @@
  * big card and the rest are cards. The occasion chips filter with CSS alone (:has), so the page needs no script. With no reviews
  * yet, it says so and stays out of Google.
  */
-import { liveOffer, ratingLine, REVIEW_OCCASIONS } from '@linksmyevent/content'
+import { isOpenOccasion, liveOffer, ratingLine, REVIEW_OCCASIONS } from '@linksmyevent/content'
 import { env } from 'cloudflare:workers'
 import Icon from '../components/Icon.astro'
 import Base from '../layouts/Base.astro'
@@ -22,7 +22,7 @@ const rating = ratingLine(reviews)
 const verified = reviews.filter((r) => r.verified)
 const stars = [5, 4, 3, 2, 1].map((n) => ({ n, count: verified.filter((r) => r.stars === n).length }))
 const top = Math.max(1, ...stars.map((s) => s.count))
-const occasions = REVIEW_OCCASIONS.filter((o) => reviews.some((r) => r.occasion === o))
+const occasions = REVIEW_OCCASIONS.filter((o) => isOpenOccasion(o) && reviews.some((r) => r.occasion === o))
 const [first, ...rest] = reviews
 const initials = (names: string) => {
   const w = names
@@ -50,7 +50,7 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
       <p class="label">Only couples who made a page can write one</p>
       <h1>What couples and families say</h1>
       <p class="lead">
-        Real words from people who made their page with us, for weddings, engagements, birthdays and more.
+        Real words from people who made their page with us, for weddings, engagements and anniversaries.
       </p>
     </div>
     {rating && (
@@ -590,8 +590,6 @@ if (preview) Astro.response.headers.set('Cache-Control', 'no-store')
   /* The occasion chips filter with CSS alone; the big review follows them too. */
   .filtered:has(#r-wedding:checked) .review:not([data-occasion='wedding']),
   .filtered:has(#r-engagement:checked) .review:not([data-occasion='engagement']),
-  .filtered:has(#r-birthday:checked) .review:not([data-occasion='birthday']),
-  .filtered:has(#r-baby_shower:checked) .review:not([data-occasion='baby_shower']),
   .filtered:has(#r-anniversary:checked) .review:not([data-occasion='anniversary']) {
     display: none;
   }

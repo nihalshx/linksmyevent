@@ -36,6 +36,12 @@ const EVENT_PAGE_PATHS = new Set([
 const SIGN_IN_PATHS = new Set(['signin', 'signup'])
 
 /**
+ * Website pages hidden for now (owner, 26 Dec 2026): birthdays and baby showers have no design yet, and Simple is
+ * gone. Their old links open the designs. Take a line out when its page comes back.
+ */
+const HIDDEN_PAGES = new Set(['/birthday-invitation-link', '/baby-shower-invitation', '/templates/simple'])
+
+/**
  * `pageHost` is the address couples' pages hang off in production (`linksmyevent.com`, so pages are
  * `name.linksmyevent.com`). When it is set, `linksmyevent.com/name` forwards to the page's own address
  * (build roadmap Part 8d). Without it (staging, local) pages stay on paths.
@@ -52,6 +58,8 @@ export function routeRequest(url: URL, pageHost?: string): Route {
   if (SIGN_IN_PATHS.has(first)) {
     return { kind: 'redirect', status: 302, to: `${url.origin}/account${url.pathname}${url.search}` }
   }
+  if (HIDDEN_PAGES.has(url.pathname.replace(/\/$/, '').toLowerCase()))
+    return { kind: 'redirect', status: 302, to: `${url.origin}/templates` }
   // An event page's own files and RSVP endpoint live on the same host as the page.
   if (EVENT_PAGE_PATHS.has(first)) return { kind: 'event' }
   if (first && checkSlug(first).ok) {

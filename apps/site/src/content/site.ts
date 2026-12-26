@@ -121,7 +121,7 @@ export const site = {
       },
       {
         title: 'Every celebration',
-        text: 'Weddings first, and engagements, birthdays, baby showers, anniversaries, housewarmings and naming ceremonies too. Write in English, Malayalam or Hindi.',
+        text: 'Weddings first, and engagements and anniversaries too. Write in English, Malayalam or Hindi.',
       },
     ],
   },
@@ -276,7 +276,7 @@ export const site = {
     seo: {
       title: 'Wedding and event website designs | Linksmyevent',
       description:
-        'Browse designs for weddings, engagements, birthdays, baby showers and anniversaries. Each one works with your own words and photos.',
+        'Browse designs for weddings, engagements and anniversaries. Each one works with your own words and photos.',
     },
     heading: 'Designs for every celebration',
     sub: 'Try any design with your own names, free. You only need a plan to make a premium design live.',
@@ -295,7 +295,7 @@ export const site = {
     /** Shown while there are no designs yet. */
     empty: {
       heading: 'New designs are on the way',
-      sub: 'Our design team is making a fresh set of designs. Start your page today with a simple design and switch when the new ones arrive. Your words and photos stay.',
+      sub: 'Our design team is making a fresh set of designs. Come back soon to see them. Your words and photos stay.',
       cta: 'Start your page, free',
     },
   },
@@ -399,8 +399,6 @@ export const site = {
         links: [
           { label: 'Wedding websites', href: '/wedding-website' },
           { label: 'Engagement invitations', href: '/engagement-invitation' },
-          { label: 'Birthday invitations', href: '/birthday-invitation-link' },
-          { label: 'Baby showers', href: '/baby-shower-invitation' },
           { label: 'Anniversaries', href: '/anniversary-invitation' },
           { label: 'Website or printed cards?', href: '/vs/printed-cards' },
         ],

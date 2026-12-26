@@ -3,7 +3,8 @@ import {
   FUNCTION_SUGGESTIONS,
   MAKE_FUNCTION_LIMIT,
   OCCASION_LABELS,
-  OCCASIONS,
+  isOpenOccasion,
+  type OpenOccasion,
   MARRIED_AFTER_MESSAGE,
   MARRIED_YEAR_MESSAGE,
   MarriedYearSchema,
@@ -59,7 +60,7 @@ export const KIND: Record<Occasion, string> = {
 }
 
 export interface DraftInProgress {
-  occasion: Occasion
+  occasion: OpenOccasion
   primary: string
   secondary: string
   /** Anniversaries: the year they married as typed ('' when not given); the page counts the years. */
@@ -80,7 +81,7 @@ export function mainFunction(occasion: Occasion): string {
   return ideas.find((f) => f === OCCASION_LABELS[occasion]) ?? ideas[0] ?? OCCASION_LABELS[occasion]
 }
 
-export function newDraft(occasion: Occasion = 'wedding'): DraftInProgress {
+export function newDraft(occasion: OpenOccasion = 'wedding'): DraftInProgress {
   return {
     occasion,
     primary: '',
@@ -120,8 +121,9 @@ export function loadDraft(): DraftInProgress | null {
   }
   if (!raw || typeof raw !== 'object') return null
   const d = raw as Record<string, unknown>
-  if (!OCCASIONS.includes(d.occasion as Occasion)) return null
-  const occasion = d.occasion as Occasion
+  // Also a draft for a celebration that is hidden for now.
+  if (!isOpenOccasion(d.occasion)) return null
+  const occasion = d.occasion
   const look = (d.look ?? {}) as Record<string, unknown>
   const templateId = str(look.templateId, 40)
   const palette = str(look.palette, 40)

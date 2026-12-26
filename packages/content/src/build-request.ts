@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { OCCASIONS } from './schema'
+import { OPEN_OCCASIONS } from './schema'
 
 /**
  * Built for you (spec 2026-12-03 section 8; boards BuiltForYou, AdminBuilds): a couple sends their details and
@@ -13,7 +13,7 @@ export type BuildStatus = (typeof BUILD_STATUSES)[number]
 export const BUILD_DAYS = 2
 
 export const BuildRequestSchema = z.object({
-  occasion: z.enum(OCCASIONS, { error: 'Please choose what you are celebrating.' }),
+  occasion: z.enum(OPEN_OCCASIONS, { error: 'Please choose what you are celebrating.' }),
   primary: z.string({ error: 'Please add a name.' }).trim().min(1, 'Please add a name.').max(80),
   secondary: z.string().trim().max(80).optional(),
   date: z.iso.date({ error: 'Please pick the date.' }),

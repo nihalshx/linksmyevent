@@ -140,9 +140,10 @@ with the home page under 512 KB.
 
 ### Event page templates (`templates/`)
 On 29 Nov 2026 the owner removed the eleven earlier designs to start fresh with their own (the old ones are
-in git history, before commit "chore(templates): remove the eleven designs"). New pages start on the built-in
-**Simple** design (`packages/template-kit/template`, id `starter`) until starting designs are picked from the
-new ones. New designs go in `templates/<id>/`; the shared sections in `packages/template-kit/family/` are
+in git history, before commit "chore(templates): remove the eleven designs"). New pages start on
+**Midnight Lace**, the one free design (owner, 26 Dec 2026, when Simple was removed; `FREE_DESIGN` in
+`packages/content`). The starter kit in `packages/template-kit/template` is only for the design team and tests:
+never publish it. New designs go in `templates/<id>/`; the shared sections in `packages/template-kit/family/` are
 there to reuse (`pnpm template:family`). Free or premium is chosen in admin (Designs), not in code, and
 any design can be either, whatever it weighs (owner, 5 Dec 2026: no size limit). Couples and visitors see premium designs as
 **Plus** (the website's word): on the Free plan the app shows a lock and "<Name> is a Plus design" with "See
@@ -151,7 +152,7 @@ changed to build it: `docs/design/templates/<id>.md`.
 
 | Template | Made for | Tier | Status |
 | --- | --- | --- | --- |
-| Simple (built in) | every occasion | free | Built |
+| Midnight Lace (`midnight-lace`): navy envelope, lace-framed cards; Midnight and silver | wedding, engagement, anniversary | free | Built (owner's kit, 26 Dec 2026) |
 | Céleste (`celeste`): envelope and silk curtains, lace frames, swans; Powder blue | wedding, engagement, anniversary | premium | Built (owner's design, 29 Nov 2026) |
 
 ### Studio (`apps/studio`)

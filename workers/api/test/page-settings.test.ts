@@ -177,7 +177,7 @@ describe('designs stored before font choices existed', () => {
   it('still list, with no font choices', async () => {
     const { kvKeys: keys } = await import('@linksmyevent/renderer')
     const starter = await api.kv.get<{ manifest: Record<string, unknown> }>(
-      keys.template('starter', '1.0.0'),
+      keys.template('midnight-lace', '1.0.0'),
       'json',
     )
     const { fontChoices: _gone, ...manifest } = starter!.manifest

@@ -12,12 +12,10 @@ const seoOk = (title: string, description: string) => {
 }
 
 describe('occasion pages', () => {
-  it('has the five pages at the addresses Google knows', () => {
+  it('has the three pages at the addresses Google knows', () => {
     expect(OCCASION_PAGES.map((p) => p.path)).toEqual([
       '/wedding-website',
       '/engagement-invitation',
-      '/birthday-invitation-link',
-      '/baby-shower-invitation',
       '/anniversary-invitation',
     ])
   })

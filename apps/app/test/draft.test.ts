@@ -93,9 +93,16 @@ describe('the year an anniversary couple married', () => {
   })
 })
 
+describe('a draft for a celebration that is hidden for now', () => {
+  it.each(['birthday', 'baby_shower', 'other'])('%s starts fresh', (occasion) => {
+    saved.set('lme.make', JSON.stringify({ ...newDraft(), occasion, primary: 'Aarav' }))
+    expect(loadDraft()).toBeNull()
+  })
+})
+
 describe('the design picked on the website ("Use it")', () => {
   it('comes from the address, or else from an older "Use it" link kept through sign-in', () => {
-    expect(arrivingDesign('celeste', 'starter')).toBe('celeste')
+    expect(arrivingDesign('celeste', 'midnight-lace')).toBe('celeste')
     expect(arrivingDesign(null, 'celeste')).toBe('celeste')
     expect(arrivingDesign(null, null)).toBeNull()
   })

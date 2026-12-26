@@ -13,7 +13,7 @@ export type Ornament =
 export type CoverId = string
 
 export interface TemplateCard {
-  /** The design's id in the app (/account/make?design=), e.g. "starter" for Simple. */
+  /** The design's id in the app (/account/make?design=), e.g. "midnight-lace". */
   id: CoverId
   /** Its page on the website: /templates/<slug>. */
   slug: string
@@ -24,7 +24,7 @@ export interface TemplateCard {
   features: readonly string[]
   /** Its colour choices, as couples see them in the app. */
   colours: readonly { name: string; bg: string; accent: string }[]
-  /** Short label under the name on cards, e.g. "Wedding", "Birthday". */
+  /** Short label under the name on cards, e.g. "Wedding". */
   tag: string
   blurb: string
   occasions: readonly Occasion[]
@@ -52,7 +52,7 @@ export interface TemplateCard {
 
 /**
  * In the order the website shows them: the home page's cards are the first nine (homeDesigns), its moving row
- * and the designs page show them all. The newest designs stand near the front (owner, 26 Dec 2026).
+ * and the designs page show them all. The newest designs stand near the front, and the free one among the cards (owner, 26 Dec 2026).
  */
 export const templates: readonly TemplateCard[] = [
   {
@@ -197,6 +197,36 @@ export const templates: readonly TemplateCard[] = [
     cover: 'kavad-nights',
     tint: '#F6DDC2',
     look: { bg: '#F4DEB3', ink: '#3B2116', accent: '#A92A22', soft: '#EBCB92', display: 'serif' },
+    sample: { names: 'Priya & Rahul', line: 'Sunday, 14 February 2027, Kochi' },
+  },
+  {
+    id: 'midnight-lace',
+    slug: 'midnight-lace',
+    name: 'Midnight Lace',
+    description:
+      'A midnight blue wedding invitation: a navy envelope parts along its flap over the words You are cordially Invited, then lace-framed cards.',
+    features: [
+      'A navy envelope with your initials on an ivory seal that parts with one tap',
+      'The words You are cordially Invited waiting underneath',
+      'Your photo and names on a lace-framed cover',
+      'A timeline, the details of each place and a dress code',
+      'Framed cards in silver on midnight blue',
+      'Guests reply on a sheet that slides up',
+    ],
+    colours: [{ name: 'Midnight and silver', bg: '#111A2C', accent: '#DCE0E8' }],
+    tag: 'Wedding',
+    blurb: 'A navy envelope parts over the words You are cordially Invited.',
+    occasions: ['wedding', 'engagement', 'anniversary'],
+    tier: 'free',
+    isNew: true,
+    opening: true,
+    shows: ['functions', 'replies', 'photos'],
+    photos: 2,
+    album: false,
+    ornament: 'none',
+    cover: 'midnight-lace',
+    tint: '#D9DEEA',
+    look: { bg: '#111A2C', ink: '#DCE0E8', accent: '#DCE0E8', soft: '#1C2740', display: 'serif' },
     sample: { names: 'Priya & Rahul', line: 'Sunday, 14 February 2027, Kochi' },
   },
   {
@@ -554,36 +584,6 @@ export const templates: readonly TemplateCard[] = [
     sample: { names: 'Priya & Rahul', line: 'Sunday, 14 February 2027, Kochi' },
   },
   {
-    id: 'midnight-lace',
-    slug: 'midnight-lace',
-    name: 'Midnight Lace',
-    description:
-      'A midnight blue wedding invitation: a navy envelope parts along its flap over the words You are cordially Invited, then lace-framed cards.',
-    features: [
-      'A navy envelope with your initials on an ivory seal that parts with one tap',
-      'The words You are cordially Invited waiting underneath',
-      'Your photo and names on a lace-framed cover',
-      'A timeline, the details of each place and a dress code',
-      'Framed cards in silver on midnight blue',
-      'Guests reply on a sheet that slides up',
-    ],
-    colours: [{ name: 'Midnight and silver', bg: '#111A2C', accent: '#DCE0E8' }],
-    tag: 'Wedding',
-    blurb: 'A navy envelope parts over the words You are cordially Invited.',
-    occasions: ['wedding', 'engagement', 'anniversary'],
-    tier: 'premium',
-    isNew: true,
-    opening: true,
-    shows: ['functions', 'replies', 'photos'],
-    photos: 2,
-    album: false,
-    ornament: 'none',
-    cover: 'midnight-lace',
-    tint: '#D9DEEA',
-    look: { bg: '#111A2C', ink: '#DCE0E8', accent: '#DCE0E8', soft: '#1C2740', display: 'serif' },
-    sample: { names: 'Priya & Rahul', line: 'Sunday, 14 February 2027, Kochi' },
-  },
-  {
     id: 'photo-booth',
     slug: 'photo-booth',
     name: 'Photo Booth',
@@ -611,38 +611,6 @@ export const templates: readonly TemplateCard[] = [
     cover: 'photo-booth',
     tint: '#F2D9D6',
     look: { bg: '#7E0C1A', ink: '#F6EBDD', accent: '#D7B98A', soft: '#9A1626', display: 'serif' },
-    sample: { names: 'Priya & Rahul', line: 'Sunday, 14 February 2027, Kochi' },
-  },
-  {
-    id: 'starter',
-    slug: 'simple',
-    name: 'Simple',
-    tag: 'Every occasion',
-    blurb: 'Big names, a live countdown and every function, quick to load on any phone.',
-    description:
-      'A clean page for any celebration: big names, a live countdown, every function with a map, replies and photos. Free on every plan.',
-    features: [
-      'Your names and the date, big and clear on the first screen',
-      'A live countdown to the day',
-      'Every function with its time, venue, map and Add to calendar',
-      'Replies for each function, with how many people are coming',
-      'An album for your photos',
-      'Loads quickly even on a slow phone connection',
-    ],
-    colours: [
-      { name: 'Light', bg: '#FFFFFF', accent: '#0E7A55' },
-      { name: 'Night', bg: '#111814', accent: '#7FD9B0' },
-    ],
-    occasions: ['wedding', 'engagement', 'birthday', 'baby_shower', 'anniversary', 'other'],
-    tier: 'free',
-    isNew: false,
-    opening: false,
-    shows: ['countdown', 'functions', 'map', 'replies', 'photos'],
-    photos: 6,
-    ornament: 'none',
-    cover: 'simple',
-    tint: '#E5F2EC',
-    look: { bg: '#FFFFFF', ink: '#111814', accent: '#0E7A55', soft: '#E5F2EC', display: 'sans' },
     sample: { names: 'Priya & Rahul', line: 'Sunday, 14 February 2027, Kochi' },
   },
 ]
@@ -680,7 +648,5 @@ export const occasionFilters: readonly { id: Occasion | 'all'; label: string }[]
   { id: 'all', label: 'All' },
   { id: 'wedding', label: 'Weddings' },
   { id: 'engagement', label: 'Engagement' },
-  { id: 'birthday', label: 'Birthdays' },
-  { id: 'baby_shower', label: 'Baby showers' },
   { id: 'anniversary', label: 'Anniversaries' },
 ]

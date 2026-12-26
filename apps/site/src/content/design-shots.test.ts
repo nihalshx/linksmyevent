@@ -7,8 +7,8 @@ import { templates } from './templates'
 const repo = new URL('../../../../', import.meta.url).pathname
 const pub = new URL('../../public/', import.meta.url).pathname
 const versionInRepo = (id: string) => {
-  const dir = id === 'starter' ? 'packages/template-kit/template' : `templates/${id}`
-  return (JSON.parse(readFileSync(join(repo, dir, 'template.json'), 'utf8')) as { version: string }).version
+  const file = join(repo, 'templates', id, 'template.json')
+  return (JSON.parse(readFileSync(file, 'utf8')) as { version: string }).version
 }
 
 // The phones on the website show pictures of each design's real sample page (scripts/design-shots.mjs), never
@@ -62,9 +62,6 @@ describe('the home page phone', () => {
     })
     expect(heroScreens(null).id).toBe(HOME_DESIGN)
     expect(heroScreens(null).parts[0]).toBe('opening')
-  })
-  it('a design with no opening starts on its cover', () => {
-    expect(heroScreens('starter').parts).toEqual(['cover', 'functions', 'reply', 'photos', 'cover'])
   })
   it('a design with no pictures on the website yet keeps the usual design', () => {
     expect(heroScreens('not-here-yet').id).toBe(HOME_DESIGN)

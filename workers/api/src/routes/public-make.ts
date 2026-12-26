@@ -1,4 +1,4 @@
-import { MakeDraftSchema, draftToContent, friendlyIssues } from '@linksmyevent/content'
+import { FREE_DESIGN, MakeDraftSchema, draftToContent, friendlyIssues } from '@linksmyevent/content'
 import { createDb, getPublishedTemplate, listPublishedTemplates } from '@linksmyevent/db'
 import { renderEventPage } from '@linksmyevent/renderer'
 import type { Context, Hono } from 'hono'
@@ -121,7 +121,8 @@ export function registerPublicMake(app: Hono<AppEnv>, verify: VerifyTurnstile) {
     const db = createDb(c.env.DB)
     // Any published design may be tried, Plus ones too; the plan lock applies when the page goes live.
     const template =
-      (await getPublishedTemplate(db, content.look.templateId)) ?? (await getPublishedTemplate(db, 'starter'))
+      (await getPublishedTemplate(db, content.look.templateId)) ??
+      (await getPublishedTemplate(db, FREE_DESIGN))
     const bundle = template?.version ? await loadBundle(c.env, template.id, template.version) : null
     if (!template || !bundle)
       return apiError(c, 409, 'design_unavailable', 'That design is not available right now.')

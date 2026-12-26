@@ -7,7 +7,7 @@
  *   pnpm e2e:stack node e2e/admin-flow.mjs
  */
 import { spawn, spawnSync } from 'node:child_process'
-import { mkdirSync, openSync } from 'node:fs'
+import { mkdirSync, openSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const root = new URL('..', import.meta.url).pathname
@@ -29,6 +29,21 @@ const env = { ...process.env, NO_PROXY: local, no_proxy: local }
 const data = spawnSync('pnpm', ['dev:data'], { cwd: root, env, stdio: ['ignore', 'ignore', 'inherit'] })
 if (data.status !== 0) {
   console.error('pnpm dev:data failed')
+  process.exit(1)
+}
+// The starter kit is not published (Simple is gone, owner 26 Dec 2026); here it is the tests' plain design.
+const kit = JSON.parse(readFileSync(join(root, 'packages/template-kit/template/template.json'), 'utf8'))
+const offered = spawnSync(
+  'pnpm',
+  [
+    ...['exec', 'wrangler', 'd1', 'execute', 'DB', '--local', '--persist-to', join(root, '.wrangler/state')],
+    '--command',
+    `INSERT INTO templates (id, slug, name, occasions, tags, tier, status, current_version, created_at) VALUES ('tpl_starter', 'starter', 'Starter kit', '["wedding","engagement","anniversary"]', '[]', 'free', 'published', '${kit.version}', '${new Date().toISOString()}') ON CONFLICT(slug) DO UPDATE SET name = excluded.name, status = 'published', current_version = excluded.current_version`,
+  ],
+  { cwd: join(root, 'workers/api'), env, stdio: ['ignore', 'ignore', 'inherit'] },
+)
+if (offered.status !== 0) {
+  console.error('the starter kit could not be offered')
   process.exit(1)
 }
 

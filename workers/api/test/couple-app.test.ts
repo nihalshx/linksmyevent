@@ -48,7 +48,7 @@ describe('creating a page from who and when', () => {
       status: 'draft',
       url: 'http://priya-rahul.localhost:8788/',
     })
-    expect(event.content.look.templateId).toBe('starter')
+    expect(event.content.look.templateId).toBe('midnight-lace')
     expect(event.content.title).toBe('Priya & Rahul’s wedding')
   })
 
@@ -88,13 +88,25 @@ describe('creating a page from who and when', () => {
     expect((await json(res)).event.slug).toBe('priya-weds-rahul')
   })
 
-  it('falls back to a design that exists when the occasion’s default is not built yet', async () => {
+  it('falls back to a design that exists when the occasion’s default is not published', async () => {
+    const status = (s: string) =>
+      api.d1.prepare(`UPDATE templates SET status = '${s}' WHERE slug = 'midnight-lace'`).run()
+    await status('draft')
     const res = await priya.post('/v1/events', {
-      occasion: 'birthday',
+      occasion: 'engagement',
       primary: 'Aarav',
+      secondary: 'Diya',
       mainDate: '2027-03-20',
     })
-    expect((await json(res)).event.content.look.templateId).toBe('starter')
+    await status('published')
+    expect((await json(res)).event.content.look.templateId).toBe('deluxe')
+  })
+
+  // Owner, 26 Dec 2026: hidden until they have designs of their own.
+  it.each(['birthday', 'baby_shower', 'other'])('does not start a new %s page', async (occasion) => {
+    const res = await priya.post('/v1/events', { occasion, primary: 'Aarav', mainDate: '2027-03-20' })
+    expect(res.status).toBe(400)
+    expect((await json(res)).error.message).toBe('Please choose what you are celebrating.')
   })
 
   it('explains missing answers in plain words', async () => {
@@ -161,8 +173,10 @@ describe('editing and link names', () => {
 describe('publishing', () => {
   it('refuses a page that is not ready, with the reason', async () => {
     const { event: empty } = await json(
-      await priya.post('/v1/events', { occasion: 'other', primary: 'Nisha', mainDate: '2027-01-01' }),
+      await priya.post('/v1/events', { occasion: 'wedding', primary: 'Nisha', mainDate: '2027-01-01' }),
     )
+    const content = { ...empty.content, functions: [] }
+    expect((await priya.put(`/v1/events/${empty.id}/content`, { content })).status).toBe(200)
     const res = await priya.post(`/v1/events/${empty.id}/publish`)
     expect(res.status).toBe(400)
     expect(await json(res)).toMatchObject({
@@ -179,7 +193,7 @@ describe('publishing', () => {
     const snap = await api.kv.get<PublishedSnapshot>(kvKeys.published(event.id), 'json')
     expect(snap).toMatchObject({
       slug: 'priya-rahul',
-      templateId: 'starter',
+      templateId: 'midnight-lace',
       templateVersion: '1.0.0',
       plan: 'free',
       status: 'live',
@@ -224,7 +238,7 @@ describe('publishing', () => {
 
   it('lists the designs couples can pick, with their colours', async () => {
     const { templates } = await json(await priya.get('/v1/templates'))
-    expect(templates.map((t: { id: string }) => t.id)).toEqual(['deluxe', 'starter'])
+    expect(templates.map((t: { id: string }) => t.id)).toEqual(['deluxe', 'midnight-lace'])
     expect(templates[0].palettes[0]).toMatchObject({ id: 'light', vars: { '--bg': '#FFFFFF' } })
   })
 })
@@ -477,11 +491,11 @@ describe('Premium designs (premium lock)', () => {
     meera = await plus.signIn('meera@example.com')
   })
   afterAll(() => plus.dispose())
-  // Each test starts as the seed leaves things: beta switch on, Free plan, Simple published.
+  // Each test starts as the seed leaves things: beta switch on, Free plan, Midnight Lace published.
   afterEach(async () => {
     await betaSwitch(true)
     await plus.d1.prepare("UPDATE workspaces SET plan_id = 'free'").run()
-    await plus.d1.prepare("UPDATE templates SET status = 'published' WHERE slug = 'starter'").run()
+    await plus.d1.prepare("UPDATE templates SET status = 'published' WHERE slug = 'midnight-lace'").run()
   })
 
   it('refuses a premium design on Free while the beta switch is off', async () => {
@@ -515,7 +529,7 @@ describe('Premium designs (premium lock)', () => {
     await betaSwitch(false)
     page = await design(page, 'deluxe', { title: 'Diya & Arjun, at last' })
     expect((await meera.post(`/v1/events/${page.id}/publish`)).status).toBe(200)
-    page = await design(page, 'starter')
+    page = await design(page, 'midnight-lace')
     expect((await meera.post(`/v1/events/${page.id}/publish`)).status).toBe(200)
     page = await design(page, 'deluxe')
     const res = await meera.post(`/v1/events/${page.id}/publish`)
@@ -538,12 +552,12 @@ describe('Premium designs (premium lock)', () => {
 
   it('starts new pages on a free design while Plus is locked', async () => {
     await betaSwitch(false)
-    await plus.d1.prepare("UPDATE templates SET status = 'draft' WHERE slug = 'starter'").run()
+    await plus.d1.prepare("UPDATE templates SET status = 'draft' WHERE slug = 'midnight-lace'").run()
     const { event } = await json(
       await meera.post('/v1/events', { occasion: 'engagement', primary: 'Riya', mainDate: '2027-04-01' }),
     )
     expect(event.content.look.templateId).not.toBe('deluxe')
-    await plus.d1.prepare("UPDATE templates SET status = 'published' WHERE slug = 'starter'").run()
+    await plus.d1.prepare("UPDATE templates SET status = 'published' WHERE slug = 'midnight-lace'").run()
     await betaSwitch(true)
   })
 })

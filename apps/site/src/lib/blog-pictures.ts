@@ -10,7 +10,7 @@ type Picture = readonly [cover: string, part: ShotPart]
 
 const PICTURES: Record<Topic, readonly Picture[]> = {
   planning: [
-    ['simple', 'cover'],
+    ['jacaranda-house', 'cover'],
     ['celeste', 'countdown'],
     ['rose-swan', 'countdown'],
   ],
@@ -22,17 +22,17 @@ const PICTURES: Record<Topic, readonly Picture[]> = {
   guests: [
     ['celeste', 'reply'],
     ['rose-swan', 'reply'],
-    ['simple', 'reply'],
+    ['midnight-lace', 'reply'],
   ],
   functions: [
     ['rose-swan', 'functions'],
     ['celeste', 'functions'],
-    ['simple', 'functions'],
+    ['raj-bagh', 'functions'],
   ],
   photos: [
     ['celeste', 'photos'],
     ['rose-swan', 'photos'],
-    ['simple', 'photos'],
+    ['raj-bagh', 'photos'],
   ],
 }
 

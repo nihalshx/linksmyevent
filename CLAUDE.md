@@ -4,7 +4,7 @@ Read this file first in every session. Then read `docs/status.md` (what we are d
 
 ## What we are building
 
-Linksmyevent (linksmyevent.com) is a SaaS that gives every celebration one beautiful link: a mobile-first event website with the invitation, functions (haldi, mehendi, sangeet, wedding, reception…), venue maps, countdowns, RSVP and a photo album. Weddings are the main focus; engagements, birthdays, baby showers, anniversaries and other family functions (housewarming, naming ceremony) are also supported. Couples (and families) build their page in a very simple phone-first app. An internal design team creates the templates.
+Linksmyevent (linksmyevent.com) is a SaaS that gives every celebration one beautiful link: a mobile-first event website with the invitation, functions (haldi, mehendi, sangeet, wedding, reception…), venue maps, countdowns, RSVP and a photo album. Weddings are the main focus; engagements and anniversaries are also offered. Birthdays, baby showers and other family functions are hidden until they have designs (owner, 26 Dec 2026). Couples (and families) build their page in a very simple phone-first app. An internal design team creates the templates.
 
 Users are often not technical (parents, first-time users). **Simple beats clever.** One question per screen, big buttons, plain words.
 

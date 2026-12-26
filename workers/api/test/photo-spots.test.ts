@@ -53,7 +53,7 @@ async function fill(event: { id: string; content: EventContent }, n: number) {
 beforeAll(async () => {
   api = await testApi()
   // A design with little room: a cover and one gallery photo.
-  const starter = (await api.kv.get<TemplateBundle>(kvKeys.template('starter', '1.0.0'), 'json'))!
+  const starter = (await api.kv.get<TemplateBundle>(kvKeys.template('midnight-lace', '1.0.0'), 'json'))!
   await api.kv.put(
     kvKeys.template('tiny', '1.0.0'),
     JSON.stringify({
@@ -85,8 +85,8 @@ describe('photos follow the design', () => {
     const event = await page('Anu')
     const view = (await json(await anu.get(`/v1/events/${event.id}`))).event
     expect(view.photoSpots).toEqual({ cover: true, story: true, gallery: 4 })
-    expect(view.designName).toBe('Simple')
-    // The switches the design offers the couple (owner, 26 Dec 2026): none on Simple.
+    expect(view.designName).toBe('Midnight Lace')
+    // The switches the design offers the couple (owner, 26 Dec 2026): none on Midnight Lace.
     expect(view.designOptions).toEqual([])
     const list = (await json(await anu.get('/v1/templates'))).templates as any[]
     expect(list.find((t) => t.id === 'tiny').photoSpots).toEqual({ cover: true, story: false, gallery: 1 })
@@ -99,7 +99,7 @@ describe('photos follow the design', () => {
     expect(seventh.status).toBe(403)
     expect((await json(seventh)).error).toEqual({
       code: 'limit_reached',
-      message: 'Your design, Simple, has room for 6 photos. Remove one to add another.',
+      message: 'Your design, Midnight Lace, has room for 6 photos. Remove one to add another.',
     })
     const last = refs.at(-1)!
     content.album.photos = content.album.photos.filter((p) => p.id !== last.id)
@@ -188,7 +188,7 @@ describe('photos follow the design', () => {
       'Your design, Tiny, has room for 2 photos. Remove one to add another.',
     )
     // Back to the first design: all four gallery photos and the cover are still there.
-    content.look.templateId = 'starter'
+    content.look.templateId = 'midnight-lace'
     const back = await save(event.id, content)
     expect(back.content.album.photos.map((p: MediaRef) => p.id)).toEqual(refs.map((r) => r.id))
     expect(back.content.cover.photo.id).toBe(content.cover.photo!.id)

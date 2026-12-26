@@ -1,4 +1,4 @@
-import { OCCASION_LABELS, OCCASIONS, type Occasion } from '@linksmyevent/content'
+import { OCCASION_LABELS, OPEN_OCCASIONS, type Occasion } from '@linksmyevent/content'
 import { errorMessage, ErrorState, Loading, Sheet, Toggle, useToast } from '@linksmyevent/ui'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -113,7 +113,7 @@ function CopySheet({ from, onClose }: { from: EventSummaryRow; onClose: () => vo
             The new page is for
           </p>
           <div className="chips" role="group" aria-label="The new page is for">
-            {OCCASIONS.map((o) => (
+            {OPEN_OCCASIONS.map((o) => (
               <button
                 key={o}
                 type="button"

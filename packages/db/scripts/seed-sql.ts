@@ -37,6 +37,7 @@ type Manifest = {
   occasions: string[]
   tier: 'free' | 'premium'
   tags: string[]
+  palettes: { id: string }[]
 }
 const repo = join(import.meta.dirname, '..', '..', '..')
 const templatesDir = join(repo, 'templates')
@@ -51,13 +52,12 @@ const manifest = (dir: string) => {
   }
 }
 type CheckReport = { template?: { id?: string; version?: string }; passed?: boolean }
-/** The launch set: the built-in Simple design and every design in templates/ (each passes the checker). */
+/** The launch set: every design in templates/ (each passes the checker). */
 /** One id for each design version, so a new version's report sits beside the older one's (never over it). */
 const seedVersionId = (id: string, version: string) =>
   `tpv_seed${id.replace(/-/g, '')}`.slice(0, 18) + version.replace(/\D/g, '').slice(0, 6)
 
 const launchSet: (Manifest & { report: CheckReport | null })[] = [
-  manifest(join(repo, 'packages/template-kit/template')),
   ...(existsSync(templatesDir)
     ? readdirSync(templatesDir)
         .filter((d) => existsSync(join(templatesDir, d, 'template.json')))
@@ -67,11 +67,12 @@ const launchSet: (Manifest & { report: CheckReport | null })[] = [
 ]
 const templateId = (slug: string) => `tpl_${slug.replace(/-/g, '')}`.slice(0, 20)
 
-/** The sample wedding, in its own design if that is in the launch set, else in Simple. */
+/** The sample wedding, in its own design if that is in the launch set, else in the free one. */
 function sampleCouplePage() {
   const content = JSON.parse(wedding)
-  if (!launchSet.some((d) => d.id === content.look.templateId))
-    content.look = { ...content.look, templateId: 'starter', palette: 'light' }
+  const free = launchSet.find((d) => d.tier === 'free')
+  if (free && !launchSet.some((d) => d.id === content.look.templateId))
+    content.look = { ...content.look, templateId: free.id, palette: free.palettes[0]!.id }
   return content
 }
 

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { assertPricesFinal, formatPrice } from '../lib/prices'
@@ -37,6 +37,7 @@ describe('designs (fresh start: the new designs are added as they are built)', (
       'jacaranda-house',
       'shikara-lake',
       'kavad-nights',
+      'midnight-lace',
       'raj-bagh',
       'kesar-mahal',
       'thirumanam',
@@ -49,15 +50,14 @@ describe('designs (fresh start: the new designs are added as they are built)', (
       'peony',
       'bordeaux',
       'calla',
-      'midnight-lace',
       'photo-booth',
-      'starter',
     ])
     expect(templateById('rose-swan')).toMatchObject({ name: 'Rosé Swan', tier: 'premium', photos: 4 })
     const celeste = templateById('celeste')
     expect(celeste.tier).toBe('premium')
     expect(celeste.occasions).toEqual(['wedding', 'engagement', 'anniversary'])
-    expect(templateById('starter')).toMatchObject({ name: 'Simple', tier: 'free' })
+    // Owner, 26 Dec 2026: Simple is gone, and Midnight Lace is the one free design.
+    expect(templates.filter((t) => t.tier === 'free').map((t) => t.name)).toEqual(['Midnight Lace'])
   })
 
   it('gives every design a page: unique link, words for Google, what is inside, its colours', () => {
@@ -69,11 +69,18 @@ describe('designs (fresh start: the new designs are added as they are built)', (
       expect(t.features.length).toBeGreaterThanOrEqual(4)
       expect(t.colours.length).toBeGreaterThanOrEqual(1)
     }
-    expect(designPath(templateById('starter'))).toBe('/templates/simple')
+    expect(designPath(templateById('midnight-lace'))).toBe('/templates/midnight-lace')
   })
 
-  it('starts a page on a design’s real id (Simple is starter)', () => {
-    expect(useItUrl(templateById('starter'))).toBe('/account/make?design=starter')
+  it('gives every design a picture for when its link is shared (scripts/make-images.cjs)', () => {
+    for (const t of templates)
+      expect(existsSync(join(import.meta.dirname, `../../public/og/designs/${t.slug}.png`)), t.slug).toBe(
+        true,
+      )
+  })
+
+  it('starts a page on a design’s real id', () => {
+    expect(useItUrl(templateById('midnight-lace'))).toBe('/account/make?design=midnight-lace')
     expect(useItUrl(templateById('celeste'))).toBe('/account/make?design=celeste')
     expect(useItUrl(templateById('rose-swan'))).toBe('/account/make?design=rose-swan')
   })
@@ -81,7 +88,7 @@ describe('designs (fresh start: the new designs are added as they are built)', (
   it('suggests other designs, never the same one', () => {
     const related = relatedDesigns(templateById('celeste'))
     expect(related.map((t) => t.id)).toEqual(['rose-swan', 'jacaranda-house', 'shikara-lake'])
-    expect(relatedDesigns(templateById('starter')).map((t) => t.id)).not.toContain('starter')
+    expect(relatedDesigns(templateById('midnight-lace')).map((t) => t.id)).not.toContain('midnight-lace')
   })
 
   it('has the words for a design page', () => {
@@ -93,30 +100,8 @@ describe('designs (fresh start: the new designs are added as they are built)', (
   })
 
   it('marks the newest designs new and says what each design shows', () => {
-    expect(templates.filter((t) => t.isNew).map((t) => t.id)).toEqual(
-      [
-        'rose-swan',
-        'celeste',
-        'jacaranda-house',
-        'shikara-lake',
-        'kavad-nights',
-        'raj-bagh',
-        'kesar-mahal',
-        'thirumanam',
-        'riviera-garden',
-        'candlelit-garden',
-        'nacre',
-        'ruby',
-        'blue-florence',
-        'pearl',
-        'peony',
-        'bordeaux',
-        'calla',
-        'midnight-lace',
-        'photo-booth',
-        'starter',
-      ].filter((id) => id !== 'starter'),
-    )
+    // Every design is from the owner's kits of December 2026.
+    for (const t of templates) expect(t.isNew, t.id).toBe(true)
     expect(showsLine(templateById('rose-swan'))).toBe('Shows Countdown, functions, map, replies, 4 photos')
     expect(showsLine(templateById('celeste'))).toBe('Shows Countdown, functions, map, replies, 6 photos')
     for (const t of templates) expect(t.shows.length).toBeGreaterThan(0)
@@ -127,7 +112,6 @@ describe('designs (fresh start: the new designs are added as they are built)', (
     const dirs: Record<string, string> = {
       'rose-swan': 'templates/rose-swan',
       celeste: 'templates/celeste',
-      starter: 'packages/template-kit/template',
     }
     for (const t of templates) {
       const manifest = JSON.parse(
@@ -136,8 +120,8 @@ describe('designs (fresh start: the new designs are added as they are built)', (
       const { cover, story, gallery } = manifest.photoSpots
       expect(t.photos, t.id).toBe((cover ? 1 : 0) + (story ? 1 : 0) + gallery)
     }
-    expect(showsLine({ ...templateById('starter'), photos: 1 })).toMatch(/, 1 photo$/)
-    expect(showsLine({ ...templateById('starter'), photos: 0 })).toBe(
+    expect(showsLine({ ...templateById('celeste'), photos: 1 })).toMatch(/, 1 photo$/)
+    expect(showsLine({ ...templateById('celeste'), photos: 0 })).toBe(
       'Shows Countdown, functions, map, replies',
     )
   })

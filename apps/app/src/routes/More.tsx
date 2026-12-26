@@ -196,7 +196,7 @@ export default function More() {
               icon="plus"
               tint="#FFF0D1"
               label="Make another page"
-              hint="Engagement, reception, a birthday"
+              hint="Engagement, wedding or anniversary"
               to="/make"
             />
           </li>

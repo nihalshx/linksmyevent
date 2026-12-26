@@ -1,4 +1,4 @@
-import { DEFAULT_PHOTO_SPOTS, type PhotoSpots } from '@linksmyevent/content'
+import { DEFAULT_PHOTO_SPOTS, FREE_DESIGN, type PhotoSpots } from '@linksmyevent/content'
 import { createDb, getPublishedTemplate, listAllTemplates, setTemplateShows, type DB } from '@linksmyevent/db'
 import { designShows, sectionsShown, type DesignOption } from '@linksmyevent/renderer'
 import type { Env } from './env'
@@ -24,17 +24,18 @@ export async function showsFor(
 
 /**
  * The design a page wears, by name, and how many photos it shows (build roadmap Part 8d). A design that is no
- * longer published reads as Simple, the same fallback the preview uses.
+ * longer published reads as the free one (FREE_DESIGN), the same fallback the preview uses.
  */
 export async function designOf(
   env: Env,
   db: DB,
   templateId: string,
 ): Promise<{ name: string; photoSpots: PhotoSpots; options: DesignOption[] }> {
-  const template = (await getPublishedTemplate(db, templateId)) ?? (await getPublishedTemplate(db, 'starter'))
+  const template =
+    (await getPublishedTemplate(db, templateId)) ?? (await getPublishedTemplate(db, FREE_DESIGN))
   const bundle = template?.version ? await loadBundle(env, template.id, template.version) : null
   return {
-    name: template?.name ?? 'Simple',
+    name: template?.name ?? 'Midnight Lace',
     photoSpots: bundle?.manifest.photoSpots ?? DEFAULT_PHOTO_SPOTS,
     // Bundles stored before 26 Dec 2026 have no list: they offer no switches.
     options: bundle?.manifest.options ?? [],

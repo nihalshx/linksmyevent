@@ -33,7 +33,7 @@ const snapshotFor = (id: string, slug: string, over: Partial<PublishedSnapshot> 
   slug,
   status: 'live',
   content: wedding,
-  templateId: 'starter',
+  templateId: 'midnight-lace',
   templateVersion: '1.0.0',
   plan: 'free',
   publishedAt: new Date().toISOString(),

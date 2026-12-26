@@ -79,9 +79,12 @@ step points to the details. Nothing here starts until the owner says **"go live"
     The coming-soon page stays in front of the website while this runs, so nobody sees a half-done site.
     If the deploy stops at the queue step, the `github-deploy` token needs Queues → Edit (J1).
 12. **Claude:**
-    - Upload Simple (id `starter`, 1.2.0), Céleste (1.2.0) and Rosé Swan (`rose-swan`, 1.0.0, premium) to
-      production (`pnpm template:upload … --env production`) and publish them in admin → Designs, as on staging.
-    - Retire Royal (admin → Designs) if step 9 found no page using it. If one does, ask the owner first.
+    - Upload every design in `templates/` to production (`pnpm template:upload … --env production`) and publish
+      them in admin → Designs, as on staging. All are premium but one: **Midnight Lace is Free** (owner, 26 Dec 2026).
+      Set that before the website opens: a new page starts on it, and the Free plan has no other design.
+    - Never upload the starter kit (`packages/template-kit/template`): the Simple design is gone.
+    - Retire Royal, and Simple (`starter`) if it is there (admin → Designs), when step 9 found no page using them.
+      If one does, ask the owner first.
     - Check api., admin. and an event page answer (K2).
 13. **Owner:** take the coming-soon page down.
     - Cloudflare → linksmyevent.com → Workers Routes.
@@ -247,7 +250,7 @@ linksmyevent.com. If any of these were already made by hand, they can be deleted
 ## K. The first deploy with the studio and the design team (build roadmap Part 8a)
 
 1. The Deploy workflow applies migrations `0012_design_looks` and `0013_design_team`.
-2. Simple and Céleste are now 1.2.0 (parts for the studio): upload both (`pnpm template:upload
+2. (Old; step 12 of the go-live list replaces this.) Simple and Céleste were 1.2.0 (parts for the studio): upload both (`pnpm template:upload
    packages/template-kit/template --env …` and `templates/celeste`), then publish them in admin → Designs.
 3. **Roles changed:** designers upload and edit looks but no longer publish; lead reviewers (and super admins)
    publish, set the New badge and Free or Premium. Change existing designers who should publish to Lead reviewer

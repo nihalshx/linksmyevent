@@ -16,9 +16,8 @@ function manifest(dir: string) {
   const report = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
   return { ...m, checked: report?.template?.id === m.id && report?.template?.version === m.version }
 }
-/** The built-in Simple design (the starter kit) and every design in templates/. */
+/** Every design in templates/. The starter kit is for the design team only, never published (26 Dec 2026). */
 const designs = [
-  manifest(join(repo, 'packages/template-kit/template')),
   ...(existsSync(templatesDir)
     ? readdirSync(templatesDir)
         .filter((d) => existsSync(join(templatesDir, d, 'template.json')))
@@ -28,7 +27,7 @@ const designs = [
 ]
 
 describe('seed', () => {
-  it('publishes Simple and every design in templates/, also over an older draft row with the same name', async () => {
+  it('publishes every design in templates/, not the starter kit, also over an older draft row with the same name', async () => {
     const t = await createTestD1()
     try {
       // A database seeded before the design was built: Chapel was listed as a draft with no version.
@@ -47,6 +46,7 @@ describe('seed', () => {
           current_version: string | null
         }>()
       ).results
+      expect(rows.some((r) => r.slug === 'starter')).toBe(false)
       for (const d of designs)
         expect(rows.find((r) => r.slug === d.id)).toEqual({
           slug: d.id,

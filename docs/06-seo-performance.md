@@ -48,6 +48,10 @@ Core Web Vitals (75th percentile of real users): **LCP < 2.5 s, CLS < 0.1, INP <
 | Comparison pages | `/vs/printed-cards`, `/vs/google-forms-rsvp` | 3 |
 | Blog / guides | "How to collect RSVPs on WhatsApp", "Wedding website checklist" | 3 |
 
+**Hidden for now (owner, 26 Dec 2026):** `/birthday-invitation-link` and `/baby-shower-invitation` forward to
+`/templates` until those celebrations have designs (`HIDDEN_PAGES` in `apps/site/worker/route.ts`; the words are in
+git history).
+
 **Built (build roadmap Part 7, 2 Dec 2026):** the five occasion pages (`/wedding-website`, `/engagement-invitation`,
 `/birthday-invitation-link`, `/baby-shower-invitation`, `/anniversary-invitation`), ten city pages under
 `/wedding-website/` (kochi, thiruvananthapuram, kozhikode, thrissur, chennai, bangalore, hyderabad, mumbai, delhi,

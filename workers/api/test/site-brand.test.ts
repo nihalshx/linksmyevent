@@ -189,7 +189,7 @@ describe('designs on the home page and the line at the top, saved by admin', () 
 
   it('saves and publishes the designs in order and the line with its dates', async () => {
     const over = {
-      featuredDesigns: ['starter', 'celeste'],
+      featuredDesigns: ['midnight-lace', 'celeste'],
       ...line({
         link: '/templates',
         startsAt: '2026-12-10T00:00:00.000Z',
@@ -199,7 +199,7 @@ describe('designs on the home page and the line at the top, saved by admin', () 
     expect((await save(over)).status).toBe(200)
     expect((await admin.post('/v1/admin/site/publish', {})).status).toBe(200)
     const kv = await api.kv.get<{ settings: SiteSettings }>('site:published', 'json')
-    expect(kv!.settings.featuredDesigns).toEqual(['starter', 'celeste'])
+    expect(kv!.settings.featuredDesigns).toEqual(['midnight-lace', 'celeste'])
     expect(kv!.settings.announcement).toEqual(over.announcement)
     const pub = await json(await api.app.request('/v1/public/site', {}, api.env))
     expect(pub.settings.announcement.link).toBe('/templates')

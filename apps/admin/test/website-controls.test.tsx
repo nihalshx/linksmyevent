@@ -22,7 +22,7 @@ function draw(node: ReactNode, data: { templates?: unknown[]; offers?: Offer[] }
     </QueryClientProvider>,
   )
 }
-// As the API sends them: the website knows a design by its slug (`starter`), not by the row's id (`tpl_starter`).
+// As the API sends them: the website knows a design by its slug (`pearl`), not by the row's id (`tpl_pearl`).
 const design = (slug: string, name: string, status = 'published', tier = 'free') => ({
   id: `tpl_${slug}`,
   slug,
@@ -36,32 +36,32 @@ const noop = () => {}
 describe('Website → Designs on the home page', () => {
   const templates = [
     design('celeste', 'Céleste', 'published', 'premium'),
-    design('starter', 'Simple'),
+    design('pearl', 'Pearl'),
     design('old-one', 'Old one', 'retired'),
     design('wip', 'Not ready', 'draft'),
   ]
 
   it('lists the published designs, unticked, when none is chosen', () => {
     const html = draw(<FeaturedDesigns value={[]} onChange={noop} />, { templates })
-    expect(rows(html)).toEqual(['celeste', 'starter'])
+    expect(rows(html)).toEqual(['celeste', 'pearl'])
     expect(html).not.toContain('checked=""')
     expect(html).toContain('Tick none and the home page shows the first 9 designs')
     expect(html).not.toContain('Move ')
   })
 
   it('puts the chosen designs first, in their order, each with real up and down buttons', () => {
-    const html = draw(<FeaturedDesigns value={['starter', 'celeste']} onChange={noop} />, { templates })
-    expect(rows(html)).toEqual(['starter', 'celeste'])
-    expect(html).toContain('1. Simple')
+    const html = draw(<FeaturedDesigns value={['pearl', 'celeste']} onChange={noop} />, { templates })
+    expect(rows(html)).toEqual(['pearl', 'celeste'])
+    expect(html).toContain('1. Pearl')
     expect(html).toContain('2. Céleste')
-    expect(html).toMatch(/<button[^>]*aria-label="Move Simple up"[^>]*disabled=""/)
-    expect(html).toMatch(/<button[^>]*aria-label="Move Simple down"/)
+    expect(html).toMatch(/<button[^>]*aria-label="Move Pearl up"[^>]*disabled=""/)
+    expect(html).toMatch(/<button[^>]*aria-label="Move Pearl down"/)
     expect(html).toMatch(/<button[^>]*aria-label="Move Céleste down"[^>]*disabled=""/)
   })
 
   it('says so when a chosen design is no longer published', () => {
-    const html = draw(<FeaturedDesigns value={['old-one', 'starter']} onChange={noop} />, { templates })
-    expect(rows(html)).toEqual(['old-one', 'starter', 'celeste'])
+    const html = draw(<FeaturedDesigns value={['old-one', 'pearl']} onChange={noop} />, { templates })
+    expect(rows(html)).toEqual(['old-one', 'pearl', 'celeste'])
     expect(html).toContain('Not published any more: the website skips it')
   })
 })

@@ -7,7 +7,7 @@
  * Each picture is 600 px wide with 450 and 300 px copies beside it (-450, -300; the page: 300 px and -200). The
  * list of what was taken, and from which published version, goes to src/content/design-shots.json; a test fails
  * when a design changes and its pictures do not. Run after a design is published or changed, against a site that serves /_demo/<id>:
- *   node scripts/design-shots.mjs https://linksmyevent.com celeste:celeste rose-swan:rose-swan starter:simple
+ *   node scripts/design-shots.mjs https://linksmyevent.com celeste:celeste rose-swan:rose-swan
  * (each pair is <design id>:<cover name>). DEMO_HEADER="Name: value" sends extra headers to the site (one per line).
  */
 import { execFileSync } from 'node:child_process'

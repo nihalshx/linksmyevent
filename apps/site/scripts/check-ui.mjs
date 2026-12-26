@@ -159,7 +159,7 @@ check('gallery', async () => {
       els.filter((e) => !e.closest('[hidden]') && e.offsetParent).map((e) => e.dataset.designCard),
     )
   const EVERY =
-    'blue-florence,bordeaux,calla,candlelit-garden,celeste,jacaranda-house,kavad-nights,kesar-mahal,midnight-lace,nacre,pearl,peony,photo-booth,raj-bagh,riviera-garden,rose-swan,ruby,shikara-lake,starter,thirumanam'
+    'blue-florence,bordeaux,calla,candlelit-garden,celeste,jacaranda-house,kavad-nights,kesar-mahal,midnight-lace,nacre,pearl,peony,photo-booth,raj-bagh,riviera-garden,rose-swan,ruby,shikara-lake,thirumanam'
   if ((await visible()).sort().join(',') !== EVERY) fail('gallery', 'the gallery does not show every design')
   const celeste = page.locator('[data-gallery] [data-design-card="celeste"]')
   if (!(await celeste.getByText('Premium', { exact: true }).isVisible()))
@@ -177,24 +177,22 @@ check('gallery', async () => {
   const chips = (await page.locator('[data-occasion-chips] label').allTextContents()).map((c) =>
     c.replace(/\d+/g, '').trim(),
   )
-  if (chips.join(',') !== 'All,Weddings,Engagement,Birthdays,Baby showers,Anniversaries')
+  if (chips.join(',') !== 'All,Weddings,Engagement,Anniversaries')
     fail('gallery', `filters are ${chips.join(', ')}`)
-  await page.locator('[data-occasion-chips] label', { hasText: 'Birthdays' }).click()
-  if ((await visible()).join(',') !== 'starter')
-    fail('gallery', `Birthdays shows ${(await visible()).join(', ')}`)
+  // The one free design (owner, 26 Dec 2026): Free shows Midnight Lace alone.
+  await page.locator('[data-tier-chips] label', { hasText: 'Free' }).click()
+  if ((await visible()).join(',') !== 'midnight-lace')
+    fail('gallery', `Free shows ${(await visible()).join(', ')}`)
   if (!/\b1 design\b/.test((await page.locator('[data-count]').textContent()) ?? ''))
     fail('gallery', 'the count does not say 1 design')
-  if (new URL(page.url()).searchParams.get('occasion') !== 'birthday')
-    fail('gallery', 'the address does not say ?occasion=birthday')
-  await page.locator('[data-tier-chips] label', { hasText: 'Premium' }).click()
-  if ((await visible()).length) fail('gallery', 'Birthdays + Plus still shows designs')
-  if (!(await page.locator('[data-gallery-empty]').isVisible()))
-    fail('gallery', 'no words when nothing matches')
-  if (new URL(page.url()).searchParams.get('tier') !== 'plus')
-    fail('gallery', 'the address does not say ?tier=plus')
+  if (new URL(page.url()).searchParams.get('tier') !== 'free')
+    fail('gallery', 'the address does not say ?tier=free')
+  await page.locator('[data-occasion-chips] label', { hasText: 'Engagement' }).click()
+  if (new URL(page.url()).searchParams.get('occasion') !== 'engagement')
+    fail('gallery', 'the address does not say ?occasion=engagement')
   // The address picks the filters when the page opens.
   await page.goto(BASE + '/templates?occasion=wedding&tier=plus', { waitUntil: 'load' })
-  if ((await visible()).sort().join(',') !== EVERY.replace(',starter', ''))
+  if ((await visible()).sort().join(',') !== EVERY.replace(',midnight-lace', ''))
     fail('gallery', `?occasion=wedding&tier=plus shows ${(await visible()).join(', ')}`)
   await page.close()
 })
@@ -288,12 +286,12 @@ check('design-page', async () => {
   if (full !== '/_demo/celeste') fail('design-page', `Open full screen goes to ${full}`)
   if (!(await page.locator('a[href="/templates/rose-swan"]').count()))
     fail('design-page', 'no link to another design')
-  await page.goto(BASE + '/templates/simple', { waitUntil: 'load' })
+  await page.goto(BASE + '/templates/midnight-lace', { waitUntil: 'load' })
   if (!(await page.locator('main').getByText('Free', { exact: true }).first().isVisible()))
-    fail('design-page', 'Simple has no Free label')
-  const useSimple = await page.getByRole('link', { name: 'Use it' }).first().getAttribute('href')
-  if (!useSimple?.endsWith('/make?design=starter'))
-    fail('design-page', `Simple's "Use it" goes to ${useSimple}`)
+    fail('design-page', 'Midnight Lace has no Free label')
+  const useFree = await page.getByRole('link', { name: 'Use it' }).first().getAttribute('href')
+  if (!useFree?.endsWith('/make?design=midnight-lace'))
+    fail('design-page', `Midnight Lace's "Use it" goes to ${useFree}`)
   await page.close()
 })
 
@@ -705,6 +703,7 @@ const REAL_DESIGNS = {
   'jacaranda-house': 'Jacaranda House',
   'shikara-lake': 'Shikara Lake',
   'kavad-nights': 'Kavad Nights',
+  'midnight-lace': 'Midnight Lace',
   'raj-bagh': 'Raj Bagh',
   'kesar-mahal': 'Kesar Mahal',
   thirumanam: 'Thirumanam',
@@ -717,9 +716,7 @@ const REAL_DESIGNS = {
   peony: 'Peony',
   bordeaux: 'Bordeaux',
   calla: 'Calla',
-  'midnight-lace': 'Midnight Lace',
   'photo-booth': 'Photo Booth',
-  starter: 'Simple',
 }
 const HOME_DESIGNS = Object.keys(REAL_DESIGNS).slice(0, 9)
 
@@ -795,9 +792,12 @@ check('design-cards', async () => {
   )
     fail('design-cards', 'a card lists what the design shows')
   if (
-    await page.locator('#designs [data-design-card="starter"]').getByText('Premium', { exact: true }).count()
+    await page
+      .locator('#designs [data-design-card="midnight-lace"]')
+      .getByText('Premium', { exact: true })
+      .count()
   )
-    fail('design-cards', 'Simple (free) carries a Premium tag')
+    fail('design-cards', 'Midnight Lace (free) carries a Premium tag')
   if (!(await page.locator('#designs').getByRole('link', { name: 'See all designs' }).count()))
     fail('design-cards', 'no "See all designs" link')
   // The openings play while a card is on screen, but none starts while the page is still scrolling.
@@ -1042,7 +1042,7 @@ check('reviews-page', async () => {
   seedPublished({
     reviews: [
       r('rv_one', 5, { occasion: 'wedding', pageUrl: 'https://linksmyevent.com/one' }),
-      r('rv_two', 4, { occasion: 'birthday' }),
+      r('rv_two', 4, { occasion: 'anniversary' }),
       r('rv_three', 5, { occasion: 'wedding', pageUrl: 'https://linksmyevent.com/three' }),
       r('rv_four', 5, { occasion: 'engagement', verified: false }),
     ],
@@ -1076,10 +1076,10 @@ check('reviews-page', async () => {
       fail('reviews-page', 'the verified mark is on the wrong reviews')
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
     if (wide > 0) fail('reviews-page', `the page scrolls sideways by ${wide}px on a phone`)
-    await page.locator('label[for="r-birthday"]').click({ force: true })
+    await page.locator('label[for="r-anniversary"]').click({ force: true })
     const left = await page.locator('.feature:visible, .cards > li:visible').allInnerTexts()
     if (left.length !== 1 || !left[0].includes('Quote rv_two.'))
-      fail('reviews-page', `Birthdays shows ${left.length} reviews`)
+      fail('reviews-page', `Anniversaries shows ${left.length} reviews`)
   } finally {
     seedPublished(null)
     await page.close()

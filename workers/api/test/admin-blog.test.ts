@@ -15,7 +15,7 @@ const article = {
   topic: 'guests',
   body: 'Most couples send the invitation and wait.\n\n## Ask one small question\n\nA yes or no.',
   seoTitle: 'How to get your relatives to reply',
-  seoDescription: 'Simple ways to get faster replies.',
+  seoDescription: 'Midnight Lace ways to get faster replies.',
   coverMediaId: null,
 }
 const kvJson = async (key: string) => {

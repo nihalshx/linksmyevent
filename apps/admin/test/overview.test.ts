@@ -118,7 +118,7 @@ describe('the summary on top of Designs', () => {
       designSummary([
         t('Rosé Swan', 'published', 'premium', 18),
         t('Céleste', 'published', 'premium', 11, '1.4.0'),
-        t('Simple', 'published', 'free', 6),
+        t('Midnight Lace', 'published', 'free', 6),
         t('Royal', 'retired', 'premium', 0),
         t('New one', 'in_review', 'free', 0),
       ]),
@@ -132,6 +132,6 @@ describe('the summary on top of Designs', () => {
     })
   })
   it('has no favourite while no page is live', () => {
-    expect(designSummary([t('Simple', 'published', 'free', 0)])).toMatchObject({ pages: 0, top: null })
+    expect(designSummary([t('Midnight Lace', 'published', 'free', 0)])).toMatchObject({ pages: 0, top: null })
   })
 })

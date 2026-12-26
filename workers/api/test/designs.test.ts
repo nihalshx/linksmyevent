@@ -12,7 +12,7 @@ type Api = Awaited<ReturnType<typeof testApi>>
 type Client = Awaited<ReturnType<Api['signIn']>>
 const json = async (res: Response) => (await res.json()) as any
 const root = join(import.meta.dirname, '..', '..', '..')
-// Simple's files, without any check-report.json an earlier `pnpm check` left in the folder.
+// Midnight Lace's files, without any check-report.json an earlier `pnpm check` left in the folder.
 const { 'check-report.json': _stale, ...simple } = readDirFiles(join(root, 'packages/template-kit/template'))
 const enc = new TextEncoder()
 const MISSING_REPORT = 'Run pnpm check before zipping, so the report is inside.'
@@ -32,7 +32,7 @@ function designerReport(id: string, version: string, status: Record<number, stri
   }
 }
 
-/** Simple's files as a new design, zipped like a designer would. */
+/** Midnight Lace's files as a new design, zipped like a designer would. */
 function designZip(
   opts: {
     id?: string

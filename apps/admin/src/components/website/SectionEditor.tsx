@@ -1,6 +1,7 @@
 import {
   ratingLine,
   REVIEW_OCCASIONS,
+  isOpenOccasion,
   REVIEWS_MAX,
   SECTION_WORDS,
   SECTIONS_WITH_LIVE_WORDS,
@@ -240,7 +241,7 @@ function Reviews({ list, onChange }: { list: Review[]; onChange: (next: Review[]
                 onChange={(e) => set(i, { occasion: (e.target.value || undefined) as Review['occasion'] })}
               >
                 <option value="">Not set</option>
-                {REVIEW_OCCASIONS.map((o) => (
+                {REVIEW_OCCASIONS.filter((o) => isOpenOccasion(o) || o === r.occasion).map((o) => (
                   <option key={o} value={o}>
                     {OCCASION_WORDS[o]}
                   </option>

@@ -27,7 +27,7 @@ const fail = (msg) => {
 const shot = (page, name) =>
   process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true }) : null
 
-// ---- a test design with little room: Simple's files, a cover and one gallery photo ----
+// ---- a test design with little room: the starter kit's files, a cover and one gallery photo ----
 const wrangler = (args) =>
   execFileSync(
     'pnpm',

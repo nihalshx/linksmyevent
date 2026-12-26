@@ -160,7 +160,7 @@ export function defaultSiteSettings(): SiteSettings {
       templates: {
         title: 'Wedding and event website designs | Linksmyevent',
         description:
-          'Browse designs for weddings, engagements, birthdays, baby showers and anniversaries. Each one works with your own words and photos.',
+          'Browse designs for weddings, engagements and anniversaries. Each one works with your own words and photos.',
       },
     },
   }

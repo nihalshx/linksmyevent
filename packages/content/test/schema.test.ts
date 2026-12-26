@@ -5,6 +5,8 @@ import {
   EventContentSchema,
   FUNCTION_SUGGESTIONS,
   OCCASIONS,
+  OPEN_OCCASIONS,
+  isOpenOccasion,
   REVIEW_OCCASIONS,
   SECTION_TYPES,
   defaultContent,
@@ -50,6 +52,9 @@ describe('sample data', () => {
 describe('functions only (owner, 3 Dec 2026)', () => {
   it('has no festive occasion', () => {
     expect(OCCASIONS).toEqual(['wedding', 'engagement', 'birthday', 'baby_shower', 'anniversary', 'other'])
+    // What a new page can be for; the others are hidden until they have designs (owner, 26 Dec 2026).
+    expect(OPEN_OCCASIONS).toEqual(['wedding', 'engagement', 'anniversary'])
+    expect(isOpenOccasion('birthday')).toBe(false)
     expect(REVIEW_OCCASIONS).not.toContain('festive')
   })
   it('reads a stored festive page as something else', () => {

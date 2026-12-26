@@ -14,7 +14,7 @@ let designer: Staff
 let lead: Staff
 let support: Staff
 
-const LOOK = '/v1/admin/templates/starter/look'
+const LOOK = '/v1/admin/templates/midnight-lace/look'
 const good = {
   v: 1,
   parts: { names: { ink: '#231815', bg: '#FFF1E6', size: 64 }, footer: { align: 'center' } },
@@ -23,12 +23,12 @@ const hard = { v: 1, parts: { names: { ink: '#F4F4F4' } } }
 
 /** The designer's browser checks for the live version, as an upload stores them. */
 async function storeBaseReport() {
-  await api.d1.prepare("DELETE FROM template_versions WHERE template_id = 'tpl_starter'").run()
+  await api.d1.prepare("DELETE FROM template_versions WHERE template_id = 'tpl_midnight-lace'").run()
   await api.db.insert(schema.templateVersions).values({
     id: 'tpv_starterbase01',
-    templateId: 'tpl_starter',
+    templateId: 'tpl_midnight-lace',
     version: '1.0.0',
-    r2Key: 'kv:tpl:starter@1.0.0',
+    r2Key: 'kv:tpl:midnight-lace@1.0.0',
     manifest: {},
     checkReport: {
       passed: true,
@@ -55,7 +55,7 @@ describe('opening the editor', () => {
     const res = await designer.get(LOOK)
     expect(res.status).toBe(200)
     const body = await json(res)
-    expect(body.design).toMatchObject({ slug: 'starter', name: 'Simple', version: '1.0.0' })
+    expect(body.design).toMatchObject({ slug: 'midnight-lace', name: 'Midnight Lace', version: '1.0.0' })
     expect(body.parts.map((p: { id: string }) => p.id)).toContain('names')
     expect(body.fonts.map((f: { id: string }) => f.id)).toContain('pinyon-script')
     expect(body.animations).toBe(false)
@@ -83,7 +83,7 @@ describe('Save and check', () => {
       ['From version 1.0.0'],
     ])
     const audit = await api.db.select().from(schema.auditLog).all()
-    expect(audit.at(-1)).toMatchObject({ action: 'template.look_save', targetId: 'starter' })
+    expect(audit.at(-1)).toMatchObject({ action: 'template.look_save', targetId: 'midnight-lace' })
   })
 
   it('says plainly when words are hard to read, and won’t send it', async () => {
@@ -116,7 +116,7 @@ describe('Save and check', () => {
   })
 
   it('fails the browser checks when the live version has no stored report', async () => {
-    await api.d1.prepare("DELETE FROM template_versions WHERE template_id = 'tpl_starter'").run()
+    await api.d1.prepare("DELETE FROM template_versions WHERE template_id = 'tpl_midnight-lace'").run()
     const { report } = await json(await designer.put(LOOK, { look: good }))
     expect(report.passed).toBe(false)
     const carried = report.checks.find((c: { id: number }) => c.id === 7)
@@ -145,35 +145,35 @@ describe('Send for review', () => {
     expect((await designer.put(LOOK, { look: good })).status).toBe(200)
     const res = await designer.post(`${LOOK}/submit`)
     expect(res.status).toBe(200)
-    expect((await json(res)).design).toMatchObject({ id: 'starter', version: '1.0.1' })
-    const bundle = await api.kv.get<TemplateBundle>(kvKeys.template('starter', '1.0.1'), 'json')
+    expect((await json(res)).design).toMatchObject({ id: 'midnight-lace', version: '1.0.1' })
+    const bundle = await api.kv.get<TemplateBundle>(kvKeys.template('midnight-lace', '1.0.1'), 'json')
     expect(bundle!.manifest.version).toBe('1.0.1')
     expect(JSON.parse(bundle!.files['look.json']!)).toEqual(good)
-    const t = (await api.db.select().from(schema.templates).all()).find((x) => x.slug === 'starter')!
+    const t = (await api.db.select().from(schema.templates).all()).find((x) => x.slug === 'midnight-lace')!
     expect(t.currentVersion).toBe('1.0.0')
     const v = (await api.db.select().from(schema.templateVersions).all()).find((x) => x.version === '1.0.1')!
     expect(v.checkReport).toMatchObject({ passed: true })
     expect((await json(await designer.get(LOOK))).look).toEqual(good)
     // Designs lists it as waiting for review, ready to publish.
     const { templates } = await json(await designer.get('/v1/admin/templates'))
-    expect(templates.find((x: { slug: string }) => x.slug === 'starter')).toMatchObject({
+    expect(templates.find((x: { slug: string }) => x.slug === 'midnight-lace')).toMatchObject({
       pendingVersion: '1.0.1',
       pendingReady: true,
     })
   })
 
   it('only a lead reviewer (or super admin) publishes it', async () => {
-    const no = await designer.post('/v1/admin/templates/starter/publish', { version: '1.0.1' })
+    const no = await designer.post('/v1/admin/templates/midnight-lace/publish', { version: '1.0.1' })
     expect(no.status).toBe(403)
     expect((await json(no)).error.message).toBe('Your role can’t do this. Ask a super admin.')
-    const yes = await lead.post('/v1/admin/templates/starter/publish', { version: '1.0.1' })
+    const yes = await lead.post('/v1/admin/templates/midnight-lace/publish', { version: '1.0.1' })
     expect(yes.status).toBe(200)
   })
 
   it('refuses a draft made on an older live version, and opening again carries it over', async () => {
     await designer.put(LOOK, { look: good })
     // A new version goes live without the footer part.
-    const base = (await api.kv.get<TemplateBundle>(kvKeys.template('starter', '1.0.1'), 'json'))!
+    const base = (await api.kv.get<TemplateBundle>(kvKeys.template('midnight-lace', '1.0.1'), 'json'))!
     const next = {
       ...base,
       manifest: {
@@ -182,8 +182,8 @@ describe('Send for review', () => {
         parts: base.manifest.parts.filter((p) => p.id !== 'footer'),
       },
     }
-    await api.kv.put(kvKeys.template('starter', '1.0.5'), JSON.stringify(next))
-    await api.d1.prepare("UPDATE templates SET current_version = '1.0.5' WHERE slug = 'starter'").run()
+    await api.kv.put(kvKeys.template('midnight-lace', '1.0.5'), JSON.stringify(next))
+    await api.d1.prepare("UPDATE templates SET current_version = '1.0.5' WHERE slug = 'midnight-lace'").run()
     const res = await designer.post(`${LOOK}/submit`)
     expect(res.status).toBe(409)
     expect((await json(res)).error.message).toBe(

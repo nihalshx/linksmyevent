@@ -7,15 +7,21 @@ import {
   type SectionType,
 } from './schema'
 
+/**
+ * The free design: what a new page starts with, and what a preview falls back to when a page's own design is no
+ * longer published (owner, 26 Dec 2026: Midnight Lace, when Simple was removed).
+ */
+export const FREE_DESIGN = 'midnight-lace'
+const START = { templateId: FREE_DESIGN, palette: 'midnight-silver' }
+
 /** Which design a new page starts with. The couple picks another on the design step or in My page. */
 export const DEFAULT_LOOK: Record<Occasion, { templateId: string; palette: string }> = {
-  // The built-in Simple design until the owner's new designs arrive (docs/status.md).
-  wedding: { templateId: 'starter', palette: 'light' },
-  engagement: { templateId: 'starter', palette: 'light' },
-  birthday: { templateId: 'starter', palette: 'light' },
-  baby_shower: { templateId: 'starter', palette: 'light' },
-  anniversary: { templateId: 'starter', palette: 'light' },
-  other: { templateId: 'starter', palette: 'light' },
+  wedding: START,
+  engagement: START,
+  birthday: START,
+  baby_shower: START,
+  anniversary: START,
+  other: START,
 }
 
 /** Sections switched on for a new page, in order. Everything else is listed after, switched off. */

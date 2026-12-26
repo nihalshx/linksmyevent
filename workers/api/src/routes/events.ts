@@ -2,7 +2,8 @@ import {
   DEFAULT_PHOTO_SPOTS,
   DEFAULT_LOOK,
   EventContentSchema,
-  OCCASIONS,
+  FREE_DESIGN,
+  OPEN_OCCASIONS,
   PagePasswordSchema,
   PageSettingsSchema,
   ReadyDraftSchema,
@@ -18,6 +19,7 @@ import {
   slugify,
   suggestSlugs,
   type EventContent,
+  type Occasion,
   isNewDesign,
   isPlanId,
   todayInIndia,
@@ -119,13 +121,13 @@ export async function loadBundle(env: Env, id: string, version: string) {
 }
 
 /** The design a new page starts with: the occasion's default if it is published, else the first that fits. */
-export async function startingLook(db: DB, occasion: (typeof OCCASIONS)[number], plusOpen: boolean) {
+export async function startingLook(db: DB, occasion: Occasion, plusOpen: boolean) {
   // While Plus is locked, a new page never starts on a premium design it could not publish.
   const published = (await listPublishedTemplates(db)).filter((t) => plusOpen || t.tier !== 'premium')
   const preferred = DEFAULT_LOOK[occasion]
   if (published.some((t) => t.id === preferred.templateId)) return preferred
   const fits = published.find((t) => t.occasions.includes(occasion)) ?? published[0]
-  return { templateId: fits?.id ?? 'starter', palette: 'default' }
+  return { templateId: fits?.id ?? FREE_DESIGN, palette: 'default' }
 }
 
 export async function firstFreeSlug(db: DB, primary: string, secondary: string | undefined, year: number) {
@@ -138,7 +140,7 @@ export async function firstFreeSlug(db: DB, primary: string, secondary: string |
 }
 
 const NewEventSchema = z.object({
-  occasion: z.enum(OCCASIONS, { error: 'Please choose what you are celebrating.' }),
+  occasion: z.enum(OPEN_OCCASIONS, { error: 'Please choose what you are celebrating.' }),
   primary: z.string().trim().min(1, 'Please add a name.').max(80),
   secondary: z.string().trim().max(80).optional(),
   hosts: z.string().trim().max(200).optional(),
@@ -653,7 +655,8 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
       if (parsed.success) content = parsed.data
     }
     const template =
-      (await getPublishedTemplate(db, content.look.templateId)) ?? (await getPublishedTemplate(db, 'starter'))
+      (await getPublishedTemplate(db, content.look.templateId)) ??
+      (await getPublishedTemplate(db, FREE_DESIGN))
     const bundle = template?.version ? await loadBundle(c.env, template.id, template.version) : null
     if (!template || !bundle)
       return apiError(c, 409, 'design_unavailable', 'That design is not available right now.')

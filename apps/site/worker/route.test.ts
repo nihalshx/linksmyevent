@@ -65,6 +65,17 @@ describe('routeRequest', () => {
     })
   })
 
+  // Owner, 26 Dec 2026: birthdays and baby showers are hidden until they have designs; the Simple design is gone.
+  describe('pages hidden for now open the designs', () => {
+    it.each(['/birthday-invitation-link', '/baby-shower-invitation/', '/templates/simple'])('%s', (path) => {
+      expect(r(`https://linksmyevent.com${path}`)).toEqual({
+        kind: 'redirect',
+        status: 302,
+        to: 'https://linksmyevent.com/templates',
+      })
+    })
+  })
+
   describe('the website’s sign-in words open the account’s sign-in', () => {
     it('/signup keeps the query', () => {
       expect(r('https://linksmyevent.com/signup?design=celeste')).toEqual({
