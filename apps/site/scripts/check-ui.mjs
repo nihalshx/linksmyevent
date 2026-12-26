@@ -284,6 +284,15 @@ check('design-page', async () => {
   if (!use?.endsWith('/make?design=celeste')) fail('design-page', `"Use it" goes to ${use}`)
   if ((await page.locator('.inside li').count()) < 4)
     fail('design-page', 'fewer than 4 lines in "What’s inside"')
+  // The phone stands in the middle of the page on every screen (owner, 26 Dec 2026).
+  for (const width of [1920, 1366, 820, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    const off = await page.locator('.hero > .stage').evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return Math.round((r.left + r.right) / 2 - document.documentElement.clientWidth / 2)
+    })
+    if (Math.abs(off) > 2) fail('design-page', `the phone is ${off}px off the middle at ${width}px`)
+  }
   if (await page.locator('[data-live-phone] iframe').count())
     fail('design-page', 'the live sample loads before the tap')
   await page.getByRole('button', { name: 'Try it live' }).click()
@@ -501,6 +510,41 @@ check('ideas-list', async () => {
     if (shown.join() !== 'Guide newest,Guide older') fail('ideas-list', `Guests shows: ${shown.join()}`)
   } finally {
     seedGuides(null)
+    await page.close()
+  }
+})
+
+// An article's picture stands under its title, never over it (owner, 26 Dec 2026).
+check('idea-picture', async () => {
+  const seed = (post) =>
+    execFileSync(
+      'pnpm',
+      ['exec', 'wrangler', 'kv', 'key', post ? 'put' : 'delete', '--local', '--binding', 'SITE_KV'].concat(
+        post ? ['blog:post:with-picture', JSON.stringify(post)] : ['blog:post:with-picture'],
+      ),
+      { cwd: new URL('..', import.meta.url).pathname, stdio: 'ignore' },
+    )
+  seed({
+    ...guide('with-picture', 'photos', '05', 'med_cover01'),
+    body: 'Words of the guide.\n\nMore words.',
+  })
+  const page = await browser.newPage()
+  try {
+    for (const width of [390, 1366]) {
+      await page.setViewportSize({ width, height: 844 })
+      await page.goto(BASE + '/ideas/with-picture', { waitUntil: 'load' })
+      const box = (sel) => page.locator(sel).first().boundingBox()
+      const [meta, pic, body] = [
+        await box('.article .meta'),
+        await box('.article > img'),
+        await box('.article-body'),
+      ]
+      if (!meta || !pic || !body) fail('idea-picture', `no title line, picture or words at ${width}px`)
+      else if (pic.y < meta.y + meta.height || body.y < pic.y + pic.height || pic.width > 720)
+        fail('idea-picture', `the picture covers the article at ${width}px: ${JSON.stringify(pic)}`)
+    }
+  } finally {
+    seed(null)
     await page.close()
   }
 })

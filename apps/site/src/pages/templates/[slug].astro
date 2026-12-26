@@ -203,15 +203,15 @@ const crumbs = [
         </a>
       </div>
     </div>
-  </section>
 
-  <section class="container inside" aria-labelledby="inside-h">
-    <h2 id="inside-h">{w.inside}</h2>
-    <ul>
-      {t.features.map((f) => (
-        <li>{f}</li>
-      ))}
-    </ul>
+    <div class="inside">
+      <h2>{w.inside}</h2>
+      <ul>
+        {t.features.map((f) => (
+          <li>{f}</li>
+        ))}
+      </ul>
+    </div>
   </section>
 
   {couples && (
@@ -309,7 +309,7 @@ const crumbs = [
   }
   .thumb {
     min-height: 44px;
-    padding: 0 12px;
+    padding: 0 10px;
     border-radius: 999px;
     border: 1.5px solid #e6ddd6;
     background: var(--white);
@@ -362,17 +362,18 @@ const crumbs = [
     position: absolute;
     inset: -13px -4px;
   }
+  /* The phone stands in the middle of the page (owner, 26 Dec 2026): on a computer the name and the buttons are
+     on its left and what's inside on its right; on phones and tablets everything is one centred column. */
   .hero {
-    display: flex;
-    flex-wrap: wrap;
-    gap: clamp(28px, 5vw, 64px);
-    align-items: flex-start;
+    display: grid;
+    justify-items: center;
+    gap: clamp(28px, 4vw, 56px);
     padding-block: 24px clamp(40px, 6vw, 72px);
   }
   .stage {
-    flex: 0 1 380px;
+    width: 100%;
+    max-width: 460px;
     min-width: 0;
-    margin-inline: auto;
     padding: 28px 16px 22px;
     border-radius: 32px;
     background: radial-gradient(70% 60% at 50% 60%, var(--white) 0%, var(--tint) 75%);
@@ -409,16 +410,18 @@ const crumbs = [
     font-size: var(--fs-sm);
   }
   .about {
-    flex: 1 1 340px;
-    min-width: 0;
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 16px;
+    min-width: 0;
+    text-align: center;
   }
   .badges {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 10px;
     margin: 0;
     color: var(--muted);
@@ -458,6 +461,7 @@ const crumbs = [
   .colours ul {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 14px;
     margin: 0;
     padding: 0;
@@ -485,11 +489,17 @@ const crumbs = [
   .cta {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 10px;
     margin-top: 8px;
   }
   .inside {
-    padding-block: clamp(40px, 6vw, 64px) 8px;
+    width: 100%;
+    max-width: 760px;
+    min-width: 0;
+  }
+  .inside h2 {
+    text-align: center;
   }
   .inside h2,
   .related h2 {
@@ -500,7 +510,7 @@ const crumbs = [
   .inside ul {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-    gap: 12px;
+    gap: 10px;
     margin: 20px 0 0;
     padding: 0;
     list-style: none;
@@ -531,5 +541,37 @@ const crumbs = [
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
     gap: 16px;
     margin-top: 20px;
+  }
+  @media (min-width: 1080px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) 400px minmax(0, 1fr);
+      grid-template-areas: 'about stage inside';
+      align-items: center;
+    }
+    .stage {
+      grid-area: stage;
+    }
+    .about {
+      grid-area: about;
+      align-items: flex-start;
+      width: 100%;
+      text-align: left;
+    }
+    .badges,
+    .colours ul,
+    .cta {
+      justify-content: flex-start;
+    }
+    .inside {
+      grid-area: inside;
+    }
+    .inside h2 {
+      text-align: left;
+      font-size: 1.5rem;
+    }
+    .inside ul {
+      grid-template-columns: 1fr;
+      margin-top: 14px;
+    }
   }
 </style>

@@ -83,7 +83,7 @@ const articleLd = {
     </p>
     {cover && (
       <img
-        class="cover"
+        class="article-cover"
         src={siteMediaUrl(api, cover, '800.webp')}
         srcset={`${siteMediaUrl(api, cover, '800.webp')} 800w, ${siteMediaUrl(api, cover, '1600.webp')} 1600w`}
         sizes="(min-width: 760px) 720px, 100vw"
@@ -133,7 +133,7 @@ const articleLd = {
     margin: 12px 0 0;
     color: var(--muted);
   }
-  .cover {
+  .article-cover {
     display: block;
     width: 100%;
     height: auto;

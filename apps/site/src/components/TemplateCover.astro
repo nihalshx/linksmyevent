@@ -130,7 +130,8 @@ const cover = sized(covers[id] ?? '')
 )}
 
 <style is:global>
-  .cover {
+  /* Only this component's box: a bare .cover also pinned the picture of a blog article over its title. */
+  .cover[data-cover] {
     position: absolute;
     inset: 0;
   }
