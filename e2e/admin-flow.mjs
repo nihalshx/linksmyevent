@@ -143,7 +143,10 @@ try {
   // ---- a guest reports the page (render worker /_report -> API) ----
   const guest = await desk.newPage()
   await guest.goto(PAGE)
-  await guest.click('text=Report this page')
+  // The design opens with a sealed card: a guest opens it first, then finds the link at the end of the page.
+  const seal = guest.locator('[data-part="envelope"] button').first()
+  if (await seal.count()) await seal.click()
+  await guest.getByText('Report this page').click({ timeout: 20_000 })
   await guest.waitForURL(/\/_report\?e=/)
   await guest.check('input[value="scam"]')
   await guest.fill('textarea', 'Asks guests to send shagun by UPI to an unknown number.')
