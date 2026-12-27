@@ -2,6 +2,10 @@
 
 Updated 27 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
+**The home headline ends in three pearls (owner, 27 Dec 2026).** They replace the orange oval with three dots, which looked
+like a page still loading (two linked rings were tried and refused). `apps/site/src/components/home/Pearls.astro`: the
+pearl is the Pearl design's own; they roll in, touch, and a soft light passes over them. Never a loop of bouncing dots.
+
 **Every design says thank you; a badge people see (owner, 27 Dec 2026).**
 - **Thank-you scenes**: each of the 19 designs has `thank-you.liquid` + `thank-you.css`, made from its own pictures, fonts
   and colours. They show after a reply or a wish (with the guest's name) and at the top of the page after the day.

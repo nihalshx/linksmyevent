@@ -1,7 +1,7 @@
 ---
 /**
  * The split hero (boards SaasHome2 and SaasHome2Mobile, round 3): the rating line (real reviews only), the
- * headline with its linked rings and function icons, the words, the button and "Compare plans" on the left; on the
+ * headline with its three pearls and function icons, the words, the button and "Compare plans" on the left; on the
  * right one phone playing a sample page, with admin's stickers in fixed slots around it. On phones: the words,
  * then the phone, with the first five stickers, smaller.
  * Every word comes from the website settings (golden rule 10); the rating line hides until there are verified
@@ -13,7 +13,7 @@ import { heroLines } from '../../lib/settings'
 import AutoPhone from './AutoPhone.astro'
 import { HERO_PHONE_WIDTH, heroScreens } from '../../content/design-shots'
 import { designPath, templateById } from '../../content/templates'
-import Rings from './Rings.astro'
+import Pearls from './Pearls.astro'
 import Stickers from './Stickers.astro'
 
 interface Props {
@@ -71,7 +71,7 @@ const shown = templateById(heroScreens(settings.heroDesign).id)
               {text}
             </span>
           ))}
-          {lines[1] && <Rings />}
+          {lines[1] && <Pearls />}
         </span>
         {lines[1] && (
           <span class="line">

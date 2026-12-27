@@ -42,11 +42,12 @@ for (const [name, [design, picture]] of Object.entries(FROM)) {
   console.log(name, `${out.width}x${out.height}`, `${(out.size / 1024).toFixed(1)} KB`)
 }
 
-// The three small circles in the hero's headline: haldi, music and love, 46 points across at most.
+// The hero's headline: the three small circles (haldi, music and love) and the pearl, 46 points across at most.
 for (const [name, [design, picture]] of Object.entries({
   'mini-kalash': ['raj-bagh', 'kalash'],
   'mini-music': ['thirumanam', 'nadaswaram'],
   'mini-heart': ['photo-booth', 'heart'],
+  'mini-pearl': ['pearl', 'pearl1'],
 })) {
   const cut = await sharp(path(`../../../templates/${design}/assets/${picture}.webp`))
     .trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 1 })
