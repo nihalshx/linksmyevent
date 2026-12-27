@@ -1,6 +1,6 @@
 # Where we are (read this after CLAUDE.md)
 
-Updated 26 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
+Updated 27 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
 **One account, one page, one link; My page and Photos redesigned (owner, 26 Dec 2026).**
 - Couples never make, copy or switch pages: they change the design, names and dates of the one they have. The server
@@ -10,6 +10,7 @@ Updated 26 Dec 2026. The owner sets the order of work; this page records it so n
   Designs say the shape of their places in `photoSpots.shapes` (width ÷ height). Every design got them with a patch version
   and no change to its look, so the films and still pictures only had their version number raised.
 - Journeys: `pnpm e2e:one-page`, `pnpm e2e:photo-spots`.
+- On staging since 27 Dec 2026, with all 18 updated designs published (Céleste 1.4.1 has the owner's film).
 
 **Céleste 1.4.0 opens with the owner's film (26 Dec 2026).** The envelope lifts, the curtains part, and the film's last
 picture is the cover, with the names inside its swan oval. Notes in `docs/design/templates/celeste.md`. Staging's
