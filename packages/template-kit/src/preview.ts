@@ -52,13 +52,14 @@ main{display:grid;place-items:start center;padding:24px}iframe{border:0;backgrou
 <label>Palette <select id="palette">${palettes.map((p) => `<option value="${p.id}">${p.name}</option>`).join('')}</select></label>
 <label>Width <select id="width"><option>360</option><option selected>390</option><option>768</option><option>1280</option></select></label>
 <label><input type="checkbox" id="intro"> Opening animation</label>
+<label><input type="checkbox" id="thanks"> Thank-you page</label>
 <button id="open">Open full page</button></header>
 <main><iframe id="frame" title="Template preview"></iframe></main>
 <script>
 const $=(id)=>document.getElementById(id);const frame=$('frame');
-const url=()=>'/render?sample='+encodeURIComponent($('sample').value)+'&palette='+$('palette').value+($('intro').checked?'&intro=1':'');
+const url=()=>'/render?sample='+encodeURIComponent($('sample').value)+'&palette='+$('palette').value+($('intro').checked?'&intro=1':'')+($('thanks').checked?'&thanks=1':'');
 const apply=()=>{frame.style.width=$('width').value+'px';frame.src=url()};
-['sample','palette','width','intro'].forEach((id)=>$(id).addEventListener('change',apply));
+['sample','palette','width','intro','thanks'].forEach((id)=>$(id).addEventListener('change',apply));
 $('open').onclick=()=>open(url());apply();
 let v=0;setInterval(async()=>{const n=+(await (await fetch('/__version')).text());if(v&&n!==v)frame.contentWindow.location.reload();v=n},1000);
 </script></body></html>`
@@ -67,6 +68,8 @@ let v=0;setInterval(async()=>{const n=+(await (await fetch('/__version')).text()
 /** `pnpm dev` in the starter kit: preview a template folder with every sample file, hot reload. */
 export async function startPreview(dir: string, port = 5190, options: { quiet?: boolean } = {}) {
   let script = await pageScript()
+  // Every picture of a page asks for the design: it is read again only after a file changed.
+  let built: { at: number; bundle: ReturnType<typeof buildBundle> } | null = null
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost')
     const send = (status: number, type: string, body: string | Buffer) => {
@@ -74,7 +77,9 @@ export async function startPreview(dir: string, port = 5190, options: { quiet?: 
       res.end(body)
     }
     try {
-      const bundle = buildBundle(dir)
+      const at = latestChange(dir)
+      if (built?.at !== at) built = { at, bundle: buildBundle(dir) }
+      const { bundle } = built
       if (url.pathname === '/')
         return send(200, 'text/html; charset=utf-8', shell(bundle.manifest.name, bundle.manifest.palettes))
       // The tab icon: live pages get the real file from the page server; the preview needs none.
@@ -82,7 +87,9 @@ export async function startPreview(dir: string, port = 5190, options: { quiet?: 
         return send(204, 'image/x-icon', '')
       if (url.pathname === '/__version') return send(200, 'text/plain', String(latestChange(dir)))
       if (url.pathname === '/render') {
-        const content = loadSample(url.searchParams.get('sample') ?? 'wedding-5-functions.json')
+        const sample = loadSample(url.searchParams.get('sample') ?? 'wedding-5-functions.json')
+        // The page after the day, which opens on the design's thank-you scene.
+        const content = url.searchParams.has('thanks') ? { ...sample, thankYou: { on: true } } : sample
         const html = renderLocal(bundle, content, {
           origin: `http://${req.headers.host ?? 'localhost'}`,
           palette: url.searchParams.get('palette') ?? undefined,

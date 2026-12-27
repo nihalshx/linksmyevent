@@ -37,9 +37,9 @@ describe('Photo Booth (markup)', () => {
     expect(opening).toContain('id="pb-booth" data-part="envelope"')
     // The opening is code, not a film.
     expect(html).not.toContain('<video')
-    expect(opening).toContain('src="/_t/photo-booth@1.0.2/assets/plate.webp"')
+    expect(opening).toContain('src="/_t/photo-booth@1.1.0/assets/plate.webp"')
     expect(opening).toMatch(
-      /<button class="pb-heartbtn" type="button" data-pb="heart" aria-label="Press the button to open"><img src="\/_t\/photo-booth@1\.0\.2\/assets\/heart\.webp"[^>]*><span>Press the<br>Button<\/span><\/button>/,
+      /<button class="pb-heartbtn" type="button" data-pb="heart" aria-label="Press the button to open"><img src="\/_t\/photo-booth@1\.1\.0\/assets\/heart\.webp"[^>]*><span>Press the<br>Button<\/span><\/button>/,
     )
     expect(opening).toContain('aria-label="Press the photo booth button"')
     expect(opening).toContain('<p class="pb-kick" data-part="above-names">We are getting married!</p>')
@@ -86,7 +86,7 @@ describe('Photo Booth (markup)', () => {
       'heart',
       'disc',
     ])
-      expect(art).toContain(`/_t/photo-booth@1.0.2/assets/${name}.webp`)
+      expect(art).toContain(`/_t/photo-booth@1.1.0/assets/${name}.webp`)
     expect(art).toContain('<p class="pb-sod">Save the<br>Date</p>')
     expect(art).toMatch(/<span aria-hidden="true">14\.02\.2027<\/span><span>Kochi<\/span><\/p>/)
     expect(art).toContain('<span class="pb-ini" aria-hidden="true">P</span>')
@@ -172,7 +172,7 @@ function withLiveMap(liveMap: boolean | undefined, change: (c: EventContent) => 
       mapsEmbedKey: 'test-key',
       showBadge: true,
       now: NOW,
-      assetBase: '/_t/photo-booth@1.0.2',
+      assetBase: '/_t/photo-booth@1.1.0',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',

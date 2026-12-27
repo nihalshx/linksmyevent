@@ -7,6 +7,7 @@ import { downloadName, photoIndexForSrc } from '../runtime/photos'
 import { scratchedShare } from '../runtime/scratch'
 import { lookAnimAttrs } from '../runtime/look'
 import { songLabel } from '../runtime/song'
+import { thanksLine, thanksWait } from '../runtime/thanks-words'
 
 describe('rsvpAnswers (Coming / Can’t come for each function)', () => {
   it('sends the functions a guest is coming to', () => {
@@ -143,5 +144,22 @@ describe('replyBlocked for wishes', () => {
       'This is a preview. Wishes work on your live page.',
     )
     expect(replyBlocked({})).toBeNull()
+  })
+})
+
+describe('the thank-you after a reply or a wish', () => {
+  it('says what happened, and never that a sample reply was saved', () => {
+    expect(thanksLine('yes')).toBe('Your reply is saved. We can’t wait to celebrate with you.')
+    expect(thanksLine('no')).toBe('Your reply is saved. We will miss you.')
+    expect(thanksLine('wish')).toBe('Your wish is on its way to us.')
+    for (const what of ['yes', 'no', 'wish'] as const)
+      expect(thanksLine(what, true)).not.toMatch(/saved|on its way/)
+  })
+
+  it('waits for the scene a design plays itself, five seconds at most', () => {
+    expect(thanksWait(undefined)).toBe(700)
+    expect(thanksWait('3200')).toBe(3200)
+    expect(thanksWait('90000')).toBe(5000)
+    expect(thanksWait('soon')).toBe(700)
   })
 })

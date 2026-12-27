@@ -1,0 +1,38 @@
+.lme-ty {
+  --ty-script: 'Pinyon Script', cursive;
+  --ty-text: 'Cormorant Garamond', serif;
+  --ty-ink: #2e3650;
+}
+.lme-ty .bfy-card {
+  top: 11cqh;
+  bottom: 14cqh;
+  border-radius: calc(var(--u) * 41) calc(var(--u) * 41) 10px 10px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(30, 42, 80, 0.32);
+}
+.lme-ty .bfy-card::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--u) * 2.4);
+  border: 1px solid #b3c1dc;
+  border-radius: inherit;
+}
+.lme-ty .ty-words {
+  top: calc(48cqh - var(--u) * 29);
+  width: calc(var(--u) * 58);
+  gap: calc(var(--u) * 1.3);
+  font-weight: 500;
+  font-size: calc(var(--u) * 4.8);
+}
+.lme-ty .ty-hi {
+  color: #3a4566;
+  font-size: calc(var(--u) * 13.4);
+}
+.lme-ty .ty-names {
+  font-size: calc(var(--u) * 7.6);
+}
+.lme-thanks {
+  --ty-corner: 6px;
+  --ty-edge: 8px;
+  --ty-edge-ink: #fff;
+}

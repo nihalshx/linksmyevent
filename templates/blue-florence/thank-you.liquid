@@ -1,0 +1,9 @@
+{%- comment -%} Thank you: a white arched card on the embossed blue envelope, crowned with the leaf wreath. {%- endcomment -%}
+{%- assign a = 'assets/' | asset_url -%}
+<img class="ty-full" src="{{ a }}opening.webp" alt="">
+<div class="bfy-card ty-at ty-mid" data-ty="up" style="--w:calc(var(--u)*82)"></div>
+<span class="ty-at ty-mid" style="--w:calc(var(--u)*72);top:calc(48cqh - calc(var(--u)*36));opacity:.42;z-index:2;--d:0.5s" data-ty="bloom"><img src="{{ a }}stroke.webp" alt=""></span>
+<span class="ty-at ty-mid" style="--w:calc(var(--u)*80);top:calc(48cqh - calc(var(--u)*41));z-index:3;--d:0.7s" data-ty="bloom"><img src="{{ a }}wreath.webp" alt=""></span>
+<span class="ty-at " style="left:-3cqw;bottom:2cqh;width:calc(var(--u)*25);z-index:4;--d:0.6s" data-ty="up"><img src="{{ a }}sprig.webp" alt="" data-ty="sway"></span>
+<span class="ty-at ty-flip" style="right:-3cqw;bottom:2cqh;width:calc(var(--u)*25);z-index:4;--d:0.8s" data-ty="up"><img src="{{ a }}sprig.webp" alt="" data-ty="sway"></span>
+<div class="ty-words">{{ thanks.words | raw }}</div>

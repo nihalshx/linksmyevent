@@ -1,6 +1,7 @@
 import { saveTheDateOf, type EventContent, type Occasion } from '@linksmyevent/content'
 import { clockStart, countdownTarget } from './dates'
 import { displayFont } from './gate'
+import { badgeHtml } from './badge'
 import type { TemplateBundle } from './manifest'
 import { escapeHtml, headHtml, pickPalette, type RenderRuntime } from './render'
 
@@ -46,7 +47,6 @@ function css(bundle: TemplateBundle) {
     '.lme-strip img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}',
     '.lme-std-note{margin:10px 0 0;font-size:17px}',
     '.lme-std-link{margin:0;font-size:14px;word-break:break-word}',
-    '.lme-std .badge{margin-top:16px;font-size:13px;color:inherit}',
   ].join('\n')
 }
 
@@ -102,9 +102,7 @@ export function renderSaveTheDate({
     strip,
     '<p class="lme-std-note">The full invitation, with every function, is on its way.</p>',
     `<p class="lme-std-link">${escapeHtml(link)} · the same link will show the full invitation</p>`,
-    runtime.showBadge
-      ? '<a class="badge" href="https://linksmyevent.com" rel="nofollow noopener">Made with Linksmyevent</a>'
-      : '',
+    runtime.showBadge ? badgeHtml('end') : '',
     '</main>',
   ]
     .filter(Boolean)

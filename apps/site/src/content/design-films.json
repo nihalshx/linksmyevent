@@ -1,78 +1,78 @@
 {
   "blue-florence": {
-    "version": "1.0.2",
+    "version": "1.1.0",
     "seconds": 14.6
   },
   "bordeaux": {
-    "version": "1.0.1",
+    "version": "1.1.0",
     "seconds": 15.9
   },
   "calla": {
-    "version": "1.0.1",
+    "version": "1.1.0",
     "seconds": 13.5
   },
   "candlelit-garden": {
-    "version": "1.0.3",
+    "version": "1.1.0",
     "seconds": 13
   },
   "celeste": {
-    "version": "1.4.1",
+    "version": "1.5.0",
     "seconds": 17.4
   },
   "jacaranda-house": {
-    "version": "1.0.1",
+    "version": "1.1.0",
     "seconds": 21.4
   },
   "kavad-nights": {
-    "version": "1.0.1",
+    "version": "1.1.0",
     "seconds": 20.3
   },
   "kesar-mahal": {
-    "version": "1.0.1",
+    "version": "1.1.0",
     "seconds": 20.6
   },
   "midnight-lace": {
-    "version": "1.0.3",
+    "version": "1.1.0",
     "seconds": 14.3
   },
   "nacre": {
-    "version": "1.0.3",
+    "version": "1.1.0",
     "seconds": 20.7
   },
   "pearl": {
-    "version": "1.0.2",
+    "version": "1.1.0",
     "seconds": 17.1
   },
   "peony": {
-    "version": "1.0.2",
+    "version": "1.1.0",
     "seconds": 14.3
   },
   "photo-booth": {
-    "version": "1.0.2",
+    "version": "1.1.0",
     "seconds": 18.8
   },
   "raj-bagh": {
-    "version": "1.0.1",
+    "version": "1.1.0",
     "seconds": 16.7
   },
   "riviera-garden": {
-    "version": "1.0.1",
+    "version": "1.1.0",
     "seconds": 15.9
   },
   "rose-swan": {
-    "version": "1.1.1",
+    "version": "1.2.0",
     "seconds": 15.8
   },
   "ruby": {
-    "version": "1.0.2",
+    "version": "1.1.0",
     "seconds": 17.2
   },
   "shikara-lake": {
-    "version": "1.0.1",
+    "version": "1.1.0",
     "seconds": 19.6
   },
   "thirumanam": {
-    "version": "1.0.1",
+    "version": "1.1.0",
     "seconds": 21.5
   }
 }

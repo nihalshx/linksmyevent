@@ -23,6 +23,8 @@ my-template/
     links.liquid
     faq.liquid
     footer.liquid      (shows the "Made with Linksmyevent" badge when runtime.showBadge)
+  thank-you.liquid     (the design's own thank-you scene; see "The thank-you scene")
+  thank-you.css        (its styles, sent only with the scene)
   styles.css
   script.js            optional; may add the design's own animation (imports only @linksmyevent/motion, no network, nothing under reduced motion)
   assets/              images, SVG ornaments, fonts (licensed for web use)
@@ -199,3 +201,26 @@ shows the couple a switch for each, in Functions.
   or missing shows them.
 
 A design that lists an option must honour it in both states.
+
+## The thank-you scene
+
+Owner, 27 Dec 2026: every design says thank you with its own art. The scene fills the screen after a guest replies or
+leaves a wish, and it opens the page after the day. A design without these files gets a plain scene in its colours.
+
+- **`thank-you.liquid`** draws it from pictures in `assets/`. It reads `thanks.words` (all the words), or `thanks.title`
+  ("Thank you") and `thanks.more` (the rest) when they stand apart, and `thanks.mode` (`reply` or `page`). Put
+  `{{ thanks.words | raw }}` inside `<div class="ty-words">`. Linksmyevent writes the words; designs never do.
+- **`thank-you.css`** sets `--ty-script` ("Thank you"), `--ty-text`, `--ty-ink`, and if needed `--ty-button`,
+  `--ty-button-ink`. On the page after the day, `.lme-thanks { --ty-corner; --ty-edge; --ty-edge-ink; --ty-line }`
+  dresses the photos and the line under the scene.
+- **Sizes**: `calc(var(--u) * 20)` is a fifth of the scene's width, less on short phones. Use `cqw`/`cqh` for edges.
+- **Motion** is given: `data-ty="drop | up | left | right | rise | fade | bloom | write"` once, `hang | sway | float | glow |
+  flutter | fall | lift | pass | sail` going on, with `--d` for the delay. It all stops with less motion.
+- **`data-ty-wait="3000"`** on any part: the design plays its own small scene after a reply; ours waits that long.
+- Leave the lowest 80 px quiet: "Back to the invitation" or the badge stands there. Check with very long names
+  (`long-names.json`) and "Thank-you page" ticked in `pnpm dev`.
+
+## The badge on Free pages
+
+The footer's link is only a marker. Linksmyevent replaces it with the large moving badge and adds one that floats over the
+page after the opening (`packages/renderer/src/badge.ts`). It stands above a menu or button the design fixes to the bottom.

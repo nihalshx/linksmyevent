@@ -16,6 +16,8 @@ const PAGE_KEYS = new Set(['head', 'sections', 'scripts', 'html_attrs', 'body_at
 const SECTION_KEYS = new Set(['type', 'enabled', 'index'])
 const PALETTE_KEYS = new Set(['id', 'name'])
 const GUEST_KEYS = new Set(['name', 'functions'])
+/** In thank-you.liquid: the words Linksmyevent writes (packages/renderer thanks-scene.ts). */
+const THANKS_KEYS = new Set(['mode', 'title', 'more', 'words'])
 const LIQUID_ARRAY = new Set(['size', 'first', 'last'])
 const LOOP_KEYS = new Set(['index', 'index0', 'rindex', 'rindex0', 'first', 'last', 'length'])
 
@@ -85,6 +87,8 @@ function checkRoot(path: (string | number)[]): string | null {
         : `"${name}": use CSS variables like var(--bg) for colours`
     case 'guest':
       return key === undefined || GUEST_KEYS.has(String(key)) ? null : `"${name}" is not a guest value`
+    case 'thanks':
+      return key === undefined || THANKS_KEYS.has(String(key)) ? null : `"${name}" is not a thank-you value`
     case 'forloop':
       return key === undefined || LOOP_KEYS.has(String(key)) ? null : `"${name}" is not a loop value`
     default:

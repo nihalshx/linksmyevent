@@ -13,6 +13,8 @@ import { loadSample } from '../src/samples'
 const dir = join(import.meta.dirname, '..', '..', '..', 'templates', 'midnight-lace')
 const SAMPLE = 'wedding-5-functions.json'
 
+declare function ownMoves(): Animation[]
+
 describe('Midnight Lace (markup)', () => {
   const content = loadSample(SAMPLE)
   const html = renderLocal(buildBundle(dir), content, { origin: 'http://localhost' })
@@ -22,7 +24,7 @@ describe('Midnight Lace (markup)', () => {
     expect(html).toMatch(
       /<span class="ml-seal" data-ml="seal" aria-hidden="true"><span>P&amp;R<\/span><\/span>/,
     )
-    expect(html).toContain('src="/_t/midnight-lace@1.0.3/assets/flap-r.webp"')
+    expect(html).toContain('src="/_t/midnight-lace@1.1.0/assets/flap-r.webp"')
     expect(html).toContain('<p class="ml-l1 ml-bod">You are cordially</p><p class="ml-l2 ml-scr">Invited</p>')
     expect(html).toContain('Tap the seal to open')
     expect(html.match(/aria-label="Open the invitation"/g)).toHaveLength(1)
@@ -219,8 +221,15 @@ describe('Midnight Lace in a browser', () => {
     if (!browser) return ctx.skip()
     const page = await phone()
     // Sealed: only the seal breathes (2.4 s, for ever).
+    // The badge of a Free page moves too; it is not the kit's (packages/renderer badge.ts).
+    await page.evaluate(() => {
+      Object.assign(window, {
+        ownMoves: () =>
+          document.getAnimations().filter((a) => !(a.effect as KeyframeEffect).target?.closest('.lme-badge')),
+      })
+    })
     const idle = await page.evaluate(() =>
-      document.getAnimations().map((a) => {
+      ownMoves().map((a) => {
         const t = a.effect!.getTiming()
         return [(a.effect as KeyframeEffect).target?.getAttribute('data-ml'), t.duration, t.iterations]
       }),
@@ -231,7 +240,7 @@ describe('Midnight Lace in a browser', () => {
     await page.waitForTimeout(700)
     const moving = await page.evaluate(() =>
       Object.fromEntries(
-        document.getAnimations().map((a) => {
+        ownMoves().map((a) => {
           const t = a.effect!.getTiming()
           const el = (a.effect as KeyframeEffect).target
           const prop = Object.keys((a.effect as KeyframeEffect).getKeyframes()[0]!).find(

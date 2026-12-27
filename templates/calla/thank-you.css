@@ -1,0 +1,37 @@
+.lme-ty {
+  --ty-script: 'Pinyon Script', cursive;
+  --ty-text: 'Cormorant Garamond', serif;
+  --ty-ink: #f1eadc;
+  --ty-button: #f1eadc;
+  --ty-button-ink: #28231f;
+}
+.lme-ty .cay-dim {
+  background: linear-gradient(rgba(24, 20, 14, 0.35), rgba(24, 20, 14, 0.62));
+}
+.lme-ty .cay-pane {
+  top: calc(9cqh + var(--u) * 16);
+  height: calc(var(--u) * 103);
+  border-radius: 50%;
+  background: #2f2a1d;
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.6);
+}
+.lme-ty .ty-words {
+  top: calc(9cqh + var(--u) * 38);
+  width: calc(var(--u) * 54);
+  gap: calc(var(--u) * 1.8);
+  font-size: calc(var(--u) * 5);
+}
+.lme-ty .ty-hi {
+  font-size: calc(var(--u) * 13.6);
+}
+.lme-ty .ty-names {
+  font-size: calc(var(--u) * 6.6);
+}
+.lme-thanks {
+  --ty-corner: 50%;
+  --ty-edge: 4px;
+  --ty-edge-ink: #8d8a80;
+}
+.lme-thanks .lme-thanks-photo:nth-child(even):last-child {
+  border-radius: 14px;
+}

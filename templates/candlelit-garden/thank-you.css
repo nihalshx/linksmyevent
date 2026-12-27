@@ -1,0 +1,26 @@
+.lme-ty {
+  --ty-script: 'Imperial Script', cursive;
+  --ty-text: 'EB Garamond', serif;
+  --ty-ink: #46202a;
+}
+.lme-ty .ty-words {
+  left: 33cqw;
+  top: 25cqh;
+  width: calc(var(--u) * 60);
+  margin: 0;
+  gap: calc(var(--u) * 1.4);
+  font-size: calc(var(--u) * 5);
+}
+.lme-ty .ty-hi {
+  color: #7a1b2e;
+  font-size: calc(var(--u) * 19);
+}
+.lme-ty .ty-names {
+  font-family: 'EB Garamond', serif;
+}
+.lme-thanks {
+  --ty-corner: 6px;
+  --ty-edge: 6px;
+  --ty-edge-ink: #fff9ee;
+  --ty-line: 'EB Garamond', serif;
+}

@@ -2,6 +2,15 @@
 
 Updated 27 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
+**Every design says thank you; a badge people see (owner, 27 Dec 2026).**
+- **Thank-you scenes**: each of the 19 designs has `thank-you.liquid` + `thank-you.css`, made from its own pictures, fonts
+  and colours. They show after a reply or a wish (with the guest's name) and at the top of the page after the day.
+  Nothing else in the designs changed, so the films and still pictures only had their version number raised.
+  How to write one: `docs/03-template-spec.md`, "The thank-you scene".
+- **Badge**: Free pages carry a large moving "Made with linksmyevent" (floating after the opening, and at the end), also on
+  the save-the-date, the thank-you page, the paused page, "Try it live" and the previews. Plus pages have none, and the
+  account's preview now shows it only on Free. One file: `packages/renderer/src/badge.ts`.
+
 **One account, one page, one link; My page and Photos redesigned (owner, 26 Dec 2026).**
 - Couples never make, copy or switch pages: they change the design, names and dates of the one they have. The server
   refuses a second page (`one_page`). Older accounts with several keep them, reached from More → "Pages you can open".

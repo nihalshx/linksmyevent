@@ -3,6 +3,7 @@
  * except their own script.js. Everything here is an enhancement: the page works without it.
  */
 
+import { initBadge } from './badge'
 import { clockParts } from './clock'
 import { easyKey, nextEasy } from './easy'
 import { downloadName, photoIndexForSrc } from './photos'
@@ -11,6 +12,7 @@ import { replyBlocked } from './reply-mode'
 import { rsvpAnswers, type FunctionChoice } from './rsvp-answers'
 import { lookAnimAttrs } from './look'
 import { songLabel } from './song'
+import { openThanks } from './thanks'
 
 interface Runtime {
   eventId: string
@@ -299,10 +301,13 @@ document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => 
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
-    const blocked = replyBlocked(runtime)
-    if (blocked) return say(blocked)
     const data = new FormData(form)
     const name = String(data.get('name') ?? '').trim()
+    const blocked = replyBlocked(runtime)
+    if (blocked) {
+      say(blocked)
+      return openThanks(name, 'yes', true)
+    }
     if (!name) {
       form.querySelector<HTMLInputElement>('input[name="name"]')?.focus()
       return say('Please add your name.', true)
@@ -338,6 +343,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-rsvp]').forEach((form) => 
         say(json.message ?? 'Thank you! Your reply is saved.')
         form.dataset.sent = 'true'
         if (button) button.textContent = 'Update my reply'
+        openThanks(name, body.attending === 'no' ? 'no' : 'yes')
       } else {
         say(json.error?.message ?? 'Something went wrong. Please try again.', true)
       }
@@ -358,10 +364,13 @@ document.querySelectorAll<HTMLFormElement>('form[data-wish]').forEach((form) => 
   const check = personCheck(form, say)
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
-    const blocked = replyBlocked(runtime, 'Wishes')
-    if (blocked) return say(blocked)
     const data = new FormData(form)
     const name = String(data.get('name') ?? '').trim()
+    const blocked = replyBlocked(runtime, 'Wishes')
+    if (blocked) {
+      say(blocked)
+      return openThanks(name, 'wish', true)
+    }
     const message = String(data.get('message') ?? '').trim()
     if (!name) {
       form.querySelector<HTMLInputElement>('input[name="name"]')?.focus()
@@ -389,6 +398,7 @@ document.querySelectorAll<HTMLFormElement>('form[data-wish]').forEach((form) => 
       if (res.ok) {
         say(json.message ?? 'Thank you! Your wish is sent.')
         form.querySelector<HTMLTextAreaElement>('textarea[name="message"]')!.value = ''
+        openThanks(name, 'wish')
       } else say(json.error?.message ?? 'Something went wrong. Please try again.', true)
     } catch {
       say('No internet connection. Please try again when you’re back online.', true)
@@ -449,6 +459,8 @@ if (runtime.easyButton) {
   apply()
   document.body.append(button)
 }
+
+initBadge()
 
 // ---- photo viewer: tap a photo to see it large, with Back, Next and (if allowed) Download ----
 function barButton(label: string) {

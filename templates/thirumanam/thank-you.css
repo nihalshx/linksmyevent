@@ -1,0 +1,26 @@
+.lme-ty {
+  --ty-script: 'Cinzel', serif;
+  --ty-text: 'Arima', serif;
+  --ty-ink: #fff6e0;
+}
+.lme-ty .ty-words {
+  top: 24cqh;
+  width: calc(var(--u) * 80);
+  gap: calc(var(--u) * 1.8);
+  font-size: calc(var(--u) * 5);
+  text-shadow: 0 1px 14px rgba(10, 31, 78, 0.75);
+}
+.lme-ty .ty-hi {
+  color: #f3d489;
+  font-weight: 500;
+  font-size: calc(var(--u) * 12.6);
+}
+.lme-ty .ty-names {
+  font-family: 'Cinzel', serif;
+  font-size: calc(var(--u) * 6.6);
+}
+.lme-thanks {
+  --ty-corner: 999px 999px 8px 8px;
+  --ty-edge: 3px;
+  --ty-edge-ink: #f3d489;
+}

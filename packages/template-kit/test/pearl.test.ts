@@ -31,11 +31,11 @@ describe('Pearl (markup)', () => {
 
   it('opens with the owner’s film behind its sealed still, playing only the seconds the kit names', () => {
     const film = html.match(/<video[^>]*>/)?.[0] ?? ''
-    expect(film).toContain('src="/_t/pearl@1.0.2/assets/opening.mp4"')
+    expect(film).toContain('src="/_t/pearl@1.1.0/assets/opening.mp4"')
     expect(film).toContain('data-cut="0.48 4.88"')
     expect(film).toContain('muted')
     expect(film).toContain('playsinline')
-    expect(html).toContain('<img class="pl-still" src="/_t/pearl@1.0.2/assets/opening.webp"')
+    expect(html).toContain('<img class="pl-still" src="/_t/pearl@1.1.0/assets/opening.webp"')
     expect(html).toContain('Tap the pearl to open')
     expect(html).toContain('aria-label="Open the invitation"')
     // The pearl carries no initials in the kit.

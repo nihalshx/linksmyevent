@@ -1,4 +1,5 @@
 import type { EventContent } from '@linksmyevent/content'
+import { BADGE_CSS, badgeHtml, badgeSprite } from './badge'
 import { formatDate } from './dates'
 import { displayFont, fontsLink } from './gate'
 import type { TemplateBundle } from './manifest'
@@ -48,8 +49,7 @@ export function renderPausedPage({
     `h1{margin:8px 0 28px;font:500 clamp(36px,10vw,52px)/1.1 ${displayFont(bundle)}}`,
     'h2{margin:0;font-size:20px;font-weight:600}',
     '.sub{margin:8px 0 0}',
-    '.made{margin:36px 0 0;font-size:14px}',
-    '.made a{color:inherit}',
+    '.made{margin:36px 0 0}',
   ].join('\n')
   return [
     '<!doctype html><html lang="en-IN"><head>',
@@ -59,13 +59,13 @@ export function renderPausedPage({
     '<meta name="robots" content="noindex, nofollow">',
     `<meta name="theme-color" content="${escapeHtml(palette.vars['--bg'] ?? '#ffffff')}">`,
     fontsLink(bundle),
-    `<style>${css}</style>`,
+    `<style>${css}\n${BADGE_CSS}</style>`,
     '</head><body><main>',
     `<p class="date">${escapeHtml(when)}</p>`,
     `<h1>${escapeHtml(names.join(' & '))}</h1>`,
     '<h2>This invitation is paused</h2>',
     `<p class="sub">Please ask ${escapeHtml(names.join(' and '))} for the details. When they open it again, this same link shows the whole invitation.</p>`,
-    '<p class="made"><a href="https://linksmyevent.com/" rel="nofollow noopener">Made with Linksmyevent</a></p>',
+    `<div class="made">${badgeHtml('end')}</div>${badgeSprite()}`,
     '</main></body></html>',
   ]
     .filter(Boolean)

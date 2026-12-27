@@ -12,7 +12,7 @@ import { loadSample } from '../src/samples'
 
 const dir = join(import.meta.dirname, '..', '..', '..', 'templates', 'shikara-lake')
 const SAMPLE = 'wedding-5-functions.json'
-const ASSETS = '/_t/shikara-lake@1.0.1/assets'
+const ASSETS = '/_t/shikara-lake@1.1.0/assets'
 const SONG = '/_s/sng_testsong1'
 
 /** The page as the page server draws it, with a Google Maps key and a song (the local preview has neither). */
@@ -29,7 +29,7 @@ function served(content: EventContent) {
       rsvpUrl: '/_rsvp',
       showBadge: true,
       now: new Date('2026-12-25T06:00:00Z'),
-      assetBase: '/_t/shikara-lake@1.0.1',
+      assetBase: '/_t/shikara-lake@1.1.0',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',

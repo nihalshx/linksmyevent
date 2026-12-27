@@ -1,0 +1,13 @@
+{%- comment -%} Thank you: the two swans on the lake at sunset, roses round them, gold leaves falling. {%- endcomment -%}
+{%- assign a = 'assets/' | asset_url -%}
+<img class="ty-full" src="{{ a }}cover.webp" alt="">
+<div class="ty-full rsy-air"></div>
+<span class="ty-at ty-mid" style="--w:calc(var(--u)*76);bottom:20cqh;z-index:2;--d:0.5s" data-ty="fade"><img src="{{ a }}swans.webp" alt="" data-ty="float"></span>
+<span class="ty-at " style="left:-6cqw;bottom:-1cqh;width:112cqw;z-index:4;--d:0.2s" data-ty="up"><img src="{{ a }}border.webp" alt=""></span>
+<span class="ty-at " style="right:-3cqw;top:-1cqh;width:calc(var(--u)*44);z-index:3" data-ty="right"><img src="{{ a }}corner.webp" alt=""></span>
+<span class="ty-at ty-flip" style="left:-3cqw;top:-1cqh;width:calc(var(--u)*44);z-index:3" data-ty="right"><img src="{{ a }}corner.webp" alt=""></span>
+<span class="ty-at " data-ty="fall" style="left:14cqw;top:0;width:calc(var(--u)*7);--d:-1s;--t:13s"><img src="{{ a }}leaf1.webp" alt=""></span>
+<span class="ty-at " data-ty="fall" style="left:38cqw;top:0;width:calc(var(--u)*6);--d:-7s;--t:15s"><img src="{{ a }}leaf2.webp" alt=""></span>
+<span class="ty-at " data-ty="fall" style="left:64cqw;top:0;width:calc(var(--u)*7);--d:-4s;--t:14s"><img src="{{ a }}leaf3.webp" alt=""></span>
+<span class="ty-at " data-ty="fall" style="left:84cqw;top:0;width:calc(var(--u)*6);--d:-10s;--t:16s"><img src="{{ a }}leaf1.webp" alt=""></span>
+<div class="ty-words">{{ thanks.words | raw }}</div>

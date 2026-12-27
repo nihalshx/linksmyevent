@@ -1,0 +1,42 @@
+.lme-ty {
+  --ty-script: 'Pinyon Script', cursive;
+  --ty-text: 'Bodoni Moda', serif;
+  --ty-ink: #dce0e8;
+}
+.lme-ty .mly-lace {
+  inset: 2cqh 3cqw;
+  width: 94cqw;
+  height: 96cqh;
+  object-fit: fill;
+}
+.lme-ty .mly-stars i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #dce0e8;
+  box-shadow: 0 0 12px 3px rgba(220, 224, 232, 0.5);
+}
+.lme-ty .ty-words {
+  top: 28cqh;
+  width: calc(var(--u) * 66);
+  gap: calc(var(--u) * 2.2);
+}
+.lme-ty .ty-hi {
+  font-size: calc(var(--u) * 15.6);
+}
+.lme-ty .ty-names {
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+.lme-ty-card .lme-ty-back {
+  bottom: calc(9vh + env(safe-area-inset-bottom));
+}
+.lme-thanks {
+  --ty-corner: 2px;
+  --ty-edge: 1px;
+  --ty-edge-ink: #a9b0c0;
+}
+.lme-thanks .lme-thanks-photo {
+  filter: grayscale(1);
+}

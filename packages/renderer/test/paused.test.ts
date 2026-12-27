@@ -46,7 +46,7 @@ describe('a Free page after its 30 days', () => {
     expect(html).toContain(
       'Please ask Priya and Rahul for the details. When they open it again, this same link shows the whole invitation.',
     )
-    expect(html).toContain('rel="nofollow noopener">Made with Linksmyevent')
+    expect(html).toContain('rel="nofollow noopener" aria-label="Made with Linksmyevent"')
     expect(html).toContain('<meta name="robots" content="noindex, nofollow">')
     for (const fn of wedding.functions) expect(html).not.toContain(fn.venueName)
     expect(html).not.toContain('<form')

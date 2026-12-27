@@ -1,0 +1,33 @@
+.lme-ty {
+  --ty-script: 'Cormorant', serif;
+  --ty-text: 'Cormorant', serif;
+  --ty-ink: #fff5df;
+}
+.lme-ty .kmy-air {
+  background: linear-gradient(rgba(1, 34, 74, 0.55), rgba(1, 34, 74, 0.5) 50%, rgba(1, 34, 74, 0) 70%);
+}
+.lme-ty .ty-words {
+  top: 25cqh;
+  width: calc(var(--u) * 80);
+  gap: calc(var(--u) * 1.8);
+  font-weight: 500;
+  font-size: calc(var(--u) * 5.6);
+}
+.lme-ty .ty-hi {
+  color: #f8d98a;
+  font-weight: 500;
+  font-size: calc(var(--u) * 17);
+  letter-spacing: -0.02em;
+}
+.lme-ty .ty-names {
+  font-size: calc(var(--u) * 8);
+}
+.lme-ty-card .lme-ty-back {
+  background: #f8d98a;
+  color: #472505;
+}
+.lme-thanks {
+  --ty-corner: 999px 999px 8px 8px;
+  --ty-edge: 3px;
+  --ty-edge-ink: #f8d98a;
+}

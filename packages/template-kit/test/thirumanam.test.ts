@@ -12,7 +12,7 @@ import { loadSample } from '../src/samples'
 
 const dir = join(import.meta.dirname, '..', '..', '..', 'templates', 'thirumanam')
 const SAMPLE = 'wedding-5-functions.json'
-const ASSETS = '/_t/thirumanam@1.0.1/assets'
+const ASSETS = '/_t/thirumanam@1.1.0/assets'
 const LOCAL = { origin: 'http://localhost' }
 
 /** The page as the page server draws it with a Google Maps key (the local preview has none). */
@@ -29,7 +29,7 @@ function withMapsKey(content: EventContent) {
       rsvpUrl: '/_rsvp',
       showBadge: true,
       now: new Date('2026-12-25T06:00:00Z'),
-      assetBase: '/_t/thirumanam@1.0.1',
+      assetBase: '/_t/thirumanam@1.1.0',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',

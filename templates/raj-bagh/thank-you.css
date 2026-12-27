@@ -1,0 +1,47 @@
+.lme-ty {
+  --ty-script: 'Cormorant Upright', serif;
+  --ty-text: 'Marcellus', serif;
+  --ty-ink: #fbefd6;
+}
+.lme-ty .rjy-sky {
+  background: linear-gradient(#3b1652, #7a2a52 46%, #c8693f 66%, #0f4552 74%, #0c2e35);
+}
+.lme-ty .rjy-grain {
+  mix-blend-mode: soft-light;
+  opacity: 0.5;
+}
+.lme-ty .rjy-water {
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 25cqh;
+  background: linear-gradient(#0f4552, #0c2e35);
+}
+.lme-ty .rjy-arch {
+  z-index: 5;
+  object-fit: fill;
+}
+.lme-ty .ty-words {
+  z-index: 6;
+  top: 29.5cqh;
+  width: calc(var(--u) * 62);
+  gap: calc(var(--u) * 1);
+  font-size: calc(var(--u) * 4.7);
+  text-shadow: 0 1px 12px rgba(40, 10, 50, 0.6);
+}
+.lme-ty .ty-hi {
+  color: #ffdf9c;
+  font-weight: 500;
+  font-size: calc(var(--u) * 15.5);
+}
+.lme-ty .ty-names {
+  font-family: 'Cormorant Upright', serif;
+  font-weight: 600;
+  font-size: calc(var(--u) * 7.6);
+}
+.lme-thanks {
+  --ty-corner: 999px 999px 8px 8px;
+  --ty-edge: 4px;
+  --ty-edge-ink: #eccd8c;
+}

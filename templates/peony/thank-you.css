@@ -1,0 +1,23 @@
+.lme-ty {
+  --ty-script: 'Pinyon Script', cursive;
+  --ty-text: 'EB Garamond', serif;
+  --ty-ink: #6b5050;
+}
+.lme-ty .pey-petal {
+  z-index: 6;
+}
+.lme-ty .ty-words {
+  top: calc(11cqh + var(--u) * 38);
+  width: calc(var(--u) * 58);
+  gap: calc(var(--u) * 1.8);
+  font-size: calc(var(--u) * 5);
+}
+.lme-ty .ty-hi {
+  color: #7e5b5d;
+  font-size: calc(var(--u) * 17);
+}
+.lme-thanks {
+  --ty-corner: 22px;
+  --ty-edge: 6px;
+  --ty-edge-ink: #fff;
+}

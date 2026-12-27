@@ -12,7 +12,7 @@ import { loadSample } from '../src/samples'
 
 const dir = join(import.meta.dirname, '..', '..', '..', 'templates', 'kesar-mahal')
 const SAMPLE = 'wedding-5-functions.json'
-const ASSETS = '/_t/kesar-mahal@1.0.1/assets'
+const ASSETS = '/_t/kesar-mahal@1.1.0/assets'
 
 /** The page as the page server draws it with a Google Maps key (the local preview has none). */
 function withMapsKey(content: EventContent) {
@@ -28,7 +28,7 @@ function withMapsKey(content: EventContent) {
       rsvpUrl: '/_rsvp',
       showBadge: true,
       now: new Date('2026-12-25T06:00:00Z'),
-      assetBase: '/_t/kesar-mahal@1.0.1',
+      assetBase: '/_t/kesar-mahal@1.1.0',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',
@@ -56,7 +56,10 @@ const paintings = (html: string) =>
 /** The rooms and what stands on the lines between them, from top to bottom. */
 const walk = (html: string) =>
   [
-    ...html.matchAll(/class="km-room km-(\w+)|assets\/(car-saffron|car-plum|diya)\.webp|class="(km-night)"/g),
+    // The rooms of the page; the thank-you waits in a <template> with lamps of its own.
+    ...html
+      .replace(/<template id="lme-thanks">[\s\S]*?<\/template>/, '')
+      .matchAll(/class="km-room km-(\w+)|assets\/(car-saffron|car-plum|diya)\.webp|class="(km-night)"/g),
   ].map((m) => m[1] ?? m[2] ?? m[3])
 
 describe('Kesar Mahal (markup)', () => {

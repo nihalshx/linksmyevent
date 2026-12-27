@@ -1,0 +1,36 @@
+.lme-ty {
+  --ty-script: 'Federo', sans-serif;
+  --ty-text: 'Average', serif;
+  --ty-ink: #fff8e8;
+  --ty-button: #9e2f22;
+  --ty-button-ink: #fff8e8;
+}
+.lme-ty .jhy-air {
+  background: linear-gradient(rgba(30, 14, 70, 0.62), rgba(30, 14, 70, 0.42) 45%, rgba(30, 14, 70, 0) 62%);
+}
+.lme-ty .jhy-bloom {
+  width: calc(var(--u) * 3.4);
+  height: calc(var(--u) * 2.4);
+  border-radius: 60% 40% 70% 30%;
+  background: #a98be0;
+  z-index: 5;
+}
+.lme-ty .ty-words {
+  top: 22cqh;
+  width: calc(var(--u) * 80);
+  gap: calc(var(--u) * 1.8);
+  font-size: calc(var(--u) * 5);
+}
+.lme-ty .ty-hi {
+  font-size: calc(var(--u) * 15.5);
+}
+.lme-ty .ty-names {
+  color: #ffd98a;
+  font-family: 'Federo', sans-serif;
+  font-weight: 400;
+}
+.lme-thanks {
+  --ty-corner: 10px;
+  --ty-edge: 7px;
+  --ty-edge-ink: #fff8e8;
+}

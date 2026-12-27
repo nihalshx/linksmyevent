@@ -1,0 +1,10 @@
+{%- comment -%} Thank you: the couple dance in their garden arch under the silk valance, between two lanterns, while the birds fly past. {%- endcomment -%}
+{%- assign a = 'assets/' | asset_url -%}
+<img class="ty-full" src="{{ a }}paper.webp" alt="">
+<span class="ty-at " style="left:50%;margin-left:calc(var(--u)*-62);bottom:-3cqh;width:calc(var(--u)*124);--d:0.1s" data-ty="up"><img src="{{ a }}steps.webp" alt=""></span>
+<span class="ty-at ty-mid" style="--w:calc(var(--u)*66);bottom:3cqh;--d:0.35s" data-ty="up"><img src="{{ a }}couple.webp" alt=""></span>
+<span class="ty-at " style="left:3cqw;top:9cqh;width:calc(var(--u)*13);--d:0.4s" data-ty="drop"><img src="{{ a }}lantern.webp" alt="" data-ty="hang"></span>
+<span class="ty-at " style="right:3cqw;top:9cqh;width:calc(var(--u)*13);--d:0.6s" data-ty="drop"><img src="{{ a }}lantern.webp" alt="" data-ty="hang"></span>
+<span class="ty-at " style="left:-4cqw;top:-1cqh;width:108cqw" data-ty="drop"><img src="{{ a }}valance.webp" alt=""></span>
+<span class="ty-at " style="left:5cqw;top:43cqh;width:calc(var(--u)*28);z-index:3;--d:1.2s" data-ty="left"><img src="{{ a }}birds.webp" alt="" data-ty="float"></span>
+<div class="ty-words">{{ thanks.words | raw }}</div>

@@ -1,0 +1,42 @@
+.lme-ty {
+  --ty-script: 'Pinyon Script', cursive;
+  --ty-text: 'Cormorant Garamond', serif;
+  --ty-ink: #625c5c;
+}
+.lme-ty .ply-air {
+  background: radial-gradient(circle at 50% 74%, #f0d9d2 0, rgba(240, 217, 210, 0) 55%), #f8f3ef;
+}
+.lme-ty .ply-lid {
+  bottom: calc(10cqh + var(--u) * 28);
+  z-index: 2;
+  transform-origin: 50% 100%;
+}
+.lme-ty .ty-words {
+  top: 11cqh;
+  width: calc(var(--u) * 64);
+  gap: calc(var(--u) * 1.2);
+  font-weight: 500;
+  font-size: calc(var(--u) * 5.2);
+}
+.lme-ty .ty-hi {
+  font-size: calc(var(--u) * 15.5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lme-ty .ply-lid {
+    animation: ply-open 1.5s cubic-bezier(0.3, 1.2, 0.5, 1) 0.3s both;
+  }
+  @keyframes ply-open {
+    from {
+      transform: scaleY(0.08);
+      opacity: 0;
+    }
+    25% {
+      opacity: 1;
+    }
+  }
+}
+.lme-thanks {
+  --ty-corner: 26px;
+  --ty-edge: 5px;
+  --ty-edge-ink: #ebd8d4;
+}

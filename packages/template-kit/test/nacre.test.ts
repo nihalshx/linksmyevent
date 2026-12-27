@@ -27,11 +27,11 @@ describe('Nacre (markup)', () => {
 
   it('opens with the owner’s film behind its sealed still, playing only the seconds the kit names', () => {
     const film = html.match(/<video[^>]*>/)?.[0] ?? ''
-    expect(film).toContain('src="/_t/nacre@1.0.3/assets/opening.mp4"')
+    expect(film).toContain('src="/_t/nacre@1.1.0/assets/opening.mp4"')
     expect(film).toContain('data-cut="0.08 8.6"')
     expect(film).toContain('muted')
     expect(film).toContain('playsinline')
-    expect(html).toContain('<img class="nc-still" src="/_t/nacre@1.0.3/assets/opening.webp"')
+    expect(html).toContain('<img class="nc-still" src="/_t/nacre@1.1.0/assets/opening.webp"')
   })
 
   it('writes the cover as the kit does: the hosts line, the names, the date as day.month.year, the main day’s venue', () => {
@@ -118,7 +118,7 @@ function withLiveMap(liveMap: boolean | undefined, oneVenue = false) {
       mapsEmbedKey: 'test-key',
       showBadge: true,
       now: new Date('2026-12-25T06:00:00Z'),
-      assetBase: '/_t/nacre@1.0.3',
+      assetBase: '/_t/nacre@1.1.0',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',

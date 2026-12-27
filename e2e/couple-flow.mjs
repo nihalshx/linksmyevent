@@ -220,6 +220,13 @@ try {
   await shot(guest, '08-guest-reply')
   await sheet.getByRole('button', { name: 'Send RSVP' }).click()
   await sheet.getByRole('status').filter({ hasText: /\S/ }).first().waitFor({ timeout: 15_000 })
+  // The design's own thank-you, with the guest's name.
+  const thanks = guest.locator('.lme-ty-card[open]')
+  await thanks.getByText('Meera Menon').waitFor({ timeout: 10_000 })
+  await guest.waitForTimeout(3500)
+  await shot(guest, '08b-guest-thanks')
+  await thanks.getByRole('button', { name: 'Back to the invitation' }).click()
+  await thanks.waitFor({ state: 'detached' })
   await guest.close()
   step('a guest replied on the live page')
 

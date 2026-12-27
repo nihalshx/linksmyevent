@@ -12,7 +12,7 @@ import { loadSample } from '../src/samples'
 
 const dir = join(import.meta.dirname, '..', '..', '..', 'templates', 'raj-bagh')
 const SAMPLE = 'wedding-5-functions.json'
-const ASSETS = '/_t/raj-bagh@1.0.1/assets'
+const ASSETS = '/_t/raj-bagh@1.1.0/assets'
 
 /** The page as the page server draws it with a Google Maps key (the local preview has none). */
 function withMapsKey(content: EventContent) {
@@ -25,7 +25,7 @@ function withMapsKey(content: EventContent) {
       rsvpUrl: '/_rsvp',
       showBadge: true,
       now: new Date(),
-      assetBase: '/_t/raj-bagh@1.0.1',
+      assetBase: '/_t/raj-bagh@1.1.0',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',
@@ -399,12 +399,13 @@ describe('Raj Bagh in a browser', () => {
       await page.getByRole('button', { name: 'Play the walk by itself' }).getAttribute('aria-pressed'),
     ).toBe('false')
     expect(await page.locator('.rj-petal').count()).toBe(0)
-    expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+    // The dots take their first colour as the page loads; then nothing moves.
+    await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
     await page.context().close()
   }, 40_000)
 
-  it('hangs its flowers in the closing hall, and keeps the two links on one line with Bigger text', async (ctx) => {
+  it('hangs its flowers in the closing hall, and keeps the badge and the report link on the screen with Bigger text', async (ctx) => {
     if (!browser) return ctx.skip()
     const page = await phone({ reducedMotion: 'reduce' })
     await walkTo(page, 'Closing', '#footer')
@@ -419,11 +420,12 @@ describe('Raj Bagh in a browser', () => {
       .toBe(0)
     await page.evaluate(() => document.documentElement.setAttribute('data-easy', 'true'))
     const links = page.locator('#footer .rj-made a')
-    await expect
-      .poll(() => links.evaluateAll((els) => new Set(els.map((el) => el.getBoundingClientRect().top)).size))
-      .toBe(1)
+    // The badge has a line of its own, in the middle; the report link stands under it.
+    const badge = (await links.first().boundingBox())!
+    expect(Math.abs(badge.x + badge.width / 2 - 195)).toBeLessThanOrEqual(2)
     const last = (await links.last().boundingBox())!
     expect(last.x + last.width).toBeLessThanOrEqual(390)
+    expect(last.y).toBeGreaterThanOrEqual(badge.y + badge.height)
     await page.context().close()
   }, 40_000)
 

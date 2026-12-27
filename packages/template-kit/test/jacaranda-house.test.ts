@@ -12,7 +12,7 @@ import { loadSample } from '../src/samples'
 
 const dir = join(import.meta.dirname, '..', '..', '..', 'templates', 'jacaranda-house')
 const SAMPLE = 'wedding-5-functions.json'
-const ASSETS = '/_t/jacaranda-house@1.0.1/assets'
+const ASSETS = '/_t/jacaranda-house@1.1.0/assets'
 const NOW = new Date('2026-12-25T06:00:00Z')
 const LONG = 'Sreepadmanabhaswamikshetramkalyanamandapam'
 
@@ -30,7 +30,7 @@ function served(content: EventContent, now = NOW) {
       rsvpUrl: '/_rsvp',
       showBadge: true,
       now,
-      assetBase: '/_t/jacaranda-house@1.0.1',
+      assetBase: '/_t/jacaranda-house@1.1.0',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',
@@ -778,7 +778,7 @@ describe('Jacaranda House in a browser', () => {
         rsvpUrl: '/_rsvp',
         showBadge: true,
         now: NOW,
-        assetBase: '/_t/jacaranda-house@1.0.1',
+        assetBase: '/_t/jacaranda-house@1.1.0',
         runtimeBase: '/_lme',
         icsBase: '/_ics/evt_preview',
         reportUrl: 'https://linksmyevent.com/report',

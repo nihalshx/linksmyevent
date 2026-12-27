@@ -1,0 +1,30 @@
+.lme-ty {
+  --ty-script: 'Yatra One', serif;
+  --ty-text: 'Laila', serif;
+  --ty-ink: #3b2116;
+}
+.lme-ty .kny-box {
+  object-fit: fill;
+}
+.lme-ty .ty-words {
+  top: 27cqh;
+  width: calc(var(--u) * 60);
+  gap: calc(var(--u) * 1.2);
+  font-weight: 500;
+  font-size: calc(var(--u) * 4.5);
+  z-index: 5;
+}
+.lme-ty .ty-hi {
+  color: #a92a22;
+  font-size: calc(var(--u) * 11.4);
+}
+.lme-ty .ty-names {
+  font-family: 'Yatra One', serif;
+  font-weight: 400;
+  font-size: calc(var(--u) * 6.4);
+}
+.lme-thanks {
+  --ty-corner: 6px;
+  --ty-edge: 7px;
+  --ty-edge-ink: #a92a22;
+}

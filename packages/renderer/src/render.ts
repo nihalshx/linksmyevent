@@ -28,10 +28,12 @@ import {
 } from './dates'
 import type { FontChoice, Palette, TemplateBundle } from './manifest'
 import { IMPORT_MAP } from './security'
+import { withBadge } from './badge'
 import { songButtonHtml, wishesHtml } from './extras'
 import { renderSaveTheDate } from './save-the-date'
 import { SHARED_CSS } from './shared-css'
 import { renderThankYou } from './thank-you'
+import { thanksCardHtml } from './thanks-scene'
 
 import { lookAnims, lookCss, lookFontQuery, readLook } from './look'
 /** What the host (render worker, app preview, starter kit) tells the renderer about this request. */
@@ -354,7 +356,29 @@ export function renderSectionsAlone(
   return out
 }
 
-export function renderEventPage({ bundle, content: stored, runtime }: RenderInput): string {
+/** One of the design's own files outside the sections (its thank-you scene), with the page's scope and `extra`. */
+export function renderDesignFile(
+  bundle: TemplateBundle,
+  content: EventContent,
+  runtime: RenderRuntime,
+  file: string,
+  extra: Record<string, unknown>,
+): string {
+  const palette = pickPalette(bundle, content.look.palette)
+  return engineFor(bundle).renderFileSync(file, {
+    content,
+    palette: { id: palette.id, name: palette.name },
+    ...extra,
+    __runtime: runtime,
+  }) as string
+}
+
+export function renderEventPage(input: RenderInput): string {
+  const page = drawEventPage(input)
+  return input.runtime.showBadge ? withBadge(page) : page
+}
+
+function drawEventPage({ bundle, content: stored, runtime }: RenderInput): string {
   // A design draws only the photos it has room for; the stored content keeps them all (Part 8d).
   // A snapshot published before festivals went still opens, as "something else".
   const content = fitToSpots(withCurrentOccasion(stored), bundle.manifest.photoSpots ?? DEFAULT_PHOTO_SPOTS)
@@ -406,7 +430,11 @@ export function renderEventPage({ bundle, content: stored, runtime }: RenderInpu
     const at = album >= 0 ? album + 1 : footer >= 0 ? footer : drawn.length
     drawn.splice(at, 0, wishesHtml(content, runtime))
   }
-  const body = drawn.join('\n') + songButtonHtml(content, runtime)
+  const main = drawn.join('\n')
+  // The design's own thank-you, shown after a guest replies or leaves a wish.
+  const asks = main.includes('data-rsvp') || main.includes('data-wish')
+  const body =
+    main + songButtonHtml(content, runtime) + (asks ? thanksCardHtml(bundle, content, runtime) : '')
 
   const scripts = [
     `<script type="module" src="${escapeHtml(runtime.runtimeBase)}/page.js"></script>`,

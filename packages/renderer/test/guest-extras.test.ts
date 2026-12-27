@@ -103,7 +103,7 @@ describe('the thank-you page', () => {
     expect(html).not.toContain('See all')
   })
 
-  it('shows six photos, then "See all 9 photos" with the rest, in a design with room for nine', () => {
+  it('shows seven photos, then "See all 9 photos" with the rest, in a design with room for nine', () => {
     const roomy = {
       ...bundle,
       manifest: { ...bundle.manifest, photoSpots: { cover: true, story: true, gallery: 9 } },
@@ -118,8 +118,8 @@ describe('the thank-you page', () => {
       runtime: runtime({ wishes }),
     })
     const [first, more] = html.split('See all 9 photos')
-    expect(first!.match(/class="lme-thanks-photo"/g)).toHaveLength(6)
-    expect(more!.match(/class="lme-thanks-photo"/g)).toHaveLength(3)
+    expect(first!.match(/class="lme-thanks-photo"/g)).toHaveLength(7)
+    expect(more!.match(/class="lme-thanks-photo"/g)).toHaveLength(2)
   })
 
   it('lists the shown wishes, escaped', () => {

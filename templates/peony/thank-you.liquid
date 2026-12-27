@@ -1,0 +1,11 @@
+{%- comment -%} Thank you: a letter on a bed of peony petals, under the garland, with petals falling. {%- endcomment -%}
+{%- assign a = 'assets/' | asset_url -%}
+<img class="ty-full" src="{{ a }}bed.webp" alt="">
+<span class="ty-at ty-mid" style="--w:calc(var(--u)*94);top:11cqh;z-index:2;--d:0.2s" data-ty="up"><img src="{{ a }}letter.webp" alt=""></span>
+<span class="ty-at " style="left:-6cqw;top:-1cqh;width:112cqw;z-index:3;--d:0.5s" data-ty="drop"><img src="{{ a }}garland.webp" alt=""></span>
+<span class="ty-at ty-mid" style="--w:calc(var(--u)*8);top:calc(11cqh + calc(var(--u)*106));z-index:4;--d:1.6s" data-ty="bloom"><img src="{{ a }}pearl.webp" alt=""></span>
+<span class="ty-at pey-petal" data-ty="fall" style="left:8cqw;top:0;width:calc(var(--u)*9);--d:-1s;--t:12s"><img src="{{ a }}drift1.webp" alt=""></span>
+<span class="ty-at pey-petal" data-ty="fall" style="left:30cqw;top:0;width:calc(var(--u)*7);--d:-6s;--t:14s"><img src="{{ a }}drift2.webp" alt=""></span>
+<span class="ty-at pey-petal" data-ty="fall" style="left:58cqw;top:0;width:calc(var(--u)*8);--d:-9s;--t:13s"><img src="{{ a }}drift3.webp" alt=""></span>
+<span class="ty-at pey-petal" data-ty="fall" style="left:80cqw;top:0;width:calc(var(--u)*10);--d:-4s;--t:11s"><img src="{{ a }}drift4.webp" alt=""></span>
+<div class="ty-words">{{ thanks.words | raw }}</div>

@@ -1,0 +1,44 @@
+.lme-ty {
+  --ty-script: 'Unbounded', sans-serif;
+  --ty-text: 'Montserrat', sans-serif;
+  --ty-ink: #442721;
+  --ty-button: #f6eee8;
+  --ty-button-ink: #3a0010;
+}
+.lme-ty .bxy-top,
+.lme-ty .bxy-end {
+  left: -8cqw;
+  width: 116cqw;
+}
+.lme-ty .bxy-top {
+  top: -3cqh;
+}
+.lme-ty .bxy-top img {
+  transform: scaleY(-1);
+}
+.lme-ty .bxy-end {
+  bottom: -3cqh;
+}
+.lme-ty .bxy-end img {
+  transform: scale(1.12);
+}
+.lme-ty .ty-words {
+  top: 37cqh;
+  width: calc(var(--u) * 84);
+  gap: calc(var(--u) * 2.6);
+}
+.lme-ty .ty-hi {
+  color: #6d001a;
+  font-weight: 500;
+  font-size: calc(var(--u) * 10.6);
+  letter-spacing: -0.03em;
+}
+.lme-ty .ty-names {
+  color: #6d001a;
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 400;
+  font-size: calc(var(--u) * 5.4);
+}
+.lme-thanks {
+  --ty-corner: 4px;
+}

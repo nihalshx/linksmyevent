@@ -24,7 +24,7 @@ function withMapsKey(content: EventContent) {
       rsvpUrl: '/_rsvp',
       showBadge: true,
       now: new Date(),
-      assetBase: '/_t/bordeaux@1.0.1',
+      assetBase: '/_t/bordeaux@1.1.0',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',
@@ -45,11 +45,11 @@ describe('Bordeaux (markup)', () => {
 
   it('opens with the owner’s film behind its sealed still, playing only the seconds the kit names', () => {
     const film = html.match(/<video[^>]*>/)?.[0] ?? ''
-    expect(film).toContain('src="/_t/bordeaux@1.0.1/assets/opening.mp4"')
+    expect(film).toContain('src="/_t/bordeaux@1.1.0/assets/opening.mp4"')
     expect(film).toContain('data-cut="0.28 4.16"')
     expect(film).toContain('muted')
     expect(film).toContain('playsinline')
-    expect(html).toContain('<img class="bx-still" src="/_t/bordeaux@1.0.1/assets/opening.webp"')
+    expect(html).toContain('<img class="bx-still" src="/_t/bordeaux@1.1.0/assets/opening.webp"')
     expect(html).toContain('<p class="bx-tip bx-cap">Tap on<br>the envelope</p>')
     expect(html).toContain('aria-label="Open the invitation"')
     // The kit's envelope carries a drawn rose, not initials.

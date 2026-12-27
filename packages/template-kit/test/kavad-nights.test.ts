@@ -12,7 +12,7 @@ import { loadSample } from '../src/samples'
 
 const dir = join(import.meta.dirname, '..', '..', '..', 'templates', 'kavad-nights')
 const SAMPLE = 'wedding-5-functions.json'
-const ASSETS = '/_t/kavad-nights@1.0.1/assets'
+const ASSETS = '/_t/kavad-nights@1.1.0/assets'
 
 /** The page as the page server draws it with a Google Maps key (the local preview has none). */
 function withMapsKey(content: EventContent, songUrl?: string) {
@@ -28,7 +28,7 @@ function withMapsKey(content: EventContent, songUrl?: string) {
       rsvpUrl: '/_rsvp',
       showBadge: true,
       now: new Date('2026-12-25T06:00:00Z'),
-      assetBase: '/_t/kavad-nights@1.0.1',
+      assetBase: '/_t/kavad-nights@1.1.0',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',

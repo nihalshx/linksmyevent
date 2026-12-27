@@ -1,0 +1,8 @@
+{%- comment -%} Thank you: the words stand in the silver frame among the lilies, closed with the wax seal. {%- endcomment -%}
+{%- assign a = 'assets/' | asset_url -%}
+<img class="ty-full" src="{{ a }}lilies.webp" alt="">
+<div class="ty-full cay-dim"></div>
+<div class="cay-pane ty-at ty-mid" data-ty="fade" style="--w:calc(var(--u)*66)"></div>
+<span class="ty-at ty-mid" style="--w:calc(var(--u)*92);top:9cqh;z-index:3" data-ty="bloom"><img src="{{ a }}frame.webp" alt=""></span>
+<span class="ty-at ty-mid" style="--w:calc(var(--u)*24);top:calc(9cqh + calc(var(--u)*122));z-index:6;--d:1.7s" data-ty="bloom"><img src="{{ a }}seal.webp" alt=""></span>
+<div class="ty-words">{{ thanks.words | raw }}</div>

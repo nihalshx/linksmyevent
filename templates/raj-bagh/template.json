@@ -1,7 +1,7 @@
 {
   "id": "raj-bagh",
   "name": "Raj Bagh",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "occasions": ["wedding", "engagement", "anniversary"],
   "tier": "premium",
   "tags": ["royal", "palace", "indian", "rajasthan", "lake", "arches", "film", "elephant", "gold", "luxury"],

@@ -63,6 +63,12 @@ try {
   await form.getByLabel('Your wish').fill('Wishing you a lifetime of laughter!')
   await form.getByRole('button', { name: 'Send my wish' }).click()
   await guest.getByText('Thank you! Anu and Rahul will see your wish first.').waitFor({ timeout: 10_000 })
+  // The design's own thank-you comes up with the guest's name, and goes with one tap.
+  const thanks = guest.locator('.lme-ty-card[open]')
+  await thanks.getByText('Your wish is on its way to us.').waitFor({ timeout: 10_000 })
+  await shot(guest, 'guest-wish-thanks')
+  await thanks.getByRole('button', { name: 'Back to the invitation' }).click()
+  await thanks.waitFor({ state: 'detached' })
   if (await guest.locator('.lme-wish-list').count()) fail('the wish shows before the couple chose it')
   await shot(guest, 'guest-wish')
   step('a guest left a wish; it waits for the couple')

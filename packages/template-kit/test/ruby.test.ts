@@ -24,7 +24,7 @@ function withMapsKey(content: EventContent) {
       rsvpUrl: '/_rsvp',
       showBadge: true,
       now: new Date(),
-      assetBase: '/_t/ruby@1.0.2',
+      assetBase: '/_t/ruby@1.1.0',
       runtimeBase: '/_lme',
       icsBase: '/_ics/evt_preview',
       reportUrl: 'https://linksmyevent.com/report',
@@ -51,11 +51,11 @@ describe('Ruby (markup)', () => {
 
   it('opens with the owner’s film over the glitter, playing only the seconds the kit names', () => {
     const film = html.match(/<video[^>]*>/)?.[0] ?? ''
-    expect(film).toContain('src="/_t/ruby@1.0.2/assets/opening.mp4"')
+    expect(film).toContain('src="/_t/ruby@1.1.0/assets/opening.mp4"')
     expect(film).toContain('data-cut="0.44 5.52"')
     expect(film).toContain('muted')
     expect(film).toContain('playsinline')
-    expect(html).toContain('<img class="rb-still" src="/_t/ruby@1.0.2/assets/glitter.webp"')
+    expect(html).toContain('<img class="rb-still" src="/_t/ruby@1.1.0/assets/glitter.webp"')
   })
 
   it('never asks for the microphone (event pages do not allow it)', () => {

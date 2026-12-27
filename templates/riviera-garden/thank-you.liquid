@@ -1,0 +1,13 @@
+{%- comment -%} Thank you: the flower garden opens on the sea, a sailboat crosses, butterflies and a hummingbird visit. The reply scene plays first. {%- endcomment -%}
+{%- assign a = 'assets/' | asset_url -%}
+<img class="ty-full rgy-frame" src="{{ a }}cover.webp" alt="" data-ty="fade" data-ty-wait="2400">
+<span class="ty-at ty-mid" style="--w:calc(var(--u)*26);bottom:20cqh;z-index:3;--d:0.2s" data-ty="sail"><img src="{{ a }}sailboat.webp" alt="" data-ty="float"></span>
+<span class="ty-at " style="left:13cqw;top:17cqh;width:calc(var(--u)*13);z-index:6;--d:0.9s" data-ty="left"><img src="{{ a }}butterfly-blue.webp" alt="" data-ty="flutter"></span>
+<span class="ty-at " style="right:14cqw;top:56cqh;width:calc(var(--u)*11);z-index:6;--d:1.2s" data-ty="right"><img src="{{ a }}butterfly-pink.webp" alt="" data-ty="flutter"></span>
+<div class="ty-at ty-mid rgy-paper" data-ty="fade" style="--w:calc(var(--u)*84)"></div>
+<span class="ty-at " style="left:-5cqw;bottom:-2cqh;width:calc(var(--u)*36);z-index:5;--d:0.4s" data-ty="up"><img src="{{ a }}peony.webp" alt="" data-ty="sway"></span>
+<span class="ty-at " style="right:-6cqw;bottom:-2cqh;width:calc(var(--u)*38);z-index:5;--d:0.6s" data-ty="up"><img src="{{ a }}rose.webp" alt="" data-ty="sway"></span>
+<span class="ty-at " data-ty="fall" style="left:22cqw;top:0;width:calc(var(--u)*4);--d:-2s;--t:13s"><img src="{{ a }}petal.webp" alt=""></span>
+<span class="ty-at " data-ty="fall" style="left:50cqw;top:0;width:calc(var(--u)*3.4);--d:-8s;--t:15s"><img src="{{ a }}petal.webp" alt=""></span>
+<span class="ty-at " data-ty="fall" style="left:74cqw;top:0;width:calc(var(--u)*4);--d:-5s;--t:14s"><img src="{{ a }}petal.webp" alt=""></span>
+<div class="ty-words">{{ thanks.words | raw }}</div>

@@ -1,0 +1,33 @@
+.lme-ty {
+  --ty-script: 'Aref Ruqaa', serif;
+  --ty-text: 'Alegreya', serif;
+  --ty-ink: #1d3646;
+}
+.lme-ty .sly-air {
+  background: linear-gradient(
+    rgba(255, 252, 244, 0.72),
+    rgba(255, 252, 244, 0.6) 42%,
+    rgba(255, 252, 244, 0) 58%,
+    rgba(22, 40, 74, 0.28)
+  );
+}
+.lme-ty .ty-words {
+  top: 13cqh;
+  width: calc(var(--u) * 82);
+  gap: calc(var(--u) * 1.4);
+  font-weight: 500;
+  font-size: calc(var(--u) * 5.2);
+}
+.lme-ty .ty-hi {
+  color: #97381f;
+  font-size: calc(var(--u) * 17);
+}
+.lme-ty .ty-names {
+  color: #1f6a6e;
+  font-weight: 700;
+}
+.lme-thanks {
+  --ty-corner: 12px;
+  --ty-edge: 6px;
+  --ty-edge-ink: #fffcf4;
+}
