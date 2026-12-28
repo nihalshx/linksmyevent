@@ -205,7 +205,7 @@ export function autoPopup(show: PopupKind, offerPopupOn: boolean): PopupKind {
  */
 export const BADGE_STYLES = ['simple', 'quiet', 'bold'] as const
 export type BadgeStyle = (typeof BADGE_STYLES)[number]
-export const DEFAULT_BADGE: BadgeStyle = 'simple'
+export const DEFAULT_BADGE: BadgeStyle = 'quiet'
 /** A paid page keeps only the quietest line. */
 export const PAID_BADGE: BadgeStyle = 'quiet'
 

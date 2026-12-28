@@ -41,7 +41,7 @@ const at = (iso: string) => new Date(iso)
 
 describe('logo and small icon (admin uploads them)', () => {
   it('start empty: the drawn logo and icon, as before', () => {
-    expect(d().brand).toEqual({ colour: '#C2410C', badge: 'simple', logo: null, favicon: null })
+    expect(d().brand).toEqual({ colour: '#C2410C', badge: 'quiet', logo: null, favicon: null })
     expect(SiteSettingsSchema.safeParse(d()).success).toBe(true)
   })
 
@@ -49,7 +49,7 @@ describe('logo and small icon (admin uploads them)', () => {
     const old = { ...d(), brand: { colour: '#1F6F5C' } } as unknown
     expect(resolveSiteSettings(old).brand).toEqual({
       colour: '#1F6F5C',
-      badge: 'simple',
+      badge: 'quiet',
       logo: null,
       favicon: null,
     })
@@ -58,16 +58,16 @@ describe('logo and small icon (admin uploads them)', () => {
   it('keeps a chosen logo and icon, and drops anything that is not a media id', () => {
     const ok = {
       ...d(),
-      brand: { colour: '#C2410C', badge: 'simple', logo: 'med_logo1', favicon: 'med_icon1' },
+      brand: { colour: '#C2410C', badge: 'quiet', logo: 'med_logo1', favicon: 'med_icon1' },
     }
     expect(resolveSiteSettings(ok).brand).toEqual(ok.brand)
     const bad = {
       ...d(),
-      brand: { colour: '#C2410C', badge: 'simple', logo: 'https://evil.example/x.svg', favicon: 7 },
+      brand: { colour: '#C2410C', badge: 'quiet', logo: 'https://evil.example/x.svg', favicon: 7 },
     }
     expect(resolveSiteSettings(bad).brand).toEqual({
       colour: '#C2410C',
-      badge: 'simple',
+      badge: 'quiet',
       logo: null,
       favicon: null,
     })
@@ -79,7 +79,7 @@ describe('logo and small icon (admin uploads them)', () => {
       ...d(),
       brand: {
         colour: '#C2410C' as const,
-        badge: 'simple' as const,
+        badge: 'quiet' as const,
         logo: 'med_logo1',
         favicon: 'med_icon1',
       },

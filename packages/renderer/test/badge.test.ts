@@ -21,8 +21,8 @@ describe('the "Made with Linksmyevent" badge', () => {
     expect(html.slice(html.indexOf('class="lme-badge"'))).not.toContain('<section')
   })
 
-  it('is the simple one unless admin chose another', () => {
-    expect(page(true)).toContain('data-lme-badge="simple"')
+  it('is the quiet line unless admin chose another (owner, 28 Dec 2026)', () => {
+    expect(page(true)).toContain('data-lme-badge="quiet"')
     for (const style of BADGE_STYLES) {
       const html = page(true, {}, style)
       expect(html).toContain(`data-lme-badge="${style}"`)

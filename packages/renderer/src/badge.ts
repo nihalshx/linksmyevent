@@ -5,8 +5,9 @@ import { MARK, WORDS } from './brand-mark'
  * The "Made with Linksmyevent" badge (owner, 28 Dec 2026). One badge for every design, once, at the very end of
  * the page, where the design's footer has its badge link: it never floats over the design. A design only says
  * where it goes. Admin chooses how it looks on Free pages (Website → Brand colour and badge):
- *   - `simple`: a small white pill with the logo. The one we start with.
- *   - `quiet`: one soft line in the page's own text colour. Plus pages always carry this one.
+ *   - `simple`: a small white pill with the logo.
+ *   - `quiet`: one soft line in the page's own text colour. The one Free starts with (owner, 28 Dec 2026), and
+ *     the one Plus pages always carry.
  *   - `bold`: the large pill with a ring of light running round it.
  * A page that is only being tried or previewed has no badge at all.
  */

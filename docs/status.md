@@ -219,8 +219,8 @@ screens My page keeps the live preview beside the list. The old test failures ar
 
 **The badge stands only at the end of a live page; admin picks its look (owner, 28 Dec 2026).** It no longer floats
 over the design, and a page being tried (the website's "Try it live", the make-a-page preview, the account's
-preview) shows none. Three looks (`packages/renderer/src/badge.ts`): `simple` (a small white pill, the start),
-`quiet` (one soft line) and `bold` (the large moving pill). Admin → Website → Logo, colour and badge chooses the one
+preview) shows none. Three looks (`packages/renderer/src/badge.ts`): `simple` (a small white pill),
+`quiet` (one soft line, the start: owner's choice) and `bold` (the large moving pill). Admin → Website → Logo, colour and badge chooses the one
 on Free pages (`brand.badge` in the website settings; the page server reads it from KV). Plus pages always carry the
 quiet line, so pricing now says "Only a small credit line" where it said "No badge".
 
