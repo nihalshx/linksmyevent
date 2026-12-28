@@ -1,13 +1,13 @@
 /**
  * Makes each design's link-preview picture (public/_og/<design>.jpg, 1200 × 630): what WhatsApp shows beside a
  * couple's link when they have no cover photo of their own (owner, 28 Dec 2026). It is the design's own opening
- * (its envelope, doors or lantern), with every word taken out, so it is right for every couple: their names come in the
+ * (its envelope, doors or lantern) with every word taken out, beside "You're invited" and a "Tap to open" button, so it is right for every couple: their names come in the
  * preview's title. Run with the local stack up (the page server on 8788), after a design's cover changes:
  *   node e2e/with-stack.mjs node workers/render/scripts/og-images.mjs            (every design)
  *   node e2e/with-stack.mjs node workers/render/scripts/og-images.mjs peony ruby
  */
 import { createRequire } from 'node:module'
-import { mkdirSync, readdirSync, existsSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const root = new URL('../../..', import.meta.url).pathname
@@ -21,6 +21,10 @@ const all = readdirSync(join(root, 'templates')).filter((d) =>
   existsSync(join(root, 'templates', d, 'template.json')),
 )
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : all
+const font = (p) => `data:font/woff2;base64,${readFileSync(require.resolve(p)).toString('base64')}`
+const FONTS = `
+@font-face{font-family:'Inter Tight';font-weight:100 900;src:url(${font('@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2')})}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;src:url(${font('@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2')})}`
 const W = 393
 const H = 852
 
@@ -70,32 +74,31 @@ for (const id of ids) {
     await ctx.close()
   }
 
-  // The cover stands in the middle like a card; the same art, soft and wide, fills the picture behind it.
-  const cardH = 566
-  const cardW = Math.round((cardH * W) / H)
-  const back = await sharp(shot)
-    .resize(1200, 630, { fit: 'cover', position: 'centre' })
-    .blur(28)
-    .modulate({ brightness: 0.86 })
+  // An invitation waiting to be opened: the words and a button on the left, the opening itself, large and a
+  // little tilted, on the right, over the same art made soft and dark enough to read on.
+  const art = `data:image/png;base64,${shot.toString('base64')}`
+  const card = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 })
+  await card.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;overflow:hidden;position:relative;font-family:'Inter Tight',sans-serif;color:#fff}
+.back{position:absolute;inset:-60px;background:url(${art}) center/cover;filter:blur(34px) saturate(1.15) brightness(.62)}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,10,6,.62) 0%,rgba(20,10,6,.38) 46%,rgba(20,10,6,0) 72%)}
+.words{position:absolute;left:84px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center;gap:26px}
+.small{font-size:30px;font-weight:500;letter-spacing:.01em;opacity:.92}
+h1{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;font-size:132px;line-height:.92;letter-spacing:-.01em;text-shadow:0 4px 30px rgba(0,0,0,.35)}
+.open{align-self:flex-start;display:flex;align-items:center;gap:14px;height:84px;padding:0 40px 0 44px;border-radius:999px;background:#fff;color:#231815;font-size:34px;font-weight:600;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.open svg{width:30px;height:30px}
+.card{position:absolute;right:112px;top:58px;width:372px;height:806px;border-radius:40px;background:url(${art}) top center/cover;transform:rotate(4deg);box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 6px rgba(255,255,255,.92)}
+</style></head><body><div class="back"></div><div class="shade"></div>
+<div class="words"><p class="small">A celebration is waiting for you</p><h1>You’re<br>invited</h1>
+<span class="open">Tap to open<svg viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+<div class="card"></div></body></html>`)
+  await card.evaluate(() => document.fonts.ready)
+  await card.waitForTimeout(250)
+  const jpg = await sharp(await card.screenshot())
+    .jpeg({ quality: 84, mozjpeg: true })
     .toBuffer()
-  const mask = Buffer.from(
-    `<svg width="${cardW}" height="${cardH}"><rect width="${cardW}" height="${cardH}" rx="26" fill="#fff"/></svg>`,
-  )
-  const card = await sharp(shot)
-    .resize(cardW, cardH)
-    .composite([{ input: mask, blend: 'dest-in' }])
-    .png()
-    .toBuffer()
-  const shadow = Buffer.from(
-    `<svg width="1200" height="630"><defs><filter id="s" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter></defs><rect x="${(1200 - cardW) / 2}" y="${(630 - cardH) / 2 + 12}" width="${cardW}" height="${cardH}" rx="26" fill="rgba(0,0,0,.38)" filter="url(#s)"/></svg>`,
-  )
-  const jpg = await sharp(back)
-    .composite([
-      { input: shadow },
-      { input: card, left: Math.round((1200 - cardW) / 2), top: Math.round((630 - cardH) / 2) },
-    ])
-    .jpeg({ quality: 82, mozjpeg: true })
-    .toBuffer()
+  await card.close()
   writeFileSync(join(out, `${id}.jpg`), jpg)
   console.log(`${id}.jpg ${Math.round(jpg.length / 1024)} KB`)
 }
