@@ -2,10 +2,13 @@ import { thankYouOf } from '@linksmyevent/content'
 import { errorMessage, Icon, useToast } from '@linksmyevent/ui'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { asThankYou } from '../lib/page-phone'
 import { useWishes } from '../lib/queries'
+import { canEdit } from '../lib/role'
 import { useSaveSettings } from '../lib/settings'
-import type { EventView } from '../lib/types'
-import { names, occasionWord } from '../lib/words'
+import type { EventView, TemplateInfo } from '../lib/types'
+import { occasionWord } from '../lib/words'
+import { PageMiniPhone } from './MiniPhone'
 
 /** Today's date ("2027-02-15") where the celebration is. */
 export function todayIn(timeZone: string, now = new Date()) {
@@ -35,7 +38,7 @@ function kept(id: string) {
  * After the day (build roadmap Part 8, board AfterDay): on Home, once the main day has passed on a live page,
  * offer to turn the page into a thank-you page. "Keep it as it is" hides the offer on this device.
  */
-export function AfterDay({ event: e }: { event: EventView }) {
+export function AfterDay({ event: e, template }: { event: EventView; template?: TemplateInfo }) {
   const thankYou = thankYouOf(e.content).on
   const past = e.content.mainDate < todayIn(e.content.timeZone ?? 'Asia/Kolkata')
   const [keep, setKeep] = useState(() => kept(e.id))
@@ -100,10 +103,14 @@ export function AfterDay({ event: e }: { event: EventView }) {
                   Your {occasionWord(e.content.occasion).toLowerCase()} was on {dayMonth(e.content.mainDate)}
                 </p>
               </div>
-              <span className="afterday-preview" aria-hidden="true">
-                <span className="afterday-preview-kicker">Thank you</span>
-                <span className="afterday-preview-names">{names(e.content)}</span>
-              </span>
+              <PageMiniPhone
+                className="afterday-preview"
+                eventId={e.id}
+                canDraw={canEdit(e.role)}
+                content={asThankYou(e.content)}
+                template={template}
+                width={92}
+              />
             </div>
             <p className="afterday-ask">Turn your page into a thank-you page?</p>
             <p className="small muted">

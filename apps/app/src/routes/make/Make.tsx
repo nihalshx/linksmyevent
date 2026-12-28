@@ -260,7 +260,7 @@ function MakeSteps() {
         <section className="make-col" aria-labelledby="make-title">
           <div className="make-card" key={current.id}>
             {current.id === 'names' && !wide && (
-              <SoFar draft={draft} designs={sorted} onSee={() => setSeeing(true)} />
+              <SoFar draft={draft} designs={sorted} html={preview.data} onSee={() => setSeeing(true)} />
             )}
             <StepBody
               step={current.id}

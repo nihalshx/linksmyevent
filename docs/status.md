@@ -212,6 +212,12 @@ link name, page history). Share: link, WhatsApp message, QR card. More: five nam
 colours and fonts and link name moved to My page. Plan and billing: Free shows a yellow card with the days left and a bar (`freeDaysUsed`), plan cards have a big price and ticks, Plus is outlined, the code is a row. On wide
 screens My page keeps the live preview beside the list. The old test failures are fixed (20 Dec 2026): `couple-flow`, `page-settings` and `studio-look` pass.
 
+**The account's small phones show the page itself (owner, 28 Dec 2026: "why is that very basic").** Home, My page,
+the "page so far" card and the after-the-day offer used a drawn box with the names. They are now the owner's phone
+photo with the real page inside, drawn by the renderer (`MiniPhone`, `PageMiniPhone`; the same request as the big
+preview). The after-the-day offer shows the real thank-you page of the couple's design. People who can only look,
+and the moment before the page arrives, get the names in the design's colours.
+
 **Admin, new look (owner, 15 Dec 2026; canvas page "Admin and design studio").** Built for the shell and four
 screens; task #182:
 

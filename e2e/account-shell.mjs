@@ -44,7 +44,20 @@ try {
   if (await page.locator('nav.tabbar, aside.sidebar').count())
     fail('phone: the old tab bar or sidebar is still there')
   if ((await pageWidth()) > 390) fail(`phone: the page scrolls sideways (${await pageWidth()} px)`)
-  step('phone: header, six tabs, no old bars, no sideways scroll')
+  // The small phone on Home shows the page itself, drawn by the renderer (owner, 28 Dec 2026), and no scroll bar.
+  const small = page.locator('.home-link .mini-phone iframe[data-drawn]')
+  await small.waitFor({ timeout: 15000 }).catch(() => fail('phone: the small phone does not show the page'))
+  const drawnPage = page.frameLocator('.home-link .mini-phone iframe')
+  if (
+    !(
+      await drawnPage
+        .locator('body')
+        .innerText()
+        .catch(() => '')
+    ).includes('Anu')
+  )
+    fail('phone: the small phone’s page does not carry the names')
+  step('phone: header, six tabs, no old bars, no sideways scroll; the small phone shows the page')
 
   await tabs().getByRole('link', { name: 'Guests' }).click()
   await page.waitForURL(/\/account\/guests$/)

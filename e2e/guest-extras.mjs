@@ -94,6 +94,13 @@ try {
   await couple.goto(APP)
   await couple.getByRole('heading', { name: 'Congratulations!' }).waitFor({ timeout: 15_000 })
   await shot(couple, 'afterday')
+  // The offer shows the thank-you page itself in a small phone, before anything is switched.
+  const offer = couple.locator('.afterday-preview iframe[data-drawn]')
+  await offer
+    .waitFor({ timeout: 15000 })
+    .catch(() => fail('after the day: no thank-you page in the small phone'))
+  const offered = await couple.frameLocator('.afterday-preview iframe').locator('body').innerText()
+  if (!/thank you/i.test(offered)) fail('after the day: the small phone does not show the thank-you page')
   await couple.getByRole('button', { name: 'Switch to thank-you page' }).click()
   await couple
     .getByRole('heading', { name: 'Your page is now a thank-you page.' })

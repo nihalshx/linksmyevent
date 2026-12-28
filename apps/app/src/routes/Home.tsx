@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { errorMessage, ErrorState, Icon, Loading, useToast } from '@linksmyevent/ui'
 import { useState } from 'react'
 import { AfterDay } from '../components/AfterDay'
-import { MiniPhone } from '../components/MiniPhone'
+import { PageMiniPhone } from '../components/MiniPhone'
 import { FreeDays } from '../components/FreeDays'
 import { useCurrentEventId, useEvent, useGuests, useMe, usePublish, useTemplates } from '../lib/queries'
 import { canEdit } from '../lib/role'
@@ -117,7 +117,7 @@ export default function Home() {
         </section>
       )}
       {editor && <FreeDays event={e} />}
-      {editor && <AfterDay event={e} />}
+      {editor && <AfterDay event={e} template={template} />}
       {editor && live && e.hasUnpublishedChanges && (
         <section className="card card-warn home-alert">
           <div className="spread">
@@ -186,7 +186,7 @@ export default function Home() {
 
           <section className="card home-link" aria-labelledby="link-h">
             <div className="link-row">
-              <MiniPhone content={c} template={template} />
+              <PageMiniPhone eventId={e.id} canDraw={editor} content={c} template={template} width={92} />
               <div className="link-text">
                 <div className="link-top">
                   <h2 id="link-h">{e.role === 'owner' ? 'Your page' : 'The page'}</h2>

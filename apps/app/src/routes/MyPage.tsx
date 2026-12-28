@@ -9,7 +9,7 @@ import {
   sortForOccasion,
 } from '../components/DesignPicker'
 import { errorMessage, ErrorState, Icon, type IconName, Loading, Sheet, useToast } from '@linksmyevent/ui'
-import { MiniPhone } from '../components/MiniPhone'
+import { PageMiniPhone } from '../components/MiniPhone'
 import { Preview } from '../components/Preview'
 import { TryDesign, type TryOn } from '../components/TryDesign'
 import { orderWords, PartList } from '../components/PartList'
@@ -191,7 +191,7 @@ export default function MyPage() {
         )}
 
         <section className="card design-card-row" aria-labelledby="design-h">
-          <MiniPhone content={content} template={template} />
+          <PageMiniPhone eventId={e.id} content={content} template={template} width={108} />
           <div className="design-text">
             <p id="design-h" className="xs muted">
               Your design

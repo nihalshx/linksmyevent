@@ -195,17 +195,20 @@ export function StepBody({ step, ...props }: StepProps & { step: MakeStep }) {
 export function SoFar({
   draft,
   designs,
+  html,
   onSee,
 }: {
   draft: DraftInProgress
   designs: TemplateInfo[]
+  /** The page so far, as the big preview shows it. */
+  html?: string | undefined
   onSee: () => void
 }) {
   const content = useMemo(() => draftToContent(previewDraft(draft)), [draft])
   const template = designs.find((t) => t.id === draft.look.templateId)
   return (
     <div className="make-sofar">
-      <MiniPhone content={content} template={template} />
+      <MiniPhone content={content} template={template} html={html} width={92} />
       <div>
         <p className="make-sofar-title">Your page so far</p>
         <p className="small muted">
