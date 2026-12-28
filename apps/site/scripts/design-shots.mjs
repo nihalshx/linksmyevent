@@ -189,6 +189,28 @@ for (const pair of pairs) {
     else
       await still.page.evaluate((to) => scrollTo(0, to), part === 'cover' ? 0 : Math.max(0, top - STATUS_BAR))
     await still.page.waitForTimeout(walk ? 1200 : 400)
+    // A part near the end of a short page cannot reach the top of the screen (Peony's wishes): give the page room
+    // below for this one picture, in its own background, and aim again.
+    if (!walk && part !== 'cover') {
+      const short = await still.page.evaluate(
+        ([q, screen]) => {
+          const at = document.querySelector(q).getBoundingClientRect().top + scrollY
+          const need = at + screen - document.documentElement.scrollHeight
+          // The page's last part grows, so the room below wears the design's own paper.
+          if (need > 0) {
+            const last = document.querySelector('#footer') ?? document.body
+            last.style.paddingBottom = `${need}px`
+            // A footer that keeps its own height gives less room than asked: the page itself gives the rest.
+            const still = at + screen - document.documentElement.scrollHeight
+            if (still > 0) document.body.style.paddingBottom = `${still}px`
+          }
+          scrollTo(0, at)
+          return need > 0
+        },
+        [selector, SCREEN],
+      )
+      if (short) await still.page.waitForTimeout(400)
+    }
     // A part further down its room: read on to it.
     if (walk) {
       await still.page.evaluate((q) => {
@@ -199,6 +221,9 @@ for (const pair of pairs) {
     }
     const shot = await still.page.screenshot()
     rooms.push(shot)
+    await still.page.evaluate(() => {
+      for (const el of [document.querySelector('#footer'), document.body]) if (el) el.style.paddingBottom = ''
+    })
     await save(shot, part === 'cover' ? cover : `${cover}-${part}`)
     parts.push(part)
   }
