@@ -9,6 +9,7 @@
 import { chromium } from 'playwright'
 import { checkLook } from './lib/look.mjs'
 import { makePage, signIn, latestCode } from './lib/couple.mjs'
+import { toPublish } from './lib/make.mjs'
 import { APP } from './lib/urls.mjs'
 import { readFileSync } from 'node:fs'
 
@@ -169,13 +170,14 @@ try {
   // ---- a page made signed out, by someone who has one ----
   const other = await (await browser.newContext(PHONE)).newPage()
   await other.goto(`${APP}/make?design=celeste`)
-  await heading(other, 'Whose wedding is it?')
+  await heading(other, 'The couple')
   await other.fill('label:has-text("First name") input', 'Somebody')
   await other.fill('label:has-text("Second name") input', 'Else')
   await other.click('.make-nav button:has-text("Next")')
   await other.fill('label:has-text("Date") input', '2027-06-01')
   await other.fill('label:has-text("Time") input', '18:00')
   await other.fill('label:has-text("Place") input', 'Hall')
+  await toPublish(other)
   await other.click('.make-nav button:has-text("Make my page live")')
   await other.waitForURL(/\/signin/)
   const mark = readFileSync(LOG, 'utf8').length

@@ -67,6 +67,25 @@ describe('draftToContent', () => {
     expect(() => EventContentSchema.parse(content)).not.toThrow()
   })
 
+  it('puts the line under the names and the chosen library song on the page', () => {
+    const song = { id: 'med_abcdefgh12', title: 'Morning raga' }
+    const content = draftToContent({
+      ...draft,
+      tagline: 'Together with our families',
+      song,
+      slug: 'meera-arjun',
+    })
+    expect(content.cover.tagline).toBe('Together with our families')
+    expect(content.music).toEqual({ on: true, song: { kind: 'library', ...song } })
+    expect(EventContentSchema.safeParse(content).success).toBe(true)
+    expect(draftToContent(draft).music).toBeUndefined()
+  })
+
+  it('refuses a song that is not from the library', () => {
+    const own = { ...draft, song: { id: 'sng_abcdefgh12', title: 'Ours' } }
+    expect(MakeDraftSchema.safeParse(own).success).toBe(false)
+  })
+
   it('leaves a married year out of a page that is not an anniversary', () => {
     expect(draftToContent({ ...draft, marriedYear: 2002 }).people.marriedYear).toBeUndefined()
   })

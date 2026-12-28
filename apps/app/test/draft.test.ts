@@ -5,6 +5,7 @@ import {
   nextLabel,
   loadDraft,
   newDraft,
+  wantedSlug,
   previewDraft,
   readyDraft,
   stepProblem,
@@ -115,18 +116,50 @@ describe('the design picked on the website ("Use it")', () => {
 })
 
 describe('nextLabel', () => {
-  it('says what the next step asks for', () => {
-    expect(nextLabel('design')).toBe('Next: your names')
-    expect(nextLabel('names')).toBe('Next: the day')
+  it('names the step that comes next', () => {
+    expect(nextLabel('design')).toBe('Next: Couple')
+    expect(nextLabel('names')).toBe('Next: Details')
+    expect(nextLabel('when')).toBe('Next: Extras')
+    expect(nextLabel('extras')).toBe('Next: Publish')
   })
 
   it('is the go-live button on the last step', () => {
-    expect(nextLabel('when')).toBe('Make my page live')
+    expect(nextLabel('publish')).toBe('Make my page live')
   })
 })
 
 describe('MAKE_STEPS', () => {
-  it('names the three steps in plain words', () => {
-    expect(MAKE_STEPS.map((s) => s.name)).toEqual(['Design', 'Names', 'The day'])
+  it('names the steps in plain words', () => {
+    expect(MAKE_STEPS.map((s) => s.name)).toEqual(['Design', 'Couple', 'Details', 'Extras', 'Publish'])
+  })
+})
+
+describe('the extras', () => {
+  const full = {
+    ...newDraft(),
+    primary: 'Meera',
+    secondary: 'Arjun',
+    date: '2027-03-10',
+    time: '10:30',
+    place: 'Temple Hall',
+  }
+
+  it('asks for the link made from their names until they type their own', () => {
+    expect(wantedSlug(newDraft())).toBe('')
+    expect(wantedSlug(full)).toBe('meera-arjun')
+    expect(wantedSlug({ ...full, slug: 'our-big-day' })).toBe('our-big-day')
+  })
+
+  it('sends the line, the song and the link only when there are any', () => {
+    const plain = readyDraft(full)
+    expect(plain.ok && plain.draft).toMatchObject({ slug: 'meera-arjun' })
+    expect(plain.ok && 'tagline' in plain.draft).toBe(false)
+    expect(plain.ok && 'song' in plain.draft).toBe(false)
+    const song = { id: 'med_abcdefgh12', title: 'Morning raga' }
+    const rich = readyDraft({ ...full, tagline: ' With our families ', song })
+    expect(rich.ok && rich.draft).toMatchObject({ tagline: 'With our families', song })
+    expect(previewDraft({ ...full, song }).song).toEqual(song)
+    // The preview is drawn without a link name.
+    expect('slug' in previewDraft(full)).toBe(false)
   })
 })

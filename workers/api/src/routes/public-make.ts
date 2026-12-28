@@ -1,5 +1,17 @@
-import { FREE_DESIGN, MakeDraftSchema, draftToContent, friendlyIssues } from '@linksmyevent/content'
-import { createDb, getPublishedTemplate, listPublishedTemplates } from '@linksmyevent/db'
+import {
+  FREE_DESIGN,
+  MakeDraftSchema,
+  checkSlug,
+  draftToContent,
+  friendlyIssues,
+} from '@linksmyevent/content'
+import {
+  createDb,
+  getPublishedTemplate,
+  isSlugAvailable,
+  listLibrarySongs,
+  listPublishedTemplates,
+} from '@linksmyevent/db'
 import { renderEventPage } from '@linksmyevent/renderer'
 import type { Context, Hono } from 'hono'
 import { cors } from 'hono/cors'
@@ -21,7 +33,7 @@ const PreviewSchema = z.object({
 })
 
 /** A signed-out visitor's requests, counted per connection. Answers a 429 response when over the limit. */
-async function overLimit(c: C, what: 'pass' | 'preview') {
+async function overLimit(c: C, what: 'pass' | 'preview' | 'link') {
   if (!c.env.MAKE_LIMITER) return null
   const ip = c.req.header('cf-connecting-ip') || 'unknown'
   const { success } = await c.env.MAKE_LIMITER.limit({ key: `${what}:${ip}` })
@@ -86,6 +98,35 @@ export function registerPublicMake(app: Hono<AppEnv>, verify: VerifyTurnstile) {
       }),
     )
     return c.json({ designs: designs.filter(Boolean) }, 200, { 'Cache-Control': 'public, max-age=300' })
+  })
+
+  // The songs to choose from while making the page (the same library the account's Music screen offers).
+  app.get('/v1/public/make/songs', async (c) => {
+    const songs = await listLibrarySongs(createDb(c.env.DB))
+    return c.json({ songs }, 200, { 'Cache-Control': 'public, max-age=300' })
+  })
+
+  // "Your page link" before sign-in: is this link name free right now? Nothing is held for them: the page gets
+  // the name when it is made, if it is still free.
+  app.get('/v1/public/make/link/:slug', async (c) => {
+    const limited = await overLimit(c, 'link')
+    if (limited) return limited
+    const check = checkSlug(c.req.param('slug'))
+    const available = check.ok && (await isSlugAvailable(createDb(c.env.DB), check.slug))
+    return c.json(
+      {
+        slug: check.ok ? check.slug : c.req.param('slug'),
+        available,
+        message: !check.ok
+          ? check.message
+          : available
+            ? 'That link is free.'
+            : 'Someone already has that link name. Try another.',
+        url: check.ok ? eventUrl(c.env, check.slug) : null,
+      },
+      200,
+      { 'Cache-Control': 'no-store' },
+    )
   })
 
   app.post('/v1/public/make/pass', async (c) => {

@@ -193,6 +193,64 @@ describe('POST /v1/events/from-draft', () => {
     expect(event.slug).toContain('meera')
   })
 
+  it('keeps the line, the library song and the link name they chose', async () => {
+    await api.db.insert(schema.siteMedia).values({
+      id: 'med_songsong01',
+      kind: 'song',
+      name: 'Gentle shehnai',
+      r2Key: 'site/med_songsong01/song.mp3',
+      bytes: 10,
+      width: 0,
+      height: 0,
+      createdBy: 'usr_admin',
+    })
+    const songs = await json(await call('GET', '/v1/public/make/songs'))
+    expect(songs.songs).toEqual([{ id: 'med_songsong01', title: 'Gentle shehnai' }])
+
+    const free = await json(await call('GET', '/v1/public/make/link/Nila-Dev'))
+    expect(free).toMatchObject({ slug: 'nila-dev', available: true, message: 'That link is free.' })
+    expect((await json(await call('GET', '/v1/public/make/link/a'))).available).toBe(false)
+
+    const couple = await api.signIn('nila.dev@example.com')
+    const res = await couple.post('/v1/events/from-draft', {
+      draft: {
+        ...draft,
+        primary: 'Nila',
+        secondary: 'Dev',
+        tagline: 'Together with our families',
+        song: { id: 'med_songsong01', title: 'Gentle shehnai' },
+        slug: 'nila-dev',
+      },
+    })
+    expect(res.status).toBe(201)
+    const { event } = await json(res)
+    expect(event.slug).toBe('nila-dev')
+    expect(event.content.cover.tagline).toBe('Together with our families')
+    expect(event.content.music).toEqual({
+      on: true,
+      song: { kind: 'library', id: 'med_songsong01', title: 'Gentle shehnai' },
+    })
+    expect((await json(await call('GET', '/v1/public/make/link/nila-dev'))).available).toBe(false)
+  })
+
+  it('a taken link name or a song that left the library falls back quietly', async () => {
+    const couple = await api.signIn('nila2@example.com')
+    const res = await couple.post('/v1/events/from-draft', {
+      draft: {
+        ...draft,
+        primary: 'Nila',
+        secondary: 'Dev',
+        song: { id: 'med_gonegone01', title: 'Gone' },
+        slug: 'nila-dev',
+      },
+    })
+    expect(res.status).toBe(201)
+    const { event } = await json(res)
+    expect(event.slug).not.toBe('nila-dev')
+    expect(event.slug).toContain('nila')
+    expect(event.content.music).toBeUndefined()
+  })
+
   it('a premium design is kept but follows the plan lock', async () => {
     await api.db.update(schema.featureFlags).set({ enabled: false })
     const couple = await api.signIn('riya@example.com')

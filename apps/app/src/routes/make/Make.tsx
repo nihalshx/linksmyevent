@@ -167,6 +167,14 @@ function MakeSteps() {
   const previewError =
     preview.data || (preview.error instanceof ApiError && preview.error.status === 401) ? null : preview.error
 
+  // The step's pill stays in view when the row is wider than the phone.
+  const pills = useRef<HTMLOListElement>(null)
+  useEffect(() => {
+    const row = pills.current
+    const now = row?.querySelector<HTMLElement>('[data-now]')
+    if (row && now) row.scrollLeft = now.offsetLeft - (row.clientWidth - now.offsetWidth) / 2
+  }, [idx])
+
   if (idx < 0) return <Navigate to="/make" replace />
   const current = MAKE_STEPS[idx]!
   const last = idx === MAKE_STEPS.length - 1
@@ -222,40 +230,44 @@ function MakeSteps() {
           <a href={`${SITE_URL}/`} className="make-home" aria-label="Linksmyevent home">
             <Logo size={28} wordmark />
           </a>
-          <ol aria-label={`Step ${idx + 1} of ${MAKE_STEPS.length}`} className="make-steps">
-            {MAKE_STEPS.map((s, i) => (
-              <li key={s.id} data-done={i < idx ? '' : undefined} data-now={i === idx ? '' : undefined}>
-                <button
-                  type="button"
-                  aria-current={i === idx ? 'step' : undefined}
-                  disabled={i > idx}
-                  onClick={() => go(i)}
-                >
-                  <span className="make-dot" aria-hidden="true" />
-                  {i + 1}. {s.name}
-                </button>
-              </li>
-            ))}
-          </ol>
           <span className="make-actions">
             {saved && (
               <span className="make-saved">
-                <Icon name="check" size={16} /> Saved on this phone
+                <Icon name="check" size={16} /> Saved<span className="make-saved-where"> on this phone</span>
               </span>
             )}
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm make-see"
-              onClick={() => setSeeing(true)}
-            >
-              <Icon name="eye" size={18} /> Preview
-            </button>
             <button type="button" className="btn btn-primary btn-sm make-live-top" onClick={goLive}>
               Make my page live
             </button>
           </span>
         </div>
       </header>
+      <nav className="make-progress" aria-label="Steps">
+        <p className="make-count">
+          <span>
+            Step {idx + 1} of {MAKE_STEPS.length}
+          </span>
+          <span>{Math.round(((idx + 1) / MAKE_STEPS.length) * 100)}%</span>
+        </p>
+        <div className="make-meter" aria-hidden="true">
+          <span style={{ width: `${((idx + 1) / MAKE_STEPS.length) * 100}%` }} />
+        </div>
+        <ol className="make-steps" ref={pills}>
+          {MAKE_STEPS.map((s, i) => (
+            <li key={s.id} data-done={i < idx ? '' : undefined} data-now={i === idx ? '' : undefined}>
+              <button
+                type="button"
+                aria-current={i === idx ? 'step' : undefined}
+                disabled={i > idx}
+                onClick={() => go(i)}
+              >
+                {i < idx ? <Icon name="check" size={16} /> : <span aria-hidden="true">{i + 1}</span>}
+                {s.name}
+              </button>
+            </li>
+          ))}
+        </ol>
+      </nav>
       <main className="make-main" id="main">
         <section className="make-col" aria-labelledby="make-title">
           <div className="make-card" key={current.id}>
@@ -268,6 +280,7 @@ function MakeSteps() {
               update={update}
               designs={sorted}
               designsLoading={designs.isLoading}
+              goTo={(step) => go(MAKE_STEPS.findIndex((m) => m.id === step))}
             />
             {last && <Summary draft={draft} designs={sorted} />}
             {problem?.step === current.id && (
@@ -277,12 +290,28 @@ function MakeSteps() {
             )}
             <div className="make-nav">
               {idx > 0 && (
-                <button type="button" className="btn btn-secondary" onClick={() => go(idx - 1)}>
-                  Back
+                <button
+                  type="button"
+                  className="btn btn-secondary make-nav-back"
+                  aria-label="Back"
+                  onClick={() => go(idx - 1)}
+                >
+                  <Icon name="back" size={18} />
+                  <span>Back</span>
+                </button>
+              )}
+              {!wide && (
+                <button
+                  type="button"
+                  className="btn btn-secondary make-nav-see"
+                  onClick={() => setSeeing(true)}
+                >
+                  <Icon name="eye" size={18} /> Preview
                 </button>
               )}
               <button type="button" className="btn btn-primary" onClick={last ? goLive : next}>
                 {nextLabel(current.id)}
+                {!last && <Icon name="next" size={18} />}
               </button>
             </div>
           </div>

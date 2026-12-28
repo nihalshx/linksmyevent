@@ -39,6 +39,7 @@ import {
   getWorkspace,
   isFlagOn,
   isSlugAvailable,
+  listLibrarySongs,
   keepOldLink,
   forgetOldLink,
   getEventById,
@@ -370,7 +371,15 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     } else if (!bundle.manifest.palettes.some((p) => p.id === draft.look.palette)) {
       content.look = { ...content.look, palette: bundle.manifest.palettes[0]?.id ?? 'default' }
     }
-    const slug = await firstFreeSlug(db, draft.primary, draft.secondary, Number(draft.date.slice(0, 4)))
+    // A song that left the library since they chose it is not kept.
+    if (content.music?.song && !(await listLibrarySongs(db)).some((s) => s.id === content.music?.song?.id))
+      delete content.music
+    // The link name they asked for when it is still free; otherwise the first free one from their names.
+    const wanted = draft.slug ? checkSlug(draft.slug) : null
+    const slug =
+      wanted?.ok && (await isSlugAvailable(db, wanted.slug))
+        ? wanted.slug
+        : await firstFreeSlug(db, draft.primary, draft.secondary, Number(draft.date.slice(0, 4)))
     try {
       const event = await createOnlyEvent(db, { workspaceId, slug, content })
       const row = await getEventForUser(db, event.id, user.id)

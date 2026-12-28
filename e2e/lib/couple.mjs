@@ -2,6 +2,7 @@
  * Couple steps shared by the e2e scripts: sign in with an email code read from the API log, and make a
  * page through the design-first steps. (Plan 2026-11-30-one-website, Task 6.)
  */
+import { pastLink, toPublish } from './make.mjs'
 import { readFileSync } from 'node:fs'
 import { APP } from './urls.mjs'
 
@@ -66,10 +67,9 @@ export async function makePage(page, occasion, [first, second], date, fn) {
   await page.fill('label:has-text("Date") input', date)
   await page.fill('label:has-text("Time") input', '18:00')
   await page.fill('label:has-text("Place") input', 'Temple Hall')
+  await toPublish(page)
   await page.click('.make-nav button:has-text("Make my page live")')
-  await page.waitForURL(/\/make\/link/)
-  await page.click('text=Use this link')
-  await page.waitForURL(/\/make\/go-live/)
+  await pastLink(page)
   await page.getByRole('button', { name: /Make my page live|Go live/ }).click()
   await page.waitForURL(/\/make\/ready/)
 }

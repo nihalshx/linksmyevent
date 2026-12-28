@@ -13,6 +13,7 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { latestCode, signIn } from './lib/couple.mjs'
+import { pastLink, toPublish } from './lib/make.mjs'
 import { APP } from './lib/urls.mjs'
 
 const API = (process.env.API_URL ?? 'http://localhost:8787').replace(/\/$/, '')
@@ -70,7 +71,7 @@ try {
   })
   await page.goto(`${APP}/make?design=celeste`)
   // "Use it" on the website already chose the design: the names come first, the designs are one step back.
-  await heading(page, 'Whose wedding is it?')
+  await heading(page, 'The couple')
   const back = (p) => p.locator('.make-nav').getByRole('button', { name: 'Back', exact: true }).click()
   await back(page)
   await heading(page, 'Pick a design')
@@ -97,7 +98,7 @@ try {
   // Céleste comes in one set of colours (the owner's art is blue), so there is nothing to pick.
   const palette = 'Powder blue'
   await next(page)
-  await heading(page, 'Whose wedding is it?')
+  await heading(page, 'The couple')
   await page.getByLabel('First name', { exact: true }).fill('Meera')
   await page.getByLabel('Second name', { exact: true }).fill('Arjun')
   await next(page)
@@ -155,8 +156,25 @@ try {
   await previewShows(page, 'Meera')
   step('a junk pass is replaced and the preview still shows')
 
-  // ---- Part 2: sign in only to go live ----
+  // ---- Part 2: the optional steps, then sign in only to go live ----
   await page.keyboard.press('Escape')
+  await next(page)
+  await heading(page, 'Make it yours')
+  await page.getByLabel('Your line').fill('Together with our families')
+  await page.getByRole('button', { name: 'Haldi' }).click()
+  await next(page)
+  await heading(page, 'Review and publish')
+  await page.getByText('Everything needed is filled in').waitFor()
+  // Their own link name, checked before they have an account.
+  const ownLink = `meera-arjun-${Date.now().toString(36)}`
+  await page.getByRole('button', { name: 'Change' }).click()
+  await page.getByLabel('Link name').fill(ownLink)
+  await page.getByText('That link is free.').waitFor({ timeout: 10_000 })
+  await page.getByRole('button', { name: 'Use this link' }).click()
+  await page.locator('.make-link-url', { hasText: ownLink }).waitFor()
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth))
+    fail('the Publish step scrolls sideways')
+  step('extras and publish: a line, a function, their own link')
   await page.getByRole('button', { name: 'Make my page live' }).click()
   await page.waitForURL(/\/signin\?/)
   if (!decodeURIComponent(page.url()).includes('next=/make/live'))
@@ -167,9 +185,7 @@ try {
   await page.click('text=Send me a code')
   await page.waitForURL(/\/signin\/code/)
   await page.fill('input[autocomplete="one-time-code"]', await latestCode(LOG, logStart))
-  await page.waitForURL(/\/make\/link/)
-  await heading(page, 'Choose your link')
-  await page.getByRole('button', { name: 'Use this link' }).click()
+  // The page got the link they chose, so "Choose your link" is not asked again.
   await page.waitForURL(/\/make\/go-live/)
   await heading(page, 'Ready to go live')
   if (process.env.SHOTS)
@@ -182,7 +198,9 @@ try {
   if (c?.people.primary !== 'Meera' || c?.people.secondary !== 'Arjun') fail('the names changed')
   if (c?.mainDate !== '2027-03-10') fail(`the date changed: ${c?.mainDate}`)
   const fnNames = c?.functions.map((f) => f.name).join(', ')
-  if (fnNames !== 'Wedding') fail(`the functions changed: ${fnNames}`)
+  if (fnNames !== 'Haldi, Wedding') fail(`the functions are not the ones chosen: ${fnNames}`)
+  if (c?.cover.tagline !== 'Together with our families') fail('the line under the names was lost')
+  if (made[0]?.slug !== ownLink) fail(`the link is ${made[0]?.slug}, not ${ownLink}`)
   if (c?.look.templateId !== 'celeste' || c?.look.palette !== 'powder-blue')
     fail(`the design changed: ${c?.look.templateId}/${c?.look.palette}`)
   if (made[0]?.status !== 'live') fail(`the page is ${made[0]?.status}, not live`)
@@ -203,7 +221,7 @@ try {
   await riyaPage.waitForURL(/\/make/)
   betaSwitch(false)
   await riyaPage.goto(`${APP}/make?design=celeste`)
-  await heading(riyaPage, 'Whose wedding is it?')
+  await heading(riyaPage, 'The couple')
   await back(riyaPage)
   await heading(riyaPage, 'Pick a design')
   const again = riyaPage.locator('.design-card', { hasText: 'Céleste' })
@@ -216,12 +234,11 @@ try {
   await riyaPage.getByLabel('Date', { exact: true }).fill('2027-05-02')
   await riyaPage.getByLabel('Time', { exact: true }).fill('18:00')
   await riyaPage.getByLabel('Place', { exact: true }).fill('Rose Garden')
+  await toPublish(riyaPage)
   await riyaPage.getByRole('button', { name: 'Make my page live' }).click()
-  await riyaPage.waitForURL(/\/make\/(live|link)/)
-  await riyaPage.waitForURL(/\/make\/link/)
+  await riyaPage.waitForURL(/\/make\/(live|link|go-live)/)
   step('signed in: "Make my page live" skips sign-in')
-  await riyaPage.getByRole('button', { name: 'Use this link' }).click()
-  await riyaPage.waitForURL(/\/make\/go-live/)
+  await pastLink(riyaPage)
   await riyaPage.getByText('Céleste is a premium design. Choose how to go live:').waitFor({ timeout: 10_000 })
   if (process.env.SHOTS)
     await riyaPage.screenshot({ path: `${process.env.SHOTS}/golive-locked.png`, fullPage: true })
@@ -246,7 +263,7 @@ try {
   })
   const slowPage = await slow.newPage()
   await slowPage.goto(`${APP}/make?design=celeste`)
-  await heading(slowPage, 'Whose wedding is it?')
+  await heading(slowPage, 'The couple')
   await slowPage.getByLabel('First name', { exact: true }).fill('Asha')
   await slowPage.getByLabel('Second name', { exact: true }).fill('Dev')
   await back(slowPage)

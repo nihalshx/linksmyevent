@@ -84,7 +84,9 @@ export function ImportDraft() {
         rememberEvent(res.event.id)
         qc.setQueryData(['event', res.event.id], res.event)
         void qc.invalidateQueries({ queryKey: ['events'] })
-        navigate(`/make/link?e=${res.event.id}`, { replace: true })
+        // They chose their link on the Publish step: when the page got it, don't ask again.
+        const gotLink = ready.draft.slug !== undefined && res.event.slug === ready.draft.slug
+        navigate(`/make/${gotLink ? 'go-live' : 'link'}?e=${res.event.id}`, { replace: true })
       },
       (e: unknown) => {
         // Made on another phone a moment ago: show that page instead.

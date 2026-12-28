@@ -60,6 +60,8 @@ Publishing (API) writes the new snapshot to KV and purges the cached URLs for th
 `/account/make` keeps the visitor's draft in their browser only. The account calls three public routes, which
 answer only the account's origin (CORS, and other origins' writes get 403):
 - `GET /v1/public/make/designs`: the published designs with their colours.
+- `GET /v1/public/make/songs`: our song library, for the Extras step.
+- `GET /v1/public/make/link/:slug`: whether a link name is free right now (rate-limited; nothing is held).
 - `POST /v1/public/make/pass`: one Turnstile check gives a signed pass for 30 minutes (HMAC with the auth secret).
 - `POST /v1/public/make/preview` `{ pass, draft }`: the draft (schema `MakeDraftSchema` in `packages/content`)
   drawn by the real renderer; `no-store`, `noindex`, nothing written to D1, KV or R2, and the draft is never logged.

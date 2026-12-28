@@ -9,13 +9,15 @@ import {
   marriedAfter,
   type EventContent,
 } from './schema'
+import { SLUG_MAX } from './slug'
 import { toIso } from './time'
 
 /**
  * Try first (build roadmap Part 4): the small page a visitor makes at /account/make before they have an
  * account. The browser keeps it; the API renders it for the preview and turns it into a real page after
  * sign-in. Narrow on purpose: names (and an anniversary's married year), the main day, function names and
- * the design, nothing else.
+ * the design; then the extras (owner, 28 Dec 2026): a line under the names, a song from our library, and the
+ * link name they would like.
  */
 export const MAKE_FUNCTION_LIMIT = 12
 
@@ -45,6 +47,17 @@ const MakeDraftFields = z.object({
     templateId: z.string().regex(/^[a-z0-9-]{2,40}$/, 'Unknown design.'),
     palette: z.string().regex(/^[a-z0-9-]{1,40}$/, 'Unknown colour choice.'),
   }),
+  /** The line under the names on the cover. */
+  tagline: z.string().trim().max(160, 'Please keep this line under 160 letters.').optional(),
+  /** A song from our library for "Play our song" (their own song is uploaded later, in the account). */
+  song: z
+    .object({
+      id: z.string().regex(/^med_[A-Za-z0-9_-]{8,40}$/, 'Please choose the song again.'),
+      title: z.string().trim().min(1).max(60),
+    })
+    .optional(),
+  /** The link name they would like. Not part of the page: the API gives it when it is free. */
+  slug: z.string().trim().max(SLUG_MAX).optional(),
 })
 
 /** The same rule as the page itself (EventContentSchema): they can't have married after the celebration. */
@@ -87,5 +100,7 @@ export function draftToContent(draft: MakeDraft): EventContent {
     rsvpEnabled: true,
   }))
   content.look = { ...content.look, templateId: draft.look.templateId, palette: draft.look.palette }
+  if (draft.tagline) content.cover = { ...content.cover, tagline: draft.tagline }
+  if (draft.song) content.music = { on: true, song: { kind: 'library', ...draft.song } }
   return content
 }

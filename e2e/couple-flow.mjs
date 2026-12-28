@@ -8,6 +8,7 @@ import { existsSync, readFileSync, readdirSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { checkContrast, checkLook, checkStill } from './lib/look.mjs'
+import { pastLink } from './lib/make.mjs'
 import { APP } from './lib/urls.mjs'
 
 const LOG = process.env.API_LOG
@@ -131,17 +132,11 @@ try {
   await page.locator('.design-card').first().waitFor()
   await shot(page, '03-design')
   await look(page, 'make: design')
-  // New look (18 Dec 2026): the three steps by name, in a bar.
-  if (
-    !(await page
-      .getByRole('list', { name: 'Step 1 of 3' })
-      .waitFor({ timeout: 5000 })
-      .then(
-        () => true,
-        () => false,
-      ))
-  )
-    fail('make: "Step 1 of 3" is missing')
+  // The steps by name, as pills, with where they are (owner, 28 Dec 2026).
+  const steps = page.getByRole('navigation', { name: 'Steps' })
+  if ((await steps.getByText('Step 1 of 5').count()) !== 1) fail('make: "Step 1 of 5" is missing')
+  const pills = (await steps.getByRole('button').allTextContents()).map((t) => t.replace(/^\d/, ''))
+  if (pills.join(', ') !== 'Design, Couple, Details, Extras, Publish') fail(`make: the steps are ${pills}`)
   const wedding = page.locator('.make-chips').getByRole('button', { name: 'Wedding', exact: true })
   await wedding.click()
   const picked = await wedding.evaluate((el) => ({
@@ -152,7 +147,7 @@ try {
     fail(`make: picked Wedding chip looks wrong ${JSON.stringify(picked)}`)
   if (!(await page.locator('.design-card[aria-pressed="true"]').count())) fail('make: no design is picked')
   await page.locator('.make-nav').getByRole('button', { name: /^Next/ }).click()
-  await page.getByRole('heading', { name: 'Whose wedding is it?', level: 1 }).waitFor()
+  await page.getByRole('heading', { name: 'The couple', level: 1 }).waitFor()
   await page.fill('label:has-text("First name") input', 'Anjali')
   await page.fill('label:has-text("Second name") input', 'Vishnu')
   await shot(page, '04-names')
@@ -168,13 +163,18 @@ try {
   )
   await shot(page, '05-when')
   await look(page, 'make: when')
+  await page.locator('.make-nav').getByRole('button', { name: /^Next/ }).click()
+  await page.getByRole('heading', { name: 'Make it yours', level: 1 }).waitFor()
+  await page.getByRole('button', { name: 'No music' }).waitFor()
+  await shot(page, '05b-extras')
+  await look(page, 'make: extras')
+  await page.locator('.make-nav').getByRole('button', { name: /^Next/ }).click()
+  await page.getByRole('heading', { name: 'Review and publish', level: 1 }).waitFor()
+  await page.waitForSelector('text=Everything needed is filled in')
+  await shot(page, '06-publish')
+  await look(page, 'make: publish')
   await page.locator('.make-nav').getByRole('button', { name: 'Make my page live' }).click()
-  await page.waitForURL(/\/make\/link/)
-  await page.waitForSelector('text=That link is yours.')
-  await shot(page, '06-link')
-  await look(page, 'make: link')
-  await page.click('text=Use this link')
-  await page.waitForURL(/\/make\/go-live/)
+  await pastLink(page)
   await page.getByRole('heading', { name: 'Ready to go live', level: 1 }).waitFor()
   await shot(page, '07-go-live')
   await look(page, 'make: go live')

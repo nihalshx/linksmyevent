@@ -15,6 +15,34 @@ export function useMakeDesigns() {
   })
 }
 
+/** Our song library, for the Extras step. */
+export function useMakeSongs() {
+  return useQuery({
+    queryKey: ['make-songs'],
+    queryFn: () =>
+      api<{ songs: { id: string; title: string }[] }>('/v1/public/make/songs').then((r) => r.songs),
+    staleTime: 300_000,
+  })
+}
+
+export interface LinkCheck {
+  slug: string
+  available: boolean
+  message: string
+  url: string | null
+}
+
+/** Is this link name free right now? (Nothing is held: the page gets it when it is made.) */
+export function useLinkCheck(slug: string) {
+  return useQuery({
+    queryKey: ['make-link', slug],
+    queryFn: () => api<LinkCheck>(`/v1/public/make/link/${encodeURIComponent(slug)}`),
+    enabled: slug.length > 0,
+    staleTime: 30_000,
+    retry: false,
+  })
+}
+
 const PASS_KEY = 'lme.makepass'
 
 interface StoredPass {

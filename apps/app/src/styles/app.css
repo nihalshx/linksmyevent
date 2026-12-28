@@ -4306,6 +4306,357 @@ label[data-disabled] {
   }
 }
 
+/* ---------- Make your page: Couple, Details, Extras, Publish (owner, 28 Dec 2026) ---------- */
+/* Where they are: "Step 2 of 5", a meter, and the steps by name as pills (a tick when done). */
+.make-progress {
+  display: grid;
+  gap: 10px;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 14px 16px 0;
+}
+.make-count {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+}
+.make-meter {
+  height: 6px;
+  border-radius: 999px;
+  background: #ede4dd;
+  overflow: hidden;
+}
+.make-meter span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+  transition: width 0.25s ease;
+}
+.make-progress .make-steps {
+  display: flex;
+  grid-template-columns: none;
+  gap: 8px;
+  order: 0;
+  flex: none;
+  margin: 0 -16px;
+  padding: 2px 16px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.make-progress .make-steps::-webkit-scrollbar {
+  display: none;
+}
+.make-progress .make-steps li {
+  flex: none;
+}
+.make-progress .make-steps button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong, #e4d8cf);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.make-progress .make-steps button:disabled {
+  color: var(--muted);
+  background: transparent;
+}
+.make-progress .make-steps li[data-done] button {
+  color: var(--ink);
+}
+.make-progress .make-steps li[data-done] svg {
+  color: #1f7a45;
+}
+.make-progress .make-steps button[aria-current='step'] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+.make-top .make-saved {
+  display: inline-flex;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--coming, #ddf0e3);
+  font-size: 13px;
+}
+.make-saved-where {
+  display: none;
+}
+/* A step is a few titled cards. */
+.make-part {
+  display: grid;
+  gap: 14px;
+  padding: 18px 16px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--white);
+}
+.make-part-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.make-part h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.make-tag {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-2, #f4eee9);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.make-fns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.make-fns .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+/* Songs: play on the left, the name is the choice. */
+.make-songs {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.make-songs li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 18px;
+}
+.make-songs li[data-on] {
+  border-color: #f3d2bf;
+  background: var(--section, #fff1e6);
+}
+.make-song-play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--peach, #fce6cc);
+  color: var(--primary);
+  cursor: pointer;
+}
+.make-song-none {
+  background: var(--surface-2, #f4eee9);
+  color: var(--muted);
+  cursor: default;
+}
+.make-song-go {
+  width: 0;
+  height: 0;
+  margin-left: 3px;
+  border-style: solid;
+  border-width: 7px 0 7px 12px;
+  border-color: transparent transparent transparent currentColor;
+}
+.make-song-stop {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.make-song-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 1;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.make-song-pick[aria-pressed='true'] {
+  font-weight: 600;
+}
+.make-song-pick svg {
+  flex: none;
+  color: var(--primary);
+}
+/* Publish: what is left, and the link. */
+.make-review {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #f3dcae;
+  border-radius: 24px;
+  background: #fff8e8;
+}
+.make-review[data-ok] {
+  border-color: #d9ebdf;
+  background: var(--mint-section, #f4f9f5);
+}
+.make-review-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #1f7a45;
+  color: #fff;
+}
+.make-review-title {
+  font-weight: 600;
+}
+.make-left {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.make-left li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 0.9375rem;
+}
+.make-left .link-btn {
+  min-height: 44px;
+}
+.make-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 18px;
+  background: var(--surface, #fbf8f5);
+}
+.make-link-url {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.make-link .btn {
+  flex: none;
+}
+.make-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.make-link-ok {
+  color: #1f5a37;
+  font-size: 14px;
+  font-weight: 600;
+}
+.make-link-taken {
+  color: #7a4a00;
+}
+.make-next-note {
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--surface-2, #f4eee9);
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+/* The bar at the bottom: back, preview, and the next step by name. */
+.make-nav .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 14px;
+  white-space: nowrap;
+}
+.make-nav {
+  gap: 8px;
+}
+.make-two .field input {
+  min-width: 0;
+  width: 100%;
+  padding-inline: 12px;
+}
+.make-nav .make-nav-back,
+.make-nav .make-nav-see {
+  flex: 0 0 auto;
+}
+.make-nav .make-nav-back {
+  width: 52px;
+  padding: 0;
+}
+.make-nav .make-nav-back span {
+  display: none;
+}
+.make-nav .btn-primary {
+  flex: 1;
+  min-width: 0;
+}
+@media (min-width: 720px) {
+  .make-progress {
+    max-width: 652px;
+    padding-top: 20px;
+  }
+  .make-progress .make-steps {
+    margin: 0;
+    padding: 2px 0 4px;
+  }
+  .make-saved-where {
+    display: inline;
+  }
+  .make-part {
+    padding: 22px;
+    background: var(--surface, #fbf8f5);
+  }
+  .make-nav .make-nav-back {
+    width: auto;
+    padding: 0 22px;
+  }
+  .make-nav .make-nav-back span {
+    display: inline;
+  }
+  .make-nav .btn-primary {
+    flex: 0 0 auto;
+  }
+}
+@media (min-width: 1100px) {
+  .make-progress {
+    max-width: 1320px;
+    padding: 20px 16px 0;
+  }
+  .make-progress > * {
+    max-width: 620px;
+  }
+}
+
 /* A helper on someone else's page: whose it is, and the way back. */
 .helping-note {
   display: flex;

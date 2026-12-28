@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { latestCode } from './lib/couple.mjs'
+import { pastLink, toPublish } from './lib/make.mjs'
 import { APP } from './lib/urls.mjs'
 
 const API = (process.env.API_URL ?? 'http://localhost:8787').replace(/\/$/, '')
@@ -56,7 +57,7 @@ try {
   await page.fill('input[autocomplete="one-time-code"]', await latestCode(LOG, logStart))
   // They already chose, so the steps start at the names; the designs are one step back.
   await page.waitForURL(/\/make\/names/)
-  await heading('Whose wedding is it?')
+  await heading('The couple')
   await back()
   await heading('Pick a design')
   await card('Céleste').waitFor()
@@ -69,10 +70,9 @@ try {
   await page.getByLabel('Date', { exact: true }).fill('2027-03-10')
   await page.getByLabel('Time', { exact: true }).fill('10:30')
   await page.getByLabel('Place', { exact: true }).fill('Temple Hall')
+  await toPublish(page)
   await page.locator('.make-nav').getByRole('button', { name: 'Make my page live' }).click()
-  await page.waitForURL(/\/make\/link/)
-  await page.getByRole('button', { name: 'Use this link' }).click()
-  await page.waitForURL(/\/make\/go-live/)
+  await pastLink(page)
   await heading('Ready to go live')
   await page.locator('.make-card p.muted', { hasText: 'in Céleste' }).waitFor({ timeout: 10_000 })
   if (await page.getByText('Céleste is a premium design. Choose how to go live:').count())

@@ -7,6 +7,7 @@ import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from 'playwright'
 import { signIn } from './lib/couple.mjs'
+import { pastLink, toPublish } from './lib/make.mjs'
 import { APP } from './lib/urls.mjs'
 
 const API = process.env.API_URL ?? 'http://localhost:8787'
@@ -66,12 +67,12 @@ try {
 
   // ---- only anniversaries are asked the year ----
   await nav('Next').click()
-  await heading('Whose wedding is it?')
+  await heading('The couple')
   if (await page.getByLabel(YEAR_LABEL).count()) fail('a wedding was asked which year they married')
   await nav('Back').click()
   await page.getByRole('button', { name: 'Anniversary', exact: true }).click()
   await nav('Next').click()
-  await heading('Whose anniversary is it?')
+  await heading('The couple')
   await page.getByLabel('First name', { exact: true }).fill('Joseph')
   await page.getByLabel('Second name', { exact: true }).fill('Mary')
   const year = page.getByLabel(YEAR_LABEL)
@@ -87,6 +88,7 @@ try {
   await page.getByLabel('Date', { exact: true }).fill('2027-05-01')
   await page.getByLabel('Time', { exact: true }).fill('18:00')
   await page.getByLabel('Place', { exact: true }).fill('St Mary’s Hall')
+  await toPublish(page)
   await nav('Make my page live').click()
   if (!(await shows(AFTER))) fail('no message for a year after the celebration')
   if (!page.url().includes('/make/names'))
@@ -100,10 +102,9 @@ try {
   await year.fill('2002')
   await nav('Next').click()
   await heading('When and where is the anniversary?')
+  await toPublish(page)
   await nav('Make my page live').click()
-  await page.waitForURL(/\/make\/link/)
-  await page.getByRole('button', { name: 'Use this link' }).click()
-  await page.waitForURL(/\/make\/go-live/)
+  await pastLink(page)
   await page.getByRole('button', { name: 'Make my page live' }).click()
   await page.waitForURL(/\/make\/ready\?e=/)
   await heading('Your page is ready')

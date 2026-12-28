@@ -2,6 +2,20 @@
 
 Updated 27 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
+**Making a page: Couple, Details, Extras, Publish (owner, 28 Dec 2026).** The owner compared a competitor's
+builder and asked for ours to be as easy to follow, with music in it. The signed-out steps in
+`apps/app/src/routes/make` are now Design, Couple, Details, Extras, Publish (`MAKE_STEPS` in `lib/draft.ts`): "Step 2 of
+5" with a meter, the steps by name as pills with a tick when done, a "Saved" mark, each step a few titled cards, and a
+bottom bar with Back, Preview and "Next: <step>". Only the names and the day are needed. **Extras** (all optional): a
+line under the names (`cover.tagline`), the other functions as chips, and Music: our library songs with a play button
+each, or "No music" (their own song is still uploaded in the account's Music screen). **Publish**: "Everything needed is
+filled in" or what is left with a way to it, and "Your page link", made from their names, with Change and a live check.
+The draft contract (`packages/content/src/make-draft.ts`) gained `tagline`, `song` (library only) and `slug`; the API
+gained `GET /v1/public/make/songs` and `GET /v1/public/make/link/:slug`, and `from-draft` gives the link asked for when it
+is free (then "Choose your link" is not asked again after sign-in) and drops a song no longer in the library. Field
+labels stay "First name" and "Second name". The library is filled in Admin → Media (kind Song); songs need a licence
+(owner's item). This replaces "the three steps in a bar (Design, Names, The day)" below.
+
 **The home headline ends in three pearls (owner, 27 Dec 2026).** They replace the orange oval with three dots, which looked
 like a page still loading (two linked rings were tried and refused). `apps/site/src/components/home/Pearls.astro`: the
 pearl is the Pearl design's own; they roll in, touch, and a soft light passes over them. Never a loop of bouncing dots.
