@@ -27,8 +27,8 @@ const api = process.env.API ?? `${new URL(base).protocol}//api.${new URL(base).h
 const W = 393
 const SCREEN = 852
 const SHEET = 2400
-/** The phone's clock and camera cover the top of its screen: a part starts just below them, as when a guest scrolls. */
-const STATUS_BAR = 56
+/** The phones show only the page, with no clock or camera over it (owner, 28 Dec 2026): a part starts at its own top. */
+const STATUS_BAR = 0
 /** Where each part starts on every design's page (the section ids the template checker asks for). */
 const PARTS = {
   cover: '#cover',
@@ -50,6 +50,11 @@ const OWN_PARTS = {
  * Designs whose functions pass in front of a scene that stays: with motion off they are a plain list, so that one
  * picture is taken with motion on. The number is how far down the screen the function's own top stands, in px.
  */
+/**
+ * Designs whose functions stand in a scene that stays while the page scrolls: one long photograph shows that scene
+ * once and then an empty stretch, so their page picture is their first parts, one under the other.
+ */
+const STACKED = ['thirumanam', 'kesar-mahal']
 const MOVING = { 'jacaranda-house': 190, 'shikara-lake': 90 }
 const headers = Object.fromEntries(
   (process.env.DEMO_HEADER ?? '')
@@ -199,7 +204,7 @@ for (const pair of pairs) {
   }
   await still.ctx.close()
 
-  if (walk) {
+  if (walk || STACKED.includes(id)) {
     // No long page to photograph: its first rooms, one under the other.
     const height = SCREEN * 2
     const sheet = sharp({ create: { width: W * 2, height: SHEET * 2, channels: 3, background: '#000' } })

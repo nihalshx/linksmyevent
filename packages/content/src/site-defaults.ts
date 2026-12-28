@@ -55,7 +55,7 @@ const HIDDEN: SectionId[] = []
 export function defaultSiteSettings(): SiteSettings {
   return {
     // No uploaded logo or small icon: the drawn ones.
-    brand: { colour: '#C2410C', logo: null, favicon: null },
+    brand: { colour: '#C2410C', badge: 'simple', logo: null, favicon: null },
     // No chosen designs: the home page shows the website's own order.
     featuredDesigns: [],
     // The home page's phone plays the website's own choice of design.

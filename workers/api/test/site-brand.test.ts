@@ -125,7 +125,7 @@ describe('the website’s own logo and small icon', () => {
     stickerId = (await json(await admin.form('/v1/admin/site-media', sticker))).id
     const brand = (logo: string | null, favicon: string | null): SiteSettings => ({
       ...defaultSiteSettings(),
-      brand: { colour: '#C2410C', logo, favicon },
+      brand: { colour: '#C2410C', badge: 'simple', logo, favicon },
     })
     for (const s of [brand(stickerId, null), brand('med_nothing', null), brand(null, logoId)]) {
       const res = await admin.put('/v1/admin/site/draft', { settings: s, base: null })
@@ -139,7 +139,7 @@ describe('the website’s own logo and small icon', () => {
   it('publishes them with their shapes, so the website can draw them without a jump', async () => {
     expect((await admin.post('/v1/admin/site/publish', {})).status).toBe(200)
     const kv = await api.kv.get<{ settings: SiteSettings; media: SiteMediaMap }>('site:published', 'json')
-    expect(kv!.settings.brand).toEqual({ colour: '#C2410C', logo: logoId, favicon: iconId })
+    expect(kv!.settings.brand).toEqual({ colour: '#C2410C', badge: 'simple', logo: logoId, favicon: iconId })
     expect(kv!.media[logoId]).toEqual({ name: 'Our logo', kind: 'logo', width: 640, height: 160 })
     expect(kv!.media[iconId]).toEqual({ name: 'Our icon', kind: 'favicon', width: 192, height: 192 })
   })
@@ -209,7 +209,7 @@ describe('designs on the home page and the line at the top, saved by admin', () 
     const { brand: _b, featuredDesigns: _f, announcement: _a, ...old } = defaultSiteSettings()
     await api.kv.put('site:published', JSON.stringify({ version: 9, settings: { ...old, brand: {} } }))
     const pub = await json(await api.app.request('/v1/public/site', {}, api.env))
-    expect(pub.settings.brand).toEqual({ colour: '#C2410C', logo: null, favicon: null })
+    expect(pub.settings.brand).toEqual({ colour: '#C2410C', badge: 'simple', logo: null, favicon: null })
     expect(pub.settings.featuredDesigns).toEqual([])
     expect(pub.settings.announcement.enabled).toBe(false)
   })

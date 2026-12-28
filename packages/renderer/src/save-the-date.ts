@@ -102,7 +102,7 @@ export function renderSaveTheDate({
     strip,
     '<p class="lme-std-note">The full invitation, with every function, is on its way.</p>',
     `<p class="lme-std-link">${escapeHtml(link)} · the same link will show the full invitation</p>`,
-    runtime.showBadge ? badgeHtml('end') : '',
+    runtime.showBadge ? badgeHtml(runtime.badge) : '',
     '</main>',
   ]
     .filter(Boolean)

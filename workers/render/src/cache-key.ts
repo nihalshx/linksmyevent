@@ -8,7 +8,9 @@ export function pageCacheKey(
   deploy: string,
   page: Pick<PublishedSnapshot, 'eventId' | 'publishedAt' | 'templateId' | 'templateVersion'>,
   pageUrl: string,
+  /** The badge the page carries: admin changing it must not serve an old page. */
+  badge = '',
 ) {
   const design = `${page.templateId}@${page.templateVersion}`
-  return `https://render.cache/${deploy}/${page.eventId}/${encodeURIComponent(page.publishedAt)}/${encodeURIComponent(design)}/${encodeURIComponent(pageUrl)}`
+  return `https://render.cache/${deploy}/${page.eventId}/${encodeURIComponent(page.publishedAt)}/${encodeURIComponent(design)}/${encodeURIComponent(pageUrl)}${badge ? `/${badge}` : ''}`
 }

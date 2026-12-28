@@ -8,6 +8,7 @@ import {
   visibleSections,
   wishesOn,
   withCurrentOccasion,
+  type BadgeStyle,
   type EventContent,
   type EventFunction,
   type MediaRef,
@@ -47,6 +48,8 @@ export interface RenderRuntime {
   mapsEmbedKey?: string | undefined
   /** The "Made with Linksmyevent" badge (free plan). */
   showBadge: boolean
+  /** How the badge looks when it shows: admin's choice on Free, the quiet line on a paid page. */
+  badge?: BadgeStyle | undefined
   now: Date
   /** URL prefix for this template's assets, e.g. /_t/royal@1.0.0 */
   assetBase: string
@@ -375,7 +378,7 @@ export function renderDesignFile(
 
 export function renderEventPage(input: RenderInput): string {
   const page = drawEventPage(input)
-  return input.runtime.showBadge ? withBadge(page) : page
+  return input.runtime.showBadge ? withBadge(page, input.runtime.badge) : page
 }
 
 function drawEventPage({ bundle, content: stored, runtime }: RenderInput): string {

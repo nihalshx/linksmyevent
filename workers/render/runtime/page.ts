@@ -3,7 +3,6 @@
  * except their own script.js. Everything here is an enhancement: the page works without it.
  */
 
-import { initBadge } from './badge'
 import { clockParts } from './clock'
 import { easyKey, nextEasy } from './easy'
 import { downloadName, photoIndexForSrc } from './photos'
@@ -459,8 +458,6 @@ if (runtime.easyButton) {
   apply()
   document.body.append(button)
 }
-
-initBadge()
 
 // ---- photo viewer: tap a photo to see it large, with Back, Next and (if allowed) Download ----
 function barButton(label: string) {

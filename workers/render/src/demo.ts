@@ -80,3 +80,19 @@ export function shiftDates(content: EventContent, now: Date, daysAhead = 60): Ev
   const days = Math.round((today + daysAhead * DAY - main) / DAY)
   return shiftAll(content, days) as EventContent
 }
+
+/**
+ * "Try it live" asks a visitor as little as a page can (owner, 28 Dec 2026): their name and whether they are
+ * coming to the main day. Every function still shows; only the main one takes replies, with no food, note or
+ * extra questions, and the page keeps one question in "Good to know".
+ */
+export function fewQuestions(content: EventContent): EventContent {
+  const main =
+    content.functions.find((f) => f.startsAt.slice(0, 10) === content.mainDate) ?? content.functions[0]
+  return {
+    ...content,
+    functions: content.functions.map((f) => ({ ...f, rsvpEnabled: f.id === main?.id })),
+    rsvp: { ...content.rsvp, askGuestCount: false, askFood: false, askMessage: false, extraQuestions: [] },
+    faq: (content.faq ?? []).slice(0, 1),
+  }
+}

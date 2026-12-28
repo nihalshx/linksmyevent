@@ -1,4 +1,7 @@
 import {
+  PAID_BADGE,
+  resolveSiteSettings,
+  type BadgeStyle,
   DEFAULT_PHOTO_SPOTS,
   fitToSpots,
   musicOf,
@@ -29,7 +32,7 @@ import { Hono, type Context } from 'hono'
 import { getCookie } from 'hono/cookie'
 import type { Env } from './env'
 import { pageCacheKey } from './cache-key'
-import { sampleFor, sampleNamed, shiftDates } from './demo'
+import { fewQuestions, sampleFor, sampleNamed, shiftDates } from './demo'
 import { checkPages } from './health'
 import {
   errorHtml,
@@ -58,6 +61,16 @@ export async function bundleByKey(env: Env, key: string): Promise<TemplateBundle
   const bundle = await env.KV.get<TemplateBundle>(key, { type: 'json', cacheTtl: 3600 })
   if (bundle) bundles.set(key, bundle)
   return bundle
+}
+
+/**
+ * The badge at the end of a live page: the quiet line on a paid page, admin's choice on Free (the website's
+ * published settings, which the API writes to KV).
+ */
+async function pageBadge(env: Env, plan: PublishedSnapshot['plan']): Promise<BadgeStyle> {
+  if (!planLimits(plan).badge) return PAID_BADGE
+  const site = await env.KV.get<{ settings?: unknown }>('site:published', { type: 'json', cacheTtl: 60 })
+  return resolveSiteSettings(site?.settings ?? null).brand.badge
 }
 
 async function loadSnapshot(env: Env, eventId: string) {
@@ -196,7 +209,11 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     now: Date,
     sample?: string,
   ) {
-    const content = shiftDates((sample && sampleNamed(sample)) || sampleFor(design.occasions), now)
+    // Admin's review may ask for a full sample; a visitor trying a design gets the short one.
+    const content = shiftDates(
+      (sample && sampleNamed(sample)) || fewQuestions(sampleFor(design.occasions)),
+      now,
+    )
     const palettes = bundle.manifest.palettes.map((p) => p.id)
     const pick = palette && palettes.includes(palette) ? palette : palettes[0]!
     return { ...content, look: { ...content.look, templateId: design.id, palette: pick } }
@@ -216,7 +233,8 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
         eventId: 'evt_sample',
         pageUrl: `${origin}/_demo/${design.id}`,
         rsvpUrl: '#',
-        showBadge: true,
+        // A design being tried shows no badge (owner, 28 Dec 2026): only real, live pages carry it.
+        showBadge: false,
         now,
         assetBase: `/_t/${design.id}@${design.version}`,
         runtimeBase: '/_lme',
@@ -738,7 +756,10 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     }
 
     // Edge cache keyed by deployment, publish time and design version: never an old page.
-    const cacheKey = new Request(pageCacheKey(c.env.CF_VERSION_METADATA?.id ?? 'dev', snapshot, pageUrl))
+    const badge = await pageBadge(c.env, snapshot.plan)
+    const cacheKey = new Request(
+      pageCacheKey(c.env.CF_VERSION_METADATA?.id ?? 'dev', snapshot, pageUrl, badge),
+    )
     // Page stats: count this guest's view, cached page or not, without slowing the page down.
     const counting = countVisit(c.env, snapshot.eventId, c.req.raw).catch(() => {})
     try {
@@ -776,7 +797,9 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
       rsvpUrl: '/_rsvp',
       turnstileSiteKey: c.env.TURNSTILE_SITE_KEY || undefined,
       mapsEmbedKey: c.env.MAPS_EMBED_KEY || undefined,
-      showBadge: planLimits(snapshot.plan).badge,
+      // Every live page carries the badge at its end; how it looks follows the plan and admin's choice.
+      showBadge: true,
+      badge,
       now: new Date(),
       assetBase: `/_t/${snapshot.templateId}@${snapshot.templateVersion}`,
       runtimeBase: '/_lme',

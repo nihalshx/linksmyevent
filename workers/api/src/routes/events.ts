@@ -23,7 +23,6 @@ import {
   isNewDesign,
   isPlanId,
   photoFiles,
-  planLimits,
   todayInIndia,
   withCurrentOccasion,
   storedPhotosOnly,
@@ -690,7 +689,6 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
         ),
       ),
     )
-    const planId = (await getWorkspace(db, row.event.workspaceId))?.planId
     const html = renderEventPage({
       bundle,
       content,
@@ -699,7 +697,8 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
         pageUrl: eventUrl(c.env, row.event.slug),
         rsvpUrl: '#',
         // As guests see it: the badge is on Free pages and goes with a paid plan.
-        showBadge: planLimits(isPlanId(planId) ? planId : 'free').badge,
+        // The preview shows no badge (owner, 28 Dec 2026): only the live page carries it.
+        showBadge: false,
         now: new Date(),
         assetBase: `${render}/_t/${template.id}@${template.version}`,
         runtimeBase: `${render}/_lme`,

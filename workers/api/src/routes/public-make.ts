@@ -139,7 +139,8 @@ export function registerPublicMake(app: Hono<AppEnv>, verify: VerifyTurnstile) {
         eventId: 'evt_makepreview',
         pageUrl: eventUrl(c.env, 'your-names'),
         rsvpUrl: '#',
-        showBadge: true,
+        // A page being tried shows no badge (owner, 28 Dec 2026).
+        showBadge: false,
         now: new Date(),
         assetBase: `${render}/_t/${template.id}@${template.version}`,
         runtimeBase: `${render}/_lme`,

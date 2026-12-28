@@ -4,7 +4,7 @@ import { kvKeys } from '@linksmyevent/renderer'
 import { buildBundle } from '@linksmyevent/template-kit'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createApp } from '../src/app'
-import { sampleFor, sampleNamed, shiftDates } from '../src/demo'
+import { fewQuestions, sampleFor, sampleNamed, shiftDates } from '../src/demo'
 import type { Env } from '../src/env'
 
 const root = join(import.meta.dirname, '..', '..', '..')
@@ -133,5 +133,28 @@ describe('sample pages for the website (Try it live)', () => {
     expect(sampleFor(['other']).occasion).toBe('birthday')
     expect(sampleNamed('onam.json')).toBeNull()
     expect(sampleNamed('christmas.json')).toBeNull()
+  })
+})
+
+describe('Try it live asks little (owner, 28 Dec 2026)', () => {
+  it('keeps every function on the page and takes a reply for the main day only, with no extra questions', () => {
+    const full = sampleFor(['wedding'])
+    const short = fewQuestions(full)
+    expect(short.functions.map((f) => f.name)).toEqual(full.functions.map((f) => f.name))
+    expect(short.functions.filter((f) => f.rsvpEnabled).map((f) => f.name)).toEqual(['Wedding'])
+    expect(short.rsvp).toMatchObject({
+      askGuestCount: false,
+      askFood: false,
+      askMessage: false,
+      extraQuestions: [],
+    })
+    expect(short.faq).toHaveLength(1)
+    // The sample file itself is untouched: admin's review still sees all of it.
+    expect(full.rsvp.askFood).toBe(true)
+  })
+
+  it('shows no badge on a design being tried', async () => {
+    const res = await app.request('https://linksmyevent.com/_demo/starter', {}, env)
+    expect(await res.text()).not.toContain('lme-badge')
   })
 })

@@ -217,6 +217,22 @@ link name, page history). Share: link, WhatsApp message, QR card. More: five nam
 colours and fonts and link name moved to My page. Plan and billing: Free shows a yellow card with the days left and a bar (`freeDaysUsed`), plan cards have a big price and ticks, Plus is outlined, the code is a row. On wide
 screens My page keeps the live preview beside the list. The old test failures are fixed (20 Dec 2026): `couple-flow`, `page-settings` and `studio-look` pass.
 
+**The badge stands only at the end of a live page; admin picks its look (owner, 28 Dec 2026).** It no longer floats
+over the design, and a page being tried (the website's "Try it live", the make-a-page preview, the account's
+preview) shows none. Three looks (`packages/renderer/src/badge.ts`): `simple` (a small white pill, the start),
+`quiet` (one soft line) and `bold` (the large moving pill). Admin → Website → Logo, colour and badge chooses the one
+on Free pages (`brand.badge` in the website settings; the page server reads it from KV). Plus pages always carry the
+quiet line, so pricing now says "Only a small credit line" where it said "No badge".
+
+**"Try it live" asks little (owner, 28 Dec 2026).** The sample shows every function but takes a reply for the main
+day only (name, coming or not), with no food, note or extra questions and one question in "Good to know"
+(`fewQuestions` in `workers/render/src/demo.ts`). Admin's review links still show the full sample.
+
+**Showcase pictures start at each part's own top (28 Dec 2026).** They used to leave 56 px for the phone's clock, which
+is gone, so each picture began with a sliver of the part above. Thirumanam's and Kesar Mahal's long-page pictures were
+mostly an empty green stretch (their functions stand in a scene that stays): they are now their first parts, one
+under the other. All 19 designs were photographed again.
+
 **No emails about replies (owner, 28 Dec 2026: "I don't want that function").** The choice in More, its screen
 (`/more/emails`), the email on each reply, the 8 pm summary and the `reply_emails` table (migration
 `0030_no_reply_emails`) are gone. A reply is saved and shows in Guests and on Home; nothing is emailed. The 8 pm

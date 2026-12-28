@@ -16,7 +16,7 @@ describe('a whole page', () => {
     })
   const chosen = () =>
     settings({
-      brand: { colour: '#C2410C', logo: 'med_logo', favicon: 'med_icon' },
+      brand: { colour: '#C2410C', badge: 'simple', logo: 'med_logo', favicon: 'med_icon' },
       ...line({ link: '/templates', linkText: 'See designs' }),
     })
 
@@ -87,7 +87,9 @@ describe('the website’s logo, small icon and top line (from admin’s settings
   })
 
   it('uses the uploaded logo and icon, with their shapes', () => {
-    const c = chrome(settings({ brand: { colour: '#C2410C', logo: 'med_logo', favicon: 'med_icon' } }))
+    const c = chrome(
+      settings({ brand: { colour: '#C2410C', badge: 'simple', logo: 'med_logo', favicon: 'med_icon' } }),
+    )
     expect(c.logo).toEqual({
       src: `${API}/v1/public/site-media/med_logo/logo.webp`,
       width: 640,
@@ -97,9 +99,13 @@ describe('the website’s logo, small icon and top line (from admin’s settings
   })
 
   it('keeps the built-in ones when the picture is missing, the wrong kind, or the API’s address is unknown', () => {
-    const wrong = settings({ brand: { colour: '#C2410C', logo: 'med_sticker', favicon: 'med_gone' } })
+    const wrong = settings({
+      brand: { colour: '#C2410C', badge: 'simple', logo: 'med_sticker', favicon: 'med_gone' },
+    })
     expect(chrome(wrong)).toMatchObject({ logo: null, favicon: null })
-    const ok = settings({ brand: { colour: '#C2410C', logo: 'med_logo', favicon: 'med_icon' } })
+    const ok = settings({
+      brand: { colour: '#C2410C', badge: 'simple', logo: 'med_logo', favicon: 'med_icon' },
+    })
     expect(chrome(ok, { apiOrigin: undefined })).toMatchObject({ logo: null, favicon: null })
   })
 

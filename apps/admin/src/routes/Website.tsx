@@ -1,4 +1,10 @@
-import { BRAND_COLOURS, type SectionId, type SiteSettings } from '@linksmyevent/content'
+import {
+  BADGE_STYLES,
+  BRAND_COLOURS,
+  type BadgeStyle,
+  type SectionId,
+  type SiteSettings,
+} from '@linksmyevent/content'
 import { ErrorState, Loading, TextArea, TextField, useToast } from '@linksmyevent/ui'
 import { useState } from 'react'
 import { Confirm } from '../components/Confirm'
@@ -20,12 +26,18 @@ import {
   type SiteVersion,
 } from '../lib/website'
 
+const BADGE_WORDS: Record<BadgeStyle, { name: string; hint: string }> = {
+  simple: { name: 'Simple', hint: 'A small white pill with the logo.' },
+  quiet: { name: 'Quiet', hint: 'One soft line of text, the least noticeable.' },
+  bold: { name: 'Bold', hint: 'A large pill with a ring of light moving round it.' },
+}
+
 type Tab = 'home' | 'top' | 'popup' | 'colour' | 'pages' | 'google'
 const TABS: [Tab, string][] = [
   ['home', 'Home page'],
   ['top', 'Designs and top line'],
   ['popup', 'Pop-up'],
-  ['colour', 'Logo and colour'],
+  ['colour', 'Logo, colour and badge'],
   ['pages', 'Other pages'],
   ['google', 'Google'],
 ]
@@ -230,6 +242,27 @@ export default function Website() {
                 />
                 <span style={{ background: c }} aria-hidden="true" />
                 <span className="sr-only">{c}</span>
+              </label>
+            ))}
+          </div>
+          <h2 id="badge-h">Badge on Free pages</h2>
+          <p className="muted small">
+            “Made with linksmyevent” at the very end of a live Free page. Plus pages always carry the quiet
+            line. A page that is only being tried shows no badge.
+          </p>
+          <div className="stack-sm" role="radiogroup" aria-labelledby="badge-h">
+            {BADGE_STYLES.map((b) => (
+              <label key={b} className="badge-pick">
+                <input
+                  type="radio"
+                  name="brand-badge"
+                  checked={s.brand.badge === b}
+                  onChange={() => draft.change({ ...s, brand: { ...s.brand, badge: b } })}
+                />
+                <span>
+                  <strong>{BADGE_WORDS[b].name}</strong>
+                  <span className="muted small"> {BADGE_WORDS[b].hint}</span>
+                </span>
               </label>
             ))}
           </div>

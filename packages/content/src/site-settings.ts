@@ -199,9 +199,21 @@ export function autoPopup(show: PopupKind, offerPopupOn: boolean): PopupKind {
   return show
 }
 
+/**
+ * How the "Made with Linksmyevent" badge looks at the end of a Free page (owner, 28 Dec 2026). `simple` is a small
+ * white pill, `quiet` one soft line, `bold` the large moving pill. Plus pages always carry the quiet line.
+ */
+export const BADGE_STYLES = ['simple', 'quiet', 'bold'] as const
+export type BadgeStyle = (typeof BADGE_STYLES)[number]
+export const DEFAULT_BADGE: BadgeStyle = 'simple'
+/** A paid page keeps only the quietest line. */
+export const PAID_BADGE: BadgeStyle = 'quiet'
+
 export const SiteSettingsSchema = z.object({
   brand: z.object({
     colour: z.enum(BRAND_COLOURS),
+    /** The badge on Free pages. */
+    badge: z.enum(BADGE_STYLES),
     /** Admin's own logo and small browser-tab icon (media ids); null draws the built-in ones. */
     logo: mediaId.nullable(),
     favicon: mediaId.nullable(),
@@ -303,6 +315,9 @@ export function resolveSiteSettings(stored: unknown): SiteSettings {
       colour: (BRAND_COLOURS as readonly unknown[]).includes(colour)
         ? (colour as SiteSettings['brand']['colour'])
         : d.brand.colour,
+      badge: (BADGE_STYLES as readonly unknown[]).includes(obj(s.brand).badge)
+        ? (obj(s.brand).badge as BadgeStyle)
+        : d.brand.badge,
       logo: media(obj(s.brand).logo),
       favicon: media(obj(s.brand).favicon),
     },

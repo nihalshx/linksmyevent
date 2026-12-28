@@ -236,14 +236,9 @@ describe('publishing', () => {
     expect(html).toContain('src="http://localhost:8788/_lme/page.js"')
   })
 
-  it('previews the badge on Free only, as guests see it', async () => {
-    const draw = async () =>
-      (await priya.post(`/v1/events/${event.id}/preview`, { content: event.content })).text()
-    expect(await draw()).toContain('data-lme-badge="float"')
-    await api.d1.prepare("UPDATE workspaces SET plan_id = 'plus'").run()
-    const paid = await draw()
-    await api.d1.prepare("UPDATE workspaces SET plan_id = 'free'").run()
-    expect(paid).not.toContain('lme-badge')
+  it('previews no badge: only the live page carries it (owner, 28 Dec 2026)', async () => {
+    const html = await (await priya.post(`/v1/events/${event.id}/preview`, { content: event.content })).text()
+    expect(html).not.toContain('lme-badge')
   })
 
   it('lists the designs couples can pick, with their colours', async () => {

@@ -85,7 +85,7 @@ export function renderThankYou({
     count
       ? `<section class="lme-thanks-wishes"><h2>${count} ${count === 1 ? 'wish' : 'wishes'} from family and friends</h2><details><summary>Read them</summary>${wishListHtml(wishes)}</details></section>`
       : '',
-    runtime.showBadge ? badgeHtml('end') : '',
+    runtime.showBadge ? badgeHtml(runtime.badge) : '',
     '</div>',
     '</main>',
   ]
