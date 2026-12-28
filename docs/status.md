@@ -34,7 +34,8 @@ picks): a calla lily, two sky lanterns, white blossoms, golden jasmine, a lotus 
 hummingbird, gramophone, butterfly, candle and letter left the page and can still be picked in admin; the headline's three circles show a haldi pot, music and a heart. The list is
 `packages/content/src/design-stickers.ts` (`art_…` ids beside uploaded `med_…` ones), the pictures come from
 `apps/site/scripts/design-stickers.mjs`, and admin → Website → the top section picks among them. Saved settings
-that name older stickers keep them until someone publishes a new choice.
+that name older stickers keep them until someone publishes a new choice. Staging's saved settings name the owner's
+new seven since version 17 (28 Dec 2026).
 
 **The openings play wherever a design is shown (owner, 26 Dec 2026: "the opening animations are not seen
 everywhere").** The website used to show still pictures only, and the account's preview skipped the opening.
