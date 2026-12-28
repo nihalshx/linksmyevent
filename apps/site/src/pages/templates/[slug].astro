@@ -12,7 +12,14 @@ import Couples from '../../components/home/Couples.astro'
 import { filmTag } from '../../content/design-films'
 import type { ShotPart } from '../../content/design-shots'
 import { site } from '../../content/site'
-import { designPath, relatedDesigns, templates, useItUrl, type TemplateCard } from '../../content/templates'
+import {
+  designPath,
+  photosLine,
+  relatedDesigns,
+  templates,
+  useItUrl,
+  type TemplateCard,
+} from '../../content/templates'
 import Base from '../../layouts/Base.astro'
 import { breadcrumbs, faqPage, organization } from '../../lib/schema-org'
 
@@ -207,6 +214,7 @@ const crumbs = [
     <div class="inside">
       <h2>{w.inside}</h2>
       <ul>
+        <li data-photos>{photosLine(t)}</li>
         {t.features.map((f) => (
           <li>{f}</li>
         ))}

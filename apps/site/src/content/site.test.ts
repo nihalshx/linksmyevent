@@ -159,3 +159,12 @@ describe('words without a Pro plan', () => {
     for (const text of [JSON.stringify(site), JSON.stringify(landing)]) expect(text).not.toMatch(/\bPro\b/)
   })
 })
+
+describe('what’s inside says how many photos (owner, 28 Dec 2026)', () => {
+  it('counts the couple’s own photos in plain words', async () => {
+    const { photosLine } = await import('./templates')
+    expect(photosLine({ photos: 10 })).toBe('Room for 10 of your photos')
+    expect(photosLine({ photos: 1 })).toBe('Room for 1 photo of yours')
+    expect(photosLine({ photos: 0 })).toBe('No photos needed: the design is all drawn art')
+  })
+})

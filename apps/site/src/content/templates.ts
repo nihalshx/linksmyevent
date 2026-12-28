@@ -650,3 +650,9 @@ export const occasionFilters: readonly { id: Occasion | 'all'; label: string }[]
   { id: 'engagement', label: 'Engagement' },
   { id: 'anniversary', label: 'Anniversaries' },
 ]
+
+/** "What's inside" says how many of the couple's own photos the design shows (owner, 28 Dec 2026). */
+export function photosLine(t: Pick<TemplateCard, 'photos'>): string {
+  if (t.photos === 0) return 'No photos needed: the design is all drawn art'
+  return t.photos === 1 ? 'Room for 1 photo of yours' : `Room for ${t.photos} of your photos`
+}

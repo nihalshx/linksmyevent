@@ -217,6 +217,9 @@ link name, page history). Share: link, WhatsApp message, QR card. More: five nam
 colours and fonts and link name moved to My page. Plan and billing: Free shows a yellow card with the days left and a bar (`freeDaysUsed`), plan cards have a big price and ticks, Plus is outlined, the code is a row. On wide
 screens My page keeps the live preview beside the list. The old test failures are fixed (20 Dec 2026): `couple-flow`, `page-settings` and `studio-look` pass.
 
+**"What's inside" says how many photos (owner, 28 Dec 2026).** Each design's page starts that list with its own
+count, from `photos` in `apps/site/src/content/templates.ts` (`photosLine`): "Room for 8 of your photos".
+
 **Wishes and Page stats open from Guests (owner, 28 Dec 2026).** The "From your guests" group left More: both are
 tiles on the Guests screen, under the add buttons, and Wishes shows how many are new. Page stats also answers at
 `/guests/stats`, so the Guests tab stays lit.
