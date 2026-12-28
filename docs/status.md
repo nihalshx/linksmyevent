@@ -212,6 +212,11 @@ link name, page history). Share: link, WhatsApp message, QR card. More: five nam
 colours and fonts and link name moved to My page. Plan and billing: Free shows a yellow card with the days left and a bar (`freeDaysUsed`), plan cards have a big price and ticks, Plus is outlined, the code is a row. On wide
 screens My page keeps the live preview beside the list. The old test failures are fixed (20 Dec 2026): `couple-flow`, `page-settings` and `studio-look` pass.
 
+**No emails about replies (owner, 28 Dec 2026: "I don't want that function").** The choice in More, its screen
+(`/more/emails`), the email on each reply, the 8 pm summary and the `reply_emails` table (migration
+`0030_no_reply_emails`) are gone. A reply is saved and shows in Guests and on Home; nothing is emailed. The 8 pm
+tick now only looks after Free's 14 days. The privacy page says so.
+
 **The account's small phones show the page itself (owner, 28 Dec 2026: "why is that very basic").** Home, My page,
 the "page so far" card and the after-the-day offer used a drawn box with the names. They are now the owner's phone
 photo with the real page inside, drawn by the renderer (`MiniPhone`, `PageMiniPhone`; the same request as the big
@@ -435,7 +440,7 @@ the payment section make last"). Ten parts, in order:
      library song admin adds in Media → Songs) that loads nothing until the tap. Tests: `pnpm e2e:guest-extras`,
      the API tests for wishes and music, the renderer tests. **Owner:** `docs/07-launch.md` L.
    - ~~8c, account tools~~ (done 2 Dec 2026, `2026-12-02-account-tools.md`):
-     - Emails about replies: every reply (at most 20 a day), an 8 pm summary (the default), or none; counts only.
+     - ~~Emails about replies~~: removed for good (owner, 28 Dec 2026). Couples see replies in the account only.
        The owner can add helpers.
      - Copy a page (More → Make a copy of a page): words and functions, with the design, guests and photos if
        chosen. Replies never copy.
@@ -443,7 +448,7 @@ the payment section make last"). Ten parts, in order:
        replies.
      - Download all photos (Photos): one ZIP, emailed as a link.
        Tests: `pnpm e2e:account-tools`, the API tests for each. **Owner:** `docs/07-launch.md` M.
-       Grow, from the roadmap: studio visual editor, design team, thank-you page, wishes, music, reply emails, copy, history, ZIP.
+       Grow, from the roadmap: studio visual editor, design team, thank-you page, wishes, music, copy, history, ZIP (reply emails were removed, 28 Dec 2026).
        **Part 8 is done (2 Dec 2026).**
        **Part 8d (owner approved the designs 3 Dec 2026), being built:** spec
        `docs/superpowers/specs/2026-12-03-functions-photos-album-design.md`, roadmap Part 8d.
@@ -671,8 +676,8 @@ and "Coming soon". Remove it at launch (`docs/07-launch.md`, "Coming-soon page o
 - Real reviews, couples and numbers, entered in admin; until then those parts stay hidden (Part 3).
 - Written permission from GSAP for the animation pickers, or the switch to Motion (Parts 5 and 8).
 - The words for "Our story" (Part 7) and songs with a licence for the music picker (Part 8).
-- The Resend plan: emails about replies add one summary a day per live page with replies (Part 8); the free plan's
-  100 a day may be too few (`docs/07-launch.md` M).
+- The Resend plan: sign-in codes, helper invites, plan and free-days reminders and download links are the only
+  emails (no emails about replies, owner 28 Dec 2026); check the free plan's 100 a day is enough (`docs/07-launch.md` M).
 - Licence for the phone photos used on the website.
 - ~~Razorpay test keys for staging~~, ~~the two monthly plan ids~~ and ~~`subscription.authenticated` on the
   staging webhook~~ (done 5 Dec 2026; production's webhook needs it too, `docs/07-launch.md` step 6). The receipt name

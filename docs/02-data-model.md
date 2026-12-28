@@ -177,12 +177,11 @@ Wishes go into the data download as `wishes.csv`, and are deleted with the page 
 ### Account tools (built 2 Dec 2026)
 | Table | Columns |
 | --- | --- |
-| `reply_emails` | eventId (primary key, deleted with the page), mode (`every`/`daily`/`off`; no row means `daily`), alsoTo (JSON user ids of helpers who also get them; only current helpers are emailed), updatedAt |
 | `page_versions` | id (`pgv_`), eventId (deleted with the page), content (JSON: what guests saw), templateId, templateVersion, summary (plain words, e.g. "Changed the Haldi time to 10:30 am"), publishedBy (user, nullable), createdAt. Each publish adds one; the newest 30 per page stay. |
 
 `exports` gains `kind` (`everything` for Your data, `photos` for "Download all photos") and `eventId` (the page,
-for photos; deleted with it). Emails about replies carry counts only; a KV counter `reply-mails:<eventId>:<day>`
-caps "Every reply" at 20 a day. Copying a page copies its words and functions (new ids), and if chosen its design,
+for photos; deleted with it). There are no emails about replies: the `reply_emails` table went
+with migration `0030_no_reply_emails` (owner, 28 Dec 2026). Copying a page copies its words and functions (new ids), and if chosen its design,
 groups and guests, and its photos' R2 files (new `med_` ids). It never copies replies, wishes or the password.
 
 ### Your data (built 2 Dec 2026)

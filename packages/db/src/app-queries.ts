@@ -606,3 +606,14 @@ export async function feedbackSentToday(db: DB, userId: string) {
 export async function setEventPassword(db: DB, eventId: string, passwordHash: string | null) {
   await db.update(schema.events).set({ passwordHash }).where(eq(schema.events.id, eventId))
 }
+
+/** The sign-in email of the person a workspace belongs to (reminders about their plan and their free days). */
+export async function ownerEmail(db: DB, workspaceId: string) {
+  const row = await db
+    .select({ email: schema.users.email })
+    .from(schema.workspaces)
+    .innerJoin(schema.users, eq(schema.users.id, schema.workspaces.ownerUserId))
+    .where(eq(schema.workspaces.id, workspaceId))
+    .get()
+  return row?.email ?? null
+}

@@ -289,13 +289,10 @@ linksmyevent.com. If any of these were already made by hand, they can be deleted
 ## M. The first deploy with the account tools (build roadmap Part 8c)
 
 1. The Deploy workflow applies migrations `0015_reply_emails`, `0016_page_versions` and `0017_photo_downloads`.
-2. **New cron:** `30 14 * * *` (8 pm India) sends the summary of replies. It is in `wrangler.toml`, so every
-   environment gets it with the deploy.
-3. **Resend's daily limit:**
-   - Every live page now gets one summary email on days with replies (the default), and "Every reply" can send
-     up to 20 a day per page.
-   - Check the Resend plan's daily and monthly limits before launch, so sign-in codes are never held back. The
-     free plan is 100 a day.
+2. No emails about replies (owner, 28 Dec 2026): migration `0030_no_reply_emails` drops the table again, and the
+   8 pm tick only looks after Free's 14 days.
+3. **Resend's daily limit:** check the plan's daily and monthly limits before launch, so sign-in codes are never
+   held back. The free plan is 100 a day.
 4. **Photo downloads** use the same `lme-exports` queue as Your data; nothing new to create.
 5. Check on staging:
    - set "Every reply" and reply as a guest: the email shows counts, no name;

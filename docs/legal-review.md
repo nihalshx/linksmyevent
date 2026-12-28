@@ -98,8 +98,8 @@ on the pages.
    Linksmyevent its processor? The pages are written that way.
 3. Face search on pages about children (birthday, naming ceremony): allow it, or turn it off for those?
 4. **The periodic rules reminder** (IT Rules rule 3(1)(c)): users must be reminded of the rules regularly.
-   Not built yet. Claude's suggestion: a short note on the account's Home every three months, and a line in
-   the reply emails. Say yes and how often.
+   Not built yet. Claude's suggestion: a short note on the account's Home every three months (there are no
+   emails about replies any more, owner 28 Dec 2026). Say yes and how often.
 5. GST: the owner has no GST registration (3 Dec 2026); receipts say "not a GST invoice". A CA confirms the
    turnover limit.
 

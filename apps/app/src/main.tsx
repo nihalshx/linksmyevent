@@ -34,7 +34,6 @@ const YourData = lazy(() => import('./routes/YourData'))
 const Join = lazy(() => import('./routes/Join'))
 const Wishes = lazy(() => import('./routes/Wishes'))
 const Music = lazy(() => import('./routes/Music'))
-const ReplyEmails = lazy(() => import('./routes/ReplyEmails'))
 const Arrange = lazy(() => import('./routes/Arrange'))
 const History = lazy(() => import('./routes/History'))
 const BuiltForYou = lazy(() => import('./routes/BuiltForYou'))
@@ -84,7 +83,6 @@ const router = createBrowserRouter(
                 { path: '/more/help', element: page(<HelpForm />) },
                 { path: '/more/data', element: page(<YourData />) },
                 { path: '/wishes', element: page(<Wishes />) },
-                { path: '/more/emails', element: page(<ReplyEmails />) },
                 { path: '/more/pages', element: <Navigate to="/more" replace /> },
                 { path: '/more/built-for-you', element: page(<BuiltForYou />) },
                 { path: '/more/plan', element: page(<Plan />) },

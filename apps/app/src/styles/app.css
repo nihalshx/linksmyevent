@@ -3034,30 +3034,24 @@ label[data-disabled] {
 }
 .afterday-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
 }
+.afterday-words {
+  display: grid;
+  gap: 6px;
+}
+.afterday-words .afterday-ask {
+  margin-top: 10px;
+}
+/* The thank-you page in a small phone, standing straight beside the words. */
 .afterday-preview {
   flex: none;
-  margin: 2px 6px 0 0;
-  transform: rotate(3deg);
 }
-/* With room to spare the phone stands beside the whole card, not above the question. */
 @media (min-width: 720px) {
-  .afterday-card {
-    position: relative;
-  }
-  .afterday-top {
-    padding-right: 150px;
-  }
   .afterday-preview {
-    --phone-w: 100;
-    position: absolute;
-    top: 50%;
-    right: 34px;
-    margin: 0;
-    transform: translateY(-50%) rotate(3deg);
+    margin-right: 18px;
   }
 }
 .afterday-ask {
@@ -3139,17 +3133,7 @@ label[data-disabled] {
   outline-offset: 3px;
 }
 
-/* ---------- account tools (build roadmap Part 8; boards ReplyEmails, PageHistory, DownloadAll) ---------- */
-.reply-example {
-  display: grid;
-  gap: 6px;
-  justify-items: start;
-  background: var(--surface);
-}
-.reply-example-title {
-  font-size: 1.125rem;
-  font-weight: 600;
-}
+/* ---------- account tools (build roadmap Part 8; boards PageHistory, DownloadAll) ---------- */
 .history {
   display: grid;
   gap: 0;

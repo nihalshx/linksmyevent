@@ -7,7 +7,6 @@ import { sendWithResend } from './email'
 import type { Env } from './env'
 import { syncFreePages } from './free/days'
 import { cleanExports, cleanSignIns, nightlyBackup } from './ops'
-import { sendReplySummaries } from './replies/summary'
 import { jobsDue } from './schedule'
 
 const app = createApp()
@@ -20,12 +19,8 @@ export default Sentry.withSentry((env: Env) => workerSentryOptions(env, 'api'), 
     const due = jobsDue(controller.scheduledTime)
     const jobs: Promise<unknown>[] = []
     if (due.includes('backup')) jobs.push(nightlyBackup(env), cleanExports(env), cleanSignIns(env))
-    // The reply summaries, and Free's 14 days (end dates on live pages, the 5-day and 1-day emails).
-    if (due.includes('summary'))
-      jobs.push(
-        sendReplySummaries(env, { sendEmail: sendWithResend }),
-        syncFreePages(env, { sendEmail: sendWithResend }),
-      )
+    // Free's 14 days (end dates on live pages, the 5-day and 1-day emails).
+    if (due.includes('free')) jobs.push(syncFreePages(env, { sendEmail: sendWithResend }))
     // Plans and payments (build roadmap Part 9): reminders, plans that ended, payments Razorpay never told us of.
     if (due.includes('billing'))
       jobs.push(

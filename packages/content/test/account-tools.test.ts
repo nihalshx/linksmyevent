@@ -3,7 +3,6 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   EventContentSchema,
-  ReplyEmailsSchema,
   applyPageSettings,
   describeChanges,
   musicOf,
@@ -80,19 +79,6 @@ describe('describeChanges', () => {
     b.mainDate = '2027-02-15'
     expect(describeChanges(a, b, { designName: 'Céleste' })).toBe(
       'Changed the design to Céleste · Changed the date to 15 February 2027 and more',
-    )
-  })
-})
-
-describe('the inputs', () => {
-  it('checks the reply emails choice', () => {
-    expect(ReplyEmailsSchema.parse({ mode: 'every', alsoTo: ['usr_x'] })).toEqual({
-      mode: 'every',
-      alsoTo: ['usr_x'],
-    })
-    expect(ReplyEmailsSchema.safeParse({ mode: 'hourly', alsoTo: [] }).success).toBe(false)
-    expect(ReplyEmailsSchema.safeParse({ mode: 'daily', alsoTo: Array(11).fill('usr_x') }).success).toBe(
-      false,
     )
   })
 })

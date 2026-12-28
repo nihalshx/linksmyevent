@@ -15,7 +15,7 @@ describe('what is due at a tick', () => {
     expect(at('2026-12-03T09:40:00Z')).toEqual([])
   })
   it('sends the reply summary at 8 pm in India, once', () => {
-    expect(at('2026-12-03T14:30:00Z')).toEqual(['summary'])
+    expect(at('2026-12-03T14:30:00Z')).toEqual(['free'])
     expect(at('2026-12-03T14:20:00Z')).toEqual([])
     expect(at('2026-12-03T14:40:00Z')).toEqual([])
   })

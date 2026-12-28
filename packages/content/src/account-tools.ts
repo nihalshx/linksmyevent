@@ -1,4 +1,3 @@
-import { z } from 'zod'
 import { musicOf, saveTheDateOf, thankYouOf, wishesOn, type PageSettings } from './page-settings'
 import type { EventContent } from './schema'
 
@@ -69,13 +68,3 @@ export function describeChanges(
   if (!said.length) return 'Published changes'
   return said.slice(0, 2).join(' · ') + (said.length > 2 ? ' and more' : '')
 }
-
-export const REPLY_EMAIL_MODES = ['every', 'daily', 'off'] as const
-export type ReplyEmailMode = (typeof REPLY_EMAIL_MODES)[number]
-
-/** "Emails about replies" (board ReplyEmails): how often, and which helpers also get them. */
-export const ReplyEmailsSchema = z.object({
-  mode: z.enum(REPLY_EMAIL_MODES, { error: 'Please choose how often.' }),
-  alsoTo: z.array(z.string().min(1).max(64)).max(10).default([]),
-})
-export type ReplyEmails = z.infer<typeof ReplyEmailsSchema>

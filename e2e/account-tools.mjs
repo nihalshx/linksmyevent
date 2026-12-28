@@ -1,7 +1,7 @@
 /**
  * The account tools (plan 2026-12-02-account-tools, Task 8), with the local stack:
  *   pnpm e2e:account-tools   (node e2e/with-stack.mjs node e2e/account-tools.mjs)
- * Emails about replies (counts only), page history and going back, copying a page, and downloading all photos.
+ * No emails about replies, page history and going back, copying a page, and downloading all photos.
  */
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
@@ -47,28 +47,18 @@ try {
   const pageUrl = await couple.locator('.link-url').getAttribute('href')
   step('a live wedding page')
 
-  // ---- emails about replies ----
-  let mark = logLength()
+  // ---- no emails about replies (owner, 28 Dec 2026): the couple sees replies in the account only ----
+  const mark = logLength()
   await guestReplies(pageUrl, 'Lakshmi Iyer')
-  await new Promise((r) => setTimeout(r, 1000))
-  if (logSince(mark).includes('[dev email] New reply'))
-    fail('a reply was emailed while the choice was "Once a day"')
+  await new Promise((r) => setTimeout(r, 1500))
+  if (/\[dev email\][^\n]*repl/i.test(logSince(mark))) fail('a reply was emailed')
   await couple.goto(`${APP}/more`)
-  await couple.getByRole('link', { name: /Emails about replies/ }).click()
-  await couple.getByRole('heading', { name: 'Emails about replies', level: 1 }).waitFor()
-  await couple.getByRole('radio', { name: /Every reply/ }).click()
-  await shot(couple, 'reply-emails')
-  await couple.getByRole('button', { name: 'Save' }).click()
-  await couple.getByText('Saved.').waitFor({ timeout: 10_000 })
-  mark = logLength()
-  await guestReplies(pageUrl, 'Meera Menon')
-  for (let i = 0; i < 20 && !logSince(mark).includes('[dev email] New reply'); i++)
-    await new Promise((r) => setTimeout(r, 250))
-  const mail = logSince(mark)
-  if (!mail.includes('[dev email] New reply: Anu & Rahul’s wedding')) fail('"Every reply" sent no email')
-  if (!mail.includes('Someone replied: coming')) fail('the reply email has no counts')
-  if (/Meera|Lakshmi/.test(mail)) fail('the reply email has a guest’s name')
-  step('"Every reply" emails counts, never names')
+  await couple.getByRole('heading', { name: 'More', level: 1 }).waitFor()
+  if (await couple.getByRole('link', { name: /Emails about replies/ }).count())
+    fail('More still offers emails about replies')
+  await tab(couple, 'Guests')
+  await couple.getByText('Lakshmi Iyer').first().waitFor({ timeout: 10_000 })
+  step('a reply sends no email and shows in Guests')
 
   // ---- page history: publish a change, then go back ----
   await tab(couple, 'My page')

@@ -48,7 +48,7 @@ enabled = true
 [version_metadata]
 binding = "CF_VERSION_METADATA"
 
-# One schedule, every 10 minutes, for every timed job (src/schedule.ts decides what is due): the 8 pm summary of replies (Part 8) and the nightly database backup to R2, kept
+# One schedule, every 10 minutes, for every timed job (src/schedule.ts decides what is due): Free's 14 days at 8 pm and the nightly database backup to R2, kept
 # 30 days (task 1.24). One, because a free Cloudflare account has 5 schedules in all. Inherited by every env.
 [triggers]
 crons = ["*/10 * * * *"]

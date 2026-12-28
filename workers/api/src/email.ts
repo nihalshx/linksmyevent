@@ -205,28 +205,6 @@ export function exportFailedEmail(to: string, url: string): Email {
   )
 }
 
-/**
- * Emails about replies (build roadmap Part 8): counts only, never a guest's name or message. `lines` are the
- * reply, the totals and the per-function line (empty lines are left out).
- */
-export function replyEmail(
-  to: string,
-  subject: string,
-  lines: string[],
-  links: { guests: string; settings: string },
-): Email {
-  return noteEmail(
-    to,
-    subject,
-    [
-      ...lines.filter(Boolean),
-      'Names stay in your account. This email shows counts only.',
-      `To change these emails, open More → Emails about replies: ${links.settings}`,
-    ],
-    [{ label: 'See who replied', url: links.guests }],
-  )
-}
-
 /** "Download all photos" (build roadmap Part 8): the ZIP is ready on the Photos screen. */
 /** Free is open to guests for 14 days (Part 8d): sent 5 days and 1 day before the page pauses. No names. */
 export function freeEndingEmail(

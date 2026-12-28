@@ -97,10 +97,14 @@ export function AfterDay({ event: e, template }: { event: EventView; template?: 
         ) : (
           <>
             <div className="afterday-top">
-              <div>
+              <div className="afterday-words">
                 <h2 id="afterday-h">Congratulations!</h2>
                 <p className="small muted">
                   Your {occasionWord(e.content.occasion).toLowerCase()} was on {dayMonth(e.content.mainDate)}
+                </p>
+                <p className="afterday-ask">Turn your page into a thank-you page?</p>
+                <p className="small muted">
+                  Guests see a thank-you, your photos and their wishes. Replies close.
                 </p>
               </div>
               <PageMiniPhone
@@ -112,10 +116,6 @@ export function AfterDay({ event: e, template }: { event: EventView; template?: 
                 width={92}
               />
             </div>
-            <p className="afterday-ask">Turn your page into a thank-you page?</p>
-            <p className="small muted">
-              Guests see a thank-you, your photos and their wishes. Replies close.
-            </p>
             <div className="afterday-actions">
               <button
                 type="button"

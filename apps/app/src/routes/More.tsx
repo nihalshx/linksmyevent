@@ -144,17 +144,6 @@ export default function More() {
               to="/page/stats"
             />
           </li>
-          {isOwner(role) && (
-            <li>
-              <Row
-                icon="mail"
-                tint="#DDF0E3"
-                label="Emails about replies"
-                hint="Every reply, once a day, or none"
-                to="/more/emails"
-              />
-            </li>
-          )}
         </ul>
       </section>
 

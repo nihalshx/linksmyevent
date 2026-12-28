@@ -18,15 +18,13 @@ import type { Hono } from 'hono'
 import { fromPageServer } from '../page-server'
 import type { AppEnv } from '../app'
 import { apiError } from '../errors'
-import type { SendEmail } from '../email'
-import { sendReplyEmail } from '../replies/emails'
 import { hashIp, type VerifyTurnstile } from '../turnstile'
 
 /**
  * A guest's RSVP (phase 1 task 1.9). Public: no session. Protected by Turnstile, a rate limit per
  * IP + event, and validation against the page the guest actually saw (the published snapshot).
  */
-export function registerPublicRsvp(app: Hono<AppEnv>, verify: VerifyTurnstile, sendEmail: SendEmail) {
+export function registerPublicRsvp(app: Hono<AppEnv>, verify: VerifyTurnstile) {
   app.post('/v1/public/events/:eventId/rsvp', async (c) => {
     const eventId = c.req.param('eventId')
     const ip = c.req.header('cf-connecting-ip') ?? ''
@@ -152,17 +150,7 @@ export function registerPublicRsvp(app: Hono<AppEnv>, verify: VerifyTurnstile, s
     )
       return apiError(c, 403, 'limit_reached', fullMessage)
 
-    // Emails about replies (Part 8): after the reply is saved, in the background. Only the event id is logged.
-    const mail = sendReplyEmail(
-      c.env,
-      { sendEmail },
-      { eventId, workspaceId: snapshot.workspaceId, content, attending: input.attending, people: guestCount },
-    ).catch(() => console.error('reply_email_failed', eventId))
-    try {
-      c.executionCtx.waitUntil(mail)
-    } catch {
-      await mail // tests have no execution context
-    }
+    // No email goes out about a reply (owner, 28 Dec 2026): the couple sees it in their account.
 
     const first = input.name.split(/\s+/)[0]
     const message =
