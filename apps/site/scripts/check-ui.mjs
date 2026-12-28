@@ -101,6 +101,8 @@ check('home-hero', async () => {
   if (shots.length !== 6) fail('home-hero', `expected the hero phone to play 6 screens, saw ${shots.length}`)
   if (!shots.every((src) => /^\/designs\/celeste(-[a-z]+)?\.webp$/.test(src ?? '')))
     fail('home-hero', `the hero phone does not show pictures of Céleste: ${shots.join(', ')}`)
+  // Phones show only the page: no clock, battery or camera cut-out drawn over it (owner, 28 Dec 2026).
+  if (await page.getByText('9:41').count()) fail('home-hero', 'a phone shows a clock over the page')
   // Our own stickers sit around the phone until admin chooses others, and every picture arrives.
   const sticks = page.locator('[data-sticker]')
   if ((await sticks.count()) !== HOME_STICKER_COUNT)

@@ -58,7 +58,7 @@ export function SignInArt() {
         <source media="(min-width: 1024px)" srcSet={asset('signin/phones.webp')} />
         <img
           src={BLANK}
-          alt="The Ivory and Marigold wedding designs on two phones"
+          alt="Two of our wedding designs, Céleste and Thirumanam, on two phones"
           width="615"
           height="596"
           decoding="async"

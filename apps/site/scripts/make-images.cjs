@@ -49,7 +49,7 @@ const coverHtml = (cover) =>
     )
 const phone = (cover, width) => {
   const k = width / F.w
-  return `<div style="position:relative;width:${width}px;height:${Math.round(F.h * k)}px"><div style="position:absolute;left:0;top:0;width:${F.w}px;height:${F.h}px;transform:scale(${k});transform-origin:0 0"><div style="position:absolute;left:${-F.dx}px;top:${-F.dy}px;width:393px;height:852px;transform-origin:0 0;transform:matrix3d(${F.m})"><div style="position:absolute;inset:-6px;border-radius:61px;overflow:hidden"><div style="position:absolute;left:6px;top:6px;width:393px;height:852px;overflow:hidden"><div class="cover">${coverHtml(cover)}</div><span style="position:absolute;z-index:6;left:50%;top:11px;width:126px;height:37px;margin-left:-63px;border-radius:20px;background:#000"></span></div></div></div><img src="${frame}" style="position:absolute;inset:0;width:100%;height:100%"></div></div>`
+  return `<div style="position:relative;width:${width}px;height:${Math.round(F.h * k)}px"><div style="position:absolute;left:0;top:0;width:${F.w}px;height:${F.h}px;transform:scale(${k});transform-origin:0 0"><div style="position:absolute;left:${-F.dx}px;top:${-F.dy}px;width:393px;height:852px;transform-origin:0 0;transform:matrix3d(${F.m})"><div style="position:absolute;inset:-6px;border-radius:61px;overflow:hidden"><div style="position:absolute;left:6px;top:6px;width:393px;height:852px;overflow:hidden"><div class="cover">${coverHtml(cover)}</div></div></div></div><img src="${frame}" style="position:absolute;inset:0;width:100%;height:100%"></div></div>`
 }
 
 const card = (title, sub, cover, tint) => `<!doctype html><html><head><meta charset="utf-8"><style>${fonts}

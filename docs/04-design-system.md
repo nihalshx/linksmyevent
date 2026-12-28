@@ -93,7 +93,7 @@ settings (golden rule 10); layout, CSS and motion stay in code.
 | Legal pages, contact, 404 | Plain pages; the 404 is noindex with ways back. | Built |
 | Contact form (board AdminSupport, website side) | "Write to us": name, email, What it’s about (Help with my page / Ideas and feedback / Report a page / Something else; `?topic=` chooses one), message, then the person check once someone starts writing. Sends without leaving the page; without JavaScript it posts and comes back with `?sent=1` or a short error code the page explains in its own words. The three "Email us" cards stay below. | Built (Part 7) |
 
-Rules for the website: stickers only in the hero (`Stickers.astro` slots), cut from our own designs unless admin
+Rules for the website: phones show only the page, with no clock, battery or camera cut-out over it (owner, 28 Dec 2026); stickers only in the hero (`Stickers.astro` slots), cut from our own designs unless admin
 picks uploaded ones (`packages/content/src/design-stickers.ts`, `apps/site/scripts/design-stickers.mjs`); real numbers
 only; every moving thing stands still with reduced motion (checked: no running animations on `/`); no sideways
 scroll at 320 and 375 px; Lighthouse mobile 95+ and SEO 100 on `/`, `/pricing`, `/templates`, `/templates/celeste`

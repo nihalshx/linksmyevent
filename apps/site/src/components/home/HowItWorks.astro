@@ -56,7 +56,7 @@ const labels = [
               {i === 0 &&
                 fanned.map((t, k) => (
                   <span class:list={['fan', `fan-${k}`]}>
-                    <RealPhone kind="front" width={190} bg={t.look.bg} fg={t.look.ink}>
+                    <RealPhone kind="front" width={190} bg={t.look.bg}>
                       <TemplateCover id={t.cover} sizes="150px" />
                     </RealPhone>
                   </span>
@@ -74,7 +74,7 @@ const labels = [
                     </span>
                   </span>
                   <span class="fan">
-                    <RealPhone kind="front" width={190} bg={celeste.look.bg} fg={celeste.look.ink}>
+                    <RealPhone kind="front" width={190} bg={celeste.look.bg}>
                       <TemplateCover id={celeste.cover} sizes="150px" />
                     </RealPhone>
                   </span>

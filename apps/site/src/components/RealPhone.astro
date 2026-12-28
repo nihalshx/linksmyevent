@@ -2,7 +2,8 @@
 /**
  * One of the owner's phone photos with live content inside the cut-out screen (docs: spec "Assets").
  * The phone is sized by the CSS variable --w (pixels, unitless), so a parent can change it per screen width.
- * The default slot is laid out on the real 393×852 screen.
+ * The default slot is laid out on the real 393×852 screen. Only the page shows: no clock, battery or camera cut-out
+ * is drawn over it (owner, 28 Dec 2026).
  */
 import { phones, SCREEN, type PhoneKind } from '../content/phones'
 
@@ -14,7 +15,6 @@ interface Props {
   /** Describe the screen for screen readers; leave out for decoration. */
   label?: string
   bg?: string
-  fg?: string
   /** The screen holds buttons people can use (no img role, nothing hidden). */
   interactive?: boolean
   /** Load the frame eagerly (first screen only). */
@@ -28,7 +28,6 @@ const {
   width,
   label,
   bg = '#FFFFFF',
-  fg = '#231815',
   interactive = false,
   priority = false,
   late = false,
@@ -54,25 +53,7 @@ const a11y = interactive
     >
       <div class="clip" style={`background:${bg}`}>
         <div class="inner" style={`width:${SCREEN.w}px;height:${SCREEN.h}px`}>
-          <div class="status" style={`color:${fg}`}>
-            <span>9:41</span>
-            <svg width="44" height="12" viewBox="0 0 44 12">
-              <path d="M1 11h2V8H1zM5 11h2V6H5zM9 11h2V3.5H9zM13 11h2V1h-2z" fill="currentColor"></path>
-              <rect
-                x="19.5"
-                y=".5"
-                width="21"
-                height="11"
-                rx="3"
-                fill="none"
-                stroke="currentColor"
-                opacity=".4"
-              ></rect>
-              <rect x="21" y="2" width="16" height="8" rx="2" fill="currentColor"></rect>
-            </svg>
-          </div>
           <slot />
-          <span class="island"></span>
         </div>
       </div>
     </div>
@@ -117,30 +98,6 @@ const a11y = interactive
     left: 6px;
     top: 6px;
     overflow: hidden;
-  }
-  .status {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 54px;
-    z-index: 5;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 34px 0 40px;
-    font-size: 16px;
-    font-weight: 600;
-    font-family: var(--font-sans);
-  }
-  .island {
-    position: absolute;
-    z-index: 6;
-    left: 50%;
-    top: 11px;
-    width: 126px;
-    height: 37px;
-    margin-left: -63px;
-    border-radius: 20px;
-    background: #000;
   }
   /* The photo sits outside the scaled box, so its layout size is its real on-screen size. */
   .phone > img {

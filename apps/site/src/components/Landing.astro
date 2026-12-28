@@ -62,13 +62,7 @@ const steps = [
   </div>
   {hero && (
     <div class="phone">
-      <RealPhone
-        kind="front"
-        width={260}
-        bg={hero.look.bg}
-        fg={hero.look.ink}
-        label={`The ${hero.name} design on a phone`}
-      >
+      <RealPhone kind="front" width={260} bg={hero.look.bg} label={`The ${hero.name} design on a phone`}>
         <TemplateCover id={hero.cover} sizes="260px" />
       </RealPhone>
     </div>
