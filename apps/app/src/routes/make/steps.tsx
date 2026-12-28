@@ -74,7 +74,7 @@ function Names({ draft, update }: StepProps) {
       />
       <Part title={pair ? 'Your names' : 'The name'}>
         <TextField
-          label="First name"
+          label={pair ? 'First partner’s name' : 'Name'}
           value={draft.primary}
           onChange={(e) => update({ primary: e.target.value })}
           autoComplete="off"
@@ -83,7 +83,7 @@ function Names({ draft, update }: StepProps) {
         />
         {pair && (
           <TextField
-            label="Second name"
+            label="Second partner’s name"
             value={draft.secondary}
             onChange={(e) => update({ secondary: e.target.value })}
             autoComplete="off"

@@ -12,8 +12,8 @@ each, or "No music" (their own song is still uploaded in the account's Music scr
 filled in" or what is left with a way to it, and "Your page link", made from their names, with Change and a live check.
 The draft contract (`packages/content/src/make-draft.ts`) gained `tagline`, `song` (library only) and `slug`; the API
 gained `GET /v1/public/make/songs` and `GET /v1/public/make/link/:slug`, and `from-draft` gives the link asked for when it
-is free (then "Choose your link" is not asked again after sign-in) and drops a song no longer in the library. Field
-labels stay "First name" and "Second name". The library is filled in Admin → Media (kind Song); songs need a licence
+is free (then "Choose your link" is not asked again after sign-in) and drops a song no longer in the library. The two names are asked as "First partner's name" and "Second partner's name" (owner: "first name, second name
+is not good"), here and in the page editor. The library is filled in Admin → Media (kind Song); songs need a licence
 (owner's item). This replaces "the three steps in a bar (Design, Names, The day)" below.
 
 **The home headline ends in three pearls (owner, 27 Dec 2026).** They replace the orange oval with three dots, which looked

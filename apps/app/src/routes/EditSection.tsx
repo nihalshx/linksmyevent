@@ -200,7 +200,12 @@ function SectionForm({
             </div>
           </fieldset>
           <TextField
-            label="Name"
+            label={
+              draft.people.secondary !== undefined ||
+              ['wedding', 'engagement', 'anniversary'].includes(draft.occasion)
+                ? 'First partner’s name'
+                : 'Name'
+            }
             {...text(
               (c) => c.people.primary,
               (c, v) => (c.people.primary = v),
@@ -210,7 +215,7 @@ function SectionForm({
           {(draft.people.secondary !== undefined ||
             ['wedding', 'engagement', 'anniversary'].includes(draft.occasion)) && (
             <TextField
-              label="Second name"
+              label="Second partner’s name"
               {...text(
                 (c) => c.people.secondary,
                 (c, v) => (c.people.secondary = v || undefined),
