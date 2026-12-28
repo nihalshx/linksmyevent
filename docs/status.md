@@ -217,6 +217,13 @@ link name, page history). Share: link, WhatsApp message, QR card. More: five nam
 colours and fonts and link name moved to My page. Plan and billing: Free shows a yellow card with the days left and a bar (`freeDaysUsed`), plan cards have a big price and ticks, Plus is outlined, the code is a row. On wide
 screens My page keeps the live preview beside the list. The old test failures are fixed (20 Dec 2026): `couple-flow`, `page-settings` and `studio-look` pass.
 
+**A shared link shows the design's own picture (owner, 28 Dec 2026).** With no cover photo of the couple's, the
+preview had no picture at all. Each design now has one: its opening (envelope, doors, lantern) with every word
+taken out, as a card on its own soft art (`workers/render/public/_og/<design>.jpg`, made by
+`workers/render/scripts/og-images.mjs`; the list is `src/og-designs.json`). A couple's own cover photo still comes
+first. The words under it now read "You're invited. <day>, <city>. Open the invitation for the functions, the way
+there and to reply." Not seen in a real WhatsApp chat.
+
 **The QR card is designed (owner, 28 Dec 2026: "very blank").** Share → QR card is a framed card: round dots, soft
 corner eyes, a small heart in the middle, the names, the day and the link. "Download image" is the whole card
 (1200 × 1680) and the PDF matches it (`apps/app/src/lib/qr.ts`). The code uses error correction Q so the heart never

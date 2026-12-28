@@ -241,9 +241,10 @@ export function headHtml(
   runtime: RenderRuntime,
   intro: string | null,
 ) {
-  const description = [formatDate(content.mainDate, content.timeZone, 'day'), content.city]
+  // What a shared link says under its picture: an invitation, the day and the place.
+  const description = `You’re invited. ${[formatDate(content.mainDate, content.timeZone, 'day'), content.city]
     .filter(Boolean)
-    .join(', ')
+    .join(', ')}. Open the invitation for the functions, the way there and to reply.`
   const choice = pickFontChoice(bundle, content.look.fonts)
   const own = bundle.manifest.fontQuery
     ? bundle.manifest.fontQuery
@@ -268,7 +269,7 @@ export function headHtml(
     album: albumForScript(content, runtime),
   }).replace(/</g, '\\u003c')
   const og = runtime.ogImageUrl
-    ? `<meta property="og:image" content="${escapeHtml(runtime.ogImageUrl)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`
+    ? `<meta property="og:image" content="${escapeHtml(runtime.ogImageUrl)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${escapeHtml(content.title)}">`
     : ''
   return [
     '<meta charset="utf-8">',
@@ -281,6 +282,7 @@ export function headHtml(
     // Our own icon file, so browsers never ask the event host for /favicon.ico.
     `<link rel="icon" type="image/svg+xml" href="${escapeHtml(runtime.runtimeBase)}/icon.svg">`,
     '<meta property="og:type" content="website">',
+    '<meta property="og:site_name" content="Linksmyevent">',
     `<meta property="og:title" content="${escapeHtml(content.title)}">`,
     `<meta property="og:description" content="${escapeHtml(description)}">`,
     `<meta property="og:url" content="${escapeHtml(runtime.pageUrl)}">`,

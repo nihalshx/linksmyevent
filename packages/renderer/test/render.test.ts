@@ -90,7 +90,9 @@ describe('renderEventPage', () => {
     })
     expect(html).toContain('<meta name="robots" content="noindex, nofollow">')
     expect(html).toContain('<meta property="og:title" content="Priya &amp; Rahul’s wedding">')
-    expect(html).toContain('<meta property="og:description" content="14 February 2027, Kochi">')
+    expect(html).toContain(
+      '<meta property="og:description" content="You’re invited. 14 February 2027, Kochi. Open the invitation for the functions, the way there and to reply.">',
+    )
     expect(html).toContain('<meta property="og:image" content="https://x.test/og.jpg">')
   })
 

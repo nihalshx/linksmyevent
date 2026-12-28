@@ -73,6 +73,25 @@ describe('event pages', () => {
     expect(await (await get('http://free-off.localhost:8788/')).text()).toContain('lme-badge')
   })
 
+  // Owner, 28 Dec 2026: a shared link shows the design's own picture when the couple gave no cover photo.
+  it('offers the design’s link-preview picture only for designs that have one', async () => {
+    const plain = await (await get('http://priya-rahul.localhost:8788/')).text()
+    expect(plain).not.toContain('/_og/')
+    expect(plain).toContain('<meta property="og:description" content="You’re invited. ')
+    const content = { ...snapshot().content, cover: { ...snapshot().content.cover, photo: undefined } }
+    await env.KV.put(
+      kvKeys.template('thirumanam', '1.0.0'),
+      (await env.KV.get(kvKeys.template('starter', '1.0.0')))!,
+    )
+    await writeSnapshot(
+      env.KV,
+      snapshot({ eventId: 'evt_ogdesign0001', slug: 'og-design', templateId: 'thirumanam', content }),
+    )
+    expect(await (await get('http://og-design.localhost:8788/')).text()).toContain(
+      '<meta property="og:image" content="http://og-design.localhost:8788/_og/thirumanam.jpg">',
+    )
+  })
+
   // No own domains (owner, 20 Dec 2026).
   it('answers no page on an address that is not ours', async () => {
     const res = await get('https://priyawedsrahul.com/')

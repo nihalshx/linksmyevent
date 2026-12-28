@@ -32,6 +32,7 @@ import * as Sentry from '@sentry/cloudflare'
 import { Hono, type Context } from 'hono'
 import { getCookie } from 'hono/cookie'
 import type { Env } from './env'
+import OG_DESIGNS from './og-designs.json'
 import { pageCacheKey } from './cache-key'
 import { fewQuestions, sampleFor, sampleNamed, shiftDates } from './demo'
 import { checkPages } from './health'
@@ -789,7 +790,10 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
         : `${origin}${mediaPath(cover, 800)}`
       : bundle.assets['assets/og.png']
         ? `${origin}/_t/${snapshot.templateId}@${snapshot.templateVersion}/assets/og.png`
-        : undefined
+        : // No photo of their own: the design's opening, drawn for link previews (owner, 28 Dec 2026).
+          (OG_DESIGNS as string[]).includes(snapshot.templateId)
+          ? `${origin}/_og/${snapshot.templateId}.jpg`
+          : undefined
 
     const song = musicOf(snapshot.content).song
     const pageRuntime: RenderRuntime = {
