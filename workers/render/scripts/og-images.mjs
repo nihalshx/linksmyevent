@@ -18,38 +18,181 @@ const { chromium } = require('playwright')
 const sharp = require('sharp')
 
 /**
- * The pieces each picture is made of, by the place each takes in one tidy arrangement on the right (owner,
- * 28 Dec 2026: "arrange it more properly"): `main` stands in the middle, `left` and `right` stand beside it on
- * the same ground line, `hangL` and `hangR` hang from the top at the same height, `top` sits small above the
- * middle, and `inside` lies on the main piece (a seal in a frame). A name ending in "!" is drawn mirrored.
+ * Each design's picture is its own small scene, composed by hand so the pieces make sense together (owner,
+ * 28 Dec 2026: "not logically arranged"): sky lanterns float, bells and lanterns hang on cords from the top,
+ * the boat sits on water, objects stand on a table, a seal lies in its frame. One line per piece, drawn in order
+ * (later ones in front): [name, where]. `x` is the piece's middle (the scene's own middle is 890); then one of
+ * `b` (its foot, px above the bottom edge), `t` (its top) or `cy` (its middle); `h` or `w` is its size; `r` turns
+ * it, `flip` mirrors it, `cord` hangs it on a cord from the top frame. `floor` draws what the scene stands on.
  */
 const ART = {
-  'blue-florence': { main: 'wreath', left: 'sprig', right: 'sprig!' },
-  bordeaux: { main: 'icon2', left: 'icon1', right: 'icon3' },
-  calla: { main: 'frame', inside: 'seal' },
-  'candlelit-garden': { main: 'candelabra', left: 'ranunculus', right: 'lemons', top: 'moth' },
-  celeste: { main: 'musicbox', left: 'mailbox', right: 'lantern', top: 'birds' },
-  'jacaranda-house': { main: 'gramophone', left: 'teapot', right: 'lantern' },
-  'kavad-nights': {
-    main: 'kopen-eleph',
-    left: 'yellow-dog',
-    right: 'kopen-drum',
-    hangL: 'blue-kite2',
-    hangR: 'blue-kite1',
+  'blue-florence': {
+    pieces: [
+      ['stroke', { x: 890, cy: 315, w: 430 }],
+      ['sprig', { x: 700, cy: 330, h: 380, r: -8 }],
+      ['sprig', { x: 1080, cy: 330, h: 380, r: 8, flip: true }],
+      ['wreath', { x: 890, cy: 315, h: 400 }],
+    ],
   },
-  'kesar-mahal': { main: 'lantern-2', left: 'blossom', right: 'diya' },
-  'midnight-lace': { main: 'lace-frame', inside: 'seal' },
-  nacre: { main: 'ginkgo', left: 'pearlseal', right: 'stamps' },
-  pearl: { main: 'brooch', left: 'pearl1', right: 'shell-lid' },
-  peony: { main: 'bud', left: 'knot', right: 'pearl' },
-  'photo-booth': { main: 'heart', left: 'carnation', right: 'mimosa' },
-  'raj-bagh': { main: 'elephant', left: 'lotus', right: 'kalash', hangL: 'lanterns', hangR: 'lanterns!' },
-  'riviera-garden': { main: 'corner-rose', left: 'lily', right: 'peony', top: 'butterfly-blue' },
-  'rose-swan': { main: 'swans', left: 'rose', right: 'bouquet', top: 'crest' },
-  ruby: { main: 'pearls', left: 'leaf', right: 'leaf!', top: 'flourish' },
-  'shikara-lake': { main: 'boat', left: 'leaf', right: 'lamp', top: 'chinar' },
-  thirumanam: { main: 'elephant', left: 'jasmine', right: 'lotus', hangL: 'bell', hangR: 'bell!' },
+  bordeaux: {
+    pieces: [
+      ['icon1', { x: 706, cy: 315, h: 172 }],
+      ['icon2', { x: 890, cy: 315, h: 172 }],
+      ['icon3', { x: 1074, cy: 315, h: 172 }],
+    ],
+  },
+  calla: {
+    pieces: [
+      ['frame', { x: 890, cy: 315, h: 460 }],
+      ['seal', { x: 890, cy: 315, h: 170 }],
+    ],
+  },
+  'candlelit-garden': {
+    floor: 'table',
+    pieces: [
+      ['lantern', { x: 712, b: 104, h: 210 }],
+      ['candelabra', { x: 890, b: 104, h: 400 }],
+      ['lemons', { x: 1072, b: 104, h: 150 }],
+      ['ranunculus', { x: 800, b: 94, h: 130 }],
+      ['moth', { x: 1060, cy: 180, h: 58, r: 14 }],
+    ],
+  },
+  celeste: {
+    pieces: [
+      ['birds', { x: 890, cy: 104, w: 300 }],
+      ['lantern', { x: 712, t: 96, h: 210, cord: true }],
+      ['lantern', { x: 1068, t: 96, h: 210, cord: true }],
+      ['musicbox', { x: 890, b: 112, h: 300 }],
+      ['crest', { x: 890, b: 56, w: 360 }],
+    ],
+  },
+  'jacaranda-house': {
+    floor: 'table',
+    pieces: [
+      ['garlands', { x: 1076, t: 60, h: 170, cord: true }],
+      ['teapot', { x: 706, b: 104, h: 150 }],
+      ['gramophone', { x: 884, b: 104, h: 330 }],
+      ['tray', { x: 1076, b: 104, w: 196 }],
+    ],
+  },
+  'kavad-nights': {
+    floor: 'ground',
+    pieces: [
+      ['blue-kite2', { x: 716, cy: 150, h: 150, r: -12 }],
+      ['blue-kite1', { x: 1070, cy: 128, h: 118, r: 14 }],
+      ['yellow-dog', { x: 700, b: 96, h: 140 }],
+      ['kopen-eleph', { x: 890, b: 96, h: 310 }],
+      ['kopen-drum', { x: 1086, b: 96, h: 210 }],
+    ],
+  },
+  'kesar-mahal': {
+    pieces: [
+      ['lantern-2', { x: 706, cy: 176, h: 150, r: 8 }],
+      ['lantern-2', { x: 1092, cy: 132, h: 112, r: -10 }],
+      ['lantern-2', { x: 1086, cy: 356, h: 170, r: 6 }],
+      ['lantern-2', { x: 890, cy: 262, h: 300, r: -5 }],
+      ['blossom', { x: 716, b: 60, h: 170 }],
+      ['diya', { x: 900, b: 62, h: 96 }],
+    ],
+  },
+  'midnight-lace': {
+    pieces: [
+      ['lace-frame', { x: 890, cy: 315, h: 420 }],
+      ['seal', { x: 890, cy: 315, h: 150 }],
+    ],
+  },
+  nacre: {
+    pieces: [
+      ['oval', { x: 890, cy: 330, h: 400 }],
+      ['pearlseal', { x: 890, cy: 330, h: 150 }],
+      ['swag', { x: 890, t: 40, w: 440 }],
+      ['stamps', { x: 1082, b: 70, h: 112, r: 6 }],
+    ],
+  },
+  pearl: {
+    pieces: [
+      ['frame', { x: 890, cy: 315, h: 440 }],
+      ['brooch', { x: 890, cy: 315, h: 176 }],
+      ['pearl1', { x: 712, b: 96, h: 92 }],
+      ['pearl2', { x: 772, b: 84, h: 52 }],
+      ['pearl3', { x: 1070, b: 96, h: 70 }],
+    ],
+  },
+  peony: {
+    pieces: [
+      ['ring', { x: 890, cy: 320, h: 390 }],
+      ['cameo', { x: 890, cy: 320, h: 260 }],
+      ['garland', { x: 890, t: 52, w: 400 }],
+      ['knot', { x: 890, b: 52, h: 112 }],
+    ],
+  },
+  'photo-booth': {
+    pieces: [
+      ['carnation', { x: 724, b: 66, h: 340, r: -8 }],
+      ['mimosa', { x: 1074, b: 66, h: 330, r: 8 }],
+      ['heart', { x: 890, cy: 310, h: 360, r: -3 }],
+    ],
+  },
+  'raj-bagh': {
+    floor: 'ground',
+    pieces: [
+      ['toran', { x: 890, t: 22, h: 170 }],
+      ['lanterns', { x: 704, t: 60, h: 220, cord: true }],
+      ['lanterns', { x: 1076, t: 60, h: 220, cord: true, flip: true }],
+      ['cypress', { x: 700, b: 96, h: 210 }],
+      ['cypress', { x: 1080, b: 96, h: 210, flip: true }],
+      ['elephant', { x: 890, b: 96, h: 310 }],
+    ],
+  },
+  'riviera-garden': {
+    pieces: [
+      ['garland', { x: 890, t: 30, w: 520 }],
+      ['lily', { x: 716, b: 76, h: 190 }],
+      ['peony', { x: 1068, b: 76, h: 190 }],
+      ['corner-rose', { x: 890, cy: 356, h: 320 }],
+      ['hummingbird-ruby', { x: 716, cy: 226, h: 116 }],
+      ['butterfly-blue', { x: 1076, cy: 236, h: 76, r: 12 }],
+    ],
+  },
+  'rose-swan': {
+    pieces: [
+      ['corner', { x: 1070, t: 34, h: 210 }],
+      ['corner', { x: 710, t: 34, h: 210, flip: true }],
+      ['border', { x: 890, b: 48, w: 520 }],
+      ['swans', { x: 890, cy: 318, w: 400 }],
+    ],
+  },
+  ruby: {
+    pieces: [
+      ['env-front', { x: 890, t: 22, w: 520 }],
+      ['pearls', { x: 890, cy: 360, h: 380 }],
+      ['leaf', { x: 760, b: 110, h: 110, r: -16 }],
+      ['leaf', { x: 1020, b: 110, h: 110, r: 16, flip: true }],
+    ],
+  },
+  'shikara-lake': {
+    floor: 'water',
+    pieces: [
+      ['isle', { x: 890, b: 262, w: 330 }],
+      ['chinar', { x: 706, cy: 130, h: 76, r: -20 }],
+      ['chinar', { x: 1084, cy: 176, h: 56, r: 26 }],
+      ['boat', { x: 890, b: 150, w: 430 }],
+      ['lamp', { x: 716, b: 92, h: 92 }],
+      ['leaf', { x: 1072, b: 88, h: 100 }],
+    ],
+  },
+  thirumanam: {
+    floor: 'ground',
+    pieces: [
+      ['bell', { x: 716, t: 60, h: 200, cord: true }],
+      ['bell', { x: 1064, t: 60, h: 200, cord: true, flip: true }],
+      ['lamp', { x: 716, b: 96, h: 230 }],
+      ['kalasam', { x: 1064, b: 96, h: 190 }],
+      ['elephant', { x: 890, b: 96, h: 330 }],
+    ],
+  },
 }
+
 const out = join(root, 'workers/render/public/_og')
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(ART)
 const font = (p) => `data:font/woff2;base64,${readFileSync(require.resolve(p)).toString('base64')}`
@@ -68,6 +211,15 @@ const light = (hex) => {
   return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255
 }
 
+/** One piece in its place, with its cord when it hangs. */
+function place(src, at) {
+  const y = at.b !== undefined ? `bottom:${at.b}px` : at.t !== undefined ? `top:${at.t}px` : `top:${at.cy}px`
+  const size = at.h ? `height:${at.h}px` : `width:${at.w}px`
+  const move = `translate(-50%,${at.cy !== undefined ? '-50%' : '0'}) rotate(${at.r ?? 0}deg)${at.flip ? ' scaleX(-1)' : ''}`
+  const cord = at.cord ? `<div class="cord" style="left:${at.x - 1}px;height:${at.t - 18}px"></div>` : ''
+  return `${cord}<img src="${src}" style="left:${at.x}px;${y};${size};transform:${move}">`
+}
+
 mkdirSync(out, { recursive: true })
 const browser = await chromium.launch()
 for (const id of ids) {
@@ -77,14 +229,6 @@ for (const id of ids) {
   const bg = art.bg ?? vars['--bg'] ?? '#FFF9F1'
   const dark = light(bg) < 0.5
   const ink = art.ink ?? (dark ? '#FFFFFF' : '#231815')
-  const upper = Boolean(art.hangL || art.hangR || art.top)
-  // One piece in its place (nothing when the design has none there); a name ending in "!" is mirrored.
-  const img = (place, cls) => {
-    if (!art[place]) return ''
-    const mirrored = art[place].endsWith('!')
-    const name = mirrored ? art[place].slice(0, -1) : art[place]
-    return `<img class="${cls}" src="${piece(id, name)}"${mirrored ? ' style="transform:translate(0) scaleX(-1)"' : ''}>`
-  }
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 })
   await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}
 *{box-sizing:border-box;margin:0}
@@ -96,26 +240,16 @@ body{width:1200px;height:630px;overflow:hidden;position:relative;font-family:'In
 h1{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;font-size:136px;line-height:.92;letter-spacing:-.01em}
 .open{align-self:flex-start;display:flex;align-items:center;gap:14px;height:84px;padding:0 40px 0 44px;border-radius:999px;background:${dark ? '#fff' : '#231815'};color:${dark ? '#231815' : '#fff'};font-size:34px;font-weight:600;box-shadow:0 14px 36px rgba(0,0,0,.22)}
 .open svg{width:30px;height:30px}
-img{position:relative;display:block;filter:drop-shadow(0 16px 26px rgba(0,0,0,${dark ? '.4' : '.16'}))}
-/* One tidy group on the right, centred top to bottom: hanging pieces in a line above, then the main piece with
-   one piece on each side, all standing on the same ground line and a little behind it. */
-.stage{position:absolute;left:606px;top:44px;width:560px;height:542px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:${upper ? 6 : 0}px}
-.upper{width:500px;display:flex;justify-content:space-between;align-items:flex-start}
-.upper:has(.crown:only-child){justify-content:center}
-.hang{max-height:${art.main && art.top ? 150 : 190}px;max-width:130px}
-.crown{max-height:76px;max-width:260px;align-self:center}
-.row{position:relative;display:flex;align-items:flex-end;justify-content:center}
-.row::before{content:'';position:absolute;left:4%;right:4%;bottom:-20px;height:44px;border-radius:50%;background:radial-gradient(closest-side,${dark ? 'rgba(0,0,0,.42)' : 'rgba(60,30,10,.16)'},transparent)}
-.mid{position:relative;z-index:1;display:flex}
-.main{max-height:${upper ? 330 : 430}px;max-width:330px}
-.flank{max-height:${upper ? 180 : 220}px;max-width:150px}
-.flank.l{margin-right:-26px}.flank.r{margin-left:-26px}
-.inside{position:absolute;left:50%;top:50%;max-height:36%;max-width:44%;transform:translate(-50%,-50%)}
+img{position:absolute;filter:drop-shadow(0 16px 26px rgba(0,0,0,${dark ? '.4' : '.16'}))}
+/* What a scene stands on: a table's edge, soft ground, or still water. */
+.floor{position:absolute;left:630px;width:520px}
+.floor.table{top:526px;height:3px;border-radius:2px;background:${dark ? 'rgba(255,255,255,.28)' : 'rgba(35,24,21,.2)'};box-shadow:0 14px 26px 6px ${dark ? 'rgba(0,0,0,.35)' : 'rgba(60,30,10,.1)'}}
+.floor.ground{top:512px;height:50px;border-radius:50%;background:radial-gradient(closest-side,${dark ? 'rgba(0,0,0,.45)' : 'rgba(60,30,10,.18)'},transparent)}
+.floor.water{top:392px;height:170px;border-radius:50%;background:radial-gradient(closest-side,rgba(126,178,196,.5),rgba(126,178,196,.22) 62%,transparent)}
+.cord{position:absolute;top:22px;width:2px;background:${dark ? 'rgba(255,255,255,.5)' : 'rgba(35,24,21,.4)'}}
 </style></head><body><div class="glow"></div><div class="frame"></div>
-<div class="stage">
-${upper ? `<div class="upper">${img('hangL', 'hang')}${img('top', 'crown')}${img('hangR', 'hang')}</div>` : ''}
-<div class="row">${img('left', 'flank l')}<span class="mid">${img('main', 'main')}${img('inside', 'inside')}</span>${img('right', 'flank r')}</div>
-</div>
+${art.floor ? `<div class="floor ${art.floor}"></div>` : ''}
+${art.pieces.map(([name, at]) => place(piece(id, name), at)).join('')}
 <div class="words"><p class="small">A celebration is waiting for you</p><h1>You’re<br>invited</h1>
 <span class="open">Tap to open<svg viewBox="0 0 24 24" fill="none" stroke="${dark ? '#C2410C' : '#FF8A3D'}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
 </body></html>`)

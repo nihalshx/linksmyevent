@@ -219,7 +219,8 @@ screens My page keeps the live preview beside the list. The old test failures ar
 
 **A shared link shows the design's own picture (owner, 28 Dec 2026).** With no cover photo of the couple's, the
 preview had no picture at all. Each design now has one, made to be opened: "You're invited" and a "Tap to open"
-button beside the design's own art pieces (its flowers, lanterns, swans) on the design's own colour. Never the
+button beside a small scene made of the design's own art pieces on the design's own colour, composed by
+hand for each design so it makes sense (sky lanterns float, bells hang on cords, the boat sits on water). Never the
 design's opening or cover (owner: "don't put any front face"), and no names. The pieces are chosen per design in
 `workers/render/scripts/og-images.mjs` (`ART`), which writes `workers/render/public/_og/<design>.jpg` and
 `src/og-designs.json`; it needs no servers. A couple's own cover photo still comes first. The words under it read
