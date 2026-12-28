@@ -120,7 +120,7 @@ try {
   await editorYear.waitFor()
   if ((await editorYear.inputValue()) !== '2002')
     fail(`cover editor shows "${await editorYear.inputValue()}"`)
-  await page.getByLabel('Name', { exact: true }).fill('Joseph K')
+  await page.getByLabel('First partner’s name', { exact: true }).fill('Joseph K')
   await page.click('button:has-text("Save")')
   await page.waitForURL(/\/page$/)
   const edited = await getEvent(id)
