@@ -90,7 +90,7 @@ check('no-sideways-scroll', async () => {
   await page.close()
 })
 
-const HOME_STICKER_COUNT = 8
+const HOME_STICKER_COUNT = 7
 check('home-hero', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   await page.goto(BASE + '/', { waitUntil: 'load' })
@@ -767,7 +767,7 @@ check('hero-stickers', async () => {
   try {
     for (const [width, want] of [
       [1280, 8],
-      [390, 5],
+      [390, 6],
     ]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } })
       await page.goto(BASE + '/', { waitUntil: 'load' })

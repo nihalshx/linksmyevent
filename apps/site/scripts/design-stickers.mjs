@@ -8,6 +8,10 @@ import sharp from 'sharp'
 
 // name: [design, its picture]
 const FROM = {
+  calla: ['photo-booth', 'calla'],
+  blossom: ['kesar-mahal', 'blossom'],
+  jasmine: ['thirumanam', 'jasmine'],
+  swans: ['rose-swan', 'swans'],
   hummingbird: ['riviera-garden', 'hummingbird-ruby'],
   'lantern-one': ['kesar-mahal', 'lantern-1'],
   'lantern-two': ['thirumanam', 'lantern-2'],

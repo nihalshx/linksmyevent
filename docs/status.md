@@ -29,9 +29,9 @@ pearl is the Pearl design's own; they roll in, touch, and a soft light passes ov
 picture is the cover, with the names inside its swan oval. Notes in `docs/design/templates/celeste.md`. Staging's
 saved website settings use the new stickers since version 15.
 
-**The home page's stickers are cut from our own designs (owner, 26 Dec 2026).** Hummingbird, two sky lanterns (they replaced the jasmine garlands),
-gramophone, butterfly, lotus, a candle with flowers (it replaced the car, owner's choice) and a sealed letter sit
-around the phone; the headline's three circles show a haldi pot, music and a heart. The list is
+**The home page's stickers are cut from our own designs (owner, 26 Dec 2026).** Since 28 Dec 2026 (owner's
+picks): a calla lily, two sky lanterns, white blossoms, golden jasmine, a lotus and two swans sit around the phone; the
+hummingbird, gramophone, butterfly, candle and letter left the page and can still be picked in admin; the headline's three circles show a haldi pot, music and a heart. The list is
 `packages/content/src/design-stickers.ts` (`art_…` ids beside uploaded `med_…` ones), the pictures come from
 `apps/site/scripts/design-stickers.mjs`, and admin → Website → the top section picks among them. Saved settings
 that name older stickers keep them until someone publishes a new choice.

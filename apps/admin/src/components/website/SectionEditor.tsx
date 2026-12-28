@@ -112,8 +112,8 @@ export function SectionEditor({
         <fieldset className="stack-sm">
           <legend>Stickers</legend>
           <p className="muted small">
-            Tap to add or remove, up to 8. They sit in the order you tap, and the first 5 show on phones. They
-            float gently and stop for visitors who ask for less motion.
+            Tap to add or remove, up to 8. They sit in the order you tap, and the first 5 and the 7th show on
+            phones. They float gently and stop for visitors who ask for less motion.
           </p>
           <div className="sticker-grid">
             {stickers.map((m) => {

@@ -6,6 +6,8 @@ describe('our own stickers', () => {
   it('has a picture for every sticker admin can pick', () => {
     const ids = Object.keys(DESIGN_STICKERS) as DesignStickerId[]
     expect(ids.filter((id) => !designStickerSrc(id))).toEqual([])
-    expect(HOME_STICKERS).toHaveLength(8)
+    // Never more than the eight places around the phone, and every one a picture we have.
+    expect(HOME_STICKERS.length).toBeLessThanOrEqual(8)
+    expect(HOME_STICKERS.filter((id) => !designStickerSrc(id))).toEqual([])
   })
 })
