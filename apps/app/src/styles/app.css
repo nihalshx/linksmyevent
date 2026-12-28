@@ -4599,6 +4599,7 @@ label[data-disabled] {
 }
 .make-nav {
   gap: 8px;
+  background: var(--white);
 }
 .make-two .field input {
   min-width: 0;
