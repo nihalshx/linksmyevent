@@ -118,6 +118,11 @@ real iPhones and Safari, a real Google map in the frames, a real song.
 
 **Shared page fixes found on the way.** On the save-the-date page, long names stay on the screen and photos keep their shape. In the photo viewer, a tapped photo stands whole above the buttons. Two tests now open both in every design.
 
+**No live Google map (owner, 28 Dec 2026: "drop it").** There is no Google Maps key and there will be none. The
+account no longer offers "Show a live Google map", the go-live check no longer asks for the key, and every page
+shows its design's own map and a directions button that opens Google Maps. The designs keep their dormant live-map
+markup (nothing is drawn without a key), so no design had to change. What follows is the earlier note.
+
 **No Google Maps key anywhere (found 26 Dec 2026, owner's item).** `MAPS_EMBED_KEY` is empty in
 `workers/render/wrangler.toml` for dev, staging and production, so the `maps_embed` filter returns nothing and no
 design draws a live map (Rosé Swan, Céleste, Simple, Pearl and Calla included, and the couple's "Show a live Google

@@ -166,7 +166,7 @@ function SectionForm({
   set: Set
   eventId: string
   functionLimit: number | null
-  /** The switches the page's design offers (a live map, hiding its colour dots). */
+  /** The switches the page's design offers (hiding its colour dots). The live-map switch is not offered: no Google Maps key (owner, 28 Dec 2026). */
   designOptions: readonly string[]
 }) {
   const text = (get: (c: EventContent) => string | undefined, put: (c: EventContent, v: string) => void) => ({
@@ -315,14 +315,6 @@ function SectionForm({
       return (
         <div className="stack">
           <FunctionsForm draft={draft} set={set} limit={functionLimit} />
-          {designOptions.includes('liveMap') && (
-            <Toggle
-              label="Show a live Google map"
-              hint="Guests see the real map of each venue on your page and can move it. Off: the page shows the design’s own map or a directions button."
-              checked={draft.settings.liveMap === true}
-              onChange={(v) => set((c) => (c.settings.liveMap = v))}
-            />
-          )}
           {designOptions.includes('dressColours') && (
             <Toggle
               label="Show the design’s dress colours"

@@ -23,6 +23,7 @@ Users are often not technical (parents, first-time users). **Simple beats clever
 - One account, one page, one link (owner, 26 Dec 2026): couples change its design, names and dates; they never make, copy or switch between pages. (A helper can still open the page they help with.)
 - No monthly plans. Paid plans are for one year, paid once (owner, 14 Dec 2026): Plus ₹399 with 1 live page. Free is open to guests for 14 days.
 - No Pro plan, no photo album after the day and no face search (owner, 20 Dec 2026). The plans are Free and Plus. The page's own Photos section stays.
+- No live Google map inside pages and no Google Maps key (owner, 28 Dec 2026): pages show the design's own map and a directions button that opens Google Maps.
 - No emails about replies (owner, 28 Dec 2026): couples see replies in their account, never by email.
 - No Business plan: no planner workspaces, planner dashboard, team seats, white label or planner subdomains (owner, 30 Nov 2026).
 
