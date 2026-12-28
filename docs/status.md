@@ -218,11 +218,13 @@ colours and fonts and link name moved to My page. Plan and billing: Free shows a
 screens My page keeps the live preview beside the list. The old test failures are fixed (20 Dec 2026): `couple-flow`, `page-settings` and `studio-look` pass.
 
 **A shared link shows the design's own picture (owner, 28 Dec 2026).** With no cover photo of the couple's, the
-preview had no picture at all. Each design now has one, made to be opened: "You're invited" and a "Tap to open" button beside
-its opening (envelope, doors, lantern), large and a little tilted, with the sample couple's words taken out (`workers/render/public/_og/<design>.jpg`, made by
-`workers/render/scripts/og-images.mjs`; the list is `src/og-designs.json`). A couple's own cover photo still comes
-first. The words under it now read "You're invited. <day>, <city>. Open the invitation for the functions, the way
-there and to reply." Not seen in a real WhatsApp chat.
+preview had no picture at all. Each design now has one, made to be opened: "You're invited" and a "Tap to open"
+button beside the design's own art pieces (its flowers, lanterns, swans) on the design's own colour. Never the
+design's opening or cover (owner: "don't put any front face"), and no names. The pieces are chosen per design in
+`workers/render/scripts/og-images.mjs` (`ART`), which writes `workers/render/public/_og/<design>.jpg` and
+`src/og-designs.json`; it needs no servers. A couple's own cover photo still comes first. The words under it read
+"You're invited. <day>, <city>. Open the invitation for the functions, the way there and to reply." Not seen in a
+real WhatsApp chat.
 
 **The QR card is designed (owner, 28 Dec 2026: "very blank").** Share → QR card is a framed card: round dots, soft
 corner eyes, a small heart in the middle, the names, the day and the link. "Download image" is the whole card
