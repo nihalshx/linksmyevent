@@ -4,7 +4,18 @@ import { Link } from 'react-router'
 import { ErrorState, Icon, Loading, TextArea, useToast } from '@linksmyevent/ui'
 import { useCurrentEventId, useEvent } from '../lib/queries'
 import { canEdit } from '../lib/role'
-import { download, qrMatrix, qrPath, qrPdf, qrPng } from '../lib/qr'
+import {
+  download,
+  HEART_PATH,
+  QR_HEART,
+  QR_INK,
+  qrEyes,
+  qrHeart,
+  qrMatrix,
+  qrPath,
+  qrPdf,
+  qrPng,
+} from '../lib/qr'
 import { inviteMessage, names, occasionWord, whatsappUrl } from '../lib/words'
 
 export default function Share() {
@@ -27,6 +38,19 @@ export default function Share() {
   const slug = event.data.slug
 
   const short = shortLink(url)
+  const heart = qrHeart(matrix.length)
+  // What the card says, on screen and in both downloads.
+  const card = {
+    kicker: `Scan to see our ${occasionWord(c.occasion).toLowerCase()} page`,
+    names: names(c),
+    date: new Intl.DateTimeFormat('en-IN', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(`${c.mainDate}T12:00:00Z`)),
+    link: short,
+  }
 
   return (
     <div className="screen stack share">
@@ -123,19 +147,32 @@ export default function Share() {
           <h2 id="qr-h">QR card</h2>
           <p className="small muted">Put it on printed cards, the welcome board or the cake table.</p>
           <div className="qr-sample">
-            <p className="xs">Scan to see our {occasionWord(c.occasion).toLowerCase()} page</p>
-            <p className="qr-names">{names(c)}</p>
+            <p className="qr-kicker">{card.kicker}</p>
+            <p className="qr-names">{card.names}</p>
+            <p className="qr-date">{card.date}</p>
             <svg
               className="qr"
-              viewBox={`-4 -4 ${matrix.length + 8} ${matrix.length + 8}`}
+              viewBox={`-3 -3 ${matrix.length + 6} ${matrix.length + 6}`}
               role="img"
               aria-label={`QR code that opens ${url}`}
-              shapeRendering="crispEdges"
             >
-              <rect x="-4" y="-4" width={matrix.length + 8} height={matrix.length + 8} fill="#fff" />
-              <path d={qrPath(matrix)} fill="#231815" />
+              <rect x="-3" y="-3" width={matrix.length + 6} height={matrix.length + 6} rx="2.6" fill="#fff" />
+              <path d={qrPath(matrix)} fill={QR_INK} />
+              {qrEyes(matrix.length).map((e) => (
+                <g key={`${e.x}-${e.y}`}>
+                  <rect x={e.x} y={e.y} width="7" height="7" rx="2.1" fill={QR_INK} />
+                  <rect x={e.x + 1} y={e.y + 1} width="5" height="5" rx="1.4" fill="#fff" />
+                  <rect x={e.x + 2} y={e.y + 2} width="3" height="3" rx="0.9" fill={QR_INK} />
+                </g>
+              ))}
+              <path
+                d={HEART_PATH}
+                fill={QR_HEART}
+                transform={`translate(${heart.at + 0.5} ${heart.at + 0.5}) scale(${heart.size - 1})`}
+              />
             </svg>
-            <p className="xs">{short}</p>
+            <p className="qr-hint">Point your phone camera here</p>
+            <p className="qr-link">{short}</p>
           </div>
           <p className="xs muted" style={{ textAlign: 'center' }}>
             Guests point their phone camera at it and your page opens. Print it at least 2.5 cm wide.
@@ -144,14 +181,16 @@ export default function Share() {
             <button
               type="button"
               className="btn btn-dark"
-              onClick={() => download(qrPdf(url, names(c), 'You are invited'), `${slug}-card.pdf`)}
+              onClick={() =>
+                download(qrPdf(url, card.names, 'You are invited', card.date), `${slug}-card.pdf`)
+              }
             >
               Download PDF
             </button>
             <button
               type="button"
               className="btn btn-secondary"
-              onClick={async () => download(await qrPng(url), `${slug}-qr.png`)}
+              onClick={async () => download(await qrPng(url, card), `${slug}-qr.png`)}
             >
               Download image
             </button>

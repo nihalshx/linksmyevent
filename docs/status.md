@@ -217,6 +217,12 @@ link name, page history). Share: link, WhatsApp message, QR card. More: five nam
 colours and fonts and link name moved to My page. Plan and billing: Free shows a yellow card with the days left and a bar (`freeDaysUsed`), plan cards have a big price and ticks, Plus is outlined, the code is a row. On wide
 screens My page keeps the live preview beside the list. The old test failures are fixed (20 Dec 2026): `couple-flow`, `page-settings` and `studio-look` pass.
 
+**The QR card is designed (owner, 28 Dec 2026: "very blank").** Share → QR card is a framed card: round dots, soft
+corner eyes, a small heart in the middle, the names, the day and the link. "Download image" is the whole card
+(1200 × 1680) and the PDF matches it (`apps/app/src/lib/qr.ts`). The code uses error correction Q so the heart never
+stops a scan; read back with a decoder on screen, at 110 px, from the picture and from the PDF. Not tried with a
+real phone camera.
+
 **"What's inside" says how many photos (owner, 28 Dec 2026).** Each design's page starts that list with its own
 count, from `photos` in `apps/site/src/content/templates.ts` (`photosLine`): "Room for 8 of your photos".
 

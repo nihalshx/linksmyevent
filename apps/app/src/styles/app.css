@@ -1763,14 +1763,30 @@ label[data-disabled] {
   justify-items: stretch;
 }
 .qr-sample {
+  position: relative;
   display: grid;
   justify-items: center;
-  gap: 8px;
-  padding: 22px 18px;
-  border: 1px solid #ead9c1;
-  border-radius: 22px;
+  gap: 6px;
+  padding: 30px 20px 26px;
+  border: 2px solid #f2c9a0;
+  border-radius: 26px;
   background: #fff9f1;
   text-align: center;
+}
+/* The second, finer frame inside the first. */
+.qr-sample::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid #f2c9a0;
+  border-radius: 19px;
+  pointer-events: none;
+}
+.qr-kicker,
+.qr-date,
+.qr-hint {
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 .qr-names {
   font-size: 1.75rem;
@@ -1780,10 +1796,20 @@ label[data-disabled] {
   overflow-wrap: anywhere;
 }
 .qr {
-  width: min(100%, 200px);
-  margin: 4px auto;
-  border-radius: 18px;
-  box-shadow: 0 8px 20px rgba(35, 24, 21, 0.08);
+  width: min(100%, 220px);
+  margin: 12px auto 8px;
+  border-radius: 20px;
+  box-shadow: 0 10px 26px rgba(90, 42, 16, 0.12);
+}
+.qr-link {
+  margin-top: 4px;
+  padding: 8px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- more (board AppMore) ---------- */
