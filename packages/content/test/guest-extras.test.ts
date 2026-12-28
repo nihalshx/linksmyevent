@@ -9,6 +9,7 @@ import {
   musicOf,
   thankYouOf,
   wishesOn,
+  badgeOn,
   liveMapOn,
   dressColoursOn,
   type EventContent,
@@ -79,5 +80,16 @@ describe('the couple’s design switches', () => {
     const kept = EventContentSchema.parse(c)
     expect(liveMapOn(kept)).toBe(true)
     expect(dressColoursOn(kept)).toBe(false)
+  })
+})
+
+// Owner, 28 Dec 2026: a Plus couple may turn the Linksmyevent badge off; it is on until they do.
+describe('the badge switch', () => {
+  it('is on for every page until the couple turns it off', () => {
+    expect(badgeOn(sample())).toBe(true)
+    const off = applyPageSettings(sample(), PageSettingsSchema.parse({ badge: false }))
+    expect(badgeOn(off)).toBe(false)
+    expect(EventContentSchema.safeParse(off).success).toBe(true)
+    expect(badgeOn(applyPageSettings(off, { badge: true }))).toBe(true)
   })
 })

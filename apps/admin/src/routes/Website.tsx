@@ -247,8 +247,8 @@ export default function Website() {
           </div>
           <h2 id="badge-h">Badge on Free pages</h2>
           <p className="muted small">
-            “Made with linksmyevent” at the very end of a live Free page. Plus pages always carry the quiet
-            line. A page that is only being tried shows no badge.
+            “Made with linksmyevent” at the very end of a live Free page. Plus pages carry the quiet line
+            until the couple turns it off. A page that is only being tried shows no badge.
           </p>
           <div className="stack-sm" role="radiogroup" aria-labelledby="badge-h">
             {BADGE_STYLES.map((b) => (

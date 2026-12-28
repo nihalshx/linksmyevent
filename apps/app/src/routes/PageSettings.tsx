@@ -1,3 +1,4 @@
+import { badgeOn } from '@linksmyevent/content'
 import { errorMessage, ErrorState, Loading, TextField, Toggle, useToast } from '@linksmyevent/ui'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type FormEvent } from 'react'
@@ -19,6 +20,7 @@ interface Form {
   newPassword: string
   easyMode: boolean
   indexable: boolean
+  badge: boolean
 }
 
 /** "Anu & Rahul · 14 Feb 2027", as the names line on guests' photos. */
@@ -51,6 +53,7 @@ export default function PageSettings() {
       newPassword: '',
       easyMode: e.content.settings.easyMode,
       indexable: e.content.settings.indexable ?? false,
+      badge: badgeOn(e.content),
     })
   }, [event.data, form])
 
@@ -76,6 +79,8 @@ export default function PageSettings() {
             watermark: form.watermark,
             easyMode: form.easyMode,
             indexable: form.indexable,
+            // Only a paid page may turn the badge off; Free never sends the switch.
+            ...(e.limits.badge ? {} : { badge: form.badge }),
           },
         })
       ).event
@@ -180,6 +185,25 @@ export default function PageSettings() {
           checked={form.indexable}
           onChange={(v) => set({ indexable: v })}
         />
+      </section>
+
+      <section className="card settings-group" aria-labelledby="h-badge">
+        <h2 id="h-badge">Linksmyevent badge</h2>
+        {e.limits.badge ? (
+          <>
+            <p className="small muted">
+              Your page ends with a small “Made with linksmyevent” line. With Plus you can turn it off.
+            </p>
+            <PlansLink className="btn btn-secondary" plan="plus" />
+          </>
+        ) : (
+          <Toggle
+            label="Show “Made with linksmyevent”"
+            hint="One small line at the very end of your page. Turn it off to hide it."
+            checked={form.badge}
+            onChange={(v) => set({ badge: v })}
+          />
+        )}
       </section>
 
       {error && (

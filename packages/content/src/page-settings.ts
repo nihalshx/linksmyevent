@@ -39,6 +39,11 @@ export function wishesOn(content: EventContent): boolean {
   return content.settings.wishes !== false
 }
 
+/** Whether the couple left the Linksmyevent badge on: on unless a Plus couple turned it off. */
+export function badgeOn(content: EventContent): boolean {
+  return content.settings.badge !== false
+}
+
 /** Whether the page shows a live Google map of each venue: only when the couple turned it on. */
 export function liveMapOn(content: EventContent): boolean {
   return content.settings.liveMap === true
@@ -59,6 +64,7 @@ export const PageSettingsSchema = z
     thankYou: ThankYouSchema,
     music: MusicSchema,
     wishes: z.boolean(),
+    badge: z.boolean(),
   })
   .partial()
   .strict()
@@ -78,6 +84,7 @@ export function applyPageSettings(content: EventContent, s: PageSettings): Event
       ...(s.easyMode !== undefined ? { easyMode: s.easyMode } : {}),
       ...(s.indexable !== undefined ? { indexable: s.indexable } : {}),
       ...(s.wishes !== undefined ? { wishes: s.wishes } : {}),
+      ...(s.badge !== undefined ? { badge: s.badge } : {}),
     },
     ...(s.saveTheDate ? { saveTheDate: s.saveTheDate } : {}),
     ...(s.thankYou ? { thankYou: s.thankYou } : {}),

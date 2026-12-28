@@ -1,5 +1,6 @@
 import {
   PAID_BADGE,
+  badgeOn,
   resolveSiteSettings,
   type BadgeStyle,
   DEFAULT_PHOTO_SPOTS,
@@ -797,8 +798,9 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
       rsvpUrl: '/_rsvp',
       turnstileSiteKey: c.env.TURNSTILE_SITE_KEY || undefined,
       mapsEmbedKey: c.env.MAPS_EMBED_KEY || undefined,
-      // Every live page carries the badge at its end; how it looks follows the plan and admin's choice.
-      showBadge: true,
+      // A live page carries the badge at its end; how it looks follows the plan and admin's choice. A Plus
+      // couple may turn theirs off; on Free it always shows.
+      showBadge: planLimits(snapshot.plan).badge || badgeOn(snapshot.content),
       badge,
       now: new Date(),
       assetBase: `/_t/${snapshot.templateId}@${snapshot.templateVersion}`,

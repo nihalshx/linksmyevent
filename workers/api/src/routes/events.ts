@@ -234,7 +234,13 @@ export async function eventView(env: Env, db: DB, row: PageRow) {
     // What the account's plan allows here, so the screens can show a lock. The server still checks each one.
     // The account the page belongs to: Plan and billing shows that account's plan (a helper reads it too).
     workspaceId: e.workspaceId,
-    limits: { functions: limits.functions, passwordPage: limits.passwordPage, replies: limits.replies },
+    limits: {
+      functions: limits.functions,
+      passwordPage: limits.passwordPage,
+      replies: limits.replies,
+      // The page always carries the badge (Free); a paid page may turn it off.
+      badge: limits.badge,
+    },
     // Free's 30 days open to guests: the end date and the days left, or null when they do not apply.
     free: freeView(workspace, await isFlagOn(db, 'beta_unlimited')),
     // The design's name and its photo spots: the Photos tab shows one tile per spot (Part 8d).
@@ -454,6 +460,9 @@ export function registerEventRoutes(app: Hono<AppEnv>, { sendEmail }: { sendEmai
     const parsed = await body(c, PageSettingsSchema)
     if (!parsed.ok) return parsed.res
     const e = row.event
+    // Limits are the server's: only a paid page may turn the badge off (on Free it follows the plan).
+    if (parsed.data.badge === false && (await limitsFor(db, e.workspaceId)).badge)
+      return apiError(c, 403, 'plan_needed', 'Turning the badge off comes with Plus.')
     const hadOtherChanges = e.status === 'live' && e.publishedAt !== null && e.updatedAt > e.publishedAt
     try {
       await saveDraft(db, e.id, applyPageSettings(e.draftContent as EventContent, parsed.data))

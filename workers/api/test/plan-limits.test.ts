@@ -127,12 +127,19 @@ describe('the password page comes with Plus', () => {
 describe('the account is told its limits', () => {
   it('shows Free its limits, and none while the beta switch is on', async () => {
     const page = await newPage(1)
-    expect((await view(couple, page.id)).limits).toEqual({ functions: 2, passwordPage: false, replies: 50 })
+    expect((await view(couple, page.id)).limits).toEqual({
+      functions: 2,
+      passwordPage: false,
+      replies: 50,
+      badge: true,
+    })
     await setPlan('free', true)
     expect((await view(couple, page.id)).limits).toEqual({
       functions: null,
       passwordPage: true,
       replies: null,
+      // The badge follows the plan, even while the beta switch is on.
+      badge: true,
     })
   })
 
@@ -156,6 +163,7 @@ describe('the account is told its limits', () => {
       functions: null,
       passwordPage: true,
       replies: null,
+      badge: false,
     })
   })
 })

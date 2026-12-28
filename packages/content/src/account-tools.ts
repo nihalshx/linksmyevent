@@ -1,4 +1,4 @@
-import { musicOf, saveTheDateOf, thankYouOf, wishesOn, type PageSettings } from './page-settings'
+import { badgeOn, musicOf, saveTheDateOf, thankYouOf, wishesOn, type PageSettings } from './page-settings'
 import type { EventContent } from './schema'
 
 /**
@@ -17,6 +17,7 @@ export function pageSettingsOf(c: EventContent): Required<PageSettings> {
     thankYou: thankYouOf(c),
     music: musicOf(c),
     wishes: wishesOn(c),
+    badge: badgeOn(c),
   }
 }
 

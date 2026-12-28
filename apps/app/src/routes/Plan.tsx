@@ -32,7 +32,7 @@ const PLANS: { id: PaidPlan; name: string; who: string; items: string[] }[] = [
       'Every function, unlimited replies',
       'Every design, Premium too',
       'A password page',
-      'Only a small credit line, 1 helper',
+      'You can turn the badge off, 1 helper',
     ],
   },
 ]

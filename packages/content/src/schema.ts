@@ -288,6 +288,11 @@ export const EventContentSchema = z
       /** Guests can leave a wish (on when missing): read it with wishesOn(). */
       wishes: z.boolean().optional(),
       /**
+       * The Linksmyevent badge at the end of the page (on when missing): a Plus couple may turn it off (owner,
+       * 28 Dec 2026). Read it with badgeOn(); on Free the page server shows the badge whatever this says.
+       */
+      badge: z.boolean().optional(),
+      /**
        * The couple's design switches (owner, 26 Dec 2026), for designs whose manifest offers them: a live Google
        * map of each venue (off when missing: the design as drawn), and the design's dress-colour dots (on when
        * missing). Read them with liveMapOn() and dressColoursOn().

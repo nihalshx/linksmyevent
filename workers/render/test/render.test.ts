@@ -57,6 +57,22 @@ describe('event pages', () => {
     }
   })
 
+  // Owner, 28 Dec 2026: the badge stands at the end of every live page; a Plus couple may turn it off.
+  it('carries the quiet badge, and none when a Plus couple turned it off', async () => {
+    expect(await (await get('http://priya-rahul.localhost:8788/')).text()).toContain('data-lme-badge="quiet"')
+    const off = { ...snapshot().content, settings: { ...snapshot().content.settings, badge: false } }
+    await writeSnapshot(
+      env.KV,
+      snapshot({ eventId: 'evt_plusnobadge1', slug: 'plus-off', plan: 'plus', content: off }),
+    )
+    expect(await (await get('http://plus-off.localhost:8788/')).text()).not.toContain('lme-badge')
+    await writeSnapshot(env.KV, snapshot({ eventId: 'evt_plusbadge001', slug: 'plus-on', plan: 'plus' }))
+    expect(await (await get('http://plus-on.localhost:8788/')).text()).toContain('data-lme-badge="quiet"')
+    // On Free the switch does nothing: the badge stays.
+    await writeSnapshot(env.KV, snapshot({ eventId: 'evt_freenobadge1', slug: 'free-off', content: off }))
+    expect(await (await get('http://free-off.localhost:8788/')).text()).toContain('lme-badge')
+  })
+
   // No own domains (owner, 20 Dec 2026).
   it('answers no page on an address that is not ours', async () => {
     const res = await get('https://priyawedsrahul.com/')

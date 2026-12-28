@@ -217,6 +217,11 @@ link name, page history). Share: link, WhatsApp message, QR card. More: five nam
 colours and fonts and link name moved to My page. Plan and billing: Free shows a yellow card with the days left and a bar (`freeDaysUsed`), plan cards have a big price and ticks, Plus is outlined, the code is a row. On wide
 screens My page keeps the live preview beside the list. The old test failures are fixed (20 Dec 2026): `couple-flow`, `page-settings` and `studio-look` pass.
 
+**A Plus couple can turn the badge off (owner, 28 Dec 2026).** It is on until they do: More → Page settings →
+Linksmyevent badge (`settings.badge` in the content, `badgeOn()`). The server refuses the switch on Free
+(`plan_needed`), and the page server shows the badge on Free whatever the content says. Pricing says "You can turn
+the badge off".
+
 **The badge stands only at the end of a live page; admin picks its look (owner, 28 Dec 2026).** It no longer floats
 over the design, and a page being tried (the website's "Try it live", the make-a-page preview, the account's
 preview) shows none. Three looks (`packages/renderer/src/badge.ts`): `simple` (a small white pill),

@@ -24,7 +24,7 @@ Users are often not technical (parents, first-time users). **Simple beats clever
 - No monthly plans. Paid plans are for one year, paid once (owner, 14 Dec 2026): Plus ₹399 with 1 live page. Free is open to guests for 14 days.
 - No Pro plan, no photo album after the day and no face search (owner, 20 Dec 2026). The plans are Free and Plus. The page's own Photos section stays.
 - No live Google map inside pages and no Google Maps key (owner, 28 Dec 2026): pages show the design's own map and a directions button that opens Google Maps.
-- No floating badge and no badge on a page being tried (owner, 28 Dec 2026): the Linksmyevent badge stands once, at the end of a live page; admin picks its look for Free, and Plus always carries the quiet line.
+- No floating badge and no badge on a page being tried (owner, 28 Dec 2026): the Linksmyevent badge stands once, at the end of a live page; admin picks its look for Free; Plus carries the quiet line, and a Plus couple can turn it off in Page settings.
 - No emails about replies (owner, 28 Dec 2026): couples see replies in their account, never by email.
 - No Business plan: no planner workspaces, planner dashboard, team seats, white label or planner subdomains (owner, 30 Nov 2026).
 

@@ -90,6 +90,22 @@ describe('PUT /v1/events/:id/settings', () => {
     expect((await snapshotOf(page.id))!.content.saveTheDate?.on).toBe(false)
   })
 
+  it('lets only a Plus couple turn the badge off (owner, 28 Dec 2026)', async () => {
+    const page = await newPage()
+    await couple.post(`/v1/events/${page.id}/publish`)
+    const refused = await couple.put(`/v1/events/${page.id}/settings`, { badge: false })
+    expect(refused.status).toBe(403)
+    expect((await json(refused)).error.code).toBe('plan_needed')
+    expect((await snapshotOf(page.id))!.content.settings.badge).toBeUndefined()
+    await api.d1.prepare("UPDATE workspaces SET plan_id = 'plus'").run()
+    const ok = await couple.put(`/v1/events/${page.id}/settings`, { badge: false })
+    await api.d1.prepare("UPDATE workspaces SET plan_id = 'free'").run()
+    expect(ok.status).toBe(200)
+    expect((await snapshotOf(page.id))!.content.settings.badge).toBe(false)
+    // Turning it back on is always allowed.
+    expect((await couple.put(`/v1/events/${page.id}/settings`, { badge: true })).status).toBe(200)
+  })
+
   it('needs an editor, and refuses unknown fields', async () => {
     const page = await newPage()
     const viewer = await api.signIn('aunt@example.com')
