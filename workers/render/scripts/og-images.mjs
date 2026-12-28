@@ -6,6 +6,7 @@
  *   node e2e/with-stack.mjs node workers/render/scripts/og-images.mjs            (every design)
  *   node e2e/with-stack.mjs node workers/render/scripts/og-images.mjs peony ruby
  */
+import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { mkdirSync, readdirSync, readFileSync, existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -109,3 +110,7 @@ const made = readdirSync(out)
   .map((f) => f.slice(0, -4))
   .sort()
 writeFileSync(join(root, 'workers/render/src/og-designs.json'), `${JSON.stringify(made)}\n`)
+execFileSync('pnpm', ['exec', 'prettier', '--write', join(root, 'workers/render/src/og-designs.json')], {
+  cwd: root,
+  stdio: 'inherit',
+})
