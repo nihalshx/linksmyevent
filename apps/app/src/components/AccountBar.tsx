@@ -16,12 +16,12 @@ const TABS: {
   also?: string[]
 }[] = [
   { to: '/', icon: 'home', label: 'Home', viewer: true, builder: false },
-  { to: '/guests', icon: 'guests', label: 'Guests', viewer: true, builder: false },
+  // Wishes and Page stats open from Guests (owner, 28 Dec 2026), so Guests stays lit there.
+  { to: '/guests', icon: 'guests', label: 'Guests', viewer: true, builder: false, also: ['/wishes'] },
   { to: '/page', icon: 'page', label: 'My page', viewer: false, builder: true },
   { to: '/photos', icon: 'photos', label: 'Photos', viewer: false, builder: true },
   { to: '/share', icon: 'share', label: 'Share', viewer: true, builder: false },
-  // Wishes opens from More, so More stays lit there.
-  { to: '/more', icon: 'more', label: 'More', viewer: true, builder: false, also: ['/wishes'] },
+  { to: '/more', icon: 'more', label: 'More', viewer: true, builder: false },
 ]
 
 /** Is this tab's screen (or one under it) open? */

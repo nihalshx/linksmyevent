@@ -74,7 +74,7 @@ try {
   step('a guest left a wish; it waits for the couple')
 
   // ---- the couple shows it ----
-  await couple.goto(`${APP}/more`)
+  await couple.goto(`${APP}/guests`)
   await couple.getByRole('link', { name: /Wishes/ }).click()
   await couple.getByRole('heading', { name: 'Wishes', level: 1 }).waitFor()
   await couple.getByText('Wishing you a lifetime of laughter!').waitFor()
@@ -114,7 +114,7 @@ try {
   step('the page is a thank-you page with the wish')
 
   // ---- the guest asks for their wish to go: the couple deletes it ----
-  await couple.goto(`${APP}/more`)
+  await couple.goto(`${APP}/guests`)
   await couple.getByRole('link', { name: /Wishes/ }).click()
   await couple.getByRole('heading', { name: 'Wishes', level: 1 }).waitFor()
   await couple.getByRole('button', { name: /Shown/ }).click()

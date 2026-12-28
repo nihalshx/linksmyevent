@@ -129,24 +129,6 @@ export default function More() {
         </section>
       )}
 
-      <h2 className="more-h">From your guests</h2>
-      <section className="card more-group">
-        <ul className="list">
-          <li>
-            <Row icon="heart" tint="#FCE6CC" label="Wishes" hint="You choose which to show" to="/wishes" />
-          </li>
-          <li>
-            <Row
-              icon="overview"
-              tint="#D7ECF0"
-              label="Page stats"
-              hint="Visits, people and replies"
-              to="/page/stats"
-            />
-          </li>
-        </ul>
-      </section>
-
       {isOwner(role) && (
         <>
           <h2 className="more-h">Family who help</h2>

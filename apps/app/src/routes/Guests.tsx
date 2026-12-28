@@ -15,7 +15,7 @@ import {
 import { API_URL, api } from '../lib/api'
 import { downloadFile } from '../lib/download'
 import { canEdit } from '../lib/role'
-import { useCurrentEventId, useEvent, useGuests } from '../lib/queries'
+import { useCurrentEventId, useEvent, useGuests, useWishes } from '../lib/queries'
 import type { Guest, GuestStatus, Reply } from '../lib/types'
 import { initials, reminderMessage, whatsappUrl } from '../lib/words'
 
@@ -281,6 +281,7 @@ export default function Guests() {
   const [saving, setSaving] = useState(false)
   // Viewers (helpers who see replies only, Part 6) get the list without the buttons that change it.
   const editor = canEdit(event.data?.role)
+  const wishes = useWishes(id, editor)
   const reminding = editor && params.has('remind')
 
   const link = useMutation({
@@ -337,6 +338,7 @@ export default function Guests() {
   const here = guests.filter(inGroup)
   const count = (s: Filter) => (s === 'all' ? here.length : here.filter((g) => g.status === s).length)
   const people = guests.reduce((n, g) => n + g.partySize, 0)
+  const newWishes = wishes.data?.counts.new ?? 0
 
   return (
     <div className="screen stack">
@@ -373,6 +375,32 @@ export default function Guests() {
           </button>
         </div>
       </div>
+
+      <nav className="guest-also" aria-label="From your guests">
+        <Link className="card guest-also-tile" to="/wishes">
+          <span className="more-icon" style={{ background: '#FCE6CC' }} aria-hidden="true">
+            <Icon name="heart" size={20} />
+          </span>
+          <span className="grow">
+            <strong>Wishes</strong>
+            <span className="xs muted">
+              {newWishes ? `${newWishes} new to read` : 'You choose which to show'}
+            </span>
+          </span>
+          {newWishes > 0 && <span className="guest-also-count">{newWishes}</span>}
+          <Icon name="right" size={18} />
+        </Link>
+        <Link className="card guest-also-tile" to="/guests/stats">
+          <span className="more-icon" style={{ background: '#D7ECF0' }} aria-hidden="true">
+            <Icon name="overview" size={20} />
+          </span>
+          <span className="grow">
+            <strong>Page stats</strong>
+            <span className="xs muted">Visits, people and replies</span>
+          </span>
+          <Icon name="right" size={18} />
+        </Link>
+      </nav>
 
       {reminding && waitingWithPhone.length > 0 && (
         <RemindRun eventId={id} list={waitingWithPhone} onDone={() => setParams({}, { replace: true })} />

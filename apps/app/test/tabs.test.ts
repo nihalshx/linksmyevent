@@ -4,7 +4,8 @@ import { tabIsCurrent } from '../src/components/AccountBar'
 describe('tabIsCurrent', () => {
   const home = { to: '/' }
   const page = { to: '/page' }
-  const more = { to: '/more', also: ['/wishes'] }
+  const guests = { to: '/guests', also: ['/wishes'] }
+  const more = { to: '/more' }
 
   it('lights Home only on the home screen', () => {
     expect(tabIsCurrent(home, '/')).toBe(true)
@@ -17,8 +18,10 @@ describe('tabIsCurrent', () => {
     expect(tabIsCurrent(page, '/pages')).toBe(false)
   })
 
-  it('keeps More lit on Wishes, which opens from More', () => {
-    expect(tabIsCurrent(more, '/wishes')).toBe(true)
+  it('keeps Guests lit on Wishes and Page stats, which open from Guests (owner, 28 Dec 2026)', () => {
+    expect(tabIsCurrent(guests, '/wishes')).toBe(true)
+    expect(tabIsCurrent(guests, '/guests/stats')).toBe(true)
+    expect(tabIsCurrent(more, '/wishes')).toBe(false)
     expect(tabIsCurrent(more, '/more/plan')).toBe(true)
     expect(tabIsCurrent(page, '/wishes')).toBe(false)
   })

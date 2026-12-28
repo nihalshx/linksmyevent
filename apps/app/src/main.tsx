@@ -77,6 +77,8 @@ const router = createBrowserRouter(
                 { path: '/guests', element: page(<Guests />) },
                 { path: '/guests/headcount', element: page(<Headcount />) },
                 { path: '/page/stats', element: page(<Stats />) },
+                // The same screen from the Guests tab, which stays lit.
+                { path: '/guests/stats', element: page(<Stats />) },
                 { path: '/share', element: page(<Share />) },
                 { path: '/more', element: page(<More />) },
                 { path: '/more/helpers', element: page(<Helpers />) },

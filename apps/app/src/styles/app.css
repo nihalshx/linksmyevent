@@ -3770,6 +3770,48 @@ label[data-disabled] {
   position: static;
   box-shadow: none;
 }
+/* Wishes and Page stats, on the Guests screen itself (owner, 28 Dec 2026). */
+.guest-also {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 10px;
+}
+.guest-also-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 10px 12px;
+  color: inherit;
+  text-decoration: none;
+}
+.guest-also-tile .grow {
+  flex: 1;
+  min-width: 0;
+}
+.guest-also-tile strong,
+.guest-also-tile .xs {
+  display: block;
+}
+.guest-also-count {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+/* On a phone the two stand side by side with their names only; the line under each comes with more room. */
+@media (max-width: 639px) {
+  .guest-also-tile .xs,
+  .guest-also-tile > svg {
+    display: none;
+  }
+}
 .new-replies {
   border-color: #d9ebdf;
   background: var(--mint-section, #f4f9f5);
