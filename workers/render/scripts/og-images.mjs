@@ -18,157 +18,38 @@ const { chromium } = require('playwright')
 const sharp = require('sharp')
 
 /**
- * The pieces each picture is made of: `main` stands large on the right, `side` are smaller pieces around it,
- * each with where it sits (x, y of its centre and its height, in px on the 1200 × 630 picture) and a tilt.
- * `bg` and `ink` override the design's first palette when the art asks for it.
+ * The pieces each picture is made of, by the place each takes in one tidy arrangement on the right (owner,
+ * 28 Dec 2026: "arrange it more properly"): `main` stands in the middle, `left` and `right` stand beside it on
+ * the same ground line, `hangL` and `hangR` hang from the top at the same height, `top` sits small above the
+ * middle, and `inside` lies on the main piece (a seal in a frame). A name ending in "!" is drawn mirrored.
  */
 const ART = {
-  'blue-florence': {
-    main: 'wreath',
-    side: [
-      ['sprig', 1120, 330, 520, 8],
-      ['sprig', 640, 120, 300, -160],
-    ],
-  },
-  bordeaux: {
-    main: 'icon2',
-    side: [
-      ['icon1', 700, 150, 190, -8],
-      ['icon3', 1110, 470, 210, 8],
-      ['edge-satin', 600, 600, 250, 0],
-    ],
-  },
-  calla: { main: 'frame', side: [['seal', 690, 470, 190, -8]] },
-  'candlelit-garden': {
-    main: 'candelabra',
-    side: [
-      ['ranunculus', 690, 480, 220, -8],
-      ['lemons', 1100, 500, 200, 6],
-      ['moth', 700, 130, 90, -12],
-    ],
-  },
-  celeste: {
-    main: 'musicbox',
-    side: [
-      ['birds', 800, 90, 120, 0],
-      ['lantern', 1110, 300, 260, 4],
-      ['mailbox', 712, 400, 360, -4],
-    ],
-  },
-  'jacaranda-house': {
-    main: 'gramophone',
-    side: [
-      ['teapot', 680, 470, 230, -6],
-      ['lantern', 1110, 240, 330, 4],
-      ['basket', 1090, 520, 190, 6],
-    ],
-  },
+  'blue-florence': { main: 'wreath', left: 'sprig', right: 'sprig!' },
+  bordeaux: { main: 'icon2', left: 'icon1', right: 'icon3' },
+  calla: { main: 'frame', inside: 'seal' },
+  'candlelit-garden': { main: 'candelabra', left: 'ranunculus', right: 'lemons', top: 'moth' },
+  celeste: { main: 'musicbox', left: 'mailbox', right: 'lantern', top: 'birds' },
+  'jacaranda-house': { main: 'gramophone', left: 'teapot', right: 'lantern' },
   'kavad-nights': {
     main: 'kopen-eleph',
-    side: [
-      ['blue-kite2', 700, 120, 170, -10],
-      ['blue-kite1', 1110, 110, 130, 12],
-      ['kopen-drum', 1110, 440, 250, 6],
-      ['yellow-dog', 680, 500, 170, 0],
-    ],
+    left: 'yellow-dog',
+    right: 'kopen-drum',
+    hangL: 'blue-kite2',
+    hangR: 'blue-kite1',
   },
-  'kesar-mahal': {
-    main: 'lantern-2',
-    side: [
-      ['blossom', 680, 460, 280, -8],
-      ['diya', 1080, 510, 200, 0],
-      ['lantern-2', 1100, 150, 200, 8],
-    ],
-  },
-  'midnight-lace': { main: 'lace-frame', side: [['seal', 905, 315, 170, 0]] },
-  nacre: {
-    main: 'ginkgo',
-    side: [
-      ['pearlseal', 700, 470, 190, -6],
-      ['stamps', 1090, 500, 180, 6],
-    ],
-  },
-  pearl: {
-    main: 'brooch',
-    side: [
-      ['sprig', 1110, 330, 520, 8],
-      ['pearl1', 690, 480, 130, 0],
-      ['pearl1', 740, 150, 80, 0],
-      ['shell-lid', 1010, 540, 170, 4],
-    ],
-  },
-  peony: {
-    main: 'bud',
-    side: [
-      ['knot', 700, 150, 150, -8],
-      ['pearl', 690, 480, 120, 0],
-      ['drift1', 1110, 150, 150, 12],
-      ['drift3', 1100, 500, 150, -10],
-    ],
-  },
-  'photo-booth': {
-    main: 'heart',
-    side: [
-      ['carnation', 720, 210, 330, -10],
-      ['mimosa', 1120, 320, 460, 10],
-      ['disc', 720, 500, 140, -6],
-    ],
-  },
-  'raj-bagh': {
-    main: 'elephant',
-    side: [
-      ['lanterns', 690, 190, 330, 0],
-      ['lotus', 700, 510, 150, 0],
-      ['bougainvillea', 1110, 200, 330, 6],
-      ['kalash', 1090, 500, 170, 0],
-    ],
-  },
-  'riviera-garden': {
-    main: 'corner-rose',
-    side: [
-      ['hummingbird-ruby', 690, 160, 170, 0],
-      ['butterfly-blue', 1110, 130, 110, 10],
-      ['lily', 700, 480, 220, -8],
-      ['peony', 1100, 490, 220, 8],
-    ],
-  },
-  'rose-swan': {
-    main: 'swans',
-    side: [
-      ['bouquet', 1090, 470, 250, 8],
-      ['corner', 700, 150, 250, 0],
-      ['rose', 700, 480, 130, -10],
-    ],
-  },
-  ruby: {
-    main: 'pearls',
-    side: [
-      ['flourish', 900, 120, 110, 0],
-      ['leaf', 700, 460, 150, -20],
-      ['leaf', 1100, 200, 130, 30],
-      ['flourish', 900, 540, 110, 180],
-    ],
-  },
-  'shikara-lake': {
-    main: 'boat',
-    side: [
-      ['chinar', 700, 150, 150, -10],
-      ['chinar', 1110, 200, 110, 20],
-      ['lamp', 1080, 500, 120, 0],
-      ['leaf', 690, 500, 150, -12],
-    ],
-  },
-  thirumanam: {
-    main: 'elephant',
-    side: [
-      ['bell', 690, 170, 260, -6],
-      ['bell', 1120, 170, 260, 6],
-      ['jasmine', 700, 490, 190, 0],
-      ['lotus', 1100, 510, 170, 0],
-    ],
-  },
+  'kesar-mahal': { main: 'lantern-2', left: 'blossom', right: 'diya' },
+  'midnight-lace': { main: 'lace-frame', inside: 'seal' },
+  nacre: { main: 'ginkgo', left: 'pearlseal', right: 'stamps' },
+  pearl: { main: 'brooch', left: 'pearl1', right: 'shell-lid' },
+  peony: { main: 'bud', left: 'knot', right: 'pearl' },
+  'photo-booth': { main: 'heart', left: 'carnation', right: 'mimosa' },
+  'raj-bagh': { main: 'elephant', left: 'lotus', right: 'kalash', hangL: 'lanterns', hangR: 'lanterns!' },
+  'riviera-garden': { main: 'corner-rose', left: 'lily', right: 'peony', top: 'butterfly-blue' },
+  'rose-swan': { main: 'swans', left: 'rose', right: 'bouquet', top: 'crest' },
+  ruby: { main: 'pearls', left: 'leaf', right: 'leaf!', top: 'flourish' },
+  'shikara-lake': { main: 'boat', left: 'leaf', right: 'lamp', top: 'chinar' },
+  thirumanam: { main: 'elephant', left: 'jasmine', right: 'lotus', hangL: 'bell', hangR: 'bell!' },
 }
-
 const out = join(root, 'workers/render/public/_og')
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(ART)
 const font = (p) => `data:font/woff2;base64,${readFileSync(require.resolve(p)).toString('base64')}`
@@ -196,22 +77,45 @@ for (const id of ids) {
   const bg = art.bg ?? vars['--bg'] ?? '#FFF9F1'
   const dark = light(bg) < 0.5
   const ink = art.ink ?? (dark ? '#FFFFFF' : '#231815')
+  const upper = Boolean(art.hangL || art.hangR || art.top)
+  // One piece in its place (nothing when the design has none there); a name ending in "!" is mirrored.
+  const img = (place, cls) => {
+    if (!art[place]) return ''
+    const mirrored = art[place].endsWith('!')
+    const name = mirrored ? art[place].slice(0, -1) : art[place]
+    return `<img class="${cls}" src="${piece(id, name)}"${mirrored ? ' style="transform:translate(0) scaleX(-1)"' : ''}>`
+  }
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 })
   await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>${FONTS}
 *{box-sizing:border-box;margin:0}
 body{width:1200px;height:630px;overflow:hidden;position:relative;font-family:'Inter Tight',sans-serif;color:${ink};background:${bg}}
-.glow{position:absolute;left:600px;top:-80px;width:800px;height:800px;border-radius:50%;background:radial-gradient(circle,${dark ? 'rgba(255,255,255,.13)' : 'rgba(255,255,255,.75)'} 0%,transparent 68%)}
+.glow{position:absolute;left:490px;top:-85px;width:800px;height:800px;border-radius:50%;background:radial-gradient(circle,${dark ? 'rgba(255,255,255,.13)' : 'rgba(255,255,255,.75)'} 0%,transparent 68%)}
 .frame{position:absolute;inset:22px;border:2px solid ${dark ? 'rgba(255,255,255,.22)' : 'rgba(35,24,21,.14)'};border-radius:34px}
 .words{position:absolute;left:92px;top:0;bottom:0;width:520px;display:flex;flex-direction:column;justify-content:center;gap:26px}
 .small{font-size:30px;font-weight:500;opacity:.78}
 h1{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;font-size:136px;line-height:.92;letter-spacing:-.01em}
 .open{align-self:flex-start;display:flex;align-items:center;gap:14px;height:84px;padding:0 40px 0 44px;border-radius:999px;background:${dark ? '#fff' : '#231815'};color:${dark ? '#231815' : '#fff'};font-size:34px;font-weight:600;box-shadow:0 14px 36px rgba(0,0,0,.22)}
 .open svg{width:30px;height:30px}
-img{position:absolute;filter:drop-shadow(0 16px 26px rgba(0,0,0,${dark ? '.4' : '.16'}))}
-.main{left:900px;top:315px;max-width:440px;max-height:470px;transform:translate(-50%,-50%)}
+img{position:relative;display:block;filter:drop-shadow(0 16px 26px rgba(0,0,0,${dark ? '.4' : '.16'}))}
+/* One tidy group on the right, centred top to bottom: hanging pieces in a line above, then the main piece with
+   one piece on each side, all standing on the same ground line and a little behind it. */
+.stage{position:absolute;left:606px;top:44px;width:560px;height:542px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:${upper ? 6 : 0}px}
+.upper{width:500px;display:flex;justify-content:space-between;align-items:flex-start}
+.upper:has(.crown:only-child){justify-content:center}
+.hang{max-height:${art.main && art.top ? 150 : 190}px;max-width:130px}
+.crown{max-height:76px;max-width:260px;align-self:center}
+.row{position:relative;display:flex;align-items:flex-end;justify-content:center}
+.row::before{content:'';position:absolute;left:4%;right:4%;bottom:-20px;height:44px;border-radius:50%;background:radial-gradient(closest-side,${dark ? 'rgba(0,0,0,.42)' : 'rgba(60,30,10,.16)'},transparent)}
+.mid{position:relative;z-index:1;display:flex}
+.main{max-height:${upper ? 330 : 430}px;max-width:330px}
+.flank{max-height:${upper ? 180 : 220}px;max-width:150px}
+.flank.l{margin-right:-26px}.flank.r{margin-left:-26px}
+.inside{position:absolute;left:50%;top:50%;max-height:36%;max-width:44%;transform:translate(-50%,-50%)}
 </style></head><body><div class="glow"></div><div class="frame"></div>
-${art.side.map(([name, x, y, h, turn]) => `<img src="${piece(id, name)}" style="left:${x}px;top:${y}px;height:${h}px;transform:translate(-50%,-50%) rotate(${turn}deg)">`).join('')}
-<img class="main" src="${piece(id, art.main)}">
+<div class="stage">
+${upper ? `<div class="upper">${img('hangL', 'hang')}${img('top', 'crown')}${img('hangR', 'hang')}</div>` : ''}
+<div class="row">${img('left', 'flank l')}<span class="mid">${img('main', 'main')}${img('inside', 'inside')}</span>${img('right', 'flank r')}</div>
+</div>
 <div class="words"><p class="small">A celebration is waiting for you</p><h1>You’re<br>invited</h1>
 <span class="open">Tap to open<svg viewBox="0 0 24 24" fill="none" stroke="${dark ? '#C2410C' : '#FF8A3D'}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
 </body></html>`)
