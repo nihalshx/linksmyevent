@@ -1,4 +1,32 @@
 {
+  "balloon-post": {
+    "cover": {
+      "id": "med_balloonpost01",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_balloonpost02",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_balloonpost01",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_balloonpost02",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
   "blue-florence": {
     "cover": {
       "id": "med_blueflorence01",

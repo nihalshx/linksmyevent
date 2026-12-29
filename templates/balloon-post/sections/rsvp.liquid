@@ -1,0 +1,43 @@
+<!--bp:reply-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+{%- assign asking = content.functions | where: "rsvpEnabled", true -%}
+{%- assign by = content.rsvp.deadline | date_local: "day" | split: " " -%}
+{%- comment -%} The reply is an airmail letter with the balloon on its stamp. {%- endcomment -%}
+<section class="bp-reply" id="rsvp" data-part="reply">
+  <div class="bp-sheet bp-letter">
+    <div class="bp-ask">
+      <span class="bp-stamp" aria-hidden="true"><img src="{{ a }}balloon.webp" alt="" width="360" height="754" loading="lazy"></span>
+      <h2 class="bp-write">Will you come?</h2>
+      {%- if content.rsvp.deadline %}<p>Please tell us by {{ by[0] }} {{ by[1] }}.</p>{% endif %}
+      <form class="bp-form" data-rsvp action="{{ runtime.rsvpUrl }}" method="post" novalidate>
+        <div><label class="bp-t" for="bp-name">Your name</label><input type="text" id="bp-name" name="name" required maxlength="80" autocomplete="name"></div>
+        <div><label class="bp-t" for="bp-phone">Phone <em>(optional)</em></label><input type="tel" id="bp-phone" name="phone" inputmode="tel" maxlength="20" autocomplete="tel"></div>
+        {% if asking.size > 0 %}
+          {% for fn in asking %}
+            <fieldset><legend>{{ fn.name }}</legend><div class="bp-pick"><label><input type="radio" name="fn-{{ fn.id }}" value="coming" data-fn="{{ fn.id }}"><span>Coming</span></label><label><input type="radio" name="fn-{{ fn.id }}" value="no" data-fn="{{ fn.id }}"><span>Can’t come</span></label></div></fieldset>
+          {% endfor %}
+        {% else %}
+          <fieldset><legend>Will you come?</legend><div class="bp-pick"><label><input type="radio" name="attending" value="yes" checked><span>Coming</span></label><label><input type="radio" name="attending" value="no"><span>Can’t come</span></label></div></fieldset>
+        {% endif %}
+        {% if content.rsvp.askGuestCount %}
+          <div data-when-coming><span class="bp-t" id="bp-people">How many people, with you</span><div class="bp-step" role="group" aria-labelledby="bp-people" data-stepper><button type="button" data-step="-1" aria-label="One fewer">−</button><input name="guestCount" type="number" inputmode="numeric" min="1" max="{{ content.rsvp.maxGuestsPerReply }}" value="1" aria-labelledby="bp-people"><button type="button" data-step="1" aria-label="One more">+</button></div></div>
+        {% endif %}
+        {% if content.rsvp.askFood and content.rsvp.foodOptions.size > 0 %}
+          <fieldset data-when-coming><legend>Food</legend><div class="bp-pick">{% for f in content.rsvp.foodOptions %}<label><input type="radio" name="food" value="{{ f }}"><span>{{ f }}</span></label>{% endfor %}</div></fieldset>
+        {% endif %}
+        {% if content.rsvp.askMessage %}
+          <div><label class="bp-t" for="bp-note">A note for us <em>(optional)</em></label><textarea id="bp-note" name="message" rows="3" maxlength="500"></textarea></div>
+        {% endif %}
+        <div class="bp-turnstile" data-turnstile></div>
+        {%- comment -%} A birthday child does not read the replies: the family does. {%- endcomment -%}
+        <p class="bp-consent">Your reply is shared only with {% if content.occasion == "birthday" %}{{ who }}’s family{% else %}{{ who }}{% endif %}. <a href="https://linksmyevent.com/privacy">Privacy</a></p>
+        <p class="bp-bad" data-rsvp-status role="status" aria-live="polite"></p>
+        <button class="bp-btn bp-full bp-send" type="submit">Send reply</button>
+      </form>
+    </div>
+    {%- comment -%} Once the reply is saved the letter stays and its words change to the thank-you, with the balloon rocking beside them (script.js). {%- endcomment -%}
+    <div class="bp-thanks" hidden><img class="bp-thx" src="{{ a }}balloon.webp" alt="" width="360" height="754" loading="lazy"><p class="bp-done" tabindex="-1"><b>Thank you</b><span class="bp-who"></span>, we have your reply.</p><div class="bp-acts"><button type="button" class="bp-again">Change my reply</button></div></div>
+  </div>
+</section>

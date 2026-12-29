@@ -175,6 +175,15 @@ const ART = {
       ['blossom-5', { x: 700, cy: 90, h: 56, r: -10 }],
     ],
   },
+  'balloon-post': {
+    bg: '#F8CDB4',
+    pieces: [
+      ['cloud', { x: 760, cy: 470, w: 330 }],
+      ['cloud', { x: 1040, cy: 200, w: 240, flip: true }],
+      ['balloon', { x: 880, cy: 300, h: 440 }],
+      ['cake', { x: 1040, b: 70, h: 170 }],
+    ],
+  },
   'kesar-mahal': {
     pieces: [
       ['lantern-2', { x: 706, cy: 176, h: 150, r: 8 }],

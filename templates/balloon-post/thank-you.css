@@ -1,0 +1,46 @@
+.lme-ty {
+  --ty-script: 'Caprasimo', 'Mukta', 'Noto Serif Malayalam', Georgia, serif;
+  --ty-text: 'Nunito', 'Mukta', 'Noto Serif Malayalam', sans-serif;
+  --ty-ink: #57405f;
+  --ty-button: #b0405c;
+  --ty-button-ink: #fffdf8;
+}
+.lme-ty .bpy-town {
+  object-position: 50% 100%;
+}
+.lme-ty .ty-at img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* The words stand in the sky: a soft light behind them keeps every letter clear of the clouds. */
+.lme-ty .bpy-sky {
+  background: linear-gradient(
+    rgba(255, 246, 238, 0.86),
+    rgba(255, 246, 238, 0.72) 34%,
+    rgba(255, 246, 238, 0) 54%
+  );
+}
+.lme-ty .bpy-flip {
+  scale: -1 1;
+}
+.lme-ty .ty-words {
+  top: 6cqh;
+  width: calc(var(--u) * 84);
+  gap: calc(var(--u) * 1.6);
+  font-weight: 700;
+  font-size: calc(var(--u) * 4.8);
+}
+.lme-ty .ty-hi {
+  color: #b0405c;
+  font-size: calc(var(--u) * 14);
+}
+.lme-ty .ty-names {
+  color: #b0405c;
+  font-weight: 800;
+}
+.lme-thanks {
+  --ty-corner: 6px;
+  --ty-edge: 10px;
+  --ty-edge-ink: #ffffff;
+}

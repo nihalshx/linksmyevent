@@ -1,0 +1,25 @@
+<!--bp:cover-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+{%- assign long = content.mainDate | date_local | split: ", " -%}
+{%- comment -%} The cover is the film's last picture, in the film's own place: the cloud town. A birthday has one name; twins (or any two names) stand one under the other. {%- endcomment -%}
+<section class="bp-cover" id="cover" data-part="cover" aria-label="Cover">
+  <div class="bp-card"><img src="{{ a }}hero.webp" alt="" width="1000" height="1765" fetchpriority="high"></div>
+  <div class="bp-words">
+    {%- if people.hosts %}<p class="bp-hosts bp-w0" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+    <h1 data-part="names"><span class="bp-n bp-w0 bp-big" data-bp-s>{{ people.primary }}</span>{% if people.secondary %}<span class="bp-amp bp-w0">&amp;</span><span class="bp-n bp-w0 bp-big" data-bp-s>{{ people.secondary }}</span>{% endif %}</h1>
+    <p class="bp-when bp-w0" data-part="date">{{ long[1] }}{% if content.city %}<br>{{ content.city }}{% endif %}</p>
+  </div>
+</section>
+{%- comment -%} The first stop in the sky: the cover photo as an instant print, and the tagline under it. {%- endcomment -%}
+{%- if content.cover.photo or content.cover.tagline -%}
+<!--bp:hello-->
+<section class="bp-stop" data-part="welcome">
+  {%- if content.cover.photo %}{% assign face = content.cover.photo -%}
+  <div class="bp-frame bp-w"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 460px) 265px, 58vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></div>
+  {%- endif -%}
+  {%- if content.cover.tagline %}<p class="bp-tagline bp-write" data-bp-s>{{ content.cover.tagline }}</p>{% endif -%}
+</section>
+{%- endif -%}

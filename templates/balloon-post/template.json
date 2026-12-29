@@ -1,0 +1,89 @@
+{
+  "id": "balloon-post",
+  "name": "Balloon Post",
+  "version": "1.0.0",
+  "occasions": ["birthday"],
+  "tier": "premium",
+  "tags": [
+    "birthday",
+    "child",
+    "kids",
+    "balloon",
+    "hot-air balloon",
+    "clouds",
+    "sky",
+    "kites",
+    "teddy",
+    "airmail",
+    "pastel",
+    "film"
+  ],
+  "palettes": [
+    {
+      "id": "balloon-post",
+      "name": "Balloon Post",
+      "vars": {
+        "--bg": "#F9D9C4",
+        "--ink": "#57405F",
+        "--muted": "#5B3A66",
+        "--accent": "#B0405C",
+        "--on-accent": "#FFFDF8",
+        "--sky": "#BFDDEE",
+        "--lilac": "#8E86C4"
+      }
+    }
+  ],
+  "fonts": ["Caprasimo", "Nunito"],
+  "fontQuery": "family=Caprasimo&family=Nunito:wght@400;600;700;800&family=Mukta:wght@400;500;600;700&family=Noto+Serif+Malayalam:wght@400;500;600;700",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Mukta:wght@400;500;600;700",
+      "vars": {
+        "--font-display": "'Mukta', 'Noto Serif Malayalam', sans-serif",
+        "--font-body": "'Mukta', 'Noto Serif Malayalam', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Jost:wght@400;500;600;700&family=Mukta:wght@400;500;600;700",
+      "vars": {
+        "--font-display": "'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif",
+        "--font-body": "'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 12,
+    "shapes": { "cover": 0.75, "story": 0.75, "gallery": [0.75] }
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap"],
+  "parts": [
+    { "id": "envelope", "name": "The balloon film" },
+    { "id": "cover", "name": "Cover" },
+    { "id": "above-names", "name": "Line above the name" },
+    { "id": "names", "name": "Name" },
+    { "id": "date", "name": "Date and city" },
+    { "id": "welcome", "name": "Photo and tagline" },
+    { "id": "countdown", "name": "Countdown" },
+    { "id": "celebrations", "name": "The party" },
+    { "id": "story", "name": "The story" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "balloon", "name": "The balloon" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "good-to-know", "name": "Good to know" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

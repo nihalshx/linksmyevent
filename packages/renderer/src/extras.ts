@@ -34,17 +34,22 @@ export function wishListHtml(wishes: readonly ShownWish[]) {
  * /_wish) and the wishes the couple chose to show.
  */
 export function wishesHtml(content: EventContent, runtime: RenderRuntime) {
+  // A birthday is often a child's: the family reads the wishes, not the one whose day it is.
+  const birthday = content.occasion === 'birthday'
+  const who = escapeHtml(coupleNames(content))
+  const readers = birthday ? 'The family reads' : 'They read'
+  const kept = birthday ? `${who}’s family` : who
   return [
     '<section id="lme-wishes" class="lme-wishes" aria-labelledby="lme-wishes-title">',
     '<h2 id="lme-wishes-title">Leave a wish</h2>',
-    `<p class="lme-wishes-intro">A few words for ${escapeHtml(coupleNames(content))}. They read every one before it shows here.</p>`,
+    `<p class="lme-wishes-intro">A few words for ${who}. ${readers} every one before it shows here.</p>`,
     '<form class="lme-wish-form" data-wish action="/_wish" method="post" hidden novalidate>',
     '<label for="lme-wish-name">Your name</label>',
     '<input id="lme-wish-name" name="name" required maxlength="60" autocomplete="name">',
     '<label for="lme-wish-message">Your wish</label>',
     '<textarea id="lme-wish-message" name="message" required maxlength="300" rows="4"></textarea>',
     '<div data-turnstile></div>',
-    `<p class="lme-wish-note">Your name and wish go only to ${escapeHtml(coupleNames(content))}. <a href="https://linksmyevent.com/privacy#guests">Privacy</a></p>`,
+    `<p class="lme-wish-note">Your name and wish go only to ${kept}. <a href="https://linksmyevent.com/privacy#guests">Privacy</a></p>`,
     '<button type="submit">Send my wish</button>',
     '<p class="lme-wish-status" data-wish-status role="status" aria-live="polite"></p>',
     '</form>',

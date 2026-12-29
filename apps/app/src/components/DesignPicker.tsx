@@ -72,6 +72,7 @@ const COVER_PICTURES: Record<string, string> = {
   'wisteria-court': 'wisteria-court',
   'willow-river': 'willow-river',
   moonrise: 'moonrise',
+  'balloon-post': 'balloon-post',
   'kavad-nights': 'kavad-nights',
 }
 
@@ -203,6 +204,15 @@ export function PaletteDots({
       ))}
     </div>
   )
+}
+
+/**
+ * The designs made for this occasion: a child's birthday design is not offered for a wedding, nor a wedding design
+ * for a birthday. If none is made for it, every design is offered, so the list is never empty.
+ */
+export function designsFor(templates: TemplateInfo[], occasion: string) {
+  const made = templates.filter((t) => t.occasions.includes(occasion))
+  return made.length ? made : templates
 }
 
 /** Designs that suit this occasion first, then the rest. */

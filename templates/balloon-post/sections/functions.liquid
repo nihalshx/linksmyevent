@@ -1,0 +1,56 @@
+{%- if content.functions.size > 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+{%- comment -%}
+  Each event stands on its own floating cloud and picks the picture that suits its name (the kit's own lists):
+  the cake, the puppet theatre or the table. Anything else takes the next picture that is free.
+{%- endcomment -%}
+{%- assign all = "puppets,cake,table" | split: "," -%}
+{%- assign k0 = "cake,candle,birthday,केक,കേക്ക്" | split: "," -%}
+{%- assign k1 = "puppet,show,game,play,music,magic,dance,sang,संगीत,സംഗീത" | split: "," -%}
+{%- assign k2 = "lunch,tea,lemon,snack,dinner,food,recept,भोज,സദ്യ" | split: "," -%}
+{%- assign hits = "" -%}
+{%- for fn in content.functions -%}
+  {%- assign nm = fn.name | downcase -%}
+  {%- assign hit = "-" -%}
+  {%- for w in k0 -%}{%- if hit == "-" and nm contains w -%}{%- assign hit = "cake" -%}{%- endif -%}{%- endfor -%}
+  {%- for w in k1 -%}{%- if hit == "-" and nm contains w -%}{%- assign hit = "puppets" -%}{%- endif -%}{%- endfor -%}
+  {%- for w in k2 -%}{%- if hit == "-" and nm contains w -%}{%- assign hit = "table" -%}{%- endif -%}{%- endfor -%}
+  {%- unless forloop.first -%}{%- assign hits = hits | append: "," -%}{%- endunless -%}
+  {%- assign hits = hits | append: hit -%}
+{%- endfor -%}
+{%- assign hits = hits | split: "," -%}
+{%- assign free = "" -%}
+{%- for one in all -%}
+  {%- unless hits contains one -%}
+    {%- unless free == "" -%}{%- assign free = free | append: "," -%}{%- endunless -%}
+    {%- assign free = free | append: one -%}
+  {%- endunless -%}
+{%- endfor -%}
+{%- assign free = free | split: "," -%}
+{%- assign n = 0 -%}
+<!--bp:fns-->
+{%- for fn in content.functions -%}
+  {%- assign art = hits[forloop.index0] -%}
+  {%- if art == "-" -%}
+    {%- if n < free.size -%}
+      {%- assign art = free[n] -%}{%- assign n = n | plus: 1 -%}
+    {%- else -%}
+      {%- assign n = n | plus: 1 -%}{%- assign m = n | modulo: 3 -%}{%- assign art = all[m] -%}{%- assign n = n | plus: 1 -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- assign long = fn.startsAt | date_local | split: ", " -%}
+  {%- assign dm = fn.startsAt | date_local: "day" | split: " " %}
+<section class="bp-stop"{% if forloop.first %} id="functions" data-part="celebrations"{% endif %}>
+  {%- if forloop.first %}<h2 class="bp-write bp-title">{% case content.occasion %}{% when "birthday" %}The party{% when "baby_shower" %}The shower{% when "engagement" %}The engagement{% when "anniversary" %}The anniversary{% else %}The celebrations{% endcase %}</h2>{% endif -%}
+  <span class="bp-prop bp-isle"><img src="{{ a }}{{ art }}.webp" alt="" width="780" height="{% case art %}{% when 'puppets' %}709{% when 'cake' %}603{% else %}576{% endcase %}" loading="lazy"></span>
+  <article class="bp-fn" id="{{ fn.id }}"><h3 class="bp-write" data-bp-s>{{ fn.name }}</h3><div class="bp-w"><p class="bp-day">{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}</p><p>{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% else %} onwards{% endif %}</p>
+    {%- if fn.venueName or fn.address %}<address>{% if fn.venueName %}<b>{{ fn.venueName }}</b>{% endif %}{% if fn.venueName and fn.address %}<br>{% endif %}{{ fn.address }}</address>{% endif -%}
+    {%- if fn.notes %}<p class="bp-note">{{ fn.notes }}</p>{% endif -%}
+    {%- if fn.dressCode %}<p class="bp-note"><b>Dress code</b><br>{{ fn.dressCode }}</p>{% endif -%}
+    <div class="bp-acts"><a href="{{ fn | maps_directions }}" target="_blank" rel="noopener" aria-label="Directions to {{ fn.name }}">Directions</a><a href="{{ fn | ics_url }}" download aria-label="Add {{ fn.name }} to your calendar">Add to calendar</a></div>
+    {%- comment -%} The family's switch (the kit's own): a live Google map under the function. {%- endcomment -%}
+    {%- if content.settings.liveMap -%}{%- assign embed = fn | maps_embed -%}{%- if embed != "" -%}<iframe src="{{ embed }}" title="Map: {{ fn.venueName | default: fn.name }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{%- endif -%}{%- endif -%}
+  </div></article>
+</section>
+{%- endfor -%}
+{%- endif -%}

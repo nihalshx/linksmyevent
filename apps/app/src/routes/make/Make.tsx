@@ -1,13 +1,15 @@
 import { ApiError, Icon, Loading, Logo, Sheet } from '@linksmyevent/ui'
+import { DEFAULT_LOOK, isOpenOccasion, type Occasion } from '@linksmyevent/content'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router'
-import { sortForOccasion } from '../../components/DesignPicker'
+import { designsFor } from '../../components/DesignPicker'
 import { PreviewFrame, useOpening } from '../../components/Preview'
 import { RequireAuth } from '../../components/Shell'
 import {
   MAKE_STEPS,
   arrivingDesign,
   loadDraft,
+  mainFunction,
   newDraft,
   nextLabel,
   previewDraft,
@@ -22,8 +24,15 @@ import { useDraftPreview, useMakeDesigns, useMakePass } from '../../lib/make-api
 import { forgetPickedDesign, pickedDesign } from '../../lib/picked-design'
 import { ownPageOf, rememberEvent, useEvents, useMe, useRememberedEvent } from '../../lib/queries'
 import { SITE_URL } from '../../lib/site'
+import type { TemplateInfo } from '../../lib/types'
 import { GoLive, ImportDraft, MakeLink, Ready } from './Live'
 import { SoFar, StepBody, Summary } from './steps'
+
+/** The celebration's own starting design if it is offered, else the first made for it. */
+function startingDesign(all: TemplateInfo[], occasion: Occasion) {
+  const made = designsFor(all, occasion)
+  return made.find((t) => t.id === DEFAULT_LOOK[occasion].templateId) ?? made[0]
+}
 
 /**
  * Try first (build roadmap Part 4; boards MakePage, MakePagePhone): a visitor makes their whole page here
@@ -110,13 +119,23 @@ function MakeSteps() {
   const [saved, setSaved] = useState(false)
   const [problem, setProblem] = useState<{ step: MakeStep; message: string } | null>(null)
   const [seeing, setSeeing] = useState(false)
-  const update = (patch: Partial<DraftInProgress>) => setDraft((d) => ({ ...d, ...patch }))
-
   useEffect(() => setSaved(storeDraft(draft)), [draft])
 
   const designs = useMakeDesigns()
+  const update = (patch: Partial<DraftInProgress>) =>
+    setDraft((d) => {
+      const next = { ...d, ...patch }
+      // Another celebration chosen: a design not made for it gives way to one that is.
+      const current = designs.data?.find((t) => t.id === next.look.templateId)
+      if (patch.occasion && current && !current.occasions.includes(next.occasion)) {
+        const to = startingDesign(designs.data ?? [], next.occasion)
+        if (to?.occasions.includes(next.occasion))
+          next.look = { templateId: to.id, palette: to.palettes[0]!.id }
+      }
+      return next
+    })
   const sorted = useMemo(
-    () => (designs.data ? sortForOccasion(designs.data, draft.occasion) : []),
+    () => (designs.data ? designsFor(designs.data, draft.occasion) : []),
     [designs.data, draft.occasion],
   )
 
@@ -135,10 +154,32 @@ function MakeSteps() {
     if (!designs.data) return
     const picked = wanted ? designs.data.find((t) => t.id === wanted) : undefined
     setDraft((d) => {
-      if (picked && d.look.templateId !== picked.id)
-        return { ...d, look: { templateId: picked.id, palette: picked.palettes[0]!.id } }
+      if (picked && d.look.templateId !== picked.id) {
+        // A design made for another celebration brings that celebration with it (Balloon Post: a birthday).
+        const made = picked.occasions.find(isOpenOccasion)
+        const other = made && !picked.occasions.includes(d.occasion)
+        return {
+          ...d,
+          ...(other ? { occasion: made, functions: [mainFunction(made)] } : {}),
+          look: { templateId: picked.id, palette: picked.palettes[0]!.id },
+        }
+      }
       const current = designs.data.find((t) => t.id === d.look.templateId)
-      const fallback = sortForOccasion(designs.data, d.occasion)[0]
+      const fallback = startingDesign(designs.data, d.occasion)
+      // A design made for another celebration brings that celebration with it, also when "Use it" put it in
+      // the draft before the designs arrived.
+      const brings = current?.occasions.find(isOpenOccasion)
+      if (current && brings && !current.occasions.includes(d.occasion)) {
+        const palette = current.palettes.some((p) => p.id === d.look.palette)
+          ? d.look.palette
+          : current.palettes[0]!.id
+        return {
+          ...d,
+          occasion: brings,
+          functions: [mainFunction(brings)],
+          look: { templateId: current.id, palette },
+        }
+      }
       if (!current)
         return fallback ? { ...d, look: { templateId: fallback.id, palette: fallback.palettes[0]!.id } } : d
       if (!current.palettes.some((p) => p.id === d.look.palette))

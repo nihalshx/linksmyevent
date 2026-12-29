@@ -23,6 +23,23 @@ the reply is the platform's form in the kit's dress, photos open in the platform
 the platform's calendar files. All five are on the website and in the account, with pictures, films and share
 pictures, and the Deploy workflow publishes them on staging as premium. **Not checked:** real phones and Safari.
 
+**Balloon Post, and birthdays open (owner's kit, 29 Dec 2026).** The owner uploaded `Balloon Post.zip`: a child's
+birthday design (a teddy in a hot-air balloon rises through candy clouds in a film; the balloon travels with the
+scroll; kites count down; the reply is an airmail letter). Built as `templates/balloon-post/` (`bp-`), premium, for
+birthdays only, with one name; notes in `docs/design/templates/balloon-post.md`. It is the 30th design.
+
+The owner's rule was "birthdays are hidden until they have designs", so birthdays are open again for new pages:
+`OPEN_OCCASIONS` includes `birthday`, and a new birthday page starts on Balloon Post. So that a child's design is
+never drawn for a wedding (or a wedding design for a birthday), the account now offers only the designs made for the
+page's celebration (`designsFor`), choosing another celebration swaps a design not made for it, and a design picked
+on the website brings its own celebration with it ("Use it" on Balloon Post makes a birthday page with one name).
+"Leave a wish" says the family reads the wishes on a birthday page. Journey: `e2e/birthday.mjs`.
+
+**Open for the owner:** (1) Balloon Post is premium like every new design, so a Free birthday page cannot go live on
+it; admin can make it free. (2) The website has no birthday landing page (`/birthday-invitation-link` still opens
+the designs) and its words speak of weddings. (3) The birthday sample page is thin: one function, no story. (4)
+There is no field for the child's age.
+
 **Sixth kit: four more designs (owner, 29 Dec 2026).** Four more zips, built the same way, all premium, each with
 its own couple photos on the sample page:
 
@@ -36,7 +53,7 @@ its own couple photos on the sample page:
 - **Moonrise** (`moonrise`, `mr-`): a lotus opens in a film and its sparks become the moon; the sky turns from
   sunset to night to dawn with the scroll. Two colour sets, Moonrise and Emerald.
 
-Notes for each are in `docs/design/templates/<id>.md`. The website and the account list 29 designs. **Not checked:**
+Notes for each are in `docs/design/templates/<id>.md`. The website and the account listed 29 designs after these. **Not checked:**
 real phones and Safari.
 
 **Staging publishes what the project holds (owner, 29 Dec 2026: "publish everything as premium, don't worry about

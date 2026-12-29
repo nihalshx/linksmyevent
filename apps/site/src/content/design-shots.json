@@ -114,5 +114,9 @@
   "moonrise": {
     "version": "1.0.0",
     "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
+  },
+  "balloon-post": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
   }
 }

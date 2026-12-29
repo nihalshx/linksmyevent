@@ -18,7 +18,8 @@ const START = { templateId: FREE_DESIGN, palette: 'midnight-silver' }
 export const DEFAULT_LOOK: Record<Occasion, { templateId: string; palette: string }> = {
   wedding: START,
   engagement: START,
-  birthday: START,
+  // Birthdays start on their own design (their first, 29 Dec 2026), never on a wedding design.
+  birthday: { templateId: 'balloon-post', palette: 'balloon-post' },
   baby_shower: START,
   anniversary: START,
   other: START,

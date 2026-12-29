@@ -1,0 +1,8 @@
+{%- comment -%} Thank you: the cloud town of the cover in the evening. Clouds come in from both sides and the balloon rises past the town. The airmail letter changes its words first. {%- endcomment -%}
+{%- assign a = 'assets/' | asset_url -%}
+<img class="ty-full bpy-town" src="{{ a }}hero.webp" alt="" data-ty-wait="2600">
+<div class="ty-full bpy-sky"></div>
+<span class="ty-at" style="left:-16cqw;bottom:22cqh;width:calc(var(--u)*50);z-index:2;--d:0.2s" data-ty="left"><img src="{{ a }}cloud.webp" alt="" data-ty="float"></span>
+<span class="ty-at" style="right:-18cqw;bottom:10cqh;width:calc(var(--u)*56);z-index:4;--d:0.4s" data-ty="right"><img class="bpy-flip" src="{{ a }}cloud.webp" alt="" data-ty="float"></span>
+<span class="ty-at ty-mid" style="--w:calc(var(--u)*26);bottom:17cqh;z-index:3;--d:0.5s" data-ty="up"><img src="{{ a }}balloon.webp" alt="" data-ty="float"></span>
+<div class="ty-words">{{ thanks.words | raw }}</div>

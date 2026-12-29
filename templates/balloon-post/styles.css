@@ -1,0 +1,1088 @@
+/* Balloon Post: the owner's kit (29 Dec 2026), its own stylesheet with every name prefixed "bp-". Kit ids are
+   classes here; ":not(#_)" keeps the weight an id had, so every rule wins and loses as it does in the kit. Bare
+   element rules are held to the page with ":where()", which adds no weight. */
+:root {
+  --paper: #f9d9c4;
+  --deep: #b0405c;
+  --on: #fffdf8;
+  --desk: #6a5b96;
+  --tip: rgba(176, 64, 92, 0.95);
+  --line: rgba(87, 64, 95, 0.38);
+  --r: 26px;
+  --h2: 12.5cqw;
+  --h3: 11.5cqw;
+  --hs: 1;
+  --script: var(--font-display, 'Caprasimo', 'Mukta', 'Noto Serif Malayalam', Georgia, serif);
+  --text: var(--font-body, 'Nunito', 'Mukta', 'Noto Serif Malayalam', sans-serif);
+}
+/* Linksmyevent's own pages in this design (save the date, thank you) count on this too. */
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+/* The family's font choice, with the kit's own sizes for each. */
+html[data-bp-fonts='elders'] {
+  --hs: 0.84;
+  font-size: 112.5%;
+}
+html[data-bp-fonts='modern'] {
+  --hs: 0.84;
+}
+/* "Bigger text": the letters grow, the page itself is not zoomed. */
+html[data-easy='true'] {
+  font-size: 125%;
+}
+html[data-bp-fonts='elders'][data-easy='true'] {
+  font-size: 137.5%;
+}
+html[data-easy='true'][data-template] body {
+  zoom: 1;
+}
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font: 400 1.125rem/1.5 var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+html.bp-locked,
+html.bp-locked body {
+  overflow: hidden !important;
+}
+:where(.bp-page, .bp-opening) :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.bp-page {
+  position: relative;
+  width: min(100%, 460px);
+  margin: 0 auto;
+  overflow: hidden;
+  overflow: clip;
+  background: var(--paper);
+  container-type: inline-size;
+}
+:where(.bp-page, .bp-opening) p {
+  margin: 0;
+  text-wrap: pretty;
+}
+:where(.bp-page, .bp-opening) h1,
+:where(.bp-page, .bp-opening) h2,
+:where(.bp-page, .bp-opening) h3 {
+  margin: 0;
+  font-family: var(--script);
+  font-weight: 400;
+  text-wrap: balance;
+}
+:where(.bp-page, .bp-opening) h2 {
+  font-size: calc(var(--h2) * var(--hs));
+  line-height: 1.08;
+}
+:where(.bp-page, .bp-opening) h3 {
+  font-size: calc(var(--h3) * var(--hs));
+  line-height: 1.1;
+}
+.bp-indic {
+  line-height: 1.4 !important;
+  font-size: 0.72em;
+}
+.bp-btn {
+  min-height: 50px;
+  padding: 10px 24px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--r);
+  background: transparent;
+  color: inherit;
+  font: 400 1.125rem/1.2 var(--text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.bp-btn:hover,
+.bp-btn.bp-full {
+  background: var(--ink);
+  color: var(--on);
+  border-color: var(--ink);
+}
+.bp-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 6cqw;
+  margin-top: 2cqw;
+}
+.bp-acts a,
+.bp-acts button,
+.bp-more a {
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 700 1.0625rem/1.2 var(--text);
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+.bp-fn .bp-day {
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+.bp-fn address {
+  font-style: normal;
+  margin-top: 10px;
+  line-height: 1.4;
+}
+.bp-fn address b,
+.bp-fn .bp-note b {
+  font-weight: 700;
+}
+.bp-fn .bp-note {
+  margin-top: 10px;
+  line-height: 1.4;
+}
+.bp-fn iframe {
+  display: block;
+  width: 100%;
+  height: 220px;
+  margin-top: 14px;
+  border: 1px solid var(--line);
+}
+.bp-storytext {
+  white-space: pre-line;
+}
+.bp-album {
+  display: flex;
+  gap: 7cqw;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin: 5cqw -8cqw 0;
+  padding: 4cqw 14cqw 6cqw;
+}
+.bp-album::-webkit-scrollbar {
+  display: none;
+}
+.bp-album figure {
+  margin: 0;
+  flex: none;
+  width: 72cqw;
+  aspect-ratio: 3/4;
+  scroll-snap-align: center;
+}
+.bp-album figure:only-child {
+  margin: 0 auto;
+}
+.bp-album img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  display: block;
+}
+/* cover: the film's last picture, in the film's own place */
+.bp-cover:not(#_) {
+  position: relative;
+  height: max(100svh, 600px);
+  overflow: hidden;
+  container-type: size;
+}
+.bp-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100cqw, 51.14cqh);
+  height: max(100cqh, 177.78cqw);
+  container-type: size;
+}
+.bp-card > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bp-words {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.bp-hosts {
+  font-size: calc(1.125rem * var(--z, 1));
+  line-height: 1.4;
+  text-wrap: balance;
+}
+:where(.bp-page, .bp-opening) h1 .bp-n {
+  display: block;
+}
+.bp-when {
+  font-size: calc(1.25rem * var(--z, 1));
+  line-height: 1.4;
+}
+.bp-done {
+  font-size: 1.3125rem;
+  line-height: 1.4;
+  text-align: center;
+}
+.bp-done b {
+  display: block;
+  font: 400 calc(var(--h2) * var(--hs)) / 1.1 var(--script);
+  margin-bottom: 3cqw;
+}
+.bp-done:focus {
+  outline: none;
+}
+.bp-made:not(#_) {
+  position: relative;
+  min-height: 76px;
+  display: grid;
+  place-items: center;
+  padding: 12px 8cqw 18px;
+  color: var(--on);
+  background: var(--desk);
+}
+.bp-opening {
+  position: fixed;
+  z-index: 900;
+  top: 0;
+  left: 50%;
+  width: min(100%, 460px);
+  height: max(100svh, 600px);
+  transform: translateX(-50%);
+  overflow: hidden;
+  background: var(--desk);
+  container-type: size;
+  -webkit-tap-highlight-color: transparent;
+}
+.bp-opening video {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100cqw, 51.14cqh);
+  height: max(100cqh, 177.78cqw);
+  object-fit: fill;
+  pointer-events: none;
+}
+.bp-opening .bp-tip {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 6%;
+  margin: 0 auto;
+  width: max-content;
+  max-width: 86%;
+  padding: 9px 24px;
+  border-radius: var(--r);
+  background: var(--tip);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  font-size: 1.125rem;
+  color: #fffaf0;
+}
+.bp-opening button {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  outline-offset: -6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.bp-page, .bp-opening) * {
+    transition: none !important;
+  }
+  .bp-opening {
+    display: none;
+  }
+}
+[data-reduced-motion='true'] :where(.bp-page, .bp-opening) * {
+  transition: none !important;
+}
+[data-reduced-motion='true'] .bp-opening {
+  display: none;
+}
+
+:where(.bp-page, .bp-opening) form {
+  display: grid;
+  gap: 26px;
+  margin-top: 8cqw;
+  text-align: left;
+}
+:where(.bp-page, .bp-opening) form > * {
+  min-width: 0;
+}
+:where(.bp-page, .bp-opening) fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+:where(.bp-page, .bp-opening) legend,
+.bp-t {
+  display: block;
+  font-weight: 600;
+  font-size: 1.125rem;
+  padding: 0;
+  margin-bottom: 6px;
+}
+:where(.bp-page, .bp-opening) input:not([type='radio'], [type='number']),
+:where(.bp-page, .bp-opening) textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 2px;
+  border: 0;
+  border-bottom: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 1.1875rem/1.4 var(--text);
+}
+:where(.bp-page, .bp-opening) textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+.bp-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bp-pick label {
+  position: relative;
+  flex: 1 1 auto;
+}
+.bp-pick input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.bp-pick span {
+  display: grid;
+  place-items: center;
+  min-height: 50px;
+  padding: 6px 14px;
+  border: 1px solid var(--ink);
+  text-align: center;
+  line-height: 1.2;
+  color: var(--ink);
+  font-weight: 500;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.bp-pick input:checked + span {
+  background: var(--ink);
+  color: var(--on);
+}
+.bp-pick input:focus-visible + span,
+:where(.bp-page, .bp-opening) input:focus-visible,
+:where(.bp-page, .bp-opening) textarea:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.bp-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bp-step button {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+  background: none;
+  color: var(--ink);
+  font: 500 1.6rem/1 var(--text);
+  cursor: pointer;
+}
+/* The kit's count is an <output>; ours is the form's own number field, in the same dress. */
+.bp-step input {
+  width: 2.4em;
+  min-width: 2.4em;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  text-align: center;
+  font: inherit;
+  font-size: 2rem;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.bp-step input::-webkit-inner-spin-button,
+.bp-step input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+:where(.bp-page, .bp-opening) form .bp-btn {
+  min-height: 58px;
+  font-size: 1.1875rem;
+}
+.bp-bad {
+  color: #a3131f;
+  font-weight: 600;
+  margin-top: 6px;
+}
+.bp-bad:empty {
+  display: none;
+}
+
+.bp-faq {
+  margin-top: 6cqw;
+  text-align: left;
+  border-top: 1px solid var(--line);
+}
+.bp-faq details {
+  border-bottom: 1px solid var(--line);
+}
+.bp-faq summary {
+  min-height: 58px;
+  padding: 12px 36px 12px 0;
+  font-weight: 600;
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.bp-faq summary::-webkit-details-marker {
+  display: none;
+}
+.bp-faq summary::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border: solid var(--ink);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.3s;
+}
+.bp-faq details[open] summary::after {
+  transform: translateY(-30%) rotate(225deg);
+}
+.bp-faq p {
+  padding: 0 0 18px;
+  white-space: pre-line;
+}
+.bp-more {
+  display: grid;
+  justify-items: center;
+  margin-top: 3cqw;
+}
+
+.bp-prop {
+  display: block;
+}
+.bp-prop img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bp-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.bp-air {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 50%;
+  width: min(100%, 460px);
+  height: 100vh;
+  height: 100lvh;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.bp-opening .bp-in {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: max(100cqw, 56.25cqh);
+  height: max(100cqh, 177.78cqw);
+}
+.bp-opening .bp-in > * {
+  position: absolute;
+}
+.bp-opening video.bp-film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: none;
+  left: 0;
+  top: 0;
+}
+.bp-card {
+  width: max(100cqw, 56.67cqh);
+  height: max(100cqh, 176.47cqw);
+}
+.bp-fn .bp-day {
+  font-weight: 600;
+}
+.bp-closing:not(#_) {
+  position: relative;
+  height: max(177cqw, 640px);
+  overflow: hidden;
+  text-align: center;
+}
+.bp-closing:not(#_) .bp-pict {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.bp-closing:not(#_)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.bp-closing:not(#_)::after {
+  z-index: 1;
+}
+.bp-closing:not(#_) .bp-in {
+  position: relative;
+  z-index: 3;
+  padding: 18cqw 9cqw 0;
+}
+.bp-names {
+  font: 400 calc(var(--h2) * var(--hs) * 1.12) / 1.15 var(--script);
+  margin-top: 2cqw;
+}
+.bp-names i {
+  font-style: normal;
+  font-size: 0.6em;
+  padding: 0 0.1em;
+}
+.bp-sheet {
+  position: relative;
+  margin: 0 5cqw;
+  padding: 9cqw 6cqw 8cqw;
+  text-align: center;
+}
+.bp-sheet form {
+  margin-top: 5cqw;
+  text-align: left;
+}
+.bp-reply:not(#_) + section,
+.bp-live:not(#_) + section,
+.bp-links:not(#_) + section {
+  margin-top: 12cqw;
+}
+.bp-sheet .bp-pick span {
+  border-radius: 22px;
+  border-color: var(--line);
+}
+.bp-sheet input:not([type='radio'], [type='number']),
+.bp-sheet textarea {
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  color: var(--ink);
+}
+.bp-tagline {
+  font: 400 calc(10.5cqw * var(--hs)) / 1.15 var(--script);
+  text-wrap: balance;
+}
+.bp-frame img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+  object-position: 50% 34%;
+}
+.bp-count:not(#_) {
+  display: flex;
+  justify-content: center;
+}
+.bp-count:not(#_) div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.bp-count:not(#_) b {
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 600;
+}
+
+.bp-words {
+  top: 7%;
+  width: min(84cqw, 88vw);
+  color: #5b3a66;
+}
+:where(.bp-page, .bp-opening) h1 {
+  color: var(--deep);
+  line-height: 1.02;
+  margin: 1cqh 0;
+}
+:where(.bp-page, .bp-opening) h1 .bp-amp {
+  font-size: 0.5em;
+  line-height: 1.1;
+}
+.bp-hosts,
+.bp-when {
+  font-weight: 700;
+}
+:where(.bp-page, .bp-opening) h2,
+:where(.bp-page, .bp-opening) h3 {
+  color: var(--deep);
+}
+.bp-sky:not(#_) {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  background: linear-gradient(
+    #f8cdb4,
+    #fbe3cf 9%,
+    #d9ecea 24%,
+    #bfddee 40%,
+    #f6d8e2 58%,
+    #e9cbe6 74%,
+    #b9aedd 90%,
+    #8e86c4
+  );
+  padding: 6cqw 0 30cqw;
+}
+.bp-cover:not(#_)::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34cqw;
+  background: linear-gradient(rgba(248, 205, 180, 0), #f8cdb4);
+  pointer-events: none;
+}
+.bp-puff {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+.bp-puff img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bp-stop {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  padding: 0 9cqw;
+  margin-top: 30cqw;
+}
+.bp-stop:first-child {
+  margin-top: 4cqw;
+}
+.bp-isle {
+  width: 84cqw;
+  margin: 0 auto -2cqw;
+  margin-left: -1cqw;
+}
+.bp-stop:nth-child(even) .bp-isle {
+  margin-left: 1cqw;
+}
+.bp-balloon:not(#_) {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  width: 27cqw;
+  pointer-events: none;
+  will-change: transform;
+}
+.bp-balloon:not(#_) img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bp-frame {
+  width: 62cqw;
+  margin: 0 auto;
+  padding: 10px 10px 34px;
+  background: #fff;
+  border-radius: 6px;
+  rotate: -3deg;
+  box-shadow: 0 14px 28px rgba(110, 70, 100, 0.28);
+}
+.bp-frame img {
+  border-radius: 3px;
+}
+.bp-tagline {
+  margin-top: 7cqw;
+  color: var(--ink);
+}
+/* a tail of four kites carries the count */
+.bp-count:not(#_) {
+  gap: 2cqw;
+  margin: 7cqw -5cqw 0;
+}
+.bp-count:not(#_) div {
+  position: relative;
+  width: 21cqw;
+  height: 27cqw;
+  clip-path: polygon(50% 0, 100% 40%, 50% 100%, 0 40%);
+  background: var(--c);
+  color: #5b3a66;
+  padding-bottom: 3cqw;
+}
+.bp-count:not(#_) div::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 49.5%, rgba(255, 255, 255, 0.8) 49.5% 50.5%, transparent 50.5%),
+    linear-gradient(transparent 39.5%, rgba(255, 255, 255, 0.8) 39.5% 40.5%, transparent 40.5%);
+}
+.bp-count:not(#_) div > * {
+  position: relative;
+}
+.bp-count:not(#_) .bp-c0 {
+  --c: #ffc9a8;
+}
+.bp-count:not(#_) .bp-c1 {
+  --c: #bfe3d4;
+}
+.bp-count:not(#_) .bp-c2 {
+  --c: #fbe4a1;
+}
+.bp-count:not(#_) .bp-c3 {
+  --c: #f6b9c9;
+}
+.bp-count:not(#_) b {
+  font: 400 7.2cqw/1 var(--script);
+}
+.bp-count:not(#_) span {
+  font-size: 0.8125rem;
+  line-height: 1.1;
+  font-weight: 800;
+}
+.bp-album {
+  margin: 3cqw -9cqw 0;
+  padding: 6cqw 14cqw 8cqw;
+}
+.bp-album .bp-frame {
+  width: 62cqw;
+  aspect-ratio: auto;
+  margin: 0;
+}
+.bp-album .bp-frame:nth-child(even) {
+  rotate: 2.5deg;
+}
+.bp-sheet {
+  background: #fffcf6;
+  border-radius: 14px;
+  box-shadow: 0 16px 34px rgba(70, 56, 120, 0.3);
+}
+.bp-letter {
+  border: 9px solid transparent;
+  background:
+    linear-gradient(#fffcf6, #fffcf6) padding-box,
+    repeating-linear-gradient(-45deg, #f08ba0 0 12px, #fffcf6 12px 20px, #8ec5da 20px 32px, #fffcf6 32px 40px)
+      border-box;
+}
+.bp-stamp {
+  position: absolute;
+  right: 5cqw;
+  top: -13cqw;
+  width: 18cqw;
+  padding: 5px;
+  background: #cde7ef;
+  border: 3px dotted #fffcf6;
+  outline: 4px solid #fffcf6;
+  rotate: 7deg;
+  box-shadow: 0 5px 12px rgba(70, 56, 120, 0.35);
+}
+.bp-stamp img {
+  display: block;
+  width: 56%;
+  height: auto;
+  margin: 0 auto;
+}
+.bp-reply:not(#_),
+.bp-live:not(#_),
+.bp-links:not(#_),
+.bp-know:not(#_) {
+  position: relative;
+  z-index: 3;
+}
+.bp-reply:not(#_) {
+  margin-top: 34cqw;
+}
+.bp-storytext {
+  max-width: 58cqw;
+  margin-left: auto;
+  margin-right: auto;
+}
+.bp-thx {
+  display: block;
+  width: 34cqw;
+  height: auto;
+  margin: 0 auto 4cqw;
+}
+.bp-closing:not(#_) {
+  color: #fff;
+  background: #8e86c4;
+}
+.bp-closing:not(#_)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#8e86c4, rgba(120, 108, 190, 0.62) 34%, rgba(150, 130, 205, 0.3));
+  mix-blend-mode: multiply;
+}
+.bp-closing:not(#_)::before {
+  background: #7f78c8;
+  mix-blend-mode: color;
+  opacity: 0.62;
+}
+.bp-closing:not(#_) .bp-in::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: -2px;
+  height: 62cqw;
+  background: linear-gradient(#8e86c4, rgba(142, 134, 196, 0));
+}
+.bp-closing:not(#_) .bp-fx {
+  z-index: 2;
+}
+.bp-closing:not(#_) .bp-in {
+  text-shadow: 0 2px 14px rgba(60, 40, 110, 0.6);
+  font-weight: 700;
+}
+.bp-opening .bp-in {
+  width: max(100cqw, 56.67cqh);
+  height: max(100cqh, 176.47cqw);
+}
+/* The soft ring that shows where to tap: no words. */
+.bp-opening .bp-tip {
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  top: 47%;
+  width: 66px;
+  height: 66px;
+  margin: 0 0 0 -33px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.34);
+  border: 3px solid #fff;
+  box-shadow: 0 4px 18px rgba(150, 80, 70, 0.35);
+}
+/* The ring that widens and fades is the kit's "tapring"; script.js runs it (1.9 s, ease-out, for ever). */
+.bp-opening .bp-tip i {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+}
+
+/* ---------- fitted to Linksmyevent ---------- */
+/* A long word in a line of text breaks; names and headings are shrunk to fit by the script instead. */
+.bp-page :where(p, address, summary, legend, label, a) {
+  overflow-wrap: break-word;
+}
+.bp-page :where(h1, h2, h3, .bp-names, .bp-tagline) {
+  overflow-wrap: normal;
+}
+/* The kit wrote these three sizes on the elements themselves. */
+.bp-title {
+  margin-bottom: 9cqw;
+}
+.bp-stream {
+  margin-top: 5cqw;
+}
+.bp-space {
+  height: 7cqw;
+}
+/* The odd clouds are turned round, as in the kit. */
+.bp-flip img {
+  transform: scaleX(-1);
+}
+/* A photo carries its own size in the page; inside the print it keeps the print's shape. */
+.bp-frame img {
+  height: auto;
+}
+/* Before the script has measured the names (and without JavaScript) they have a size that fits. */
+.bp-cover h1 {
+  font-size: calc(15cqw * var(--hs));
+}
+/* With no reply on the page, the first card keeps the reply's distance from the sky's stops. */
+.bp-balloon + :is(.bp-live, .bp-links, .bp-know, .bp-wishbox) {
+  margin-top: 34cqw;
+}
+/* The reply: Linksmyevent's own form in the kit's dress. */
+.bp-t em {
+  font-style: normal;
+  font-weight: 500;
+}
+.bp-consent {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+.bp-consent a {
+  color: inherit;
+}
+.bp-bad[data-state='ok'] {
+  color: var(--ink);
+}
+.bp-bad {
+  margin-top: 0;
+}
+.bp-turnstile:empty {
+  display: none;
+}
+.bp-thanks .bp-acts {
+  margin-top: 4cqw;
+}
+/* Before the ring is tapped, and while the film plays, the floating buttons wait. */
+html.bp-locked :is(.lme-easy, .lme-song) {
+  visibility: hidden;
+}
+/* The page ends with its own strip, never an empty one: the floating buttons get their room inside it. */
+html[data-template] body:has(.bp-page) {
+  padding-bottom: 0 !important;
+}
+.bp-made p {
+  margin: 0;
+  font: 600 1rem/1.4 var(--text);
+  text-align: center;
+}
+.bp-made a {
+  display: inline-block;
+  padding: 11px 4px;
+  color: inherit;
+}
+@media (max-width: 820px) {
+  body:has(.lme-song:not([hidden])) .bp-made:not(#_),
+  body:has(.lme-easy) .bp-made:not(#_) {
+    padding-bottom: 76px;
+  }
+}
+/* "Leave a wish" stands on its own card under the others, in the reply's dress. */
+.bp-page .bp-wishbox {
+  position: relative;
+  z-index: 3;
+  margin-top: 12cqw;
+}
+.bp-page .bp-wishbox .bp-sheet {
+  text-align: left;
+}
+.bp-page .bp-wishbox .lme-wishes {
+  max-width: none;
+  padding: 0;
+}
+.bp-page .bp-wishbox h2 {
+  margin: 0;
+  text-align: center;
+}
+.bp-page .bp-wishbox .lme-wishes-intro {
+  margin: 2cqw 0 0;
+  text-align: center;
+}
+.bp-page .bp-wishbox .lme-wish-form {
+  display: grid;
+  gap: 8px;
+  margin: 5cqw 0 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+.bp-page .bp-wishbox .lme-wish-form label {
+  margin-top: 14px;
+  font-weight: 600;
+  font-size: 1.125rem;
+}
+.bp-page .bp-wishbox .lme-wish-form :is(input, textarea) {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: 400 1.1875rem/1.4 var(--text);
+}
+.bp-page .bp-wishbox .lme-wish-form textarea {
+  min-height: 92px;
+}
+.bp-page .bp-wishbox .lme-wish-note {
+  margin: 10px 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+.bp-page .bp-wishbox .lme-wish-form button {
+  justify-self: stretch;
+  width: 100%;
+  max-width: none;
+  min-height: 58px;
+  margin-top: 18px;
+  padding: 10px 24px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--r);
+  background: var(--ink);
+  color: var(--on);
+  font: 400 1.1875rem/1.2 var(--text);
+}
+.bp-page .bp-wishbox .lme-wish-status {
+  font-weight: 600;
+}
+.bp-page .bp-wishbox .lme-wish {
+  border-left-color: #f08ba0;
+  background: #fff;
+}
+.bp-page .bp-wishbox .lme-wish-name {
+  font-size: 1.0625rem;
+}
+/* The cloud under a picture rocks; the words of its event always stand in front of it. */
+.bp-fn {
+  position: relative;
+  z-index: 1;
+}

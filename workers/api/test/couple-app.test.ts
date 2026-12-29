@@ -102,8 +102,8 @@ describe('creating a page from who and when', () => {
     expect((await json(res)).event.content.look.templateId).toBe('deluxe')
   })
 
-  // Owner, 26 Dec 2026: hidden until they have designs of their own.
-  it.each(['birthday', 'baby_shower', 'other'])('does not start a new %s page', async (occasion) => {
+  // Owner, 26 Dec 2026: hidden until they have designs of their own (birthdays have one since 29 Dec 2026).
+  it.each(['baby_shower', 'other'])('does not start a new %s page', async (occasion) => {
     const res = await priya.addPage({ occasion, primary: 'Aarav', mainDate: '2027-03-20' })
     expect(res.status).toBe(400)
     expect((await json(res)).error.message).toBe('Please choose what you are celebrating.')

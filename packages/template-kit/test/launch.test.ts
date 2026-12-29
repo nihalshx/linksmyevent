@@ -30,7 +30,8 @@ describe('the launch set', () => {
       const m = manifest(look.templateId)
       expect(m, `the design ${look.templateId} does not exist`).not.toBeNull()
       expect(m!.occasions).toContain(occasion)
-      expect(m!.tier).toBe('free')
+      // Every design made for birthdays is premium (owner, 29 Dec 2026: "publish everything as premium").
+      if (occasion !== 'birthday') expect(m!.tier).toBe('free')
       expect(m!.palettes.map((p) => p.id)).toContain(look.palette)
     },
   )

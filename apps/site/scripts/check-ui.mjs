@@ -170,7 +170,7 @@ check('gallery', async () => {
       els.filter((e) => !e.closest('[hidden]') && e.offsetParent).map((e) => e.dataset.designCard),
     )
   const EVERY =
-    'blue-florence,bordeaux,calla,candlelit-garden,celeste,garden-gate,ink-and-petal,jacaranda-house,kavad-nights,kesar-mahal,kingfisher-courtyard,midnight-lace,moonrise,nacre,orchard-lights,pearl,peony,peony-cake,photo-booth,raj-bagh,riviera-garden,rose-swan,ruby,sakura-drive,shikara-lake,the-ring-box,thirumanam,willow-river,wisteria-court'
+    'balloon-post,blue-florence,bordeaux,calla,candlelit-garden,celeste,garden-gate,ink-and-petal,jacaranda-house,kavad-nights,kesar-mahal,kingfisher-courtyard,midnight-lace,moonrise,nacre,orchard-lights,pearl,peony,peony-cake,photo-booth,raj-bagh,riviera-garden,rose-swan,ruby,sakura-drive,shikara-lake,the-ring-box,thirumanam,willow-river,wisteria-court'
   if ((await visible()).sort().join(',') !== EVERY) fail('gallery', 'the gallery does not show every design')
   const celeste = page.locator('[data-gallery] [data-design-card="celeste"]')
   if (!(await celeste.getByText('Premium', { exact: true }).isVisible()))
@@ -831,6 +831,7 @@ const REAL_DESIGNS = {
   'wisteria-court': 'Wisteria Court',
   'willow-river': 'Willow River',
   moonrise: 'Moonrise',
+  'balloon-post': 'Balloon Post',
   'jacaranda-house': 'Jacaranda House',
   'shikara-lake': 'Shikara Lake',
   'kavad-nights': 'Kavad Nights',

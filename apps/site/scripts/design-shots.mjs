@@ -55,6 +55,7 @@ const OWN_PARTS = {
   'wisteria-court': { functions: '[data-part="celebrations"]' },
   'willow-river': { functions: '[data-part="celebrations"]' },
   moonrise: { functions: '[data-part="celebrations"]' },
+  'balloon-post': { functions: '[data-part="celebrations"]' },
 }
 /**
  * Designs whose functions pass in front of a scene that stays: with motion off they are a plain list, so that one

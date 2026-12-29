@@ -44,6 +44,7 @@ describe('designs (fresh start: the new designs are added as they are built)', (
       'wisteria-court',
       'willow-river',
       'moonrise',
+      'balloon-post',
       'jacaranda-house',
       'shikara-lake',
       'kavad-nights',

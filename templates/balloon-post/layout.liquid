@@ -1,0 +1,84 @@
+<!doctype html>
+{%- assign a = 'assets/' | asset_url -%}
+<html {{ page.html_attrs | raw }}{% if content.look.fonts == "easy" %} data-bp-fonts="elders"{% elsif content.look.fonts == "modern" %} data-bp-fonts="modern"{% endif %}>
+  <head>
+    {{ page.head | raw }}
+    <link rel="preload" as="image" href="{{ a }}{% if runtime.preview %}hero{% else %}opening-first{% endif %}.webp" fetchpriority="high">
+    {%- comment -%} Without JavaScript there is no opening and no balloon in the air: the page and its words are simply there. {%- endcomment -%}
+    <noscript><style>.bp-opening,.bp-balloon{display:none!important}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening (the owner's kit): the teddy waits in the balloon basket and a soft ring shows where to tap. The film plays from the tap and the cover takes over at 6.5 s. {%- endcomment -%}
+    <div class="bp-opening" data-part="envelope">
+      <div class="bp-in"><video class="bp-film" muted playsinline preload="auto" poster="{{ a }}opening-first.webp" src="{{ a }}opening.mp4" tabindex="-1" aria-hidden="true" disablepictureinpicture></video></div>
+      <span class="bp-tip" aria-hidden="true"><i></i></span>
+      <button type="button" aria-label="Open the invitation"></button>
+    </div>
+    {%- endunless -%}
+
+    {%- comment -%}
+      The kit's page has one order: the cover, then one sky with its stops (photo and tagline, the kites, every
+      function on its cloud, the story, the photos), the airmail letter for the reply, a card each for watch live,
+      links and good to know, the wishes, and night over the cloud town. Each section file starts with a mark that
+      says which piece it is (<!--bp:story--> and so on); the family's words are escaped, so they can never make a
+      mark.
+    {%- endcomment -%}
+    {%- assign html = page.sections -%}
+    {%- assign wishes = "" -%}
+    {%- assign cut = html | split: '<section id="lme-wishes"' -%}
+    {%- if cut.size > 1 -%}
+      {%- assign inner = cut[1] | split: "</section>" | first -%}
+      {%- assign wishes = '<section id="lme-wishes"' | append: inner | append: "</section>" -%}
+      {%- assign html = html | remove_first: wishes -%}
+    {%- endif -%}
+    {%- assign pieces = html | split: "<!--bp:" -%}
+    {%- assign cover = "" -%}
+    {%- assign reply = "" -%}
+    {%- assign fin = "" -%}
+    {%- assign made = "" -%}
+    {%- for piece in pieces -%}
+      {%- assign kind = piece | split: "-->" | first -%}
+      {%- if kind == "cover" -%}{%- assign cover = piece | remove_first: "cover-->" -%}
+      {%- elsif kind == "reply" -%}{%- assign reply = piece | remove_first: "reply-->" -%}
+      {%- elsif kind == "fin" -%}{%- assign fin = piece | remove_first: "fin-->" -%}
+      {%- elsif kind == "end" -%}{%- assign made = piece | remove_first: "end-->" -%}{%- endif -%}
+    {%- endfor -%}
+    {%- assign order = "hello,count,fns,story,prints" | split: "," -%}
+    {%- assign rest = "live,links,know" | split: "," -%}
+    {%- comment -%} The kit's fifteen clouds: width, speed with the scroll, place from the top, how far off the edge, and how solid (the kit's own sums). {%- endcomment -%}
+    {%- assign puffs = "34|0.06|3|-22.44|0.7,71|0.11|9.3|-43.86|0.95,68|0.16|15.6|-38.88|0.95,65|0.21|21.9|-42.9|0.7,62|0.06|28.2|-37.92|0.95,59|0.11|34.5|-32.94|0.95,56|0.16|40.8|-36.96|0.7,53|0.21|47.1|-31.98|0.95,50|0.06|53.4|-27|0.95,47|0.11|59.7|-31.02|0.7,44|0.16|66|-26.04|0.95,41|0.21|72.3|-21.06|0.95,38|0.06|78.6|-25.08|0.7,35|0.11|84.9|-20.1|0.95,72|0.16|91.2|-41.52|0.95" | split: "," -%}
+    <main class="page bp-page">
+      {{- cover | raw -}}
+      <div class="bp-sky">
+        {%- for puff in puffs -%}
+          {%- assign p = puff | split: "|" -%}
+          {%- assign odd = forloop.index0 | modulo: 2 -%}
+          <span class="bp-puff{% if odd == 1 %} bp-flip{% endif %}" data-s="{{ p[1] }}" style="top:{{ p[2] }}%;{% if odd == 1 %}right{% else %}left{% endif %}:{{ p[3] }}cqw;width:{{ p[0] }}cqw;opacity:{{ p[4] }}" aria-hidden="true"><img src="{{ a }}cloud.webp" alt="" width="680" height="484" loading="lazy"></span>
+        {%- endfor -%}
+        <div class="bp-stops">
+          {%- for want in order -%}
+            {%- assign mark = want | append: "-->" -%}
+            {%- for piece in pieces -%}
+              {%- assign kind = piece | split: "-->" | first -%}
+              {%- if kind == want -%}{{- piece | remove_first: mark | raw -}}{%- endif -%}
+            {%- endfor -%}
+          {%- endfor -%}
+        </div>
+        <div class="bp-balloon" data-part="balloon" aria-hidden="true"><img src="{{ a }}balloon.webp" alt="" width="360" height="754"></div>
+        {{- reply | raw -}}
+        {%- for want in rest -%}
+          {%- assign mark = want | append: "-->" -%}
+          {%- for piece in pieces -%}
+            {%- assign kind = piece | split: "-->" | first -%}
+            {%- if kind == want -%}{{- piece | remove_first: mark | raw -}}{%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+        {%- if wishes != "" -%}<div class="bp-wishbox"><div class="bp-sheet">{{ wishes | raw }}</div></div>{%- endif -%}
+      </div>
+      {{- fin | raw -}}
+      {{- made | raw -}}
+    </main>
+    {{ page.scripts | raw }}
+  </body>
+</html>

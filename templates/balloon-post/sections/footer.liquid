@@ -1,0 +1,9 @@
+<!--bp:fin-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- comment -%} The last picture: night over the cloud town, with the name among the stars (the stars are drawn by script.js). {%- endcomment -%}
+<section class="bp-closing" id="footer" data-part="closing">
+  <img class="bp-pict" src="{{ a }}hero.webp" alt="" width="1000" height="1765" loading="lazy">
+  <div class="bp-in"><p class="bp-names bp-write"><span data-bp-s>{{ content.people.primary }}</span>{% if content.people.secondary %} <i>&amp;</i> <span data-bp-s>{{ content.people.secondary }}</span>{% endif %}</p></div>
+</section>
+<!--bp:end-->
+<footer class="bp-made"><p>{% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a></p></footer>

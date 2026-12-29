@@ -1,0 +1,12 @@
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+{%- if content.story.text or content.story.photo -%}
+<!--bp:story-->
+<section class="bp-stop" id="story" data-part="story">
+  {%- if content.story.photo %}{% assign face = content.story.photo -%}
+  <div class="bp-frame bp-w"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 460px) 265px, 58vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></div><div class="bp-space"></div>
+  {%- endif -%}
+  {%- if content.story.heading %}<h2 class="bp-write" data-bp-s>{{ content.story.heading }}</h2>{% endif -%}
+  <p class="bp-storytext bp-w">{{ content.story.text }}</p>
+</section>
+{%- endif -%}

@@ -1,0 +1,9 @@
+{%- if content.album.photos.size > 0 -%}
+<!--bp:prints-->
+{%- comment -%} The photos are instant prints in a row: the guest slides them sideways, and a tap opens one large. {%- endcomment -%}
+<section class="bp-stop" id="album" data-part="photos"><h2 class="bp-write">Photos</h2><div class="bp-album bp-w" tabindex="0" role="group" aria-label="Photos">
+  {%- for photo in content.album.photos -%}
+    <figure class="bp-frame"><img src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 460px) 265px, 58vw" alt="{{ photo.alt | default: 'Photo' }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async"></figure>
+  {%- endfor -%}
+</div></section>
+{%- endif -%}

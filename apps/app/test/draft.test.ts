@@ -95,7 +95,7 @@ describe('the year an anniversary couple married', () => {
 })
 
 describe('a draft for a celebration that is hidden for now', () => {
-  it.each(['birthday', 'baby_shower', 'other'])('%s starts fresh', (occasion) => {
+  it.each(['baby_shower', 'other'])('%s starts fresh', (occasion) => {
     saved.set('lme.make', JSON.stringify({ ...newDraft(), occasion, primary: 'Aarav' }))
     expect(loadDraft()).toBeNull()
   })

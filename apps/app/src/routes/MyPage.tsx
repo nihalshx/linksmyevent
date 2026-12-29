@@ -1,13 +1,7 @@
 import { publishProblems } from '@linksmyevent/content'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import {
-  DesignCard,
-  firstFreeDesign,
-  isLocked,
-  PlusNotice,
-  sortForOccasion,
-} from '../components/DesignPicker'
+import { DesignCard, firstFreeDesign, isLocked, PlusNotice, designsFor } from '../components/DesignPicker'
 import { errorMessage, ErrorState, Icon, type IconName, Loading, Sheet, useToast } from '@linksmyevent/ui'
 import { PageMiniPhone } from '../components/MiniPhone'
 import { Preview } from '../components/Preview'
@@ -66,7 +60,8 @@ export default function MyPage() {
   const look = event.data?.content.look
   useEffect(() => {
     if (!wanted || wanted === '1' || !templates.data || !look) return
-    if (sent)
+    // A design made for another celebration is not tried on this page (a birthday design on a wedding).
+    if (sent && sent.occasions.includes(event.data?.content.occasion ?? ''))
       setTrying({
         templateId: sent.id,
         palette: sent.id === look.templateId ? look.palette : sent.palettes[0]!.id,
@@ -283,7 +278,7 @@ export default function MyPage() {
               Tap a design to see your page in it. Your names, functions and photos stay exactly as they are.
             </p>
             <div className="designs">
-              {sortForOccasion(templates.data ?? [], content.occasion).map((t) => (
+              {designsFor(templates.data ?? [], content.occasion).map((t) => (
                 <DesignCard
                   key={t.id}
                   template={t}

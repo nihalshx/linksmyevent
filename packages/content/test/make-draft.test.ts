@@ -92,6 +92,16 @@ describe('draftToContent', () => {
 })
 
 describe('MakeDraftSchema', () => {
+  it('takes a birthday with one name, since birthdays have a design (29 Dec 2026)', () => {
+    const { secondary: _, ...one } = draft
+    const birthday = { ...one, occasion: 'birthday', primary: 'Aarav', functions: ['Birthday party'] }
+    expect(MakeDraftSchema.safeParse(birthday).success).toBe(true)
+    expect(MakeDraftSchema.safeParse({ ...birthday, occasion: 'baby_shower' }).success).toBe(false)
+    const content = draftToContent(MakeDraftSchema.parse(birthday))
+    expect(content.occasion).toBe('birthday')
+    expect(content.people.secondary).toBeUndefined()
+  })
+
   it.each([
     ['an empty name', { primary: ' ' }],
     ['a date that does not exist', { date: '2027-13-40' }],

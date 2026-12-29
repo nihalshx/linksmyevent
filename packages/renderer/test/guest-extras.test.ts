@@ -21,6 +21,12 @@ const nine = Array.from({ length: 9 }, (_, i) => ({
 }))
 
 describe('the wishes block', () => {
+  it('says the family reads the wishes on a birthday page', () => {
+    const html = page({ occasion: 'birthday', people: { primary: 'Aarav' } }, { wishes })
+    expect(html).toContain('A few words for Aarav. The family reads every one before it shows here.')
+    expect(html).toContain('Your name and wish go only to Aarav’s family.')
+  })
+
   it('comes right after the album, with the form and the shown wishes escaped', () => {
     const html = page({}, { wishes })
     const album = html.indexOf('<section id="album">')

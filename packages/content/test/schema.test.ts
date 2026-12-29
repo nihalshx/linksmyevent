@@ -63,8 +63,10 @@ describe('functions only (owner, 3 Dec 2026)', () => {
   it('has no festive occasion', () => {
     expect(OCCASIONS).toEqual(['wedding', 'engagement', 'birthday', 'baby_shower', 'anniversary', 'other'])
     // What a new page can be for; the others are hidden until they have designs (owner, 26 Dec 2026).
-    expect(OPEN_OCCASIONS).toEqual(['wedding', 'engagement', 'anniversary'])
-    expect(isOpenOccasion('birthday')).toBe(false)
+    // Birthdays opened with their first design, Balloon Post (29 Dec 2026).
+    expect(OPEN_OCCASIONS).toEqual(['wedding', 'engagement', 'anniversary', 'birthday'])
+    expect(isOpenOccasion('birthday')).toBe(true)
+    expect(isOpenOccasion('baby_shower')).toBe(false)
     expect(REVIEW_OCCASIONS).not.toContain('festive')
   })
   it('reads a stored festive page as something else', () => {

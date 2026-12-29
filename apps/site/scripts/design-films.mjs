@@ -53,6 +53,7 @@ const TAP = {
   'wisteria-court': [0.5, 0.74],
   'willow-river': [0.5, 0.5],
   moonrise: [0.5, 0.91],
+  'balloon-post': [0.5, 0.51],
 }
 /** A second button inside the opening, pressed as soon as it shows. */
 const THEN = { 'photo-booth': '.pb-open.on' }
