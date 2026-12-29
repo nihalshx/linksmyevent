@@ -2,6 +2,14 @@
 
 Updated 27 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
+**A design's sample page shows its own kit's couple (owner, 29 Dec 2026).** The owner's kits come with couple photos
+(people who don't exist), and the sample pages showed our one shared sample couple instead. A design listed in
+`workers/render/src/demo-photos.json` now shows its kit's photos on its sample page ("Try it live", the website's
+pictures and films); `node workers/render/scripts/demo-photos.mjs <design> <folder> cover=… story=… album=…` adds one
+(files in `workers/render/public/_demo/m/`). Done for Kingfisher Courtyard. **The other 19 still show the shared
+couple:** their kit zips are no longer in any session and their photos were never saved in the project, so the owner
+needs to send those zips again.
+
 **Fourth kit: Kingfisher Courtyard (owner, 29 Dec 2026).** The owner uploaded `kingfisher-courtyard.zip` (and its
 originals): a painted Kerala courtyard with a film of carved doors opening and kingfishers that fly through the page.
 Built as the 20th design, premium, in `templates/kingfisher-courtyard/`; notes in

@@ -11,6 +11,7 @@ import longNames from '@linksmyevent/content/samples/long-names.json'
 import malayalam from '@linksmyevent/content/samples/malayalam.json'
 import noPhotos from '@linksmyevent/content/samples/no-photos.json'
 import wedding from '@linksmyevent/content/samples/wedding-5-functions.json'
+import kitPhotos from './demo-photos.json'
 
 /** Every sample file by name (admin's review screen can ask for any of them). */
 const FILES: Record<string, unknown> = {
@@ -50,6 +51,33 @@ export function sampleNamed(name: string): EventContent | null {
 export function sampleFor(occasions: readonly string[]): EventContent {
   const occasion = occasions.find((o) => o in BY_OCCASION) ?? 'wedding'
   return sampleNamed(BY_OCCASION[occasion]!)!
+}
+
+/**
+ * A design whose kit came with its own couple photos shows those on its sample page, in place of the shared sample
+ * couple (owner, 29 Dec 2026): `demo-photos.json`, written by scripts/demo-photos.mjs. A sample without photos
+ * stays without them.
+ */
+export function withKitPhotos(content: EventContent, designId: string): EventContent {
+  const own = (kitPhotos as Record<string, KitPhotos | undefined>)[designId]
+  if (!own) return content
+  return {
+    ...content,
+    cover: { ...content.cover, ...(content.cover.photo && own.cover ? { photo: own.cover } : {}) },
+    ...(content.story
+      ? { story: { ...content.story, ...(content.story.photo && own.story ? { photo: own.story } : {}) } }
+      : {}),
+    album: {
+      ...content.album,
+      ...(content.album.photos.length && own.album?.length ? { photos: own.album } : {}),
+    },
+  }
+}
+type Ref = EventContent['album']['photos'][number]
+interface KitPhotos {
+  cover?: Ref
+  story?: Ref
+  album?: Ref[]
 }
 
 const DAY = 86_400_000

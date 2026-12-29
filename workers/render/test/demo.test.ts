@@ -1,10 +1,12 @@
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { createTestD1 } from '@linksmyevent/db/testing'
 import { kvKeys } from '@linksmyevent/renderer'
 import { buildBundle } from '@linksmyevent/template-kit'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createApp } from '../src/app'
-import { fewQuestions, sampleFor, sampleNamed, shiftDates } from '../src/demo'
+import { EventContentSchema } from '@linksmyevent/content'
+import { fewQuestions, sampleFor, sampleNamed, shiftDates, withKitPhotos } from '../src/demo'
 import type { Env } from '../src/env'
 
 const root = join(import.meta.dirname, '..', '..', '..')
@@ -156,5 +158,31 @@ describe('Try it live asks little (owner, 28 Dec 2026)', () => {
   it('shows no badge on a design being tried', async () => {
     const res = await app.request('https://linksmyevent.com/_demo/starter', {}, env)
     expect(await res.text()).not.toContain('lme-badge')
+  })
+})
+
+describe('a design with its own kit photos', () => {
+  it('shows the kit’s couple on its sample page, and leaves other designs and photo-less samples alone', () => {
+    const wedding = sampleNamed('wedding-5-functions.json')!
+    const own = withKitPhotos(wedding, 'kingfisher-courtyard')
+    expect(own.cover.photo?.id).toBe('med_kingfishercourtyard01')
+    expect(own.story?.photo?.id).toBe('med_kingfishercourtyard02')
+    expect(own.album.photos.map((p) => p.id)).toEqual([
+      'med_kingfishercourtyard03',
+      'med_kingfishercourtyard04',
+      'med_kingfishercourtyard05',
+      'med_kingfishercourtyard06',
+      'med_kingfishercourtyard02',
+    ])
+    expect(EventContentSchema.safeParse(own).success).toBe(true)
+    // Every photo it names is shipped in all three sizes.
+    for (const id of new Set([own.cover.photo!.id, ...own.album.photos.map((p) => p.id)]))
+      for (const w of [400, 800, 1600])
+        expect(existsSync(new URL(`../public/_demo/m/${id}/${w}.webp`, import.meta.url))).toBe(true)
+    expect(withKitPhotos(wedding, 'midnight-lace')).toBe(wedding)
+    const bare = sampleNamed('no-photos.json')!
+    const still = withKitPhotos(bare, 'kingfisher-courtyard')
+    expect(still.cover.photo).toBeUndefined()
+    expect(still.album.photos).toEqual([])
   })
 })

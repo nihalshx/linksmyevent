@@ -34,7 +34,7 @@ import { getCookie } from 'hono/cookie'
 import type { Env } from './env'
 import OG_DESIGNS from './og-designs.json'
 import { pageCacheKey } from './cache-key'
-import { fewQuestions, sampleFor, sampleNamed, shiftDates } from './demo'
+import { fewQuestions, sampleFor, sampleNamed, shiftDates, withKitPhotos } from './demo'
 import { checkPages } from './health'
 import {
   errorHtml,
@@ -212,9 +212,9 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     sample?: string,
   ) {
     // Admin's review may ask for a full sample; a visitor trying a design gets the short one.
-    const content = shiftDates(
-      (sample && sampleNamed(sample)) || fewQuestions(sampleFor(design.occasions)),
-      now,
+    const content = withKitPhotos(
+      shiftDates((sample && sampleNamed(sample)) || fewQuestions(sampleFor(design.occasions)), now),
+      design.id,
     )
     const palettes = bundle.manifest.palettes.map((p) => p.id)
     const pick = palette && palettes.includes(palette) ? palette : palettes[0]!

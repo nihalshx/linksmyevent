@@ -1,0 +1,48 @@
+{
+  "kingfisher-courtyard": {
+    "cover": {
+      "id": "med_kingfishercourtyard01",
+      "w": 1536,
+      "h": 2048,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_kingfishercourtyard02",
+      "w": 1536,
+      "h": 2048,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_kingfishercourtyard03",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_kingfishercourtyard04",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_kingfishercourtyard05",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_kingfishercourtyard06",
+        "w": 1600,
+        "h": 1200,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_kingfishercourtyard02",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      }
+    ]
+  }
+}
