@@ -215,6 +215,7 @@ export function createApp({ capture = sentryCapture }: { capture?: Capture } = {
     const content = withKitPhotos(
       shiftDates((sample && sampleNamed(sample)) || fewQuestions(sampleFor(design.occasions)), now),
       design.id,
+      !sample,
     )
     const palettes = bundle.manifest.palettes.map((p) => p.id)
     const pick = palette && palettes.includes(palette) ? palette : palettes[0]!

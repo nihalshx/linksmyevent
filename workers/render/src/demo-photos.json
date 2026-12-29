@@ -55,6 +55,80 @@
       }
     ]
   },
+  "garden-gate": {
+    "cover": {
+      "id": "med_gardengate01",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_gardengate02",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_gardengate02",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_gardengate03",
+        "w": 1600,
+        "h": 1600,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_gardengate01",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_gardengate04",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "ink-and-petal": {
+    "cover": {
+      "id": "med_inkandpetal01",
+      "w": 1413,
+      "h": 1885,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_inkandpetal02",
+      "w": 1413,
+      "h": 1885,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_inkandpetal03",
+        "w": 1600,
+        "h": 1199,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_inkandpetal02",
+        "w": 1413,
+        "h": 1885,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_inkandpetal01",
+        "w": 1413,
+        "h": 1885,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
   "jacaranda-house": {
     "cover": {
       "id": "med_jacarandahouse01",
@@ -197,6 +271,40 @@
       }
     ]
   },
+  "orchard-lights": {
+    "cover": {
+      "id": "med_orchardlights01",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_orchardlights02",
+      "w": 1443,
+      "h": 1741,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_orchardlights03",
+        "w": 1600,
+        "h": 1076,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_orchardlights02",
+        "w": 1443,
+        "h": 1741,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_orchardlights01",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
   "pearl": {
     "cover": {
       "id": "med_pearl01",
@@ -215,6 +323,58 @@
         "id": "med_pearl01",
         "w": 736,
         "h": 1104,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "peony-cake": {
+    "cover": {
+      "id": "med_peonycake01",
+      "w": 1536,
+      "h": 2048,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_peonycake02",
+      "w": 1536,
+      "h": 2048,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_peonycake03",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_peonycake04",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_peonycake05",
+        "w": 1600,
+        "h": 1200,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_peonycake06",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_peonycake02",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_peonycake01",
+        "w": 1536,
+        "h": 2048,
         "alt": "A photo of the couple"
       }
     ]
@@ -349,6 +509,34 @@
       },
       {
         "id": "med_shikaralake02",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "the-ring-box": {
+    "cover": {
+      "id": "med_theringbox01",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_theringbox02",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_theringbox01",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_theringbox02",
         "w": 1600,
         "h": 2133,
         "alt": "A photo of the couple"

@@ -180,6 +180,14 @@ describe('a design with its own kit photos', () => {
     for (const id of new Set([own.cover.photo!.id, ...own.album.photos.map((p) => p.id)]))
       for (const w of [400, 800, 1600])
         expect(existsSync(new URL(`../public/_demo/m/${id}/${w}.webp`, import.meta.url))).toBe(true)
+    // A visitor's sample fills the album from the kit even where the occasion's sample has none.
+    const engagement = sampleNamed('engagement.json')!
+    expect(engagement.album.photos).toHaveLength(0)
+    expect(withKitPhotos(engagement, 'the-ring-box').album.photos).toHaveLength(0)
+    expect(withKitPhotos(engagement, 'the-ring-box', true).album.photos.map((p) => p.id)).toEqual([
+      'med_theringbox01',
+      'med_theringbox02',
+    ])
     // The same for every design that has kit photos: all of them shipped, and the page still valid.
     for (const design of Object.keys(kitPhotos)) {
       const page = withKitPhotos(wedding, design)

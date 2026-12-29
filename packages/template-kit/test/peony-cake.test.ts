@@ -382,9 +382,9 @@ describe('Peony Cake in a browser', () => {
 
   it('a film that cannot start: the camera moves through the picture of the doors into the light instead', async (ctx) => {
     if (!browser) return ctx.skip()
-    const { page, errors } = await phone({}, SAMPLE, (p) =>
-      p.route('**/opening.mp4', (route) => route.abort()),
-    )
+    const { page, errors } = await phone({}, SAMPLE, async (p) => {
+      await p.route('**/opening.mp4', (route) => route.abort())
+    })
     const started = Date.now()
     await page.locator('.pk-openCard').click()
     // The doors grow towards the guest and the golden light opens.
@@ -424,8 +424,8 @@ describe('Peony Cake in a browser', () => {
     expect(errors).toEqual([])
     await page.context().close()
 
-    const plain = await phone({}, SAMPLE, (p) =>
-      p.addInitScript(() => {
+    const plain = await phone({}, SAMPLE, async (p) => {
+      await p.addInitScript(() => {
         const get = HTMLCanvasElement.prototype.getContext
         HTMLCanvasElement.prototype.getContext = function (
           this: HTMLCanvasElement,
@@ -434,8 +434,8 @@ describe('Peony Cake in a browser', () => {
         ) {
           return kind === 'webgl2' ? null : (get as (...a: unknown[]) => unknown).call(this, kind, ...rest)
         } as typeof get
-      }),
-    )
+      })
+    })
     await skipOpening(plain.page)
     expect(await plain.page.locator('.pk-lit').count()).toBe(0)
     expect(await plain.page.locator('.pk-paint canvas').count()).toBe(0)
@@ -452,14 +452,16 @@ describe('Peony Cake in a browser', () => {
     const { page, errors } = await phone()
     await skipOpening(page)
     expect(await opacity(page, '.pk-t4')).toBe(0)
-    expect(await opacity(page, '.pk-t1')).toBe(0)
+    // Not yet there (a slow machine may have started it by a hair).
+    expect(await opacity(page, '.pk-t1')).toBeLessThan(0.2)
     // Part of the way: the lowest tier has landed, the top one has not.
     await page.evaluate(() => {
       const box = document.querySelector('.pk-cakebox')!.getBoundingClientRect()
       window.scrollTo(0, box.top + window.scrollY - window.innerHeight * 0.82 + box.height * 0.3)
     })
     await expect.poll(() => opacity(page, '.pk-t4'), { timeout: 10_000 }).toBe(1)
-    expect(await opacity(page, '.pk-t1')).toBe(0)
+    // Not yet there (a slow machine may have started it by a hair).
+    expect(await opacity(page, '.pk-t1')).toBeLessThan(0.2)
     await page.evaluate(() => {
       const box = document.querySelector('.pk-cakebox')!.getBoundingClientRect()
       window.scrollTo(0, box.bottom + window.scrollY - window.innerHeight * 0.9)

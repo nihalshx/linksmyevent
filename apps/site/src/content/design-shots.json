@@ -78,5 +78,25 @@
   "kingfisher-courtyard": {
     "version": "1.0.0",
     "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
+  },
+  "peony-cake": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
+  },
+  "garden-gate": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
+  },
+  "orchard-lights": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
+  },
+  "the-ring-box": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
+  },
+  "ink-and-petal": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
   }
 }

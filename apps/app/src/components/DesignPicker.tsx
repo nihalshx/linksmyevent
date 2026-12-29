@@ -63,6 +63,11 @@ const COVER_PICTURES: Record<string, string> = {
   'jacaranda-house': 'jacaranda-house',
   'shikara-lake': 'shikara-lake',
   'kingfisher-courtyard': 'kingfisher-courtyard',
+  'peony-cake': 'peony-cake',
+  'the-ring-box': 'the-ring-box',
+  'garden-gate': 'garden-gate',
+  'orchard-lights': 'orchard-lights',
+  'ink-and-petal': 'ink-and-petal',
   'kavad-nights': 'kavad-nights',
 }
 

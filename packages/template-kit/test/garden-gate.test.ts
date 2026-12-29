@@ -187,7 +187,7 @@ describe('Garden Gate (markup)', () => {
     expect(story).toContain('<h2>Our story</h2>')
     expect(story).toContain('<p class="gg-in">We met at a wedding.\n\nSix years later.</p>')
     expect(story).not.toContain('class="gg-tilt')
-    expect(draw({ ...content, story: {} })).not.toContain('id="story"')
+    expect(draw({ ...content, story: { text: '' } })).not.toContain('id="story"')
   })
 
   it('shows the first six photos, one wide then two side by side; the rest open in the viewer', () => {

@@ -56,9 +56,10 @@ export function sampleFor(occasions: readonly string[]): EventContent {
 /**
  * A design whose kit came with its own couple photos shows those on its sample page, in place of the shared sample
  * couple (owner, 29 Dec 2026): `demo-photos.json`, written by scripts/demo-photos.mjs. A sample without photos
- * stays without them.
+ * stays without them, unless `fill` is set: a visitor's sample page then shows the kit's album even where the
+ * sample for that occasion has no photos of its own (the engagement sample, for The Ring Box).
  */
-export function withKitPhotos(content: EventContent, designId: string): EventContent {
+export function withKitPhotos(content: EventContent, designId: string, fill = false): EventContent {
   const own = (kitPhotos as Record<string, KitPhotos | undefined>)[designId]
   if (!own) return content
   return {
@@ -69,7 +70,7 @@ export function withKitPhotos(content: EventContent, designId: string): EventCon
       : {}),
     album: {
       ...content.album,
-      ...(content.album.photos.length && own.album?.length ? { photos: own.album } : {}),
+      ...((fill || content.album.photos.length) && own.album?.length ? { photos: own.album } : {}),
     },
   }
 }

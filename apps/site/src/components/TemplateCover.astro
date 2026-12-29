@@ -46,6 +46,16 @@ import jacarandaHouse from './covers/jacaranda-house.html?raw'
 import jacarandaHouseOpening from './covers/jacaranda-house-opening.html?raw'
 import kingfisherCourtyard from './covers/kingfisher-courtyard.html?raw'
 import kingfisherCourtyardOpening from './covers/kingfisher-courtyard-opening.html?raw'
+import peonyCake from './covers/peony-cake.html?raw'
+import peonyCakeOpening from './covers/peony-cake-opening.html?raw'
+import theRingBox from './covers/the-ring-box.html?raw'
+import theRingBoxOpening from './covers/the-ring-box-opening.html?raw'
+import gardenGate from './covers/garden-gate.html?raw'
+import gardenGateOpening from './covers/garden-gate-opening.html?raw'
+import orchardLights from './covers/orchard-lights.html?raw'
+import orchardLightsOpening from './covers/orchard-lights-opening.html?raw'
+import inkAndPetal from './covers/ink-and-petal.html?raw'
+import inkAndPetalOpening from './covers/ink-and-petal-opening.html?raw'
 import shikaraLake from './covers/shikara-lake.html?raw'
 import shikaraLakeOpening from './covers/shikara-lake-opening.html?raw'
 import kavadNights from './covers/kavad-nights.html?raw'
@@ -86,6 +96,11 @@ const covers: Record<CoverId, string> = {
   'jacaranda-house': jacarandaHouse,
   'shikara-lake': shikaraLake,
   'kingfisher-courtyard': kingfisherCourtyard,
+  'peony-cake': peonyCake,
+  'the-ring-box': theRingBox,
+  'garden-gate': gardenGate,
+  'orchard-lights': orchardLights,
+  'ink-and-petal': inkAndPetal,
   'kavad-nights': kavadNights,
 }
 /** Each design's opening (its envelope) as a picture of the real one, for the looping cards (board SaasHome2). */
@@ -109,6 +124,11 @@ const openings: Partial<Record<CoverId, string>> = {
   'jacaranda-house': jacarandaHouseOpening,
   'shikara-lake': shikaraLakeOpening,
   'kingfisher-courtyard': kingfisherCourtyardOpening,
+  'peony-cake': peonyCakeOpening,
+  'the-ring-box': theRingBoxOpening,
+  'garden-gate': gardenGateOpening,
+  'orchard-lights': orchardLightsOpening,
+  'ink-and-petal': inkAndPetalOpening,
   'kavad-nights': kavadNightsOpening,
 }
 const { id, loopOpening = false, sizes, later = false, film = true } = Astro.props

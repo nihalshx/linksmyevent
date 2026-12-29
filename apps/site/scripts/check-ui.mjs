@@ -170,7 +170,7 @@ check('gallery', async () => {
       els.filter((e) => !e.closest('[hidden]') && e.offsetParent).map((e) => e.dataset.designCard),
     )
   const EVERY =
-    'blue-florence,bordeaux,calla,candlelit-garden,celeste,jacaranda-house,kavad-nights,kesar-mahal,kingfisher-courtyard,midnight-lace,nacre,pearl,peony,photo-booth,raj-bagh,riviera-garden,rose-swan,ruby,shikara-lake,thirumanam'
+    'blue-florence,bordeaux,calla,candlelit-garden,celeste,garden-gate,ink-and-petal,jacaranda-house,kavad-nights,kesar-mahal,kingfisher-courtyard,midnight-lace,nacre,orchard-lights,pearl,peony,peony-cake,photo-booth,raj-bagh,riviera-garden,rose-swan,ruby,shikara-lake,the-ring-box,thirumanam'
   if ((await visible()).sort().join(',') !== EVERY) fail('gallery', 'the gallery does not show every design')
   const celeste = page.locator('[data-gallery] [data-design-card="celeste"]')
   if (!(await celeste.getByText('Premium', { exact: true }).isVisible()))
@@ -822,6 +822,11 @@ const REAL_DESIGNS = {
   'rose-swan': 'Rosé Swan',
   celeste: 'Céleste',
   'kingfisher-courtyard': 'Kingfisher Courtyard',
+  'peony-cake': 'Peony Cake',
+  'the-ring-box': 'The Ring Box',
+  'garden-gate': 'Garden Gate',
+  'orchard-lights': 'Orchard Lights',
+  'ink-and-petal': 'Ink and Petal',
   'jacaranda-house': 'Jacaranda House',
   'shikara-lake': 'Shikara Lake',
   'kavad-nights': 'Kavad Nights',

@@ -95,6 +95,48 @@ const ART = {
       ['pair', { x: 890, cy: 318, w: 380 }],
     ],
   },
+  'peony-cake': {
+    bg: '#3A0C16',
+    floor: 'table',
+    pieces: [
+      ['candle', { x: 706, b: 104, h: 330 }],
+      ['candle', { x: 1074, b: 104, h: 330, flip: true }],
+      ['p4', { x: 890, b: 104, h: 370 }],
+      ['spray', { x: 772, b: 84, h: 130 }],
+      ['spray2', { x: 1010, b: 84, h: 130 }],
+    ],
+  },
+  'the-ring-box': {
+    bg: '#F9E8E1',
+    pieces: [
+      ['wreath', { x: 890, cy: 318, h: 500 }],
+      ['ring', { x: 890, cy: 322, h: 170 }],
+    ],
+  },
+  'garden-gate': {
+    bg: '#FBFAF5',
+    pieces: [
+      ['branch', { x: 800, t: 24, w: 380 }],
+      ['gate', { x: 890, b: 40, h: 470 }],
+      ['sprig1', { x: 700, b: 60, h: 120 }],
+      ['sprig3', { x: 1080, b: 60, h: 120 }],
+    ],
+  },
+  'orchard-lights': {
+    bg: '#FFFAF0',
+    floor: 'ground',
+    pieces: [
+      ['thing4', { x: 712, t: 70, h: 130, cord: true }],
+      ['thing4', { x: 1068, t: 96, h: 110, cord: true, flip: true }],
+      ['house', { x: 890, b: 96, h: 340 }],
+      ['thing1', { x: 716, b: 84, h: 130 }],
+      ['thing3', { x: 1064, b: 84, h: 130 }],
+    ],
+  },
+  'ink-and-petal': {
+    bg: '#FFFAF6',
+    pieces: [['dance', { x: 890, cy: 318, h: 520 }]],
+  },
   'kesar-mahal': {
     pieces: [
       ['lantern-2', { x: 706, cy: 176, h: 150, r: 8 }],
@@ -211,9 +253,10 @@ const FONTS = `
 @font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;src:url(${font('@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2')})}`
 const piece = (id, name) => {
   const dir = join(root, 'templates', id, 'assets')
-  const file = ['webp', 'png'].map((ext) => join(dir, `${name}.${ext}`)).find(existsSync)
+  const file = ['webp', 'png', 'svg'].map((ext) => join(dir, `${name}.${ext}`)).find(existsSync)
   if (!file) throw new Error(`${id} has no piece called ${name}`)
-  return `data:image/${file.endsWith('png') ? 'png' : 'webp'};base64,${readFileSync(file).toString('base64')}`
+  const type = file.endsWith('svg') ? 'svg+xml' : file.endsWith('png') ? 'png' : 'webp'
+  return `data:image/${type};base64,${readFileSync(file).toString('base64')}`
 }
 /** How light a colour is, 0 to 1. */
 const light = (hex) => {

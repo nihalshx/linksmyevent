@@ -2,6 +2,27 @@
 
 Updated 27 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
+**Fifth kit: five more designs (owner, 29 Dec 2026).** The owner uploaded three zips with five kits. Each is built as
+a premium design, with the kit's stylesheet and movement code kept almost word for word (names prefixed), its opening
+film copied as it is, and its own couple photos on the sample page:
+
+- **Peony Cake** (`peony-cake`, `pk-`): a dark velvet scrapbook; flower-covered doors open in a film; cakes on lace,
+  a cake whose tiers settle with the scroll, painted flowers that sway (WebGL, plain pictures without it).
+- **The Ring Box** (`the-ring-box`, `rx-`): for engagements first; a velvet box opens on silk; a gold leaf heart to
+  rub away for the date, a locket with two photos, a flower beside each function, a diamond-band countdown. The kit's
+  three flower rows repeat in a cycle, so no flower lies over words when there are four or more functions.
+- **Garden Gate** (`garden-gate`, `gg-`): watercolour gates swing open; goldfinches cross the page and draw the
+  trail between functions. Two colour sets, Bluebell and Fern, as the kit has.
+- **Orchard Lights** (`orchard-lights`, `ol-`): past a lantern and through the blossom to a party table; lanterns on
+  a string count down; the orchard turns from day to night at the end. Two colour sets, Orchard and Plum.
+- **Ink and Petal** (`ink-and-petal`, `ip-`): an ink couple waltz and the ink turns to poppies; drawings that draw
+  themselves. Two colour sets, Petal and Ink.
+
+Notes for each are in `docs/design/templates/<id>.md`. In all five: the closing line is left out (no content field),
+the reply is the platform's form in the kit's dress, photos open in the platform's viewer, and calendar buttons are
+the platform's calendar files. All five are on the website and in the account, with pictures, films and share
+pictures, and the Deploy workflow publishes them on staging as premium. **Not checked:** real phones and Safari.
+
 **Staging publishes what the project holds (owner, 29 Dec 2026: "publish everything as premium, don't worry about
 that").** The Deploy workflow now runs `packages/template-kit/src/staging-sync.ts` on staging only: a design in
 `templates/` that staging has never seen is checked, uploaded and published at its own tier (the API's next 10-minute

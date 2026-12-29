@@ -35,7 +35,8 @@ describe.each(designs)('the thank-you of %s', (id) => {
   })
 
   it('is made from pictures the design has', () => {
-    const used = [...hero.matchAll(/src="[^"]*\/assets\/([^"]+)"/g)].map((m) => m[1]!)
+    // As a picture, or as the shape a colour is poured through (Ink and Petal's drawings are masks).
+    const used = [...hero.matchAll(/(?:src="|url\()[^")]*\/assets\/([^")]+)[")]/g)].map((m) => m[1]!)
     expect(used.length).toBeGreaterThan(0)
     for (const file of used) expect(Object.keys(bundle.assets), file).toContain(`assets/${file}`)
   })

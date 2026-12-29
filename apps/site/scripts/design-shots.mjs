@@ -46,6 +46,11 @@ const OWN_PARTS = {
   'jacaranda-house': { functions: '.jh-fn' },
   'shikara-lake': { functions: '.sl-fn' },
   'kingfisher-courtyard': { functions: '.kc-fn-list' },
+  'peony-cake': { functions: '[data-part="celebrations"]' },
+  'the-ring-box': { functions: '[data-part="celebrations"]' },
+  'garden-gate': { functions: '[data-part="celebrations"]' },
+  'orchard-lights': { functions: '[data-part="celebrations"]' },
+  'ink-and-petal': { functions: '[data-part="celebrations"]' },
 }
 /**
  * Designs whose functions pass in front of a scene that stays: with motion off they are a plain list, so that one
