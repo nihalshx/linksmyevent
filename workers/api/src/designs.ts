@@ -43,6 +43,8 @@ export async function designOf(
 }
 
 export const DESIGNS_KEY = 'site:designs'
+/** Set by the Deploy workflow after it published a design on staging: the next tick rewrites DESIGNS_KEY. */
+export const DESIGNS_STALE_KEY = 'site:designs:stale'
 
 /** The website's copy of each published design's New badge and what it shows (KV site:designs). */
 export async function writeDesignMeta(env: Env) {

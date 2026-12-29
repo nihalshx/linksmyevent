@@ -2,6 +2,14 @@
 
 Updated 27 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
+**Staging publishes what the project holds (owner, 29 Dec 2026: "publish everything as premium, don't worry about
+that").** The Deploy workflow now runs `packages/template-kit/src/staging-sync.ts` on staging only: a design in
+`templates/` that staging has never seen is checked, uploaded and published at its own tier (the API's next 10-minute
+tick rewrites the website's list, `site:designs`), and the songs in `library/songs/` are added to the song library.
+A new version of a design staging already has still goes through admin. Production stays by hand. **Songs:** one
+instrumental is in the library ("Jasmine at dusk", made with the owner's ElevenLabs account); five more could not be
+made because that account ran out of credits.
+
 **A design's sample page shows its own kit's couple (owner, 29 Dec 2026).** The owner's kits come with couple photos
 (people who don't exist), and the sample pages showed our one shared sample couple instead. A design listed in
 `workers/render/src/demo-photos.json` now shows its kit's photos on its sample page ("Try it live", the website's
@@ -33,8 +41,8 @@ each, or "No music" (their own song is still uploaded in the account's Music scr
 filled in" or what is left with a way to it, and "Your page link", made from their names, with Change and a live check.
 The draft contract (`packages/content/src/make-draft.ts`) gained `tagline`, `song` (library only) and `slug`; the API
 gained `GET /v1/public/make/songs` and `GET /v1/public/make/link/:slug`, and `from-draft` gives the link asked for when it
-is free (then "Choose your link" is not asked again after sign-in) and drops a song no longer in the library. The two names are asked as "First partner's name" and "Second partner's name" (owner: "first name, second name
-is not good"), here and in the page editor. The library is filled in Admin → Media (kind Song); songs need a licence
+is free (then "Choose your link" is not asked again after sign-in) and drops a song no longer in the library. The two names are asked as "Bride's name" and "Groom's name" (owner, 29 Dec 2026; "first name, second name is not
+good"), here and in the page editor. The library is filled in Admin → Media (kind Song); songs need a licence
 (owner's item). This replaces "the three steps in a bar (Design, Names, The day)" below.
 
 **The home headline ends in three pearls (owner, 27 Dec 2026).** They replace the orange oval with three dots, which looked

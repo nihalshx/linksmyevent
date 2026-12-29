@@ -17,7 +17,8 @@
     "dev": "tsx src/cli.ts dev",
     "check": "tsx src/cli.ts check",
     "bundle": "tsx src/cli.ts bundle",
-    "upload": "tsx src/cli.ts upload"
+    "upload": "tsx src/cli.ts upload",
+    "staging-sync": "tsx src/staging-sync.ts"
   },
   "dependencies": {
     "@linksmyevent/content": "workspace:*",

@@ -75,3 +75,10 @@ jobs:
           pnpm --filter @linksmyevent/app run deploy:$TARGET
           pnpm --filter @linksmyevent/admin run deploy:$TARGET
           pnpm --filter @linksmyevent/site run deploy:$TARGET
+      # Staging shows what the project holds: designs it has never seen are uploaded and published, and the
+      # library songs are added. Production is left to people (the script does nothing for it).
+      - name: Put new designs and songs on staging
+        if: env.HAS_CLOUDFLARE == 'true' && env.TARGET == 'staging'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: pnpm --filter @linksmyevent/template-kit run staging-sync $TARGET

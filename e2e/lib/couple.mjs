@@ -61,8 +61,8 @@ export async function makePage(page, occasion, [first, second], date, fn) {
     await page.reload()
   }
   await page.click('.make-nav button:has-text("Next")')
-  await page.fill('label:has-text("First partner’s name") input', first)
-  await page.fill('label:has-text("Second partner’s name") input', second)
+  await page.fill('label:has-text("Bride’s name") input', first)
+  await page.fill('label:has-text("Groom’s name") input', second)
   await page.click('.make-nav button:has-text("Next")')
   await page.fill('label:has-text("Date") input', date)
   await page.fill('label:has-text("Time") input', '18:00')

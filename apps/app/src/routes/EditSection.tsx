@@ -203,7 +203,7 @@ function SectionForm({
             label={
               draft.people.secondary !== undefined ||
               ['wedding', 'engagement', 'anniversary'].includes(draft.occasion)
-                ? 'First partner’s name'
+                ? 'Bride’s name'
                 : 'Name'
             }
             {...text(
@@ -215,7 +215,7 @@ function SectionForm({
           {(draft.people.secondary !== undefined ||
             ['wedding', 'engagement', 'anniversary'].includes(draft.occasion)) && (
             <TextField
-              label="Second partner’s name"
+              label="Groom’s name"
               {...text(
                 (c) => c.people.secondary,
                 (c, v) => (c.people.secondary = v || undefined),
