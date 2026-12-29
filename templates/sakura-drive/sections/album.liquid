@@ -1,0 +1,15 @@
+{%- if content.album.photos.size > 0 -%}
+<!--sd:prints-->
+{%- comment -%} A pile of prints: swipe the top one away and it goes to the bottom. The buttons and the arrow keys do the same (script.js). {%- endcomment -%}
+<section class="sd-stop" id="album" data-part="photos"><div class="sd-t">
+  <h2 class="sd-write">Photos</h2>
+  <div class="sd-pile sd-w" tabindex="0" role="group" aria-label="Photos, use the arrow keys">
+  {%- for photo in content.album.photos -%}
+    <figure><img src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 460px) 216px, 47vw" alt="{{ photo.alt | default: 'Photo' }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async"></figure>
+  {%- endfor -%}
+  </div>
+  {%- if content.album.photos.size > 1 -%}
+  <div class="sd-turn"><button type="button" data-go="-1" aria-label="Previous photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></button><button type="button" data-go="1" aria-label="Next photo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg></button></div>
+  {%- endif -%}
+</div></section>
+{%- endif -%}

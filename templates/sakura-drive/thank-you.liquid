@@ -1,0 +1,9 @@
+{%- comment -%} Thank you: the street of the cover. The couple's car comes down the road towards the guest and petals fall through the air. The reply card changes its words first. {%- endcomment -%}
+{%- assign a = 'assets/' | asset_url -%}
+<img class="ty-full sdy-street" src="{{ a }}hero.webp" alt="" data-ty-wait="2600">
+<div class="ty-full sdy-sky"></div>
+<span class="ty-at ty-mid" style="--w:calc(var(--u)*40);bottom:14cqh;z-index:3;--d:0.5s" data-ty="up"><img src="{{ a }}car-front.webp" alt="" data-ty="float"></span>
+<span class="ty-at" style="left:12cqw;top:-6cqh;width:calc(var(--u)*5);z-index:4;--d:0.2s" data-ty="fall"><img src="{{ a }}petal-2.webp" alt=""></span>
+<span class="ty-at" style="left:46cqw;top:-6cqh;width:calc(var(--u)*4);z-index:4;--d:3.4s" data-ty="fall"><img src="{{ a }}petal-5.webp" alt=""></span>
+<span class="ty-at" style="left:78cqw;top:-6cqh;width:calc(var(--u)*5.5);z-index:4;--d:6.1s" data-ty="fall"><img src="{{ a }}petal-8.webp" alt=""></span>
+<div class="ty-words">{{ thanks.words | raw }}</div>

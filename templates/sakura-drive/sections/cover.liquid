@@ -1,0 +1,25 @@
+<!--sd:cover-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+{%- assign long = content.mainDate | date_local | split: ", " -%}
+{%- comment -%} The cover is the street the car drives out of. Behind the windscreen it is the same picture, so the opening hands over without a cut. {%- endcomment -%}
+<section class="sd-cover" id="cover" data-part="cover" aria-label="Cover">
+  <div class="sd-card"><img src="{{ a }}hero.webp" alt="" width="900" height="1588" fetchpriority="high"></div>
+  <div class="sd-words">
+    {%- if people.hosts %}<p class="sd-hosts" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+    <h1 data-part="names"><span class="sd-n sd-big" data-sd-s>{{ people.primary }}</span>{% if people.secondary %}<span class="sd-amp">and</span><span class="sd-n sd-big" data-sd-s>{{ people.secondary }}</span>{% endif %}</h1>
+    <p class="sd-when" data-part="date">{{ long[1] }}{% if content.city %}<br>{{ content.city }}{% endif %}</p>
+  </div>
+</section>
+{%- comment -%} The first stop on the road: the cover photo in its frame, and the tagline under it. {%- endcomment -%}
+{%- if content.cover.photo or content.cover.tagline -%}
+<!--sd:hello-->
+<section class="sd-stop" data-part="welcome"><div class="sd-t">
+  {%- if content.cover.photo %}{% assign face = content.cover.photo -%}
+  <div class="sd-frame sd-w"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 460px) 235px, 51vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></div>
+  {%- endif -%}
+  {%- if content.cover.tagline %}<p class="sd-tagline sd-write" data-sd-s>{{ content.cover.tagline }}</p>{% endif -%}
+</div></section>
+{%- endif -%}

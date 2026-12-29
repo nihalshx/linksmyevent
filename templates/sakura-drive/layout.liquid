@@ -1,0 +1,109 @@
+<!doctype html>
+{%- assign a = 'assets/' | asset_url -%}
+<html {{ page.html_attrs | raw }}{% if content.look.fonts == "easy" %} data-sd-fonts="elders"{% elsif content.look.fonts == "modern" %} data-sd-fonts="modern"{% endif %} style="--sd-lawn:url({{ a }}lawn.webp);--sd-paving:url({{ a }}paving.webp);--sd-pump:url({{ a }}pump.webp);--sd-hero:url({{ a }}hero.webp)">
+  <head>
+    {{ page.head | raw }}
+    <link rel="preload" as="image" href="{{ a }}{% if runtime.preview %}hero{% else %}dash{% endif %}.webp" fetchpriority="high">
+    {%- comment -%} Without JavaScript there is no opening, no drawn road and no car: the words, the functions and the reply are simply there. {%- endcomment -%}
+    <noscript><style>.sd-opening,.sd-car,.sd-turn{display:none!important}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening (the owner's kit): blossoms cover the windscreen, a tap starts the wipers, and the view moves out onto the street. The page itself is behind the glass. {%- endcomment -%}
+    <div class="sd-opening" data-part="envelope">
+      <div class="sd-in"><div class="sd-glass"><canvas aria-hidden="true"></canvas><div class="sd-wiper sd-w1"><img src="{{ a }}wiper.webp" alt="" width="64" height="844"></div><div class="sd-wiper sd-w2"><img src="{{ a }}wiper.webp" alt="" width="64" height="844"></div></div><img class="sd-garland" src="{{ a }}garland.webp" alt="" width="112" height="228"><img class="sd-dash" src="{{ a }}dash.webp" alt="" width="800" height="1801" fetchpriority="high"><i class="sd-lit"></i><div class="sd-key"><img src="{{ a }}key.webp" alt="" width="320" height="402"><span></span></div></div>
+      <button type="button" aria-label="Open the invitation"></button>
+    </div>
+    {%- endunless -%}
+
+    {%- comment -%}
+      The kit's page has one order: the cover, then one road past the photo and tagline, the countdown, every
+      function, what to wear, the story and the photos, out through the garden gate to the reply, the fountain and
+      one card (watch live, links, good to know) with the wishes under it, and the same street in the evening.
+      Each section file starts with a mark that says which piece it is (<!--sd:story--> and so on); couples' words
+      are escaped, so they can never make a mark.
+    {%- endcomment -%}
+    {%- assign html = page.sections -%}
+    {%- assign wishes = "" -%}
+    {%- assign cut = html | split: '<section id="lme-wishes"' -%}
+    {%- if cut.size > 1 -%}
+      {%- assign inner = cut[1] | split: "</section>" | first -%}
+      {%- assign wishes = '<section id="lme-wishes"' | append: inner | append: "</section>" -%}
+      {%- assign html = html | remove_first: wishes -%}
+    {%- endif -%}
+    {%- assign pieces = html | split: "<!--sd:" -%}
+    {%- assign cover = "" -%}
+    {%- assign reply = "" -%}
+    {%- assign card = "" -%}
+    {%- assign fin = "" -%}
+    {%- assign made = "" -%}
+    {%- assign cardOrder = "live,links,know" | split: "," -%}
+    {%- for want in cardOrder -%}
+      {%- assign mark = want | append: "-->" -%}
+      {%- for piece in pieces -%}
+        {%- assign kind = piece | split: "-->" | first -%}
+        {%- if kind == want -%}{%- assign body = piece | remove_first: mark -%}{%- assign card = card | append: body -%}{%- endif -%}
+      {%- endfor -%}
+    {%- endfor -%}
+    {%- for piece in pieces -%}
+      {%- assign kind = piece | split: "-->" | first -%}
+      {%- if kind == "cover" -%}{%- assign cover = piece | remove_first: "cover-->" -%}
+      {%- elsif kind == "reply" -%}{%- assign reply = piece | remove_first: "reply-->" -%}
+      {%- elsif kind == "fin" -%}{%- assign fin = piece | remove_first: "fin-->" -%}
+      {%- elsif kind == "end" -%}{%- assign made = piece | remove_first: "end-->" -%}{%- endif -%}
+    {%- endfor -%}
+    {%- comment -%} The stops along the road, in the kit's order. They stand on alternate sides: the first on the right. {%- endcomment -%}
+    {%- assign stops = "" -%}
+    {%- assign order = "hello,count,fns,story,prints" | split: "," -%}
+    {%- for want in order -%}
+      {%- assign mark = want | append: "-->" -%}
+      {%- for piece in pieces -%}
+        {%- assign kind = piece | split: "-->" | first -%}
+        {%- if kind == want -%}{%- assign body = piece | remove_first: mark -%}{%- assign stops = stops | append: body -%}{%- endif -%}
+      {%- endfor -%}
+    {%- endfor -%}
+    {%- assign each = stops | split: '<section class="sd-stop"' -%}
+    {%- assign count = each.size | minus: 1 -%}
+    {%- if count < 0 -%}{%- assign count = 0 -%}{%- endif -%}
+    <main class="page sd-page" data-sd-a="{{ a }}">
+      {{- cover | raw -}}
+      <div class="sd-road">
+        <svg class="sd-way" aria-hidden="true"><path class="sd-low" fill="rgba(96,84,96,.16)"/><path class="sd-kerb" fill="#BDAFBF"/><path class="sd-top" fill="#FBF6F0"/><path class="sd-gap" fill="none" stroke="#CBBECB" stroke-width="11" stroke-dasharray="1.300 25"/><path class="sd-in1" fill="#C9B9BE"/></svg><div class="sd-stones" aria-hidden="true"></div><svg class="sd-way" aria-hidden="true"><g class="sd-fallen"></g></svg><div class="sd-grass"></div>
+        {%- for one in each -%}
+          {%- unless forloop.first -%}
+            {%- assign odd = forloop.index0 | modulo: 2 -%}
+            <section class="sd-stop {% if odd == 1 %}sd-r{% else %}sd-l{% endif %}"{{ one | raw }}
+          {%- endunless -%}
+        {%- endfor -%}
+        {%- comment -%} Trees, bushes and lamps: three of each for every stop. The script looks for free grass for each one; one that finds none stays away. {%- endcomment -%}
+        <div class="sd-green">
+          {%- if count > 0 -%}
+          {%- assign last = count | times: 3 | minus: 1 -%}
+          {%- for k in (0..last) -%}
+            {%- assign two = k | modulo: 2 -%}
+            {%- assign three = k | modulo: 3 -%}
+            {%- if two == 1 -%}<span class="sd-prop sd-dec sd-big" data-w="50" aria-hidden="true"><img class="sd-sh" src="{{ a }}tree-2.webp" alt="" loading="lazy"><img src="{{ a }}tree-2.webp" alt="" width="400" height="537" loading="lazy"></span>
+            {%- else -%}<span class="sd-prop sd-dec sd-big" data-w="58" aria-hidden="true"><img class="sd-sh" src="{{ a }}tree-1.webp" alt="" loading="lazy"><img src="{{ a }}tree-1.webp" alt="" width="460" height="503" loading="lazy"></span>
+            {%- endif -%}
+            {%- if three == 0 -%}<span class="sd-prop sd-dec sd-sml" data-w="22" aria-hidden="true"><img class="sd-sh" src="{{ a }}bougainvillea.webp" alt="" loading="lazy"><img src="{{ a }}bougainvillea.webp" alt="" width="180" height="127" loading="lazy"></span>
+            {%- elsif three == 1 -%}<span class="sd-prop sd-dec sd-sml" data-w="24" aria-hidden="true"><img class="sd-sh" src="{{ a }}pots.webp" alt="" loading="lazy"><img src="{{ a }}pots.webp" alt="" width="200" height="94" loading="lazy"></span>
+            {%- else -%}<span class="sd-prop sd-dec sd-sml" data-w="9" aria-hidden="true"><img class="sd-sh" src="{{ a }}lamp.webp" alt="" loading="lazy"><img src="{{ a }}lamp.webp" alt="" width="80" height="295" loading="lazy"></span>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- endif -%}
+        </div>
+        <button type="button" class="sd-car" data-part="car" aria-label="Tap the car"><img class="sd-a" src="{{ a }}car-side.webp" alt="" width="300" height="222"><img class="sd-a sd-m" src="{{ a }}car-side.webp" alt="" width="300" height="222"><img class="sd-f sd-on" src="{{ a }}car-front.webp" alt="" width="380" height="395"></button>
+        <div class="sd-wall" data-part="gate"><img src="{{ a }}gate.webp" alt="" width="1530" height="378" loading="lazy"></div>
+      </div>
+      <div class="sd-garden">
+        {{- reply | raw -}}
+        <div class="sd-fount"><span class="sd-prop"><img class="sd-sh" src="{{ a }}fountain.webp" alt="" loading="lazy"><img src="{{ a }}fountain.webp" alt="" width="620" height="424" loading="lazy"></span><i></i><i></i><i></i></div>
+        {%- if card != "" -%}<div class="sd-note1 sd-onecard">{{ card | raw }}</div>{%- endif -%}
+        {%- if wishes != "" -%}<div class="sd-note1 sd-onecard sd-wishbox">{{ wishes | raw }}</div>{%- endif -%}
+      </div>
+      {{- fin | raw -}}
+      {{- made | raw -}}
+    </main>
+    {{ page.scripts | raw }}
+  </body>
+</html>

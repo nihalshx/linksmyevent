@@ -1,0 +1,37 @@
+.lme-ty {
+  --ty-script: 'Licorice', 'Chilanka', 'Kalam', cursive;
+  --ty-text: 'Alegreya', 'Noto Serif Malayalam', 'Noto Serif Devanagari', serif;
+  --ty-ink: #3c392b;
+  --ty-button: var(--accent, #a92558);
+  --ty-button-ink: #fffaf2;
+}
+.lme-ty .wcy-garden {
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.lme-ty .wcy-air {
+  background: radial-gradient(74% 34% at 50% 37%, rgba(243, 231, 213, 0.95) 45%, rgba(243, 231, 213, 0));
+}
+.lme-ty .wcy-flip {
+  transform: scaleX(-1);
+}
+.lme-ty .ty-words {
+  top: 25cqh;
+  width: calc(var(--u) * 78);
+  gap: calc(var(--u) * 1.2);
+  font-weight: 400;
+  font-size: calc(var(--u) * 4.8);
+}
+.lme-ty .ty-hi {
+  color: var(--accent, #a92558);
+  font-size: calc(var(--u) * 17);
+}
+.lme-ty .ty-names {
+  color: var(--second, #4b5c2b);
+  font-weight: 700;
+}
+.lme-thanks {
+  --ty-corner: 2px;
+  --ty-edge: 8px;
+  --ty-edge-ink: #ffffff;
+}

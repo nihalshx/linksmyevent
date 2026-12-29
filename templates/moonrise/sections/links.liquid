@@ -1,0 +1,4 @@
+<!--mr:links-->
+<section class="mr-sec mr-links" id="links">{% render 'sections/_lit', t: 'Links' %}<div class="mr-stack">
+  {%- for link in content.links -%}<a class="mr-btn mr-ghost mr-in" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a>{%- endfor -%}
+</div></section>

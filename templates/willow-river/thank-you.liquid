@@ -1,0 +1,8 @@
+{%- comment -%} Thank you: the river at dusk. The ribbon drops in and sways, the irises rise at the corners and the blossom branch comes in from the side. The linen card folds down and the kit's thank-you writes itself in first. {%- endcomment -%}
+{%- assign a = 'assets/' | asset_url -%}
+<img class="ty-full" src="{{ a }}dusk.webp" alt="" data-ty-wait="4400">
+<div class="ty-full wry-air"></div>
+<span class="ty-at ty-mid" style="--w:calc(var(--u)*34);top:2cqh;z-index:3;--d:0.2s" data-ty="drop"><img src="{{ a }}ribbon.webp" alt="" data-ty="sway"></span>
+<span class="ty-at" style="left:-9cqw;top:30cqh;width:calc(var(--u)*40);z-index:3;--d:0.5s" data-ty="right"><img src="{{ a }}branch.webp" alt="" data-ty="sway"></span>
+<span class="ty-at" style="left:-5cqw;bottom:11cqh;width:calc(var(--u)*30);z-index:3;--d:0.8s" data-ty="rise"><img src="{{ a }}iris.webp" alt="" data-ty="sway"></span>
+<div class="ty-words">{{ thanks.words | raw }}</div>

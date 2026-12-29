@@ -1,0 +1,9 @@
+<!--sd:fin-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- comment -%} The last picture: the same street in the evening, with the names in its sky. {%- endcomment -%}
+<section class="sd-closing" id="footer" data-part="closing">
+  <img src="{{ a }}evening.webp" alt="" width="900" height="1588" loading="lazy">
+  <div class="sd-in"><p class="sd-names sd-write"><span data-sd-s>{{ content.people.primary }}</span>{% if content.people.secondary %} <i>and</i> <span data-sd-s>{{ content.people.secondary }}</span>{% endif %}</p></div>
+</section>
+<!--sd:end-->
+<footer class="sd-made"><p>{% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a></p></footer>

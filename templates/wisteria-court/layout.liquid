@@ -1,0 +1,66 @@
+<!doctype html>
+{%- assign a = 'assets/' | asset_url -%}
+<html {{ page.html_attrs | raw }}{% if palette.id == "sage" %} data-wc-colours="sage"{% endif %}{% if content.look.fonts == "easy" %} data-wc-fonts="elders"{% elsif content.look.fonts == "modern" %} data-wc-fonts="modern"{% endif %} style="--wc-end:url({{ a }}film-end.webp)">
+  <head>
+    {{ page.head | raw }}
+    <link rel="preload" as="image" href="{{ a }}film-{% if runtime.preview %}end{% else %}start{% endif %}.webp" fetchpriority="high">
+    {%- comment -%} Without JavaScript there is no opening: the cover is simply there, and the countdown shows its days. {%- endcomment -%}
+    <noscript><style>.wc-film,.wc-opening,.wc-scene,.wc-petals{display:none!important}.wc-stage .wc-cover-in{visibility:visible!important}.wc-clock{grid-template-columns:1fr!important}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- assign people = content.people -%}
+    {%- comment -%}
+      The opening (the owner's kit) lives on the cover's own painted stage: the film's first frame (closed rose
+      drapes) with the names and "Open invitation". The tap plays the film; its last frame is the cover's picture, so
+      it simply lifts away. It is left out of the couple's preview.
+    {%- endcomment -%}
+    {%- capture opening -%}
+    {%- unless runtime.preview -%}
+    <video class="wc-film" src="{{ a }}opening.mp4" poster="{{ a }}film-start.webp" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
+    <div class="wc-opening" data-part="envelope"><div><p class="wc-kicker">{% if content.occasion == "engagement" %}The engagement of{% elsif content.occasion == "anniversary" %}The anniversary of{% else %}The wedding of{% endif %}</p><p class="wc-names wc-openNames" aria-hidden="true"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="wc-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</p><button class="wc-btn wc-open" type="button">Open invitation</button></div></div>
+    {%- endunless -%}
+    {%- endcapture -%}
+
+    {%- comment -%}
+      The kit's page has one order: the stage and the wreath, countdown, story, the celebrations with their places
+      and what to wear, the reply, photos, watch from afar, links, good to know, "Leave a wish", the closing. Each
+      section file starts with a mark that says which piece it is (<!--wc:story--> and so on); couples' words are
+      escaped, so they can never make a mark. "Leave a wish" stands before the closing, where the kit keeps its place.
+    {%- endcomment -%}
+    {%- assign html = page.sections -%}
+    {%- assign wishes = "" -%}
+    {%- assign cut = html | split: '<section id="lme-wishes"' -%}
+    {%- if cut.size > 1 -%}
+      {%- assign inner = cut[1] | split: "</section>" | first -%}
+      {%- assign wishes = '<section id="lme-wishes"' | append: inner | append: "</section>" -%}
+      {%- assign html = html | remove_first: wishes -%}
+    {%- endif -%}
+    {%- assign pieces = html | split: "<!--wc:" -%}
+    {%- assign order = "cover,count,story,fns,reply,photos,live,links,know,wish,bye" | split: "," -%}
+    <main class="page wc-page">
+      {%- for want in order -%}
+        {%- assign mark = want | append: "-->" -%}
+        {%- if want == "wish" and wishes != "" -%}
+          <div class="wc-sec wc-wishbox">{{ wishes | raw }}</div>
+        {%- endif -%}
+        {%- for piece in pieces -%}
+          {%- assign kind = piece | split: "-->" | first -%}
+          {%- if kind == want -%}
+            {%- assign body = piece | remove_first: mark -%}
+            {%- if want == "cover" -%}
+              {%- assign parts = body | split: "<!--open-->" -%}
+              {{- parts[0] | raw -}}{{- opening | raw -}}{{- parts[1] | raw -}}
+            {%- else -%}
+              {{- body | raw -}}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    </main>
+    {%- for piece in pieces -%}
+      {%- assign kind = piece | split: "-->" | first -%}
+      {%- if kind == "end" -%}{{ piece | remove_first: "end-->" | raw }}{%- endif -%}
+    {%- endfor -%}
+    {{ page.scripts | raw }}
+  </body>
+</html>

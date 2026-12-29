@@ -1,0 +1,55 @@
+{%- if content.functions.size > 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--wc:fns-->
+<section class="wc-sec wc-functions" id="functions" data-part="celebrations">
+  <img class="wc-top wc-valance" src="{{ a }}valance.webp" alt="" width="1100" height="211" loading="lazy">
+  <h2>{% if content.functions.size > 1 %}The celebrations{% else %}The celebration{% endif %}</h2>
+  {%- comment -%} The vine joins the pictures and draws itself with the scroll (script.js). {%- endcomment -%}
+  <div class="wc-way"><svg aria-hidden="true"><path></path></svg>
+  {%- for fn in content.functions -%}
+    {%- comment -%} The kit picks each function's picture from its name; any other name gets the flower. {%- endcomment -%}
+    {%- assign n = fn.name | downcase -%}
+    {%- assign kind = "other" -%}{%- assign w = 289 -%}{%- assign h = 228 -%}
+    {%- if n contains "haldi" or n contains "हल्दी" or n contains "ഹൽദി" or n contains "മഞ്ഞൾ" -%}{%- assign kind = "haldi" -%}{%- assign w = 322 -%}{%- assign h = 261 -%}
+    {%- elsif n contains "mehendi" or n contains "mehndi" or n contains "मेहंदी" or n contains "മെഹന്ദി" or n contains "മെഹന്തി" or n contains "മൈലാഞ്ചി" -%}{%- assign kind = "mehendi" -%}{%- assign w = 285 -%}{%- assign h = 272 -%}
+    {%- elsif n contains "sangeet" or n contains "संगीत" or n contains "സംഗീത" -%}{%- assign kind = "sangeet" -%}{%- assign w = 302 -%}{%- assign h = 262 -%}
+    {%- elsif n contains "wedding" or n contains "nikah" or n contains "shaadi" or n contains "muhurt" or n contains "शादी" or n contains "विवाह" or n contains "വിവാഹ" or n contains "കല്യാണ" -%}{%- assign kind = "wedding" -%}{%- assign w = 293 -%}{%- assign h = 235 -%}
+    {%- elsif n contains "reception" or n contains "रिसेप्शन" or n contains "റിസപ്ഷൻ" or n contains "വിരുന്ന്" -%}{%- assign kind = "reception" -%}{%- assign w = 266 -%}{%- assign h = 249 -%}
+    {%- endif -%}
+    {%- assign long = fn.startsAt | date_local | split: ", " -%}
+    {%- assign dm = fn.startsAt | date_local: "day" | split: " " %}
+    <div class="wc-fn" id="{{ fn.id }}"><div class="wc-m"><img src="{{ a }}fn-{{ kind }}.webp" alt="" width="{{ w }}" height="{{ h }}" loading="lazy"></div><div class="wc-t"><h3{% if fn.name.size > 11 %} class="wc-long"{% endif %}>{{ fn.name }}</h3><p><b>{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}</b><br>{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% endif %}</p></div></div>
+  {%- endfor -%}
+  </div>
+</section>
+
+{%- comment -%} One block per place, with the functions held there, as in the kit. {%- endcomment -%}
+{%- assign places = content.functions | map: "venueName" | uniq -%}
+<section class="wc-sec wc-venue" id="venue" data-part="places">
+  <img class="wc-art" src="{{ a }}pavilion.webp" alt="" width="898" height="614" loading="lazy">
+  <h2>Where to find us</h2>
+  {%- for place in places -%}
+    {%- assign mine = content.functions | where: "venueName", place -%}
+    {%- assign first = mine | first -%}
+    {%- assign said = "" %}
+  <div class="wc-place"><p class="wc-for">{% for fn in mine %}{{ fn.name }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p><h3>{{ place }}</h3>
+    {%- if first.address %}<p>{{ first.address }}</p>{% endif -%}
+    {%- for fn in mine -%}{%- if fn.notes -%}{%- unless said contains fn.notes -%}<p class="wc-notes">{{ fn.notes }}</p>{%- assign said = said | append: fn.notes -%}{%- endunless -%}{%- endif -%}{%- endfor -%}
+    {%- comment -%} The couple's switch (the kit's own): a live Google map of the place. {%- endcomment -%}
+    {%- if content.settings.liveMap -%}{%- assign embed = first | maps_embed -%}{%- if embed != "" -%}<iframe src="{{ embed }}" title="Map of {{ place }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{%- endif -%}{%- endif -%}
+    <div class="wc-acts"><a class="wc-btn" href="{{ first | maps_directions }}" target="_blank" rel="noopener" aria-label="Get directions to {{ place }}">Get directions</a>{% for fn in mine %}<a class="wc-btn wc-quiet" href="{{ fn | ics_url }}" download aria-label="Add {{ fn.name }} to your calendar">Add {% if mine.size > 1 %}{{ fn.name }} {% endif %}to calendar</a>{% endfor %}</div>
+  </div>
+  {%- endfor %}
+</section>
+
+{%- assign worn = false -%}
+{%- for fn in content.functions -%}{%- if fn.dressCode -%}{%- assign worn = true -%}{%- endif -%}{%- endfor -%}
+{%- if worn -%}
+<section class="wc-sec wc-dress" id="dress">
+  <img class="wc-art" src="{{ a }}clothes.webp" alt="" width="1100" height="524" loading="lazy">
+  <h2>What to wear</h2>
+  {%- unless content.settings.dressColours == false %}<div class="wc-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>{% endunless -%}
+  <dl class="wc-list">{% for fn in content.functions %}{% if fn.dressCode %}<dt>{{ fn.name }}</dt><dd>{{ fn.dressCode }}</dd>{% endif %}{% endfor %}</dl>
+</section>
+{%- endif -%}
+{%- endif -%}

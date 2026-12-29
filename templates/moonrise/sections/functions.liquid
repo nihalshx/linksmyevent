@@ -1,0 +1,56 @@
+{%- if content.functions.size > 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--mr:fns-->
+{%- comment -%} The kit's sky map: a star figure for each function (five figures, in turn), and a comet that flies the dotted route between them as the guest scrolls (script.js). {%- endcomment -%}
+<section class="mr-sec mr-functions" id="functions" data-part="celebrations">
+  {%- if content.occasion == "engagement" or content.occasion == "anniversary" %}{% render 'sections/_lit', t: 'The celebration' %}{% else %}{% render 'sections/_lit', t: 'The celebrations' %}{% endif -%}
+  <div class="mr-trail"><svg class="mr-way" aria-hidden="true"><defs><mask id="mr-draw" maskUnits="userSpaceOnUse"><path fill="none" stroke="#fff" stroke-width="10"/></mask></defs><path class="mr-line" mask="url(#mr-draw)" fill="none"/></svg>
+  {%- for fn in content.functions -%}
+    {%- assign k = forloop.index0 | modulo: 5 -%}
+    {%- assign long = fn.startsAt | date_local | split: ", " -%}
+    {%- assign dm = fn.startsAt | date_local: "day" | split: " " %}
+    <div class="mr-stop" id="{{ fn.id }}"><div class="mr-const"><i class="mr-node"></i>{% render 'sections/_fig', k: k %}</div><div class="mr-txt mr-in"><h3>{{ fn.name }}</h3><p><b>{{ long[0] | slice: 0, 3 }}, {{ dm[0] }} {{ dm[1] | slice: 0, 3 }}</b><br>{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% endif %}</p></div></div>
+  {%- endfor -%}
+  <div class="mr-comet" aria-hidden="true"></div></div>
+</section>
+
+{%- comment -%} The lake: a lamp-lit boat crosses under the full moon as the guest scrolls, among nine floating lamps. {%- endcomment -%}
+<div class="mr-passage" aria-hidden="true"><i class="mr-moon1"></i><i class="mr-path"></i><div class="mr-boat"><img src="{{ a }}boat.webp" alt="" width="800" height="424" loading="lazy"><img class="mr-re" src="{{ a }}boat.webp" alt="" width="800" height="424" loading="lazy"></div>
+  {%- for i in (0..8) -%}
+    {%- assign l = i | times: 11.5 | plus: 4 -%}
+    {%- assign b = i | times: 37 | modulo: 60 | plus: 12 -%}
+    <i class="mr-diya" style="left:{{ l }}%;bottom:{{ b }}px"></i>
+  {%- endfor -%}
+</div>
+
+{%- comment -%} "Where to find us": one arched card for each function, as in the kit. {%- endcomment -%}
+<section class="mr-sec mr-venue" id="venue" data-part="places">
+  {%- render 'sections/_lit', t: 'Where to find us' -%}
+  {%- for fn in content.functions %}
+  <article class="mr-card mr-in"><h3>{{ fn.name }}</h3><p>{{ fn.startsAt | date_local }}<br>{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% endif %}</p><p class="mr-place">{{ fn.venueName }}</p>
+    {%- if fn.address %}<p>{{ fn.address }}</p>{% endif -%}
+    {%- if fn.notes %}<p><em>{{ fn.notes }}</em></p>{% endif -%}
+    {%- comment -%} The couple's switch (the kit's own): a live Google map on each card. {%- endcomment -%}
+    {%- if content.settings.liveMap -%}{%- assign embed = fn | maps_embed -%}{%- if embed != "" -%}<iframe src="{{ embed }}" title="Map of {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{%- endif -%}{%- endif -%}
+    <div class="mr-acts"><a class="mr-btn" href="{{ fn | maps_directions }}" target="_blank" rel="noopener" aria-label="Directions to {{ fn.venueName }} for {{ fn.name }}">Directions</a><a class="mr-btn mr-ghost" href="{{ fn | ics_url }}" download aria-label="Add {{ fn.name }} to your calendar">Add to calendar</a></div>
+  </article>
+  {%- endfor %}
+</section>
+
+{%- assign worn = 0 -%}
+{%- for fn in content.functions -%}{%- if fn.dressCode -%}{%- assign worn = worn | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- if worn > 0 -%}
+{%- comment -%} "What to wear": a lotus of twelve painted petals for each function with a dress code; a tap opens it. {%- endcomment -%}
+<section class="mr-sec mr-dress" id="dress" data-part="what-to-wear">
+  {%- render 'sections/_lit', t: 'What to wear' -%}
+  <p class="mr-in">Tap a lotus to open it</p>
+  <div class="mr-pool{% if worn < 2 %} mr-solo{% endif %}">
+  {%- assign petals = "-74,0.9,0|74,0.9,0|-40,1,0|40,1,0|0,1.06,0|-58,0.86,1|58,0.86,1|-20,0.95,1|20,0.95,1|-34,0.7,2|34,0.7,2|0,0.74,2" | split: "|" -%}
+  {%- for fn in content.functions -%}{%- if fn.dressCode -%}
+    <button type="button" class="mr-bloom mr-in" aria-expanded="false"><span class="mr-lotus" aria-hidden="true"><i class="mr-pad"></i><i class="mr-halo"></i>{% for p in petals %}{% assign v = p | split: "," %}<img src="{{ a }}petal.webp" alt="" class="mr-l{{ v[2] }}" data-a="{{ v[0] }}" data-s="{{ v[1] }}" width="190" height="441" loading="lazy">{% endfor %}</span><strong>{{ fn.name }}</strong><span class="mr-ans">{{ fn.dressCode }}</span></button>
+  {%- endif -%}{%- endfor -%}
+  </div>
+  {%- unless content.settings.dressColours == false %}<div class="mr-dots" aria-hidden="true"><i class="mr-in"></i><i class="mr-in"></i><i class="mr-in"></i><i class="mr-in"></i></div>{% endunless -%}
+</section>
+{%- endif -%}
+{%- endif -%}

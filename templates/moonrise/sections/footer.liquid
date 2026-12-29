@@ -1,0 +1,12 @@
+<!--mr:bye-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- comment -%} The closing: dawn breaks as the guest scrolls, the sun rises behind the palace and the two swans meet (script.js). The strip with "Report this page" stands in the place the kit keeps for it, under the lake. {%- endcomment -%}
+<section class="mr-sec mr-closing" id="footer" data-part="closing">
+  <div class="mr-copy"><h2 class="mr-fit"><span>{{ content.people.primary }}</span>{% if content.people.secondary %} <span class="mr-amp">&amp;</span> <span>{{ content.people.secondary }}</span>{% endif %}</h2></div>
+  <div class="mr-lake"><i class="mr-sun"></i><img class="mr-palace" src="{{ a }}palace.webp" alt="" width="1900" height="691" loading="lazy"><canvas class="mr-water" aria-hidden="true"></canvas>
+    {%- render 'sections/_swan', a: a, cls: 'e1', flip: false, lazy: true -%}
+    {%- render 'sections/_swan', a: a, cls: 'e2', flip: true, lazy: true -%}
+    <img class="mr-pond" src="{{ a }}pond.webp" alt="" width="1300" height="426" loading="lazy"></div>
+</section>
+<footer class="mr-slot-foot"><p>{% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a></p></footer>
+<!--mr:end-->

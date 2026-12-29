@@ -1,0 +1,21 @@
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+{%- capture nl %}
+{% endcapture -%}
+{%- assign gap = nl | append: nl -%}
+{%- comment -%} Each blank line starts a new paragraph on the linen, as in the kit. {%- endcomment -%}
+{%- assign blocks = content.story.text | replace: "\r", "" | split: gap -%}
+{%- assign words = content.story.text | strip -%}
+<!--wr:story-->
+<section class="wr-sec wr-story{% unless content.story.photo %} wr-no-story-photo{% endunless %}" id="story" data-part="story"><img class="wr-sprig" src="{{ a }}sprig.webp" alt="" width="1152" height="1536" loading="lazy">{% if words != "" %}<img class="wr-irises" src="{{ a }}iris.webp" alt="" width="440" height="659" loading="lazy">{% endif %}
+  <h2 class="wr-storyHead">{{ content.story.heading | default: "Our story" }}</h2>
+  {%- if content.story.photo %}{% assign face = content.story.photo -%}
+  <figure class="wr-storyFig"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 480px) 270px, 56vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></figure>
+  {%- endif -%}
+  {%- if words != "" -%}
+  <div class="wr-storyText">
+    {%- for block in blocks -%}{%- assign text = block | strip -%}{%- if text != "" -%}<p>{{ text }}</p>{%- endif -%}{%- endfor -%}
+  </div>
+  {%- endif -%}
+</section>

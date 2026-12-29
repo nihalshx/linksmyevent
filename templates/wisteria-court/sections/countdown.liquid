@@ -1,0 +1,11 @@
+{%- assign days = content.mainDate | countdown -%}
+{%- comment -%} The kit's countdown is gone once the day is here. Without JavaScript only the days show. {%- endcomment -%}
+{%- if days >= 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--wc:count-->
+<section class="wc-sec wc-countdown" id="countdown" data-part="countdown" data-wc-clock="{{ content | countdown_target }}">
+  <img class="wc-top wc-sway" src="{{ a }}garland.webp" alt="" width="1100" height="431">
+  <h2>Counting the days</h2>
+  <div class="wc-clock" role="timer"><div><b>{{ days }}</b><span>Days</span></div><div hidden><b>00</b><span>Hours</span></div><div hidden><b>00</b><span>Minutes</span></div><div hidden><b>00</b><span>Seconds</span></div></div>
+</section>
+{%- endif -%}

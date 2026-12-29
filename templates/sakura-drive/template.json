@@ -1,0 +1,90 @@
+{
+  "id": "sakura-drive",
+  "name": "Sakura Drive",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "sakura",
+    "cherry blossom",
+    "car",
+    "convertible",
+    "road",
+    "drive",
+    "spring",
+    "town",
+    "pink",
+    "watercolour",
+    "petals"
+  ],
+  "palettes": [
+    {
+      "id": "sakura-drive",
+      "name": "Sakura Drive",
+      "vars": {
+        "--bg": "#FEF5EE",
+        "--ink": "#57384A",
+        "--muted": "#7A2F55",
+        "--accent": "#BC4470",
+        "--on-accent": "#FFFFFF",
+        "--plum": "#7A2F55",
+        "--rose": "#BC4470"
+      }
+    }
+  ],
+  "fonts": ["MonteCarlo", "EB Garamond"],
+  "fontQuery": "family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=MonteCarlo&family=Noto+Serif+Malayalam:wght@400;500;600;700&family=Tiro+Devanagari+Hindi",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Mukta:wght@400;500;600;700",
+      "vars": {
+        "--font-display": "'Mukta', 'Noto Serif Malayalam', sans-serif",
+        "--font-body": "'Mukta', 'Noto Serif Malayalam', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Jost:wght@400;500;600;700&family=Mukta:wght@400;500;600;700",
+      "vars": {
+        "--font-display": "'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif",
+        "--font-body": "'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 12,
+    "shapes": { "cover": 0.75, "story": 0.75, "gallery": [0.78] }
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap"],
+  "parts": [
+    { "id": "envelope", "name": "Blossoms on the windscreen" },
+    { "id": "cover", "name": "Cover" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date and city" },
+    { "id": "car", "name": "The car" },
+    { "id": "welcome", "name": "Photo and tagline" },
+    { "id": "countdown", "name": "Countdown" },
+    { "id": "celebrations", "name": "Celebrations" },
+    { "id": "what-to-wear", "name": "What to wear" },
+    { "id": "story", "name": "The story" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "gate", "name": "Garden gate" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "good-to-know", "name": "Good to know" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

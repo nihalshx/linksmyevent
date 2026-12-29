@@ -1,0 +1,11 @@
+<!--wc:bye-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- comment -%} The closing: flowers come in at both top corners, the names are written, and the garden path rises (script.js). {%- endcomment -%}
+<section class="wc-sec wc-closing wc-dressed" id="footer" data-part="closing">
+  <img class="wc-corner" src="{{ a }}corner.webp" alt="" width="708" height="797" loading="lazy"><img class="wc-corner" src="{{ a }}corner.webp" alt="" width="708" height="797" loading="lazy">
+  <h2>With love</h2>
+  <p class="wc-names wc-closeNames"><span>{{ content.people.primary }}</span>{% if content.people.secondary %} <span class="wc-amp">&amp;</span> <span>{{ content.people.secondary }}</span>{% endif %}</p>
+  <img class="wc-art" src="{{ a }}path.webp" alt="" width="1100" height="619" loading="lazy">
+</section>
+<!--wc:end-->
+<footer class="wc-made"><p>{% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a></p></footer>

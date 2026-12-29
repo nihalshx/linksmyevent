@@ -1,0 +1,16 @@
+{%- if content.album.photos.size > 0 -%}
+<!--mr:photos-->
+{%- assign n = content.album.photos.size -%}
+{%- assign more = n | minus: 6 -%}
+{%- comment -%} The kit's grid: one wide, then two side by side. The first six show; the rest open in the viewer. {%- endcomment -%}
+<section class="mr-sec mr-photos" id="album" data-part="photos">
+  {%- render 'sections/_lit', t: 'Our photos' -%}
+  <div class="mr-grid">
+  {%- for photo in content.album.photos limit: 6 -%}
+    {%- assign k = forloop.index0 | modulo: 3 -%}
+    <button type="button" class="mr-in" aria-label="Open photo: {{ photo.alt | default: 'Photo' }}"><img src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 480px) {% if k == 0 %}433px{% else %}212px{% endif %}, {% if k == 0 %}88vw{% else %}43vw{% endif %}" alt="{{ photo.alt | default: 'Photo' }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async">{% if more > 0 and forloop.index0 == 5 %}<span class="mr-plus">+{{ more }}</span>{% endif %}</button>
+  {%- endfor -%}
+  </div>
+  {%- if more > 0 %}<div class="mr-stack mr-in"><button type="button" class="mr-btn mr-viewall">View all {{ n }} photos</button></div>{% endif -%}
+</section>
+{%- endif -%}

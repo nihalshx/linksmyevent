@@ -1,0 +1,20 @@
+<!--wr:cover-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+{%- if content.occasion == "engagement" -%}{%- assign what = "engagement" -%}{%- elsif content.occasion == "anniversary" -%}{%- assign what = "anniversary" -%}{%- else -%}{%- assign what = "wedding" -%}{%- endif -%}
+{%- comment -%} The river at dawn paints itself in, then its leaves sway and its water ripples (script.js). The photo hangs in the flower wreath. {%- endcomment -%}
+<section class="wr-sec wr-cover{% unless content.cover.photo %} wr-no-photo{% endunless %}" id="cover" data-part="cover" aria-label="Cover">
+  <div class="wr-scene wr-dawn" aria-hidden="true"><img src="{{ a }}dawn.webp" alt="" width="1152" height="2048"></div>
+  <div class="wr-cover-in">
+    {%- if people.hosts %}<p class="wr-hosts" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+    {%- if content.cover.photo %}{% assign face = content.cover.photo -%}
+    <div class="wr-portrait"><img class="wr-coverPhoto" src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 416px) 209px, 50vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" fetchpriority="high"></div>
+    {%- endif -%}
+    <h1 class="wr-names" data-part="names"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="wr-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</h1>
+    <p class="wr-invite">{% if people.secondary %}invite you to their {{ what }}{% else %}invites you to the {{ what }}{% endif %}</p>
+    <p class="wr-date" data-part="date">{{ content.mainDate | date_local }}</p>
+    {%- if content.cover.tagline %}<p class="wr-tagline">{{ content.cover.tagline }}</p>{% endif -%}
+  </div>
+</section>

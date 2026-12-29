@@ -1,0 +1,11 @@
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+{%- if content.story.text != "" or content.story.photo -%}
+<!--mr:story-->
+<section class="mr-sec mr-story" id="story" data-part="story">
+  {%- assign head = content.story.heading | default: "Our story" -%}
+  {%- render 'sections/_lit', t: head -%}
+  {%- if content.story.photo %}{% assign photo = content.story.photo %}<div class="mr-arch mr-small"><div class="mr-pane"><img src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 480px) 250px, 59vw" alt="{{ photo.alt | default: who }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async"></div><svg viewBox="0 0 300 402" aria-hidden="true"><path d="M10 398V170C10 150 22 140 36 140C30 108 52 92 72 96C74 64 108 52 124 60C130 36 146 16 150 4C154 16 170 36 176 60C192 52 226 64 228 96C248 92 270 108 264 140C278 140 290 150 290 170V398Z" vector-effect="non-scaling-stroke"/></svg></div>{% endif -%}
+  {%- if content.story.text != "" %}<p class="mr-in mr-tale">{{ content.story.text }}</p>{% endif -%}
+</section>
+{%- endif -%}

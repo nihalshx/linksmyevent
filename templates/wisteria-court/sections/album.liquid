@@ -1,0 +1,12 @@
+{%- if content.album.photos.size > 0 -%}
+<!--wc:photos-->
+<section class="wc-sec wc-photos" id="album" data-part="photos">
+  <h2>Our photos</h2>
+  {%- comment -%} The kit's reel: white-bordered prints side by side, swiped sideways. A tap opens Linksmyevent's viewer. {%- endcomment -%}
+  <div class="wc-reel" tabindex="0" aria-label="Photos">
+  {%- for photo in content.album.photos -%}
+    <button type="button" aria-label="Open photo {{ forloop.index }}"><img src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 480px) 317px, 67vw" alt="{{ photo.alt | default: 'Photo' }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async"></button>
+  {%- endfor -%}
+  </div>
+</section>
+{%- endif -%}

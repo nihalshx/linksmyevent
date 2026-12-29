@@ -1,0 +1,8 @@
+{%- comment -%} Thank you: the palace garden with the two swans. The rose garland drops in and sways, flowers come up at both lower corners, clear of the swans, and the words stand in the open sky. {%- endcomment -%}
+{%- assign a = 'assets/' | asset_url -%}
+<img class="ty-full wcy-garden" src="{{ a }}film-end.webp" alt="">
+<div class="ty-full wcy-air"></div>
+<span class="ty-at" style="left:-4cqw;top:-1cqh;width:108cqw;z-index:3;--d:0.1s" data-ty="drop"><img src="{{ a }}garland.webp" alt="" data-ty="sway"></span>
+<span class="ty-at" style="left:-7cqw;bottom:-2cqh;width:calc(var(--u)*32);z-index:3;--d:0.5s" data-ty="rise"><img src="{{ a }}corner.webp" alt="" data-ty="sway"></span>
+<span class="ty-at wcy-flip" style="right:-7cqw;bottom:-2cqh;width:calc(var(--u)*32);z-index:3;--d:0.7s" data-ty="rise"><img src="{{ a }}corner.webp" alt="" data-ty="sway"></span>
+<div class="ty-words">{{ thanks.words | raw }}</div>

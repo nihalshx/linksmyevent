@@ -1,0 +1,89 @@
+{
+  "id": "willow-river",
+  "name": "Willow River",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "light",
+    "painted",
+    "oil-paint",
+    "river",
+    "willow",
+    "iris",
+    "wreath",
+    "linen",
+    "watercolour",
+    "blue",
+    "dawn",
+    "film"
+  ],
+  "palettes": [
+    {
+      "id": "willow-river",
+      "name": "Willow river",
+      "vars": {
+        "--bg": "#FDF9EE",
+        "--ink": "#3F5159",
+        "--muted": "#46606B",
+        "--accent": "#466E80",
+        "--on-accent": "#FFFDF6",
+        "--iris": "#3B3F74",
+        "--rose": "#B9566E",
+        "--sage": "#E3EADD"
+      }
+    }
+  ],
+  "fonts": ["Italianno", "EB Garamond"],
+  "fontQuery": "family=EB+Garamond:wght@500;700&family=Italianno&family=Manjari:wght@400;700&family=Tiro+Devanagari+Hindi",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Cormorant+Garamond:wght@600&family=DM+Sans:wght@400;600",
+      "vars": {
+        "--font-display": "'Cormorant Garamond', 'Manjari', 'Tiro Devanagari Hindi', serif",
+        "--font-body": "'DM Sans', 'Manjari', 'Tiro Devanagari Hindi', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=DM+Sans:wght@400;600",
+      "vars": {
+        "--font-display": "'DM Sans', 'Manjari', 'Tiro Devanagari Hindi', sans-serif",
+        "--font-body": "'DM Sans', 'Manjari', 'Tiro Devanagari Hindi', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 9,
+    "shapes": { "cover": 0.635, "story": 0.8, "gallery": [0.8, 0.8, 1.333] }
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap", "dressColours"],
+  "parts": [
+    { "id": "envelope", "name": "Willow curtain" },
+    { "id": "cover", "name": "River at dawn" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date" },
+    { "id": "countdown", "name": "Countdown" },
+    { "id": "story", "name": "Our story" },
+    { "id": "celebrations", "name": "Celebrations" },
+    { "id": "places", "name": "Where to find us" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "good-to-know", "name": "Good to know" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

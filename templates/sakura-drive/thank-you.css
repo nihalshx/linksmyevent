@@ -1,0 +1,38 @@
+.lme-ty {
+  --ty-script: 'MonteCarlo', cursive;
+  --ty-text: 'EB Garamond', serif;
+  --ty-ink: #57384a;
+  --ty-button: #bc4470;
+  --ty-button-ink: #ffffff;
+}
+.lme-ty .sdy-street {
+  object-position: 50% 100%;
+}
+/* The words stand in the sky: a soft light behind them keeps every letter clear of the clouds. */
+.lme-ty .sdy-sky {
+  background: linear-gradient(
+    rgba(255, 250, 246, 0.82),
+    rgba(255, 250, 246, 0.7) 36%,
+    rgba(255, 250, 246, 0) 56%
+  );
+}
+.lme-ty .ty-words {
+  top: 7cqh;
+  width: calc(var(--u) * 84);
+  gap: calc(var(--u) * 1.6);
+  font-weight: 500;
+  font-size: calc(var(--u) * 5);
+}
+.lme-ty .ty-hi {
+  color: #bc4470;
+  font-size: calc(var(--u) * 17);
+}
+.lme-ty .ty-names {
+  color: #7a2f55;
+  font-weight: 600;
+}
+.lme-thanks {
+  --ty-corner: 12px;
+  --ty-edge: 8px;
+  --ty-edge-ink: #ffffff;
+}

@@ -1,0 +1,67 @@
+{%- if content.functions.size > 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+{%- comment -%}
+  Each celebration gets the place that suits its name (the kit's own lists); anything else takes the next place
+  that is free: the cafe, the courtyard, the long table, the pergola, the bandstand.
+{%- endcomment -%}
+{%- assign all = "cafe,courtyard,table,pergola,bandstand" | split: "," -%}
+{%- assign k0 = "danc,music,sangeet,sangit,sanget,sangeit,sangiit,party,garba,dj,संगीत,സംഗീത,சங்கீத" | split: "," -%}
+{%- assign k1 = "ceremony,wedding,marriage,vow,church,nikah,nikkah,engag,ring,phera,vivah,kalyan,muhurt,muhrt,विवाह,शादी,सगाई,വിവാഹ,കല്യാണ,നിശ്ചയ,திருமண,நிச்சய" | split: "," -%}
+{%- assign k2 = "recept,dinner,supper,lunch,feast,anniv,sadhya,रिसेप्शन,भोज,റിസപ്ഷൻ,സദ്യ,வரவேற்பு" | split: "," -%}
+{%- assign k3 = "haldi,mehndi,mehendi,mehedi,mehdi,meehndi,meehendi,henna,puja,pooja,bless,brunch,हल्दी,मेह,ഹൽദി,മെഹ,மெஹ,மஞ்சள்" | split: "," -%}
+{%- assign k4 = "welcome,drinks,cocktail,breakfast,coffee,tea,toast,aperi,स्वागत,സ്വാഗത" | split: "," -%}
+{%- assign hits = "" -%}
+{%- for fn in content.functions -%}
+  {%- assign nm = fn.name | downcase -%}
+  {%- assign hit = "-" -%}
+  {%- for w in k0 -%}{%- if hit == "-" and nm contains w -%}{%- assign hit = "bandstand" -%}{%- endif -%}{%- endfor -%}
+  {%- for w in k1 -%}{%- if hit == "-" and nm contains w -%}{%- assign hit = "pergola" -%}{%- endif -%}{%- endfor -%}
+  {%- for w in k2 -%}{%- if hit == "-" and nm contains w -%}{%- assign hit = "table" -%}{%- endif -%}{%- endfor -%}
+  {%- for w in k3 -%}{%- if hit == "-" and nm contains w -%}{%- assign hit = "courtyard" -%}{%- endif -%}{%- endfor -%}
+  {%- for w in k4 -%}{%- if hit == "-" and nm contains w -%}{%- assign hit = "cafe" -%}{%- endif -%}{%- endfor -%}
+  {%- unless forloop.first -%}{%- assign hits = hits | append: "," -%}{%- endunless -%}
+  {%- assign hits = hits | append: hit -%}
+{%- endfor -%}
+{%- assign hits = hits | split: "," -%}
+{%- assign free = "" -%}
+{%- for one in all -%}
+  {%- unless hits contains one -%}
+    {%- unless free == "" -%}{%- assign free = free | append: "," -%}{%- endunless -%}
+    {%- assign free = free | append: one -%}
+  {%- endunless -%}
+{%- endfor -%}
+{%- assign free = free | split: "," -%}
+{%- assign n = 0 -%}
+{%- assign wear = false -%}
+<!--sd:fns-->
+{%- for fn in content.functions -%}
+  {%- if fn.dressCode -%}{%- assign wear = true -%}{%- endif -%}
+  {%- assign art = hits[forloop.index0] -%}
+  {%- if art == "-" -%}
+    {%- if n < free.size -%}
+      {%- assign art = free[n] -%}{%- assign n = n | plus: 1 -%}
+    {%- else -%}
+      {%- assign n = n | plus: 1 -%}{%- assign m = n | modulo: 5 -%}{%- assign art = all[m] -%}{%- assign n = n | plus: 1 -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- assign long = fn.startsAt | date_local | split: ", " -%}
+  {%- assign dm = fn.startsAt | date_local: "day" | split: " " %}
+<section class="sd-stop"{% if forloop.first %} id="functions" data-part="celebrations"{% endif %}>
+  {%- if forloop.first %}<div class="sd-t sd-sign"><h2 class="sd-write">{% if content.occasion == "engagement" %}The engagement{% elsif content.occasion == "anniversary" %}The anniversary{% else %}The celebrations{% endif %}</h2></div>{% endif -%}
+  <span class="sd-prop sd-scene sd-s-{{ art }}"><img class="sd-sh" src="{{ a }}{{ art }}.webp" alt="" loading="lazy"><img src="{{ a }}{{ art }}.webp" alt="" width="480" height="{% case art %}{% when 'cafe' %}431{% when 'courtyard' %}482{% when 'table' %}325{% when 'pergola' %}383{% else %}403{% endcase %}" loading="lazy"></span>
+  <article class="sd-fn sd-t" id="{{ fn.id }}"><h3 class="sd-write" data-sd-s>{{ fn.name }}</h3><div class="sd-w"><p class="sd-day">{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}</p><p>{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% else %} onwards{% endif %}</p>
+    {%- if fn.venueName or fn.address %}<address>{% if fn.venueName %}<b>{{ fn.venueName }}</b>{% endif %}{% if fn.venueName and fn.address %}<br>{% endif %}{{ fn.address }}</address>{% endif -%}
+    {%- if fn.notes %}<p class="sd-note">{{ fn.notes }}</p>{% endif -%}
+    <div class="sd-acts"><a href="{{ fn | maps_directions }}" target="_blank" rel="noopener" aria-label="Directions to {{ fn.name }}">Directions</a><a href="{{ fn | ics_url }}" download aria-label="Add {{ fn.name }} to your calendar">Add to calendar</a></div>
+    {%- comment -%} The couple's switch (the kit's own): a live Google map under the function. {%- endcomment -%}
+    {%- if content.settings.liveMap -%}{%- assign embed = fn | maps_embed -%}{%- if embed != "" -%}<iframe src="{{ embed }}" title="Map: {{ fn.venueName | default: fn.name }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{%- endif -%}{%- endif -%}
+  </div></article>
+</section>
+{%- endfor -%}
+{%- comment -%} What to wear: one line for every function that has a dress code, beside the dress shop. {%- endcomment -%}
+{%- if wear -%}
+<section class="sd-stop" data-part="what-to-wear"><div class="sd-t sd-sign"><h2 class="sd-write">What to wear</h2></div><span class="sd-prop sd-scene"><img class="sd-sh" src="{{ a }}shop.webp" alt="" loading="lazy"><img src="{{ a }}shop.webp" alt="" width="480" height="315" loading="lazy"></span><dl class="sd-t sd-wear sd-w">
+  {%- for fn in content.functions -%}{%- if fn.dressCode -%}<div><dt>{{ fn.name }}</dt><dd>{{ fn.dressCode }}</dd></div>{%- endif -%}{%- endfor -%}
+</dl></section>
+{%- endif -%}
+{%- endif -%}

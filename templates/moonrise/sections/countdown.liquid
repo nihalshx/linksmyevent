@@ -1,0 +1,21 @@
+{%- assign days = content.mainDate | countdown -%}
+{%- comment -%} The kit's countdown: the moon fills to today's phase over the four numbers. It is gone from the day itself. Without JavaScript only the days show. {%- endcomment -%}
+{%- if days >= 0 -%}
+{%- assign today = content.mainDate | date_local -%}
+{%- assign main = content.functions | first -%}
+{%- assign found = false -%}
+{%- for fn in content.functions -%}{%- assign on = fn.startsAt | date_local -%}{%- if on == today and found == false -%}{%- assign main = fn -%}{%- assign found = true -%}{%- endif -%}{%- endfor -%}
+<!--mr:count-->
+<section class="mr-sec mr-countdown" id="countdown" data-part="countdown" data-mr-clock="{{ content | countdown_target }}">
+  {%- if content.occasion == "engagement" %}{% render 'sections/_lit', t: 'Until we get engaged' %}{% elsif content.occasion == "anniversary" %}{% render 'sections/_lit', t: 'Until we celebrate' %}{% else %}{% render 'sections/_lit', t: 'Until the big day' %}{% endif -%}
+  <div class="mr-moonslot" aria-hidden="true"></div>
+  <div class="mr-count" role="timer">
+    {%- assign units = "days,hours,mins,secs" | split: "," -%}
+    {%- for u in units -%}
+    <div class="mr-cell"><b data-u="{{ u }}">{% if forloop.first %}{{ days }}{% else %}00{% endif %}</b><small>{{ u }}</small></div>
+    {%- endfor -%}
+  </div>
+  <p class="mr-in mr-small">The moon fills as the day comes closer</p>
+  {%- if main %}<div class="mr-stack mr-in"><a class="mr-btn" href="{{ main | ics_url }}" download>Save the date</a></div>{% endif -%}
+</section>
+{%- endif -%}

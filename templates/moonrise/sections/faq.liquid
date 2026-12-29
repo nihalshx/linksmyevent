@@ -1,0 +1,4 @@
+<!--mr:know-->
+<section class="mr-sec mr-faq" id="faq" data-part="good-to-know">{% render 'sections/_lit', t: 'Good to know' %}
+  {%- for item in content.faq -%}<details class="mr-in"><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>{%- endfor -%}
+</section>

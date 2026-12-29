@@ -1,0 +1,9 @@
+{%- comment -%} Thank you: the night of the page. The lit palace stands on the lake behind the lotus pond, and painted lanterns float up past the words. After a yes the page's own large lantern rises first (Linksmyevent waits 5 s at most). {%- endcomment -%}
+{%- assign a = 'assets/' | asset_url -%}
+<div class="ty-full mry-sky" data-ty-wait="5000"></div>
+<span class="ty-at" style="left:-35cqw;bottom:21cqh;width:170cqw;z-index:1;--d:0.2s" data-ty="fade"><img src="{{ a }}palace.webp" alt=""></span>
+<div class="ty-at mry-water"></div>
+<span class="ty-at" style="left:-14cqw;bottom:-3cqh;width:128cqw;z-index:3;--d:0.5s" data-ty="rise"><img src="{{ a }}pond.webp" alt=""></span>
+<span class="ty-at" style="left:7cqw;top:9cqh;width:calc(var(--u)*13);z-index:4;--d:0.9s" data-ty="up"><img src="{{ a }}lantern.webp" alt="" data-ty="float"></span>
+<span class="ty-at" style="right:8cqw;top:17cqh;width:calc(var(--u)*9);z-index:4;--d:1.3s" data-ty="up"><img src="{{ a }}lantern.webp" alt="" data-ty="float"></span>
+<div class="ty-words">{{ thanks.words | raw }}</div>

@@ -1,0 +1,9 @@
+<!--wr:bye-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- comment -%} The river at dusk paints itself in, its lantern flickers, and the names are written (script.js). {%- endcomment -%}
+<section class="wr-sec wr-closing" id="footer" data-part="closing">
+  <div class="wr-scene wr-dusk" data-sway="0.005" aria-hidden="true"><img src="{{ a }}dusk.webp" alt="" width="1152" height="2048" loading="lazy"></div>
+  <div class="wr-closing-in"><h2 class="wr-names wr-closeNames"><span>{{ content.people.primary }}</span>{% if content.people.secondary %} <span class="wr-amp">&amp;</span> <span>{{ content.people.secondary }}</span>{% endif %}</h2><p class="wr-date wr-closeDate">{{ content.mainDate | date_local }}</p></div>
+</section>
+<!--wr:end-->
+<footer class="wr-made"><p>{% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a></p></footer>

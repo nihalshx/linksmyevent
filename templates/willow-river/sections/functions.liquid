@@ -1,0 +1,62 @@
+{%- if content.functions.size > 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--wr:fns-->
+<section class="wr-sec wr-functions" id="functions" data-part="celebrations"><img class="wr-bough" src="{{ a }}branch.webp" alt="" width="680" height="301" loading="lazy">
+  <h2>{% if content.occasion == "engagement" %}The engagement{% elsif content.occasion == "anniversary" %}The anniversary{% else %}The celebrations{% endif %}</h2>
+  <div class="wr-fn-list">
+  {%- for fn in content.functions -%}
+    {%- comment -%} The kit picks each function's watercolour from its name; any other name gets the wedding one. {%- endcomment -%}
+    {%- assign n = fn.name | downcase -%}
+    {%- assign kind = "wedding" -%}
+    {%- if n contains "haldi" or n contains "turmeric" or n contains "mangala" or n contains "pithi" or n contains "हल्दी" or n contains "ഹൽദി" -%}{%- assign kind = "haldi" -%}
+    {%- elsif n contains "mehndi" or n contains "mehendi" or n contains "mehandi" or n contains "henna" or n contains "मेहंदी" or n contains "മെഹന്ദി" -%}{%- assign kind = "mehendi" -%}
+    {%- elsif n contains "sangeet" or n contains "music" or n contains "dance" or n contains "garba" or n contains "cocktail" or n contains "संगीत" -%}{%- assign kind = "sangeet" -%}
+    {%- elsif n contains "recep" or n contains "ring" or n contains "dinner" or n contains "party" or n contains "lunch" -%}{%- assign kind = "reception" -%}
+    {%- endif -%}
+    {%- if n == "wedding" -%}{%- assign kind = "wedding" -%}{%- endif -%}
+    {%- case kind -%}
+      {%- when "haldi" -%}{%- assign art = "v1" -%}{%- assign ah = 416 -%}
+      {%- when "mehendi" -%}{%- assign art = "v2" -%}{%- assign ah = 484 -%}
+      {%- when "sangeet" -%}{%- assign art = "v3" -%}{%- assign ah = 344 -%}
+      {%- when "reception" -%}{%- assign art = "v5" -%}{%- assign ah = 351 -%}
+      {%- else -%}{%- assign art = "v4" -%}{%- assign ah = 323 -%}
+    {%- endcase -%}
+    {%- assign long = fn.startsAt | date_local | split: ", " -%}
+    {%- assign dm = fn.startsAt | date_local: "day" | split: " " %}
+    <article class="wr-fn wr-k-{{ kind }}" id="{{ fn.id }}"><div class="wr-prop"><img src="{{ a }}{{ art }}.webp" alt="" width="420" height="{{ ah }}" loading="lazy"></div><div class="wr-txt"><h3{% if fn.name.size > 15 %} class="wr-long"{% endif %}>{{ fn.name }}</h3><p class="wr-day">{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}</p><p class="wr-hour">{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% endif %}</p></div></article>
+  {%- endfor -%}
+  </div>
+</section>
+
+{%- comment -%} One linen card per place under the painted bridge, with the functions held there, as in the kit. {%- endcomment -%}
+{%- assign places = content.functions | map: "venueName" | uniq -%}
+<section class="wr-sec wr-venues" id="venue" data-part="places"><div class="wr-scene wr-bridge" data-sway="0.004" aria-hidden="true"><img src="{{ a }}bridge.webp" alt="" width="1152" height="1955" loading="lazy"></div>
+  <h2>Where to find us</h2>
+  <div class="wr-venueList">
+  {%- for place in places -%}
+    {%- assign mine = content.functions | where: "venueName", place -%}
+    {%- assign first = mine | first -%}
+    {%- assign said = "" %}
+    <article class="wr-sheet wr-venue"><h3{% if place.size > 15 %} class="wr-long"{% endif %}>{{ place }}</h3><p class="wr-for">{% for fn in mine %}{{ fn.name }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+      {%- if first.address %}<p class="wr-addr">{{ first.address }}</p>{% endif -%}
+      {%- for fn in mine -%}{%- if fn.notes -%}{%- unless said contains fn.notes -%}<p class="wr-note">{{ fn.notes }}</p>{%- assign said = said | append: fn.notes -%}{%- endunless -%}{%- endif -%}{%- endfor -%}
+      <a class="wr-btn" href="{{ first | maps_directions }}" target="_blank" rel="noopener" aria-label="Get directions to {{ place }}">Get directions</a>
+      <ul class="wr-cal">{% for fn in mine %}<li><a href="{{ fn | ics_url }}" download aria-label="Add {{ fn.name }} to your calendar"><span>{{ fn.name }}, {{ fn.startsAt | time_local | replace: " ", " " }}</span><span>Add to calendar</span></a></li>{% endfor %}</ul>
+      {%- comment -%} The couple's switch (the kit's own): a live Google map of the place. {%- endcomment -%}
+      {%- if content.settings.liveMap -%}{%- assign embed = first | maps_embed -%}{%- if embed != "" -%}<iframe src="{{ embed }}" title="Map of {{ place }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{%- endif -%}{%- endif -%}
+    </article>
+  {%- endfor -%}
+  </div>
+</section>
+{%- assign worn = 0 -%}
+{%- for fn in content.functions -%}{%- if fn.dressCode -%}{%- assign worn = worn | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- if worn > 0 -%}
+<!--wr:dress-->
+{%- comment -%} The kit was drawn for five functions. With more, the mist of the meadow reaches down to the last line, so no word stands on the painted flowers. {%- endcomment -%}
+<section class="wr-sec wr-dress{% if worn > 5 %} wr-many{% endif %}" id="dress"><div class="wr-scene wr-meadow" data-sway="0.006" aria-hidden="true"><img src="{{ a }}meadow.webp" alt="" width="1152" height="2048" loading="lazy"></div>
+  <h2>What to wear</h2>
+  {%- unless content.settings.dressColours == false %}<div class="wr-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>{% endunless -%}
+  <dl class="wr-dressList">{% for fn in content.functions %}{% if fn.dressCode %}<dt>{{ fn.name }}</dt><dd>{{ fn.dressCode }}</dd>{% endif %}{% endfor %}</dl>
+</section>
+{%- endif -%}
+{%- endif -%}

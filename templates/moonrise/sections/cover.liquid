@@ -1,0 +1,24 @@
+<!--mr:cover-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+{%- comment -%} The kit's cover: the names in the sky under a blossom branch, and the lit palace on the lake with its live reflection, two swans and the lotus pond (script.js draws the sky, the moon and the water). {%- endcomment -%}
+<section class="mr-sec mr-cover" id="cover" data-part="cover" aria-label="Cover">
+  <img class="mr-branch" src="{{ a }}branch.webp" alt="" width="1300" height="395">
+  <div class="mr-copy">
+    {%- if people.hosts %}<p class="mr-hosts mr-rise" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+    <h1 class="mr-fit" data-part="names"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="mr-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</h1>
+    {%- if content.cover.tagline %}<p class="mr-rise">{{ content.cover.tagline }}</p>{% endif -%}
+    <p class="mr-date mr-rise" data-part="date">{{ content.mainDate | date_local }}</p>
+  </div>
+  <div class="mr-lake"><i class="mr-moon0"></i><img class="mr-palace" src="{{ a }}palace.webp" alt="" width="1900" height="691" fetchpriority="high"><canvas class="mr-water" aria-hidden="true"></canvas>
+    {%- render 'sections/_swan', a: a, cls: 's1', flip: false, lazy: false -%}
+    {%- render 'sections/_swan', a: a, cls: 's2', flip: false, lazy: false -%}
+    <img class="mr-pond" src="{{ a }}pond.webp" alt="" width="1300" height="426"></div>
+</section>
+{%- comment -%} The cover photo in the kit's arch: a gold line draws itself around it (script.js). {%- endcomment -%}
+{%- if content.cover.photo -%}
+{%- assign photo = content.cover.photo -%}
+<section class="mr-sec mr-portrait"><div class="mr-arch"><div class="mr-pane"><img src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 480px) 300px, 70vw" alt="{{ photo.alt | default: who }}" width="{{ photo.w }}" height="{{ photo.h }}" decoding="async"></div><svg viewBox="0 0 300 402" aria-hidden="true"><path d="M10 398V170C10 150 22 140 36 140C30 108 52 92 72 96C74 64 108 52 124 60C130 36 146 16 150 4C154 16 170 36 176 60C192 52 226 64 228 96C248 92 270 108 264 140C278 140 290 150 290 170V398Z" vector-effect="non-scaling-stroke"/></svg></div></section>
+{%- endif -%}

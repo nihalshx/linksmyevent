@@ -1,0 +1,103 @@
+{
+  "id": "wisteria-court",
+  "name": "Wisteria Court",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "garden",
+    "palace",
+    "wisteria",
+    "swans",
+    "drapes",
+    "watercolour",
+    "painted",
+    "rose",
+    "sage",
+    "light",
+    "petals",
+    "film"
+  ],
+  "palettes": [
+    {
+      "id": "rose",
+      "name": "Rose",
+      "vars": {
+        "--bg": "#FBF6EC",
+        "--ink": "#3C392B",
+        "--muted": "#3C392B",
+        "--accent": "#A92558",
+        "--on-accent": "#FFFAF2",
+        "--second": "#4B5C2B",
+        "--wash": "#F7DFE0",
+        "--line": "#C9A9A0"
+      }
+    },
+    {
+      "id": "sage",
+      "name": "Sage",
+      "vars": {
+        "--bg": "#FBF6EC",
+        "--ink": "#3C392B",
+        "--muted": "#3C392B",
+        "--accent": "#4B5C2B",
+        "--on-accent": "#FFFAF2",
+        "--second": "#A92558",
+        "--wash": "#E6EAD3",
+        "--line": "#A9B08C"
+      }
+    }
+  ],
+  "fonts": ["Licorice", "Alegreya"],
+  "fontQuery": "family=Alegreya:wght@400;700&family=Licorice&family=Chilanka&family=Kalam&family=Noto+Serif+Malayalam:wght@400;700&family=Noto+Serif+Devanagari:wght@400;700",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Atkinson+Hyperlegible:wght@400;700",
+      "vars": {
+        "--font-display": "'Atkinson Hyperlegible', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif",
+        "--font-body": "'Atkinson Hyperlegible', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Figtree:wght@400;600",
+      "vars": {
+        "--font-display": "'Figtree', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif",
+        "--font-body": "'Figtree', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 12,
+    "shapes": { "cover": 0.627, "story": 0.8, "gallery": [0.8] }
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap", "dressColours"],
+  "parts": [
+    { "id": "envelope", "name": "Rose drapes" },
+    { "id": "cover", "name": "Palace garden" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date" },
+    { "id": "countdown", "name": "Countdown" },
+    { "id": "story", "name": "Our story" },
+    { "id": "celebrations", "name": "Celebrations" },
+    { "id": "places", "name": "Where to find us" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "good-to-know", "name": "Good to know" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

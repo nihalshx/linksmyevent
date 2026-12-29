@@ -1,0 +1,39 @@
+.lme-ty,
+.lme-ty-card {
+  --ty-script: 'Elsie Swash Caps', serif;
+  --ty-text: 'Alegreya Sans', sans-serif;
+  --ty-ink: #f8ecdd;
+  --ty-button: #f3c98b;
+  --ty-button-ink: #2a1a40;
+}
+.lme-ty .mry-sky {
+  background: linear-gradient(#0d0f2e, #1a1a4c 55%, #33296b);
+}
+.lme-ty .mry-water {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22cqh;
+  z-index: 2;
+  background: linear-gradient(rgb(40 26 78/0.85), rgb(14 13 44/0.97));
+}
+.lme-ty .ty-words {
+  top: 20cqh;
+  width: calc(var(--u) * 80);
+  gap: calc(var(--u) * 1.4);
+  font-size: calc(var(--u) * 4.8);
+}
+.lme-ty .ty-hi {
+  color: #ffe2b4;
+  font-size: calc(var(--u) * 13);
+  text-shadow: 0 0 26px rgb(255 206 150/0.4);
+}
+.lme-ty .ty-names {
+  color: #ffe2b4;
+  font-weight: 700;
+}
+.lme-thanks {
+  --ty-corner: 14px;
+  --ty-edge: 1.5px;
+  --ty-edge-ink: #f3c98b;
+}

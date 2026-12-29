@@ -1,0 +1,12 @@
+{%- if content.story.text or content.story.photo -%}
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+<!--wc:story-->
+<section class="wc-sec wc-story" id="story" data-part="story">
+  <h2>{{ content.story.heading | default: "Our story" }}</h2>
+  {%- if content.story.photo %}{% assign face = content.story.photo -%}
+  <div class="wc-photo"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 480px) 284px, 62vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></div>
+  {%- endif -%}
+  {%- if content.story.text %}<p class="wc-text">{{ content.story.text }}</p>{% endif -%}
+</section>
+{%- endif -%}

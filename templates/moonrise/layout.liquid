@@ -1,0 +1,58 @@
+<!doctype html>
+{%- assign a = 'assets/' | asset_url -%}
+<html {{ page.html_attrs | raw }} data-mr-palette="{{ palette.id }}"{% if content.look.fonts == "easy" %} data-mr-fonts="elders"{% elsif content.look.fonts == "modern" %} data-mr-fonts="modern"{% endif %}>
+  <head>
+    {{ page.head | raw }}
+    <link rel="preload" as="image" href="{{ a }}{% if runtime.preview %}palace{% else %}opening{% endif %}.webp" fetchpriority="high">
+    {%- comment -%} Without JavaScript there is no opening and no painted sky: the page is simply there on its night colour, the closing on a still dawn, with only the days on the countdown and each dress code shown. {%- endcomment -%}
+    <noscript><style>.mr-opening,.mr-sky,.mr-water,.mr-moonslot,.mr-cell + .mr-cell,.mr-viewall,.mr-comet{display:none!important}.mr-ans{opacity:1;transform:none}.mr-closing{background:linear-gradient(#8fa9d6,#f3c3bd 55%,#ffe6c4)}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- assign people = content.people -%}
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening (the owner's kit): the closed lotus on the lake, the names and the date in live letters, and one button. The tap plays the film, which ends on the cover's own palace. {%- endcomment -%}
+    <div class="mr-opening" data-part="envelope">
+      <video class="mr-film" muted playsinline preload="auto" poster="{{ a }}opening.webp" src="{{ a }}opening.mp4" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
+      <div class="mr-ocopy"><p>{% if content.occasion == "engagement" %}The engagement of{% elsif content.occasion == "anniversary" %}The anniversary of{% else %}The wedding of{% endif %}</p><div class="mr-onames mr-fit2"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="mr-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</div><p class="mr-odate">{{ content.mainDate | date_local }}</p></div>
+      <button type="button" class="mr-btn mr-oopen">Open invitation</button>
+      <button type="button" class="mr-oskip" hidden>Skip</button>
+    </div>
+    {%- endunless -%}
+
+    {%- comment -%}
+      The kit's page has one order: cover (and the cover photo), countdown, story, the celebrations (with the lake,
+      "Where to find us" and "What to wear"), the reply, "Leave a wish", photos, watch live, links, good to know, the
+      closing. Each section file starts with a mark that says which piece it is (<!--mr:story--> and so on); couples'
+      words are escaped, so they can never make a mark. "Leave a wish" stands where the kit keeps its place: after
+      the reply. The sky is one canvas behind the whole page.
+    {%- endcomment -%}
+    {%- assign html = page.sections -%}
+    {%- assign wishes = "" -%}
+    {%- assign cut = html | split: '<section id="lme-wishes"' -%}
+    {%- if cut.size > 1 -%}
+      {%- assign inner = cut[1] | split: "</section>" | first -%}
+      {%- assign wishes = '<section id="lme-wishes"' | append: inner | append: "</section>" -%}
+      {%- assign html = html | remove_first: wishes -%}
+    {%- endif -%}
+    {%- assign pieces = html | split: "<!--mr:" -%}
+    {%- assign order = "cover,count,story,fns,reply,photos,live,links,know,bye" | split: "," -%}
+    <main class="page mr-page" data-mr-lantern="{{ a }}lantern.webp">
+      <canvas class="mr-sky" aria-hidden="true"></canvas>
+      {%- for want in order -%}
+        {%- assign mark = want | append: "-->" -%}
+        {%- for piece in pieces -%}
+          {%- assign kind = piece | split: "-->" | first -%}
+          {%- if kind == want -%}{{- piece | remove_first: mark | raw -}}{%- endif -%}
+        {%- endfor -%}
+        {%- if want == "reply" and wishes != "" -%}
+          <div class="mr-sec mr-wishbox">{{ wishes | raw }}</div>
+        {%- endif -%}
+      {%- endfor -%}
+    </main>
+    {%- for piece in pieces -%}
+      {%- assign kind = piece | split: "-->" | first -%}
+      {%- if kind == "end" -%}{{ piece | remove_first: "end-->" | raw }}{%- endif -%}
+    {%- endfor -%}
+    {{ page.scripts | raw }}
+  </body>
+</html>

@@ -1,0 +1,11 @@
+{%- assign days = content.mainDate | countdown -%}
+{%- comment -%} The kit's countdown is gone after the day. Without JavaScript only the days show. {%- endcomment -%}
+{%- if days >= 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--wr:count-->
+<section class="wr-sec wr-count" id="countdown" data-part="countdown" data-wr-clock="{{ content | countdown_target }}"><div class="wr-scene wr-water" data-sway="0.006" aria-hidden="true"><img src="{{ a }}water.webp" alt="" width="1152" height="1228" loading="lazy"></div>
+  <h2>{% if content.occasion == "engagement" %}Until the rings{% elsif content.occasion == "anniversary" %}Until we celebrate{% else %}Until we say yes{% endif %}</h2>
+  <div class="wr-dial"><b class="wr-cdD">{{ days }}</b><span>days to go</span></div>
+  <div class="wr-hms" hidden><div><b class="wr-cdH">00</b><span>hours</span></div><div><b class="wr-cdM">00</b><span>minutes</span></div><div><b class="wr-cdS">00</b><span>seconds</span></div></div>
+</section>
+{%- endif -%}
