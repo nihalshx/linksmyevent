@@ -1,0 +1,16 @@
+<!--kc:bye-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- comment -%} The courtyard at dusk: the two kingfishers come home to the branch (script.js), over the kit's five lamp glows. {%- endcomment -%}
+<section class="kc-sec kc-closing" id="footer" data-part="closing">
+  <div class="kc-torn-down" aria-hidden="true"></div>
+  <div class="kc-closing-bg" data-depth></div>
+  <div class="kc-closing-in">
+    <div class="kc-perch"><img src="{{ a }}pair.webp" alt="" width="800" height="364" loading="lazy"><div class="kc-bird" aria-hidden="true"></div><div class="kc-bird" aria-hidden="true"></div></div>
+    <h2 class="kc-names kc-closeNames"><span>{{ content.people.primary }}</span>{% if content.people.secondary %} <span class="kc-amp">&amp;</span> <span>{{ content.people.secondary }}</span>{% endif %}</h2>
+    <p class="kc-date" data-ink>{{ content.mainDate | date_local }}</p>
+  </div>
+  <div class="kc-glows" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="kc-bank" aria-hidden="true"><img src="{{ a }}bank.webp" alt="" width="1400" height="631" loading="lazy"></div>
+</section>
+<!--kc:end-->
+<footer class="kc-made"><p>{% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a></p></footer>

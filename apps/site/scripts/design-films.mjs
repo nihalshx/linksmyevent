@@ -43,6 +43,7 @@ const TAP = {
   'photo-booth': [0.5, 0.48],
   'raj-bagh': [0.5, 0.6],
   'shikara-lake': [0.5, 0.6],
+  'kingfisher-courtyard': [0.5, 0.5],
 }
 /** A second button inside the opening, pressed as soon as it shows. */
 const THEN = { 'photo-booth': '.pb-open.on' }

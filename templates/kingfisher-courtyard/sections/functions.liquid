@@ -1,0 +1,58 @@
+{%- if content.functions.size > 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--kc:silk-->
+<div class="kc-silk-run">
+<section class="kc-sec kc-silk kc-functions" id="functions" data-part="celebrations">
+  <img class="kc-spray kc-l" src="{{ a }}spray.webp" alt="" width="1000" height="1005" loading="lazy"><img class="kc-spray kc-r" src="{{ a }}spray-r.webp" alt="" width="1000" height="1005" loading="lazy">
+  <div class="kc-torn-down" aria-hidden="true"></div>
+  <h2 data-write>{% if content.occasion == "engagement" %}The engagement{% elsif content.occasion == "anniversary" %}The anniversary{% else %}The celebrations{% endif %}</h2>
+  <div class="kc-fn-list"><svg class="kc-thread" aria-hidden="true"><path/></svg><div class="kc-bird kc-spinner" aria-hidden="true"></div>
+  {%- for fn in content.functions -%}
+    {%- comment -%} The kit picks each function's picture from its name; any other name gets the lamp. {%- endcomment -%}
+    {%- assign n = fn.name | downcase -%}
+    {%- assign prop = "wedding" -%}
+    {%- if n contains "haldi" or n contains "turmeric" or n contains "mangala" or n contains "pithi" or n contains "हल्दी" or n contains "ഹൽദി" -%}{%- assign prop = "haldi" -%}
+    {%- elsif n contains "mehndi" or n contains "mehendi" or n contains "mehandi" or n contains "henna" or n contains "मेहंदी" or n contains "മെഹന്ദി" -%}{%- assign prop = "mehendi" -%}
+    {%- elsif n contains "sangeet" or n contains "music" or n contains "dance" or n contains "garba" or n contains "cocktail" or n contains "संगीत" -%}{%- assign prop = "sangeet" -%}
+    {%- elsif n contains "recep" or n contains "ring" or n contains "dinner" or n contains "party" or n contains "lunch" -%}{%- assign prop = "reception" -%}
+    {%- endif -%}
+    {%- if n == "wedding" -%}{%- assign prop = "wedding" -%}{%- endif -%}
+    {%- assign long = fn.startsAt | date_local | split: ", " -%}
+    {%- assign dm = fn.startsAt | date_local: "day" | split: " " %}
+    <article class="kc-fn" id="{{ fn.id }}"><div class="kc-prop{% if prop == "wedding" %} kc-tall{% endif %}"><img src="{{ a }}{{ prop }}.webp" alt="" loading="lazy"></div><div data-ink><h3{% if fn.name.size > 15 %} class="kc-long"{% endif %}>{{ fn.name }}</h3><p>{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}</p><p>{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% endif %}</p></div></article>
+  {%- endfor -%}
+  </div>
+</section>
+
+{%- comment -%} One lace sheet per place, with the functions held there, as in the kit. {%- endcomment -%}
+{%- assign places = content.functions | map: "venueName" | uniq -%}
+<section class="kc-sec kc-silk kc-venues" id="venue" data-part="places">
+  <h2 data-write>Where to find us</h2>
+  <div class="kc-venueList">
+  {%- for place in places -%}
+    {%- assign mine = content.functions | where: "venueName", place -%}
+    {%- assign first = mine | first -%}
+    {%- assign said = "" %}
+    <article class="kc-lace kc-venue"><h3{% if place.size > 15 %} class="kc-long"{% endif %}>{{ place }}</h3><p class="kc-for">{% for fn in mine %}{{ fn.name }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+      {%- if first.address %}<p class="kc-addr">{{ first.address }}</p>{% endif -%}
+      {%- for fn in mine -%}{%- if fn.notes -%}{%- unless said contains fn.notes -%}<p class="kc-note">{{ fn.notes }}</p>{%- assign said = said | append: fn.notes -%}{%- endunless -%}{%- endif -%}{%- endfor -%}
+      <a class="kc-btn" href="{{ first | maps_directions }}" target="_blank" rel="noopener" aria-label="Get directions to {{ place }}">Get directions</a>
+      <ul class="kc-cal">{% for fn in mine %}<li><a href="{{ fn | ics_url }}" download aria-label="Add {{ fn.name }} to your calendar"><span>{{ fn.name }}, {{ fn.startsAt | time_local | replace: " ", " " }}</span><span>Add to calendar</span></a></li>{% endfor %}</ul>
+      {%- comment -%} The couple's switch (the kit's own): a live Google map of the place. {%- endcomment -%}
+      {%- if content.settings.liveMap -%}{%- assign embed = first | maps_embed -%}{%- if embed != "" -%}<iframe src="{{ embed }}" title="Map of {{ place }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{%- endif -%}{%- endif -%}
+    </article>
+  {%- endfor -%}
+  </div>
+</section>
+</div>
+{%- assign worn = false -%}
+{%- for fn in content.functions -%}{%- if fn.dressCode -%}{%- assign worn = true -%}{%- endif -%}{%- endfor -%}
+{%- if worn -%}
+<!--kc:dress-->
+<section class="kc-sec kc-paper kc-torn-top kc-dress" id="dress">
+  <h2 data-write>What to wear</h2>
+  {%- unless content.settings.dressColours == false %}<div class="kc-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>{% endunless -%}
+  <dl class="kc-dressList">{% for fn in content.functions %}{% if fn.dressCode %}<dt data-ink>{{ fn.name }}</dt><dd data-ink>{{ fn.dressCode }}</dd>{% endif %}{% endfor %}</dl>
+</section>
+{%- endif -%}
+{%- endif -%}

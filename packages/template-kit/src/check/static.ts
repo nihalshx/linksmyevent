@@ -169,7 +169,7 @@ export function checkSafety(bundle: TemplateBundle, pages: Map<string, string>):
         problems.push('script.js: templates cannot make network requests')
       if (/\bimport\s*\(/.test(source)) problems.push('script.js: dynamic import() is not allowed')
       for (const m of source.matchAll(/\bimport\s+(?:[^'"]+\s+from\s+)?['"]([^'"]+)['"]/g)) {
-        if (m[1] !== '@linksmyevent/motion')
+        if (m[1] !== '@linksmyevent/motion' && m[1] !== '@linksmyevent/motion/scroll')
           problems.push(`script.js: can only import from @linksmyevent/motion (found "${m[1]}")`)
       }
       if (/document\.cookie|localStorage|sessionStorage/.test(source))

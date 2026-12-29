@@ -85,6 +85,16 @@ const ART = {
       ['kopen-drum', { x: 1086, b: 96, h: 210 }],
     ],
   },
+  'kingfisher-courtyard': {
+    bg: '#0D3334',
+    pieces: [
+      ['garland', { x: 890, t: 22, w: 560 }],
+      ['lamp', { x: 704, t: 22, h: 330 }],
+      ['lamp', { x: 1076, t: 22, h: 270 }],
+      ['bank', { x: 890, b: 22, w: 560 }],
+      ['pair', { x: 890, cy: 318, w: 380 }],
+    ],
+  },
   'kesar-mahal': {
     pieces: [
       ['lantern-2', { x: 706, cy: 176, h: 150, r: 8 }],

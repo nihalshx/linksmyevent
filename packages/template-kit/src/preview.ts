@@ -15,10 +15,11 @@ function latestChange(dir: string): number {
     .reduce((max, e) => Math.max(max, statSync(join(e.parentPath, e.name)).mtimeMs), 0)
 }
 
-/** The same two files the render worker serves: /_lme/page.js and /_lme/motion.js. */
+/** The same files the render worker serves: /_lme/page.js, /_lme/motion.js and /_lme/motion-scroll.js. */
 export async function pageScript() {
   const common = { bundle: true, format: 'esm', write: false, minify: true } as const
-  const [page, motion] = await Promise.all([
+  const motionDir = join(import.meta.dirname, '..', '..', 'motion', 'src')
+  const [page, motion, scroll] = await Promise.all([
     build({
       ...common,
       entryPoints: [PAGE_RUNTIME],
@@ -33,9 +34,24 @@ export async function pageScript() {
         },
       ],
     }),
-    build({ ...common, entryPoints: [join(import.meta.dirname, '..', '..', 'motion', 'src', 'index.ts')] }),
+    build({ ...common, entryPoints: [join(motionDir, 'index.ts')] }),
+    build({
+      ...common,
+      entryPoints: [join(motionDir, 'scroll.ts')],
+      plugins: [
+        {
+          name: 'engine-next-to-me',
+          setup: (b) =>
+            b.onResolve({ filter: /^\.\/index$/ }, () => ({ path: './motion.js', external: true })),
+        },
+      ],
+    }),
   ])
-  return { page: page.outputFiles[0]!.text, motion: motion.outputFiles[0]!.text }
+  return {
+    page: page.outputFiles[0]!.text,
+    motion: motion.outputFiles[0]!.text,
+    scroll: scroll.outputFiles[0]!.text,
+  }
 }
 
 function shell(templateName: string, palettes: { id: string; name: string }[]) {
@@ -99,9 +115,14 @@ export async function startPreview(dir: string, port = 5190, options: { quiet?: 
         res.writeHead(200, { ...eventPageHeaders(), 'Cache-Control': 'no-store' })
         return res.end(html)
       }
-      if (url.pathname === '/_lme/page.js' || url.pathname === '/_lme/motion.js') {
+      const lme = {
+        '/_lme/page.js': 'page',
+        '/_lme/motion.js': 'motion',
+        '/_lme/motion-scroll.js': 'scroll',
+      } as const
+      if (url.pathname in lme) {
         if (url.searchParams.has('rebuild')) script = await pageScript()
-        return send(200, 'text/javascript', url.pathname.endsWith('page.js') ? script.page : script.motion)
+        return send(200, 'text/javascript', script[lme[url.pathname as keyof typeof lme]])
       }
       if (url.pathname.startsWith('/_t/')) {
         const path = url.pathname.split('/').slice(3).join('/')

@@ -1,0 +1,10 @@
+{%- assign days = content.mainDate | countdown -%}
+{%- comment -%} The kit's countdown is gone after the day. Without JavaScript only the days show. {%- endcomment -%}
+{%- if days >= 0 -%}
+<!--kc:count-->
+<section class="kc-sec kc-paper kc-torn-top kc-count" id="countdown" data-part="countdown" data-kc-clock="{{ content | countdown_target }}">
+  <h2 data-write>{% if content.occasion == "engagement" %}Until the rings{% elsif content.occasion == "anniversary" %}Until we celebrate{% else %}Until we say yes{% endif %}</h2>
+  <div class="kc-ring"><svg viewBox="0 0 320 320" aria-hidden="true" class="kc-wreath"></svg><div class="kc-days"><b class="kc-cdD">{{ days }}</b><span>days to go</span></div></div>
+  <div class="kc-hms" hidden><div><b class="kc-cdH">00</b><span>hours</span></div><div><b class="kc-cdM">00</b><span>minutes</span></div><div><b class="kc-cdS">00</b><span>seconds</span></div></div>
+</section>
+{%- endif -%}

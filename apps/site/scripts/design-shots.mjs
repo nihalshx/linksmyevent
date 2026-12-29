@@ -45,6 +45,7 @@ const OWN_PARTS = {
   'raj-bagh': { functions: '[data-part="functions"]' },
   'jacaranda-house': { functions: '.jh-fn' },
   'shikara-lake': { functions: '.sl-fn' },
+  'kingfisher-courtyard': { functions: '.kc-fn-list' },
 }
 /**
  * Designs whose functions pass in front of a scene that stays: with motion off they are a plain list, so that one

@@ -1,0 +1,4 @@
+<!--kc:know-->
+<section class="kc-sec kc-paper kc-know" id="faq" data-part="good-to-know"><h2 data-write>Good to know</h2><div class="kc-faq">
+  {%- for item in content.faq -%}<details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>{%- endfor -%}
+</div></section>

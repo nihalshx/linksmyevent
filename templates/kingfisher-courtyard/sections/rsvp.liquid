@@ -1,0 +1,44 @@
+<!--kc:reply-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+{%- assign asking = content.functions | where: "rsvpEnabled", true -%}
+{%- assign by = content.rsvp.deadline | date_local: "day" | split: " " -%}
+<section class="kc-sec kc-court kc-reply" id="rsvp" data-part="reply">
+  <div class="kc-court-bg" aria-hidden="true"><div></div></div>
+  <div class="kc-torn-down" aria-hidden="true"></div>
+  <form class="kc-lace kc-form" data-rsvp action="{{ runtime.rsvpUrl }}" method="post" novalidate>
+    <h2 data-write>Will you come?</h2>
+    {%- if content.rsvp.deadline %}<p class="kc-by">Please tell us by {{ by[0] }} {{ by[1] }}.</p>{% endif %}
+    <label class="kc-f" for="kc-name">Your name</label>
+    <input type="text" id="kc-name" name="name" required maxlength="80" autocomplete="name">
+    <label class="kc-f" for="kc-phone">Phone <em>(optional)</em></label>
+    <input type="tel" id="kc-phone" name="phone" inputmode="tel" maxlength="20" autocomplete="tel">
+    {% if asking.size > 0 %}
+      {% for fn in asking %}
+        {%- assign long = fn.startsAt | date_local | split: ", " -%}
+        {%- assign dm = fn.startsAt | date_local: "day" | split: " " -%}
+        <fieldset class="kc-fnq"><legend class="kc-f">{{ fn.name }}<small>{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}, {{ fn.startsAt | time_local }}</small></legend><div class="kc-yn"><label class="kc-pick"><input type="radio" name="fn-{{ fn.id }}" value="coming" data-fn="{{ fn.id }}"><span>Coming</span></label><label class="kc-pick"><input type="radio" name="fn-{{ fn.id }}" value="no" data-fn="{{ fn.id }}"><span>Can’t come</span></label></div></fieldset>
+      {% endfor %}
+    {% else %}
+      <fieldset class="kc-fnq"><legend class="kc-f">Will you come?</legend><div class="kc-yn"><label class="kc-pick"><input type="radio" name="attending" value="yes" checked><span>Coming</span></label><label class="kc-pick"><input type="radio" name="attending" value="no"><span>Can’t come</span></label></div></fieldset>
+    {% endif %}
+    {% if content.rsvp.askGuestCount %}
+      <div data-when-coming><span class="kc-f" id="kc-people">How many people?</span><div class="kc-step" role="group" aria-labelledby="kc-people" data-stepper><button type="button" data-step="-1" aria-label="One fewer">−</button><input name="guestCount" type="number" inputmode="numeric" min="1" max="{{ content.rsvp.maxGuestsPerReply }}" value="1" aria-labelledby="kc-people"><button type="button" data-step="1" aria-label="One more">+</button></div></div>
+    {% endif %}
+    {% if content.rsvp.askFood and content.rsvp.foodOptions.size > 0 %}
+      <fieldset data-when-coming><legend class="kc-f">Food</legend><div class="kc-chips">{% for f in content.rsvp.foodOptions %}<label class="kc-pick"><input type="radio" name="food" value="{{ f }}"><span>{{ f }}</span></label>{% endfor %}</div></fieldset>
+    {% endif %}
+    {% if content.rsvp.askMessage %}
+      <label class="kc-f" for="kc-note">A note for us <em>(optional)</em></label>
+      <textarea id="kc-note" name="message" rows="3" maxlength="500"></textarea>
+    {% endif %}
+    <div class="kc-turnstile" data-turnstile></div>
+    <p class="kc-consent">Your reply is shared only with {{ who }}. <a href="https://linksmyevent.com/privacy">Privacy</a></p>
+    <p class="kc-err" data-rsvp-status role="status" aria-live="polite"></p>
+    <button class="kc-btn kc-send" type="submit">Send reply</button>
+  </form>
+  {%- comment -%} After the reply is saved the kingfisher carries the letter off and the kit's card takes the form's place (script.js). {%- endcomment -%}
+  <div class="kc-lace kc-thanks" tabindex="-1" hidden><img src="{{ a }}pair.webp" alt="" width="800" height="364" loading="lazy"><h2 class="kc-thanksHead">See you there</h2><p class="kc-thanksText"></p><button class="kc-btn kc-ghost kc-again" type="button">Change my reply</button></div>
+  <!--wish-->
+</section>

@@ -74,5 +74,9 @@
   "kavad-nights": {
     "version": "1.1.0",
     "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
+  },
+  "kingfisher-courtyard": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
   }
 }

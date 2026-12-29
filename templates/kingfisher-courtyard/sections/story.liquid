@@ -1,0 +1,20 @@
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+{%- capture nl %}
+{% endcapture -%}
+{%- assign gap = nl | append: nl -%}
+{%- comment -%} Each blank line starts a new block, as in the kit; the kingfisher's trail runs from block to block. {%- endcomment -%}
+{%- assign blocks = content.story.text | replace: "\r", "" | split: gap -%}
+<!--kc:story-->
+<section class="kc-sec kc-paper kc-story{% unless content.story.photo %} kc-no-story-photo{% endunless %}" id="story" data-part="story">
+  <svg class="kc-trail" aria-hidden="true"><defs><mask id="kc-trailMask" maskUnits="userSpaceOnUse"><path class="kc-trailReveal"/></mask></defs><path class="kc-trailDots" mask="url(#kc-trailMask)"/></svg>
+  <h2 data-write class="kc-storyHead">{{ content.story.heading | default: "Our story" }}</h2>
+  {%- if content.story.photo %}{% assign face = content.story.photo -%}
+  <figure class="kc-stitched kc-storyFig" data-develop><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 480px) 250px, 55vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></figure>
+  {%- endif -%}
+  <div class="kc-storyText">
+    {%- for block in blocks -%}{%- assign text = block | strip -%}{%- if text != "" -%}<p data-ink>{{ text }}</p>{%- endif -%}{%- endfor -%}
+  </div>
+  <div class="kc-bird kc-guide" aria-hidden="true"></div>
+</section>

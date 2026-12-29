@@ -1,0 +1,26 @@
+<!--kc:cover-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+{%- if content.occasion == "engagement" -%}{%- assign what = "engagement" -%}{%- elsif content.occasion == "anniversary" -%}{%- assign what = "anniversary" -%}{%- else -%}{%- assign what = "wedding" -%}{%- endif -%}
+<section class="kc-sec kc-cover{% unless content.cover.photo %} kc-no-photo{% endunless %}" id="cover" data-part="cover" aria-label="Cover">
+  <div class="kc-cover-bg" data-depth></div>
+  <div class="kc-garland" aria-hidden="true"></div>
+  <div class="kc-lamp kc-lamp-l" aria-hidden="true"><i></i><img src="{{ a }}lamp.webp" alt="" width="420" height="1473"></div>
+  <div class="kc-lamp kc-lamp-r" aria-hidden="true"><i></i><img src="{{ a }}lamp.webp" alt="" width="420" height="1473"></div>
+  <div class="kc-cover-in">
+    {%- if people.hosts %}<p class="kc-hosts" data-ink data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+    {%- if content.cover.photo %}{% assign face = content.cover.photo -%}
+    <div class="kc-portrait"><div class="kc-photo"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="206px" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" fetchpriority="high"></div><img class="kc-rim" src="{{ a }}frame.webp" alt="" width="900" height="1200"></div>
+    {%- endif -%}
+    <h1 class="kc-names" data-part="names"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="kc-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</h1>
+    <p class="kc-invite" data-ink>{% if people.secondary %}invite you to their {{ what }}{% else %}invites you to the {{ what }}{% endif %}</p>
+    <p class="kc-date" data-ink data-part="date">{{ content.mainDate | date_local }}</p>
+    {%- if content.cover.tagline %}<p class="kc-tagline" data-ink>{{ content.cover.tagline }}</p>{% endif -%}
+  </div>
+  <div class="kc-bank" aria-hidden="true"><img src="{{ a }}bank.webp" alt="" width="1400" height="631"></div>
+  <svg class="kc-ripple" viewBox="0 0 160 60" aria-hidden="true"><ellipse cx="80" cy="30" rx="20" ry="6"/><ellipse cx="80" cy="30" rx="20" ry="6"/><ellipse cx="80" cy="30" rx="20" ry="6"/></svg>
+  <div class="kc-bird kc-cover-bird kc-b1" aria-hidden="true"></div>
+  <div class="kc-bird kc-cover-bird kc-b2" aria-hidden="true"></div>
+</section>

@@ -34,6 +34,7 @@ describe('designs (fresh start: the new designs are added as they are built)', (
     expect(templates.map((t) => t.id)).toEqual([
       'rose-swan',
       'celeste',
+      'kingfisher-courtyard',
       'jacaranda-house',
       'shikara-lake',
       'kavad-nights',
@@ -87,7 +88,7 @@ describe('designs (fresh start: the new designs are added as they are built)', (
 
   it('suggests other designs, never the same one', () => {
     const related = relatedDesigns(templateById('celeste'))
-    expect(related.map((t) => t.id)).toEqual(['rose-swan', 'jacaranda-house', 'shikara-lake'])
+    expect(related.map((t) => t.id)).toEqual(['rose-swan', 'kingfisher-courtyard', 'jacaranda-house'])
     expect(relatedDesigns(templateById('midnight-lace')).map((t) => t.id)).not.toContain('midnight-lace')
   })
 

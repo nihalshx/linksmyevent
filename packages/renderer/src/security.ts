@@ -2,10 +2,14 @@
  * Response headers for event pages (docs/01-architecture.md security checklist and
  * docs/00-verification.md S4). Our templates are our own code, but couples' text is not.
  */
-/** Lets template script.js write `import { animate } from '@linksmyevent/motion'`. */
-export const IMPORT_MAP = '{"imports":{"@linksmyevent/motion":"/_lme/motion.js"}}'
+/**
+ * Lets template script.js write `import { animate } from '@linksmyevent/motion'`, and a design with scroll-led
+ * movement `import { gsap, ScrollTrigger } from '@linksmyevent/motion/scroll'` (loaded only by that design).
+ */
+export const IMPORT_MAP =
+  '{"imports":{"@linksmyevent/motion":"/_lme/motion.js","@linksmyevent/motion/scroll":"/_lme/motion-scroll.js"}}'
 /** sha256 of IMPORT_MAP, so the CSP allows exactly this inline import map and nothing else. */
-export const IMPORT_MAP_HASH = 'sha256-RVyIqD6hyIRJ+WFlmwvLfD2j6pFg9Y6g3tdF+kywziY='
+export const IMPORT_MAP_HASH = 'sha256-zBd7BTnGpnj881lkNKCCnufUpxDHDDkwOKjzpzlaTPQ='
 
 export const EVENT_PAGE_CSP = [
   "default-src 'none'",

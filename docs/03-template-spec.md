@@ -26,7 +26,7 @@ my-template/
   thank-you.liquid     (the design's own thank-you scene; see "The thank-you scene")
   thank-you.css        (its styles, sent only with the scene)
   styles.css
-  script.js            optional; may add the design's own animation (imports only @linksmyevent/motion, no network, nothing under reduced motion)
+  script.js            optional; may add the design's own animation (imports only @linksmyevent/motion, or @linksmyevent/motion/scroll for scroll-led movement; no network, nothing under reduced motion)
   assets/              images, SVG ornaments, fonts (licensed for web use)
 ```
 

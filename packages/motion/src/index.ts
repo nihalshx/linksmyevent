@@ -9,6 +9,12 @@ export type { PresetId, PresetOptions, Strength } from './presets'
 
 setEngine(gsapEngine)
 
+/**
+ * The engine itself, for a design whose own film-like movement the presets don't cover (Kingfisher Courtyard). It is
+ * the same copy the presets run on; `@linksmyevent/motion/scroll` adds the scroll and path plugins to it.
+ */
+export { gsap } from 'gsap'
+
 const NOOP: Playback = { stop() {} }
 
 /**

@@ -2,6 +2,15 @@
 
 Updated 27 Dec 2026. The owner sets the order of work; this page records it so no session forgets it.
 
+**Fourth kit: Kingfisher Courtyard (owner, 29 Dec 2026).** The owner uploaded `kingfisher-courtyard.zip` (and its
+originals): a painted Kerala courtyard with a film of carved doors opening and kingfishers that fly through the page.
+Built as the 20th design, premium, in `templates/kingfisher-courtyard/`; notes in
+`docs/design/templates/kingfisher-courtyard.md`. The kit's stylesheet and movement code are kept almost word for word
+(names prefixed `kc-`). Its movement runs on GSAP's scroll and path plugins, so `packages/motion` gained
+`@linksmyevent/motion/scroll` (built to `/_lme/motion-scroll.js`): only a design that imports it downloads it, and the
+page's import map lists it (its hash in the page's security header changed with it). Listed on the website and in the
+account; website pictures, film and share picture made from the real page.
+
 **Making a page: Couple, Details, Extras, Publish (owner, 28 Dec 2026).** The owner compared a competitor's
 builder and asked for ours to be as easy to follow, with music in it. The signed-out steps in
 `apps/app/src/routes/make` are now Design, Couple, Details, Extras, Publish (`MAKE_STEPS` in `lib/draft.ts`): "Step 2 of

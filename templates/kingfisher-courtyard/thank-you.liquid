@@ -1,0 +1,10 @@
+{%- comment -%} Thank you: the courtyard at dusk. The garland and the brass lamps hang, the two kingfishers sit together on their branch, and the flowers rise. The kingfisher carries the letter off first. {%- endcomment -%}
+{%- assign a = 'assets/' | asset_url -%}
+<img class="ty-full" src="{{ a }}dusk.webp" alt="" data-ty-wait="2900">
+<div class="ty-full kcy-air"></div>
+<span class="ty-at" style="left:-6cqw;top:-1cqh;width:112cqw;z-index:3;--d:0.1s" data-ty="drop"><img src="{{ a }}garland.webp" alt="" data-ty="sway"></span>
+<span class="ty-at" style="left:5cqw;top:6cqh;width:calc(var(--u)*13);z-index:2;--d:0.4s" data-ty="drop"><img src="{{ a }}lamp.webp" alt="" data-ty="hang"></span>
+<span class="ty-at" style="right:5cqw;top:2cqh;width:calc(var(--u)*13);z-index:2;--d:0.6s" data-ty="drop"><img src="{{ a }}lamp.webp" alt="" data-ty="hang"></span>
+<span class="ty-at ty-mid" style="--w:calc(var(--u)*62);bottom:30cqh;z-index:3;--d:0.8s" data-ty="bloom"><img src="{{ a }}pair.webp" alt="" data-ty="float"></span>
+<span class="ty-at" style="left:-13cqw;bottom:-1cqh;width:126cqw;z-index:4;--d:0.3s" data-ty="rise"><img src="{{ a }}bank.webp" alt=""></span>
+<div class="ty-words">{{ thanks.words | raw }}</div>

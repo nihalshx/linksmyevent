@@ -170,7 +170,7 @@ check('gallery', async () => {
       els.filter((e) => !e.closest('[hidden]') && e.offsetParent).map((e) => e.dataset.designCard),
     )
   const EVERY =
-    'blue-florence,bordeaux,calla,candlelit-garden,celeste,jacaranda-house,kavad-nights,kesar-mahal,midnight-lace,nacre,pearl,peony,photo-booth,raj-bagh,riviera-garden,rose-swan,ruby,shikara-lake,thirumanam'
+    'blue-florence,bordeaux,calla,candlelit-garden,celeste,jacaranda-house,kavad-nights,kesar-mahal,kingfisher-courtyard,midnight-lace,nacre,pearl,peony,photo-booth,raj-bagh,riviera-garden,rose-swan,ruby,shikara-lake,thirumanam'
   if ((await visible()).sort().join(',') !== EVERY) fail('gallery', 'the gallery does not show every design')
   const celeste = page.locator('[data-gallery] [data-design-card="celeste"]')
   if (!(await celeste.getByText('Premium', { exact: true }).isVisible()))
@@ -821,6 +821,7 @@ check('hero-phone-motion', async () => {
 const REAL_DESIGNS = {
   'rose-swan': 'Rosé Swan',
   celeste: 'Céleste',
+  'kingfisher-courtyard': 'Kingfisher Courtyard',
   'jacaranda-house': 'Jacaranda House',
   'shikara-lake': 'Shikara Lake',
   'kavad-nights': 'Kavad Nights',
