@@ -56,6 +56,14 @@ import orchardLights from './covers/orchard-lights.html?raw'
 import orchardLightsOpening from './covers/orchard-lights-opening.html?raw'
 import inkAndPetal from './covers/ink-and-petal.html?raw'
 import inkAndPetalOpening from './covers/ink-and-petal-opening.html?raw'
+import sakuraDrive from './covers/sakura-drive.html?raw'
+import sakuraDriveOpening from './covers/sakura-drive-opening.html?raw'
+import wisteriaCourt from './covers/wisteria-court.html?raw'
+import wisteriaCourtOpening from './covers/wisteria-court-opening.html?raw'
+import willowRiver from './covers/willow-river.html?raw'
+import willowRiverOpening from './covers/willow-river-opening.html?raw'
+import moonrise from './covers/moonrise.html?raw'
+import moonriseOpening from './covers/moonrise-opening.html?raw'
 import shikaraLake from './covers/shikara-lake.html?raw'
 import shikaraLakeOpening from './covers/shikara-lake-opening.html?raw'
 import kavadNights from './covers/kavad-nights.html?raw'
@@ -101,6 +109,10 @@ const covers: Record<CoverId, string> = {
   'garden-gate': gardenGate,
   'orchard-lights': orchardLights,
   'ink-and-petal': inkAndPetal,
+  'sakura-drive': sakuraDrive,
+  'wisteria-court': wisteriaCourt,
+  'willow-river': willowRiver,
+  moonrise: moonrise,
   'kavad-nights': kavadNights,
 }
 /** Each design's opening (its envelope) as a picture of the real one, for the looping cards (board SaasHome2). */
@@ -129,6 +141,10 @@ const openings: Partial<Record<CoverId, string>> = {
   'garden-gate': gardenGateOpening,
   'orchard-lights': orchardLightsOpening,
   'ink-and-petal': inkAndPetalOpening,
+  'sakura-drive': sakuraDriveOpening,
+  'wisteria-court': wisteriaCourtOpening,
+  'willow-river': willowRiverOpening,
+  moonrise: moonriseOpening,
   'kavad-nights': kavadNightsOpening,
 }
 const { id, loopOpening = false, sizes, later = false, film = true } = Astro.props

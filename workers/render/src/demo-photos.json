@@ -271,6 +271,46 @@
       }
     ]
   },
+  "moonrise": {
+    "cover": {
+      "id": "med_moonrise01",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_moonrise02",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_moonrise02",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_moonrise03",
+        "w": 1600,
+        "h": 1200,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_moonrise04",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_moonrise01",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
   "orchard-lights": {
     "cover": {
       "id": "med_orchardlights01",
@@ -487,6 +527,34 @@
       }
     ]
   },
+  "sakura-drive": {
+    "cover": {
+      "id": "med_sakuradrive01",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_sakuradrive02",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_sakuradrive02",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_sakuradrive01",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
   "shikara-lake": {
     "cover": {
       "id": "med_shikaralake01",
@@ -567,6 +635,98 @@
         "id": "med_thirumanam02",
         "w": 1600,
         "h": 2133,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "willow-river": {
+    "cover": {
+      "id": "med_willowriver01",
+      "w": 1536,
+      "h": 2048,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_willowriver02",
+      "w": 1536,
+      "h": 2048,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_willowriver03",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_willowriver04",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_willowriver05",
+        "w": 1600,
+        "h": 1200,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_willowriver02",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_willowriver06",
+        "w": 1600,
+        "h": 1200,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_willowriver01",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "wisteria-court": {
+    "cover": {
+      "id": "med_wisteriacourt01",
+      "w": 900,
+      "h": 1232,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_wisteriacourt02",
+      "w": 800,
+      "h": 1067,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_wisteriacourt03",
+        "w": 1000,
+        "h": 750,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_wisteriacourt04",
+        "w": 800,
+        "h": 842,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_wisteriacourt02",
+        "w": 800,
+        "h": 1067,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_wisteriacourt01",
+        "w": 900,
+        "h": 1232,
         "alt": "A photo of the couple"
       }
     ]

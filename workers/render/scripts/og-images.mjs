@@ -23,7 +23,7 @@ const sharp = require('sharp')
  * the boat sits on water, objects stand on a table, a seal lies in its frame. One line per piece, drawn in order
  * (later ones in front): [name, where]. `x` is the piece's middle (the scene's own middle is 890); then one of
  * `b` (its foot, px above the bottom edge), `t` (its top) or `cy` (its middle); `h` or `w` is its size; `r` turns
- * it, `flip` mirrors it, `cord` hangs it on a cord from the top frame. `floor` draws what the scene stands on.
+ * it, `flip` mirrors it, `cord` hangs it on a cord from the top frame, `fade` melts a wide strip's two ends. `floor` draws what the scene stands on.
  */
 const ART = {
   'blue-florence': {
@@ -136,6 +136,44 @@ const ART = {
   'ink-and-petal': {
     bg: '#FFFAF6',
     pieces: [['dance', { x: 890, cy: 318, h: 520 }]],
+  },
+  'willow-river': {
+    bg: '#FDF9EE',
+    pieces: [
+      ['branch', { x: 890, t: 30, w: 420 }],
+      ['wreath', { x: 890, cy: 330, h: 400 }],
+      ['iris', { x: 1040, b: 44, h: 210 }],
+    ],
+  },
+  'wisteria-court': {
+    bg: '#FBF6EC',
+    floor: 'ground',
+    pieces: [
+      ['garland', { x: 890, t: 24, w: 540 }],
+      ['pavilion', { x: 890, b: 84, h: 330 }],
+    ],
+  },
+  moonrise: {
+    bg: '#0D0F2E',
+    pieces: [
+      ['branch', { x: 1000, t: 24, w: 330 }],
+      ['lantern', { x: 720, cy: 150, h: 90 }],
+      ['lantern', { x: 1090, cy: 250, h: 60 }],
+      ['palace', { x: 890, b: 150, w: 540, fade: true }],
+      ['pond', { x: 890, b: 30, w: 540, fade: true }],
+    ],
+  },
+  'sakura-drive': {
+    bg: '#FEF5EE',
+    floor: 'ground',
+    pieces: [
+      ['tree-1', { x: 722, b: 96, h: 330 }],
+      ['tree-2', { x: 1062, b: 96, h: 300 }],
+      ['lamp', { x: 980, b: 96, h: 190 }],
+      ['car-side', { x: 880, b: 80, h: 190 }],
+      ['blossom-2', { x: 1090, cy: 110, h: 70, r: 12 }],
+      ['blossom-5', { x: 700, cy: 90, h: 56, r: -10 }],
+    ],
   },
   'kesar-mahal': {
     pieces: [
@@ -270,7 +308,11 @@ function place(src, at) {
   const size = at.h ? `height:${at.h}px` : `width:${at.w}px`
   const move = `translate(-50%,${at.cy !== undefined ? '-50%' : '0'}) rotate(${at.r ?? 0}deg)${at.flip ? ' scaleX(-1)' : ''}`
   const cord = at.cord ? `<div class="cord" style="left:${at.x - 1}px;height:${at.t - 18}px"></div>` : ''
-  return `${cord}<img src="${src}" style="left:${at.x}px;${y};${size};transform:${move}">`
+  // A wide painted strip (hills, a pond) melts away at its two ends instead of stopping at a cut edge.
+  const fade = at.fade
+    ? ';-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);filter:none'
+    : ''
+  return `${cord}<img src="${src}" style="left:${at.x}px;${y};${size};transform:${move}${fade}">`
 }
 
 mkdirSync(out, { recursive: true })

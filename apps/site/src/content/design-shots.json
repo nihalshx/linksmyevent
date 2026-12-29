@@ -98,5 +98,21 @@
   "ink-and-petal": {
     "version": "1.0.0",
     "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
+  },
+  "sakura-drive": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
+  },
+  "wisteria-court": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
+  },
+  "willow-river": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
+  },
+  "moonrise": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
   }
 }

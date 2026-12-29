@@ -47,6 +47,10 @@
     "version": "1.1.0",
     "seconds": 14.3
   },
+  "moonrise": {
+    "version": "1.0.0",
+    "seconds": 16.1
+  },
   "nacre": {
     "version": "1.1.0",
     "seconds": 20.7
@@ -87,6 +91,10 @@
     "version": "1.1.0",
     "seconds": 17.2
   },
+  "sakura-drive": {
+    "version": "1.0.0",
+    "seconds": 16.1
+  },
   "shikara-lake": {
     "version": "1.1.0",
     "seconds": 18.1
@@ -98,5 +106,13 @@
   "thirumanam": {
     "version": "1.1.0",
     "seconds": 17.9
+  },
+  "willow-river": {
+    "version": "1.0.0",
+    "seconds": 15.4
+  },
+  "wisteria-court": {
+    "version": "1.0.0",
+    "seconds": 18.2
   }
 }

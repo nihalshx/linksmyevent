@@ -68,6 +68,10 @@ const COVER_PICTURES: Record<string, string> = {
   'garden-gate': 'garden-gate',
   'orchard-lights': 'orchard-lights',
   'ink-and-petal': 'ink-and-petal',
+  'sakura-drive': 'sakura-drive',
+  'wisteria-court': 'wisteria-court',
+  'willow-river': 'willow-river',
+  moonrise: 'moonrise',
   'kavad-nights': 'kavad-nights',
 }
 

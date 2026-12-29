@@ -49,6 +49,10 @@ const TAP = {
   'garden-gate': [0.5, 0.91],
   'orchard-lights': [0.5, 0.91],
   'ink-and-petal': [0.5, 0.91],
+  'sakura-drive': [0.5, 0.4],
+  'wisteria-court': [0.5, 0.74],
+  'willow-river': [0.5, 0.5],
+  moonrise: [0.5, 0.91],
 }
 /** A second button inside the opening, pressed as soon as it shows. */
 const THEN = { 'photo-booth': '.pb-open.on' }
@@ -120,6 +124,8 @@ function slowClocks() {
 
 /** Is something still lying over the whole screen (the opening), apart from the page itself? */
 const covered = () =>
+  // An opening played on the cover's own stage (Wisteria Court): its film is taken away when it ends.
+  !!document.querySelector('#cover video') ||
   [...document.querySelectorAll('body *')].some((el) => {
     const s = getComputedStyle(el)
     if (s.position !== 'fixed' || s.visibility === 'hidden' || Number(s.opacity) < 0.02) return false
@@ -153,7 +159,7 @@ async function film(id) {
   await page.waitForTimeout(2500)
   // A design with a film of its own plays that film when its opening is tapped: have all of it here first.
   const own = await page.evaluate(async () => {
-    const v = document.querySelector('[data-part="envelope"] video')
+    const v = document.querySelector('[data-part="envelope"] video, #cover video')
     if (!v) return 0
     for (let i = 0; i < 100 && v.readyState < 4; i++) await new Promise((r) => setTimeout(r, 200))
     const [from, to] = (v.dataset.cut ?? '0 0').split(' ').map(Number)

@@ -51,6 +51,10 @@ const OWN_PARTS = {
   'garden-gate': { functions: '[data-part="celebrations"]' },
   'orchard-lights': { functions: '[data-part="celebrations"]' },
   'ink-and-petal': { functions: '[data-part="celebrations"]' },
+  'sakura-drive': { functions: '[data-part="celebrations"]' },
+  'wisteria-court': { functions: '[data-part="celebrations"]' },
+  'willow-river': { functions: '[data-part="celebrations"]' },
+  moonrise: { functions: '[data-part="celebrations"]' },
 }
 /**
  * Designs whose functions pass in front of a scene that stays: with motion off they are a plain list, so that one
@@ -148,7 +152,13 @@ for (const pair of pairs) {
   const opening = await first.page.evaluate(() =>
     [...document.querySelectorAll('body *')].some((el) => {
       const r = el.getBoundingClientRect()
-      return getComputedStyle(el).position === 'fixed' && r.width >= innerWidth && r.height >= innerHeight
+      // Over the whole page, or (Wisteria Court) on the cover's own stage, filling the first screen.
+      const own = el.matches('[data-part="envelope"]') && r.height >= innerHeight * 0.9
+      return (
+        (own || getComputedStyle(el).position === 'fixed') &&
+        r.width >= innerWidth &&
+        r.height >= innerHeight * 0.9
+      )
     }),
   )
   if (opening) {

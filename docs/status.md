@@ -23,6 +23,22 @@ the reply is the platform's form in the kit's dress, photos open in the platform
 the platform's calendar files. All five are on the website and in the account, with pictures, films and share
 pictures, and the Deploy workflow publishes them on staging as premium. **Not checked:** real phones and Safari.
 
+**Sixth kit: four more designs (owner, 29 Dec 2026).** Four more zips, built the same way, all premium, each with
+its own couple photos on the sample page:
+
+- **Sakura Drive** (`sakura-drive`, `sd-`): cherry blossom on a windscreen, swept away by the wipers (the kit has no
+  opening film: the opening is drawn in the page); a yellow car drives one road with the scroll, past every part.
+  The kit's horn sound is left out; the car still hops and throws petals when tapped.
+- **Wisteria Court** (`wisteria-court`, `wc-`): pink drapes part in a film, a garden paints itself in, two swans
+  meet. Two colour sets, Rose and Sage. The kit's second, painted opening is not built.
+- **Willow River** (`willow-river`, `wr-`): a curtain of willow that follows the finger parts in a film onto a river
+  in oils; scenes paint themselves in and ripple (WebGL, plain paintings without it).
+- **Moonrise** (`moonrise`, `mr-`): a lotus opens in a film and its sparks become the moon; the sky turns from
+  sunset to night to dawn with the scroll. Two colour sets, Moonrise and Emerald.
+
+Notes for each are in `docs/design/templates/<id>.md`. The website and the account list 29 designs. **Not checked:**
+real phones and Safari.
+
 **Staging publishes what the project holds (owner, 29 Dec 2026: "publish everything as premium, don't worry about
 that").** The Deploy workflow now runs `packages/template-kit/src/staging-sync.ts` on staging only: a design in
 `templates/` that staging has never seen is checked, uploaded and published at its own tier (the API's next 10-minute
