@@ -6,9 +6,13 @@ Updated 27 Dec 2026. The owner sets the order of work; this page records it so n
 (people who don't exist), and the sample pages showed our one shared sample couple instead. A design listed in
 `workers/render/src/demo-photos.json` now shows its kit's photos on its sample page ("Try it live", the website's
 pictures and films); `node workers/render/scripts/demo-photos.mjs <design> <folder> cover=… story=… album=…` adds one
-(files in `workers/render/public/_demo/m/`). Done for Kingfisher Courtyard. **The other 19 still show the shared
-couple:** their kit zips are no longer in any session and their photos were never saved in the project, so the owner
-needs to send those zips again.
+(files in `workers/render/public/_demo/m/`). The owner sent the kit zips again (29 Dec 2026) and every one was checked. **Twelve designs show their own kit's
+couple:** Kingfisher Courtyard, Kavad Nights, Kesar Mahal, Raj Bagh, Thirumanam, Shikara Lake, Riviera Garden, Jacaranda
+House, Candlelit Garden, Photo Booth, Blue Florence and Pearl (one photo, used in every place). **Eight keep the shared
+sample couple, because their kits hold no couple photo:** Peony, Nacre and Midnight Lace (their kit photos are blurred
+placeholders with no people), Ruby (its couple is part of the design's art), Bordeaux, Calla and Rosé Swan (none in the
+kit), and Céleste (no zip was sent). The photos are kept in the project at 1600 px
+(`workers/render/public/_demo/m/`).
 
 **Fourth kit: Kingfisher Courtyard (owner, 29 Dec 2026).** The owner uploaded `kingfisher-courtyard.zip` (and its
 originals): a painted Kerala courtyard with a film of carved doors opening and kingfishers that fly through the page.

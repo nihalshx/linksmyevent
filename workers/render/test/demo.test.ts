@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createApp } from '../src/app'
 import { EventContentSchema } from '@linksmyevent/content'
 import { fewQuestions, sampleFor, sampleNamed, shiftDates, withKitPhotos } from '../src/demo'
+import kitPhotos from '../src/demo-photos.json'
 import type { Env } from '../src/env'
 
 const root = join(import.meta.dirname, '..', '..', '..')
@@ -179,6 +180,19 @@ describe('a design with its own kit photos', () => {
     for (const id of new Set([own.cover.photo!.id, ...own.album.photos.map((p) => p.id)]))
       for (const w of [400, 800, 1600])
         expect(existsSync(new URL(`../public/_demo/m/${id}/${w}.webp`, import.meta.url))).toBe(true)
+    // The same for every design that has kit photos: all of them shipped, and the page still valid.
+    for (const design of Object.keys(kitPhotos)) {
+      const page = withKitPhotos(wedding, design)
+      expect(EventContentSchema.safeParse(page).success, design).toBe(true)
+      const ids = [page.cover.photo!.id, page.story!.photo!.id, ...page.album.photos.map((p) => p.id)]
+      expect(
+        ids.every((id) => id.startsWith('med_') && !id.startsWith('med_sample')),
+        design,
+      ).toBe(true)
+      for (const id of new Set(ids))
+        for (const w of [400, 800, 1600])
+          expect(existsSync(new URL(`../public/_demo/m/${id}/${w}.webp`, import.meta.url)), id).toBe(true)
+    }
     expect(withKitPhotos(wedding, 'midnight-lace')).toBe(wedding)
     const bare = sampleNamed('no-photos.json')!
     const still = withKitPhotos(bare, 'kingfisher-courtyard')

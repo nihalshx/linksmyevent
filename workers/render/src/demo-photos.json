@@ -1,4 +1,156 @@
 {
+  "blue-florence": {
+    "cover": {
+      "id": "med_blueflorence01",
+      "w": 780,
+      "h": 1040,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_blueflorence02",
+      "w": 640,
+      "h": 960,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_blueflorence02",
+        "w": 640,
+        "h": 960,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_blueflorence03",
+        "w": 760,
+        "h": 507,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "candlelit-garden": {
+    "cover": {
+      "id": "med_candlelitgarden01",
+      "w": 1200,
+      "h": 1600,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_candlelitgarden02",
+      "w": 1200,
+      "h": 1600,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_candlelitgarden02",
+        "w": 1200,
+        "h": 1600,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_candlelitgarden01",
+        "w": 1200,
+        "h": 1600,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "jacaranda-house": {
+    "cover": {
+      "id": "med_jacarandahouse01",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_jacarandahouse02",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_jacarandahouse02",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_jacarandahouse01",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "kavad-nights": {
+    "cover": {
+      "id": "med_kavadnights01",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_kavadnights02",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_kavadnights02",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_kavadnights01",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "kesar-mahal": {
+    "cover": {
+      "id": "med_kesarmahal01",
+      "w": 1200,
+      "h": 1600,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_kesarmahal02",
+      "w": 1200,
+      "h": 1600,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_kesarmahal03",
+        "w": 1200,
+        "h": 1600,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_kesarmahal04",
+        "w": 1200,
+        "h": 1600,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_kesarmahal01",
+        "w": 1200,
+        "h": 1600,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_kesarmahal02",
+        "w": 1200,
+        "h": 1600,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
   "kingfisher-courtyard": {
     "cover": {
       "id": "med_kingfishercourtyard01",
@@ -41,6 +193,192 @@
         "id": "med_kingfishercourtyard02",
         "w": 1536,
         "h": 2048,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "pearl": {
+    "cover": {
+      "id": "med_pearl01",
+      "w": 736,
+      "h": 1104,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_pearl01",
+      "w": 736,
+      "h": 1104,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_pearl01",
+        "w": 736,
+        "h": 1104,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "photo-booth": {
+    "cover": {
+      "id": "med_photobooth01",
+      "w": 360,
+      "h": 360,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_photobooth02",
+      "w": 360,
+      "h": 360,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_photobooth01",
+        "w": 360,
+        "h": 360,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_photobooth02",
+        "w": 360,
+        "h": 360,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_photobooth03",
+        "w": 360,
+        "h": 360,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_photobooth04",
+        "w": 360,
+        "h": 360,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "raj-bagh": {
+    "cover": {
+      "id": "med_rajbagh01",
+      "w": 1200,
+      "h": 1600,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_rajbagh02",
+      "w": 1200,
+      "h": 1600,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_rajbagh02",
+        "w": 1200,
+        "h": 1600,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_rajbagh01",
+        "w": 1200,
+        "h": 1600,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "riviera-garden": {
+    "cover": {
+      "id": "med_rivieragarden01",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_rivieragarden02",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_rivieragarden03",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_rivieragarden02",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_rivieragarden04",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_rivieragarden05",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "shikara-lake": {
+    "cover": {
+      "id": "med_shikaralake01",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_shikaralake02",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_shikaralake01",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_shikaralake02",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "thirumanam": {
+    "cover": {
+      "id": "med_thirumanam01",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_thirumanam02",
+      "w": 1600,
+      "h": 2133,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_thirumanam01",
+        "w": 1600,
+        "h": 2133,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_thirumanam02",
+        "w": 1600,
+        "h": 2133,
         "alt": "A photo of the couple"
       }
     ]

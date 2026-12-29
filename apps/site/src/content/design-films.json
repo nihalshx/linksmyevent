@@ -1,7 +1,7 @@
 {
   "blue-florence": {
     "version": "1.1.0",
-    "seconds": 14.6
+    "seconds": 15.3
   },
   "bordeaux": {
     "version": "1.1.0",
@@ -21,15 +21,15 @@
   },
   "jacaranda-house": {
     "version": "1.1.0",
-    "seconds": 21.4
+    "seconds": 21.7
   },
   "kavad-nights": {
     "version": "1.1.0",
-    "seconds": 20.3
+    "seconds": 18.1
   },
   "kesar-mahal": {
     "version": "1.1.0",
-    "seconds": 20.6
+    "seconds": 17.7
   },
   "kingfisher-courtyard": {
     "version": "1.0.0",
@@ -45,7 +45,7 @@
   },
   "pearl": {
     "version": "1.1.0",
-    "seconds": 17.1
+    "seconds": 14.5
   },
   "peony": {
     "version": "1.1.0",
@@ -53,7 +53,7 @@
   },
   "photo-booth": {
     "version": "1.1.0",
-    "seconds": 18.8
+    "seconds": 20.9
   },
   "raj-bagh": {
     "version": "1.1.0",
@@ -73,10 +73,10 @@
   },
   "shikara-lake": {
     "version": "1.1.0",
-    "seconds": 19.6
+    "seconds": 18.1
   },
   "thirumanam": {
     "version": "1.1.0",
-    "seconds": 21.5
+    "seconds": 17.9
   }
 }
