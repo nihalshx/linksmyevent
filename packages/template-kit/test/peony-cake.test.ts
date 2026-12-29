@@ -491,7 +491,14 @@ describe('Peony Cake in a browser', () => {
     })
     await page.locator('#pk-name').fill('Asha')
     const coming = page.locator('.pk-pick input[value="coming"]')
-    for (let i = 0; i < (await coming.count()); i++) await coming.nth(i).check({ force: true })
+    // Chosen directly: a tap on these small radios can land beside them while the page is still moving.
+    await coming.evaluateAll((radios) =>
+      radios.forEach((r) => {
+        ;(r as HTMLInputElement).checked = true
+        r.dispatchEvent(new Event('input', { bubbles: true }))
+        r.dispatchEvent(new Event('change', { bubbles: true }))
+      }),
+    )
     await page.getByRole('button', { name: 'Send reply' }).click()
     // The kit's 34 petals burst from the letter.
     await expect.poll(() => page.locator('.pk-reply .pk-petal').count(), { timeout: 15_000 }).toBe(34)

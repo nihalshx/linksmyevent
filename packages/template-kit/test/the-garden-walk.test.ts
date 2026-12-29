@@ -915,7 +915,14 @@ describe('The Garden Walk in a browser', () => {
     await goTo(page, '#rsvp', 0)
     await page.locator('#gw-name').fill('Asha')
     const coming = page.locator('.gw-pick input[value="coming"]')
-    for (let i = 0; i < (await coming.count()); i++) await coming.nth(i).check({ force: true })
+    // Chosen directly: a tap on these small radios can land beside them while the page is still moving.
+    await coming.evaluateAll((radios) =>
+      radios.forEach((r) => {
+        ;(r as HTMLInputElement).checked = true
+        r.dispatchEvent(new Event('input', { bubbles: true }))
+        r.dispatchEvent(new Event('change', { bubbles: true }))
+      }),
+    )
     const tall = await page.locator('form[data-rsvp]').evaluate((e) => e.getBoundingClientRect().height)
     await page.getByRole('button', { name: 'Send reply' }).click()
     // The same card grows shorter while the form is still there.
