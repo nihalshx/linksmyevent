@@ -66,6 +66,16 @@ import moonrise from './covers/moonrise.html?raw'
 import moonriseOpening from './covers/moonrise-opening.html?raw'
 import balloonPost from './covers/balloon-post.html?raw'
 import balloonPostOpening from './covers/balloon-post-opening.html?raw'
+import silkPeacocks from './covers/silk-peacocks.html?raw'
+import silkPeacocksOpening from './covers/silk-peacocks-opening.html?raw'
+import paperPalace from './covers/paper-palace.html?raw'
+import paperPalaceOpening from './covers/paper-palace-opening.html?raw'
+import silverLocket from './covers/silver-locket.html?raw'
+import silverLocketOpening from './covers/silver-locket-opening.html?raw'
+import velvetHour from './covers/velvet-hour.html?raw'
+import velvetHourOpening from './covers/velvet-hour-opening.html?raw'
+import theGardenWalk from './covers/the-garden-walk.html?raw'
+import theGardenWalkOpening from './covers/the-garden-walk-opening.html?raw'
 import shikaraLake from './covers/shikara-lake.html?raw'
 import shikaraLakeOpening from './covers/shikara-lake-opening.html?raw'
 import kavadNights from './covers/kavad-nights.html?raw'
@@ -116,6 +126,11 @@ const covers: Record<CoverId, string> = {
   'willow-river': willowRiver,
   moonrise: moonrise,
   'balloon-post': balloonPost,
+  'silk-peacocks': silkPeacocks,
+  'paper-palace': paperPalace,
+  'silver-locket': silverLocket,
+  'velvet-hour': velvetHour,
+  'the-garden-walk': theGardenWalk,
   'kavad-nights': kavadNights,
 }
 /** Each design's opening (its envelope) as a picture of the real one, for the looping cards (board SaasHome2). */
@@ -149,6 +164,11 @@ const openings: Partial<Record<CoverId, string>> = {
   'willow-river': willowRiverOpening,
   moonrise: moonriseOpening,
   'balloon-post': balloonPostOpening,
+  'silk-peacocks': silkPeacocksOpening,
+  'paper-palace': paperPalaceOpening,
+  'silver-locket': silverLocketOpening,
+  'velvet-hour': velvetHourOpening,
+  'the-garden-walk': theGardenWalkOpening,
   'kavad-nights': kavadNightsOpening,
 }
 const { id, loopOpening = false, sizes, later = false, film = true } = Astro.props

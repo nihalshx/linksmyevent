@@ -184,6 +184,48 @@ const ART = {
       ['cake', { x: 1040, b: 70, h: 170 }],
     ],
   },
+  'velvet-hour': {
+    bg: '#260509',
+    floor: 'table',
+    pieces: [
+      ['record', { x: 740, b: 104, h: 270 }],
+      ['machine', { x: 1010, b: 104, w: 290 }],
+      ['seal', { x: 1090, cy: 150, h: 96, r: -8 }],
+    ],
+  },
+  'paper-palace': {
+    bg: '#FBEEE2',
+    pieces: [
+      ['sun', { x: 890, cy: 250, h: 330 }],
+      ['palace', { x: 890, b: 60, h: 470 }],
+      ['lotus', { x: 890, b: 26, w: 520 }],
+    ],
+  },
+  'silk-peacocks': {
+    bg: '#F2EBE0',
+    pieces: [
+      ['wreath', { x: 890, cy: 318, h: 520 }],
+      ['birds', { x: 890, cy: 322, h: 330 }],
+    ],
+  },
+  'silver-locket': {
+    bg: '#2F1C18',
+    pieces: [
+      ['oval', { x: 890, cy: 318, h: 520 }],
+      ['fn-wedding', { x: 890, cy: 318, h: 210 }],
+      ['peas', { x: 1056, b: 40, h: 230 }],
+      ['fly1', { x: 712, cy: 150, h: 84, r: -12 }],
+    ],
+  },
+  'the-garden-walk': {
+    bg: '#F7F4F0',
+    pieces: [
+      ['gate', { x: 890, b: 150, h: 380 }],
+      ['bank', { x: 890, b: 30, w: 540, fade: true }],
+      ['lantern', { x: 1086, cy: 120, h: 110, r: 6 }],
+      ['lantern', { x: 700, cy: 190, h: 78, r: -6 }],
+    ],
+  },
   'kesar-mahal': {
     pieces: [
       ['lantern-2', { x: 706, cy: 176, h: 150, r: 8 }],

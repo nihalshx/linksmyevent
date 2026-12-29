@@ -73,6 +73,11 @@ const COVER_PICTURES: Record<string, string> = {
   'willow-river': 'willow-river',
   moonrise: 'moonrise',
   'balloon-post': 'balloon-post',
+  'silk-peacocks': 'silk-peacocks',
+  'paper-palace': 'paper-palace',
+  'silver-locket': 'silver-locket',
+  'velvet-hour': 'velvet-hour',
+  'the-garden-walk': 'the-garden-walk',
   'kavad-nights': 'kavad-nights',
 }
 

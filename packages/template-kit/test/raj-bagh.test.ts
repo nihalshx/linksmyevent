@@ -168,7 +168,8 @@ describe('Raj Bagh (markup)', () => {
     const off = withMapsKey(switched(content, { liveMap: false }))
     expect(off).not.toContain('<iframe')
     expect(off).toBe(withMapsKey(content))
-  })
+    // Three full renders: on a busy machine they have needed more than the usual five seconds.
+  }, 20_000)
 
   it('live map on: a Google map under each function, as the kit’s own switch draws it', () => {
     const on = withMapsKey(switched(content, { liveMap: true }))

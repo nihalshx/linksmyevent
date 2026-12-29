@@ -373,6 +373,40 @@
       }
     ]
   },
+  "paper-palace": {
+    "cover": {
+      "id": "med_paperpalace01",
+      "w": 1536,
+      "h": 2048,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_paperpalace02",
+      "w": 1536,
+      "h": 2048,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_paperpalace03",
+        "w": 1600,
+        "h": 1200,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_paperpalace02",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_paperpalace01",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
   "pearl": {
     "cover": {
       "id": "med_pearl01",
@@ -611,6 +645,126 @@
       }
     ]
   },
+  "silk-peacocks": {
+    "cover": {
+      "id": "med_silkpeacocks01",
+      "w": 1536,
+      "h": 2048,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_silkpeacocks02",
+      "w": 1536,
+      "h": 2048,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_silkpeacocks03",
+        "w": 1600,
+        "h": 1200,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_silkpeacocks02",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_silkpeacocks01",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "silver-locket": {
+    "cover": {
+      "id": "med_silverlocket01",
+      "w": 760,
+      "h": 1015,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_silverlocket02",
+      "w": 900,
+      "h": 1202,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_silverlocket03",
+        "w": 760,
+        "h": 1015,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_silverlocket04",
+        "w": 900,
+        "h": 1202,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_silverlocket05",
+        "w": 900,
+        "h": 1202,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_silverlocket06",
+        "w": 900,
+        "h": 1202,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_silverlocket02",
+        "w": 900,
+        "h": 1202,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "the-garden-walk": {
+    "cover": {
+      "id": "med_thegardenwalk01",
+      "w": 1536,
+      "h": 2048,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_thegardenwalk02",
+      "w": 1536,
+      "h": 2048,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_thegardenwalk03",
+        "w": 1600,
+        "h": 1200,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_thegardenwalk02",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_thegardenwalk04",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_thegardenwalk01",
+        "w": 1536,
+        "h": 2048,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
   "the-ring-box": {
     "cover": {
       "id": "med_theringbox01",
@@ -663,6 +817,52 @@
         "id": "med_thirumanam02",
         "w": 1600,
         "h": 2133,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "velvet-hour": {
+    "cover": {
+      "id": "med_velvethour01",
+      "w": 900,
+      "h": 1202,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_velvethour02",
+      "w": 900,
+      "h": 905,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_velvethour03",
+        "w": 620,
+        "h": 620,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_velvethour04",
+        "w": 620,
+        "h": 620,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_velvethour05",
+        "w": 620,
+        "h": 620,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_velvethour06",
+        "w": 620,
+        "h": 620,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_velvethour07",
+        "w": 900,
+        "h": 1202,
         "alt": "A photo of the couple"
       }
     ]

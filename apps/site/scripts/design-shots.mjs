@@ -56,6 +56,11 @@ const OWN_PARTS = {
   'willow-river': { functions: '[data-part="celebrations"]' },
   moonrise: { functions: '[data-part="celebrations"]' },
   'balloon-post': { functions: '[data-part="celebrations"]' },
+  'silk-peacocks': { functions: '[data-part="celebrations"]' },
+  'paper-palace': { functions: '[data-part="celebrations"]' },
+  'silver-locket': { functions: '[data-part="celebrations"]' },
+  'velvet-hour': { functions: '[data-part="celebrations"]' },
+  'the-garden-walk': { functions: '[data-part="celebrations"]' },
 }
 /**
  * Designs whose functions pass in front of a scene that stays: with motion off they are a plain list, so that one
@@ -150,17 +155,17 @@ for (const pair of pairs) {
   // The opening, as a guest first sees it (motion on, nothing tapped yet).
   const first = await openPage(id, { scale: 2, motion: true })
   await first.page.waitForTimeout(2500)
-  const opening = await first.page.evaluate(() =>
-    [...document.querySelectorAll('body *')].some((el) => {
-      const r = el.getBoundingClientRect()
-      // Over the whole page, or (Wisteria Court) on the cover's own stage, filling the first screen.
-      const own = el.matches('[data-part="envelope"]') && r.height >= innerHeight * 0.9
-      return (
-        (own || getComputedStyle(el).position === 'fixed') &&
-        r.width >= innerWidth &&
-        r.height >= innerHeight * 0.9
-      )
-    }),
+  const opening = await first.page.evaluate(
+    () =>
+      // An opening on the cover's own stage (Wisteria Court, Silver Locket, Velvet Hour): its film waits there.
+      (!!document.querySelector('#cover video') && !!document.querySelector('[data-part="envelope"]')) ||
+      // Or one over the whole page.
+      [...document.querySelectorAll('body *')].some((el) => {
+        const r = el.getBoundingClientRect()
+        return (
+          getComputedStyle(el).position === 'fixed' && r.width >= innerWidth && r.height >= innerHeight * 0.9
+        )
+      }),
   )
   if (opening) {
     await save(await first.page.screenshot(), `${cover}-opening`)

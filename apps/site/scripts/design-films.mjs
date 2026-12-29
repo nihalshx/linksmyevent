@@ -54,6 +54,11 @@ const TAP = {
   'willow-river': [0.5, 0.5],
   moonrise: [0.5, 0.91],
   'balloon-post': [0.5, 0.51],
+  'silk-peacocks': [0.5, 0.9],
+  'paper-palace': [0.5, 0.9],
+  'silver-locket': [0.5, 0.92],
+  'velvet-hour': [0.5, 0.56],
+  'the-garden-walk': [0.5, 0.9],
 }
 /** A second button inside the opening, pressed as soon as it shows. */
 const THEN = { 'photo-booth': '.pb-open.on' }

@@ -23,6 +23,27 @@ the reply is the platform's form in the kit's dress, photos open in the platform
 the platform's calendar files. All five are on the website and in the account, with pictures, films and share
 pictures, and the Deploy workflow publishes them on staging as premium. **Not checked:** real phones and Safari.
 
+**Eighth kit: five more designs (owner, 29 Dec 2026).** Five more zips, built the same way, all premium, each with
+its own couple photos on the sample page:
+
+- **Silk Peacocks** (`silk-peacocks`, `sp-`): a tied silk bundle falls open in a film; needles sew two peacocks and an
+  embroidery for each function.
+- **Paper Palace** (`paper-palace`, `pp-`): a paper crane flies to a palace of layered paper; each function is a lit
+  paper room; the reply leaves as a paper boat.
+- **The Garden Walk** (`the-garden-walk`, `gw-`): a bud opens in a film; scrolling walks through wisteria and birch
+  arches; each function fills the screen; the reply rises as a lantern.
+- **Silver Locket** (`silver-locket`, `sv-`): a silver locket opens on brown satin and lace butterflies fly out; two
+  photos in its hearts (the cover photo and the first other album photo: there is no `coverPhotos` field). Two
+  colour sets, Rose and Silver.
+- **Velvet Hour** (`velvet-hour`, `vh-`): a velvet curtain lifts onto silk; a photo machine prints four photos; a
+  record counts the days. Two colour sets, Velvet and Noir.
+
+**Opening music.** The films of Silk Peacocks, Paper Palace and The Garden Walk have a sound track, and their kits
+show Sound and Skip buttons. Both are kept: the music starts only after the guest's tap and the Sound button turns
+it off. The couple has no switch for it. A design's own "reply sent" scene may now run up to 8 s before the
+platform's thank-you scene (`thanksWait`, was 5 s), so Paper Palace's boat and The Garden Walk's lantern finish.
+The website and the account list 35 designs. **Not checked:** real phones and Safari, and the music by ear.
+
 **Balloon Post, and birthdays open (owner's kit, 29 Dec 2026).** The owner uploaded `Balloon Post.zip`: a child's
 birthday design (a teddy in a hot-air balloon rises through candy clouds in a film; the balloon travels with the
 scroll; kites count down; the reply is an airmail letter). Built as `templates/balloon-post/` (`bp-`), premium, for
