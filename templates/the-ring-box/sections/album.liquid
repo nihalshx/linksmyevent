@@ -1,0 +1,15 @@
+{%- if content.album.photos.size > 0 -%}
+<!--rx:prints-->
+{%- comment -%} A pile of prints: swipe the top one away and it goes to the bottom. The buttons and the arrow keys do the same (script.js). {%- endcomment -%}
+<section class="rx-prints" id="album" data-part="photos">
+  <h2 class="rx-write">Photos</h2>
+  <div class="rx-pile rx-w" tabindex="0" role="group" aria-label="Photos, use the arrow keys">
+  {%- for photo in content.album.photos -%}
+    <figure><img src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 460px) 276px, 60vw" alt="{{ photo.alt | default: 'Photo' }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async"></figure>
+  {%- endfor -%}
+  </div>
+  {%- if content.album.photos.size > 1 -%}
+  <div class="rx-turn"><button type="button" data-go="-1" aria-label="Previous photo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></button><button type="button" data-go="1" aria-label="Next photo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg></button></div>
+  {%- endif -%}
+</section>
+{%- endif -%}

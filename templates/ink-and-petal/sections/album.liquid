@@ -1,0 +1,12 @@
+{%- if content.album.photos.size > 0 -%}
+<!--ip:photos-->
+{%- comment -%} The kit's grid: one wide, then two side by side. The first six show on the page; the rest open in the viewer. {%- endcomment -%}
+{%- assign n = content.album.photos.size -%}
+{%- assign more = n | minus: 6 -%}
+<section class="ip-sec ip-photos" id="album" data-part="photos"><h2 class="ip-pen">Our photos</h2><div class="ip-grid">
+  {%- for photo in content.album.photos limit: 6 -%}
+    {%- assign k = forloop.index0 | modulo: 3 -%}
+    <button type="button" class="ip-in" aria-label="Open photo: {{ photo.alt | default: 'Photo' }}"><img src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 480px) {% if k == 0 %}430px{% else %}212px{% endif %}, {% if k == 0 %}88vw{% else %}44vw{% endif %}" alt="{{ photo.alt | default: 'Photo' }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async">{% if more > 0 and forloop.index0 == 5 %}<span class="ip-plus">+{{ more }}</span>{% endif %}</button>
+  {%- endfor -%}
+  </div>{% if more > 0 %}<div class="ip-stack ip-in"><button type="button" class="ip-btn ip-all">View all {{ n }} photos</button></div>{% endif %}</section>
+{%- endif -%}

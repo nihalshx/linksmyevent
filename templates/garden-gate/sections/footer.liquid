@@ -1,0 +1,9 @@
+<!--gg:bye-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- comment -%} The flower arch: the names stand inside it, and two goldfinches circle in from both sides (script.js). {%- endcomment -%}
+<section class="gg-sec gg-closing" id="footer" data-part="closing">
+  <div class="gg-gate"><img class="gg-art" src="{{ a }}gate.webp" alt="" width="1040" height="1351" loading="lazy"><div class="gg-cin"><h2 class="gg-fit"><span>{{ content.people.primary }}</span>{% if content.people.secondary %}<span class="gg-amp">&amp;</span><span>{{ content.people.secondary }}</span>{% endif %}</h2></div><div class="gg-bird gg-c1" aria-hidden="true"><i></i></div><div class="gg-bird gg-c2" aria-hidden="true"><i></i></div></div>
+  <img class="gg-art gg-border" src="{{ a }}border.webp" alt="" width="1300" height="509" loading="lazy">
+</section>
+<!--gg:end-->
+<footer class="gg-made"><p>{% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a></p></footer>

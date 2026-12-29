@@ -1,0 +1,11 @@
+{%- if content.story.text or content.story.photo -%}
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+<!--ip:story-->
+<section class="ip-sec ip-story" id="story" data-part="story"><h2 class="ip-pen">{{ content.story.heading | default: "Our story" }}</h2>
+  {%- if content.story.photo %}{% assign face = content.story.photo -%}
+  <div class="ip-shot ip-small"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 480px) 280px, 56vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"><svg class="ip-frame ip-b" preserveAspectRatio="none" viewBox="0 0 300 400" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M12 3C80 7 190 1 291 6C296 90 291 250 295 392C200 397 100 390 6 396C3 280 9 120 5 -2"/><path vector-effect="non-scaling-stroke" d="M-2 11C90 8 200 13 302 9M287 -2C290 120 286 270 289 402M302 386C190 389 90 384 -2 389M12 402C9 270 14 130 11 4"/></svg></div>
+  {%- endif -%}
+  {%- if content.story.text %}<p class="ip-in">{{ content.story.text }}</p>{% endif -%}
+</section>
+{%- endif -%}

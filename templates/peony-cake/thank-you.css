@@ -1,0 +1,30 @@
+.lme-ty {
+  --ty-script: 'Imperial Script', cursive;
+  --ty-text: 'EB Garamond', serif;
+  --ty-ink: #f5e6d6;
+  --ty-button: #7a1f38;
+  --ty-button-ink: #fff3e6;
+}
+.lme-ty .pky-air {
+  background: radial-gradient(90% 44% at 50% 40%, rgba(18, 6, 10, 0.86), rgba(18, 6, 10, 0));
+}
+.lme-ty .ty-words {
+  top: 25cqh;
+  width: calc(var(--u) * 82);
+  gap: calc(var(--u) * 1.4);
+  font-weight: 500;
+  font-size: calc(var(--u) * 5);
+}
+.lme-ty .ty-hi {
+  color: #f0cdbd;
+  font-size: calc(var(--u) * 17);
+}
+.lme-ty .ty-names {
+  color: #f0cdbd;
+  font-weight: 700;
+}
+.lme-thanks {
+  --ty-corner: 2px;
+  --ty-edge: 9px;
+  --ty-edge-ink: #f4e7d0;
+}

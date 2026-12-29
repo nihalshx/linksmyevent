@@ -1,0 +1,13 @@
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+{%- if content.story.text or content.story.photo -%}
+<!--gg:story-->
+<section class="gg-sec gg-story" id="story" data-part="story">
+  <h2>{{ content.story.heading | default: "Our story" }}</h2>
+  {%- if content.story.photo %}{% assign face = content.story.photo -%}
+  <div class="gg-tilt gg-in"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 480px) 325px, 68vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"><img class="gg-art" src="{{ a }}sprig1.webp" alt="" width="240" height="240" loading="lazy"></div>
+  {%- endif -%}
+  {%- if content.story.text %}<p class="gg-in">{{ content.story.text | strip }}</p>{% endif -%}
+</section>
+{%- endif -%}

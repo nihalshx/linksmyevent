@@ -1,0 +1,97 @@
+{
+  "id": "orchard-lights",
+  "name": "Orchard Lights",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "orchard",
+    "garden",
+    "blossom",
+    "lanterns",
+    "watercolour",
+    "painted",
+    "birds",
+    "handwriting",
+    "bright",
+    "outdoor",
+    "film"
+  ],
+  "palettes": [
+    {
+      "id": "orchard",
+      "name": "Orchard",
+      "vars": {
+        "--bg": "#FFFAF0",
+        "--ink": "#173F42",
+        "--muted": "#0F4A4D",
+        "--accent": "#B23A24",
+        "--on-accent": "#FFFFFF"
+      }
+    },
+    {
+      "id": "plum",
+      "name": "Plum",
+      "vars": {
+        "--bg": "#FFFAF0",
+        "--ink": "#43264A",
+        "--muted": "#5B2A63",
+        "--accent": "#A8361F",
+        "--on-accent": "#FFFFFF"
+      }
+    }
+  ],
+  "fonts": ["Mansalva", "Nunito"],
+  "fontQuery": "family=Mansalva&family=Nunito:wght@400;700&family=Noto+Serif+Malayalam:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Noto+Sans:wght@400;600",
+      "vars": {
+        "--font-display": "'Noto Sans', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif",
+        "--font-body": "'Noto Sans', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Outfit:wght@400;600",
+      "vars": {
+        "--font-display": "'Outfit', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif",
+        "--font-body": "'Outfit', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 12,
+    "shapes": { "cover": 0.8, "story": 1, "gallery": [1.333, 0.75, 0.75, 1.333, 0.75, 0.75] }
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap", "dressColours"],
+  "parts": [
+    { "id": "envelope", "name": "Lantern opening" },
+    { "id": "cover", "name": "Orchard table" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date" },
+    { "id": "countdown", "name": "Countdown" },
+    { "id": "story", "name": "Our story" },
+    { "id": "celebrations", "name": "Celebrations" },
+    { "id": "places", "name": "Meet us here" },
+    { "id": "what-to-wear", "name": "What to wear" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "good-to-know", "name": "Good to know" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

@@ -1,0 +1,6 @@
+{%- if content.faq.size > 0 -%}
+<!--ip:know-->
+<section class="ip-sec ip-faq" id="faq" data-part="good-to-know"><h2 class="ip-pen">Good to know</h2>
+  {%- for item in content.faq -%}<details class="ip-in"><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>{%- endfor -%}
+</section>
+{%- endif -%}

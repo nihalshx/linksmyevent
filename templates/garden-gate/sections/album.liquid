@@ -1,0 +1,16 @@
+{%- assign n = content.album.photos.size -%}
+{%- if n > 0 -%}
+{%- assign more = n | minus: 6 -%}
+<!--gg:photos-->
+<section class="gg-sec gg-photos" id="album" data-part="photos">
+  <h2>Our photos</h2>
+  {%- comment -%} The kit's grid: one wide, then two side by side. The first six show; the rest open in the viewer. {%- endcomment -%}
+  <div class="gg-grid">
+  {%- for photo in content.album.photos limit: 6 -%}
+    {%- assign k = forloop.index0 | modulo: 3 -%}
+    <button type="button" class="gg-in" aria-label="Open photo: {{ photo.alt | default: 'Photo' }}"><img src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 480px) {% if k == 0 %}431px{% else %}211px{% endif %}, {% if k == 0 %}88vw{% else %}43vw{% endif %}" alt="{{ photo.alt | default: 'Photo' }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async">{% if more > 0 and forloop.index0 == 5 %}<span class="gg-plus">+{{ more }}</span>{% endif %}</button>
+  {%- endfor -%}
+  </div>
+  {%- if more > 0 %}<div class="gg-stack gg-in"><button type="button" class="gg-btn gg-all">View all {{ n }} photos</button></div>{% endif -%}
+</section>
+{%- endif -%}

@@ -1,0 +1,18 @@
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+{%- capture nl %}
+{% endcapture -%}
+{%- assign gap = nl | append: nl -%}
+{%- comment -%} Each blank line starts a new torn letter, as in the kit. {%- endcomment -%}
+{%- assign blocks = content.story.text | replace: "\r", "" | split: gap -%}
+<!--pk:story-->
+<section class="pk-sec pk-story{% unless content.story.photo %} pk-no-story-photo{% endunless %}" id="story" data-part="story"><img class="pk-bow" src="{{ a }}bow.webp" alt="" width="360" height="456">
+  <h2 class="pk-storyHead">{{ content.story.heading | default: "Our story" }}</h2>
+  {%- if content.story.photo %}{% assign face = content.story.photo -%}
+  <figure class="pk-storyFig"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 480px) 280px, 58vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></figure>
+  {%- endif -%}
+  <div class="pk-storyText">
+    {%- for block in blocks -%}{%- assign text = block | strip -%}{%- if text != "" -%}<p>{{ text }}</p>{%- endif -%}{%- endfor -%}
+  </div>
+</section>

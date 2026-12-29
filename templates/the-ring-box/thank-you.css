@@ -1,0 +1,30 @@
+.lme-ty {
+  --ty-script: 'Pinyon Script', cursive;
+  --ty-text: 'Cormorant Garamond', serif;
+  --ty-ink: #5a3236;
+  --ty-button: #8e2f3b;
+  --ty-button-ink: #ffffff;
+}
+.lme-ty .rxy-paper {
+  background: #f8ebe3 50% 0/480px;
+}
+.lme-ty .ty-words {
+  top: 40cqh;
+  width: calc(var(--u) * 82);
+  gap: calc(var(--u) * 1.6);
+  font-weight: 600;
+  font-size: calc(var(--u) * 5.2);
+}
+.lme-ty .ty-hi {
+  color: #8e2f3b;
+  font-size: calc(var(--u) * 17);
+}
+.lme-ty .ty-names {
+  color: #8e2f3b;
+  font-weight: 700;
+}
+.lme-thanks {
+  --ty-corner: 3px;
+  --ty-edge: 6px;
+  --ty-edge-ink: #fffdfb;
+}

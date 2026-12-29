@@ -1,0 +1,22 @@
+{%- if content.functions.size > 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--rx:days-->
+{%- comment -%} Every celebration stands beside its own flower, in the kit's three rows: peony on the right, ranunculus on the left, sweet pea on the right, and round again. {%- endcomment -%}
+<section class="rx-days" id="functions" data-part="celebrations">
+  <h2 class="rx-write">{% if content.occasion == "engagement" %}The engagement{% elsif content.occasion == "anniversary" %}The anniversary{% else %}The celebrations{% endif %}</h2>
+  {%- for fn in content.functions -%}
+    {%- assign k = forloop.index0 | modulo: 3 -%}
+    {%- comment -%} The kit lays three rows: flower right, flower left, flower right. They repeat in that cycle, so a flower never meets a side it was not drawn for. {%- endcomment -%}
+    {%- assign side = 0 -%}{%- if k == 1 -%}{%- assign side = 1 -%}{%- endif -%}
+    {%- assign long = fn.startsAt | date_local | split: ", " -%}
+    {%- assign dm = fn.startsAt | date_local: "day" | split: " " %}
+  <div class="rx-ev{% if side == 1 %} rx-r{% endif %}{% if k == 0 and forloop.index0 > 2 %} rx-tight{% endif %}"><span class="rx-cutout rx-grow rx-s{{ k }}" aria-hidden="true">{% if k == 0 %}<img src="{{ a }}peony.webp" alt="" width="440" height="1155" loading="lazy">{% elsif k == 1 %}<img src="{{ a }}ranunculus.webp" alt="" width="400" height="788" loading="lazy">{% else %}<img src="{{ a }}sweetpea.webp" alt="" width="400" height="1161" loading="lazy">{% endif %}</span><article class="rx-fn" id="{{ fn.id }}"><h3 class="rx-write" data-rx-s>{{ fn.name }}</h3><div class="rx-w"><p class="rx-day">{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}</p><p>{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% else %} onwards{% endif %}</p><address><b>{{ fn.venueName }}</b>{% if fn.address %}<br>{{ fn.address }}{% endif %}</address>
+      {%- if fn.notes %}<p class="rx-note">{{ fn.notes }}</p>{% endif -%}
+      {%- if fn.dressCode %}<p class="rx-note"><b>Dress code</b><br>{{ fn.dressCode }}</p>{% endif -%}
+      <div class="rx-acts"><a href="{{ fn | maps_directions }}" target="_blank" rel="noopener" aria-label="Directions to {{ fn.name }}">Directions</a><a href="{{ fn | ics_url }}" download aria-label="Add {{ fn.name }} to your calendar">Add to calendar</a></div>
+      {%- comment -%} The couple's switch (the kit's own): a live Google map under the function. {%- endcomment -%}
+      {%- if content.settings.liveMap -%}{%- assign embed = fn | maps_embed -%}{%- if embed != "" -%}<iframe src="{{ embed }}" title="Map: {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{%- endif -%}{%- endif -%}
+    </div></article></div>
+  {%- endfor -%}
+</section>
+{%- endif -%}

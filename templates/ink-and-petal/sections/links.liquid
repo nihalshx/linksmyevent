@@ -1,0 +1,6 @@
+{%- if content.links.size > 0 -%}
+<!--ip:links-->
+<section class="ip-sec ip-links" id="links"><h2 class="ip-pen">Links</h2><div class="ip-stack">
+  {%- for link in content.links -%}<a class="ip-btn ip-ghost ip-in" target="_blank" rel="noopener" href="{{ link.url }}">{{ link.label }}</a>{%- endfor -%}
+</div></section>
+{%- endif -%}

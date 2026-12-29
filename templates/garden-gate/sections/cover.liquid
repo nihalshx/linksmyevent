@@ -1,0 +1,22 @@
+<!--gg:cover-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+<section class="gg-sec gg-cover{% unless content.cover.photo %} gg-no-photo{% endunless %}" id="cover" data-part="cover" aria-label="Cover">
+  <img class="gg-art gg-branch" src="{{ a }}branch.webp" alt="" width="1040" height="427" fetchpriority="high">
+  <div class="gg-copy">
+    {%- if people.hosts %}<p class="gg-hosts" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+    <h1 class="gg-fit" data-part="names"><span>{{ people.primary }}</span>{% if people.secondary %}<span class="gg-amp">&amp;</span><span>{{ people.secondary }}</span>{% endif %}</h1>
+    {%- if content.cover.tagline %}<p class="gg-tag">{{ content.cover.tagline }}</p>{% endif -%}
+    <p class="gg-date" data-part="date">{{ content.mainDate | date_local }}</p>
+  </div>
+  <div class="gg-scene">
+    <img class="gg-art gg-hills" src="{{ a }}hills.webp" alt="" width="1100" height="396">
+    {%- if content.cover.photo %}{% assign face = content.cover.photo -%}
+    <div class="gg-arch"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="176px" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" fetchpriority="high"></div>
+    {%- endif -%}
+    <img class="gg-art gg-border gg-back" src="{{ a }}border.webp" alt="" width="1300" height="509"><img class="gg-art gg-border" src="{{ a }}border.webp" alt="" width="1300" height="509">
+    <div class="gg-bird gg-b1" aria-hidden="true"><i></i></div><div class="gg-bird gg-b2" aria-hidden="true"><i></i></div>
+  </div>
+</section>

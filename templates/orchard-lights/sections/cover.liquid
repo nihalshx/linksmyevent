@@ -1,0 +1,21 @@
+<!--ol:cover-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+{%- comment -%} The kit's cover: the orchard table behind a frame of blossom, and a sheet of paper with a brushed edge that carries the words. A bird loops across and settles (script.js). {%- endcomment -%}
+<section class="ol-sec ol-cover" id="cover" data-part="cover" aria-label="Cover">
+  <div class="ol-world"><img class="ol-far" src="{{ a }}day.webp" alt="" width="960" height="1707" fetchpriority="high"><img class="ol-near" src="{{ a }}frame.webp" alt="" width="960" height="1707"></div>
+  <div class="ol-copy">
+    {%- if people.hosts %}<p class="ol-hosts" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+    <h1 class="ol-fit" data-part="names"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="ol-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</h1>
+    {%- if content.cover.tagline %}<p class="ol-tag">{{ content.cover.tagline }}</p>{% endif -%}
+    <p class="ol-date" data-part="date">{{ content.mainDate | date_local }}</p>
+    {%- render 'sections/_edge', cls: 'under', seed: 19 -%}
+  </div>
+  <div class="ol-bird ol-b1" aria-hidden="true"><i></i></div>
+  {%- render 'sections/_edge', cls: 'bottom', seed: 7 -%}
+</section>
+{%- if content.cover.photo %}{% assign face = content.cover.photo -%}
+<section class="ol-sec ol-portrait"><div class="ol-canvas"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 480px) 367px, 76vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" decoding="async"></div></section>
+{%- endif -%}

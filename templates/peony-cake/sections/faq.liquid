@@ -1,0 +1,4 @@
+<!--pk:know-->
+<section class="pk-sec pk-know" id="faq" data-part="good-to-know"><h2>Good to know</h2><div class="pk-faq">
+  {%- for item in content.faq -%}<details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>{%- endfor -%}
+</div></section>

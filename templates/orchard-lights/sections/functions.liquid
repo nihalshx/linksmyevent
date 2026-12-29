@@ -1,0 +1,49 @@
+{%- if content.functions.size > 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--ol:fns-->
+{%- comment -%} The kit's route: a medal for each function (its four pictures in turn), and a bird that flies the route and draws the dashed line as the guest scrolls (script.js). {%- endcomment -%}
+<section class="ol-sec ol-functions" id="functions" data-part="celebrations">
+  <h2 class="ol-pen">{% if content.occasion == "engagement" or content.occasion == "anniversary" %}The celebration{% else %}The celebrations{% endif %}</h2>
+  <div class="ol-trail"><svg aria-hidden="true"><defs><mask id="ol-draw" maskUnits="userSpaceOnUse"><path fill="none" stroke="#fff" stroke-width="14"/></mask></defs><path class="ol-line" mask="url(#ol-draw)" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 10"/></svg>
+  {%- for fn in content.functions -%}
+    {%- assign k = forloop.index0 | modulo: 4 | plus: 1 -%}
+    {%- assign long = fn.startsAt | date_local | split: ", " -%}
+    {%- assign dm = fn.startsAt | date_local: "day" | split: " " %}
+    <div class="ol-stop" id="{{ fn.id }}"><div class="ol-medal ol-in"><img src="{{ a }}thing{{ k }}.webp" alt="" width="200" height="200" loading="lazy"></div><div class="ol-txt ol-in"><h3 class="ol-pen">{{ fn.name }}</h3><p><b>{{ long[0] | slice: 0, 3 }}, {{ dm[0] }} {{ dm[1] | slice: 0, 3 }}</b><br>{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% endif %}</p></div></div>
+  {%- endfor -%}
+  <div class="ol-bird ol-guide" aria-hidden="true"><i></i></div></div>
+</section>
+
+{%- comment -%} "Meet us here": one card for each function, as in the kit. {%- endcomment -%}
+<section class="ol-sec ol-venue" id="venue" data-part="places">
+  {%- render 'sections/_edge', cls: 'top', seed: 11 -%}
+  <img class="ol-house ol-in" src="{{ a }}house.webp" alt="" width="700" height="572" loading="lazy">
+  <h2 class="ol-pen">Meet us here</h2>
+  {%- for fn in content.functions %}
+  <article class="ol-card ol-in"><h3>{{ fn.name }}</h3><p>{{ fn.startsAt | date_local }}<br>{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% endif %}</p><p class="ol-place">{{ fn.venueName }}</p>
+    {%- if fn.address %}<p>{{ fn.address }}</p>{% endif -%}
+    {%- if fn.notes %}<p><em>{{ fn.notes }}</em></p>{% endif -%}
+    {%- comment -%} The couple's switch (the kit's own): a live Google map on each card. {%- endcomment -%}
+    {%- if content.settings.liveMap -%}{%- assign embed = fn | maps_embed -%}{%- if embed != "" -%}<iframe src="{{ embed }}" title="Map of {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{%- endif -%}{%- endif -%}
+    <div class="ol-acts"><a class="ol-btn" href="{{ fn | maps_directions }}" target="_blank" rel="noopener" aria-label="Directions to {{ fn.venueName }} for {{ fn.name }}">Directions</a><a class="ol-btn ol-ghost" href="{{ fn | ics_url }}" download aria-label="Add {{ fn.name }} to your calendar">Add to calendar</a></div>
+  </article>
+  {%- endfor %}
+</section>
+
+{%- assign worn = 0 -%}
+{%- for fn in content.functions -%}{%- if fn.dressCode -%}{%- assign worn = worn | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- if worn > 0 -%}
+{%- comment -%} "What to wear": a swatch for each function with a dress code; a tap turns it over. {%- endcomment -%}
+<section class="ol-sec ol-dress" id="dress" data-part="what-to-wear">
+  {%- render 'sections/_edge', cls: 'top', seed: 23 -%}
+  <h2 class="ol-pen">What to wear</h2>
+  <p class="ol-in ol-hint">Tap a swatch to turn it over</p>
+  <div class="ol-flips{% if worn < 2 %} ol-solo{% endif %}">
+  {%- for fn in content.functions -%}{%- if fn.dressCode -%}
+    <button type="button" class="ol-flip ol-in" aria-pressed="false" aria-label="{{ fn.name }}: {{ fn.dressCode }}"><span><span class="ol-face"><strong>{{ fn.name }}</strong></span><span class="ol-face ol-back"><strong>{{ fn.name }}</strong>{{ fn.dressCode }}</span></span></button>
+  {%- endif -%}{%- endfor -%}
+  </div>
+  {%- unless content.settings.dressColours == false %}<div class="ol-dots" aria-hidden="true"><i class="ol-in"></i><i class="ol-in"></i><i class="ol-in"></i><i class="ol-in"></i></div>{% endunless -%}
+</section>
+{%- endif -%}
+{%- endif -%}

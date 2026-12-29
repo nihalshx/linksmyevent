@@ -1,0 +1,4 @@
+<!--ol:know-->
+<section class="ol-sec ol-faq" id="faq" data-part="good-to-know"><h2 class="ol-pen">Good to know</h2>
+  {%- for item in content.faq -%}<details class="ol-in"><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>{%- endfor -%}
+</section>

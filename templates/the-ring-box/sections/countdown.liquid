@@ -1,0 +1,10 @@
+{%- assign days = content.mainDate | countdown -%}
+{%- comment -%} The kit's countdown is gone after the day. Without JavaScript only the days show. {%- endcomment -%}
+{%- if days >= 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--rx:ringc-->
+<section class="rx-ringc" id="countdown" data-part="countdown">
+  <h2 class="rx-write">Counting the days</h2>
+  <div class="rx-dial"><img src="{{ a }}band.webp" alt="" width="560" height="549" loading="lazy"><canvas aria-hidden="true"></canvas><div class="rx-count rx-w" role="timer" data-rx-clock="{{ content | countdown_target }}"><div class="rx-c0"><b data-k="days">{{ days }}</b><span>days</span></div><div class="rx-c1" hidden><b data-k="hours">0</b><span>hours</span></div><div class="rx-c2" hidden><b data-k="min">0</b><span>min</span></div><div class="rx-c3" hidden><b data-k="sec">0</b><span>sec</span></div></div><span class="rx-cutout rx-wr rx-spin rx-sd" aria-hidden="true"><img src="{{ a }}wreath.webp" alt="" width="800" height="865" loading="lazy"></span></div>
+</section>
+{%- endif -%}

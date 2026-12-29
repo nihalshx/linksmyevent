@@ -1,0 +1,10 @@
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+<!--ol:story-->
+<section class="ol-sec ol-story" id="story" data-part="story">
+  <h2 class="ol-pen">{{ content.story.heading | default: "Our story" }}</h2>
+  {%- if content.story.photo %}{% assign face = content.story.photo -%}
+  <div class="ol-canvas ol-wide ol-in"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 480px) 402px, 82vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></div>
+  {%- endif -%}
+  {%- if content.story.text %}<p class="ol-in">{{ content.story.text }}</p>{% endif -%}
+</section>

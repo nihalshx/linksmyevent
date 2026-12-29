@@ -1,0 +1,58 @@
+<!doctype html>
+{%- assign a = 'assets/' | asset_url -%}
+<html {{ page.html_attrs | raw }}{% if content.look.fonts == "easy" %} data-gg-fonts="elders"{% elsif content.look.fonts == "modern" %} data-gg-fonts="modern"{% endif %} style="--gg-bird:url({{ a }}bird.webp)">
+  <head>
+    {{ page.head | raw }}
+    <link rel="preload" as="image" href="{{ a }}{% if runtime.preview %}branch{% else %}opening{% endif %}.webp" fetchpriority="high">
+    {%- comment -%} Without JavaScript there is no opening: the page is simply there, and each dress card shows its words. {%- endcomment -%}
+    <noscript><style>.gg-opening{display:none!important}.gg-flip>span{transform:rotateY(180deg)}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- assign people = content.people -%}
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening (the owner's kit): the names and the date stand over the closed garden gates. A tap plays the film: the gates swing open, the camera glides through, goldfinches fly out, and the film melts into the cover. {%- endcomment -%}
+    <div class="gg-opening" data-part="envelope">
+      <video class="gg-film" muted playsinline preload="auto" poster="{{ a }}opening.webp" src="{{ a }}opening.mp4" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
+      <div class="gg-ocopy"><p>{% if content.occasion == "engagement" %}The engagement of{% elsif content.occasion == "anniversary" %}The anniversary of{% else %}The wedding of{% endif %}</p><div class="gg-onames"><span>{{ people.primary }}</span>{% if people.secondary %}<span class="gg-amp">&amp;</span><span>{{ people.secondary }}</span>{% endif %}</div><p class="gg-odate">{{ content.mainDate | date_local }}</p></div>
+      <button class="gg-btn gg-oopen" type="button">Open invitation</button>
+      <button class="gg-oskip" type="button" hidden>Skip</button>
+    </div>
+    {%- endunless -%}
+
+    {%- comment -%}
+      The kit's page has one order: cover, countdown, story, the celebrations (with the places and what to wear),
+      the reply, photos, watch live, links, good to know, the closing gate. Each section file starts with a mark
+      that says which piece it is (<!--gg:story--> and so on); couples' words are escaped, so they can never make
+      a mark. "Leave a wish" stands where the kit keeps its place: right under the reply.
+    {%- endcomment -%}
+    {%- assign html = page.sections -%}
+    {%- assign wishes = "" -%}
+    {%- assign cut = html | split: '<section id="lme-wishes"' -%}
+    {%- if cut.size > 1 -%}
+      {%- assign inner = cut[1] | split: "</section>" | first -%}
+      {%- assign wishes = '<section id="lme-wishes"' | append: inner | append: "</section>" -%}
+      {%- assign html = html | remove_first: wishes -%}
+    {%- endif -%}
+    {%- assign pieces = html | split: "<!--gg:" -%}
+    {%- assign order = "cover,count,story,fns,reply,photos,live,links,know,bye" | split: "," -%}
+    <main class="page gg-page">
+      {%- for want in order -%}
+        {%- assign mark = want | append: "-->" -%}
+        {%- for piece in pieces -%}
+          {%- assign kind = piece | split: "-->" | first -%}
+          {%- if kind == want -%}
+            {{- piece | remove_first: mark | raw -}}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if want == "reply" and wishes != "" -%}
+          <div class="gg-sec gg-wishbox">{{ wishes | raw }}</div>
+        {%- endif -%}
+      {%- endfor -%}
+    </main>
+    {%- for piece in pieces -%}
+      {%- assign kind = piece | split: "-->" | first -%}
+      {%- if kind == "end" -%}{{ piece | remove_first: "end-->" | raw }}{%- endif -%}
+    {%- endfor -%}
+    {{ page.scripts | raw }}
+  </body>
+</html>

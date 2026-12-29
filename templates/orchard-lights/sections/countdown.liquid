@@ -1,0 +1,19 @@
+{%- assign days = content.mainDate | countdown -%}
+{%- comment -%} The kit's countdown: four paper lanterns on a string. It is gone from the day itself. Without JavaScript only the days show. {%- endcomment -%}
+{%- if days >= 0 -%}
+{%- assign today = content.mainDate | date_local -%}
+{%- assign main = content.functions | first -%}
+{%- assign found = false -%}
+{%- for fn in content.functions -%}{%- assign on = fn.startsAt | date_local -%}{%- if on == today and found == false -%}{%- assign main = fn -%}{%- assign found = true -%}{%- endif -%}{%- endfor -%}
+<!--ol:count-->
+<section class="ol-sec ol-countdown" id="countdown" data-part="countdown" data-ol-clock="{{ content | countdown_target }}">
+  <h2 class="ol-pen">{% if content.occasion == "engagement" %}Until we get engaged{% elsif content.occasion == "anniversary" %}Until we celebrate{% else %}Until the big day{% endif %}</h2>
+  <div class="ol-string"><svg viewBox="0 0 360 40" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 4Q180 58 370 4" fill="none" stroke="#5b4a3a" stroke-width="1.8"/></svg><div class="ol-count" role="timer">
+    {%- assign units = "days,hours,mins,secs" | split: "," -%}
+    {%- for u in units -%}
+    <div class="ol-lantern"><svg viewBox="0 0 80 104" aria-hidden="true"><path d="M40 0V12" stroke="#5b4a3a" stroke-width="1.6"/><rect x="27" y="10" width="26" height="7" rx="2.5" fill="#5b4a3a"/><path class="ol-shade" d="M27 17H53C74 22 78 38 78 52S74 82 53 88H27C6 82 2 66 2 52S6 22 27 17Z"/><path d="M14 30H66M5 43H75M3 56H77M7 69H73M18 80H62" stroke="#fff" stroke-opacity=".34" stroke-width="1.7"/><path d="M20 24C10 36 9 66 20 80" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="29" y="87" width="22" height="6" rx="2" fill="#5b4a3a"/><path d="M36 93V103M40 93V104M44 93V103" stroke="#5b4a3a" stroke-width="1.5"/></svg><div class="ol-cell"><b data-u="{{ u }}">{% if forloop.first %}{{ days }}{% else %}00{% endif %}</b><small>{{ u }}</small></div></div>
+    {%- endfor -%}
+  </div></div>
+  {%- if main %}<div class="ol-stack ol-in"><a class="ol-btn" href="{{ main | ics_url }}" download>Save the date</a></div>{% endif -%}
+</section>
+{%- endif -%}

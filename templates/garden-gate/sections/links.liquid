@@ -1,0 +1,6 @@
+{%- if content.links.size > 0 -%}
+<!--gg:links-->
+<section class="gg-sec gg-links" id="links"><h2>Links</h2><div class="gg-stack">
+  {%- for link in content.links -%}<a class="gg-btn gg-ghost gg-in" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a>{%- endfor -%}
+</div></section>
+{%- endif -%}

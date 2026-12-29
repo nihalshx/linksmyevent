@@ -1,0 +1,13 @@
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+<!--rx:letter-->
+{%- comment -%} The story is written on the paper beside a stem of sweet peas, which grows from its foot (script.js). {%- endcomment -%}
+<section class="rx-letter-sec" id="story" data-part="story">
+  <span class="rx-cutout rx-grow" aria-hidden="true"><img src="{{ a }}sweetpea.webp" alt="" width="400" height="1161" loading="lazy"></span>
+  {%- if content.story.heading %}<h2 class="rx-write" data-rx-s>{{ content.story.heading }}</h2>{% endif -%}
+  <p class="rx-storytext rx-w">{{ content.story.text }}</p>
+  {%- if content.story.photo %}{% assign face = content.story.photo -%}
+  <div class="rx-frame rx-w"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 460px) 235px, 51vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></div>
+  {%- endif -%}
+</section>

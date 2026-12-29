@@ -1,0 +1,30 @@
+.lme-ty {
+  --ty-script: 'Mansalva', cursive;
+  --ty-text: 'Nunito', sans-serif;
+  --ty-ink: #fffaf0;
+  --ty-button: #b23a24;
+  --ty-button-ink: #ffffff;
+}
+.lme-ty .oly-air {
+  background: radial-gradient(90% 46% at 50% 32%, rgba(8, 26, 40, 0.86), rgba(8, 26, 40, 0));
+}
+.lme-ty .ty-words {
+  top: 18cqh;
+  width: calc(var(--u) * 82);
+  gap: calc(var(--u) * 1.4);
+  font-weight: 600;
+  font-size: calc(var(--u) * 4.6);
+}
+.lme-ty .ty-hi {
+  color: #ffd366;
+  font-size: calc(var(--u) * 13);
+}
+.lme-ty .ty-names {
+  color: #ffd366;
+  font-weight: 700;
+}
+.lme-thanks {
+  --ty-corner: 14px;
+  --ty-edge: 6px;
+  --ty-edge-ink: #fffaf0;
+}

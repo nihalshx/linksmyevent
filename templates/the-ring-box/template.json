@@ -1,0 +1,88 @@
+{
+  "id": "the-ring-box",
+  "name": "The Ring Box",
+  "version": "1.0.0",
+  "occasions": ["engagement", "wedding", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "ring",
+    "engagement",
+    "blush",
+    "peony",
+    "flowers",
+    "locket",
+    "gold",
+    "diamonds",
+    "velvet",
+    "silk",
+    "film"
+  ],
+  "palettes": [
+    {
+      "id": "blush-paper",
+      "name": "Blush paper",
+      "vars": {
+        "--bg": "#F8EBE3",
+        "--ink": "#5A3236",
+        "--muted": "#6A3035",
+        "--accent": "#8E2F3B",
+        "--on-accent": "#FFFFFF",
+        "--coral": "#E98A78",
+        "--gold": "#C79A56"
+      }
+    }
+  ],
+  "fonts": ["Pinyon Script", "Cormorant Garamond"],
+  "fontQuery": "family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Pinyon+Script&family=Noto+Serif+Malayalam:wght@400;500;600;700&family=Tiro+Devanagari+Hindi",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Mukta:wght@400;500;600;700",
+      "vars": {
+        "--font-display": "'Mukta', 'Noto Serif Malayalam', sans-serif",
+        "--font-body": "'Mukta', 'Noto Serif Malayalam', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Jost:wght@400;500;600;700&family=Mukta:wght@400;500;600;700",
+      "vars": {
+        "--font-display": "'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif",
+        "--font-body": "'Jost', 'Mukta', 'Noto Serif Malayalam', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 8,
+    "shapes": { "cover": 0.67, "story": 0.75, "gallery": [0.78] }
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap"],
+  "parts": [
+    { "id": "envelope", "name": "The ring box film" },
+    { "id": "cover", "name": "Cover" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date and city" },
+    { "id": "gold-heart", "name": "Gold heart" },
+    { "id": "story", "name": "The story" },
+    { "id": "locket", "name": "Locket" },
+    { "id": "celebrations", "name": "Celebrations" },
+    { "id": "countdown", "name": "Countdown" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "good-to-know", "name": "Good to know" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

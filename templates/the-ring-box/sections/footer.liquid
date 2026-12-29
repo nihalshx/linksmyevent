@@ -1,0 +1,10 @@
+<!--rx:fin-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- comment -%} The last words: the names above a bed of flowers, which grows from the foot of the page. {%- endcomment -%}
+<section class="rx-fin" id="footer" data-part="closing">
+  <p class="rx-names rx-write"><span data-rx-s>{{ content.people.primary }}</span>{% if content.people.secondary %} <i>&amp;</i> <span data-rx-s>{{ content.people.secondary }}</span>{% endif %}</p>
+  <span class="rx-cutout rx-c2 rx-grow" aria-hidden="true"><img src="{{ a }}corner.webp" alt="" width="640" height="829" loading="lazy"></span>
+  <span class="rx-cutout rx-c1 rx-grow" aria-hidden="true"><img src="{{ a }}corner.webp" alt="" width="640" height="829" loading="lazy"></span>
+</section>
+<!--rx:end-->
+<footer class="rx-made"><p>{% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a></p></footer>

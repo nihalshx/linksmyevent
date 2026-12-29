@@ -1,0 +1,56 @@
+<!doctype html>
+{%- assign a = 'assets/' | asset_url -%}
+<html {{ page.html_attrs | raw }} data-ol-palette="{{ palette.id }}"{% if content.look.fonts == "easy" %} data-ol-fonts="elders"{% elsif content.look.fonts == "modern" %} data-ol-fonts="modern"{% endif %} style="--ol-bird:url({{ a }}bird.webp);--ol-mask:url({{ a }}mask.webp)">
+  <head>
+    {{ page.head | raw }}
+    <link rel="preload" as="image" href="{{ a }}{% if runtime.preview %}day{% else %}opening{% endif %}.webp" fetchpriority="high">
+    {%- comment -%} Without JavaScript there is no opening: the page is simply there, with only the days on the countdown and each dress code turned up. {%- endcomment -%}
+    <noscript><style>.ol-opening,.ol-lantern + .ol-lantern,.ol-face:not(.ol-back),.ol-viewall,.ol-guide{display:none!important}.ol-face.ol-back{transform:none}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- assign people = content.people -%}
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening (the owner's kit): the lantern on its blossom branch, the names and the date in live letters, and one button. The tap plays the film, which ends on the cover's own picture. {%- endcomment -%}
+    <div class="ol-opening" data-part="envelope">
+      <video class="ol-film" muted playsinline preload="auto" poster="{{ a }}opening.webp" src="{{ a }}opening.mp4" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
+      <div class="ol-ocopy"><p>{% if content.occasion == "engagement" %}The engagement of{% elsif content.occasion == "anniversary" %}The anniversary of{% else %}The wedding of{% endif %}</p><div class="ol-onames ol-fit2"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="ol-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</div><p class="ol-odate">{{ content.mainDate | date_local }}</p></div>
+      <button type="button" class="ol-btn ol-oopen">Open invitation</button>
+      <button type="button" class="ol-oskip" hidden>Skip</button>
+    </div>
+    {%- endunless -%}
+
+    {%- comment -%}
+      The kit's page has one order: cover (and the cover photo), countdown, story, the celebrations (with "Meet us
+      here" and "What to wear"), the reply, "Leave a wish", photos, watch live, links, good to know, the closing.
+      Each section file starts with a mark that says which piece it is (<!--ol:story--> and so on); couples' words
+      are escaped, so they can never make a mark. "Leave a wish" stands where the kit keeps its place: after the reply.
+    {%- endcomment -%}
+    {%- assign html = page.sections -%}
+    {%- assign wishes = "" -%}
+    {%- assign cut = html | split: '<section id="lme-wishes"' -%}
+    {%- if cut.size > 1 -%}
+      {%- assign inner = cut[1] | split: "</section>" | first -%}
+      {%- assign wishes = '<section id="lme-wishes"' | append: inner | append: "</section>" -%}
+      {%- assign html = html | remove_first: wishes -%}
+    {%- endif -%}
+    {%- assign pieces = html | split: "<!--ol:" -%}
+    {%- assign order = "cover,count,story,fns,reply,photos,live,links,know,bye" | split: "," -%}
+    <main class="page ol-page">
+      {%- for want in order -%}
+        {%- assign mark = want | append: "-->" -%}
+        {%- for piece in pieces -%}
+          {%- assign kind = piece | split: "-->" | first -%}
+          {%- if kind == want -%}{{- piece | remove_first: mark | raw -}}{%- endif -%}
+        {%- endfor -%}
+        {%- if want == "reply" and wishes != "" -%}
+          <div class="ol-sec ol-wishbox">{% render 'sections/_edge', cls: 'top', seed: 37 %}{{ wishes | raw }}</div>
+        {%- endif -%}
+      {%- endfor -%}
+    </main>
+    {%- for piece in pieces -%}
+      {%- assign kind = piece | split: "-->" | first -%}
+      {%- if kind == "end" -%}{{ piece | remove_first: "end-->" | raw }}{%- endif -%}
+    {%- endfor -%}
+    {{ page.scripts | raw }}
+  </body>
+</html>

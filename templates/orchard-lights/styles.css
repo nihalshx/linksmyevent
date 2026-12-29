@@ -1,0 +1,1106 @@
+/* Orchard Lights: the owner's kit (29 Dec 2026), its own stylesheet (style.css, which holds theme.css) with every
+   name prefixed "ol-". The kit's ids are classes here. The bird's 24 wing positions and the brushed photo mask come
+   from layout.liquid as --ol-bird and --ol-mask. */
+/* Linksmyevent's own pages in this design (save the date, thank you) count on this too. */
+* {
+  box-sizing: border-box;
+}
+:where(.ol-page) :where(:not(.lme-wishes, .lme-wishes *)),
+:where(.ol-opening) * {
+  margin: 0;
+}
+html[data-ol-palette] {
+  font-size: var(--fs);
+  -webkit-text-size-adjust: 100%;
+}
+html[data-ol-palette] body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+[hidden] {
+  display: none !important;
+}
+.ol-page {
+  max-width: 480px;
+  margin: auto;
+  overflow: clip;
+  position: relative;
+  background: var(--paper);
+}
+
+.ol-sec {
+  position: relative;
+  padding: 2.9rem 1.35rem;
+  text-align: center;
+}
+
+:where(.ol-page, .ol-opening) :is(h1, h2, h3) {
+  font-family: var(--display);
+  font-weight: 400;
+  color: var(--deep);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+:where(.ol-page) h2 {
+  font-size: calc(2.5rem * var(--ds));
+  line-height: 1.2;
+  margin-bottom: 0.6rem;
+}
+:where(.ol-page) h3 {
+  font-size: calc(1.75rem * var(--ds));
+  line-height: 1.25;
+}
+.ol-indic {
+  line-height: 1.5 !important;
+  font-size: calc(var(--s, 1.7rem)) !important;
+  font-weight: 600;
+}
+:where(.ol-page, .ol-opening) img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.ol-art {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  max-width: none;
+}
+.ol-btn {
+  font: 600 1rem/1.2 var(--body);
+  min-height: 48px;
+  padding: 0.7rem 1.4rem;
+  border-radius: 99px;
+  border: 1.5px solid var(--deep);
+  background: var(--deep);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s;
+}
+.ol-btn:active {
+  transform: scale(0.96);
+}
+.ol-btn.ol-ghost {
+  background: transparent;
+  color: var(--deep);
+}
+:where(.ol-page, .ol-opening) :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+/* venue */
+
+.ol-card {
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  padding: 1.5rem 1.1rem;
+  margin-top: 1.1rem;
+  background: #fff;
+}
+.ol-card .ol-place {
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+.ol-card .ol-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-top: 1rem;
+}
+.ol-card .ol-acts .ol-btn {
+  flex: 1 1 7.4rem;
+  padding: 0.6rem 0.4rem;
+  font-size: 0.95rem;
+}
+.ol-card iframe {
+  width: 100%;
+  height: 200px;
+  border: 0;
+  border-radius: 12px;
+  margin-top: 1rem;
+}
+/* dress cards */
+.ol-flips {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+  margin-top: 1.2rem;
+}
+.ol-flips.ol-solo {
+  grid-template-columns: minmax(0, 13rem);
+  justify-content: center;
+}
+.ol-flip {
+  perspective: 900px;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  min-height: 190px;
+  cursor: pointer;
+  display: grid;
+}
+.ol-flip > span {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+.ol-flip[aria-pressed='true'] > span {
+  transform: rotateY(180deg);
+}
+.ol-face {
+  grid-area: 1/1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 20px;
+  background: var(--wash);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  padding: 1rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  overflow-wrap: anywhere;
+}
+/* */
+.ol-flip:nth-child(even) .ol-face {
+  background: var(--wash2);
+}
+.ol-flip:nth-child(3n) .ol-face {
+  background: var(--wash3);
+}
+.ol-face img {
+  width: 74px;
+  height: 74px;
+  object-fit: contain;
+}
+.ol-face strong {
+  color: var(--deep);
+}
+.ol-face.ol-back {
+  transform: rotateY(180deg);
+}
+.ol-dots {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.ol-dots i {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4px var(--paper),
+    0 0 0 5.5px var(--line);
+}
+/* reply */
+.ol-reply {
+  background: var(--wash);
+}
+.ol-reply .ol-form {
+  text-align: left;
+  margin-top: 1rem;
+}
+
+.ol-form .ol-f,
+.ol-form legend {
+  font-weight: 600;
+  display: block;
+  margin: 1.2rem 0 0.35rem;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.ol-form fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin-top: 1.2rem;
+}
+.ol-form legend {
+  margin-top: 0;
+}
+.ol-form :is(input[type='text'], input[type='tel'], textarea) {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  min-height: 52px;
+  padding: 0.7rem 0.9rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+}
+.ol-form textarea {
+  min-height: 104px;
+  resize: vertical;
+}
+.ol-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.ol-pick label {
+  flex: 1 1 6.4rem;
+  position: relative;
+}
+.ol-pick input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.ol-pick span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 48px;
+  padding: 0.4rem 0.7rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.ol-pick input:checked + span {
+  background: var(--deep);
+  color: #fff;
+  border-color: var(--deep);
+}
+.ol-pick input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.ol-step {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.ol-step .ol-btn {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  font-size: 1.4rem;
+}
+.ol-step input {
+  font-size: 1.6rem;
+  min-width: 2ch;
+  text-align: center;
+  font-variant-numeric: lining-nums;
+}
+.ol-reply .ol-form > .ol-btn {
+  width: 100%;
+  margin-top: 1.6rem;
+}
+.ol-err {
+  color: #9c2414;
+  font-weight: 600;
+  margin-top: 0.6rem;
+}
+.ol-petal {
+  position: fixed;
+  width: 14px;
+  height: 18px;
+  border-radius: 70% 0 70% 40%;
+  pointer-events: none;
+  z-index: 50;
+}
+/* photos */
+.ol-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+  margin-top: 1.2rem;
+}
+.ol-grid button {
+  border: 0;
+  padding: 0;
+  background: var(--wash);
+  cursor: zoom-in;
+  overflow: hidden;
+  border-radius: 12px;
+  aspect-ratio: 3/4;
+}
+.ol-grid button:nth-child(3n + 1) {
+  grid-column: span 2;
+  aspect-ratio: 4/3;
+}
+.ol-grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ol-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-top: 1rem;
+  align-items: center;
+}
+.ol-stack .ol-btn {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+:where(.ol-page) details {
+  border-bottom: 1.5px solid var(--line);
+  text-align: left;
+}
+:where(.ol-page) summary {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+:where(.ol-page) summary::-webkit-details-marker {
+  display: none;
+}
+:where(.ol-page) summary:after {
+  content: '+';
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--accent);
+  transition: rotate 0.35s;
+}
+:where(.ol-page) details[open] summary:after {
+  rotate: 45deg;
+}
+:where(.ol-page) details p {
+  padding-bottom: 1rem;
+}
+
+.ol-slot-foot {
+  min-height: 92px;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ol-page *,
+  .ol-page *:before,
+  .ol-page *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.ol-done:focus {
+  outline: none;
+}
+.ol-bird {
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  pointer-events: none;
+  z-index: 4;
+  will-change: transform;
+}
+.ol-bird i {
+  position: absolute;
+  inset: 0;
+  background: var(--ol-bird) 0 0/2400% 100% no-repeat;
+  will-change: transform;
+}
+.ol-ink {
+  display: inline-block;
+  padding: 0.3em 0.28em;
+  margin: -0.3em -0.28em;
+  -webkit-mask-image: linear-gradient(
+    100deg,
+    #000 calc(var(--p, 120) * 1% - 12%),
+    transparent calc(var(--p, 120) * 1%)
+  );
+  mask-image: linear-gradient(
+    100deg,
+    #000 calc(var(--p, 120) * 1% - 12%),
+    transparent calc(var(--p, 120) * 1%)
+  );
+}
+.ol-ink.ol-dry {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.ol-trail > svg {
+  pointer-events: none;
+}
+html.ol-locked,
+html.ol-locked body {
+  overflow: hidden;
+  height: 100%;
+}
+.ol-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--paper);
+  max-width: 480px;
+  margin: auto;
+  overflow: hidden;
+  text-align: center;
+  touch-action: manipulation;
+}
+.ol-opening .ol-film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.ol-ocopy {
+  position: absolute;
+  left: 1.4rem;
+  right: 1.4rem;
+  top: max(3.4rem, 9svh);
+}
+.ol-onames {
+  font-family: var(--display);
+  color: var(--deep);
+  line-height: 1.08;
+  margin: 0.3rem 0 0.5rem;
+}
+.ol-onames span {
+  display: block;
+}
+.ol-onames .ol-amp {
+  font-size: 0.55em;
+}
+.ol-odate {
+  font-weight: 600;
+}
+.ol-oopen {
+  position: absolute;
+  left: 50%;
+  bottom: max(2.4rem, calc(6svh + env(safe-area-inset-bottom)));
+  margin-left: -6.2rem;
+  width: 12.4rem;
+  min-height: 54px;
+  box-shadow: 0 6px 22px rgb(0 0 0/0.22);
+}
+.ol-oskip {
+  position: absolute;
+  right: 0.8rem;
+  top: calc(0.8rem + env(safe-area-inset-top));
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 99px;
+  border: 0;
+  background: rgb(255 255 255/0.86);
+  color: #222;
+  font: 600 0.95rem var(--body);
+  cursor: pointer;
+}
+.ol-page h1:focus {
+  outline: none;
+}
+.ol-grid button {
+  position: relative;
+}
+.ol-plus {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(15 25 35/0.58);
+  color: #fff;
+  font-size: 1.9rem;
+  font-weight: 600;
+}
+html[data-ol-palette] {
+  --paper: #fffaf0;
+  --ink: #173f42;
+  --deep: #0f4a4d;
+  --accent: #b23a24;
+  --line: #7fa8a5;
+  --wash: #ffd978;
+  --wash2: #ffe3d6;
+  --wash3: #dcefe9;
+  --coral: #b9402a;
+  --teal: #17696b;
+  --lemon: #ffd366;
+  --band: #17696b;
+  --display: var(--font-display, 'Mansalva', 'Noto Serif Malayalam', 'Noto Serif Devanagari', cursive);
+  --body: var(--font-body, 'Nunito', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif);
+  --ds: 1;
+  --fs: 17.5px;
+}
+html[data-ol-palette='plum'] {
+  --ink: #43264a;
+  --deep: #5b2a63;
+  --accent: #a8361f;
+  --line: #a78bab;
+  --teal: #6d3a77;
+  --band: #6d3a77;
+  --coral: #c2452d;
+  --lemon: #ffd9a0;
+  --wash: #ffd9a0;
+  --wash3: #efe2f1;
+}
+html[data-ol-fonts='elders'] {
+  --ds: 0.66;
+  --fs: 19px;
+}
+html[data-ol-fonts='modern'] {
+  --ds: 0.7;
+}
+html[data-easy='true'] {
+  --fs: 21.5px;
+}
+/* The kit's page always carries its font switch, so this holds for the handwriting too. */
+:where(.ol-page) :is(h1, h2, h3) {
+  line-height: 1.25;
+}
+:where(.ol-page) h2 {
+  font-size: calc(2.55rem * var(--ds));
+  color: var(--accent);
+}
+:where(.ol-page) h3 {
+  font-size: calc(1.9rem * var(--ds));
+  color: var(--accent);
+}
+.ol-btn {
+  border-radius: 12px;
+}
+.ol-edge {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 44px;
+  z-index: 3;
+}
+.ol-edge.ol-top {
+  bottom: calc(100% - 2px);
+}
+.ol-edge.ol-bottom {
+  bottom: -1px;
+  color: var(--paper);
+}
+.ol-cover {
+  height: max(100svh, 700px);
+  padding: 0;
+  overflow: clip;
+  background: #63b9b3;
+}
+.ol-world {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.ol-world img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+  max-width: none;
+}
+.ol-cover .ol-near {
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  object-fit: fill;
+}
+.ol-cover .ol-copy {
+  position: relative;
+  z-index: 2;
+  padding: max(2.6rem, 6svh) 1.6rem 0.9rem;
+  background: var(--paper);
+}
+.ol-cover .ol-copy .ol-edge {
+  top: calc(100% - 2px);
+  bottom: auto;
+  transform: scaleY(-1);
+  color: var(--paper);
+}
+.ol-cover .ol-world {
+  top: auto;
+  height: 76%;
+  bottom: 0;
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+.ol-cover .ol-world img {
+  transform-origin: 50% 100%;
+}
+.ol-page .ol-cover h1 {
+  line-height: 1.05;
+  font-size: calc(3.7rem * var(--ds));
+  color: var(--accent);
+}
+.ol-cover h1 span {
+  display: block;
+}
+.ol-cover h1 span.ol-ink {
+  display: inline-block;
+}
+.ol-page h1 .ol-amp {
+  font-size: 0.6em;
+  line-height: 1.1;
+}
+.ol-hosts {
+  max-width: 17rem;
+  margin: 0 auto 0.4rem;
+  text-wrap: balance;
+}
+.ol-tag {
+  margin-top: 0.35rem;
+}
+.ol-date {
+  font-weight: 600;
+  margin-top: 0.45rem;
+}
+.ol-portrait {
+  padding-bottom: 1rem;
+}
+.ol-canvas {
+  --w: 1;
+  margin: auto;
+  width: 84%;
+  aspect-ratio: 4/5;
+  -webkit-mask: var(--ol-mask) center/100% 100% no-repeat;
+  mask: var(--ol-mask) center/100% 100% no-repeat;
+  clip-path: inset(0 calc((1 - var(--w)) * 100%) 0 0);
+}
+.ol-canvas img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ol-canvas.ol-wide {
+  width: 92%;
+  aspect-ratio: 1;
+  margin: 1rem auto;
+}
+.ol-story p {
+  max-width: 20rem;
+  margin: auto;
+  white-space: pre-line;
+}
+.ol-string {
+  position: relative;
+  margin: 1rem -1.35rem 0;
+}
+.ol-string > svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 40px;
+}
+.ol-count {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.7rem 0.7rem 0;
+}
+.ol-lantern {
+  position: relative;
+  flex: 1;
+  max-width: 92px;
+  transform-origin: 50% 0;
+}
+.ol-lantern:nth-child(2),
+.ol-lantern:nth-child(3) {
+  margin-top: 17px;
+}
+.ol-lantern > svg {
+  width: 100%;
+  display: block;
+}
+.ol-cell {
+  position: absolute;
+  inset: 26% 0 auto;
+  color: #fff;
+}
+.ol-cell b {
+  display: block;
+  font-size: 1.65rem;
+  line-height: 1.15;
+  font-weight: 600;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.ol-cell b span {
+  display: inline-block;
+}
+.ol-cell small {
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: block;
+  line-height: 1.1;
+}
+.ol-trail {
+  position: relative;
+  margin-top: 1.2rem;
+  padding-bottom: 84px;
+}
+.ol-trail > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ol-stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: center;
+  text-align: left;
+  margin-bottom: 56px;
+}
+.ol-stop:nth-of-type(even) {
+  grid-template-columns: minmax(0, 1fr) 118px;
+  text-align: right;
+}
+.ol-stop:nth-of-type(even) .ol-medal {
+  order: 2;
+}
+.ol-medal {
+  width: 118px;
+  height: 118px;
+  display: grid;
+  place-items: center;
+  background: var(--lemon);
+  border-radius: 58% 42% 52% 48%/48% 56% 44% 52%;
+  box-shadow: 0 0 0 8px var(--paper);
+}
+.ol-stop:nth-of-type(3n + 2) .ol-medal {
+  background: var(--wash3);
+  border-radius: 46% 54% 44% 56%/56% 46% 54% 44%;
+}
+.ol-stop:nth-of-type(3n) .ol-medal {
+  background: var(--wash2);
+}
+.ol-medal img {
+  width: 98px;
+  height: 98px;
+  object-fit: contain;
+}
+.ol-stop .ol-txt {
+  background: var(--paper);
+  z-index: 1;
+}
+.ol-venue {
+  background: var(--band);
+  margin-top: 44px;
+  color: #fff;
+  padding-bottom: 4.4rem;
+}
+.ol-venue > h2 {
+  color: #fff;
+}
+.ol-venue .ol-edge {
+  color: var(--band);
+}
+.ol-house {
+  width: 78%;
+  margin: -64px auto 0;
+  position: relative;
+  z-index: 4;
+}
+.ol-venue .ol-card {
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  border-radius: 18px 22px 16px 24px;
+}
+.ol-dress {
+  background: var(--paper);
+}
+.ol-dress .ol-edge {
+  color: var(--paper);
+}
+.ol-face,
+.ol-flip:nth-child(even) .ol-face,
+.ol-flip:nth-child(3n) .ol-face {
+  border-radius: 56% 44% 50% 50%/50% 54% 46% 50%;
+  box-shadow: none;
+  background: var(--lemon);
+  padding: 1rem 0.6rem;
+}
+.ol-flip:nth-child(even) .ol-face {
+  background: var(--wash3);
+  border-radius: 46% 54% 52% 48%/54% 46% 54% 46%;
+}
+.ol-flip:nth-child(3n) .ol-face {
+  background: var(--wash2);
+}
+.ol-face strong {
+  font-size: 1.1rem;
+}
+.ol-face:not(.ol-back) strong {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: calc(1.5rem * var(--ds));
+  line-height: 1.1;
+  color: var(--accent);
+}
+.ol-reply {
+  background: var(--lemon);
+  margin-top: 44px;
+  padding-bottom: 4.4rem;
+}
+.ol-reply .ol-edge {
+  color: var(--lemon);
+}
+.ol-photos {
+  background: var(--paper);
+}
+.ol-photos .ol-edge {
+  color: var(--paper);
+}
+.ol-grid button {
+  border-radius: 14px 18px 12px 20px;
+}
+.ol-closing {
+  height: max(100svh, 720px);
+  padding: 0;
+  margin-top: 60px;
+  color: #fff;
+  background: #0f2f45;
+}
+.ol-closing .ol-edge {
+  top: -1px;
+  transform: scaleY(-1);
+  color: var(--paper);
+}
+.ol-closing {
+  overflow: clip;
+}
+.ol-closing .ol-copy {
+  position: relative;
+  z-index: 3;
+  padding: max(5rem, 13svh) 2.4rem 0;
+  text-shadow: 0 1px 12px #06222f;
+}
+.ol-closing h2 {
+  color: #fff;
+}
+.ol-closing h2 span {
+  display: block;
+}
+.ol-closing h2 span.ol-ink {
+  display: inline-block;
+}
+.ol-glow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+.ol-closing .ol-slot-foot {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+}
+
+/* ---------- what the kit wrote on each element, said here instead ---------- */
+.ol-b1 {
+  left: 9%;
+  top: 52%;
+}
+.ol-guide {
+  left: 0;
+  top: 0;
+}
+.ol-lantern {
+  --c: var(--coral);
+}
+.ol-lantern:nth-child(even) {
+  --c: var(--teal);
+}
+.ol-shade {
+  fill: var(--c);
+}
+.ol-line {
+  stroke: var(--teal);
+}
+.ol-dots i:nth-child(1) {
+  background: #ee7d63;
+}
+.ol-dots i:nth-child(2) {
+  background: #f6c945;
+}
+.ol-dots i:nth-child(3) {
+  background: #3f9c97;
+}
+.ol-dots i:nth-child(4) {
+  background: #a9c47f;
+}
+
+/* ---------- Linksmyevent's own parts, dressed for this design ---------- */
+/* "Bigger text" is the kit's own larger size: the letters grow, the page itself is not zoomed. */
+html[data-easy='true'][data-template] body {
+  zoom: 1;
+}
+/* Guests who ask for less motion never see the opening, and it waits for its letters before it shows. */
+@media (prefers-reduced-motion: reduce) {
+  .ol-opening {
+    display: none;
+  }
+}
+.ol-opening:not(.ol-on) :is(.ol-ocopy, .ol-oopen) {
+  visibility: hidden;
+}
+/* Before the opening is tapped, and while the film plays, the floating buttons wait. */
+html.ol-locked :is(.lme-easy, .lme-song) {
+  visibility: hidden;
+}
+/* The page ends with the closing picture, never an empty strip: the floating buttons get their room inside it. */
+html[data-template] body:has(.ol-page) {
+  padding-bottom: 0 !important;
+}
+.ol-slot-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 16px calc(14px + env(safe-area-inset-bottom));
+  text-align: center;
+  font: 600 0.9rem/1.4 var(--body);
+  color: #fff;
+  text-shadow: 0 1px 8px #06222f;
+}
+.ol-slot-foot a {
+  display: inline-block;
+  padding: 11px 4px;
+  color: inherit;
+}
+@media (max-width: 820px) {
+  body:has(.lme-song:not([hidden])) .ol-slot-foot,
+  body:has(.lme-easy) .ol-slot-foot {
+    padding-bottom: 76px;
+  }
+}
+/* The reply: the platform's number field wears the kit's figure, and its own lines the kit's letters. */
+.ol-step input {
+  width: 2.6ch;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.ol-step input::-webkit-outer-spin-button,
+.ol-step input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.ol-by {
+  margin-bottom: 0.2rem;
+}
+.ol-consent {
+  font-size: 0.9rem;
+  margin-top: 1.2rem;
+}
+.ol-consent a {
+  color: inherit;
+}
+.ol-err:empty,
+.ol-form[data-sent] .ol-err,
+.ol-turnstile:empty {
+  display: none;
+}
+.ol-turnstile {
+  margin-top: 1.2rem;
+}
+.ol-done .ol-stack {
+  margin-top: 1.4rem;
+}
+/* More than six photos: the tap on the sixth reaches its photo, and the viewer opens. */
+.ol-plus {
+  pointer-events: none;
+}
+/* "Leave a wish" stands where the kit keeps its place, after the reply, on the page's paper with its own brushed
+   edge, in the reply's dress. */
+.ol-wishbox {
+  background: var(--paper);
+  text-align: left;
+}
+.ol-wishbox .ol-edge {
+  color: var(--paper);
+}
+.ol-wishbox .lme-wishes {
+  max-width: none;
+  padding: 0;
+}
+.ol-page .ol-wishbox h2 {
+  margin: 0 0 0.6rem;
+  text-align: center;
+}
+.ol-page .ol-wishbox .lme-wishes-intro {
+  margin: 0 0 1rem;
+  text-align: center;
+}
+.ol-page .ol-wishbox .lme-wish-form {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.ol-page .ol-wishbox .lme-wish-form label {
+  display: block;
+  margin: 1.2rem 0 0.35rem;
+  font-weight: 600;
+}
+.ol-page .ol-wishbox .lme-wish-form :is(input, textarea) {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.7rem 0.9rem;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+}
+.ol-page .ol-wishbox .lme-wish-form textarea {
+  min-height: 104px;
+}
+.ol-page .ol-wishbox .lme-wish-note {
+  margin: 1.2rem 0 0;
+  font-size: 0.9rem;
+}
+.ol-page .ol-wishbox .lme-wish-form button {
+  width: 100%;
+  max-width: none;
+  min-height: 48px;
+  margin-top: 1.6rem;
+  padding: 0.7rem 1.4rem;
+  border: 1.5px solid var(--deep);
+  border-radius: 12px;
+  background: var(--deep);
+  color: #fff;
+  font: 600 1rem/1.2 var(--body);
+}
+.ol-page .ol-wishbox .lme-wish-status {
+  margin: 0.6rem 0 0;
+  font-weight: 600;
+}
+.ol-page .ol-wishbox .lme-wish {
+  border-radius: 14px 18px 12px 20px;
+  border-left: 0;
+  background: var(--wash3);
+}

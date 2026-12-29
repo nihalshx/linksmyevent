@@ -1,0 +1,4 @@
+{%- if content.livestream.url -%}
+<!--ip:live-->
+<section class="ip-sec ip-live" id="livestream"><h2 class="ip-pen">Watch live</h2>{% if content.livestream.label and content.livestream.label != "" %}<p class="ip-in">{{ content.livestream.label }}</p>{% endif %}<div class="ip-stack ip-in"><a class="ip-btn" target="_blank" rel="noopener" href="{{ content.livestream.url }}">Watch live</a></div></section>
+{%- endif -%}

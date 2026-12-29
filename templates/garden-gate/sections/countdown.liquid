@@ -1,0 +1,18 @@
+{%- assign days = content.mainDate | countdown -%}
+{%- comment -%} The kit's countdown is gone once the day is here. Without JavaScript only the days show. "Save the date" gives the calendar file of the main function. {%- endcomment -%}
+{%- if days >= 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign main_day = content.mainDate | date_local: "day" -%}
+{%- assign main = content.functions | first -%}
+{%- for fn in content.functions -%}
+  {%- assign fn_day = fn.startsAt | date_local: "day" -%}
+  {%- if fn_day == main_day %}{% assign main = fn %}{% break %}{% endif -%}
+{%- endfor -%}
+<!--gg:count-->
+<section class="gg-sec gg-countdown" id="countdown" data-part="countdown" data-gg-clock="{{ content | countdown_target }}">
+  <div class="gg-swag" aria-hidden="true"><img src="{{ a }}branch.webp" alt="" width="1040" height="427" loading="lazy"></div>
+  <h2>{% if content.occasion == "engagement" %}Until we get engaged{% elsif content.occasion == "anniversary" %}Until we celebrate{% else %}Until the big day{% endif %}</h2>
+  <div class="gg-count" role="timer"><div class="gg-cell"><b data-u="days">{{ days }}</b><small>days</small></div><div class="gg-cell" hidden><b data-u="hours">00</b><small>hours</small></div><div class="gg-cell" hidden><b data-u="mins">00</b><small>mins</small></div><div class="gg-cell" hidden><b data-u="secs">00</b><small>secs</small></div></div>
+  {%- if main %}<div class="gg-stack gg-in"><a class="gg-btn" href="{{ main | ics_url }}" download>Save the date</a></div>{% endif -%}
+</section>
+{%- endif -%}

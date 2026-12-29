@@ -1,0 +1,107 @@
+{
+  "id": "ink-and-petal",
+  "name": "Ink and Petal",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "ink",
+    "line-drawing",
+    "watercolour",
+    "poppies",
+    "dance",
+    "hand-drawn",
+    "script",
+    "minimal",
+    "rose",
+    "green",
+    "modern",
+    "film"
+  ],
+  "palettes": [
+    {
+      "id": "petal",
+      "name": "Petal",
+      "vars": {
+        "--bg": "#FFFAF6",
+        "--ink": "#24453A",
+        "--muted": "#24453A",
+        "--accent": "#A03348",
+        "--on-accent": "#FFFFFF",
+        "--ip-deep": "#1D4A3B",
+        "--ip-line": "#93AA9C",
+        "--ip-wash": "#F8DEDB",
+        "--ip-band": "#1F4F3F"
+      }
+    },
+    {
+      "id": "ink",
+      "name": "Ink",
+      "vars": {
+        "--bg": "#FFFAF6",
+        "--ink": "#2B3558",
+        "--muted": "#2B3558",
+        "--accent": "#9A3A2A",
+        "--on-accent": "#FFFFFF",
+        "--ip-deep": "#26325C",
+        "--ip-line": "#97A0BD",
+        "--ip-wash": "#E3E6F3",
+        "--ip-band": "#2B3A6B"
+      }
+    }
+  ],
+  "fonts": ["Mea Culpa", "Crimson Pro"],
+  "fontQuery": "family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Mea+Culpa&family=Noto+Serif+Malayalam:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Noto+Sans:wght@400;600",
+      "vars": {
+        "--font-display": "'Noto Sans', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif",
+        "--font-body": "'Noto Sans', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Outfit:wght@400;600",
+      "vars": {
+        "--font-display": "'Outfit', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif",
+        "--font-body": "'Outfit', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 12,
+    "shapes": { "cover": 0.8, "story": 0.8, "gallery": [1.333, 0.75, 0.75, 1.333, 0.75, 0.75] }
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap", "dressColours"],
+  "parts": [
+    { "id": "envelope", "name": "Opening film" },
+    { "id": "cover", "name": "Cover sheet" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "tagline", "name": "Tagline" },
+    { "id": "date", "name": "Date" },
+    { "id": "story", "name": "Our story" },
+    { "id": "celebrations", "name": "Celebrations" },
+    { "id": "places", "name": "Where to find us" },
+    { "id": "countdown", "name": "Countdown" },
+    { "id": "dress", "name": "What to wear" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "good-to-know", "name": "Good to know" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

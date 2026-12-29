@@ -1,0 +1,46 @@
+.lme-ty,
+.lme-ty-card {
+  --ty-script: Parisienne, cursive;
+  --ty-text: Spectral, serif;
+  --ty-ink: #29415a;
+  --ty-button: #1f3f63;
+  --ty-button-ink: #ffffff;
+}
+.lme-ty .ggy-paper {
+  background: #fbfaf5;
+}
+.lme-ty .ggy-hills {
+  opacity: 0.9;
+}
+.lme-ty .ggy-back {
+  scale: -1 1;
+  opacity: 0.75;
+}
+.lme-ty .ggy-bird {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: 21.74% 0/2400% 100% no-repeat;
+}
+.lme-ty .ggy-turn {
+  scale: -1 1;
+}
+.lme-ty .ty-words {
+  top: 23cqh;
+  width: calc(var(--u) * 80);
+  gap: calc(var(--u) * 1.2);
+  font-size: calc(var(--u) * 4.8);
+}
+.lme-ty .ty-hi {
+  color: #1f3f63;
+  font-size: calc(var(--u) * 15);
+}
+.lme-ty .ty-names {
+  color: #1f3f63;
+  font-weight: 600;
+}
+.lme-thanks {
+  --ty-corner: 12px;
+  --ty-edge: 6px;
+  --ty-edge-ink: #ffffff;
+}

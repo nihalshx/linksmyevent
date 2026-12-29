@@ -1,0 +1,11 @@
+<!--ol:bye-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- comment -%} The closing: the same orchard turns from day to night as the guest scrolls, then stars and fireflies come out (script.js). The strip with "Report this page" stands in the place the kit keeps for it, at the foot of the picture. {%- endcomment -%}
+<section class="ol-sec ol-closing" id="footer" data-part="closing">
+  {%- render 'sections/_edge', cls: 'inn', seed: 57 -%}
+  <div class="ol-world"><img class="ol-far ol-noon" src="{{ a }}day.webp" alt="" width="960" height="1707" loading="lazy"><img class="ol-far ol-dusk" src="{{ a }}dusk.webp" alt="" width="960" height="1707" loading="lazy"></div>
+  <canvas class="ol-glow" aria-hidden="true"></canvas>
+  <div class="ol-copy"><h2 class="ol-fit"><span>{{ content.people.primary }}</span>{% if content.people.secondary %} <span class="ol-amp">&amp;</span> <span>{{ content.people.secondary }}</span>{% endif %}</h2></div>
+  <footer class="ol-slot-foot"><p>{% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a></p></footer>
+</section>
+<!--ol:end-->

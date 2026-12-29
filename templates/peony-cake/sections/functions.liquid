@@ -1,0 +1,61 @@
+{%- if content.functions.size > 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--pk:fns-->
+<section class="pk-sec pk-functions" id="functions" data-part="celebrations"><div class="pk-cand pk-l" aria-hidden="true"><img src="{{ a }}candle.webp" alt="" width="240" height="885" loading="lazy"></div><div class="pk-cand pk-r" aria-hidden="true"><img src="{{ a }}candle.webp" alt="" width="240" height="885" loading="lazy"></div>
+  <h2>{% if content.occasion == "engagement" %}The engagement{% elsif content.occasion == "anniversary" %}The anniversary{% else %}The celebrations{% endif %}</h2>
+  <div class="pk-fn-list">
+  {%- for fn in content.functions -%}
+    {%- comment -%} The kit picks each function's cake from its name; any other name gets the wedding cake. {%- endcomment -%}
+    {%- assign n = fn.name | downcase -%}
+    {%- assign kind = "wedding" -%}
+    {%- if n contains "haldi" or n contains "turmeric" or n contains "mangala" or n contains "pithi" or n contains "हल्दी" or n contains "ഹൽദി" -%}{%- assign kind = "haldi" -%}
+    {%- elsif n contains "mehndi" or n contains "mehendi" or n contains "mehandi" or n contains "henna" or n contains "मेहंदी" or n contains "മെഹന്ദി" -%}{%- assign kind = "mehendi" -%}
+    {%- elsif n contains "sangeet" or n contains "music" or n contains "dance" or n contains "garba" or n contains "cocktail" or n contains "संगीत" -%}{%- assign kind = "sangeet" -%}
+    {%- elsif n contains "recep" or n contains "ring" or n contains "dinner" or n contains "party" or n contains "lunch" -%}{%- assign kind = "reception" -%}
+    {%- endif -%}
+    {%- if n == "wedding" -%}{%- assign kind = "wedding" -%}{%- endif -%}
+    {%- case kind -%}
+      {%- when "haldi" -%}{%- assign cake = "p1" -%}{%- assign cw = 493 -%}{%- assign ch = 582 -%}
+      {%- when "mehendi" -%}{%- assign cake = "p2" -%}{%- assign cw = 760 -%}{%- assign ch = 743 -%}
+      {%- when "sangeet" -%}{%- assign cake = "p3" -%}{%- assign cw = 480 -%}{%- assign ch = 956 -%}
+      {%- when "reception" -%}{%- assign cake = "p5" -%}{%- assign cw = 760 -%}{%- assign ch = 877 -%}
+      {%- else -%}{%- assign cake = "p4" -%}{%- assign cw = 524 -%}{%- assign ch = 834 -%}
+    {%- endcase -%}
+    {%- assign long = fn.startsAt | date_local | split: ", " -%}
+    {%- assign dm = fn.startsAt | date_local: "day" | split: " " %}
+    <article class="pk-fn pk-k-{{ kind }}" id="{{ fn.id }}"><div class="pk-prop"><img src="{{ a }}{{ cake }}.webp" alt="" width="{{ cw }}" height="{{ ch }}" loading="lazy"></div><div class="pk-txt"><h3{% if fn.name.size > 15 %} class="pk-long"{% endif %}>{{ fn.name }}</h3><p class="pk-day">{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}</p><p class="pk-hour">{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% endif %}</p></div></article>
+  {%- endfor -%}
+  </div>
+</section>
+
+{%- comment -%} One torn letter per place, with the functions held there, as in the kit. {%- endcomment -%}
+{%- assign places = content.functions | map: "venueName" | uniq -%}
+<section class="pk-sec pk-venues" id="venue" data-part="places">
+  <h2>Where to find us</h2>
+  <div class="pk-venueList">
+  {%- for place in places -%}
+    {%- assign mine = content.functions | where: "venueName", place -%}
+    {%- assign first = mine | first -%}
+    {%- assign said = "" %}
+    <article class="pk-sheet pk-venue"><h3{% if place.size > 15 %} class="pk-long"{% endif %}>{{ place }}</h3><p class="pk-for">{% for fn in mine %}{{ fn.name }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+      {%- if first.address %}<p class="pk-addr">{{ first.address }}</p>{% endif -%}
+      {%- for fn in mine -%}{%- if fn.notes -%}{%- unless said contains fn.notes -%}<p class="pk-note">{{ fn.notes }}</p>{%- assign said = said | append: fn.notes -%}{%- endunless -%}{%- endif -%}{%- endfor -%}
+      <a class="pk-btn" href="{{ first | maps_directions }}" target="_blank" rel="noopener" aria-label="Get directions to {{ place }}">Get directions</a>
+      <ul class="pk-cal">{% for fn in mine %}<li><a href="{{ fn | ics_url }}" download aria-label="Add {{ fn.name }} to your calendar"><span>{{ fn.name }}, {{ fn.startsAt | time_local | replace: " ", " " }}</span><span>Add to calendar</span></a></li>{% endfor %}</ul>
+      {%- comment -%} The couple's switch (the kit's own): a live Google map of the place. {%- endcomment -%}
+      {%- if content.settings.liveMap -%}{%- assign embed = first | maps_embed -%}{%- if embed != "" -%}<iframe src="{{ embed }}" title="Map of {{ place }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{%- endif -%}{%- endif -%}
+    </article>
+  {%- endfor -%}
+  </div>
+</section>
+{%- assign worn = false -%}
+{%- for fn in content.functions -%}{%- if fn.dressCode -%}{%- assign worn = true -%}{%- endif -%}{%- endfor -%}
+{%- if worn -%}
+<!--pk:dress-->
+<section class="pk-sec pk-dress" id="dress"><div class="pk-scene" aria-hidden="true"><img src="{{ a }}still.webp" alt="" width="1152" height="2048" loading="lazy"></div>
+  <h2>What to wear</h2>
+  {%- unless content.settings.dressColours == false %}<div class="pk-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>{% endunless -%}
+  <dl class="pk-dressList">{% for fn in content.functions %}{% if fn.dressCode %}<dt>{{ fn.name }}</dt><dd>{{ fn.dressCode }}</dd>{% endif %}{% endfor %}</dl>
+</section>
+{%- endif -%}
+{%- endif -%}

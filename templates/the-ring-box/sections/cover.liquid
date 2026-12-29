@@ -1,0 +1,54 @@
+<!--rx:cover-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+{%- assign long = content.mainDate | date_local | split: ", " -%}
+{%- assign dmy = long[1] | split: " " -%}
+{%- comment -%} The cover is the film's last picture, in the film's own place; the silk moves under the finger (script.js). {%- endcomment -%}
+<section class="rx-cover" id="cover" data-part="cover" aria-label="Cover">
+  <div class="rx-card"><img src="{{ a }}hero.webp" alt="" width="1088" height="1920" fetchpriority="high"></div>
+  <div class="rx-words">
+    {%- if people.hosts %}<p class="rx-hosts rx-w0" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+    <h1 data-part="names"><span class="rx-n rx-w0 rx-big" data-rx-s>{{ people.primary }}</span>{% if people.secondary %}<span class="rx-amp rx-w0">&amp;</span><span class="rx-n rx-w0 rx-big" data-rx-s>{{ people.secondary }}</span>{% endif %}</h1>
+    <p class="rx-when rx-w0" data-part="date">{{ long[1] }}{% if content.city %}<br>{{ content.city }}{% endif %}</p>
+  </div>
+</section>
+<!--rx:date-->
+{%- comment -%} The date lies on porcelain under a gold leaf heart. The guest rubs the gold away, or taps the button. {%- endcomment -%}
+<section class="rx-date" data-part="gold-heart">
+  <svg class="rx-clip" width="0" height="0" aria-hidden="true"><clipPath id="rx-hrt" clipPathUnits="objectBoundingBox"><path d="M0.1465 0.0328L0.0898 0.0765L0.0636 0.1074L0.0357 0.1551L0.0131 0.2137L0.0017 0.2744L0.0009 0.3479L0.0157 0.4324L0.0262 0.4553L0.0270 0.4682L0.0314 0.4702L0.0349 0.4911L0.0654 0.5557L0.1003 0.6153L0.1595 0.6978L0.1822 0.7246L0.1892 0.7276L0.2328 0.7843L0.2424 0.7893L0.2624 0.8151L0.3357 0.8807L0.3479 0.8867L0.3836 0.9195L0.3976 0.9254L0.4377 0.9612L0.4586 0.9732L0.4595 0.9781L0.4656 0.9781L0.4673 0.9831L0.4926 0.9990L0.5187 0.9970L0.6460 0.9016L0.7062 0.8479L0.7402 0.8111L0.7602 0.7972L0.8692 0.6620L0.9268 0.5706L0.9547 0.5119L0.9773 0.4503L0.9956 0.3668L0.9991 0.2922L0.9904 0.2256L0.9782 0.1899L0.9459 0.1252L0.9076 0.0765L0.8596 0.0368L0.7899 0.0080L0.7463 0.0020L0.6905 0.0020L0.6312 0.0189L0.5963 0.0328L0.5641 0.0537L0.5266 0.0875L0.5100 0.1083L0.4891 0.1083L0.4586 0.0716L0.3766 0.0189L0.3165 0.0030L0.2345 0.0030L0.2284 0.0080L0.1831 0.0169Z"/></clipPath></svg>
+  <h2 class="rx-write">Save the date</h2>
+  <div class="rx-heart" data-rx-gold="{{ a }}heart-1.webp"><img src="{{ a }}heart-2.webp" alt="" width="640" height="561" loading="lazy"><div class="rx-in4"><i>{{ long[0] }}</i><em>{{ dmy[1] }}</em><b>{{ dmy[0] }}</b><i>{{ dmy[2] }}</i></div><canvas aria-hidden="true"></canvas><button type="button">Rub the gold, or tap here</button></div>
+  <span class="rx-cutout rx-f1 rx-pop rx-sd" aria-hidden="true"><img src="{{ a }}bloom-1.webp" alt="" width="203" height="193" loading="lazy"></span>
+  <span class="rx-cutout rx-f2 rx-pop rx-sd" aria-hidden="true"><img src="{{ a }}bloom-2.webp" alt="" width="157" height="152" loading="lazy"></span>
+</section>
+{%- comment -%}
+  The locket holds two photos: the cover photo behind its front, and one more from the album on the back half.
+  Without a cover photo the first album photo takes its place. No photo at all: only the garland and the tagline.
+{%- endcomment -%}
+{%- assign shown = false -%}
+{%- for s in sections -%}{%- if s.type == "album" -%}{%- assign shown = true -%}{%- endif -%}{%- endfor -%}
+{%- assign front = content.cover.photo -%}
+{%- assign back = false -%}
+{%- if shown -%}
+  {%- for photo in content.album.photos -%}
+    {%- if front -%}
+      {%- if back == false and photo.id != front.id -%}{%- assign back = photo -%}{%- endif -%}
+    {%- else -%}
+      {%- assign front = photo -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- if back == false -%}{%- assign back = front -%}{%- endif -%}
+{%- if front or content.cover.tagline -%}
+<!--rx:locket-->
+<section class="rx-locket" data-part="locket">
+  <div class="rx-gar0" aria-hidden="true"><img src="{{ a }}garland.webp" alt="" width="720" height="275" loading="lazy"></div>
+  {%- if front -%}
+  <button type="button" class="rx-lk" aria-label="Open the locket" aria-expanded="false"><img class="rx-ch" src="{{ a }}locket-chain.webp" alt="" width="300" height="230" loading="lazy"><span class="rx-bk"><span class="rx-ph"><img src="{{ back | img: 400 }}" srcset="{{ back | img_srcset }}" sizes="(min-width: 460px) 134px, 30vw" alt="" width="{{ back.w }}" height="{{ back.h }}" loading="lazy" decoding="async"></span><img src="{{ a }}locket-back.webp" alt="" width="350" height="466" loading="lazy"></span><span class="rx-cv"><span class="rx-fr"><img src="{{ a }}locket-front.webp" alt="" width="340" height="404" loading="lazy"><span class="rx-ini">{{ people.primary | slice: 0, 1 }}{% if people.secondary %} {{ people.secondary | slice: 0, 1 }}{% endif %}</span></span><span class="rx-ins"><span class="rx-ph"><img src="{{ front | img: 400 }}" srcset="{{ front | img_srcset }}" sizes="(min-width: 460px) 130px, 29vw" alt="{{ front.alt | default: who }}" width="{{ front.w }}" height="{{ front.h }}" loading="lazy" decoding="async"></span><img src="{{ a }}locket-inside.webp" alt="" width="330" height="474" loading="lazy"></span></span></button>
+  <p class="rx-hint rx-w">Tap the locket</p>
+  {%- endif -%}
+  {%- if content.cover.tagline %}<p class="rx-tagline rx-write" data-rx-s>{{ content.cover.tagline }}</p>{% endif -%}
+</section>
+{%- endif -%}

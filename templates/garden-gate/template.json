@@ -1,0 +1,108 @@
+{
+  "id": "garden-gate",
+  "name": "Garden Gate",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "garden",
+    "gate",
+    "flowers",
+    "wisteria",
+    "goldfinch",
+    "birds",
+    "watercolour",
+    "painted",
+    "blue",
+    "peach",
+    "light",
+    "film"
+  ],
+  "palettes": [
+    {
+      "id": "bluebell",
+      "name": "Bluebell",
+      "vars": {
+        "--bg": "#FBFAF5",
+        "--ink": "#29415A",
+        "--muted": "#29415A",
+        "--accent": "#A4481C",
+        "--on-accent": "#FFFFFF",
+        "--deep": "#1F3F63",
+        "--line": "#8BA0B5",
+        "--wash": "#E9EFF5",
+        "--wash2": "#FBEEE2",
+        "--wash3": "#EDF2E6"
+      }
+    },
+    {
+      "id": "fern",
+      "name": "Fern",
+      "vars": {
+        "--bg": "#FBFAF5",
+        "--ink": "#2F4636",
+        "--muted": "#2F4636",
+        "--accent": "#96451F",
+        "--on-accent": "#FFFFFF",
+        "--deep": "#24482F",
+        "--line": "#90A68F",
+        "--wash": "#E8F0E6",
+        "--wash2": "#FBEEDD",
+        "--wash3": "#EAF0F4"
+      }
+    }
+  ],
+  "fonts": ["Parisienne", "Spectral"],
+  "fontQuery": "family=Parisienne&family=Spectral:ital,wght@0,400;0,600;1,400&family=Noto+Serif+Malayalam:wght@400;600&family=Noto+Serif+Devanagari:wght@400;600",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Noto+Sans:wght@400;600",
+      "vars": {
+        "--font-display": "'Noto Sans', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif",
+        "--font-body": "'Noto Sans', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Outfit:wght@400;600",
+      "vars": {
+        "--font-display": "'Outfit', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif",
+        "--font-body": "'Outfit', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 12,
+    "shapes": { "cover": 0.74, "story": 0.8, "gallery": [1.333, 0.75, 0.75, 1.333, 0.75, 0.75] }
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap", "dressColours"],
+  "parts": [
+    { "id": "envelope", "name": "Garden gates" },
+    { "id": "cover", "name": "Cover" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date" },
+    { "id": "countdown", "name": "Countdown" },
+    { "id": "story", "name": "Our story" },
+    { "id": "celebrations", "name": "Celebrations" },
+    { "id": "places", "name": "Where to find us" },
+    { "id": "what-to-wear", "name": "What to wear" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "good-to-know", "name": "Good to know" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

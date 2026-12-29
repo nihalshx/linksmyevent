@@ -1,0 +1,47 @@
+{%- if content.functions.size > 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--gg:fns-->
+<section class="gg-sec gg-functions" id="functions" data-part="celebrations">
+  <h2>{% if content.occasion == "engagement" or content.occasion == "anniversary" %}The celebration{% else %}The celebrations{% endif %}</h2>
+  {%- comment -%} The trail: a goldfinch flies the route and draws the dotted line (script.js); a second one joins it at the end. {%- endcomment -%}
+  <div class="gg-trail"><svg aria-hidden="true"><defs><mask id="gg-draw" maskUnits="userSpaceOnUse"><path class="gg-draw"/></mask></defs><path class="gg-line" mask="url(#gg-draw)"/></svg>
+  {%- for fn in content.functions -%}
+    {%- assign k = forloop.index0 | modulo: 4 | plus: 1 %}
+    <div class="gg-stop" id="{{ fn.id }}"><div class="gg-medal gg-in"><img src="{{ a }}sprig{{ k }}.webp" alt="" width="240" height="240" loading="lazy"></div><div class="gg-txt gg-in"><h3>{{ fn.name }}</h3><p><b>{{ fn.startsAt | date_local: "short" }}</b><br>{{ fn.startsAt | time_local | replace: " ", " " }}{% if fn.endsAt %} to {{ fn.endsAt | time_local | replace: " ", " " }}{% endif %}</p></div></div>
+  {%- endfor -%}
+  <div class="gg-bird gg-guide" aria-hidden="true"><i></i></div><div class="gg-bird gg-mate" aria-hidden="true"><i></i></div></div>
+</section>
+
+{%- comment -%} One card for each function, as in the kit: the day, the time, the place, directions and the calendar. {%- endcomment -%}
+<section class="gg-sec gg-venue" id="venue" data-part="places">
+  <img class="gg-hills gg-in" src="{{ a }}hills.webp" alt="" width="1100" height="396" loading="lazy">
+  <h2>Where to find us</h2>
+  {%- for fn in content.functions %}
+  <article class="gg-card gg-in"><h3>{{ fn.name }}</h3><p>{{ fn.startsAt | date_local }}<br>{{ fn.startsAt | time_local | replace: " ", " " }}{% if fn.endsAt %} to {{ fn.endsAt | time_local | replace: " ", " " }}{% endif %}</p><p class="gg-place">{{ fn.venueName }}</p>
+    {%- if fn.address %}<p>{{ fn.address }}</p>{% endif -%}
+    {%- if fn.notes %}<p><em>{{ fn.notes }}</em></p>{% endif -%}
+    {%- comment -%} The couple's switch (the kit's own): a live Google map of the place. {%- endcomment -%}
+    {%- if content.settings.liveMap -%}{%- assign embed = fn | maps_embed -%}{%- if embed != "" -%}<iframe src="{{ embed }}" title="Map of {{ fn.venueName }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{%- endif -%}{%- endif -%}
+    <div class="gg-acts"><a class="gg-btn" href="{{ fn | maps_directions }}" target="_blank" rel="noopener" aria-label="Directions to {{ fn.venueName }}, for {{ fn.name }}">Directions</a><a class="gg-btn gg-ghost" href="{{ fn | ics_url }}" download aria-label="Add {{ fn.name }} to your calendar">Add to calendar</a></div>
+  </article>
+  {%- endfor %}
+</section>
+
+{%- assign worn = 0 -%}
+{%- for fn in content.functions -%}{%- if fn.dressCode -%}{%- assign worn = worn | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- if worn > 0 -%}
+<section class="gg-sec gg-dress" id="dress" data-part="what-to-wear">
+  <div class="gg-row" aria-hidden="true"><img src="{{ a }}sprig2.webp" alt="" width="240" height="240" loading="lazy"><img src="{{ a }}sprig3.webp" alt="" width="240" height="240" loading="lazy"><img src="{{ a }}sprig1.webp" alt="" width="240" height="240" loading="lazy"><img src="{{ a }}sprig4.webp" alt="" width="240" height="240" loading="lazy"><img src="{{ a }}sprig2.webp" alt="" width="240" height="240" loading="lazy"></div>
+  <h2>What to wear</h2>
+  <p class="gg-in">Tap a card to turn it over</p>
+  {%- assign i = 0 %}
+  <div class="gg-flips{% if worn < 2 %} gg-solo{% endif %}">
+  {%- for fn in content.functions -%}{%- if fn.dressCode -%}
+    {%- assign k = i | modulo: 4 | plus: 1 -%}{%- assign i = i | plus: 1 -%}
+    <button type="button" class="gg-flip gg-in" aria-pressed="false" aria-label="{{ fn.name }}: {{ fn.dressCode }}"><span><span class="gg-face"><img src="{{ a }}sprig{{ k }}.webp" alt="" width="240" height="240" loading="lazy"><strong>{{ fn.name }}</strong></span><span class="gg-face gg-back"><strong>{{ fn.name }}</strong>{{ fn.dressCode }}</span></span></button>
+  {%- endif -%}{%- endfor -%}
+  </div>
+  {%- unless content.settings.dressColours == false %}<div class="gg-dots" aria-hidden="true"><i class="gg-in"></i><i class="gg-in"></i><i class="gg-in"></i><i class="gg-in"></i></div>{% endunless -%}
+</section>
+{%- endif -%}
+{%- endif -%}

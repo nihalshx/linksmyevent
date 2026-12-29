@@ -1,0 +1,8 @@
+{%- comment -%} Thank you: the blush paper. The garland hangs, the ring itself comes to rest under it, and the bed of flowers rises from the foot. The reply card changes its words first. {%- endcomment -%}
+{%- assign a = 'assets/' | asset_url -%}
+<div class="ty-full rxy-paper" style="background-image:url({{ a }}ground.webp)" data-ty-wait="2600"></div>
+<span class="ty-at ty-mid" style="--w:calc(var(--u)*96);top:-3cqh;z-index:3;--d:0.1s" data-ty="drop"><img src="{{ a }}garland.webp" alt="" data-ty="sway"></span>
+<span class="ty-at ty-mid" style="--w:calc(var(--u)*27);top:19cqh;z-index:3;--d:0.7s" data-ty="bloom"><img src="{{ a }}ring.webp" alt="" data-ty="float"></span>
+<span class="ty-at ty-flip" style="right:0;bottom:-2cqh;width:calc(var(--u)*46);z-index:2;--d:0.5s" data-ty="rise"><img src="{{ a }}corner.webp" alt=""></span>
+<span class="ty-at" style="left:0;bottom:-2cqh;width:calc(var(--u)*62);z-index:2;--d:0.3s" data-ty="rise"><img src="{{ a }}corner.webp" alt=""></span>
+<div class="ty-words">{{ thanks.words | raw }}</div>

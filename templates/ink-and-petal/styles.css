@@ -1,0 +1,1013 @@
+/* Ink and Petal: the owner's kit (29 Dec 2026), its own stylesheet (style.css: the shared sheet, then this design's)
+   with every name prefixed "ip-". The colours come from the palette in template.json (--bg, --ink, --accent,
+   --ip-deep, --ip-line, --ip-wash, --ip-band); the watercolour's torn edge comes from layout.liquid as --ip-blot. */
+/* Linksmyevent's own pages in this design (save the date, thank you) count on this too. */
+* {
+  box-sizing: border-box;
+}
+:where(.ip-page) :where(:not(.lme-wishes, .lme-wishes *)),
+:where(.ip-opening *) {
+  margin: 0;
+}
+html {
+  font-size: var(--fs);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--body);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+[hidden] {
+  display: none !important;
+}
+.ip-page {
+  max-width: 480px;
+  margin: auto;
+  overflow: clip;
+  position: relative;
+  background: var(--bg);
+}
+:where(.ip-sec) {
+  position: relative;
+  padding: 2.9rem 1.35rem;
+  text-align: center;
+}
+:where(.ip-page) :is(h1, h2, h3) {
+  font-family: var(--display);
+  font-weight: 400;
+  color: var(--ip-deep);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+:where(.ip-page) h2 {
+  font-size: calc(2.5rem * var(--ds));
+  line-height: 1.2;
+  margin-bottom: 0.6rem;
+}
+:where(.ip-page) h3 {
+  font-size: calc(1.75rem * var(--ds));
+  line-height: 1.25;
+}
+.ip-indic {
+  line-height: 1.5 !important;
+  font-size: calc(var(--s, 1.7rem)) !important;
+  font-weight: 600;
+}
+:where(.ip-page, .ip-opening) img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+.ip-btn {
+  font: 600 1rem/1.2 var(--body);
+  min-height: 48px;
+  padding: 0.7rem 1.4rem;
+  border-radius: 99px;
+  border: 1.5px solid var(--ip-deep);
+  background: var(--ip-deep);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s;
+}
+.ip-btn:active {
+  transform: scale(0.96);
+}
+.ip-btn.ip-ghost {
+  background: transparent;
+  color: var(--ip-deep);
+}
+:where(.ip-page, .ip-opening) :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+/* venue */
+
+.ip-card {
+  border: 1.5px solid var(--ip-line);
+  border-radius: 22px;
+  padding: 1.5rem 1.1rem;
+  margin-top: 1.1rem;
+  background: #fff;
+}
+.ip-card .ip-place {
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+.ip-card .ip-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-top: 1rem;
+}
+.ip-card .ip-acts .ip-btn {
+  flex: 1 1 7.4rem;
+  padding: 0.6rem 0.4rem;
+  font-size: 0.95rem;
+}
+.ip-card iframe {
+  width: 100%;
+  height: 200px;
+  border: 0;
+  border-radius: 12px;
+  margin-top: 1rem;
+}
+.ip-dots {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.ip-dots i {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4px var(--bg),
+    0 0 0 5.5px var(--ip-line);
+}
+/* reply */
+.ip-reply {
+  background: var(--ip-wash);
+}
+.ip-reply .ip-form {
+  text-align: left;
+  margin-top: 1rem;
+}
+.ip-form .ip-f,
+:where(.ip-form) legend {
+  font-weight: 600;
+  display: block;
+  margin: 1.2rem 0 0.35rem;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+:where(.ip-form) fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin-top: 1.2rem;
+}
+:where(.ip-form) legend {
+  margin-top: 0;
+}
+:where(.ip-form) input:is([type='text'], [type='tel']),
+:where(.ip-form) textarea {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  min-height: 52px;
+  padding: 0.7rem 0.9rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--ip-line);
+  background: #fff;
+}
+:where(.ip-form) textarea {
+  min-height: 104px;
+  resize: vertical;
+}
+.ip-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.ip-pick label {
+  flex: 1 1 6.4rem;
+  position: relative;
+}
+.ip-pick input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.ip-pick span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 48px;
+  padding: 0.4rem 0.7rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--ip-line);
+  background: #fff;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.ip-pick input:checked + span {
+  background: var(--ip-deep);
+  color: #fff;
+  border-color: var(--ip-deep);
+}
+.ip-pick input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.ip-step {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.ip-step .ip-btn {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  font-size: 1.4rem;
+}
+/* The kit's number is the platform's own field here, drawn as the kit draws it. */
+.ip-step input {
+  width: 2.6ch;
+  min-width: 2ch;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.6rem;
+  text-align: center;
+  font-variant-numeric: lining-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.ip-step input::-webkit-inner-spin-button,
+.ip-step input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.ip-reply .ip-form > .ip-btn {
+  width: 100%;
+  margin-top: 1.6rem;
+}
+.ip-err {
+  color: #9c2414;
+  font-weight: 600;
+  margin-top: 0.6rem;
+}
+.ip-petal {
+  position: fixed;
+  width: 14px;
+  height: 18px;
+  border-radius: 70% 0 70% 40%;
+  pointer-events: none;
+  z-index: 50;
+}
+/* photos */
+.ip-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+  margin-top: 1.2rem;
+}
+.ip-grid button {
+  border: 0;
+  padding: 0;
+  background: var(--ip-wash);
+  cursor: zoom-in;
+  overflow: hidden;
+  border-radius: 12px;
+  aspect-ratio: 3/4;
+}
+.ip-grid button:nth-child(3n + 1) {
+  grid-column: span 2;
+  aspect-ratio: 4/3;
+}
+.ip-grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ip-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-top: 1rem;
+  align-items: center;
+}
+.ip-stack .ip-btn {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+:where(.ip-faq) details {
+  border-bottom: 1.5px solid var(--ip-line);
+  text-align: left;
+}
+:where(.ip-faq) summary {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+:where(.ip-faq) summary::-webkit-details-marker {
+  display: none;
+}
+:where(.ip-faq) summary:after {
+  content: '+';
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--accent);
+  transition: rotate 0.35s;
+}
+:where(.ip-faq) details[open] summary:after {
+  rotate: 45deg;
+}
+:where(.ip-faq) details p {
+  white-space: pre-line;
+  padding-bottom: 1rem;
+}
+
+.ip-slot-foot {
+  min-height: 92px;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ip-page *,
+  .ip-page *:before,
+  .ip-page *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .ip-guide,
+  .ip-opening {
+    display: none;
+  }
+}
+[data-reduced-motion='true'] :is(.ip-guide, .ip-opening) {
+  display: none;
+}
+[data-reduced-motion='true'] .ip-page * {
+  transition: none !important;
+}
+.ip-done:focus {
+  outline: none;
+}
+.ip-ink {
+  display: inline-block;
+  padding: 0.3em 0.28em;
+  margin: -0.3em -0.28em;
+  -webkit-mask-image: linear-gradient(
+    100deg,
+    #000 calc(var(--p, 120) * 1% - 12%),
+    transparent calc(var(--p, 120) * 1%)
+  );
+  mask-image: linear-gradient(
+    100deg,
+    #000 calc(var(--p, 120) * 1% - 12%),
+    transparent calc(var(--p, 120) * 1%)
+  );
+}
+.ip-ink.ip-dry {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.ip-lines {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ip-trail > svg {
+  pointer-events: none;
+}
+html.ip-locked,
+html.ip-locked body {
+  overflow: hidden !important;
+  height: 100%;
+}
+.ip-opening {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg);
+  max-width: 480px;
+  margin: auto;
+  overflow: hidden;
+  text-align: center;
+  touch-action: manipulation;
+}
+.ip-opening video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.ip-ocopy {
+  position: absolute;
+  left: 1.4rem;
+  right: 1.4rem;
+  top: max(3.4rem, 9svh);
+}
+.ip-onames {
+  font-family: var(--display);
+  color: var(--ip-deep);
+  line-height: 1.08;
+  margin: 0.3rem 0 0.5rem;
+}
+.ip-onames span {
+  display: block;
+}
+.ip-onames .ip-amp {
+  font-size: 0.55em;
+}
+.ip-odate {
+  font-weight: 600;
+}
+.ip-oopen {
+  position: absolute;
+  left: 50%;
+  bottom: max(2.4rem, calc(6svh + env(safe-area-inset-bottom)));
+  margin-left: -6.2rem;
+  width: 12.4rem;
+  min-height: 54px;
+  box-shadow: 0 6px 22px rgb(0 0 0/0.22);
+}
+.ip-oskip {
+  position: absolute;
+  right: 0.8rem;
+  top: calc(0.8rem + env(safe-area-inset-top));
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 99px;
+  border: 0;
+  background: rgb(255 255 255/0.86);
+  color: #222;
+  font: 600 0.95rem var(--body);
+  cursor: pointer;
+}
+:where(.ip-page) h1:focus {
+  outline: none;
+}
+.ip-grid button {
+  position: relative;
+}
+.ip-plus {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(15 25 35/0.58);
+  color: #fff;
+  font-size: 1.9rem;
+  font-weight: 600;
+}
+:root {
+  --display: var(--font-display, 'Mea Culpa', 'Noto Serif Malayalam', 'Noto Serif Devanagari', cursive);
+  --body: var(--font-body, 'Crimson Pro', 'Noto Serif Malayalam', 'Noto Serif Devanagari', serif);
+  --ds: 1;
+  --fs: 18.5px;
+}
+/* The couple's font choice, with the kit's own sizes for each. */
+html[data-ip-fonts='elders'] {
+  --ds: 0.58;
+  --fs: 19px;
+}
+html[data-ip-fonts='modern'] {
+  --ds: 0.62;
+}
+/* "Bigger text": the kit's own larger letters; the page itself is not zoomed. */
+html[data-easy='true'] {
+  --fs: 22.5px;
+}
+html[data-easy='true'][data-template] body {
+  zoom: 1;
+}
+:where(.ip-page) h2 {
+  font-size: calc(2.9rem * var(--ds));
+  color: var(--accent);
+  line-height: 1.15;
+}
+:where(.ip-page) h3 {
+  font-size: calc(2.1rem * var(--ds));
+  color: var(--accent);
+  line-height: 1.15;
+}
+[data-ip-fonts] :where(.ip-page) :is(h2, h3) {
+  line-height: 1.3;
+}
+.ip-btn {
+  border-radius: 4px;
+}
+.ip-lines {
+  width: 100%;
+  color: var(--accent);
+}
+.ip-lines.ip-wide {
+  width: min(60%, 180px);
+  margin: 0 auto 0.4rem;
+}
+.ip-lines.ip-mid {
+  width: 190px;
+  margin: 0 auto 0.3rem;
+}
+.ip-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  overflow: visible;
+  pointer-events: none;
+}
+.ip-frame path {
+  vector-effect: non-scaling-stroke;
+}
+.ip-cover {
+  background: var(--ip-wash);
+  padding: 1.25rem 1.1rem;
+}
+.ip-cover .ip-sheet,
+.ip-closing .ip-sheet {
+  position: relative;
+  background: var(--bg);
+  min-height: calc(100svh - 2.5rem);
+  padding: 2.2rem 1.3rem 1.8rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+.ip-cover .ip-copy {
+  width: 100%;
+}
+.ip-cover h1 {
+  line-height: 1.02;
+  font-size: calc(4rem * var(--ds));
+  color: var(--accent);
+}
+.ip-cover h1 span {
+  display: block;
+}
+.ip-cover h1 span.ip-ink {
+  display: inline-block;
+}
+:where(.ip-page) h1 .ip-amp {
+  font-size: 0.55em;
+}
+.ip-hosts {
+  font-style: italic;
+  max-width: 17rem;
+  margin: 0 auto 0.4rem;
+  text-wrap: balance;
+}
+.ip-date {
+  font-weight: 600;
+  margin-top: 0.2rem;
+}
+.ip-art1 {
+  position: relative;
+  width: min(100%, 310px);
+}
+.ip-art1 .ip-lines {
+  position: relative;
+  color: var(--ip-deep);
+}
+.ip-wash {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(1px);
+  mix-blend-mode: multiply;
+}
+.ip-wash {
+  background: radial-gradient(closest-side, var(--c) 0, var(--c) 58%, transparent 100%);
+  -webkit-mask: var(--ip-blot) center/100% 100%;
+  mask: var(--ip-blot) center/100% 100%;
+}
+.ip-w1 {
+  --c: #eda7a6;
+  width: 72%;
+  height: 46%;
+  left: 26%;
+  top: 52%;
+}
+.ip-w2 {
+  --c: #a9c7ac;
+  width: 36%;
+  height: 50%;
+  left: 14%;
+  top: 20%;
+}
+.ip-w3 {
+  --c: #ef9d9d;
+  width: 66%;
+  height: 44%;
+  left: 17%;
+  top: 6%;
+}
+.ip-w4 {
+  --c: #a5c5a0;
+  width: 52%;
+  height: 44%;
+  left: 24%;
+  top: 48%;
+}
+.ip-portrait {
+  padding-top: 3.4rem;
+}
+.ip-shot {
+  position: relative;
+  width: 80%;
+  margin: auto;
+  padding: 12px;
+}
+.ip-shot img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+}
+.ip-shot .ip-frame {
+  inset: 0;
+}
+.ip-shot.ip-small {
+  width: 70%;
+  margin: 1.1rem auto 1.4rem;
+  rotate: 1.6deg;
+}
+.ip-story p {
+  max-width: 20rem;
+  margin: auto;
+  white-space: pre-line;
+}
+.ip-trail {
+  position: relative;
+  margin-top: 1.6rem;
+  padding-bottom: 88px;
+}
+.ip-trail > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ip-stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+  text-align: left;
+  margin: 0 0.5rem 72px;
+}
+.ip-stop:nth-of-type(even) {
+  grid-template-columns: minmax(0, 1fr) 96px;
+  text-align: right;
+}
+.ip-stop:nth-of-type(even) .ip-medal {
+  order: 2;
+}
+.ip-medal {
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  line-height: 1;
+}
+.ip-medal span {
+  font-size: 2.5rem;
+  color: var(--ip-deep);
+  font-variant-numeric: lining-nums;
+}
+.ip-medal small {
+  display: block;
+  font-size: 1rem;
+  margin-top: 0.2rem;
+}
+.ip-stop .ip-txt {
+  background: var(--bg);
+  z-index: 1;
+}
+.ip-guide {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 48px;
+  z-index: 4;
+  pointer-events: none;
+}
+.ip-guide svg {
+  width: 48px;
+  fill: #f2b5b3;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  overflow: visible;
+}
+.ip-venue {
+  padding: 2rem 1.1rem;
+}
+.ip-band {
+  background: var(--ip-band);
+  padding: 2rem 1rem 1.6rem;
+  position: relative;
+  outline: 1.5px solid var(--ip-band);
+  outline-offset: 7px;
+}
+.ip-band .ip-lines,
+.ip-band h2 {
+  color: #fff;
+}
+.ip-band .ip-card {
+  background: var(--bg);
+  border: 0;
+  border-radius: 3px;
+  padding: 1.4rem 0.7rem;
+}
+.ip-card .ip-acts .ip-btn {
+  padding: 0.6rem 0.3rem;
+  flex-basis: 6.6rem;
+}
+.ip-ride {
+  position: relative;
+  height: 178px;
+  margin: 0.4rem -1.35rem 0;
+  overflow: hidden;
+}
+.ip-roll {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 7px;
+}
+.ip-roll .ip-lines {
+  width: 196px;
+  margin: auto;
+  color: var(--ip-deep);
+}
+.ip-road {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 14px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.ip-road path {
+  vector-effect: non-scaling-stroke;
+}
+.ip-count {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin-top: 1.1rem;
+}
+.ip-cell {
+  flex: 1;
+  max-width: 84px;
+}
+.ip-cell b {
+  display: block;
+  font-size: 2.3rem;
+  line-height: 1.15;
+  font-weight: 400;
+  color: var(--accent);
+  overflow: hidden;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.ip-cell b span {
+  display: inline-block;
+}
+.ip-cell small {
+  font-size: 0.9rem;
+}
+.ip-posy {
+  position: relative;
+  width: 240px;
+  margin: 1rem auto;
+}
+.ip-posy .ip-lines {
+  position: relative;
+}
+.ip-posy .ip-ghost {
+  opacity: 0.24;
+}
+.ip-posy .ip-real {
+  position: absolute;
+  inset: 0;
+  color: var(--ip-deep);
+}
+.ip-ask {
+  display: block;
+  width: 100%;
+  min-height: 58px;
+  background: none;
+  border: 0;
+  border-bottom: 1.5px solid var(--ip-line);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  padding: 0.8rem 0.3rem;
+  overflow-wrap: anywhere;
+}
+.ip-ask strong {
+  color: var(--ip-deep);
+}
+.ip-ans {
+  display: block;
+  font-family: var(--display);
+  font-size: calc(1.75rem * var(--ds));
+  line-height: 1.35;
+  color: var(--accent);
+}
+.ip-reply {
+  margin: 2.4rem 0;
+  padding: 2.6rem 1.35rem;
+}
+.ip-scal {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14px;
+  background: radial-gradient(circle at 12px 14px, var(--ip-wash) 11.5px, transparent 12px) 0 0/24px 14px
+    repeat-x;
+}
+.ip-scal.ip-t {
+  bottom: 100%;
+}
+.ip-scal.ip-b {
+  top: 100%;
+  transform: scaleY(-1);
+}
+.ip-pick span,
+:where(.ip-form) input:is([type='text'], [type='tel']),
+:where(.ip-form) textarea,
+.ip-card iframe,
+.ip-grid button {
+  border-radius: 4px;
+}
+.ip-step .ip-btn {
+  border-radius: 50%;
+}
+.ip-closing {
+  background: var(--ip-wash);
+  padding: 1.25rem 1.1rem;
+  margin-top: 1.5rem;
+}
+.ip-closing .ip-sheet {
+  min-height: 78svh;
+  justify-content: center;
+  gap: 1.4rem;
+}
+.ip-closing h2 {
+  line-height: 1.05;
+}
+.ip-closing h2 span {
+  display: block;
+}
+.ip-closing h2 span.ip-ink {
+  display: inline-block;
+}
+.ip-closing .ip-lines {
+  color: var(--ip-deep);
+  width: 230px;
+}
+.ip-closing .ip-copy {
+  width: 100%;
+}
+.ip-slot-foot {
+  background: var(--ip-wash);
+}
+.ip-ocopy {
+  top: max(2.4rem, 6svh);
+}
+.ip-onames {
+  line-height: 1;
+}
+.ip-opening video {
+  mix-blend-mode: multiply;
+}
+@media (max-height: 719px) {
+  .ip-ocopy {
+    top: 3svh;
+  }
+  .ip-oopen {
+    bottom: 1.1rem;
+  }
+}
+
+/* ---------- what the kit's page needs here ---------- */
+/* The opening stands in the page from the start; its words wait for the script, as the kit's do. */
+.ip-opening:not(.ip-on) :is(.ip-ocopy > *, .ip-oopen) {
+  opacity: 0;
+}
+.ip-dots i:nth-child(1) {
+  background: #c65b6d;
+}
+.ip-dots i:nth-child(2) {
+  background: #e9a66b;
+}
+.ip-dots i:nth-child(3) {
+  background: #7f9c74;
+}
+.ip-dots i:nth-child(4) {
+  background: #ead7a4;
+}
+.ip-card .ip-acts a {
+  text-align: center;
+}
+/* The bouquet keeps its room before the script lays the faint copy under it (and without JavaScript). */
+.ip-posy {
+  aspect-ratio: 900/1255;
+}
+
+/* ---------- Linksmyevent's own parts, dressed for this design ---------- */
+/* Before the opening is tapped, and while the film plays, the floating buttons wait. */
+html.ip-locked :is(.lme-easy, .lme-song) {
+  visibility: hidden;
+}
+/* The page ends with its own strip, never an empty one: the floating buttons get their room inside it. */
+html[data-template] body:has(.ip-page) {
+  padding-bottom: 0 !important;
+}
+/* The reply's own words from Linksmyevent. */
+.ip-by {
+  text-align: center;
+}
+.ip-f em {
+  font-style: normal;
+  font-weight: 400;
+}
+.ip-consent {
+  font-size: 0.9rem;
+  margin-top: 1rem;
+}
+.ip-consent a {
+  color: inherit;
+}
+.ip-form[data-sent] .ip-err,
+.ip-err:empty,
+.ip-turnstile:empty {
+  display: none;
+}
+.ip-turnstile {
+  margin-top: 1rem;
+}
+.ip-err[data-state='ok'] {
+  color: inherit;
+  font-weight: 400;
+}
+.ip-done .ip-btn {
+  margin-top: 1.2rem;
+}
+/* "Leave a wish" stands where the kit keeps its place, under the reply, in the kit's own letters and corners. */
+.ip-slot-wishes .lme-wishes {
+  max-width: none;
+  padding: 2.9rem 1.35rem;
+}
+.ip-slot-wishes .lme-wish-form {
+  border-radius: 4px;
+  background: var(--ip-wash);
+}
+.ip-slot-wishes .lme-wish-form :is(input, textarea) {
+  border-radius: 4px;
+  border-color: var(--ip-line);
+  background: #fff;
+}
+.ip-slot-wishes .lme-wish-form button {
+  border-radius: 4px;
+  background: var(--ip-deep);
+  color: #fff;
+  font: 600 1rem/1.2 var(--body);
+}
+.ip-slot-wishes .lme-wish {
+  border-radius: 4px;
+}
+/* The strip under the page: the badge on Free pages, and "Report this page". */
+.ip-slot-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.85rem;
+}
+.ip-slot-foot p {
+  padding: 0.6rem 1rem;
+}
+.ip-slot-foot a {
+  color: inherit;
+}

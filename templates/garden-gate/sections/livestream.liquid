@@ -1,0 +1,4 @@
+{%- if content.livestream.url -%}
+<!--gg:live-->
+<section class="gg-sec gg-live" id="livestream"><h2>Watch live</h2>{% if content.livestream.label %}<p class="gg-in">{{ content.livestream.label }}</p>{% endif %}<div class="gg-stack gg-in"><a class="gg-btn" href="{{ content.livestream.url }}" target="_blank" rel="noopener">Watch live</a></div></section>
+{%- endif -%}

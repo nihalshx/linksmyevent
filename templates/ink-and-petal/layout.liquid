@@ -1,0 +1,56 @@
+<!doctype html>
+{%- assign a = 'assets/' | asset_url -%}
+<html {{ page.html_attrs | raw }}{% if content.look.fonts == "easy" %} data-ip-fonts="elders"{% elsif content.look.fonts == "modern" %} data-ip-fonts="modern"{% endif %} style="--ip-blot:url({{ a }}wash.webp)">
+  <head>
+    {{ page.head | raw }}
+    {%- unless runtime.preview %}
+    <link rel="preload" as="image" href="{{ a }}opening.webp" fetchpriority="high">
+    {%- endunless %}
+    {%- comment -%} Without JavaScript there is no opening and every dress answer is open: the page is simply there. {%- endcomment -%}
+    <noscript><style>.ip-opening{display:none!important}.ip-ans[hidden]{display:block!important}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- assign people = content.people -%}
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening (the owner's kit): the ink couple wait under the names; one tap plays the film (they waltz, the skirt turns to ribbons of ink, the ribbons to poppies), then the page. {%- endcomment -%}
+    <div class="ip-opening" data-part="envelope">
+      <video muted playsinline preload="auto" poster="{{ a }}opening.webp" src="{{ a }}opening.mp4" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
+      <div class="ip-ocopy"><p>{% if content.occasion == "engagement" %}The engagement of{% elsif content.occasion == "anniversary" %}The anniversary of{% else %}The wedding of{% endif %}</p><div class="ip-onames"><span>{{ people.primary }}</span>{% if people.secondary %}<span class="ip-amp">&amp;</span><span>{{ people.secondary }}</span>{% endif %}</div><p class="ip-odate">{{ content.mainDate | date_local }}</p></div>
+      <button type="button" class="ip-btn ip-oopen">Open invitation</button>
+      <button type="button" class="ip-oskip" hidden>Skip</button>
+    </div>
+    {%- endunless -%}
+
+    {%- comment -%}
+      The kit's page has one order: cover (and the cover photo), story, celebrations and places, countdown, what to
+      wear, reply, the place kept for wishes, photos, watch live, links, good to know, closing. Each section file starts
+      with a mark that says which piece it is (<!--ip:story--> and so on); couples' words are escaped, so they can
+      never make a mark. "Leave a wish" stands where the kit keeps its place for it, under the reply.
+    {%- endcomment -%}
+    {%- assign html = page.sections -%}
+    {%- assign wishes = "" -%}
+    {%- assign cut = html | split: '<section id="lme-wishes"' -%}
+    {%- if cut.size > 1 -%}
+      {%- assign inner = cut[1] | split: "</section>" | first -%}
+      {%- assign wishes = '<section id="lme-wishes"' | append: inner | append: "</section>" -%}
+      {%- assign html = html | remove_first: wishes -%}
+    {%- endif -%}
+    {%- assign pieces = html | split: "<!--ip:" -%}
+    {%- assign order = "cover,story,fns,count,dress,reply,photos,live,links,know,bye" | split: "," -%}
+    <main class="page ip-page">
+      {%- for want in order -%}
+        {%- assign mark = want | append: "-->" -%}
+        {%- for piece in pieces -%}
+          {%- assign kind = piece | split: "-->" | first -%}
+          {%- if kind == want -%}
+            {{- piece | remove_first: mark | raw -}}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if want == "reply" and wishes != "" -%}
+          <div class="ip-slot-wishes">{{ wishes | raw }}</div>
+        {%- endif -%}
+      {%- endfor -%}
+    </main>
+    {{ page.scripts | raw }}
+  </body>
+</html>

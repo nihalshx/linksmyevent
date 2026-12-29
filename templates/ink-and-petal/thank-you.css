@@ -1,0 +1,72 @@
+.lme-ty {
+  --ty-script: 'Mea Culpa', cursive;
+  --ty-text: 'Crimson Pro', serif;
+  --ty-ink: var(--ink);
+  --ty-button: var(--ip-deep);
+  --ty-button-ink: #fff;
+}
+.lme-ty .ipy-frame {
+  inset: 3cqw;
+  width: 94cqw;
+  height: calc(100% - 6cqw);
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  overflow: visible;
+}
+.lme-ty .ipy-art {
+  display: block;
+  width: 100%;
+  background: var(--ip-deep);
+  -webkit-mask: center/100% 100% no-repeat;
+  mask: center/100% 100% no-repeat;
+}
+.lme-ty .ipy-birds {
+  aspect-ratio: 900/704;
+}
+.lme-ty .ipy-pair {
+  position: relative;
+  aspect-ratio: 900/1066;
+}
+/* The cover's two washes, in their places behind the couple. */
+.lme-ty .ipy-blot {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(1px);
+  mix-blend-mode: multiply;
+  -webkit-mask: center/100% 100% no-repeat;
+  mask: center/100% 100% no-repeat;
+}
+.lme-ty .ipy-rose {
+  width: 72%;
+  height: 46%;
+  left: 26%;
+  top: 52%;
+  background: radial-gradient(closest-side, #eda7a6 0, #eda7a6 58%, transparent 100%);
+}
+.lme-ty .ipy-green {
+  width: 36%;
+  height: 50%;
+  left: 14%;
+  top: 20%;
+  background: radial-gradient(closest-side, #a9c7ac 0, #a9c7ac 58%, transparent 100%);
+}
+.lme-ty .ty-words {
+  top: calc(7cqh + var(--u) * 41);
+  width: calc(var(--u) * 78);
+  gap: calc(var(--u) * 1.6);
+  font-size: calc(var(--u) * 5);
+}
+.lme-ty .ty-hi {
+  color: var(--accent);
+  font-size: calc(var(--u) * 16);
+}
+.lme-ty .ty-names {
+  font-weight: 600;
+}
+.lme-thanks {
+  --ty-corner: 4px;
+  --ty-edge: 6px;
+  --ty-edge-ink: #fff;
+}

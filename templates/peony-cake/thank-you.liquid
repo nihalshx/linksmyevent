@@ -1,0 +1,8 @@
+{%- comment -%} Thank you: the table by candlelight. The velvet bow drops in and swings, the flowers of the frame rise at the corners, and petals fall. The letter dissolves into petals first. {%- endcomment -%}
+{%- assign a = 'assets/' | asset_url -%}
+<img class="ty-full" src="{{ a }}night.webp" alt="" data-ty-wait="2600">
+<div class="ty-full pky-air"></div>
+<span class="ty-at ty-mid" style="--w:calc(var(--u)*30);top:3cqh;z-index:3;--d:0.2s" data-ty="drop"><img src="{{ a }}bow.webp" alt="" data-ty="sway"></span>
+<span class="ty-at" style="left:-12cqw;bottom:12cqh;width:calc(var(--u)*46);z-index:3;--d:0.6s" data-ty="rise"><img src="{{ a }}spray.webp" alt="" data-ty="sway"></span>
+<span class="ty-at" style="right:-12cqw;bottom:12cqh;width:calc(var(--u)*46);z-index:3;--d:0.8s" data-ty="rise"><img src="{{ a }}spray2.webp" alt="" data-ty="sway"></span>
+<div class="ty-words">{{ thanks.words | raw }}</div>

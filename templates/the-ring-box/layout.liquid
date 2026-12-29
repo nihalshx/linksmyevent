@@ -1,0 +1,74 @@
+<!doctype html>
+{%- assign a = 'assets/' | asset_url -%}
+<html {{ page.html_attrs | raw }}{% if content.look.fonts == "easy" %} data-rx-fonts="elders"{% elsif content.look.fonts == "modern" %} data-rx-fonts="modern"{% endif %} style="--rx-ground:url({{ a }}ground.webp)">
+  <head>
+    {{ page.head | raw }}
+    <link rel="preload" as="image" href="{{ a }}{% if runtime.preview %}hero{% else %}opening{% endif %}.webp" fetchpriority="high">
+    {%- comment -%} Without JavaScript there is no opening and no gold leaf: the page and its date are simply there. {%- endcomment -%}
+    <noscript><style>.rx-opening,.rx-heart canvas,.rx-heart button,.rx-hint,.rx-turn{display:none!important}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening (the owner's kit): the closed ring box waits for a tap, then the film plays and the cover takes over at 6.1 s. {%- endcomment -%}
+    <div class="rx-opening" data-part="envelope">
+      <div class="rx-in"><video class="rx-film" muted playsinline preload="auto" poster="{{ a }}opening.webp" src="{{ a }}opening.mp4" tabindex="-1" aria-hidden="true" disablepictureinpicture></video></div>
+      <p class="rx-tip">Open the box</p>
+      <button type="button" aria-label="Open the invitation"></button>
+    </div>
+    {%- endunless -%}
+
+    {%- comment -%}
+      The kit's page has one order: cover, the gold heart with the date, the story, the locket, the celebrations,
+      the countdown, the photos, then the reply in its gold arch with one card (watch live, links, good to know)
+      and the wishes under it, and the names above the flowers. Each section file starts with a mark that says
+      which piece it is (<!--rx:letter--> and so on); couples' words are escaped, so they can never make a mark.
+    {%- endcomment -%}
+    {%- assign html = page.sections -%}
+    {%- assign wishes = "" -%}
+    {%- assign cut = html | split: '<section id="lme-wishes"' -%}
+    {%- if cut.size > 1 -%}
+      {%- assign inner = cut[1] | split: "</section>" | first -%}
+      {%- assign wishes = '<section id="lme-wishes"' | append: inner | append: "</section>" -%}
+      {%- assign html = html | remove_first: wishes -%}
+    {%- endif -%}
+    {%- assign pieces = html | split: "<!--rx:" -%}
+    {%- assign reply = "" -%}
+    {%- assign card = "" -%}
+    {%- assign fin = "" -%}
+    {%- assign made = "" -%}
+    {%- assign cardOrder = "live,links,know" | split: "," -%}
+    {%- for want in cardOrder -%}
+      {%- assign mark = want | append: "-->" -%}
+      {%- for piece in pieces -%}
+        {%- assign kind = piece | split: "-->" | first -%}
+        {%- if kind == want -%}{%- assign body = piece | remove_first: mark -%}{%- assign card = card | append: body -%}{%- endif -%}
+      {%- endfor -%}
+    {%- endfor -%}
+    {%- for piece in pieces -%}
+      {%- assign kind = piece | split: "-->" | first -%}
+      {%- if kind == "reply" -%}{%- assign reply = piece | remove_first: "reply-->" -%}
+      {%- elsif kind == "fin" -%}{%- assign fin = piece | remove_first: "fin-->" -%}
+      {%- elsif kind == "end" -%}{%- assign made = piece | remove_first: "end-->" -%}{%- endif -%}
+    {%- endfor -%}
+    {%- assign order = "cover,date,letter,locket,days,ringc,prints" | split: "," -%}
+    <main class="page rx-page">
+      {%- for want in order -%}
+        {%- assign mark = want | append: "-->" -%}
+        {%- for piece in pieces -%}
+          {%- assign kind = piece | split: "-->" | first -%}
+          {%- if kind == want -%}{{- piece | remove_first: mark | raw -}}{%- endif -%}
+        {%- endfor -%}
+      {%- endfor -%}
+      {%- if reply != "" or card != "" or wishes != "" -%}
+      <div class="rx-end">
+        {{- reply | raw -}}
+        {%- if card != "" -%}<div class="rx-sheet rx-onecard">{{ card | raw }}</div>{%- endif -%}
+        {%- if wishes != "" -%}<div class="rx-sheet rx-onecard rx-wishbox">{{ wishes | raw }}</div>{%- endif -%}
+      </div>
+      {%- endif -%}
+      {{- fin | raw -}}
+      {{- made | raw -}}
+    </main>
+    {{ page.scripts | raw }}
+  </body>
+</html>
