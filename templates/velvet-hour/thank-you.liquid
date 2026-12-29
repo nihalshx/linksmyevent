@@ -1,0 +1,7 @@
+{%- comment -%} Thank you: the wine silk of the page. The velvet bow springs in at the top and sways, the silver tray rises at the foot, and the words stand on the silk between them. {%- endcomment -%}
+{%- assign a = 'assets/' | asset_url -%}
+<img class="ty-full vhy-silk" src="{{ a }}cover.webp" alt="">
+<div class="ty-full vhy-shade"></div>
+<span class="ty-at ty-mid" style="--w:calc(var(--u)*30);top:3cqh;z-index:3;--d:0.2s" data-ty="drop"><img class="vhy-bow" src="{{ a }}bow.webp" alt="" data-ty="sway"></span>
+<span class="ty-at ty-mid" style="--w:calc(var(--u)*70);bottom:-24cqh;z-index:2;--d:0.5s" data-ty="rise"><img class="vhy-tray" src="{{ a }}tray.webp" alt=""></span>
+<div class="ty-words">{{ thanks.words | raw }}</div>

@@ -1,0 +1,51 @@
+{%- if content.functions.size > 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--vh:fns-->
+<section class="vh-sec vh-functions" id="functions" data-part="celebrations">
+  <h2>{% if content.functions.size > 1 %}The celebrations{% else %}The celebration{% endif %}</h2>
+  <div class="vh-tix">
+  {%- for fn in content.functions -%}
+    {%- comment -%} The kit picks each ticket's picture from the function's name; any other name gets the rose. {%- endcomment -%}
+    {%- assign n = fn.name | downcase -%}
+    {%- assign kind = "other" -%}
+    {%- if n contains "haldi" or n contains "हल्दी" or n contains "ഹൽദി" or n contains "മഞ്ഞൾ" -%}{%- assign kind = "haldi" -%}
+    {%- elsif n contains "mehendi" or n contains "mehndi" or n contains "मेहंदी" or n contains "മെഹന്ദി" or n contains "മെഹന്തി" or n contains "മൈലാഞ്ചി" -%}{%- assign kind = "mehendi" -%}
+    {%- elsif n contains "sangeet" or n contains "संगीत" or n contains "സംഗീത" -%}{%- assign kind = "sangeet" -%}
+    {%- elsif n contains "wedding" or n contains "nikah" or n contains "shaadi" or n contains "muhurt" or n contains "शादी" or n contains "विवाह" or n contains "വിവാഹ" or n contains "കല്യാണ" -%}{%- assign kind = "wedding" -%}
+    {%- elsif n contains "reception" or n contains "रिसेप्शन" or n contains "റിസപ്ഷൻ" or n contains "വിരുന്ന്" -%}{%- assign kind = "reception" -%}
+    {%- endif -%}
+    {%- assign long = fn.startsAt | date_local | split: ", " -%}
+    {%- assign dm = fn.startsAt | date_local: "day" | split: " " %}
+    <div class="vh-tick" id="{{ fn.id }}"><div class="vh-stub"><i class="vh-k-{{ kind }}" style="--m:url({{ a }}fn-{{ kind }}.webp)"></i></div><div class="vh-info"><h3>{{ fn.name }}</h3><p><b>{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}</b><br>{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% endif %}</p></div></div>
+  {%- endfor -%}
+  </div>
+</section>
+
+{%- comment -%} One card per place, with the functions held there, as in the kit. The bow sits on the first. {%- endcomment -%}
+{%- assign places = content.functions | map: "venueName" | uniq -%}
+<section class="vh-sec vh-venue" id="venue" data-part="places">
+  <h2>Where to find us</h2>
+  {%- for place in places -%}
+    {%- assign mine = content.functions | where: "venueName", place -%}
+    {%- assign first = mine | first -%}
+    {%- assign said = "" %}
+  <div class="vh-card">{% if forloop.first %}<img class="vh-bow" src="{{ a }}bow.webp" alt="" width="620" height="757" loading="lazy">{% endif %}<p class="vh-for">{% for fn in mine %}{{ fn.name }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p><h3>{{ place }}</h3>
+    {%- if first.address %}<p>{{ first.address }}</p>{% endif -%}
+    {%- for fn in mine -%}{%- if fn.notes -%}{%- unless said contains fn.notes -%}<p class="vh-notes">{{ fn.notes }}</p>{%- assign said = said | append: fn.notes -%}{%- endunless -%}{%- endif -%}{%- endfor -%}
+    {%- comment -%} The couple's switch (the kit's own): a live Google map of the place. {%- endcomment -%}
+    {%- if content.settings.liveMap -%}{%- assign embed = first | maps_embed -%}{%- if embed != "" -%}<iframe src="{{ embed }}" title="Map of {{ place }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{%- endif -%}{%- endif -%}
+    <div class="vh-acts"><a class="vh-btn" href="{{ first | maps_directions }}" target="_blank" rel="noopener" aria-label="Get directions to {{ place }}">Get directions</a>{% for fn in mine %}<a class="vh-btn vh-ghost" href="{{ fn | ics_url }}" download aria-label="Add {{ fn.name }} to your calendar">Add {% if mine.size > 1 %}{{ fn.name }} {% endif %}to calendar</a>{% endfor %}</div>
+  </div>
+  {%- endfor %}
+</section>
+
+{%- assign worn = false -%}
+{%- for fn in content.functions -%}{%- if fn.dressCode -%}{%- assign worn = true -%}{%- endif -%}{%- endfor -%}
+{%- if worn -%}
+<section class="vh-sec vh-dress" id="dress">
+  <h2>What to wear</h2>
+  {%- unless content.settings.dressColours == false %}<div class="vh-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>{% endunless -%}
+  <dl class="vh-list">{% for fn in content.functions %}{% if fn.dressCode %}<dt>{{ fn.name }}</dt><dd>{{ fn.dressCode }}</dd>{% endif %}{% endfor %}</dl>
+</section>
+{%- endif -%}
+{%- endif -%}

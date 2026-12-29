@@ -1,0 +1,62 @@
+{%- if content.functions.size > 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--pp:fns-->
+<section class="pp-sec pp-functions" id="functions" data-part="celebrations"><div class="pp-hills" aria-hidden="true"><img src="{{ a }}hill1.webp" alt="" width="1170" height="510" loading="lazy"><img src="{{ a }}hill2.webp" alt="" width="1170" height="510" loading="lazy"><img src="{{ a }}hill3.webp" alt="" width="1170" height="510" loading="lazy"></div>
+  <h2>The celebrations</h2>
+  <div class="pp-fn-list pp-n{{ content.functions.size }}">
+  {%- for fn in content.functions -%}
+    {%- comment -%} The kit picks each function's paper room from its name; any other name gets the wedding one. {%- endcomment -%}
+    {%- assign n = fn.name | downcase -%}
+    {%- assign kind = "wedding" -%}
+    {%- if n contains "haldi" or n contains "turmeric" or n contains "mangala" or n contains "pithi" or n contains "हल्दी" or n contains "ഹൽദി" -%}{%- assign kind = "haldi" -%}
+    {%- elsif n contains "mehndi" or n contains "mehendi" or n contains "mehandi" or n contains "henna" or n contains "मेहंदी" or n contains "മെഹന്ദി" -%}{%- assign kind = "mehendi" -%}
+    {%- elsif n contains "sangeet" or n contains "music" or n contains "dance" or n contains "garba" or n contains "cocktail" or n contains "संगीत" -%}{%- assign kind = "sangeet" -%}
+    {%- elsif n contains "recep" or n contains "ring" or n contains "dinner" or n contains "party" or n contains "lunch" -%}{%- assign kind = "reception" -%}
+    {%- endif -%}
+    {%- if n == "wedding" -%}{%- assign kind = "wedding" -%}{%- endif -%}
+    {%- case kind -%}
+      {%- when "haldi" -%}{%- assign art = "v1" -%}
+      {%- when "mehendi" -%}{%- assign art = "v2" -%}
+      {%- when "sangeet" -%}{%- assign art = "v3" -%}
+      {%- when "reception" -%}{%- assign art = "v5" -%}
+      {%- else -%}{%- assign art = "v4" -%}
+    {%- endcase -%}
+    {%- assign long = fn.startsAt | date_local | split: ", " -%}
+    {%- assign dm = fn.startsAt | date_local: "day" | split: " " %}
+    <article class="pp-fn pp-k-{{ kind }}" id="{{ fn.id }}" data-n="{{ forloop.index }}"><div class="pp-prop"><img src="{{ a }}{{ art }}.webp" alt="" width="1152" height="1536" loading="lazy"></div><div class="pp-txt"><h3{% if fn.name.size > 15 %} class="pp-long"{% endif %}>{{ fn.name }}</h3><p class="pp-day">{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}</p><p class="pp-hour">{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% endif %}</p></div></article>
+  {%- endfor -%}
+  </div>
+</section>
+
+{%- comment -%} One sheet of paper per place, with the functions held there, as in the kit. {%- endcomment -%}
+{%- assign places = content.functions | map: "venueName" | uniq -%}
+<section class="pp-sec pp-venues" id="venue" data-part="places">
+  <h2>Where to find us</h2>
+  <div class="pp-venueList">
+  {%- for place in places -%}
+    {%- assign mine = content.functions | where: "venueName", place -%}
+    {%- assign first = mine | first -%}
+    {%- assign said = "" %}
+    <article class="pp-sheet pp-venue"><h3{% if place.size > 15 %} class="pp-long"{% endif %}>{{ place }}</h3><p class="pp-for">{% for fn in mine %}{{ fn.name }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+      {%- if first.address %}<p class="pp-addr">{{ first.address }}</p>{% endif -%}
+      {%- for fn in mine -%}{%- if fn.notes -%}{%- unless said contains fn.notes -%}<p class="pp-note">{{ fn.notes }}</p>{%- assign said = said | append: fn.notes -%}{%- endunless -%}{%- endif -%}{%- endfor -%}
+      <a class="pp-btn" href="{{ first | maps_directions }}" target="_blank" rel="noopener" aria-label="Get directions to {{ place }}">Get directions</a>
+      <ul class="pp-cal">{% for fn in mine %}<li><a href="{{ fn | ics_url }}" download aria-label="Add {{ fn.name }} to your calendar"><span>{{ fn.name }}, {{ fn.startsAt | time_local | replace: " ", " " }}</span><span>Add to calendar</span></a></li>{% endfor %}</ul>
+      {%- comment -%} The couple's switch (the kit's own): a live Google map of the place. {%- endcomment -%}
+      {%- if content.settings.liveMap -%}{%- assign embed = first | maps_embed -%}{%- if embed != "" -%}<iframe src="{{ embed }}" title="Map of {{ place }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{%- endif -%}{%- endif -%}
+    </article>
+  {%- endfor -%}
+  </div>
+</section>
+{%- assign worn = 0 -%}
+{%- for fn in content.functions -%}{%- if fn.dressCode -%}{%- assign worn = worn | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- if worn > 0 -%}
+<!--pp:dress-->
+{%- comment -%} The elephants: one picture of both. With motion script.js walks them in from the two sides as two cut-outs. {%- endcomment -%}
+<section class="pp-sec pp-dress" id="dress"><img class="pp-eleph" src="{{ a }}eleph.webp" alt="" width="1500" height="744" loading="lazy" data-pp-art="{{ a }}">
+  <h2>What to wear</h2>
+  {%- unless content.settings.dressColours == false %}<div class="pp-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>{% endunless -%}
+  <dl class="pp-dressList">{% for fn in content.functions %}{% if fn.dressCode %}<dt>{{ fn.name }}</dt><dd>{{ fn.dressCode }}</dd>{% endif %}{% endfor %}</dl>
+</section>
+{%- endif -%}
+{%- endif -%}

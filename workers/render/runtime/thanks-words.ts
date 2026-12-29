@@ -15,5 +15,5 @@ export function thanksLine(what: ThanksFor, sample = false): string {
 /** Designs that play their own small scene after a reply finish it first (`data-ty-wait`, in milliseconds). */
 export function thanksWait(value: string | undefined): number {
   const n = Number(value)
-  return Number.isFinite(n) && n > 0 ? Math.min(n, 5000) : 700
+  return Number.isFinite(n) && n > 0 ? Math.min(n, 8000) : 700
 }

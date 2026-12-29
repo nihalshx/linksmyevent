@@ -1,0 +1,65 @@
+<!doctype html>
+{%- assign a = 'assets/' | asset_url -%}
+<html {{ page.html_attrs | raw }}{% if content.look.fonts == "easy" %} data-pp-fonts="elders"{% elsif content.look.fonts == "modern" %} data-pp-fonts="modern"{% endif %}>
+  <head>
+    {{ page.head | raw }}
+    <link rel="preload" as="image" href="{{ a }}{% if runtime.preview %}scene{% else %}crane{% endif %}.webp" fetchpriority="high">
+    {%- comment -%} Without JavaScript there is no opening: the page is simply there. {%- endcomment -%}
+    <noscript><style>.pp-opening{display:none!important}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- assign people = content.people -%}
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening (the owner's kit): the paper crane waits with the couple's letters. A tap plays the film with its music: the crane flies through the clouds to the palace and the film ends exactly on the cover. script.js shows it, so without JavaScript it never appears. {%- endcomment -%}
+    <div class="pp-opening" data-part="envelope" hidden>
+      <div class="pp-show"><img class="pp-still" src="{{ a }}crane.webp" alt="" width="1152" height="2048" fetchpriority="high"><video class="pp-film" playsinline preload="auto" src="{{ a }}opening.mp4" tabindex="-1" aria-hidden="true" disablepictureinpicture></video></div>
+      <button class="pp-openCard" type="button"><span class="pp-mono">{{ people.primary | strip | slice: 0, 1 }}{% if people.secondary %} &amp; {{ people.secondary | strip | slice: 0, 1 }}{% endif %}</span><span class="pp-tap">Tap to open</span></button>
+      <button class="pp-sound" type="button" hidden aria-pressed="true">Sound on</button><button class="pp-skip" type="button" hidden>Skip</button>
+    </div>
+    {%- endunless -%}
+
+    {%- comment -%}
+      The kit's page has one order: cover, countdown, story, the celebrations and their places, what to wear, the
+      reply, photos, watch live, good to know, links, the palace at night. Each section file starts with a mark
+      that says which piece it is (<!--pp:story--> and so on); couples' words are escaped, so they can never make a
+      mark. "Leave a wish" lies on its own sheet of paper under the reply, where the kit keeps its place.
+    {%- endcomment -%}
+    {%- assign html = page.sections -%}
+    {%- assign wishes = "" -%}
+    {%- assign cut = html | split: '<section id="lme-wishes"' -%}
+    {%- if cut.size > 1 -%}
+      {%- assign inner = cut[1] | split: "</section>" | first -%}
+      {%- assign wishes = '<section id="lme-wishes"' | append: inner | append: "</section>" -%}
+      {%- assign html = html | remove_first: wishes -%}
+    {%- endif -%}
+    {%- assign pieces = html | split: "<!--pp:" -%}
+    {%- assign order = "cover,count,story,fns,dress,reply,photos,live,know,links,bye" | split: "," -%}
+    <main class="page pp-page">
+      {%- for want in order -%}
+        {%- assign mark = want | append: "-->" -%}
+        {%- assign found = false -%}
+        {%- for piece in pieces -%}
+          {%- assign kind = piece | split: "-->" | first -%}
+          {%- if kind == want -%}
+            {%- assign found = true -%}
+            {%- assign body = piece | remove_first: mark -%}
+            {%- if want == "reply" and wishes != "" -%}
+              {%- assign parts = body | split: "<!--wish-->" -%}
+              {{- parts[0] | raw -}}<div class="pp-sheet pp-wishbox">{{ wishes | raw }}</div>{{- parts[1] | raw -}}
+            {%- else -%}
+              {{- body | raw -}}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if want == "reply" and found == false and wishes != "" -%}
+          <section class="pp-sec pp-reply pp-only-wishes"><div class="pp-sheet pp-wishbox">{{ wishes | raw }}</div></section>
+        {%- endif -%}
+      {%- endfor -%}
+    </main>
+    {%- for piece in pieces -%}
+      {%- assign kind = piece | split: "-->" | first -%}
+      {%- if kind == "end" -%}{{ piece | remove_first: "end-->" | raw }}{%- endif -%}
+    {%- endfor -%}
+    {{ page.scripts | raw }}
+  </body>
+</html>

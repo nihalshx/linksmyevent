@@ -159,7 +159,7 @@ describe('the thank-you after a reply or a wish', () => {
   it('waits for the scene a design plays itself, five seconds at most', () => {
     expect(thanksWait(undefined)).toBe(700)
     expect(thanksWait('3200')).toBe(3200)
-    expect(thanksWait('90000')).toBe(5000)
+    expect(thanksWait('90000')).toBe(8000)
     expect(thanksWait('soon')).toBe(700)
   })
 })

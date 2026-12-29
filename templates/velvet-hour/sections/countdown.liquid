@@ -1,0 +1,11 @@
+{%- assign days = content.mainDate | countdown -%}
+{%- comment -%} The kit's countdown is gone once the day is here. Without JavaScript only the days show. {%- endcomment -%}
+{%- if days >= 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--vh:count-->
+<section class="vh-sec vh-countdown" id="countdown" data-part="countdown" data-vh-clock="{{ content | countdown_target }}">
+  <h2>Counting down</h2>
+  <div class="vh-disc" role="timer"><img src="{{ a }}record.webp" alt="" width="760" height="760" loading="lazy"><div><b class="vh-n">{{ days }}</b><span>days</span></div></div>
+  <div class="vh-hms" hidden><div><b class="vh-n">00</b><span>hours</span></div><div><b class="vh-n">00</b><span>minutes</span></div><div><b class="vh-n">00</b><span>seconds</span></div></div>
+</section>
+{%- endif -%}

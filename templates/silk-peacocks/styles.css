@@ -1,0 +1,1264 @@
+/* Silk Peacocks: the owner's kit (29 Dec 2026), its own stylesheet with every name prefixed "sp-" and the kit's
+   element rules kept to this design's page. The pictures come from layout.liquid as --sp-<name>. Rules for parts the
+   kit never draws here (its own photo box, the slot marks) are left out. The kit's two CSS loops (the sparkle and
+   the light over the stitches) run from script.js with the same timing. */
+/* Linksmyevent's own pages in this design (save the date, thank you) count on this too. */
+* {
+  box-sizing: border-box;
+}
+:where(.sp-page) :where(:not(.lme-wishes, .lme-wishes *)),
+:where(.sp-opening) * {
+  margin: 0;
+}
+body {
+  margin: 0;
+}
+/* "Bigger text": the letters grow, the page itself is not zoomed. */
+html[data-easy='true'] {
+  font-size: 125%;
+}
+html[data-easy='true'][data-template] body {
+  zoom: 1;
+}
+/* Silk Peacocks: one length of embroidered ivory silk */
+:root {
+  --sp-head: var(--font-display, 'Parisienne', 'Manjari', 'Tiro Devanagari Hindi', cursive);
+  --sp-body: var(--font-body, 'EB Garamond', 'Manjari', 'Tiro Devanagari Hindi', serif);
+  --sp-fs: 1.18rem;
+  --sp-h2: 2.6rem;
+  --sp-h3: 2rem;
+  --sp-nm: 4.1rem;
+  --sp-paper: #f2ebe0;
+  --sp-out: #dcd3c4;
+  --sp-ink: #4b4a42;
+  --sp-accent: #17606b;
+  --sp-btn: #17606b;
+  --sp-btnink: #fffaf0;
+  --sp-on: #17606b;
+  --sp-sheet: none;
+  --sp-sheetink: #4b4a42;
+  --sp-sheethead: #17606b;
+  --sp-rad: 99px;
+  --sp-focus: #b8553f;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--sp-out);
+}
+body {
+  font: var(--sp-w, 500) calc(var(--sp-fs) * var(--sp-k, 1))/1.5 var(--sp-body);
+  color: var(--sp-ink);
+  background: var(--sp-out);
+  font-variant-numeric: lining-nums;
+  overflow-x: hidden;
+}
+.sp-page {
+  max-width: 480px;
+  margin: auto;
+  position: relative;
+  overflow: clip;
+  background: var(--sp-paper);
+}
+:where(.sp-sec) {
+  position: relative;
+  isolation: isolate;
+  padding: 64px 26px;
+  text-align: center;
+}
+:where(.sp-page, .sp-opening) img {
+  display: block;
+  max-width: 100%;
+}
+:where(.sp-page, .sp-opening) p,
+:where(.sp-page, .sp-opening) dd,
+:where(.sp-page, .sp-opening) dt,
+:where(.sp-page, .sp-opening) h1,
+:where(.sp-page, .sp-opening) h2,
+:where(.sp-page, .sp-opening) h3 {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+:where(.sp-page, .sp-opening) h2,
+.sp-names,
+:where(.sp-page, .sp-opening) h3 {
+  font-family: var(--sp-head);
+  font-weight: 400;
+}
+:where(.sp-page, .sp-opening) h2 {
+  font-size: calc(var(--sp-h2) * var(--sp-sk, 1));
+  line-height: 1.12;
+  color: var(--sp-accent);
+  margin-bottom: 24px;
+}
+.sp-indic {
+  line-height: 1.45 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+:where(.sp-page, .sp-opening) h2.sp-indic {
+  font-size: 2rem;
+}
+:where(.sp-page, .sp-opening) h3.sp-indic {
+  font-size: 1.5rem !important;
+}
+.sp-names {
+  width: 100%;
+  margin: 0;
+  line-height: 1.08;
+  font-size: calc(var(--sp-nm) * var(--sp-sk, 1));
+}
+.sp-names span {
+  display: block;
+}
+.sp-names .sp-amp {
+  font-size: 0.6em;
+  line-height: 1.1;
+}
+.sp-names.sp-inline span {
+  display: inline;
+}
+.sp-names.sp-inline .sp-amp {
+  padding: 0 0.2em;
+}
+html[data-sp-fonts='elders'] {
+  --sp-k: 1.02;
+  --sp-sk: 0.82;
+  --sp-w: 500;
+}
+html[data-sp-fonts='modern'] {
+  --sp-k: 0.92;
+  --sp-sk: 0.68;
+  --sp-w: 400;
+}
+.sp-cover,
+.sp-closing {
+  padding: 0 24px;
+  display: flex;
+  min-height: max(100svh, 780px);
+  overflow: hidden;
+}
+.sp-cover-in,
+.sp-closing-in {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.sp-closing-in {
+  justify-content: center;
+}
+.sp-portrait {
+  position: relative;
+  flex: none;
+}
+.sp-no-photo .sp-portrait {
+  display: none;
+}
+.sp-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+.sp-date {
+  font-weight: 700;
+}
+.sp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 10px 26px;
+  border: 0;
+  border-radius: var(--sp-rad, 4px);
+  background: var(--sp-btn, var(--sp-accent));
+  color: var(--sp-btnink, #fff);
+  font: 700 1.05rem/1.2 var(--sp-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.sp-btn.sp-ghost {
+  background: none;
+  color: inherit;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+:where(.sp-page, .sp-opening) :focus-visible {
+  outline: 3px solid var(--sp-focus, #d9861f);
+  outline-offset: 3px;
+}
+.sp-thanks:focus {
+  outline: none;
+}
+.sp-dial b {
+  display: block;
+  font-family: var(--sp-head);
+  font-weight: 400;
+  font-size: 5.2rem;
+  line-height: 1;
+}
+.sp-hms {
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+  margin-top: 18px;
+}
+.sp-hms b {
+  display: block;
+  font-size: 1.9rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 700;
+}
+.sp-dial span,
+.sp-hms span {
+  font-size: 1rem;
+}
+.sp-storyText p {
+  margin-bottom: 18px;
+  text-wrap: pretty;
+}
+.sp-storyText p:last-child {
+  margin: 0;
+}
+.sp-storyFig img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+}
+.sp-fn h3 {
+  line-height: 1.12;
+}
+.sp-sheet {
+  position: relative;
+  color: var(--sp-sheetink, var(--sp-ink));
+  background: var(--sp-sheet);
+}
+.sp-venue {
+  margin-bottom: 30px;
+  text-align: center;
+}
+.sp-venue:last-child {
+  margin-bottom: 0;
+}
+.sp-venue h3 {
+  font-size: calc(var(--sp-h3) * var(--sp-sk, 1));
+  line-height: 1.15;
+  color: var(--sp-sheethead, var(--sp-accent));
+}
+.sp-venue h3.sp-long {
+  font-size: calc(var(--sp-h3) * 0.82 * var(--sp-sk, 1));
+}
+.sp-venue .sp-for {
+  font-size: 1rem;
+  opacity: 0.86;
+}
+.sp-venue .sp-addr {
+  margin: 8px 0;
+  font-weight: 700;
+}
+.sp-venue .sp-note {
+  margin-bottom: 14px;
+}
+.sp-venue .sp-btn {
+  width: 100%;
+}
+.sp-cal {
+  list-style: none;
+  padding: 0;
+  margin-top: 12px;
+}
+.sp-cal li {
+  border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+.sp-cal li:first-child {
+  border: 0;
+}
+.sp-cal a {
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 2px;
+  background: none;
+  border: 0;
+  font: 700 1rem/1.25 var(--sp-body);
+  color: inherit;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.sp-cal a span:last-child {
+  color: var(--sp-sheethead, var(--sp-accent));
+  flex: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sp-venue iframe {
+  width: 100%;
+  height: 210px;
+  border: 0;
+  margin-top: 14px;
+}
+.sp-dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 26px;
+}
+.sp-dots i {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--sp-c);
+  box-shadow: inset 0 0 0 1px #0002;
+}
+.sp-dress dt {
+  font-family: var(--sp-head);
+  font-size: calc(1.5rem * var(--sp-sk, 1));
+  line-height: 1.2;
+  color: var(--sp-accent);
+}
+.sp-dress dd {
+  margin: 0 0 16px;
+}
+:where(.sp-page, .sp-opening) form {
+  text-align: left;
+}
+:where(.sp-page, .sp-opening) form h2,
+.sp-thanks {
+  text-align: center;
+}
+.sp-sheet h2 {
+  color: var(--sp-sheethead, var(--sp-accent));
+}
+:where(.sp-page, .sp-opening) form h2 {
+  font-size: calc(var(--sp-h2) * 0.86 * var(--sp-sk, 1));
+}
+.sp-thanks p {
+  margin-bottom: 18px;
+}
+.sp-f {
+  display: block;
+  font-weight: 700;
+  margin: 20px 0 7px;
+  padding: 0;
+}
+.sp-f em {
+  font-weight: 500;
+}
+:where(.sp-page, .sp-opening) input:not([type='radio']),
+:where(.sp-page, .sp-opening) textarea {
+  width: 100%;
+  min-height: 50px;
+  padding: 11px 13px;
+  font: 500 1.05rem/1.4 var(--sp-body);
+  color: #1d1a18;
+  background: #fff;
+  border: 1.5px solid #7b706a;
+  border-radius: var(--sp-rad, 4px);
+  resize: vertical;
+}
+:where(.sp-page, .sp-opening) fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin-top: 20px;
+}
+:where(.sp-page, .sp-opening) legend {
+  margin: 0 0 7px !important;
+}
+.sp-yn {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.sp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sp-pick {
+  position: relative;
+}
+.sp-pick input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  margin: 0;
+}
+.sp-pick span {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 6px 13px;
+  border: 1.5px solid #7b706a;
+  border-radius: var(--sp-rad, 4px);
+  background: #fff;
+  color: #1d1a18;
+  text-align: center;
+  line-height: 1.15;
+}
+.sp-pick input:checked + span {
+  background: var(--sp-on, var(--sp-accent));
+  border-color: var(--sp-on, var(--sp-accent));
+  color: #fff;
+}
+.sp-pick input:focus-visible + span {
+  outline: 3px solid var(--sp-focus, #d9861f);
+  outline-offset: 2px;
+}
+.sp-fnq small {
+  font-size: 0.95rem;
+  font-weight: 500;
+  display: block;
+}
+.sp-step {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid #7b706a;
+  border-radius: var(--sp-rad, 4px);
+  background: #fff;
+  color: #1d1a18;
+}
+.sp-step button {
+  width: 52px;
+  height: 48px;
+  border: 0;
+  background: none;
+  font: 700 1.5rem/1 var(--sp-body);
+  color: inherit;
+  cursor: pointer;
+}
+.sp-err {
+  color: #9c1c10;
+  font-size: 1rem;
+  margin-top: 6px;
+}
+:where(.sp-page, .sp-opening) form .sp-btn {
+  width: 100%;
+  margin-top: 22px;
+}
+.sp-photos {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+.sp-album {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.sp-album figure {
+  border: 0;
+  padding: 0;
+  background: #0002;
+  cursor: zoom-in;
+  aspect-ratio: 4/5;
+  overflow: hidden;
+}
+.sp-album .sp-wide {
+  grid-column: span 2;
+  aspect-ratio: 4/3;
+}
+.sp-album img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+.sp-live p {
+  margin: 0 auto 18px;
+  max-width: 19em;
+}
+.sp-links .sp-btn {
+  width: 100%;
+  margin-bottom: 10px;
+}
+:where(.sp-page, .sp-opening) details {
+  text-align: left;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+:where(.sp-page, .sp-opening) summary {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+  padding: 8px 0;
+}
+:where(.sp-page, .sp-opening) summary::-webkit-details-marker {
+  display: none;
+}
+:where(.sp-page, .sp-opening) summary::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border: solid var(--sp-accent);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  translate: 0 -3px;
+  flex: none;
+  margin-right: 4px;
+}
+:where(.sp-page, .sp-opening) details[open] summary::after {
+  rotate: 225deg;
+  translate: 0 3px;
+}
+:where(.sp-page, .sp-opening) details p {
+  padding: 0 0 16px;
+  text-wrap: pretty;
+}
+
+.sp-page {
+  background: #f2ebe0 var(--sp-silk) 0 0/516px 400px;
+}
+:where(.sp-sec) {
+  padding: 80px 28px;
+}
+:where(.sp-page, .sp-opening) h2,
+.sp-names {
+  line-height: 1.06;
+}
+:where(.sp-page, .sp-opening) h2 {
+  padding: 0 6px;
+}
+.sp-names .sp-amp {
+  font-family: 'EB Garamond', serif;
+  font-size: 0.46em;
+  color: #a5505c;
+  line-height: 1.6;
+}
+.sp-scene {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.sp-scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sp-cover {
+  display: block;
+  padding: 0;
+  overflow: visible;
+  min-height: 0;
+  isolation: auto;
+}
+.sp-cover-in {
+  padding: 62px 24px 0;
+  display: contents;
+}
+.sp-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 62px 24px 60px;
+}
+.sp-hosts {
+  line-height: 1.35;
+  max-width: 270px;
+}
+.sp-cover .sp-names {
+  margin: 18px 0 6px;
+  color: #17606b;
+}
+.sp-date {
+  line-height: 1.3;
+}
+.sp-birds {
+  width: calc(100% + 40px);
+  max-width: none;
+  margin: 14px -20px 0;
+}
+.sp-portrait {
+  order: 3;
+  width: min(82vw, 330px);
+  aspect-ratio: 1330/1843;
+  margin-top: 46px;
+  position: relative;
+  filter: drop-shadow(0 12px 14px #4b3a2438);
+}
+.sp-portrait::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--sp-panel) 0 0/100% 100%;
+}
+.sp-portrait .sp-coverPhoto {
+  position: absolute;
+  left: 18%;
+  top: 14.5%;
+  width: 64%;
+  height: 71%;
+  object-position: 45% 30%;
+  outline: 1.5px dashed #c9a35c;
+  outline-offset: 4px;
+}
+.sp-cover .sp-tagline {
+  order: 4;
+  font-family: var(--sp-head);
+  font-size: 1.75rem;
+  line-height: 1.25;
+  color: #a5505c;
+  margin-top: 22px;
+}
+.sp-count,
+.sp-story,
+.sp-functions,
+.sp-venues,
+.sp-dress,
+.sp-reply {
+  isolation: auto;
+}
+.sp-count {
+  padding: 60px 0 60px;
+  color: #17606b;
+}
+.sp-wreath {
+  position: absolute;
+  left: 0;
+  top: 112px;
+  width: 100%;
+}
+.sp-count h2 {
+  margin-bottom: 104px;
+}
+.sp-dial b {
+  font-family: 'EB Garamond', serif;
+  font-weight: 500;
+  font-size: 6.6rem;
+  line-height: 0.9;
+}
+.sp-dial span,
+.sp-hms {
+  font-weight: 700;
+}
+.sp-hms {
+  margin-top: 128px;
+}
+.sp-dial {
+  margin-top: -6px;
+}
+.sp-count h2 {
+  margin-bottom: 126px !important;
+}
+.sp-story {
+  padding: 50px 34px 80px;
+}
+.sp-storyFig {
+  padding: 9px;
+  margin: 14px 26px 34px;
+  background: #fbf6ec;
+  border-radius: 4px;
+  box-shadow: 0 10px 20px #4b3a2433;
+  outline: 1.5px dashed #c9a35c;
+  outline-offset: -5px;
+}
+.sp-functions {
+  padding: 50px 14px 30px;
+}
+.sp-functions h2 {
+  margin-bottom: 26px;
+}
+.sp-fn {
+  margin-bottom: 46px;
+}
+.sp-fn .sp-prop {
+  width: 88%;
+  margin: 0 auto -6px;
+}
+.sp-fn .sp-prop img {
+  width: 100%;
+}
+.sp-fn h3 {
+  font-size: calc(3rem * var(--sp-sk, 1));
+  color: #a5505c;
+  line-height: 1.05;
+}
+.sp-fn h3.sp-long {
+  font-size: calc(1.6rem * var(--sp-sk, 1));
+}
+.sp-fn .sp-day {
+  font-weight: 700;
+}
+.sp-venues {
+  padding: 40px 12px 60px;
+}
+.sp-palace {
+  position: relative;
+  z-index: 0;
+  height: auto;
+  margin: 0 -12px 6px;
+}
+.sp-sheet {
+  border: 66px solid #0000;
+  border-image: var(--sp-panel) 243 fill/66px round;
+  filter: drop-shadow(0 10px 13px #4b3a2433);
+}
+.sp-venue {
+  margin-bottom: 28px;
+  padding: 0;
+}
+.sp-sheet {
+  margin-inline: -2px;
+}
+.sp-cal a {
+  font-size: 0.96rem;
+  gap: 6px;
+}
+.sp-venue .sp-btn {
+  padding: 10px 14px;
+}
+.sp-dress {
+  padding: 30px 28px 70px;
+}
+.sp-spools {
+  width: 56%;
+  margin: 0 auto 12px;
+}
+.sp-dots {
+  display: none;
+}
+.sp-dress dt {
+  font-size: calc(1.75rem * var(--sp-sk, 1));
+  color: #a5505c;
+}
+.sp-dress dd {
+  font-weight: 700;
+}
+.sp-reply {
+  padding: 30px 8px 80px;
+}
+.sp-reply .sp-sheet {
+  padding: 4px 0;
+}
+:where(.sp-page, .sp-opening) input:not([type='radio']),
+:where(.sp-page, .sp-opening) textarea {
+  border-radius: 14px;
+}
+.sp-thanks .sp-btn {
+  width: auto;
+}
+.sp-pick span {
+  padding: 6px 8px;
+}
+.sp-photos {
+  padding: 40px 20px 80px;
+}
+.sp-album {
+  gap: 16px;
+}
+.sp-album figure {
+  border-radius: 4px;
+  outline: 1.5px dashed #c9a35c;
+  outline-offset: 4px;
+}
+.sp-live,
+.sp-know,
+.sp-links {
+  padding: 46px 28px;
+}
+.sp-closing {
+  padding: 0 28px;
+  min-height: max(100svh, 844px);
+  color: #fbf0d9;
+  align-items: center;
+  overflow: visible;
+  margin-top: 40px;
+}
+.sp-night {
+  inset: 0;
+  -webkit-mask: linear-gradient(#0000, #000 9%);
+  mask: linear-gradient(#0000, #000 9%);
+}
+.sp-night img {
+  object-position: 50% 40%;
+}
+.sp-closing-in {
+  padding: 60px 0 120px;
+}
+.sp-closing .sp-names {
+  color: #f6dca4;
+  margin: 14px 0;
+}
+.sp-closing .sp-names .sp-amp {
+  color: #f3c0b8;
+}
+.sp-closing .sp-tagline {
+  font-size: 1.3rem;
+}
+/* movement helpers */
+@property --sp-wipe {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 140%;
+}
+.sp-move [data-write] {
+  -webkit-mask: linear-gradient(100deg, #000 calc(var(--sp-wipe) - 34%), #0000 var(--sp-wipe));
+  mask: linear-gradient(100deg, #000 calc(var(--sp-wipe) - 34%), #0000 var(--sp-wipe));
+  padding-block: 0.14em;
+  margin-block: -0.14em;
+}
+.sp-move [data-write].sp-done {
+  -webkit-mask: none;
+  mask: none;
+}
+.sp-move h2[data-write] {
+  margin-bottom: calc(24px - 0.14em);
+}
+.sp-move [data-ink] {
+  opacity: 0;
+}
+.sp-sewbox {
+  position: relative;
+}
+.sp-sewbox > img {
+  display: block;
+  width: 100% !important;
+}
+.sp-sewbox > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sp-sewbox.sp-wreath {
+  position: absolute;
+}
+.sp-fn .sp-prop .sp-sewbox {
+  width: 100%;
+}
+.sp-palace {
+  z-index: 0 !important;
+  overflow: visible !important;
+}
+.sp-needle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 6;
+  will-change: transform;
+}
+.sp-needle svg {
+  position: absolute;
+  left: -6px;
+  top: -30px;
+}
+.sp-cover .sp-hosts {
+  margin-bottom: 12px;
+}
+.sp-cover .sp-names {
+  margin-bottom: 12px !important;
+}
+.sp-wn {
+  pointer-events: none;
+  z-index: 6;
+}
+.sp-cover {
+  position: relative;
+}
+.sp-glint {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  margin: -6px;
+  background: radial-gradient(closest-side, #fffbe8, #ffe9a8 30%, #ffe9a800 70%);
+  clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  pointer-events: none;
+  opacity: 0;
+}
+.sp-shine {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+.sp-shine i {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 46%;
+  background: linear-gradient(100deg, #fff6d500, #fff6d59e 50%, #fff6d500);
+  transform: translateX(-130%);
+}
+.sp-unroll {
+  position: relative;
+  margin-bottom: 28px;
+}
+.sp-unroll .sp-venue {
+  margin-bottom: 0;
+}
+.sp-ua,
+.sp-ua > * {
+  will-change: transform;
+}
+.sp-flat .sp-ua,
+.sp-flat .sp-ua > * {
+  will-change: auto;
+}
+.sp-unroll .sp-sheet,
+.sp-unroll .sp-portrait {
+  filter: none !important;
+}
+.sp-unroll.sp-flat {
+  box-shadow: 0 12px 20px #4b3a2430;
+  transition: box-shadow 0.6s;
+}
+.sp-cover .sp-unroll {
+  order: 3;
+  margin: 46px 0 0;
+}
+.sp-cover .sp-unroll .sp-portrait {
+  margin-top: 0;
+}
+.sp-roller {
+  position: absolute;
+  left: -7px;
+  right: -7px;
+  top: 0;
+  height: 30px;
+  border-radius: 15px;
+  background: linear-gradient(#e9dfcb, #fffaf0 34%, #f1e6d2 60%, #c9baa0);
+  box-shadow: 0 10px 12px #4b3a2440;
+  pointer-events: none;
+  z-index: 4;
+  will-change: transform;
+}
+.sp-sheen {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 220%;
+  z-index: 0;
+  pointer-events: none;
+  will-change: transform;
+  background: linear-gradient(104deg, #fff0 32%, #ffffff94 43%, #fff0 53%, #8a77521f 63%, #fff0 74%);
+}
+.sp-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+.sp-tiny {
+  width: 190px;
+}
+.sp-sewbox.sp-tiny {
+  margin: -10px auto 4px;
+}
+.sp-thanks {
+  overflow: hidden;
+}
+.sp-opening {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: min(100%, 480px);
+  margin: auto;
+  z-index: 20;
+  overflow: hidden;
+  background: #e9e2d6;
+}
+.sp-show {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+.sp-show > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: fill;
+}
+.sp-film {
+  opacity: 0;
+  pointer-events: none;
+}
+.sp-openCard {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: #17606b;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8svh 20px 0;
+  font: 700 1.12rem/1.2 var(--sp-body);
+}
+.sp-mono {
+  font: 400 3.7rem/1.1 var(--sp-head);
+  text-shadow:
+    0 0 18px #fffdf6,
+    0 0 8px #fffdf6,
+    0 0 3px #fffdf6;
+}
+.sp-openCard .sp-tap {
+  margin-top: auto;
+  margin-bottom: 7svh;
+  background: #fffaf0;
+  border-radius: 99px;
+  padding: 15px 30px;
+  min-height: 50px;
+  box-shadow: 0 8px 24px #2b1e1650;
+}
+.sp-skip,
+.sp-sound {
+  position: absolute;
+  top: 14px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 99px;
+  background: #17606be0;
+  color: #fff;
+  font: 700 1rem var(--sp-body);
+  cursor: pointer;
+  z-index: 3;
+}
+.sp-skip {
+  right: 14px;
+}
+.sp-sound {
+  left: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-opening {
+    display: none !important;
+  }
+}
+.sp-dots i:nth-child(1) {
+  --sp-c: #1d5f6b;
+}
+.sp-dots i:nth-child(2) {
+  --sp-c: #d98d9a;
+}
+.sp-dots i:nth-child(3) {
+  --sp-c: #e0a92e;
+}
+.sp-dots i:nth-child(4) {
+  --sp-c: #6f8a56;
+}
+
+/* ---------- how the kit's parts stand in Linksmyevent's markup ---------- */
+/* Pictures carry their real sizes, so each keeps its shape at any width. */
+:where(.sp-page, .sp-opening) img {
+  height: auto;
+}
+/* The calendar lines are links to the calendar file, and each photo opens in Linksmyevent's viewer. */
+.sp-cal a {
+  text-decoration: none;
+}
+/* The reply's counter is the form's own number field between the kit's two buttons. */
+.sp-step input {
+  width: 2.6ch;
+  min-width: 2.4ch;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  text-align: center;
+  font-size: 1.2rem;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.sp-step input::-webkit-inner-spin-button,
+.sp-step input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+/* The kit shows the opening from its script. Ours stands from the first paint, so the page is never seen before
+   it: until the script seats the picture it fills the screen the same way (the picture is 9 by 16). */
+.sp-show:not([style]) {
+  width: 100%;
+  height: 100%;
+}
+.sp-show:not([style]) > * {
+  object-fit: cover;
+}
+/* Less motion: no opening, nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .sp-page *,
+  .sp-page *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+[data-reduced-motion='true'] .sp-opening {
+  display: none !important;
+}
+[data-reduced-motion='true'] .sp-page * {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* ---------- Linksmyevent's own parts, dressed for this design ---------- */
+/* While the opening is up the page cannot scroll and the floating buttons wait. */
+html.sp-locked,
+html.sp-locked body {
+  overflow: hidden !important;
+}
+html.sp-locked :is(.lme-easy, .lme-song) {
+  visibility: hidden;
+}
+/* The page ends with its own strip, never an empty one: the floating buttons get their room inside it. */
+html[data-template] body:has(.sp-page) {
+  padding-bottom: 0 !important;
+}
+/* The reply's own words from Linksmyevent. */
+.sp-by {
+  text-align: center;
+}
+.sp-consent {
+  font-size: 1rem;
+  margin-top: 16px;
+}
+.sp-consent a {
+  color: inherit;
+}
+.sp-form[data-sent] .sp-err,
+.sp-err:empty,
+.sp-turnstile:empty {
+  display: none;
+}
+.sp-turnstile {
+  margin-top: 16px;
+}
+/* "Leave a wish" lies on its own silk panel under the reply. */
+.sp-wishbox {
+  margin-top: 28px;
+  text-align: left;
+}
+.sp-wishbox .lme-wishes {
+  padding: 0;
+}
+.sp-page .sp-wishbox h2 {
+  text-align: center;
+  font-size: calc(var(--sp-h2) * 0.86 * var(--sp-sk, 1));
+  margin-bottom: 10px;
+}
+.sp-page .sp-wishbox .lme-wishes-intro {
+  text-align: center;
+  margin: 0 0 6px;
+}
+.sp-page .sp-wishbox .lme-wish-form {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.sp-page .sp-wishbox .lme-wish-form label {
+  display: block;
+  margin: 20px 0 7px;
+  font: 700 1em/1.5 var(--sp-body);
+  color: inherit;
+}
+.sp-page .sp-wishbox .lme-wish-form :is(input, textarea) {
+  width: 100%;
+  min-height: 50px;
+  padding: 11px 13px;
+  font: 500 1.05rem/1.4 var(--sp-body);
+  color: #1d1a18;
+  background: #fff;
+  border: 1.5px solid #7b706a;
+  border-radius: 14px;
+}
+.sp-page .sp-wishbox .lme-wish-note {
+  margin: 16px 0 0;
+  font: 500 1rem/1.5 var(--sp-body);
+  color: inherit;
+}
+.sp-page .sp-wishbox .lme-wish-form button {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 22px;
+  padding: 10px 26px;
+  border: 0;
+  border-radius: 99px;
+  background: #17606b;
+  color: #fffaf0;
+  font: 700 1.05rem/1.2 var(--sp-body);
+}
+.sp-page .sp-wishbox .lme-wish-status {
+  font: 700 1rem/1.4 var(--sp-body);
+  color: inherit;
+}
+/* The photo viewer and the save-the-date page: photos keep their shape inside the screen. */
+.lme-viewer figure {
+  grid-template-rows: minmax(0, 1fr);
+}
+.lme-viewer figure img,
+.lme-strip img {
+  height: auto;
+}
+/* The kit's footer strip, in the night silk's teal. */
+.sp-made {
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 14px 16px;
+  background: #0f4650;
+  color: #fbf0d9;
+  text-align: center;
+  font: 500 0.95rem/1.4 var(--sp-body);
+}
+.sp-made a {
+  display: inline-block;
+  padding: 11px 4px;
+  color: inherit;
+}
+@media (max-width: 820px) {
+  body:has(.lme-song:not([hidden])) .sp-made,
+  body:has(.lme-easy) .sp-made {
+    padding-bottom: 76px;
+  }
+}
+/* The kit shows the opening from its script, so the letters and "Tap to open" wait unseen until the script lets
+   them rise. */
+.sp-mono,
+.sp-openCard .sp-tap {
+  opacity: 0;
+}
+/* The wreath grows with the screen while the kit's gaps around the number are fixed (drawn at 390 px). On wider
+   phones the gaps grow with it, so the number stays in the middle and the hours never touch the leaves. Up to
+   390 px the kit's own numbers stand. */
+.sp-count h2 {
+  margin-bottom: calc(126px + max(0px, (min(100vw, 480px) - 390px) / 2)) !important;
+}
+.sp-hms {
+  margin-top: calc(128px + max(0px, (min(100vw, 480px) - 390px) / 2));
+}

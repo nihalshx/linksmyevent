@@ -1,0 +1,31 @@
+.lme-ty {
+  --ty-script: 'Forum', serif;
+  --ty-text: 'EB Garamond', serif;
+  --ty-ink: #fff3df;
+  --ty-button: #9a4a30;
+  --ty-button-ink: #fffaf3;
+}
+.lme-ty .ppy-air {
+  background: radial-gradient(90% 34% at 50% 30%, rgba(30, 40, 72, 0.82), rgba(30, 40, 72, 0));
+}
+.lme-ty .ty-words {
+  top: 12cqh;
+  width: calc(var(--u) * 82);
+  gap: calc(var(--u) * 1.4);
+  font-weight: 500;
+  font-size: calc(var(--u) * 5);
+  text-shadow: 0 2px 14px #1e2848;
+}
+.lme-ty .ty-hi {
+  color: #ffe9c4;
+  font-size: calc(var(--u) * 13);
+}
+.lme-ty .ty-names {
+  color: #f3c9a4;
+  font-weight: 700;
+}
+.lme-thanks {
+  --ty-corner: 4px;
+  --ty-edge: 7px;
+  --ty-edge-ink: #fffaf3;
+}

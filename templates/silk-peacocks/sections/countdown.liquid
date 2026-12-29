@@ -1,0 +1,11 @@
+{%- assign days = content.mainDate | countdown -%}
+{%- comment -%} The kit's countdown is gone after the day. Without JavaScript only the days show. {%- endcomment -%}
+{%- if days >= 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--sp:count-->
+<section class="sp-sec sp-count" id="countdown" data-part="countdown" data-sp-clock="{{ content | countdown_target }}"><img class="sp-wreath" src="{{ a }}wreath.webp" alt="" width="860" height="860" loading="lazy">
+  <h2>{% if content.occasion == "engagement" %}Until the rings{% elsif content.occasion == "anniversary" %}Until we celebrate{% else %}Until we say yes{% endif %}</h2>
+  <div class="sp-dial"><b class="sp-cdD">{{ days }}</b><span>days to go</span></div>
+  <div class="sp-hms" hidden><div><b class="sp-cdH">00</b><span>hours</span></div><div><b class="sp-cdM">00</b><span>minutes</span></div><div><b class="sp-cdS">00</b><span>seconds</span></div></div>
+</section>
+{%- endif -%}

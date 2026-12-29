@@ -1,0 +1,21 @@
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+{%- capture nl %}
+{% endcapture -%}
+{%- assign gap = nl | append: nl -%}
+{%- comment -%} Each blank line starts a new paragraph, as in the kit. The photo stands inside the birch arch. {%- endcomment -%}
+{%- assign blocks = content.story.text | replace: "\r", "" | split: gap -%}
+{%- assign words = content.story.text | strip -%}
+<!--gw:story-->
+<section class="gw-sec gw-story{% unless content.story.photo %} gw-no-story-photo{% endunless %}" id="story" data-part="story"><img class="gw-birch" src="{{ a }}arch3.webp" alt="" width="1152" height="2048" loading="lazy">
+  <h2 class="gw-storyHead">{{ content.story.heading | default: "Our story" }}</h2>
+  {%- if content.story.photo %}{% assign face = content.story.photo -%}
+  <figure class="gw-storyFig"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 480px) 260px, 54vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></figure>
+  {%- endif -%}
+  {%- if words != "" -%}
+  <div class="gw-storyText">
+    {%- for block in blocks -%}{%- assign text = block | strip -%}{%- if text != "" -%}<p>{{ text }}</p>{%- endif -%}{%- endfor -%}
+  </div>
+  {%- endif -%}
+</section>

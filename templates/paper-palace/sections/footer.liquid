@@ -1,0 +1,9 @@
+<!--pp:bye-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- comment -%} The palace at night: its windows flicker, paper stars twinkle and the names stand up (script.js). {%- endcomment -%}
+<section class="pp-sec pp-closing" id="footer" data-part="closing">
+  <div class="pp-scene pp-night" aria-hidden="true"><img src="{{ a }}night.webp" alt="" width="1152" height="2048" loading="lazy"></div>
+  <div class="pp-closing-in"><h2 class="pp-names pp-closeNames"><span>{{ content.people.primary }}</span>{% if content.people.secondary %} <span class="pp-amp">&amp;</span> <span>{{ content.people.secondary }}</span>{% endif %}</h2><p class="pp-date pp-closeDate">{{ content.mainDate | date_local }}</p></div>
+</section>
+<!--pp:end-->
+<footer class="pp-made"><p>{% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a></p></footer>

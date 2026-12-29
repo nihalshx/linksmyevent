@@ -1,0 +1,13 @@
+{%- if content.album.photos.size > 0 -%}
+<!--pp:photos-->
+{%- assign end = content.album.photos.size | minus: 1 -%}
+<section class="pp-sec pp-photos" id="album" data-part="photos"><h2>Our photos</h2><div class="pp-album">
+  {%- for photo in content.album.photos -%}
+    {%- comment -%} The kit's rhythm: two side by side, then one wide; a last one left alone is wide too. {%- endcomment -%}
+    {%- assign k = forloop.index0 | modulo: 3 -%}
+    {%- assign wide = false -%}
+    {%- if k == 2 -%}{%- assign wide = true -%}{%- elsif k == 0 and forloop.index0 == end -%}{%- assign wide = true -%}{%- endif -%}
+    <figure{% if wide %} class="pp-wide"{% endif %}><img src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 480px) {% if wide %}422px{% else %}195px{% endif %}, {% if wide %}86vw{% else %}39vw{% endif %}" alt="{{ photo.alt | default: 'Photo' }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async"></figure>
+  {%- endfor -%}
+</div></section>
+{%- endif -%}

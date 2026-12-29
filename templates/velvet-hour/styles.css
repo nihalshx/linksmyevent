@@ -1,0 +1,1074 @@
+/* Velvet Hour: the owner's kit (29 Dec 2026), its own stylesheet with every name prefixed "vh-". The colours come
+   from the palette in template.json (--bg, --ink, --muted, --card, --card-ink, --deep); the silk behind the page
+   comes from layout.liquid as --vh-satin. */
+:root {
+  color-scheme: dark;
+  --soft: var(--muted);
+  --cardink: var(--card-ink);
+  --hand: var(--font-display, 'Pinyon Script', 'Chilanka', 'Kalam', cursive);
+  --text: var(
+    --font-body,
+    'Libre Caslon Text',
+    'Noto Serif Malayalam',
+    'Noto Serif Devanagari',
+    Georgia,
+    serif
+  );
+  --hs: 1;
+  --art: none;
+}
+/* colour set 2: black, silver and candlelight */
+html[data-vh-colours='noir'] {
+  --art: grayscale(1) contrast(1.05);
+}
+/* The couple's font choice, with the kit's own size for the big letters. */
+html[data-vh-fonts] {
+  --hs: 0.68;
+}
+/* "Bigger text": the letters grow (the kit's sizes are in rem), the page itself is not zoomed. */
+html[data-easy='true'] {
+  font-size: 125%;
+}
+html[data-easy='true'][data-template] body {
+  zoom: 1;
+}
+
+/* Linksmyevent's own pages in this design (save the date, thank you) count on this too. */
+* {
+  box-sizing: border-box;
+}
+.vh-page * {
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  background: #120204;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 var(--text);
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+html.vh-locked,
+html.vh-locked body {
+  overflow: hidden !important;
+}
+html.vh-locked body {
+  height: 100svh;
+}
+.vh-page {
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--bg);
+  overflow: clip;
+  position: relative;
+  isolation: isolate;
+}
+/* one silk behind everything, cover included */
+.vh-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--vh-satin) top/100% auto repeat-y;
+  filter: var(--art);
+}
+:where(.vh-page) :is(p, h1, h2, h3) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+:where(.vh-page) :is(h1, h2, h3),
+.vh-names {
+  font-family: var(--hand);
+  font-weight: 400;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+:where(.vh-page) h2 {
+  font-size: calc(3.3rem * var(--hs));
+  text-align: center;
+  padding: 0.08em 0.15em;
+}
+:where(.vh-page) h3 {
+  font-size: calc(2.35rem * var(--hs));
+  padding: 0.05em 0.1em;
+}
+:where(.vh-page) img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.vh-btn {
+  font: 700 1rem/1.25 var(--text);
+  min-height: 48px;
+  padding: 0.75em 1.5em;
+  border: 1.5px solid var(--card);
+  border-radius: 3px;
+  background: var(--card);
+  color: var(--cardink);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: transform 0.2s;
+}
+.vh-btn:active {
+  transform: scale(0.97);
+}
+.vh-btn.vh-ghost {
+  background: rgba(20, 2, 5, 0.35);
+  color: var(--ink);
+}
+.vh-card .vh-btn,
+.vh-reply .vh-btn {
+  background: var(--deep);
+  border-color: var(--deep);
+  color: #fff6ee;
+}
+.vh-card .vh-btn.vh-ghost,
+.vh-reply .vh-btn.vh-ghost {
+  background: none;
+  color: var(--cardink);
+  border-color: var(--cardink);
+}
+:where(.vh-page) :focus-visible {
+  outline: 3px solid var(--soft);
+  outline-offset: 3px;
+}
+.vh-card :focus-visible,
+.vh-reply :focus-visible {
+  outline-color: var(--deep);
+}
+
+/* cover + opening */
+.vh-stage {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  max-height: 1040px;
+  overflow: hidden;
+}
+.vh-stage > .vh-still,
+.vh-stage > canvas,
+.vh-film {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.vh-stage > .vh-still {
+  max-width: none;
+  filter: var(--art);
+  -webkit-mask: linear-gradient(#000 84%, transparent);
+  mask: linear-gradient(#000 84%, transparent);
+}
+.vh-film {
+  z-index: 1;
+  pointer-events: none;
+  filter: var(--art);
+}
+.vh-cover-in,
+.vh-opening {
+  position: absolute;
+  z-index: 3;
+  left: 7%;
+  right: 7%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.vh-cover-in {
+  top: 9%;
+  height: 74%;
+  gap: 1.1rem;
+}
+.vh-cover-in::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 6% -8%;
+  background: radial-gradient(closest-side, rgba(30, 3, 9, 0.42), transparent);
+}
+.vh-cover-in .vh-hosts {
+  max-width: 17rem;
+  text-wrap: balance;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.vh-cover-in .vh-names {
+  margin: 0.4rem 0;
+}
+.vh-cover-in .vh-names,
+.vh-opening .vh-names {
+  width: 100%;
+  line-height: 1.02;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+.vh-names .vh-amp {
+  color: var(--soft);
+  display: inline-block;
+  margin: 0 0.14em;
+  line-height: 1;
+}
+.vh-cover-in .vh-tagline {
+  font-style: italic;
+}
+.vh-cover-in .vh-date {
+  font-weight: 700;
+  color: var(--soft);
+}
+.vh-opening {
+  inset: 5% 5% 9%;
+  z-index: 4;
+  gap: 0.2rem;
+}
+.vh-opening .vh-names {
+  margin: 0;
+}
+.vh-opening .vh-btn {
+  margin-top: 2.6rem;
+  border-radius: 30px;
+  border-width: 2px;
+  padding-inline: 2em;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.15rem;
+}
+/* Until the film has played, the cover's words wait under it (script.js lets them in at 4.9 s). */
+.vh-stage:has(.vh-film):not(.vh-opened) .vh-cover-in {
+  visibility: hidden;
+}
+/* photo machine, first thing after the cover */
+:where(.vh-sec) {
+  position: relative;
+  padding: 5rem 1.5rem 0;
+}
+.vh-machine {
+  padding: 1.5rem 1.2rem 0;
+}
+.vh-machine .vh-kicker {
+  text-align: center;
+  font-style: italic;
+  font-size: 1.3rem;
+}
+.vh-flash {
+  position: absolute;
+  inset: -30% 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(closest-side, #fff, rgba(255, 255, 255, 0.25) 60%, transparent);
+}
+.vh-booth {
+  position: relative;
+  width: min(100%, 350px);
+  margin: 1rem auto 0;
+  display: grid;
+}
+.vh-metal {
+  grid-area: 1/1;
+  align-self: start;
+  position: relative;
+  filter: var(--art) drop-shadow(0 16px 16px rgba(0, 0, 0, 0.55));
+}
+.vh-metal img {
+  width: 100%;
+}
+/* the hood is the same picture cut along its lower lip, laid over the photo so the photo comes from behind it */
+.vh-hood {
+  z-index: 3;
+  filter: var(--art) drop-shadow(0 7px 5px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+.vh-hood img {
+  clip-path: polygon(
+    14% 40%,
+    86% 40%,
+    87% 48%,
+    86% 55.5%,
+    82% 55%,
+    74% 54.2%,
+    62% 53.5%,
+    50% 53.2%,
+    38% 53.5%,
+    26% 54.2%,
+    18% 55%,
+    14% 55.5%,
+    13% 48%
+  );
+}
+.vh-hood span {
+  position: absolute;
+  inset: 20% 22% auto;
+  text-align: center;
+  font: 700 0.82rem/1 var(--text);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #4b4642;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.vh-lamp {
+  position: absolute;
+  left: 13.2%;
+  top: 29.4%;
+  width: 13%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 150, 120, 0.95) 8%,
+    rgba(255, 50, 30, 0.55) 24%,
+    transparent 68%
+  );
+  opacity: 0.25;
+  mix-blend-mode: screen;
+}
+.vh-chute {
+  grid-area: 1/1;
+  z-index: 2;
+  width: 63%;
+  margin: 23.9% auto 0;
+  overflow: hidden;
+  padding: 0 9px 20px;
+  justify-self: center;
+}
+.vh-print {
+  position: relative;
+  background: #f7f3ec;
+  padding: 11.5% 7px 9px;
+  box-shadow:
+    0 14px 20px -6px rgba(0, 0, 0, 0.7),
+    0 0 6px rgba(0, 0, 0, 0.4);
+}
+.vh-print::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.95) 4%, rgba(0, 0, 0, 0.45) 9%, transparent 17%),
+    linear-gradient(100deg, transparent 40%, rgba(255, 255, 255, 0.13) 50%, transparent 60%);
+}
+.vh-print img {
+  width: 100%;
+  object-fit: cover;
+}
+.vh-mono {
+  display: grid;
+  grid-auto-flow: column;
+  place-content: center;
+  align-items: baseline;
+  text-align: center;
+  background: var(--deep);
+  color: #fbf1e6;
+  font: 400 calc(5.5rem * var(--hs)) / 1.05 var(--hand);
+}
+.vh-mono .vh-and {
+  font-size: 0.5em;
+}
+.vh-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.vh-machine .vh-print img {
+  aspect-ratio: 4/5;
+}
+.vh-machine .vh-print > img,
+.vh-machine .vh-print > .vh-mono {
+  aspect-ratio: 4/5;
+  padding-top: 8%;
+}
+
+.vh-lede {
+  text-align: center;
+  max-width: 21rem;
+  margin: 0.6rem auto 0;
+}
+.vh-stage .vh-line {
+  white-space: nowrap;
+}
+.vh-stage .vh-two .vh-amp {
+  display: block;
+  font-size: 0.5em;
+  margin: 0;
+}
+.vh-stage .vh-names {
+  padding-block: 0.06em;
+}
+/* photo and paper card */
+.vh-invite {
+  padding: 4rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+}
+.vh-invite .vh-snap {
+  grid-area: 1/1/2/9;
+  margin: 0 0 0 1rem;
+  padding: 10px 10px 2.4rem;
+  background: #fbf7f1;
+  rotate: -5deg;
+  box-shadow: 0 18px 30px -10px #000;
+  align-self: start;
+}
+.vh-invite .vh-snap img {
+  width: 100%;
+  aspect-ratio: 3/4;
+  object-fit: cover;
+}
+.vh-invite .vh-letter {
+  grid-area: 1/5/2/13;
+  margin: 15.5rem 0.9rem 0 0;
+  position: relative;
+  z-index: 1;
+  rotate: 3.5deg;
+  filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.6));
+  display: grid;
+}
+.vh-invite .vh-letter > img:first-child {
+  grid-area: 1/1;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+.vh-invite .vh-letter div {
+  grid-area: 1/1;
+  color: #5b0c1c;
+  text-align: center;
+  padding: 2.4rem 1.2rem 4.6rem;
+  display: grid;
+  align-content: center;
+  gap: 0.5rem;
+  min-height: 19.5rem;
+}
+html[data-vh-colours='noir'] .vh-invite .vh-letter div {
+  color: #222;
+}
+.vh-invite .vh-letter p:first-child {
+  font-style: italic;
+  line-height: 1.4;
+}
+.vh-invite .vh-names {
+  line-height: 1.05;
+}
+.vh-invite .vh-names .vh-amp {
+  color: inherit;
+  display: block;
+  font-size: 0.6em;
+  margin: 0;
+}
+.vh-invite .vh-seal {
+  position: absolute;
+  width: 4.6rem;
+  bottom: -1.1rem;
+  left: calc(50% - 2.3rem);
+  filter: var(--art) drop-shadow(0 5px 6px rgba(0, 0, 0, 0.45));
+}
+.vh-invite.vh-solo .vh-letter {
+  grid-area: 1/3/2/11;
+  margin: 0;
+}
+/* record */
+.vh-countdown {
+  text-align: center;
+}
+.vh-disc {
+  position: relative;
+  width: min(94%, 370px);
+  margin: 1rem auto 0;
+  aspect-ratio: 1;
+}
+/* The record turns once in 7 s (script.js; the kit's own loop). */
+.vh-disc img {
+  width: 100%;
+  border-radius: 50%;
+  box-shadow: 0 22px 40px -10px #000;
+  filter: var(--art);
+}
+.vh-disc div {
+  position: absolute;
+  inset: 33%;
+  display: grid;
+  place-content: center;
+  color: #fff3ea;
+  line-height: 1;
+  border-radius: 50%;
+  background: radial-gradient(#6d1b2c, #5a1322 72%, transparent 73%);
+}
+html[data-vh-colours='noir'] .vh-disc div {
+  background: radial-gradient(#4a4a4c, #333335 72%, transparent 73%);
+}
+.vh-disc b {
+  font: 400 calc(3.1rem * var(--hs)) / 1 var(--hand);
+  padding: 0 0.1em;
+}
+.vh-disc span {
+  font-size: 1rem;
+}
+.vh-hms {
+  display: flex;
+  justify-content: center;
+  gap: 1.6rem;
+  margin-top: 1.3rem;
+}
+.vh-hms b {
+  display: block;
+  font-size: 1.7rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+/* heart */
+.vh-story {
+  padding: 4.5rem 0 0;
+}
+.vh-heart {
+  position: relative;
+  aspect-ratio: 960/1274;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(transparent, #000 15% 70%, transparent 97%);
+  mask: linear-gradient(transparent, #000 15% 70%, transparent 97%);
+}
+.vh-heart > .vh-velvet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  filter: var(--art);
+}
+.vh-heart > .vh-pic {
+  position: absolute;
+  left: 2%;
+  top: 19%;
+  width: 96%;
+  height: 59%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.vh-heart h2 {
+  position: absolute;
+  z-index: 2;
+  inset: 27% 14% 38%;
+  display: grid;
+  place-content: center;
+}
+.vh-story .vh-words {
+  position: relative;
+  z-index: 3;
+  padding: 0 1.5rem;
+  margin-top: -4.6rem;
+  text-align: center;
+}
+.vh-story .vh-nopic {
+  margin-top: -6rem;
+}
+.vh-story .vh-text {
+  white-space: pre-line;
+  max-width: 21rem;
+  margin: 0.7rem auto 0;
+}
+/* tickets */
+.vh-tix {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.8rem;
+}
+.vh-tick {
+  display: grid;
+  grid-template-columns: 6.3rem 1fr;
+  color: var(--cardink);
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.45));
+}
+.vh-tick:nth-child(odd) {
+  rotate: -0.9deg;
+}
+.vh-tick:nth-child(even) {
+  rotate: 0.8deg;
+}
+.vh-tick > * {
+  background:
+    radial-gradient(circle 9px at var(--x) 0, transparent 98%, var(--card)) top/100% 51% no-repeat,
+    radial-gradient(circle 9px at var(--x) 100%, transparent 98%, var(--card)) bottom/100% 51% no-repeat;
+}
+.vh-tick .vh-stub {
+  --x: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0.8rem;
+  border-right: 2px dashed rgba(91, 12, 28, 0.4);
+}
+.vh-stub i {
+  width: 4.5rem;
+  height: 4.5rem;
+  background: var(--cardink);
+  -webkit-mask: var(--m) center/contain no-repeat;
+  mask: var(--m) center/contain no-repeat;
+}
+.vh-tick .vh-info {
+  --x: 0%;
+  padding: 0.95rem 1rem 1.05rem 1.15rem;
+  line-height: 1.45;
+}
+/* venue cards */
+.vh-card {
+  position: relative;
+  background: var(--card);
+  color: var(--cardink);
+  text-align: center;
+  padding: 2.2rem 1.3rem 1.7rem;
+  margin: 1.5rem auto 0;
+  box-shadow: 0 18px 30px -12px #000;
+  outline: 1px solid var(--cardink);
+  outline-offset: -10px;
+}
+.vh-venue .vh-card:first-of-type {
+  margin-top: 5.2rem;
+  padding-top: 5.4rem;
+}
+.vh-venue .vh-bow {
+  position: absolute;
+  z-index: 2;
+  width: 7rem;
+  top: -3.4rem;
+  left: calc(50% - 3.5rem);
+  filter: var(--art) brightness(1.5) drop-shadow(0 8px 8px rgba(0, 0, 0, 0.4));
+}
+.vh-card .vh-for {
+  font-weight: 700;
+}
+.vh-card .vh-notes {
+  font-style: italic;
+  margin-top: 0.4rem;
+}
+.vh-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-top: 1.1rem;
+}
+.vh-card iframe {
+  width: 100%;
+  height: 230px;
+  border: 0;
+  margin-top: 1rem;
+}
+/* dress, know */
+.vh-dots {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.1rem;
+}
+.vh-dots i {
+  --c: #7d1428;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  margin: 0 -5px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.3), transparent 45%, rgba(0, 0, 0, 0.35)), var(--c);
+  box-shadow:
+    0 6px 12px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+.vh-dots i:nth-child(2) {
+  --c: #c98a86;
+}
+.vh-dots i:nth-child(3) {
+  --c: #1b1a1c;
+}
+.vh-dots i:nth-child(4) {
+  --c: #b9b7b5;
+}
+.vh-dots i:nth-child(5) {
+  --c: #f3e6d6;
+}
+.vh-list {
+  margin: 1.3rem 0 0;
+  text-align: center;
+}
+.vh-list dt {
+  font-weight: 700;
+  color: var(--soft);
+}
+.vh-list dd {
+  margin: 0 0 0.9rem;
+  overflow-wrap: anywhere;
+}
+/* reply */
+.vh-reply {
+  position: relative;
+  margin: 5rem 1rem 0;
+  padding: 2.4rem 1.2rem 2.2rem;
+  background: var(--card);
+  color: var(--cardink);
+  box-shadow: 0 24px 40px -16px #000;
+  outline: 1px solid var(--cardink);
+  outline-offset: -9px;
+  scroll-margin-top: 2rem;
+}
+.vh-form {
+  padding: 1rem 0.3rem 0;
+  display: grid;
+  gap: 1.4rem;
+}
+.vh-form fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.vh-form legend,
+.vh-lab {
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: 0.4rem;
+  display: block;
+}
+.vh-form :is(input[type='text'], input[type='tel'], textarea) {
+  width: 100%;
+  font: inherit;
+  color: #2b1013;
+  background: #fffdfa;
+  border: 1.5px solid #8d6a68;
+  border-radius: 3px;
+  padding: 0.7rem 0.9rem;
+  min-height: 50px;
+}
+.vh-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.vh-pick.vh-food {
+  grid-template-columns: repeat(auto-fit, minmax(8.4rem, 1fr));
+}
+.vh-pick label {
+  position: relative;
+}
+.vh-pick input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.vh-pick span {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0.4rem 0.5rem;
+  border: 1.5px solid #8d6a68;
+  border-radius: 3px;
+  background: #fffdfa;
+  text-align: center;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.vh-pick :checked + span {
+  background: var(--deep);
+  border-color: var(--deep);
+  color: #fff6ee;
+  font-weight: 700;
+}
+.vh-pick :focus-visible + span {
+  outline: 3px solid var(--deep);
+  outline-offset: 2px;
+}
+.vh-step {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.vh-step button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid var(--cardink);
+  background: #fffdfa;
+  color: var(--cardink);
+  font: 400 1.6rem/1 var(--text);
+  cursor: pointer;
+}
+/* The kit's number is plain writing; ours is the field the reply is read from, dressed the same. */
+.vh-step input {
+  font: 400 1.7rem/1 var(--text);
+  width: 2.4ch;
+  min-width: 2ch;
+  text-align: center;
+  color: var(--cardink);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.vh-step input::-webkit-outer-spin-button,
+.vh-step input::-webkit-inner-spin-button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+}
+.vh-err {
+  color: #9a1230;
+  font-weight: 700;
+}
+.vh-done {
+  text-align: center;
+  padding: 1.2rem 0;
+}
+/* photos */
+.vh-photos {
+  padding-inline: 0;
+}
+.vh-reel {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  margin-top: 1.6rem;
+  scrollbar-width: none;
+  background: #0a0304;
+  padding: 0 1.5rem;
+}
+.vh-reel button {
+  flex: 0 0 66%;
+  scroll-snap-align: center;
+  border: 0;
+  cursor: zoom-in;
+  padding: 30px 6px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 9px, #efe3d6 9px 21px, transparent 21px 30px) 0 9px/100%
+      12px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 9px, #efe3d6 9px 21px, transparent 21px 30px) 0
+      calc(100% - 9px) / 100% 12px no-repeat,
+    #0a0304;
+}
+.vh-reel img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.vh-live,
+.vh-links {
+  text-align: center;
+}
+.vh-stack {
+  display: grid;
+  gap: 0.7rem;
+  justify-items: center;
+  margin-top: 1.1rem;
+}
+/* closing */
+.vh-closing {
+  padding-bottom: 3rem;
+  text-align: center;
+}
+.vh-tray {
+  position: relative;
+  width: min(100%, 370px);
+  margin: 0 auto;
+  aspect-ratio: 900/1130;
+  display: grid;
+  place-items: center;
+}
+.vh-tray > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 24px 26px rgba(0, 0, 0, 0.6));
+}
+.vh-tray .vh-note {
+  position: relative;
+  width: 58%;
+  min-height: 52%;
+  background: #fbf3e9;
+  color: #5b0c1c;
+  padding: 0.6rem;
+  display: grid;
+  place-content: center;
+  rotate: -2.5deg;
+  box-shadow: 0 8px 14px rgba(0, 0, 0, 0.35);
+}
+html[data-vh-colours='noir'] .vh-tray .vh-note {
+  color: #222;
+}
+.vh-tray .vh-names .vh-amp {
+  color: inherit;
+  display: block;
+  font-size: 0.6em;
+  margin: 0;
+}
+.vh-tray .vh-names {
+  line-height: 1.05;
+}
+.vh-tray p:first-child {
+  font-style: italic;
+  margin-bottom: 0.3rem;
+}
+@media (min-width: 700px) {
+  .vh-page {
+    box-shadow: 0 0 90px #000;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vh-page *,
+  .vh-page *::before,
+  .vh-page *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  /* No opening with less motion: the film and its panel never show. */
+  .vh-film,
+  .vh-opening {
+    display: none !important;
+  }
+  .vh-stage .vh-cover-in {
+    visibility: visible !important;
+  }
+}
+
+/* ---------- Linksmyevent's own parts, dressed for this design ---------- */
+/* Before the opening is tapped, and while the film plays, the floating buttons wait. */
+html.vh-locked :is(.lme-easy, .lme-song) {
+  visibility: hidden;
+}
+/* The page ends with its own strip, never an empty one: the floating buttons get their room inside it. */
+html[data-template] body:has(.vh-page) {
+  padding-bottom: 0 !important;
+}
+/* The reply's own words from Linksmyevent. */
+.vh-lab em {
+  font-style: normal;
+  font-weight: 400;
+}
+.vh-by {
+  text-align: center;
+}
+.vh-consent {
+  font-size: 1rem;
+}
+.vh-consent a {
+  color: inherit;
+}
+.vh-form[data-sent] .vh-err,
+.vh-err:empty,
+.vh-turnstile:empty {
+  display: none;
+}
+.vh-send {
+  width: 100%;
+}
+.vh-done .vh-btn {
+  margin-top: 1.1rem;
+}
+/* "Leave a wish" stands before the closing, where the kit keeps its place, in the page's own dress. */
+.vh-wishbox .lme-wishes {
+  padding: 0;
+  max-width: none;
+}
+.vh-page .vh-wishbox h2 {
+  margin: 0;
+  color: var(--ink);
+}
+.vh-page .vh-wishbox .lme-wishes-intro {
+  text-align: center;
+  max-width: 21rem;
+  margin: 0.6rem auto 0;
+  color: var(--ink);
+}
+.vh-page .vh-wishbox .lme-wish-form {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.vh-page .vh-wishbox .lme-wish-form label {
+  display: block;
+  margin: 1.4rem 0 0.4rem;
+  font: 700 1.0625rem/1.6 var(--text);
+  color: var(--ink);
+}
+.vh-page .vh-wishbox .lme-wish-form :is(input, textarea) {
+  width: 100%;
+  min-height: 50px;
+  padding: 0.7rem 0.9rem;
+  font: 400 1.0625rem/1.6 var(--text);
+  color: #2b1013;
+  background: #fffdfa;
+  border: 1.5px solid #8d6a68;
+  border-radius: 3px;
+}
+.vh-page .vh-wishbox .lme-wish-note {
+  margin: 1rem 0 0;
+  font: 400 1rem/1.6 var(--text);
+  color: var(--ink);
+}
+.vh-page .vh-wishbox .lme-wish-note a {
+  color: inherit;
+}
+.vh-page .vh-wishbox .lme-wish-form button {
+  width: auto;
+  max-width: none;
+  min-height: 48px;
+  margin-top: 1.4rem;
+  padding: 0.75em 1.5em;
+  border: 1.5px solid var(--card);
+  border-radius: 3px;
+  background: var(--card);
+  color: var(--cardink);
+  font: 700 1rem/1.25 var(--text);
+}
+.vh-page .vh-wishbox .lme-wish-status {
+  font: 700 1rem/1.5 var(--text);
+  color: var(--ink);
+}
+/* The photo viewer and the save-the-date page: photos keep their shape inside the screen. */
+.lme-viewer figure {
+  grid-template-rows: minmax(0, 1fr);
+}
+.lme-viewer figure img,
+.lme-strip img {
+  height: auto;
+}
+/* The kit keeps this strip free under the tray for "Made with" and "Report this page". */
+.vh-made {
+  padding: 0 1.5rem 1.5rem;
+  color: var(--ink);
+  text-align: center;
+  font: 400 0.95rem/1.4 var(--text);
+}
+.vh-made p {
+  margin: 0;
+}
+.vh-made a {
+  display: inline-block;
+  padding: 11px 4px;
+  color: inherit;
+}
+@media (max-width: 820px) {
+  body:has(.lme-song:not([hidden])) .vh-made,
+  body:has(.lme-easy) .vh-made {
+    padding-bottom: 76px;
+  }
+}

@@ -1,0 +1,48 @@
+<!--vh:cover-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+{%- comment -%} One stage: the film's last frame is the cover's silk. It breathes slowly on the canvas (script.js). {%- endcomment -%}
+<section class="vh-stage" id="cover" data-part="cover" aria-label="Cover">
+  <img class="vh-still" src="{{ a }}cover.webp" alt="" width="1080" height="1920" fetchpriority="high">
+  <canvas class="vh-scene" aria-hidden="true"></canvas>
+  <div class="vh-cover-in">
+    {%- if people.hosts %}<p class="vh-hosts" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+    <h1 class="vh-names" data-part="names"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="vh-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</h1>
+    {%- if content.cover.tagline %}<p class="vh-tagline">{{ content.cover.tagline }}</p>{% endif -%}
+    <p class="vh-date" data-part="date">{{ content.mainDate | date_local }}</p>
+  </div>
+  <!--open-->
+</section>
+{%- comment -%}
+  The photo machine prints the first four album photos; with fewer it prints the cover photo; with none, the first
+  letters of the names. The cover photo lies beside the paper card only when the machine holds the four.
+{%- endcomment -%}
+{%- assign four = false -%}
+{%- if content.album.photos.size >= 4 %}{% assign four = true %}{% endif -%}
+{%- assign snap = false -%}
+{%- if four and content.cover.photo %}{% assign snap = true %}{% endif -%}
+<section class="vh-sec vh-machine" aria-label="Photo booth">
+  <p class="vh-kicker">{% if content.occasion == "engagement" %}We are getting engaged{% elsif content.occasion == "anniversary" %}We are celebrating{% else %}We are getting married{% endif %}</p>
+  <div class="vh-booth">
+    <div class="vh-metal"><img src="{{ a }}machine.webp" alt="" width="1000" height="498"><b class="vh-lamp"></b></div>
+    <div class="vh-chute"><div class="vh-print">
+      {%- if four -%}
+      <div class="vh-grid">{% for photo in content.album.photos limit: 4 %}<img src="{{ photo | img: 400 }}" alt="" width="{{ photo.w }}" height="{{ photo.h }}">{% endfor %}</div>
+      {%- elsif content.cover.photo %}{% assign face = content.cover.photo -%}
+      <img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 400px) 190px, 50vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}">
+      {%- else -%}
+      <div class="vh-mono" aria-hidden="true"><span class="vh-i">{{ people.primary | slice: 0 }}</span>{% if people.secondary %}<span class="vh-and">&amp;</span><span class="vh-i">{{ people.secondary | slice: 0 }}</span>{% endif %}</div>
+      {%- endif -%}
+    </div></div>
+    <div class="vh-metal vh-hood"><img src="{{ a }}machine.webp" alt="" width="1000" height="498"><span aria-hidden="true">Photo booth</span></div>
+  </div>
+  <i class="vh-flash" aria-hidden="true"></i>
+</section>
+<section class="vh-sec vh-invite{% unless snap %} vh-solo{% endunless %}" data-part="invitation" aria-label="The couple">
+  {%- if snap %}{% assign face = content.cover.photo -%}
+  <div class="vh-snap"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 480px) 284px, 60vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}"></div>
+  {%- endif -%}
+  <div class="vh-letter"><img src="{{ a }}paper.webp" alt="" width="640" height="877"><div><p>With love, we invite you to our {% if content.occasion == "engagement" %}engagement{% elsif content.occasion == "anniversary" %}anniversary{% else %}wedding{% endif %}</p><p class="vh-names vh-cardNames"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="vh-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</p></div><img class="vh-seal" src="{{ a }}seal.webp" alt="" width="260" height="254"></div>
+</section>

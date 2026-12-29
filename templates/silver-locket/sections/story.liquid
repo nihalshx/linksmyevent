@@ -1,0 +1,13 @@
+{%- if content.story.text or content.story.photo -%}
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+<!--sv:story-->
+<section class="sv-sec sv-story" id="story" data-part="story">
+  {%- comment -%} A bordered print with a lace butterfly on its corner, then the words. {%- endcomment -%}
+  {%- if content.story.photo %}{% assign face = content.story.photo -%}
+  <div class="sv-shot"><img class="sv-pic" src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 480px) 345px, 66vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"><span class="sv-fly sv-f2" aria-hidden="true" style="--d:3.1s"><i></i><i></i></span></div>
+  {%- endif -%}
+  <h2{% unless content.story.photo %} class="sv-nopic"{% endunless %}>{{ content.story.heading | default: "Our story" }}</h2>
+  {%- if content.story.text %}<p class="sv-text">{{ content.story.text }}</p>{% endif -%}
+</section>
+{%- endif -%}

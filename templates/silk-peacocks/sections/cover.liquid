@@ -1,0 +1,21 @@
+<!--sp:cover-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+{%- if content.occasion == "engagement" -%}{%- assign what = "engagement" -%}{%- elsif content.occasion == "anniversary" -%}{%- assign what = "anniversary" -%}{%- else -%}{%- assign what = "wedding" -%}{%- endif -%}
+{%- assign full = content.mainDate | date_local | split: ", " -%}
+{%- assign dmy = full[1] | split: " " -%}
+{%- comment -%} The names are written in thread, then two needles sew the peacocks and the tree; the photo hangs on a silk panel that unrolls (script.js). {%- endcomment -%}
+<section class="sp-sec sp-cover{% unless content.cover.photo %} sp-no-photo{% endunless %}" id="cover" data-part="cover" aria-label="Cover">
+  <div class="sp-cover-in">
+    {%- if people.hosts %}<p class="sp-hosts" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+    {%- if content.cover.photo %}{% assign face = content.cover.photo -%}
+    <div class="sp-portrait"><img class="sp-coverPhoto" src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 403px) 211px, 53vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></div>
+    {%- endif -%}
+    <h1 class="sp-names" data-part="names"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="sp-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</h1>
+    <p class="sp-invite">{% if people.secondary %}invite you to their {{ what }}{% else %}invites you to the {{ what }}{% endif %}</p>
+    <p class="sp-date" data-part="date">{% if dmy.size == 3 %}{{ full[0] }}, {{ dmy[0] }}&nbsp;{{ dmy[1] }} {{ dmy[2] }}{% else %}{{ content.mainDate | date_local }}{% endif %}</p>
+    {%- if content.cover.tagline %}<p class="sp-tagline">{{ content.cover.tagline }}</p>{% endif -%}
+  </div><img class="sp-birds" src="{{ a }}birds.webp" alt="" width="860" height="782" fetchpriority="high">
+</section>

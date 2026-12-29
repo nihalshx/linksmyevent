@@ -1,0 +1,1150 @@
+/* Silver Locket: the owner's kit (29 Dec 2026), its own stylesheet with every name prefixed "sv-". The colours come
+   from the palette in template.json (--bg, --ink, --soft, --blush, --ivory, --cardink, --deep, --line); the pictures
+   come from layout.liquid as --sv-satin, --sv-paper, --sv-blush-art, --sv-lace, --sv-fly1 and --sv-fly2. */
+:root {
+  color-scheme: dark;
+  --hand: var(--font-display, 'Imperial Script', 'Chilanka', 'Kalam', cursive);
+  --text: var(--font-body, 'Newsreader', 'Noto Serif Malayalam', 'Noto Serif Devanagari', Georgia, serif);
+  --hs: 1;
+  --art: none;
+}
+/* colour set 2: cool silver and grey. The art turns grey; the couple's own photos stay in colour. */
+html[data-sv-colours='silver'] {
+  --art: grayscale(1);
+}
+/* The couple's font choice, with the kit's own size for the big letters. */
+html[data-sv-fonts] {
+  --hs: 0.66;
+}
+/* "Bigger text": the letters grow (the kit's sizes are in rem), the page itself is not zoomed. */
+html[data-easy='true'] {
+  font-size: 125%;
+}
+html[data-easy='true'][data-template] body {
+  zoom: 1;
+}
+
+/* Linksmyevent's own pages in this design (save the date, thank you) count on this too. */
+* {
+  box-sizing: border-box;
+}
+.sv-page * {
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  background: #1a0f0d;
+}
+html[data-sv-colours='silver'] {
+  background: #141315;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 400 1.125rem/1.55 var(--text);
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+html.sv-locked,
+html.sv-locked body {
+  overflow: hidden !important;
+}
+html.sv-locked body {
+  height: 100svh;
+}
+.sv-page {
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--bg);
+  overflow: clip;
+  position: relative;
+  isolation: isolate;
+}
+/* one satin behind everything */
+.sv-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sv-satin) top/100% auto repeat-y;
+  filter: var(--art);
+}
+:where(.sv-page) :is(p, h1, h2, h3) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+:where(.sv-page) :is(h1, h2, h3),
+.sv-names {
+  font-family: var(--hand);
+  font-weight: 400;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+:where(.sv-page) h2 {
+  font-size: calc(3.5rem * var(--hs));
+  text-align: center;
+  padding: 0.08em 0.15em;
+}
+:where(.sv-page) h3 {
+  font-size: calc(2.5rem * var(--hs));
+  padding: 0.05em 0.1em;
+}
+:where(.sv-page) img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.sv-btn {
+  font: 700 1.0625rem/1.25 var(--text);
+  min-height: 48px;
+  padding: 0.75em 1.6em;
+  border: 1.5px solid var(--blush);
+  border-radius: 30px;
+  background: var(--blush);
+  color: var(--cardink);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: transform 0.2s;
+}
+.sv-btn:active {
+  transform: scale(0.97);
+}
+.sv-btn.sv-ghost {
+  background: none;
+  color: var(--ink);
+}
+.sv-paper .sv-btn,
+.sv-reply .sv-btn {
+  background: var(--deep);
+  border-color: var(--deep);
+  color: #fff4f0;
+}
+.sv-paper .sv-btn.sv-ghost,
+.sv-reply .sv-btn.sv-ghost {
+  background: none;
+  color: var(--cardink);
+  border-color: var(--cardink);
+}
+:where(.sv-page) :focus-visible {
+  outline: 3px solid var(--soft);
+  outline-offset: 3px;
+}
+.sv-paper :focus-visible,
+.sv-reply :focus-visible,
+.sv-band :focus-visible {
+  outline-color: var(--deep);
+}
+
+/* cover. The plate keeps the 9:16 picture whole, so the hearts always sit exactly on the locket */
+.sv-stage {
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  max-height: 1040px;
+  overflow: hidden;
+  container-type: size;
+  --pw: max(100cqw, 56.25cqh);
+  --ph: calc(var(--pw) * 1.77778);
+}
+.sv-plate {
+  position: absolute;
+  bottom: 0;
+  width: var(--pw);
+  height: var(--ph);
+  left: calc((100cqw - var(--pw)) * 0.58);
+  -webkit-mask: linear-gradient(#000 94%, transparent);
+  mask: linear-gradient(#000 94%, transparent);
+}
+.sv-plate > img,
+.sv-film {
+  filter: var(--art);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: fill;
+}
+.sv-shut,
+.sv-film {
+  z-index: 3;
+}
+.sv-film {
+  pointer-events: none;
+  z-index: 4;
+}
+.sv-heart {
+  position: absolute;
+  z-index: 1;
+  overflow: hidden;
+  color: #5a2f29;
+}
+.sv-heart:nth-child(1) {
+  left: 23.7%;
+  top: 66.72%;
+  width: 24.74%;
+  height: 12.63%;
+  clip-path: polygon(
+    16.8% 1.4%,
+    9.2% 7%,
+    5.5% 13.6%,
+    3.9% 13.9%,
+    2.1% 16.2%,
+    1.6% 19.1%,
+    0.5% 19.4%,
+    0% 33.6%,
+    1.6% 42.3%,
+    5.8% 42.9%,
+    12.9% 57.7%,
+    42.4% 95.9%,
+    46.3% 100%,
+    50.8% 100%,
+    73.2% 77.1%,
+    86.1% 61.2%,
+    94.5% 48.7%,
+    98.4% 39.7%,
+    99.7% 33.9%,
+    100% 23.5%,
+    98.7% 16.8%,
+    96.3% 12.2%,
+    92.6% 7.8%,
+    88.4% 4.6%,
+    82.4% 2%,
+    72.4% 1.7%,
+    67.4% 2.9%,
+    59.2% 7.2%,
+    53.7% 11.3%,
+    52.1% 13.6%,
+    45.3% 7%,
+    39.2% 2.9%,
+    33.9% 0.9%,
+    21.3% 0%
+  );
+}
+.sv-heart:nth-child(2) {
+  left: 55.4%;
+  top: 67.01%;
+  width: 25.46%;
+  height: 12.85%;
+  clip-path: polygon(
+    16.9% 2%,
+    12.8% 4.6%,
+    6.9% 11.1%,
+    5.6% 11.4%,
+    1% 19.4%,
+    0% 27.4%,
+    0.5% 39.6%,
+    4.1% 39.9%,
+    6.4% 46.7%,
+    12% 57.5%,
+    32.2% 85.2%,
+    45% 100%,
+    49.4% 100%,
+    65.7% 83.5%,
+    80.8% 66.4%,
+    89.8% 53.8%,
+    94.1% 45%,
+    96.9% 35.3%,
+    100% 35%,
+    100% 26.5%,
+    99% 26.2%,
+    99% 22.2%,
+    96.7% 21.4%,
+    96.2% 16%,
+    94.9% 15.4%,
+    93.4% 11.4%,
+    90.5% 8.3%,
+    85.9% 4.8%,
+    81.3% 2.8%,
+    71.6% 2.3%,
+    68% 3.1%,
+    58.3% 8%,
+    51.9% 13.4%,
+    43% 5.4%,
+    33.8% 0.9%,
+    24.6% 0%
+  );
+}
+.sv-heart::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(170deg, rgba(45, 20, 15, 0.6), rgba(45, 20, 15, 0.12) 24%, transparent 42%),
+    linear-gradient(80deg, rgba(45, 20, 15, 0.35), transparent 22%);
+}
+.sv-heart.sv-letter::after {
+  display: none;
+}
+.sv-heart img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+.sv-heart b {
+  position: absolute;
+  inset: 4% 0 16%;
+  display: grid;
+  place-content: center;
+  font: 400 calc(3.4rem * var(--hs)) / 1 var(--hand);
+}
+.sv-duo {
+  white-space: nowrap;
+  font-size: 0.58em;
+}
+.sv-duo small {
+  font-size: 0.6em;
+  margin: 0 0.1em;
+}
+.sv-flock {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+/* a lace butterfly: two wings that fold along the body (script.js folds them, with the kit's timing) */
+.sv-fly {
+  position: absolute;
+  display: block;
+  width: var(--w, 4rem);
+  aspect-ratio: 360/300;
+  perspective: 16rem;
+  filter: var(--art) drop-shadow(0 7px 5px rgba(20, 8, 5, 0.5));
+  pointer-events: none;
+}
+.sv-fly i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: var(--sv-fly1) no-repeat;
+  background-size: 200% 100%;
+}
+.sv-fly.sv-f2 i {
+  background-image: var(--sv-fly2);
+}
+.sv-fly i:first-child {
+  left: 0;
+  transform-origin: 100% 50%;
+}
+.sv-fly i:last-child {
+  left: 50%;
+  background-position: 100% 0;
+  transform-origin: 0 50%;
+}
+.sv-cover-in,
+.sv-opening {
+  position: absolute;
+  z-index: 6;
+  left: 6%;
+  right: 6%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.sv-cover-in {
+  top: 4%;
+  height: calc(100cqh - var(--ph) * 0.41 - 4cqh);
+  justify-content: flex-end;
+  gap: 0.55rem;
+  text-shadow: 0 1px 10px rgba(30, 12, 8, 0.75);
+}
+.sv-cover-in .sv-hosts {
+  max-width: 15.5rem;
+  text-wrap: balance;
+  line-height: 1.4;
+}
+.sv-cover-in .sv-names {
+  margin: 0.25rem 0;
+}
+.sv-names {
+  line-height: 0.95;
+}
+.sv-cover-in .sv-names,
+.sv-opening .sv-names {
+  width: 100%;
+  text-shadow: 0 2px 14px rgba(30, 12, 8, 0.65);
+}
+.sv-cover-in .sv-tagline {
+  font-style: italic;
+}
+.sv-cover-in .sv-date {
+  font-weight: 700;
+  color: var(--soft);
+}
+.sv-names .sv-amp {
+  color: var(--soft);
+  display: inline-block;
+  margin: 0 0.12em;
+  line-height: 1;
+  font-size: 0.7em;
+}
+.sv-stage .sv-line {
+  white-space: nowrap;
+}
+.sv-two .sv-amp {
+  display: block !important;
+  font-size: 0.5em;
+  margin: 0;
+}
+.sv-stage .sv-names {
+  padding-block: 0.06em;
+}
+.sv-opening {
+  top: 7%;
+  bottom: 6%;
+  justify-content: space-between;
+}
+.sv-opening .sv-btn {
+  border-width: 0;
+  font-size: 1.2rem;
+  padding-inline: 2em;
+  box-shadow: 0 8px 20px rgba(20, 8, 5, 0.5);
+}
+/* Until the opening has played, the cover's words wait under it (script.js lets them in at 5.5 s), and the opening's
+   own words wait for script.js to write them in, as in the kit. */
+.sv-stage:has(.sv-opening):not(.sv-opened) .sv-cover-in,
+.sv-opening:not(.sv-on) {
+  visibility: hidden;
+}
+
+.sv-sec {
+  position: relative;
+  padding: 5.5rem 1.4rem 0;
+}
+.sv-lede {
+  text-align: center;
+  max-width: 21rem;
+  margin: 0.6rem auto 0;
+}
+/* handmade paper that grows with its content */
+.sv-paper {
+  position: relative;
+  color: var(--cardink);
+  text-align: center;
+  border: solid transparent;
+  border-width: 5.2rem 3.4rem;
+  border-image: var(--sv-paper) 33% 28% fill/8.4rem 5.4rem stretch;
+  filter: drop-shadow(0 16px 16px rgba(20, 8, 5, 0.5));
+}
+.sv-paper > div {
+  margin: -3rem -2.1rem;
+}
+html[data-sv-colours='silver'] .sv-paper {
+  border-image: none;
+  border-width: 2.2rem 1.3rem;
+  background: var(--blush) border-box;
+}
+html[data-sv-colours='silver'] .sv-paper > div {
+  margin: 0;
+}
+/* invitation */
+.sv-invite {
+  padding: 4rem 0 0;
+}
+.sv-frame {
+  position: relative;
+  width: min(112%, 470px);
+  margin: 0 0 0 50%;
+  translate: -50%;
+  aspect-ratio: 900/1183;
+  filter: drop-shadow(0 16px 16px rgba(20, 8, 5, 0.55));
+}
+.sv-frame .sv-pic {
+  position: absolute;
+  left: 24.5%;
+  top: 18.5%;
+  width: 52%;
+  height: 63.5%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  border-radius: 50%;
+}
+.sv-frame .sv-lacework {
+  filter: var(--art);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sv-invite .sv-paper {
+  margin: 0 1.4rem;
+  z-index: 2;
+}
+.sv-invite .sv-paper > div {
+  display: grid;
+  gap: 0.6rem;
+}
+.sv-invite .sv-names .sv-amp {
+  color: inherit;
+}
+.sv-invite .sv-peas {
+  position: relative;
+  z-index: 1;
+  width: 11.5rem;
+  margin: -9.4rem -1.2rem -5.2rem auto;
+  filter: var(--art) drop-shadow(0 10px 9px rgba(20, 8, 5, 0.5));
+}
+.sv-invite.sv-solo .sv-peas {
+  margin-top: 0;
+}
+/* blush bands with lace edges */
+.sv-band {
+  margin: 7rem 0 0;
+  padding: 3.2rem 1.4rem 3.4rem;
+  color: var(--cardink);
+  background: var(--blush) var(--sv-blush-art) center/cover;
+  text-align: center;
+}
+html[data-sv-colours='silver'] .sv-band {
+  background-image: none;
+}
+.sv-band::before,
+.sv-band::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 52px;
+  background: var(--sv-lace) 0 0 / auto 100% repeat-x;
+  filter: var(--art) drop-shadow(0 6px 5px rgba(20, 8, 5, 0.45));
+}
+.sv-band::before {
+  bottom: calc(100% - 9px);
+  transform: scaleY(-1);
+  filter: var(--art) drop-shadow(0 -2px 4px rgba(20, 8, 5, 0.35));
+}
+.sv-band::after {
+  top: calc(100% - 9px);
+}
+/* (the reply keeps its own space, as its id did in the kit) */
+.sv-band + .sv-sec:not(.sv-reply) {
+  padding-top: 8.6rem;
+}
+.sv-big {
+  font: 400 calc(8.2rem) / 0.9 var(--text);
+  font-variant-numeric: lining-nums;
+  margin-top: 1.2rem;
+  letter-spacing: -0.02em;
+}
+.sv-hms {
+  display: flex;
+  justify-content: center;
+  gap: 1.8rem;
+  margin-top: 1.5rem;
+  line-height: 1.3;
+}
+.sv-hms b {
+  display: block;
+  font-size: 2rem;
+  font-weight: 400;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.1;
+}
+/* story */
+.sv-story .sv-pic {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+.sv-story .sv-shot {
+  position: relative;
+  margin: 0 auto;
+  width: 84%;
+  background: var(--ivory);
+  padding: 0.7rem 0.7rem 2.6rem;
+  rotate: -2deg;
+  box-shadow: 0 18px 26px -6px rgba(20, 8, 5, 0.65);
+}
+.sv-story .sv-shot .sv-fly {
+  --w: 6.4rem;
+  right: -2.1rem;
+  bottom: -2.4rem;
+  rotate: 24deg;
+}
+.sv-story h2 {
+  margin-top: 2.6rem;
+}
+.sv-story .sv-nopic {
+  margin-top: 0;
+}
+.sv-story .sv-text {
+  white-space: pre-line;
+  max-width: 21rem;
+  margin: 0.6rem auto 0;
+  text-align: center;
+}
+/* necklace: one string of pearls, a silver charm for every function */
+.sv-functions {
+  padding-inline: 0;
+}
+.sv-neck {
+  position: relative;
+  margin-top: 1.2rem;
+  padding: 1rem 0 1.6rem;
+}
+.sv-neck svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sv-neck path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 0.01 11.5;
+}
+.sv-fn {
+  position: relative;
+  display: grid;
+  grid-template-columns: 41% 1fr;
+  align-items: start;
+  min-height: 12.6rem;
+  padding: 0 2.3rem 0 0;
+  gap: 0.2rem;
+  line-height: 1.45;
+}
+.sv-fn > div:last-child {
+  padding-top: 1.95rem;
+}
+.sv-fn:nth-of-type(even) {
+  grid-template-columns: 1fr 41%;
+  padding: 0 0 0 2.3rem;
+  text-align: right;
+}
+.sv-fn:nth-of-type(even) .sv-charm {
+  order: 2;
+}
+.sv-charm {
+  height: 9.6rem;
+  display: grid;
+  place-items: start center;
+  padding-top: 0.4rem;
+}
+.sv-charm img {
+  height: 9rem;
+  width: auto;
+  max-width: 6.6rem;
+  object-fit: contain;
+  object-position: 50% 0;
+  transform-origin: 50% 0;
+  filter: brightness(1.12) drop-shadow(0 9px 7px rgba(15, 6, 4, 0.65));
+}
+.sv-fn b {
+  color: var(--soft);
+}
+/* venues */
+.sv-venue .sv-paper {
+  margin-top: 1.8rem;
+}
+.sv-venue .sv-paper .sv-fly {
+  --w: 6.2rem;
+  top: -7rem;
+  right: -3.1rem;
+  rotate: 18deg;
+}
+/* (ours) In Silver the card has a thinner edge; the butterfly keeps the same place on it, clear of the heading. */
+html[data-sv-colours='silver'] .sv-venue .sv-paper .sv-fly {
+  top: -4rem;
+  right: -1rem;
+}
+.sv-for {
+  font-weight: 700;
+}
+.sv-notes {
+  font-style: italic;
+  margin-top: 0.4rem;
+}
+.sv-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-top: 1.1rem;
+}
+.sv-acts .sv-btn {
+  padding-inline: 1.2em;
+}
+.sv-paper iframe {
+  width: 100%;
+  height: 230px;
+  border: 0;
+  margin-top: 1rem;
+}
+/* dress */
+.sv-hues {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: 1.2rem;
+  filter: drop-shadow(0 5px 5px rgba(60, 25, 18, 0.35));
+}
+.sv-hues i {
+  width: 52px;
+  height: 48px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.35), transparent 45%, rgba(60, 20, 12, 0.28)), #5c3029;
+  clip-path: polygon(
+    16.9% 2%,
+    12.8% 4.6%,
+    6.9% 11.1%,
+    5.6% 11.4%,
+    1% 19.4%,
+    0% 27.4%,
+    0.5% 39.6%,
+    4.1% 39.9%,
+    6.4% 46.7%,
+    12% 57.5%,
+    32.2% 85.2%,
+    45% 100%,
+    49.4% 100%,
+    65.7% 83.5%,
+    80.8% 66.4%,
+    89.8% 53.8%,
+    94.1% 45%,
+    96.9% 35.3%,
+    100% 35%,
+    100% 26.5%,
+    99% 26.2%,
+    99% 22.2%,
+    96.7% 21.4%,
+    96.2% 16%,
+    94.9% 15.4%,
+    93.4% 11.4%,
+    90.5% 8.3%,
+    85.9% 4.8%,
+    81.3% 2.8%,
+    71.6% 2.3%,
+    68% 3.1%,
+    58.3% 8%,
+    51.9% 13.4%,
+    43% 5.4%,
+    33.8% 0.9%,
+    24.6% 0%
+  );
+}
+.sv-hues i:nth-child(2) {
+  background-color: #a8655c;
+}
+.sv-hues i:nth-child(3) {
+  background-color: #dca6a0;
+}
+.sv-hues i:nth-child(4) {
+  background-color: #f7ece4;
+}
+.sv-hues i:nth-child(5) {
+  background-color: #a9a5a3;
+}
+.sv-list {
+  margin: 1.3rem 0 0;
+  text-align: center;
+}
+.sv-list dt {
+  font-weight: 700;
+  color: var(--soft);
+}
+.sv-list dd {
+  margin: 0 0 0.9rem;
+  overflow-wrap: anywhere;
+}
+.sv-band .sv-list dt {
+  color: inherit;
+}
+.sv-band .sv-list {
+  margin-bottom: -0.9rem;
+}
+/* reply */
+.sv-reply {
+  margin: 8.6rem 1rem 0;
+  padding: 2.6rem 1.2rem 2.4rem;
+  background: var(--ivory);
+  color: var(--cardink);
+  scroll-margin-top: 4rem;
+  box-shadow: 0 20px 26px -8px rgba(20, 8, 5, 0.6);
+}
+.sv-reply::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 52px;
+  bottom: calc(100% - 9px);
+  background: var(--sv-lace) 0 0 / auto 100% repeat-x;
+  transform: scaleY(-1);
+  filter: var(--art);
+}
+.sv-form {
+  padding: 1rem 0.2rem 0;
+  display: grid;
+  gap: 1.4rem;
+}
+.sv-form fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.sv-form legend,
+.sv-lab {
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: 0.4rem;
+  display: block;
+}
+.sv-form :is(input[type='text'], input[type='tel'], textarea) {
+  width: 100%;
+  font: inherit;
+  color: #33201c;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 0.7rem 0.9rem;
+  min-height: 50px;
+}
+.sv-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.sv-pick.sv-food {
+  grid-template-columns: repeat(auto-fit, minmax(8.4rem, 1fr));
+}
+.sv-pick label {
+  position: relative;
+}
+.sv-pick input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.sv-pick span {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0.4rem 0.5rem;
+  border: 1.5px solid var(--line);
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.sv-pick :checked + span {
+  background: var(--deep);
+  border-color: var(--deep);
+  color: #fff4f0;
+  font-weight: 700;
+}
+.sv-pick :focus-visible + span {
+  outline: 3px solid var(--deep);
+  outline-offset: 2px;
+}
+.sv-step {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.sv-step button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid var(--cardink);
+  background: #fff;
+  color: var(--cardink);
+  font: 400 1.6rem/1 var(--text);
+  cursor: pointer;
+}
+/* The kit's number is plain writing; ours is the field the reply is read from, dressed the same. */
+.sv-step input {
+  font: inherit;
+  font-size: 1.8rem;
+  line-height: 1;
+  width: 2.4ch;
+  min-width: 2ch;
+  text-align: center;
+  font-variant-numeric: lining-nums;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.sv-step input::-webkit-outer-spin-button,
+.sv-step input::-webkit-inner-spin-button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+}
+.sv-err {
+  color: #9a1230;
+  font-weight: 700;
+}
+.sv-done {
+  text-align: center;
+  padding: 1.2rem 0;
+}
+/* photos */
+.sv-photos {
+  padding-inline: 0;
+}
+.sv-reel {
+  display: flex;
+  gap: 1.2rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  margin-top: 1rem;
+  scrollbar-width: none;
+  padding: 1rem 15% 2.2rem;
+}
+.sv-reel button {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  border: 0;
+  cursor: zoom-in;
+  background: var(--ivory);
+  padding: 0.7rem 0.7rem 2.4rem;
+  box-shadow: 0 14px 20px -4px rgba(20, 8, 5, 0.6);
+}
+.sv-reel button:nth-child(odd) {
+  rotate: -1.6deg;
+}
+.sv-reel button:nth-child(even) {
+  rotate: 1.4deg;
+}
+.sv-reel img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+}
+.sv-live,
+.sv-links {
+  text-align: center;
+}
+.sv-stack {
+  display: grid;
+  gap: 0.7rem;
+  justify-items: center;
+  margin-top: 1.1rem;
+}
+/* closing: the heart, closed again */
+.sv-closing {
+  padding-bottom: 0;
+  text-align: center;
+}
+.sv-closing .sv-love {
+  font-style: italic;
+  margin-top: 1.4rem;
+}
+.sv-closing .sv-names {
+  font-size: 3.4rem;
+  margin: 0.4rem auto 0;
+  max-width: 21rem;
+}
+.sv-keep {
+  position: relative;
+  height: 0;
+  padding-bottom: 112%;
+  margin: 0.4rem -1.4rem 0;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(transparent, #000 16% 80%, transparent);
+  mask: linear-gradient(transparent, #000 16% 80%, transparent);
+}
+.sv-keep img {
+  position: absolute;
+  left: -6%;
+  top: -61%;
+  width: 112%;
+  max-width: none;
+  filter: var(--art);
+}
+.sv-keep .sv-fly {
+  --w: 5.6rem;
+  left: 9%;
+  top: 24%;
+  rotate: -22deg;
+}
+@media (min-width: 700px) {
+  .sv-page {
+    box-shadow: 0 0 90px #000;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sv-page *,
+  .sv-page *::before,
+  .sv-page *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  /* No opening with less motion: the closed locket, the film and its words never show. */
+  .sv-shut,
+  .sv-film,
+  .sv-opening {
+    display: none !important;
+  }
+  .sv-stage .sv-cover-in {
+    visibility: visible !important;
+  }
+}
+.sv-neck .sv-sh {
+  stroke: rgba(15, 6, 4, 0.5);
+  stroke-width: 10;
+  transform: translate(3px, 6px);
+  filter: blur(2px);
+}
+.sv-neck .sv-p1 {
+  stroke: #b9a493;
+  stroke-width: 10.5;
+}
+.sv-neck .sv-p2 {
+  stroke: #f2e6d9;
+  stroke-width: 8;
+  transform: translate(-0.6px, -0.8px);
+}
+.sv-neck .sv-p3 {
+  stroke: #fff;
+  stroke-width: 2.6;
+  transform: translate(-2px, -2.3px);
+}
+.sv-neck svg {
+  filter: var(--art);
+}
+.sv-charm img {
+  position: relative;
+}
+
+/* ---------- Linksmyevent's own parts, dressed for this design ---------- */
+/* Before the opening is tapped, and while the film plays, the floating buttons wait. */
+html.sv-locked :is(.lme-easy, .lme-song) {
+  visibility: hidden;
+}
+/* The page ends with its own strip, never an empty one: the floating buttons get their room inside it. */
+html[data-template] body:has(.sv-page) {
+  padding-bottom: 0 !important;
+}
+/* The reply's own words from Linksmyevent. */
+.sv-lab em {
+  font-style: normal;
+  font-weight: 400;
+}
+.sv-by {
+  text-align: center;
+}
+.sv-consent {
+  font-size: 1rem;
+}
+.sv-consent a {
+  color: inherit;
+}
+.sv-form[data-sent] .sv-err,
+.sv-err:empty,
+.sv-turnstile:empty {
+  display: none;
+}
+.sv-done .sv-btn {
+  margin-top: 1.1rem;
+}
+/* "Leave a wish" stands before the closing, where the kit keeps its place, on the satin, with the reply's fields. */
+.sv-wishbox .lme-wishes {
+  padding: 0;
+  max-width: none;
+  color: var(--ink);
+}
+.sv-page .sv-wishbox h2 {
+  margin: 0;
+  color: var(--ink);
+}
+.sv-page .sv-wishbox .lme-wishes-intro {
+  text-align: center;
+  max-width: 21rem;
+  margin: 0.6rem auto 0;
+  color: var(--ink);
+}
+.sv-page .sv-wishbox .lme-wish-form {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.sv-page .sv-wishbox .lme-wish-form label {
+  display: block;
+  margin: 1.4rem 0 0.4rem;
+  font: 700 1.125rem/1.55 var(--text);
+  color: var(--ink);
+}
+.sv-page .sv-wishbox .lme-wish-form :is(input, textarea) {
+  width: 100%;
+  min-height: 50px;
+  padding: 0.7rem 0.9rem;
+  font: 400 1.125rem/1.55 var(--text);
+  color: #33201c;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+}
+.sv-page .sv-wishbox .lme-wish-note {
+  margin: 1rem 0 0;
+  font: 400 1rem/1.55 var(--text);
+  color: var(--ink);
+}
+.sv-page .sv-wishbox .lme-wish-note a {
+  color: inherit;
+}
+.sv-page .sv-wishbox .lme-wish-form button {
+  width: auto;
+  max-width: none;
+  min-height: 48px;
+  margin-top: 1.4rem;
+  padding: 0.75em 1.6em;
+  border: 1.5px solid var(--blush);
+  border-radius: 30px;
+  background: var(--blush);
+  color: var(--cardink);
+  font: 700 1.0625rem/1.25 var(--text);
+}
+.sv-page .sv-wishbox .lme-wish-status {
+  font: 700 1.0625rem/1.5 var(--text);
+  color: var(--ink);
+}
+/* The photo viewer and the save-the-date page: photos keep their shape inside the screen. */
+.lme-viewer figure {
+  grid-template-rows: minmax(0, 1fr);
+}
+.lme-viewer figure img,
+.lme-strip img {
+  height: auto;
+}
+/* The kit keeps this strip free under the closing for "Made with" and "Report this page". */
+.sv-made {
+  padding: 0 1.5rem 6rem;
+  color: var(--ink);
+  text-align: center;
+  font: 400 0.95rem/1.4 var(--text);
+}
+.sv-made p {
+  margin: 0;
+}
+.sv-made a {
+  display: inline-block;
+  padding: 11px 4px;
+  color: inherit;
+}

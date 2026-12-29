@@ -1,0 +1,55 @@
+<!--sv:cover-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+{%- comment -%}
+  The two hearts of the open locket. The kit's "coverPhotos" is the cover photo and the first album photo that is not
+  the cover photo. With only a cover photo: that photo and the first letters. With no photo: one letter in each heart.
+{%- endcomment -%}
+{%- assign face = content.cover.photo -%}
+{%- assign other = nil -%}
+{%- if face -%}{%- for p in content.album.photos -%}{%- if other == nil and p.id != face.id -%}{%- assign other = p -%}{%- endif -%}{%- endfor -%}{%- endif -%}
+{%- comment -%} One plate keeps the 9:16 picture whole, so the hearts always sit exactly on the locket. The film's last frame is this picture. {%- endcomment -%}
+<section class="sv-stage" id="cover" data-part="cover" aria-label="Cover">
+  <div class="sv-plate">
+    <img class="sv-still" src="{{ a }}cover.webp" alt="" width="1080" height="1920" fetchpriority="high">
+    <div class="sv-hearts">
+      {%- if face -%}
+        <div class="sv-heart"><img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 480px) 150px, 31vw" alt="" width="{{ face.w }}" height="{{ face.h }}"></div>
+        {%- if other -%}
+          <div class="sv-heart"><img src="{{ other | img: 800 }}" srcset="{{ other | img_srcset }}" sizes="(min-width: 480px) 150px, 31vw" alt="" width="{{ other.w }}" height="{{ other.h }}"></div>
+        {%- else -%}
+          <div class="sv-heart sv-letter" aria-hidden="true"><b><span class="sv-duo"><span class="sv-i">{{ people.primary | slice: 0 }}</span>{% if people.secondary %}<small>&amp;</small><span class="sv-i">{{ people.secondary | slice: 0 }}</span>{% endif %}</span></b></div>
+        {%- endif -%}
+      {%- else -%}
+        <div class="sv-heart sv-letter" aria-hidden="true"><b><span class="sv-i">{{ people.primary | slice: 0 }}</span></b></div>
+        {%- comment -%} (no space between the two) {%- endcomment -%}
+        <div class="sv-heart sv-letter" aria-hidden="true"><b>{% if people.secondary %}<span class="sv-i">{{ people.secondary | slice: 0 }}</span>{% endif %}</b></div>
+      {%- endif -%}
+      {%- comment -%} Two lace butterflies rest on the cover; a third sits in the empty heart when there is one name and no photo. {%- endcomment -%}
+      <span class="sv-fly sv-f1" aria-hidden="true" style="left:77%;top:58.4%;--w:17cqw;rotate:28deg;--d:3.4s"><i></i><i></i></span>
+      <span class="sv-fly sv-f2" aria-hidden="true" style="left:15.5%;top:4.5%;--w:12cqw;rotate:-24deg;--d:4.3s"><i></i><i></i></span>
+      {%- unless face or people.secondary -%}
+        <span class="sv-fly sv-f2" aria-hidden="true" style="left:59%;top:68%;--w:17cqw;rotate:0deg;--d:3s"><i></i><i></i></span>
+      {%- endunless -%}
+    </div>
+    <!--film-->
+    <div class="sv-flock" aria-hidden="true"></div>
+  </div>
+  <div class="sv-cover-in">
+    {%- if people.hosts %}<p class="sv-hosts" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+    <h1 class="sv-names sv-two" data-part="names"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="sv-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</h1>
+    {%- if content.cover.tagline %}<p class="sv-tagline">{{ content.cover.tagline }}</p>{% endif -%}
+    <p class="sv-date" data-part="date">{{ content.mainDate | date_local }}</p>
+  </div>
+  <!--open-->
+</section>
+{%- comment -%} The invitation: the cover photo in a lace oval above a blush paper card; the card alone when there is no photo. {%- endcomment -%}
+<section class="sv-sec sv-invite{% unless face %} sv-solo{% endunless %}" aria-label="The couple">
+  {%- if face -%}
+  <div class="sv-frame"><img class="sv-pic" src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 480px) 245px, 59vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}"><img class="sv-lacework" src="{{ a }}oval.webp" alt="" width="900" height="1235"></div>
+  {%- endif -%}
+  <img class="sv-peas" src="{{ a }}peas.webp" alt="" width="370" height="459">
+  <div class="sv-paper"><div><p>{% if content.occasion == "engagement" %}With love, we invite you to our engagement{% elsif content.occasion == "anniversary" %}With love, we invite you to our anniversary{% else %}With love, we invite you to our wedding{% endif %}</p><p class="sv-names sv-inviteNames sv-two"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="sv-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</p></div></div>
+</section>

@@ -1,0 +1,62 @@
+{%- if content.functions.size > 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--gw:fns-->
+<section class="gw-sec gw-functions" id="functions" data-part="celebrations"><img class="gw-bank" src="{{ a }}bank.webp" alt="" width="2048" height="844" loading="lazy">
+  <h2>{% if content.occasion == "engagement" %}The engagement{% elsif content.occasion == "anniversary" %}The anniversary{% else %}The celebrations{% endif %}</h2>
+  <div class="gw-fnList gw-n{{ content.functions.size }}">
+  {%- for fn in content.functions -%}
+    {%- comment -%} The kit picks each function's painting from its name; any other name gets the wedding one. {%- endcomment -%}
+    {%- assign n = fn.name | downcase -%}
+    {%- assign kind = "wedding" -%}
+    {%- if n contains "haldi" or n contains "turmeric" or n contains "mangala" or n contains "pithi" or n contains "हल्दी" or n contains "ഹൽദി" -%}{%- assign kind = "haldi" -%}
+    {%- elsif n contains "mehndi" or n contains "mehendi" or n contains "mehandi" or n contains "henna" or n contains "मेहंदी" or n contains "മെഹന്ദി" -%}{%- assign kind = "mehendi" -%}
+    {%- elsif n contains "sangeet" or n contains "music" or n contains "dance" or n contains "garba" or n contains "cocktail" or n contains "संगीत" -%}{%- assign kind = "sangeet" -%}
+    {%- elsif n contains "recep" or n contains "ring" or n contains "dinner" or n contains "party" or n contains "lunch" -%}{%- assign kind = "reception" -%}
+    {%- endif -%}
+    {%- if n == "wedding" -%}{%- assign kind = "wedding" -%}{%- endif -%}
+    {%- case kind -%}
+      {%- when "haldi" -%}{%- assign art = "v1" -%}{%- assign ah = 1537 -%}
+      {%- when "mehendi" -%}{%- assign art = "v2" -%}{%- assign ah = 1536 -%}
+      {%- when "sangeet" -%}{%- assign art = "v3" -%}{%- assign ah = 1536 -%}
+      {%- when "reception" -%}{%- assign art = "v5" -%}{%- assign ah = 1536 -%}
+      {%- else -%}{%- assign art = "v4" -%}{%- assign ah = 1536 -%}
+    {%- endcase -%}
+    {%- assign long = fn.startsAt | date_local | split: ", " -%}
+    {%- assign dm = fn.startsAt | date_local: "day" | split: " " %}
+    <article class="gw-fn gw-k-{{ kind }}" id="{{ fn.id }}" data-n="{{ forloop.index }}"><div class="gw-prop"><img src="{{ a }}{{ art }}.webp" alt="" width="1152" height="{{ ah }}" loading="lazy"></div><div class="gw-txt"><h3{% if fn.name.size > 15 %} class="gw-long"{% endif %}>{{ fn.name }}</h3><p class="gw-day">{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}</p><p class="gw-hour">{{ fn.startsAt | time_local | replace: " ", " " }}{% if fn.endsAt %} to {{ fn.endsAt | time_local | replace: " ", " " }}{% endif %}</p></div></article>
+  {%- endfor -%}
+  </div>
+</section>
+
+{%- comment -%} One arched card per place, with the functions held there, as in the kit. script.js hangs the small iron gate on each and opens it. {%- endcomment -%}
+{%- assign places = content.functions | map: "venueName" | uniq -%}
+<section class="gw-sec gw-venues" id="venue" data-part="places">
+  <h2>Where to find us</h2>
+  <div class="gw-venueList">
+  {%- for place in places -%}
+    {%- assign mine = content.functions | where: "venueName", place -%}
+    {%- assign first = mine | first -%}
+    {%- assign said = "" %}
+    <article class="gw-sheet gw-venue"><h3{% if place.size > 15 %} class="gw-long"{% endif %}>{{ place }}</h3><p class="gw-for">{% for fn in mine %}{{ fn.name }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+      {%- if first.address %}<p class="gw-addr">{{ first.address }}</p>{% endif -%}
+      {%- for fn in mine -%}{%- if fn.notes -%}{%- unless said contains fn.notes -%}<p class="gw-note">{{ fn.notes }}</p>{%- assign said = said | append: fn.notes -%}{%- endunless -%}{%- endif -%}{%- endfor -%}
+      <a class="gw-btn" href="{{ first | maps_directions }}" target="_blank" rel="noopener" aria-label="Get directions to {{ place }}">Get directions</a>
+      <ul class="gw-cal">{% for fn in mine %}<li><a href="{{ fn | ics_url }}" download aria-label="Add {{ fn.name }} to your calendar"><span>{{ fn.name }}, {{ fn.startsAt | time_local | replace: " ", " " }}</span><span>Add to calendar</span></a></li>{% endfor %}</ul>
+      {%- comment -%} The couple's switch (the kit's own): a live Google map of the place. {%- endcomment -%}
+      {%- if content.settings.liveMap -%}{%- assign embed = first | maps_embed -%}{%- if embed != "" -%}<iframe src="{{ embed }}" title="Map of {{ place }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{%- endif -%}{%- endif -%}
+    </article>
+  {%- endfor -%}
+  </div>
+</section>
+{%- assign worn = 0 -%}
+{%- for fn in content.functions -%}{%- if fn.dressCode -%}{%- assign worn = worn | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- if worn > 0 -%}
+<!--gw:dress-->
+{%- comment -%} The flower frame closes in round the dress code, and the kit's four colour petals open (script.js). The frame is drawn in two pieces, its hanging wisteria and its standing foxgloves, so with more lines than the kit drew it grows apart in the middle instead of being stretched over the words (styles.css). {%- endcomment -%}
+<section class="gw-sec gw-dress" id="dress"><div class="gw-bower" aria-hidden="true"><i></i><i></i></div>
+  <h2>What to wear</h2>
+  {%- unless content.settings.dressColours == false %}<div class="gw-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>{% endunless -%}
+  <dl class="gw-dressList">{% for fn in content.functions %}{% if fn.dressCode %}<dt>{{ fn.name }}</dt><dd>{{ fn.dressCode }}</dd>{% endif %}{% endfor %}</dl>
+</section>
+{%- endif -%}
+{%- endif -%}

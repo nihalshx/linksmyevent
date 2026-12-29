@@ -1,0 +1,52 @@
+.lme-ty {
+  --ty-script: 'Imperial Script', 'Chilanka', 'Kalam', cursive;
+  --ty-text: 'Newsreader', 'Noto Serif Malayalam', 'Noto Serif Devanagari', serif;
+  --ty-ink: var(--ink, #fbeae5);
+  --ty-button: var(--blush, #f1d5d1);
+  --ty-button-ink: var(--cardink, #4a2822);
+  background: var(--bg, #2f1c18);
+}
+.lme-ty .svy-locket {
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.lme-ty .svy-shade {
+  background: linear-gradient(rgba(38, 20, 16, 0.72), rgba(38, 20, 16, 0.5) 30%, rgba(38, 20, 16, 0) 42%);
+}
+.lme-ty .svy-a {
+  rotate: -22deg;
+  filter: drop-shadow(0 7px 5px rgba(20, 8, 5, 0.5));
+}
+.lme-ty .svy-b {
+  rotate: 24deg;
+  filter: drop-shadow(0 7px 5px rgba(20, 8, 5, 0.5));
+}
+/* colour set 2: the art turns grey, as on the page. This scene also opens a page of its own, so the palette says it
+   with a colour (--tone: clear in Rose, grey in Silver) that takes the colour out of everything under it. */
+.lme-ty .svy-tone {
+  z-index: 4;
+  background: var(--tone, transparent);
+  mix-blend-mode: saturation;
+  pointer-events: none;
+}
+.lme-ty .ty-words {
+  top: 7cqh;
+  width: calc(var(--u) * 80);
+  gap: calc(var(--u) * 1.2);
+  font-weight: 400;
+  font-size: calc(var(--u) * 4.6);
+  text-shadow: 0 1px 10px rgba(30, 12, 8, 0.75);
+}
+.lme-ty .ty-hi {
+  color: var(--ink, #fbeae5);
+  font-size: calc(var(--u) * 15);
+}
+.lme-ty .ty-names {
+  color: var(--soft, #f0c6c0);
+  font-weight: 700;
+}
+.lme-thanks {
+  --ty-corner: 2px;
+  --ty-edge: 8px;
+  --ty-edge-ink: #fdf6f1;
+}

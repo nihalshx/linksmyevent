@@ -1,0 +1,68 @@
+<!doctype html>
+{%- assign a = 'assets/' | asset_url -%}
+<html {{ page.html_attrs | raw }}{% if palette.id == "silver" %} data-sv-colours="silver"{% endif %}{% if content.look.fonts == "easy" %} data-sv-fonts="elders"{% elsif content.look.fonts == "modern" %} data-sv-fonts="modern"{% endif %} style="--sv-satin:url({{ a }}satin.webp);--sv-paper:url({{ a }}paper.webp);--sv-blush-art:url({{ a }}blush.webp);--sv-lace:url({{ a }}lace.webp);--sv-fly1:url({{ a }}fly1.webp);--sv-fly2:url({{ a }}fly2.webp)">
+  <head>
+    {{ page.head | raw }}
+    <link rel="preload" as="image" href="{{ a }}{% if runtime.preview %}cover{% else %}film-start{% endif %}.webp" fetchpriority="high">
+    {%- comment -%} Without JavaScript there is no opening: the open locket is simply there, the names have a plain size, and the countdown shows its days. {%- endcomment -%}
+    <noscript><style>.sv-shut,.sv-film,.sv-opening{display:none!important}.sv-stage .sv-cover-in{visibility:visible!important}.sv-names{font-size:3.4rem}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- assign people = content.people -%}
+    {%- comment -%}
+      The opening (the owner's kit) lives on the cover's own plate: the film's first frame (the closed locket) lies
+      over the open one, with the names and "Open invitation". The tap plays the film; its last frame is the cover's
+      picture, so it simply fades away. It is left out of the couple's preview.
+    {%- endcomment -%}
+    {%- capture film -%}
+    {%- unless runtime.preview -%}
+    <img class="sv-shut" src="{{ a }}film-start.webp" alt="" width="1080" height="1920">
+    <video class="sv-film" src="{{ a }}opening.mp4" poster="{{ a }}film-start.webp" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
+    {%- endunless -%}
+    {%- endcapture -%}
+    {%- capture opening -%}
+    {%- unless runtime.preview -%}
+    <div class="sv-opening" data-part="envelope"><p class="sv-names sv-openNames sv-two" aria-hidden="true"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="sv-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</p><button class="sv-btn sv-open" type="button">Open invitation</button></div>
+    {%- endunless -%}
+    {%- endcapture -%}
+
+    {%- comment -%}
+      The kit's page has one order: the stage and the lace frame, countdown, story, the celebrations with their
+      places and what to wear, the reply, photos, watch live, links, good to know, "Leave a wish", the closing and the
+      strip under it. Each section file starts with a mark that says which piece it is (<!--sv:story--> and so on);
+      couples' words are escaped, so they can never make a mark.
+    {%- endcomment -%}
+    {%- assign html = page.sections -%}
+    {%- assign wishes = "" -%}
+    {%- assign cut = html | split: '<section id="lme-wishes"' -%}
+    {%- if cut.size > 1 -%}
+      {%- assign inner = cut[1] | split: "</section>" | first -%}
+      {%- assign wishes = '<section id="lme-wishes"' | append: inner | append: "</section>" -%}
+      {%- assign html = html | remove_first: wishes -%}
+    {%- endif -%}
+    {%- assign pieces = html | split: "<!--sv:" -%}
+    {%- assign order = "cover,count,story,fns,reply,photos,live,links,know,wish,bye,end" | split: "," -%}
+    <main class="page sv-page">
+      {%- for want in order -%}
+        {%- assign mark = want | append: "-->" -%}
+        {%- if want == "wish" and wishes != "" -%}
+          <div class="sv-sec sv-wishbox">{{ wishes | raw }}</div>
+        {%- endif -%}
+        {%- for piece in pieces -%}
+          {%- assign kind = piece | split: "-->" | first -%}
+          {%- if kind == want -%}
+            {%- assign body = piece | remove_first: mark -%}
+            {%- if want == "cover" -%}
+              {%- assign parts = body | split: "<!--film-->" -%}
+              {%- assign rest = parts[1] | split: "<!--open-->" -%}
+              {{- parts[0] | raw -}}{{- film | raw -}}{{- rest[0] | raw -}}{{- opening | raw -}}{{- rest[1] | raw -}}
+            {%- else -%}
+              {{- body | raw -}}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    </main>
+    {{ page.scripts | raw }}
+  </body>
+</html>

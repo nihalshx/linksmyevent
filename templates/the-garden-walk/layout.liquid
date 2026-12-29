@@ -1,0 +1,66 @@
+<!doctype html>
+{%- assign a = 'assets/' | asset_url -%}
+<html {{ page.html_attrs | raw }}{% if content.look.fonts == "easy" %} data-gw-fonts="elders"{% elsif content.look.fonts == "modern" %} data-gw-fonts="modern"{% endif %} style="--gw-gate:url({{ a }}gate.webp);--gw-bower:url({{ a }}arch2.webp)">
+  <head>
+    {{ page.head | raw }}
+    <link rel="preload" as="image" href="{{ a }}{% if runtime.preview %}day{% else %}bud{% endif %}.webp" fetchpriority="high">
+    {%- comment -%} Without JavaScript there is no opening: the page is simply there. {%- endcomment -%}
+    <noscript><style>.gw-opening{display:none!important}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- assign people = content.people -%}
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening (the owner's kit): a flower bud breathes and glows under the couple's initials. A tap plays the film with its music, which ends exactly on the cover painting. Sound and Skip show while it plays. {%- endcomment -%}
+    <div class="gw-opening" data-part="envelope">
+      <div class="gw-show"><img class="gw-bud" src="{{ a }}bud.webp" alt="" width="1152" height="2048" fetchpriority="high"><div class="gw-glow"></div><video class="gw-film" src="{{ a }}opening.mp4" playsinline preload="auto" tabindex="-1" aria-hidden="true" disablepictureinpicture></video></div>
+      <button class="gw-openCard" type="button"><span class="gw-mono">{{ people.primary | strip | slice: 0, 1 }}{% if people.secondary %} &amp; {{ people.secondary | strip | slice: 0, 1 }}{% endif %}</span><span class="gw-tap">Tap to open</span></button>
+      <button class="gw-sound" type="button" hidden aria-pressed="true">Sound on</button>
+      <button class="gw-skip" type="button" hidden>Skip</button>
+    </div>
+    {%- endunless -%}
+
+    {%- comment -%}
+      The kit's page has one order: cover, countdown, story, the celebrations and their places, what to wear, the
+      reply, photos, watch live, good to know, links, the closing at night. Each section file starts with a mark
+      that says which piece it is (<!--gw:story--> and so on); couples' words are escaped, so they can never make a
+      mark. "Leave a wish" lies on its own card under the reply, where the kit keeps its place.
+    {%- endcomment -%}
+    {%- assign html = page.sections -%}
+    {%- assign wishes = "" -%}
+    {%- assign cut = html | split: '<section id="lme-wishes"' -%}
+    {%- if cut.size > 1 -%}
+      {%- assign inner = cut[1] | split: "</section>" | first -%}
+      {%- assign wishes = '<section id="lme-wishes"' | append: inner | append: "</section>" -%}
+      {%- assign html = html | remove_first: wishes -%}
+    {%- endif -%}
+    {%- assign pieces = html | split: "<!--gw:" -%}
+    {%- assign order = "cover,count,story,fns,dress,reply,photos,live,know,links,bye" | split: "," -%}
+    <main class="page gw-page">
+      {%- for want in order -%}
+        {%- assign mark = want | append: "-->" -%}
+        {%- assign found = false -%}
+        {%- for piece in pieces -%}
+          {%- assign kind = piece | split: "-->" | first -%}
+          {%- if kind == want -%}
+            {%- assign found = true -%}
+            {%- assign body = piece | remove_first: mark -%}
+            {%- if want == "reply" and wishes != "" -%}
+              {%- assign parts = body | split: "<!--wish-->" -%}
+              {{- parts[0] | raw -}}<div class="gw-sheet gw-wishbox">{{ wishes | raw }}</div>{{- parts[1] | raw -}}
+            {%- else -%}
+              {{- body | raw -}}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if want == "reply" and found == false and wishes != "" -%}
+          <section class="gw-sec gw-reply gw-only-wishes"><div class="gw-sheet gw-wishbox">{{ wishes | raw }}</div></section>
+        {%- endif -%}
+      {%- endfor -%}
+    </main>
+    {%- for piece in pieces -%}
+      {%- assign kind = piece | split: "-->" | first -%}
+      {%- if kind == "end" -%}{{ piece | remove_first: "end-->" | raw }}{%- endif -%}
+    {%- endfor -%}
+    {{ page.scripts | raw }}
+  </body>
+</html>

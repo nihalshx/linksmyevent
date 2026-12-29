@@ -1,0 +1,66 @@
+<!doctype html>
+{%- assign a = 'assets/' | asset_url -%}
+<html {{ page.html_attrs | raw }}{% if content.look.fonts == "easy" %} data-sp-fonts="elders"{% elsif content.look.fonts == "modern" %} data-sp-fonts="modern"{% endif %} style="--sp-silk:url({{ a }}silk.webp);--sp-panel:url({{ a }}panel.webp)">
+  <head>
+    {{ page.head | raw }}
+    <link rel="preload" as="image" href="{{ a }}{% if runtime.preview %}birds{% else %}bundle{% endif %}.webp" fetchpriority="high">
+    {%- comment -%} Without JavaScript there is no opening: the page is simply there. {%- endcomment -%}
+    <noscript><style>.sp-opening{display:none!important}</style></noscript>
+  </head>
+  <body {{ page.body_attrs | raw }}>
+    {%- assign people = content.people -%}
+    {%- unless runtime.preview -%}
+    {%- comment -%} The opening (the owner's kit): the tied silk bundle waits as a still picture under the couple's first letters. A tap plays the film with its music (the bundle falls open to plain silk), which melts into the page. Sound and Skip show while it plays. {%- endcomment -%}
+    <div class="sp-opening" data-part="envelope">
+      <div class="sp-show"><img class="sp-still" src="{{ a }}bundle.webp" alt="" width="1152" height="2048"><video class="sp-film" src="{{ a }}opening.mp4" playsinline preload="auto" tabindex="-1" aria-hidden="true" disablepictureinpicture></video></div>
+      <button class="sp-openCard" type="button"><span class="sp-mono">{{ people.primary | strip | slice: 0, 1 }}{% if people.secondary %} &amp; {{ people.secondary | strip | slice: 0, 1 }}{% endif %}</span><span class="sp-tap">Tap to open</span></button>
+      <button class="sp-sound" type="button" hidden aria-pressed="true">Sound on</button>
+      <button class="sp-skip" type="button" hidden>Skip</button>
+    </div>
+    {%- endunless -%}
+
+    {%- comment -%}
+      The kit's page has one order: cover, countdown, story, the celebrations and their places, what to wear, the
+      reply, photos, watch live, good to know, links, the night silk. Each section file starts with a mark that
+      says which piece it is (<!--sp:story--> and so on); couples' words are escaped, so they can never make a
+      mark. "Leave a wish" lies on its own silk panel under the reply, where the kit keeps its place.
+    {%- endcomment -%}
+    {%- assign html = page.sections -%}
+    {%- assign wishes = "" -%}
+    {%- assign cut = html | split: '<section id="lme-wishes"' -%}
+    {%- if cut.size > 1 -%}
+      {%- assign inner = cut[1] | split: "</section>" | first -%}
+      {%- assign wishes = '<section id="lme-wishes"' | append: inner | append: "</section>" -%}
+      {%- assign html = html | remove_first: wishes -%}
+    {%- endif -%}
+    {%- assign pieces = html | split: "<!--sp:" -%}
+    {%- assign order = "cover,count,story,fns,dress,reply,photos,live,know,links,bye" | split: "," -%}
+    <main class="page sp-page">
+      {%- for want in order -%}
+        {%- assign mark = want | append: "-->" -%}
+        {%- assign found = false -%}
+        {%- for piece in pieces -%}
+          {%- assign kind = piece | split: "-->" | first -%}
+          {%- if kind == want -%}
+            {%- assign found = true -%}
+            {%- assign body = piece | remove_first: mark -%}
+            {%- if want == "reply" and wishes != "" -%}
+              {%- assign parts = body | split: "<!--wish-->" -%}
+              {{- parts[0] | raw -}}<div class="sp-sheet sp-wishbox">{{ wishes | raw }}</div>{{- parts[1] | raw -}}
+            {%- else -%}
+              {{- body | raw -}}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if want == "reply" and found == false and wishes != "" -%}
+          <section class="sp-sec sp-reply sp-only-wishes"><div class="sp-sheet sp-wishbox">{{ wishes | raw }}</div></section>
+        {%- endif -%}
+      {%- endfor -%}
+    </main>
+    {%- for piece in pieces -%}
+      {%- assign kind = piece | split: "-->" | first -%}
+      {%- if kind == "end" -%}{{ piece | remove_first: "end-->" | raw }}{%- endif -%}
+    {%- endfor -%}
+    {{ page.scripts | raw }}
+  </body>
+</html>

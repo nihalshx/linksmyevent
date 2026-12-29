@@ -1,0 +1,32 @@
+.lme-ty,
+.lme-ty-card {
+  --ty-script: 'Parisienne', cursive;
+  --ty-text: 'EB Garamond', serif;
+  --ty-ink: #fbf0d9;
+  --ty-button: #f6dca4;
+  --ty-button-ink: #0f4650;
+}
+.lme-ty .spy-air {
+  background: radial-gradient(90% 34% at 50% 44%, rgba(15, 70, 80, 0.75), rgba(15, 70, 80, 0));
+}
+.lme-ty .ty-words {
+  top: 26cqh;
+  width: calc(var(--u) * 82);
+  gap: calc(var(--u) * 1.6);
+  font-weight: 500;
+  font-size: calc(var(--u) * 5);
+  text-shadow: 0 2px 14px #0b3740;
+}
+.lme-ty .ty-hi {
+  color: #f6dca4;
+  font-size: calc(var(--u) * 15);
+}
+.lme-ty .ty-names {
+  color: #f3c0b8;
+  font-weight: 700;
+}
+.lme-thanks {
+  --ty-corner: 4px;
+  --ty-edge: 7px;
+  --ty-edge-ink: #fbf6ec;
+}

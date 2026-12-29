@@ -1,0 +1,110 @@
+{
+  "id": "silver-locket",
+  "name": "Silver Locket",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "locket",
+    "silver",
+    "lace",
+    "satin",
+    "pearls",
+    "butterflies",
+    "charms",
+    "rose",
+    "dark",
+    "vintage",
+    "film"
+  ],
+  "palettes": [
+    {
+      "id": "rose",
+      "name": "Rose",
+      "vars": {
+        "--bg": "#2F1C18",
+        "--ink": "#FBEAE5",
+        "--muted": "#F0C6C0",
+        "--accent": "#F1D5D1",
+        "--on-accent": "#4A2822",
+        "--soft": "#F0C6C0",
+        "--blush": "#F1D5D1",
+        "--ivory": "#FDF6F1",
+        "--cardink": "#4A2822",
+        "--deep": "#5C3029",
+        "--line": "#8D6A62",
+        "--tone": "#80808000"
+      }
+    },
+    {
+      "id": "silver",
+      "name": "Silver",
+      "vars": {
+        "--bg": "#232224",
+        "--ink": "#F3F2F2",
+        "--muted": "#D5D2D2",
+        "--accent": "#E2E0E0",
+        "--on-accent": "#2C2A2C",
+        "--soft": "#D5D2D2",
+        "--blush": "#E2E0E0",
+        "--ivory": "#F8F7F7",
+        "--cardink": "#2C2A2C",
+        "--deep": "#3B393C",
+        "--line": "#777276",
+        "--tone": "#808080"
+      }
+    }
+  ],
+  "fonts": ["Imperial Script", "Newsreader"],
+  "fontQuery": "family=Imperial+Script&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Chilanka&family=Kalam&family=Noto+Serif+Malayalam:wght@400;700&family=Noto+Serif+Devanagari:wght@400;700",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Atkinson+Hyperlegible:wght@400;700",
+      "vars": {
+        "--font-display": "'Atkinson Hyperlegible', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif",
+        "--font-body": "'Atkinson Hyperlegible', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Figtree:wght@400;600",
+      "vars": {
+        "--font-display": "'Figtree', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif",
+        "--font-body": "'Figtree', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 12,
+    "shapes": { "cover": 0.623, "story": 0.8, "gallery": [0.8] }
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap", "dressColours"],
+  "parts": [
+    { "id": "envelope", "name": "Closed locket" },
+    { "id": "cover", "name": "Open locket" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date" },
+    { "id": "countdown", "name": "Countdown" },
+    { "id": "story", "name": "Our story" },
+    { "id": "celebrations", "name": "Celebrations" },
+    { "id": "places", "name": "Where to find us" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "good-to-know", "name": "Good to know" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

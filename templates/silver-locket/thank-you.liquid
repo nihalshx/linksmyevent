@@ -1,0 +1,9 @@
+{%- comment -%} Thank you: the locket closed again on its lace, on the brown satin. Two lace butterflies come down and fold their wings by it, sweet peas come up at the side, above the button's place, and the words stand on the open satin above. {%- endcomment -%}
+{%- assign a = 'assets/' | asset_url -%}
+<img class="ty-full svy-locket" src="{{ a }}film-start.webp" alt="">
+<div class="ty-full svy-shade"></div>
+<span class="ty-at" style="left:8cqw;top:47cqh;width:calc(var(--u)*17);z-index:3;--d:0.5s" data-ty="drop"><img class="svy-a" src="{{ a }}fly1.webp" alt="" data-ty="flutter"></span>
+<span class="ty-at" style="right:8cqw;top:4.5cqh;width:calc(var(--u)*13);z-index:3;--d:0.9s" data-ty="drop"><img class="svy-b" src="{{ a }}fly2.webp" alt="" data-ty="flutter"></span>
+<span class="ty-at" style="right:-11cqw;bottom:9cqh;width:calc(var(--u)*30);z-index:3;--d:0.3s" data-ty="rise"><img src="{{ a }}peas.webp" alt="" data-ty="sway"></span>
+<div class="ty-full svy-tone"></div>
+<div class="ty-words">{{ thanks.words | raw }}</div>

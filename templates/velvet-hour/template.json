@@ -1,0 +1,103 @@
+{
+  "id": "velvet-hour",
+  "name": "Velvet Hour",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "velvet",
+    "wine",
+    "silk",
+    "dark",
+    "noir",
+    "photo booth",
+    "record",
+    "tickets",
+    "evening",
+    "glamour",
+    "film"
+  ],
+  "palettes": [
+    {
+      "id": "velvet",
+      "name": "Velvet",
+      "vars": {
+        "--bg": "#260509",
+        "--ink": "#F8EBDF",
+        "--muted": "#F0C3BA",
+        "--accent": "#F7ECE0",
+        "--on-accent": "#5B0C1C",
+        "--card": "#F7ECE0",
+        "--card-ink": "#5B0C1C",
+        "--deep": "#7D1428"
+      }
+    },
+    {
+      "id": "noir",
+      "name": "Noir",
+      "vars": {
+        "--bg": "#101011",
+        "--ink": "#F3F1EE",
+        "--muted": "#CFCCC8",
+        "--accent": "#F1EFEC",
+        "--on-accent": "#222222",
+        "--card": "#F1EFEC",
+        "--card-ink": "#222222",
+        "--deep": "#2C2C2E"
+      }
+    }
+  ],
+  "fonts": ["Pinyon Script", "Libre Caslon Text"],
+  "fontQuery": "family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Pinyon+Script&family=Chilanka&family=Kalam&family=Noto+Serif+Malayalam:wght@400;700&family=Noto+Serif+Devanagari:wght@400;700",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Atkinson+Hyperlegible:wght@400;700",
+      "vars": {
+        "--font-display": "'Atkinson Hyperlegible', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif",
+        "--font-body": "'Atkinson Hyperlegible', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Figtree:wght@400;600",
+      "vars": {
+        "--font-display": "'Figtree', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif",
+        "--font-body": "'Figtree', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 12,
+    "shapes": { "cover": 0.75, "story": 1.226, "gallery": [0.8] }
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap", "dressColours"],
+  "parts": [
+    { "id": "envelope", "name": "Velvet curtain" },
+    { "id": "cover", "name": "Silk cover" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date" },
+    { "id": "invitation", "name": "Photo machine and invitation card" },
+    { "id": "countdown", "name": "Countdown" },
+    { "id": "story", "name": "Our story" },
+    { "id": "celebrations", "name": "Celebrations" },
+    { "id": "places", "name": "Where to find us" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "good-to-know", "name": "Good to know" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

@@ -1,0 +1,35 @@
+<!--vh:reply-->
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+{%- assign asking = content.functions | where: "rsvpEnabled", true -%}
+{%- assign by = content.rsvp.deadline | date_local: "day" | split: " " -%}
+<section class="vh-reply" id="rsvp" data-part="reply">
+  <h2>Will you be there?</h2>
+  <form class="vh-form" data-rsvp action="{{ runtime.rsvpUrl }}" method="post" novalidate>
+    {%- if content.rsvp.deadline %}<p class="vh-by">Please tell us by {{ by[0] }} {{ by[1] }}.</p>{% endif %}
+    <div><label class="vh-lab" for="vh-name">Your name</label><input type="text" id="vh-name" name="name" required maxlength="80" autocomplete="name"></div>
+    <div><label class="vh-lab" for="vh-phone">Phone <em>(optional)</em></label><input type="tel" id="vh-phone" name="phone" inputmode="tel" maxlength="20" autocomplete="tel"></div>
+    {% if asking.size > 0 %}
+      {% for fn in asking %}
+        <fieldset><legend>{{ fn.name }}</legend><div class="vh-pick"><label><input type="radio" name="fn-{{ fn.id }}" value="coming" data-fn="{{ fn.id }}"><span>Coming</span></label><label><input type="radio" name="fn-{{ fn.id }}" value="no" data-fn="{{ fn.id }}"><span>Can’t come</span></label></div></fieldset>
+      {% endfor %}
+    {% else %}
+      <fieldset><legend>Will you come?</legend><div class="vh-pick"><label><input type="radio" name="attending" value="yes" checked><span>Coming</span></label><label><input type="radio" name="attending" value="no"><span>Can’t come</span></label></div></fieldset>
+    {% endif %}
+    {% if content.rsvp.askGuestCount %}
+      <div data-when-coming><span class="vh-lab" id="vh-count">How many people?</span><div class="vh-step" role="group" aria-labelledby="vh-count" data-stepper><button type="button" data-step="-1" aria-label="One fewer">−</button><input name="guestCount" type="number" inputmode="numeric" min="1" max="{{ content.rsvp.maxGuestsPerReply }}" value="1" aria-labelledby="vh-count"><button type="button" data-step="1" aria-label="One more">+</button></div></div>
+    {% endif %}
+    {% if content.rsvp.askFood and content.rsvp.foodOptions.size > 0 %}
+      <fieldset data-when-coming><legend>Food</legend><div class="vh-pick vh-food">{% for f in content.rsvp.foodOptions %}<label><input type="radio" name="food" value="{{ f }}"><span>{{ f }}</span></label>{% endfor %}</div></fieldset>
+    {% endif %}
+    {% if content.rsvp.askMessage %}
+      <div><label class="vh-lab" for="vh-note">A note for the couple</label><textarea id="vh-note" name="message" rows="3" maxlength="500"></textarea></div>
+    {% endif %}
+    <div class="vh-turnstile" data-turnstile></div>
+    <p class="vh-consent">Your reply is shared only with {{ who }}. <a href="https://linksmyevent.com/privacy">Privacy</a></p>
+    <p class="vh-err" data-rsvp-status role="status" aria-live="polite"></p>
+    <button class="vh-btn vh-send" type="submit">Send reply</button>
+  </form>
+  {%- comment -%} After the reply is saved the kit's card takes the form's place (script.js). {%- endcomment -%}
+  <div class="vh-done" tabindex="-1" hidden><h3>Thank you</h3><p class="vh-doneText"></p><button class="vh-btn vh-ghost vh-again" type="button">Change my reply</button></div>
+</section>

@@ -1,0 +1,22 @@
+<!--gw:cover-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+{%- if content.occasion == "engagement" -%}{%- assign what = "engagement" -%}{%- elsif content.occasion == "anniversary" -%}{%- assign what = "anniversary" -%}{%- else -%}{%- assign what = "wedding" -%}{%- endif -%}
+{%- comment -%} The day keeps its month beside it (a space that does not break), as in the kit. {%- endcomment -%}
+{%- comment -%} The walk: script.js makes the cover one long stroll through the wisteria arch, the birch arch and the flower frame, and tells it where the other paintings are (data-gw-art). Here the cover stands as the kit draws it when nothing moves. {%- endcomment -%}
+<section class="gw-sec gw-cover{% unless content.cover.photo %} gw-no-photo{% endunless %}" id="cover" data-part="cover" aria-label="Cover">
+  <div class="gw-stage" data-gw-art="{{ a }}" aria-hidden="true"><img class="gw-fb gw-tDay" src="{{ a }}day.webp" alt="" width="1152" height="2048"><img class="gw-fb gw-tArch" src="{{ a }}arch1.webp" alt="" width="1152" height="2048"></div>
+  <div class="gw-cover-in">
+    {%- if people.hosts %}<p class="gw-hosts" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+    {%- if content.cover.photo %}{% assign face = content.cover.photo -%}
+    <div class="gw-portrait"><img class="gw-coverPhoto" src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="240px" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" decoding="async"></div>
+    {%- endif -%}
+    <h1 class="gw-names" data-part="names"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="gw-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</h1>
+    <p class="gw-invite">{% if people.secondary %}invite you to their {{ what }}{% else %}invites you to the {{ what }}{% endif %}</p>
+    {%- assign full = content.mainDate | date_local | split: ", " -%}
+    <p class="gw-date gw-coverDate" data-part="date">{{ full[0] }}, {{ full[1] | replace_first: " ", " " }}</p>
+    {%- if content.cover.tagline %}<p class="gw-tagline">{{ content.cover.tagline }}</p>{% endif -%}
+  </div>
+</section>

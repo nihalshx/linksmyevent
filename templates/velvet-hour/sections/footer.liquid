@@ -1,0 +1,8 @@
+<!--vh:bye-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- comment -%} The closing: the silver tray rises and the card with the names drops onto it (script.js). {%- endcomment -%}
+<section class="vh-sec vh-closing" id="footer" data-part="closing">
+  <div class="vh-tray"><img src="{{ a }}tray.webp" alt="" width="900" height="1130" loading="lazy"><div class="vh-note"><p>With love</p><p class="vh-names vh-closeNames"><span>{{ content.people.primary }}</span>{% if content.people.secondary %} <span class="vh-amp">&amp;</span> <span>{{ content.people.secondary }}</span>{% endif %}</p></div></div>
+</section>
+<!--vh:end-->
+<footer class="vh-made"><p>{% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a></p></footer>

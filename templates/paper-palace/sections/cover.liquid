@@ -1,0 +1,22 @@
+<!--pp:cover-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+{%- if content.occasion == "engagement" -%}{%- assign what = "engagement" -%}{%- elsif content.occasion == "anniversary" -%}{%- assign what = "anniversary" -%}{%- else -%}{%- assign what = "wedding" -%}{%- endif -%}
+{%- comment -%} The palace through the carved paper window. With motion script.js takes the flat picture away and stands the palace up from separate sheets (clouds, sun, palace, garden, boat, lake front). The photo stands in a second paper window lower down. {%- endcomment -%}
+<section class="pp-sec pp-cover{% unless content.cover.photo %} pp-no-photo{% endunless %}" id="cover" data-part="cover" aria-label="Cover">
+  <div class="pp-stage" aria-hidden="true" data-pp-art="{{ a }}"><img class="pp-far" src="{{ a }}scene.webp" alt="" width="1152" height="2048"><img class="pp-near" src="{{ a }}frame.webp" alt="" width="1232" height="2065"></div>
+  <div class="pp-cover-in">
+    {%- if people.hosts %}<p class="pp-hosts" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+    {%- if content.cover.photo %}{% assign face = content.cover.photo -%}
+    <div class="pp-portrait"><img class="pp-coverPhoto" src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="276px" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"><img class="pp-win" src="{{ a }}frame.webp" alt="" width="1232" height="2065" loading="lazy"></div>
+    {%- endif -%}
+    <h1 class="pp-names" data-part="names"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="pp-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</h1>
+    <p class="pp-invite">{% if people.secondary %}invite you to their {{ what }}{% else %}invites you to the {{ what }}{% endif %}</p>
+    <p class="pp-date pp-coverDate" data-part="date">{{ content.mainDate | date_local }}</p>
+    {%- if content.cover.tagline and content.cover.photo %}<p class="pp-tagline">{{ content.cover.tagline }}</p>{% endif -%}
+  </div>
+  {%- comment -%} Ours: the kit keeps the tagline under the photo. Without a photo it would stand on the paper sun, so it goes under the palace instead. {%- endcomment -%}
+  {%- if content.cover.tagline %}{% unless content.cover.photo %}<p class="pp-tagline pp-under">{{ content.cover.tagline }}</p>{% endunless %}{% endif -%}
+</section>

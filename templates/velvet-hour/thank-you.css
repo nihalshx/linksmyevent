@@ -1,0 +1,39 @@
+.lme-ty,
+.lme-ty-card {
+  --ty-script: 'Pinyon Script', 'Chilanka', 'Kalam', cursive;
+  --ty-text: 'Libre Caslon Text', 'Noto Serif Malayalam', 'Noto Serif Devanagari', Georgia, serif;
+  --ty-ink: var(--ink, #f8ebdf);
+  --ty-button: var(--card, #f7ece0);
+  --ty-button-ink: var(--card-ink, #5b0c1c);
+}
+.lme-ty .vhy-silk {
+  object-position: 50% 100%;
+}
+.lme-ty .vhy-shade {
+  background: radial-gradient(80% 36% at 50% 45%, rgba(30, 3, 9, 0.5), transparent);
+}
+.lme-ty .vhy-bow {
+  filter: brightness(1.5) drop-shadow(0 8px 8px rgba(0, 0, 0, 0.4));
+}
+.lme-ty .vhy-tray {
+  filter: drop-shadow(0 24px 26px rgba(0, 0, 0, 0.6));
+}
+.lme-ty .ty-words {
+  top: 27cqh;
+  width: calc(var(--u) * 80);
+  gap: calc(var(--u) * 1.6);
+  font-size: calc(var(--u) * 4.6);
+}
+.lme-ty .ty-hi {
+  font-size: calc(var(--u) * 16);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+.lme-ty .ty-names {
+  color: var(--muted, #f0c3ba);
+  font-weight: 700;
+}
+.lme-thanks {
+  --ty-corner: 3px;
+  --ty-edge: 1.5px;
+  --ty-edge-ink: #f7ece0;
+}

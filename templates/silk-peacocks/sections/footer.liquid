@@ -1,0 +1,11 @@
+<!--sp:bye-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign full = content.mainDate | date_local | split: ", " -%}
+{%- assign dmy = full[1] | split: " " -%}
+{%- comment -%} The night silk: stars twinkle in gold thread and the names are written (script.js). {%- endcomment -%}
+<section class="sp-sec sp-closing" id="footer" data-part="closing">
+  <div class="sp-scene sp-night" aria-hidden="true"><img src="{{ a }}night.webp" alt="" width="1152" height="2048" loading="lazy"></div>
+  <div class="sp-closing-in"><h2 class="sp-names sp-closeNames"><span>{{ content.people.primary }}</span>{% if content.people.secondary %} <span class="sp-amp">&amp;</span> <span>{{ content.people.secondary }}</span>{% endif %}</h2><p class="sp-date sp-closeDate">{% if dmy.size == 3 %}{{ full[0] }}, {{ dmy[0] }}&nbsp;{{ dmy[1] }} {{ dmy[2] }}{% else %}{{ content.mainDate | date_local }}{% endif %}</p></div>
+</section>
+<!--sp:end-->
+<footer class="sp-made"><p>{% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a></p></footer>

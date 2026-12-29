@@ -1,0 +1,21 @@
+{%- if content.story.text or content.story.photo -%}
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+<!--vh:story-->
+{%- comment -%} The velvet heart holds the story photo; without one the heading sits inside it. {%- endcomment -%}
+<section class="vh-sec vh-story" id="story" data-part="story">
+  <div class="vh-heart">
+    {%- if content.story.photo %}{% assign face = content.story.photo -%}
+    <img class="vh-pic" src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 480px) 461px, 96vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async">
+    {%- else -%}
+    <h2>{{ content.story.heading | default: "Our story" }}</h2>
+    {%- endif -%}
+    <img class="vh-velvet" src="{{ a }}heart.webp" alt="" width="960" height="1274" loading="lazy">
+  </div>
+  <div class="vh-words{% unless content.story.photo %} vh-nopic{% endunless %}">
+    {%- if content.story.photo %}<h2>{{ content.story.heading | default: "Our story" }}</h2>{% endif -%}
+    {%- if content.story.text %}<p class="vh-text">{{ content.story.text }}</p>{% endif -%}
+  </div>
+</section>
+{%- endif -%}

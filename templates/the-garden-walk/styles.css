@@ -1,0 +1,1420 @@
+/* The Garden Walk: the owner's kit (29 Dec 2026), its own stylesheet with every name prefixed "gw-" and the kit's
+   element rules kept to this design's page. The gate comes from layout.liquid as --gw-gate. Rules for parts the kit
+   never draws here (its own photo box, the slot marks) are left out. */
+:root {
+  --gw-head: var(--font-display, 'Cormorant Upright', 'Manjari', 'Tiro Devanagari Hindi', serif);
+  --gw-body: var(--font-body, 'EB Garamond', 'Manjari', 'Tiro Devanagari Hindi', serif);
+  --gw-fs: 1.18rem;
+  --gw-h2: 3rem;
+  --gw-h3: 2.4rem;
+  --gw-nm: 4.1rem;
+  --gw-paper: #f7f4f0;
+  --gw-out: #dfe4ee;
+  --gw-ink: #3a3d5c;
+  --gw-accent: #4c4c94;
+  --gw-btn: #4c4c94;
+  --gw-btnink: #fffdf8;
+  --gw-on: #4c4c94;
+  --gw-sheet: #fffdf8;
+  --gw-sheetink: #3a3d5c;
+  --gw-sheethead: #4c4c94;
+  --gw-rad: 99px;
+  --gw-focus: #c4703c;
+}
+/* Linksmyevent's own pages in this design (save the date, thank you) count on this too. */
+* {
+  box-sizing: border-box;
+}
+:where(.gw-page) :where(:not(.lme-wishes, .lme-wishes *)),
+:where(.gw-opening) * {
+  margin: 0;
+}
+body {
+  margin: 0;
+}
+/* "Bigger text": the letters grow, the page itself is not zoomed. */
+html[data-easy='true'] {
+  font-size: 125%;
+}
+html[data-easy='true'][data-template] body {
+  zoom: 1;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--gw-out);
+}
+body {
+  font: var(--gw-w, 500) calc(var(--gw-fs) * var(--gw-k, 1))/1.5 var(--gw-body);
+  color: var(--gw-ink);
+  background: var(--gw-out);
+  font-variant-numeric: lining-nums;
+  overflow-x: hidden;
+}
+.gw-page {
+  max-width: 480px;
+  margin: auto;
+  position: relative;
+  overflow: clip;
+  background: var(--gw-paper);
+}
+:where(.gw-sec) {
+  position: relative;
+  isolation: isolate;
+  padding: 64px 26px;
+  text-align: center;
+}
+:where(.gw-page, .gw-opening) img {
+  display: block;
+  max-width: 100%;
+}
+:where(.gw-page, .gw-opening) :is(p, dd, dt, h1, h2, h3) {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+:where(.gw-page, .gw-opening) h2,
+.gw-names,
+:where(.gw-page, .gw-opening) h3 {
+  font-family: var(--gw-head);
+  font-weight: 400;
+}
+:where(.gw-page, .gw-opening) h2 {
+  font-size: calc(var(--gw-h2) * var(--gw-sk, 1));
+  line-height: 1.12;
+  color: var(--gw-accent);
+  margin-bottom: 24px;
+}
+.gw-indic {
+  line-height: 1.45 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+:where(.gw-page, .gw-opening) h2.gw-indic {
+  font-size: 2rem;
+}
+:where(.gw-page, .gw-opening) h3.gw-indic {
+  font-size: 1.5rem !important;
+}
+.gw-names {
+  width: 100%;
+  margin: 0;
+  line-height: 1.08;
+  font-size: calc(var(--gw-nm) * var(--gw-sk, 1));
+}
+.gw-names span {
+  display: block;
+}
+.gw-names .gw-amp {
+  font-size: 0.6em;
+  line-height: 1.1;
+}
+.gw-names.gw-inline span {
+  display: inline;
+}
+.gw-names.gw-inline .gw-amp {
+  padding: 0 0.2em;
+}
+/* The couple's font choice, with the kit's own sizes for each. */
+html[data-gw-fonts='elders'] {
+  --gw-k: 1.02;
+  --gw-sk: 0.82;
+  --gw-w: 500;
+}
+html[data-gw-fonts='modern'] {
+  --gw-k: 0.92;
+  --gw-sk: 0.68;
+  --gw-w: 400;
+}
+.gw-cover,
+.gw-closing {
+  padding: 0 24px;
+  display: flex;
+  min-height: max(100svh, 780px);
+  overflow: hidden;
+}
+.gw-cover-in,
+.gw-closing-in {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.gw-closing-in {
+  justify-content: center;
+}
+.gw-portrait {
+  position: relative;
+  flex: none;
+}
+.gw-no-photo .gw-portrait {
+  display: none;
+}
+.gw-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+.gw-date {
+  font-weight: 700;
+}
+.gw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 10px 26px;
+  border: 0;
+  border-radius: var(--gw-rad, 4px);
+  background: var(--gw-btn, var(--gw-accent));
+  color: var(--gw-btnink, #fff);
+  font: 700 1.05rem/1.2 var(--gw-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.gw-btn.gw-ghost {
+  background: none;
+  color: inherit;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+:where(.gw-page, .gw-opening) :focus-visible {
+  outline: 3px solid var(--gw-focus, #d9861f);
+  outline-offset: 3px;
+}
+.gw-thanks:focus {
+  outline: none;
+}
+.gw-dial b {
+  display: block;
+  font-family: var(--gw-head);
+  font-weight: 400;
+  font-size: 5.2rem;
+  line-height: 1;
+}
+.gw-hms {
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+  margin-top: 18px;
+}
+.gw-hms b {
+  display: block;
+  font-size: 1.9rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-weight: 700;
+}
+.gw-dial span,
+.gw-hms span {
+  font-size: 1rem;
+}
+.gw-storyText p {
+  margin-bottom: 18px;
+  text-wrap: pretty;
+}
+.gw-storyText p:last-child {
+  margin: 0;
+}
+.gw-storyFig img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+}
+.gw-fn h3 {
+  line-height: 1.12;
+}
+.gw-sheet {
+  position: relative;
+  color: var(--gw-sheetink, var(--gw-ink));
+  background: var(--gw-sheet);
+}
+.gw-venue {
+  margin-bottom: 30px;
+  text-align: center;
+}
+.gw-venue:last-child {
+  margin-bottom: 0;
+}
+.gw-venue h3 {
+  font-size: calc(var(--gw-h3) * var(--gw-sk, 1));
+  line-height: 1.15;
+  color: var(--gw-sheethead, var(--gw-accent));
+}
+.gw-venue h3.gw-long {
+  font-size: calc(var(--gw-h3) * 0.82 * var(--gw-sk, 1));
+}
+.gw-venue .gw-for {
+  font-size: 1rem;
+  opacity: 0.86;
+}
+.gw-venue .gw-addr {
+  margin: 8px 0;
+  font-weight: 700;
+}
+.gw-venue .gw-note {
+  margin-bottom: 14px;
+}
+.gw-venue .gw-btn {
+  width: 100%;
+}
+.gw-cal {
+  list-style: none;
+  padding: 0;
+  margin-top: 12px;
+}
+.gw-cal li {
+  border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+.gw-cal li:first-child {
+  border: 0;
+}
+.gw-cal a {
+  text-decoration: none;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 2px;
+  background: none;
+  border: 0;
+  font: 700 1rem/1.25 var(--gw-body);
+  color: inherit;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.gw-cal a span:last-child {
+  color: var(--gw-sheethead, var(--gw-accent));
+  flex: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.gw-venue iframe {
+  width: 100%;
+  height: 210px;
+  border: 0;
+  margin-top: 14px;
+}
+.gw-dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 26px;
+}
+.gw-dots i {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--gw-c);
+  box-shadow: inset 0 0 0 1px #0002;
+}
+.gw-dress dt {
+  font-family: var(--gw-head);
+  font-size: calc(1.5rem * var(--gw-sk, 1));
+  line-height: 1.2;
+  color: var(--gw-accent);
+}
+.gw-dress dd {
+  margin: 0 0 16px;
+}
+:where(.gw-page, .gw-opening) form {
+  text-align: left;
+}
+:where(.gw-page, .gw-opening) form h2,
+.gw-thanks {
+  text-align: center;
+}
+.gw-sheet h2 {
+  color: var(--gw-sheethead, var(--gw-accent));
+}
+:where(.gw-page, .gw-opening) form h2 {
+  font-size: calc(var(--gw-h2) * 0.86 * var(--gw-sk, 1));
+}
+.gw-thanks p {
+  margin-bottom: 18px;
+}
+.gw-f {
+  display: block;
+  font-weight: 700;
+  margin: 20px 0 7px;
+  padding: 0;
+}
+.gw-f em {
+  font-weight: 500;
+}
+:where(.gw-page, .gw-opening) input:not([type='radio']),
+:where(.gw-page, .gw-opening) textarea {
+  width: 100%;
+  min-height: 50px;
+  padding: 11px 13px;
+  font: 500 1.05rem/1.4 var(--gw-body);
+  color: #1d1a18;
+  background: #fff;
+  border: 1.5px solid #7b706a;
+  border-radius: var(--gw-rad, 4px);
+  resize: vertical;
+}
+:where(.gw-page, .gw-opening) fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin-top: 20px;
+}
+:where(.gw-page, .gw-opening) legend {
+  margin: 0 0 7px !important;
+}
+.gw-yn {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.gw-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.gw-pick {
+  position: relative;
+}
+.gw-pick input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  margin: 0;
+}
+.gw-pick span {
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 6px 13px;
+  border: 1.5px solid #7b706a;
+  border-radius: var(--gw-rad, 4px);
+  background: #fff;
+  color: #1d1a18;
+  text-align: center;
+  line-height: 1.15;
+}
+.gw-pick input:checked + span {
+  background: var(--gw-on, var(--gw-accent));
+  border-color: var(--gw-on, var(--gw-accent));
+  color: #fff;
+}
+.gw-pick input:focus-visible + span {
+  outline: 3px solid var(--gw-focus, #d9861f);
+  outline-offset: 2px;
+}
+.gw-fnq small {
+  font-size: 0.95rem;
+  font-weight: 500;
+  display: block;
+}
+.gw-step {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid #7b706a;
+  border-radius: var(--gw-rad, 4px);
+  background: #fff;
+  color: #1d1a18;
+}
+.gw-step button {
+  width: 52px;
+  height: 48px;
+  border: 0;
+  background: none;
+  font: 700 1.5rem/1 var(--gw-body);
+  color: inherit;
+  cursor: pointer;
+}
+.gw-step input {
+  min-width: 2.4ch;
+  text-align: center;
+  font-size: 1.2rem;
+}
+.gw-err {
+  color: #9c1c10;
+  font-size: 1rem;
+  margin-top: 6px;
+}
+:where(.gw-page, .gw-opening) form .gw-btn {
+  width: 100%;
+  margin-top: 22px;
+}
+.gw-photos {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+.gw-album {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.gw-album figure {
+  border: 0;
+  padding: 0;
+  background: #0002;
+  cursor: zoom-in;
+  aspect-ratio: 4/5;
+  overflow: hidden;
+}
+.gw-album .gw-wide {
+  grid-column: span 2;
+  aspect-ratio: 4/3;
+}
+.gw-album img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+.gw-live p {
+  margin: 0 auto 18px;
+  max-width: 19em;
+}
+.gw-links .gw-btn {
+  width: 100%;
+  margin-bottom: 10px;
+}
+:where(.gw-page, .gw-opening) details {
+  text-align: left;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+:where(.gw-page, .gw-opening) summary {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+  padding: 8px 0;
+}
+:where(.gw-page, .gw-opening) summary::-webkit-details-marker {
+  display: none;
+}
+:where(.gw-page, .gw-opening) summary::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border: solid var(--gw-accent);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  translate: 0 -3px;
+  flex: none;
+  margin-right: 4px;
+}
+:where(.gw-page, .gw-opening) details[open] summary::after {
+  rotate: 225deg;
+  translate: 0 3px;
+}
+:where(.gw-page, .gw-opening) details p {
+  padding: 0 0 16px;
+  text-wrap: pretty;
+}
+
+:where(.gw-sec) {
+  padding: 80px 28px;
+}
+:where(.gw-page, .gw-opening) h2,
+.gw-names {
+  line-height: 0.98;
+}
+:where(.gw-page, .gw-opening) h2 {
+  text-wrap: balance;
+}
+.gw-names .gw-amp {
+  color: #a85f35;
+  font-size: 0.52em;
+}
+.gw-scene {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.gw-scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* cover: the walk */
+.gw-cover {
+  display: block;
+  padding: 0;
+  overflow: visible;
+  min-height: 0;
+  color: #2b2e52;
+  z-index: 2;
+}
+.gw-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  -webkit-mask: linear-gradient(#000 88%, #0000);
+  mask: linear-gradient(#000 88%, #0000);
+}
+.gw-stage .gw-fb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.gw-tArch {
+  transform: scale(1.1);
+}
+.gw-cover-in {
+  padding: 200px 0 90px;
+  min-height: 1080px;
+  color: #262a4d;
+}
+.gw-cover-in > * {
+  max-width: min(62%, 250px);
+}
+.gw-cover .gw-names {
+  color: #2f3074;
+  max-width: min(62%, 250px);
+}
+.gw-cover .gw-date {
+  line-height: 1.3;
+}
+.gw-invite {
+  margin-top: 10px;
+}
+.gw-hosts {
+  font-weight: 700;
+  line-height: 1.32;
+  margin-bottom: 12px;
+}
+.gw-cover .gw-portrait {
+  width: 200px;
+  aspect-ratio: 3/4;
+  order: 9;
+  margin-top: 22px;
+  max-width: none;
+}
+.gw-portrait img {
+  border-radius: 999px 999px 6px 6px;
+  border: 7px solid #fffdf8;
+  box-shadow: 0 14px 34px #2b2e5250;
+  object-position: 60% 40%;
+}
+.gw-cover .gw-tagline {
+  order: 8;
+  font-family: var(--gw-head);
+  font-size: 1.7rem;
+  line-height: 1.1;
+  margin-top: 12px;
+}
+/* countdown on the lake */
+.gw-count {
+  padding: 84px 28px 300px;
+  color: #33356a;
+  margin-top: -90px;
+}
+.gw-water {
+  inset: 0;
+  -webkit-mask: linear-gradient(#0000, #000 24% 86%, #0000);
+  mask: linear-gradient(#0000, #000 24% 86%, #0000);
+}
+.gw-count h2,
+.gw-dial b,
+.gw-hms b {
+  color: #33356a;
+}
+.gw-dial b {
+  font-size: 8.4rem;
+  line-height: 0.9;
+}
+.gw-dial span,
+.gw-hms {
+  font-weight: 700;
+}
+.gw-swans {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 120px;
+  height: 120px;
+  pointer-events: none;
+}
+.gw-swans img {
+  position: absolute;
+  bottom: 0;
+  width: 45%;
+  -webkit-box-reflect: below -5px linear-gradient(#0000 45%, #0007);
+}
+.gw-swans img:first-child {
+  right: 50%;
+}
+.gw-swans img:last-child {
+  left: 50%;
+}
+/* story: the photo stands inside the birch arch */
+.gw-story {
+  padding: 40px 30px 120px;
+}
+.gw-story h2 {
+  margin-bottom: 0;
+}
+.gw-storyFig {
+  width: 62%;
+  margin: clamp(94px, 27vw, 128px) auto 0;
+  position: relative;
+}
+.gw-storyFig img {
+  border-radius: 999px 999px 4px 4px;
+  aspect-ratio: 3/4.35;
+  object-position: 50% 40%;
+}
+.gw-birch {
+  position: absolute;
+  left: 3%;
+  width: 94%;
+  max-width: none;
+  top: 92px;
+  height: min(131vw, 630px);
+  object-fit: fill;
+  z-index: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 6px #3a3d5c30);
+}
+.gw-storyText {
+  margin-top: min(24vw, 112px);
+}
+.gw-no-story-photo .gw-birch {
+  display: none;
+}
+.gw-no-story-photo .gw-storyText {
+  margin-top: 24px;
+}
+/* functions: arched windows into the garden, left and right like a path */
+.gw-functions {
+  padding: 170px 22px 40px;
+  background: #f7f4f0;
+}
+.gw-bank {
+  position: absolute;
+  left: -6%;
+  width: 112%;
+  max-width: none;
+  top: -34px;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 74%, #0000);
+  mask: linear-gradient(#000 74%, #0000);
+}
+.gw-functions h2 {
+  margin: 40px 0 0;
+}
+.gw-functions {
+  padding-left: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  overflow: visible;
+}
+.gw-fn {
+  position: relative;
+  background: #f7f4f0;
+}
+.gw-fn .gw-prop {
+  position: relative;
+  height: min(118vw, 66svh, 620px);
+  overflow: hidden;
+  -webkit-mask: linear-gradient(#0000, #000 12% 66%, #0000);
+  mask: linear-gradient(#0000, #000 12% 66%, #0000);
+}
+.gw-fn .gw-prop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gw-fn .gw-txt {
+  position: relative;
+  padding: 0 26px 60px;
+  margin-top: -34px;
+}
+.gw-fn h3 {
+  font-size: calc(4.1rem * var(--gw-sk, 1));
+  line-height: 0.98;
+  color: #2f3074;
+  margin-bottom: 8px;
+  text-shadow:
+    0 0 16px #f7f4f0,
+    0 0 5px #f7f4f0;
+}
+.gw-fn h3.gw-long {
+  font-size: calc(2.35rem * var(--gw-sk, 1));
+  line-height: 1.05;
+}
+.gw-fn .gw-day {
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1.3;
+  color: #96502a;
+}
+.gw-fn .gw-hour {
+  font-size: 1.2rem;
+}
+.gw-move .gw-fnList {
+  position: relative;
+}
+.gw-rooms {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.gw-move .gw-fn {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  will-change: clip-path;
+}
+.gw-move .gw-fn .gw-prop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 84%;
+  -webkit-mask: linear-gradient(#000 70%, #0000);
+  mask: linear-gradient(#000 70%, #0000);
+}
+.gw-move .gw-fn .gw-txt {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 25.5%;
+  padding: 0 26px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+.gw-rooms canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 84%;
+  pointer-events: none;
+  z-index: 50;
+}
+.gw-k-mehendi .gw-prop img {
+  object-position: 80% 50% !important;
+}
+.gw-rim {
+  position: absolute;
+  z-index: 49;
+  border: 5px solid #fffaf0;
+  border-bottom: 0;
+  box-shadow:
+    0 0 34px 6px #fffaf099,
+    inset 0 0 26px #fffaf080;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 60%, #0000 96%);
+  mask: linear-gradient(#000 60%, #0000 96%);
+}
+.gw-rooms::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 26%;
+  z-index: 60;
+  background: linear-gradient(#f7f4f0, #f7f4f000);
+  opacity: var(--gw-veil, 1);
+  pointer-events: none;
+}
+/* venues: each address waits behind its own gate */
+.gw-venues {
+  padding: 80px 18px 60px;
+}
+.gw-venue {
+  padding: 86px 34px 40px;
+  border-radius: 200px 200px 10px 10px;
+  box-shadow: 0 14px 30px #3a3d5c24;
+  margin-bottom: 46px;
+  perspective: 900px;
+}
+.gw-venue h3 {
+  line-height: 1;
+}
+.gw-venue .gw-btn {
+  border-radius: 99px;
+}
+.gw-leaf {
+  position: absolute;
+  top: -10px;
+  bottom: -4px;
+  width: 51%;
+  z-index: 3;
+  pointer-events: none;
+  background: var(--gw-gate) 0 0/200% 100% no-repeat;
+}
+.gw-leaf.gw-l {
+  left: -1%;
+  transform-origin: 0 50%;
+}
+.gw-leaf.gw-r {
+  right: -1%;
+  transform-origin: 100% 50%;
+  background-position: 100% 0;
+}
+html:not(.gw-move) .gw-leaf {
+  display: none;
+}
+.gw-dress {
+  overflow-x: clip;
+  padding: 172px 76px 190px;
+  margin: 10px 0 40px;
+}
+.gw-bower {
+  position: absolute;
+  inset: 0;
+  width: 104%;
+  left: -2%;
+  height: 100%;
+  max-width: none;
+  object-fit: fill;
+  z-index: -1;
+  pointer-events: none;
+}
+.gw-dress h2 {
+  font-size: calc(2.5rem * var(--gw-sk, 1));
+}
+.gw-dots i {
+  width: 50px;
+  height: 50px;
+  border-radius: 50% 50% 50% 8px;
+  rotate: 45deg;
+  margin: 0 3px;
+  box-shadow: 0 5px 12px #3a3d5c26;
+}
+.gw-dress dt {
+  font-size: calc(2rem * var(--gw-sk, 1));
+  line-height: 1;
+  color: #96502a;
+  margin-bottom: 2px;
+}
+.gw-dress dd {
+  font-weight: 700;
+}
+.gw-reply {
+  padding: 110px 16px 130px;
+  background: linear-gradient(#f7f4f0, #d9d6ee 22% 78%, #f7f4f0);
+}
+.gw-reply .gw-sheet {
+  padding: 40px 24px 30px;
+  border-radius: 26px;
+  box-shadow: 0 16px 40px #3a3d5c30;
+}
+:where(.gw-page, .gw-opening) input:not([type='radio']),
+:where(.gw-page, .gw-opening) textarea {
+  border-radius: 14px;
+}
+.gw-thanks .gw-btn {
+  width: auto;
+}
+.gw-photos {
+  padding: 50px 18px 80px;
+}
+.gw-album {
+  gap: 12px;
+}
+.gw-album figure {
+  border-radius: 10px;
+}
+.gw-album figure:first-child {
+  border-radius: 999px 999px 10px 10px;
+}
+.gw-album figure:nth-child(2) {
+  border-radius: 999px 999px 10px 10px;
+}
+.gw-live,
+.gw-know,
+.gw-links {
+  padding: 50px 28px;
+}
+/* closing: lanterns over the lake */
+.gw-closing {
+  padding: 0 28px;
+  min-height: max(100svh, 860px);
+  color: #fff6e6;
+  margin-top: -40px;
+  align-items: flex-start;
+}
+.gw-dusk {
+  inset: 0;
+  -webkit-mask: linear-gradient(#0000, #000 24%);
+  mask: linear-gradient(#0000, #000 24%);
+}
+.gw-dusk img {
+  object-position: 50% 100%;
+}
+.gw-closing-in {
+  padding-top: min(27svh, 250px);
+  text-shadow: 0 1px 14px #2a2a78;
+}
+.gw-closing .gw-names {
+  color: #fff3dc;
+  margin: 14px 0;
+}
+.gw-closing .gw-names .gw-amp {
+  color: #ffc79a;
+}
+.gw-closing .gw-tagline {
+  font-family: var(--gw-head);
+  font-size: 1.9rem;
+  line-height: 1.1;
+}
+@media (min-width: 700px) {
+  .gw-page {
+    box-shadow: 0 0 60px #3a3d5c22;
+  }
+}
+/* movement helpers */
+@property --gw-wipe {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 140%;
+}
+.gw-move [data-write] {
+  -webkit-mask: linear-gradient(100deg, #000 calc(var(--gw-wipe) - 34%), #0000 var(--gw-wipe));
+  mask: linear-gradient(100deg, #000 calc(var(--gw-wipe) - 34%), #0000 var(--gw-wipe));
+  padding: 0.12em 0.08em;
+  margin-inline: -0.08em;
+}
+.gw-move [data-write].gw-done {
+  -webkit-mask: none;
+  mask: none;
+}
+.gw-move [data-ink] {
+  opacity: 0;
+}
+.gw-move .gw-cover {
+  height: 420svh;
+}
+.gw-move .gw-walk {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(#000 86%, #0000);
+  mask: linear-gradient(#000 86%, #0000);
+}
+.gw-move .gw-stage {
+  -webkit-mask: none;
+  mask: none;
+}
+.gw-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gw-move .gw-stage.gw-gl .gw-fb {
+  visibility: hidden;
+}
+.gw-move .gw-cover-in {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  min-height: 0;
+  display: block;
+}
+.gw-act {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  width: min(64%, 262px);
+  will-change: transform, opacity;
+}
+.gw-act > * {
+  max-width: none !important;
+}
+.gw-act.gw-a1 {
+  top: 22%;
+}
+.gw-act.gw-a1 .gw-date {
+  max-width: 9.4em !important;
+  margin: 6px auto 0;
+}
+.gw-act.gw-a2 {
+  top: 30%;
+  width: min(58%, 240px);
+}
+.gw-act.gw-a3 {
+  top: 17%;
+  width: min(70%, 300px);
+}
+.gw-act.gw-a3 .gw-portrait {
+  margin: 0 auto;
+  width: min(54vw, 31svh, 240px);
+}
+.gw-act.gw-a1 .gw-names {
+  padding-inline: 16px !important;
+}
+.gw-act.gw-a2 .gw-hosts {
+  font-family: var(--gw-head);
+  font-weight: 400;
+  font-size: 1.72rem;
+  line-height: 1.16;
+  color: #2f3074;
+}
+.gw-opening {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: min(100%, 480px);
+  margin: auto;
+  z-index: 20;
+  overflow: hidden;
+  background: #b9c9e6;
+}
+.gw-show,
+.gw-show > * {
+  position: absolute;
+  max-width: none;
+}
+.gw-show {
+  transform-origin: 50% 52%;
+}
+.gw-show > * {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gw-film {
+  opacity: 0;
+  object-fit: fill;
+  pointer-events: none;
+}
+.gw-glow {
+  background: radial-gradient(26% 13% at 50% 53%, #fff3d0, #fff3d000);
+  mix-blend-mode: soft-light;
+}
+.gw-openCard {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: #2f3074;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 13svh 20px 0;
+  font: 700 1.12rem/1.2 var(--gw-body);
+}
+.gw-mono {
+  font: 400 4.2rem/1 var(--gw-head);
+}
+.gw-mono + .gw-tap {
+  margin-top: auto;
+  margin-bottom: 7svh;
+  background: #fffdf8;
+  border-radius: 99px;
+  padding: 15px 30px;
+  min-height: 50px;
+  box-shadow: 0 8px 24px #2b2e5240;
+}
+.gw-skip,
+.gw-sound {
+  position: absolute;
+  top: 14px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 99px;
+  background: #2f3074d9;
+  color: #fff;
+  font: 700 1rem var(--gw-body);
+  cursor: pointer;
+  z-index: 3;
+}
+.gw-skip {
+  right: 14px;
+}
+.gw-sound {
+  left: 14px;
+}
+html.gw-locked,
+html.gw-locked body {
+  overflow: hidden !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gw-opening {
+    display: none !important;
+  }
+}
+.gw-air {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+.gw-lan {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 60px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 22px #ffb25e);
+}
+.gw-fly {
+  position: fixed;
+  z-index: 8;
+  width: 120px;
+  left: 50%;
+  margin-left: -60px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 34px #ffb25e);
+}
+.gw-closing .gw-names {
+  padding-inline: 0 !important;
+  margin-inline: 0 !important;
+}
+.gw-dots i:nth-child(1) {
+  --gw-c: #a9c4e2;
+}
+.gw-dots i:nth-child(2) {
+  --gw-c: #a99bd6;
+}
+.gw-dots i:nth-child(3) {
+  --gw-c: #f3efe6;
+}
+.gw-dots i:nth-child(4) {
+  --gw-c: #f0b48a;
+}
+/* ---------- how the kit's parts stand in Linksmyevent's markup ---------- */
+/* Pictures carry their real sizes, so each keeps its shape at any width. */
+:where(.gw-page, .gw-opening) img {
+  height: auto;
+}
+/* The kit's story began 20 px too high: the feet of the birch arch lay over its first line. Ours starts just under
+   the arch at every width and with every font choice. */
+.gw-storyText {
+  margin-top: calc(min(100vw, 480px) * 0.154 + 62px + 2.94rem * (1 - var(--gw-sk, 1)));
+}
+/* What to wear: the kit stretches its flower frame over the whole part, which it drew for five short lines (893 px
+   tall on a phone). Up to that height ours is the same picture. With more or longer lines the frame's two halves
+   (the picture is empty between them) keep that size, the wisteria at the top and the foxgloves at the bottom, so
+   no flower is pulled down over the words. */
+.gw-bower i {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background: var(--gw-bower) 50% 0 / 100% 227.273% no-repeat;
+}
+.gw-bower i:first-child {
+  top: 0;
+  height: min(44%, 393px);
+}
+.gw-bower i:last-child {
+  bottom: 0;
+  height: min(56%, 500px);
+  background-position: 50% 100%;
+  background-size: 100% 178.571%;
+}
+/* The words keep clear of the foxgloves on wider phones too, and the last line stands a little inside the roses. */
+.gw-dress {
+  padding-inline: max(76px, 22% - 10px);
+}
+.gw-dressList dd:last-child {
+  padding-inline: 12px;
+}
+/* The calendar lines are links to the calendar file, and each photo opens in Linksmyevent's viewer. */
+.gw-album figure {
+  margin: 0;
+}
+/* The reply's counter is the form's own number field between the kit's two buttons. */
+.gw-step input {
+  width: 2.6ch;
+  min-width: 2.4ch;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  text-align: center;
+  font-size: 1.2rem;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.gw-step input::-webkit-inner-spin-button,
+.gw-step input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+/* The kit shows the opening from its script. Ours is in the page from the start, so the picture already sits where
+   the script will seat it (on the cover painting), and the initials and "Tap to open" wait unseen until the script
+   lets them rise. */
+.gw-show {
+  left: 50%;
+  bottom: 0;
+  height: max(100%, min(100vw, 480px) * 16 / 9);
+  aspect-ratio: 9/16;
+  translate: -50% 0;
+}
+.gw-mono,
+.gw-tap {
+  opacity: 0;
+}
+.gw-opening[hidden] {
+  display: none;
+}
+/* Less motion: no opening, nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .gw-page *,
+  .gw-page *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+[data-reduced-motion='true'] .gw-opening {
+  display: none !important;
+}
+[data-reduced-motion='true'] .gw-page * {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* ---------- Linksmyevent's own parts, dressed for this design ---------- */
+/* Before the opening is tapped, and while the film plays, the floating buttons wait. */
+html.gw-locked :is(.lme-easy, .lme-song) {
+  visibility: hidden;
+}
+/* The page ends with its own strip, never an empty one: the floating buttons get their room inside it. */
+html[data-template] body:has(.gw-page) {
+  padding-bottom: 0 !important;
+}
+/* The reply's own words from Linksmyevent. */
+.gw-by {
+  text-align: center;
+}
+.gw-consent {
+  font-size: 1rem;
+  margin-top: 16px;
+}
+.gw-consent a {
+  color: inherit;
+}
+.gw-form[data-sent] .gw-err,
+.gw-err:empty,
+.gw-turnstile:empty {
+  display: none;
+}
+.gw-turnstile {
+  margin-top: 16px;
+}
+/* "Leave a wish" lies on its own card under the reply. */
+.gw-wishbox {
+  margin-top: 40px;
+  text-align: left;
+}
+.gw-wishbox .lme-wishes {
+  padding: 0;
+}
+.gw-page .gw-wishbox h2 {
+  text-align: center;
+  font-size: calc(var(--gw-h2) * 0.86 * var(--gw-sk, 1));
+  margin-bottom: 10px;
+}
+.gw-page .gw-wishbox .lme-wishes-intro {
+  text-align: center;
+  margin: 0 0 6px;
+}
+.gw-page .gw-wishbox .lme-wish-form {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.gw-page .gw-wishbox .lme-wish-form label {
+  display: block;
+  margin: 20px 0 7px;
+  font: 700 1em/1.5 var(--gw-body);
+  color: inherit;
+}
+.gw-page .gw-wishbox .lme-wish-form :is(input, textarea) {
+  width: 100%;
+  min-height: 50px;
+  padding: 11px 13px;
+  font: 500 1.05rem/1.4 var(--gw-body);
+  color: #1d1a18;
+  background: #fff;
+  border: 1.5px solid #7b706a;
+  border-radius: 14px;
+}
+.gw-page .gw-wishbox .lme-wish-note {
+  margin: 16px 0 0;
+  font: 500 1rem/1.5 var(--gw-body);
+  color: inherit;
+}
+.gw-page .gw-wishbox .lme-wish-form button {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 22px;
+  padding: 10px 26px;
+  border: 0;
+  border-radius: 99px;
+  background: #4c4c94;
+  color: #fffdf8;
+  font: 700 1.05rem/1.2 var(--gw-body);
+}
+.gw-page .gw-wishbox .lme-wish-status {
+  font: 700 1rem/1.4 var(--gw-body);
+  color: inherit;
+}
+/* The photo viewer and the save-the-date page: photos keep their shape inside the screen. */
+.lme-viewer figure {
+  grid-template-rows: minmax(0, 1fr);
+}
+.lme-viewer figure img,
+.lme-strip img {
+  height: auto;
+}
+.gw-made {
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 14px 16px;
+  background: #34337c;
+  color: #fff6e6;
+  text-align: center;
+  font: 500 0.95rem/1.4 var(--gw-body);
+}
+.gw-made a {
+  display: inline-block;
+  padding: 11px 4px;
+  color: inherit;
+}
+@media (max-width: 820px) {
+  body:has(.lme-song:not([hidden])) .gw-made,
+  body:has(.lme-easy) .gw-made {
+    padding-bottom: 76px;
+  }
+}

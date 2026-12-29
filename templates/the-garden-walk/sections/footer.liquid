@@ -1,0 +1,10 @@
+<!--gw:bye-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign full = content.mainDate | date_local | split: ", " -%}
+{%- comment -%} Night on the same lake: paper lanterns rise beside the names (script.js). {%- endcomment -%}
+<section class="gw-sec gw-closing" id="footer" data-part="closing" data-gw-lantern="{{ a }}lantern.webp">
+  <div class="gw-scene gw-dusk" aria-hidden="true"><img src="{{ a }}dusk.webp" alt="" width="1152" height="2048" loading="lazy"></div>
+  <div class="gw-closing-in"><h2 class="gw-names gw-closeNames"><span>{{ content.people.primary }}</span>{% if content.people.secondary %} <span class="gw-amp">&amp;</span> <span>{{ content.people.secondary }}</span>{% endif %}</h2><p class="gw-date gw-closeDate">{{ full[0] }}, {{ full[1] | replace_first: " ", " " }}</p></div>
+</section>
+<!--gw:end-->
+<footer class="gw-made"><p>{% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a></p></footer>

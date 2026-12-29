@@ -1,0 +1,4 @@
+<!--vh:links-->
+<section class="vh-sec vh-links" id="links"><h2>Links</h2><div class="vh-stack">
+  {%- for link in content.links -%}<a class="vh-btn vh-ghost" href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a>{%- endfor -%}
+</div></section>

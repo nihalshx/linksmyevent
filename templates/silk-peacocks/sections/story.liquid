@@ -1,0 +1,20 @@
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+{%- capture nl %}
+{% endcapture -%}
+{%- assign gap = nl | append: nl -%}
+{%- comment -%} Each blank line starts a new paragraph, as in the kit. {%- endcomment -%}
+{%- assign blocks = content.story.text | replace: "\r", "" | split: gap -%}
+{%- assign words = content.story.text | strip -%}
+<!--sp:story-->
+<section class="sp-sec sp-story{% unless content.story.photo %} sp-no-story-photo{% endunless %}" id="story" data-part="story">
+  <h2 class="sp-storyHead">{{ content.story.heading | default: "Our story" }}</h2>
+  {%- if content.story.photo %}{% assign face = content.story.photo -%}
+  <figure class="sp-storyFig"><img class="sp-storyPhoto" src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 480px) 342px, 66vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></figure>
+  {%- endif -%}
+  {%- if words != "" -%}
+  <div class="sp-storyText">
+    {%- for block in blocks -%}{%- assign text = block | strip -%}{%- if text != "" -%}<p>{{ text }}</p>{%- endif -%}{%- endfor -%}
+  </div>
+  {%- endif -%}
+</section>

@@ -1,0 +1,13 @@
+{%- if content.album.photos.size > 0 -%}
+<!--gw:photos-->
+{%- assign end = content.album.photos.size | minus: 1 -%}
+<section class="gw-sec gw-photos" id="album" data-part="photos"><h2>Our photos</h2><div class="gw-album">
+  {%- for photo in content.album.photos -%}
+    {%- comment -%} The kit's rhythm: two side by side, then one wide; a last one left alone is wide too. {%- endcomment -%}
+    {%- assign k = forloop.index0 | modulo: 3 -%}
+    {%- assign wide = false -%}
+    {%- if k == 2 -%}{%- assign wide = true -%}{%- elsif k == 0 and forloop.index0 == end -%}{%- assign wide = true -%}{%- endif -%}
+    <figure{% if wide %} class="gw-wide"{% endif %}><img src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 480px) {% if wide %}444px{% else %}216px{% endif %}, {% if wide %}91vw{% else %}44vw{% endif %}" alt="{{ photo.alt | default: 'Photo' }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async"></figure>
+  {%- endfor -%}
+</div></section>
+{%- endif -%}

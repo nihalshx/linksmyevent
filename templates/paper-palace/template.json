@@ -1,0 +1,132 @@
+{
+  "id": "paper-palace",
+  "name": "Paper Palace",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "light",
+    "paper",
+    "papercut",
+    "palace",
+    "layers",
+    "terracotta",
+    "lotus",
+    "elephants",
+    "crane",
+    "night",
+    "film",
+    "music"
+  ],
+  "palettes": [
+    {
+      "id": "paper-palace",
+      "name": "Paper palace",
+      "vars": {
+        "--bg": "#FBEEE2",
+        "--ink": "#5F4136",
+        "--muted": "#6A4A3D",
+        "--accent": "#9A4A30",
+        "--on-accent": "#FFFAF3",
+        "--terracotta": "#8D3F27",
+        "--card": "#FFFAF3",
+        "--night-gold": "#FFE9C4"
+      }
+    }
+  ],
+  "fonts": ["Forum", "EB Garamond"],
+  "fontQuery": "family=EB+Garamond:wght@500;700&family=Forum&family=Manjari:wght@400;700&family=Tiro+Devanagari+Hindi",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Cormorant+Garamond:wght@600&family=DM+Sans:wght@400;600",
+      "vars": {
+        "--font-display": "'Cormorant Garamond', 'Manjari', 'Tiro Devanagari Hindi', serif",
+        "--font-body": "'DM Sans', 'Manjari', 'Tiro Devanagari Hindi', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=DM+Sans:wght@400;600",
+      "vars": {
+        "--font-display": "'DM Sans', 'Manjari', 'Tiro Devanagari Hindi', sans-serif",
+        "--font-body": "'DM Sans', 'Manjari', 'Tiro Devanagari Hindi', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 9,
+    "shapes": {
+      "cover": 0.566,
+      "story": 0.8,
+      "gallery": [0.8, 0.8, 1.333]
+    }
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap", "dressColours"],
+  "parts": [
+    {
+      "id": "envelope",
+      "name": "Paper crane"
+    },
+    {
+      "id": "cover",
+      "name": "Palace window"
+    },
+    {
+      "id": "above-names",
+      "name": "Line above the names"
+    },
+    {
+      "id": "names",
+      "name": "Names"
+    },
+    {
+      "id": "date",
+      "name": "Date"
+    },
+    {
+      "id": "countdown",
+      "name": "Countdown"
+    },
+    {
+      "id": "story",
+      "name": "Our story"
+    },
+    {
+      "id": "celebrations",
+      "name": "Celebrations"
+    },
+    {
+      "id": "places",
+      "name": "Where to find us"
+    },
+    {
+      "id": "reply",
+      "name": "Reply"
+    },
+    {
+      "id": "photos",
+      "name": "Photos"
+    },
+    {
+      "id": "good-to-know",
+      "name": "Good to know"
+    },
+    {
+      "id": "closing",
+      "name": "Closing"
+    }
+  ]
+}

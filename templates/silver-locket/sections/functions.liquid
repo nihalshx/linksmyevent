@@ -1,0 +1,55 @@
+{%- if content.functions.size > 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--sv:fns-->
+<section class="sv-sec sv-functions" id="functions" data-part="celebrations">
+  <h2>{% if content.functions.size > 1 %}The celebrations{% else %}The celebration{% endif %}</h2>
+  {%- comment -%} One string of pearls runs from charm to charm (script.js draws it) and is laid out as the guest scrolls. {%- endcomment -%}
+  <div class="sv-neck"><svg aria-hidden="true"><path class="sv-sh"></path><path class="sv-p1"></path><path class="sv-p2"></path><path class="sv-p3"></path></svg>
+  {%- for fn in content.functions -%}
+    {%- comment -%}
+      The kit picks each function's silver charm from its name, in the kit's own order: marigold (haldi), paisley
+      (mehendi), bells (sangeet), glass (reception), rings (wedding or engagement). Any other name gets the heart.
+    {%- endcomment -%}
+    {%- assign n = fn.name | downcase -%}
+    {%- assign kind = "other" -%}{%- assign w = 211 -%}
+    {%- if n contains "haldi" or n contains "manjal" or n contains "ഹൽദി" or n contains "ഹല്‍ദി" or n contains "മഞ്ഞൾ" or n contains "हल्दी" -%}{%- assign kind = "haldi" -%}{%- assign w = 199 -%}
+    {%- elsif n contains "mehendi" or n contains "mehndi" or n contains "mehedi" or n contains "mehdi" or n contains "mylanchi" or n contains "മെഹന്ദി" or n contains "മെഹന്തി" or n contains "മൈലാഞ്ചി" or n contains "मेहंदी" or n contains "मेहँदी" or n contains "मेंहदी" -%}{%- assign kind = "mehendi" -%}{%- assign w = 130 -%}
+    {%- elsif n contains "sangeet" or n contains "സംഗീത" or n contains "संगीत" -%}{%- assign kind = "sangeet" -%}{%- assign w = 276 -%}
+    {%- elsif n contains "reception" or n contains "റിസപ്ഷൻ" or n contains "സൽക്കാരം" or n contains "വിരുന്ന്" or n contains "रिसेप्शन" -%}{%- assign kind = "reception" -%}{%- assign w = 151 -%}
+    {%- elsif n contains "wedding" or n contains "nikah" or n contains "shaadi" or n contains "muhurt" or n contains "engagement" or n contains "nischay" or n contains "വിവാഹ" or n contains "നിക്കാഹ്" or n contains "കല്യാണ" or n contains "നിശ്ചയ" or n contains "विवाह" or n contains "शादी" or n contains "निकाह" or n contains "सगाई" -%}{%- assign kind = "wedding" -%}{%- assign w = 254 -%}
+    {%- endif -%}
+    {%- assign long = fn.startsAt | date_local | split: ", " -%}
+    {%- assign dm = fn.startsAt | date_local: "day" | split: " " %}
+    <div class="sv-fn" id="{{ fn.id }}"><div class="sv-charm"><img src="{{ a }}fn-{{ kind }}.webp" alt="" width="{{ w }}" height="290" loading="lazy"></div><div class="sv-t"><h3>{{ fn.name }}</h3><p><b>{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}</b><br>{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% endif %}</p></div></div>
+  {%- endfor -%}
+  </div>
+</section>
+
+{%- comment -%} One blush paper card per place, with the functions held there, as in the kit. A butterfly rests on the first. {%- endcomment -%}
+{%- assign places = content.functions | map: "venueName" | uniq -%}
+<section class="sv-sec sv-venue" id="venue" data-part="places">
+  <h2>Where to find us</h2>
+  {%- for place in places -%}
+    {%- assign mine = content.functions | where: "venueName", place -%}
+    {%- assign first = mine | first -%}
+    {%- assign said = "" %}
+  <div class="sv-paper">{% if forloop.first %}<span class="sv-fly sv-f1" aria-hidden="true" style="--d:2.9s"><i></i><i></i></span>{% endif %}<div><p class="sv-for">{% for fn in mine %}{{ fn.name }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p><h3>{{ place }}</h3>
+    {%- if first.address %}<p>{{ first.address }}</p>{% endif -%}
+    {%- for fn in mine -%}{%- if fn.notes -%}{%- unless said contains fn.notes -%}<p class="sv-notes">{{ fn.notes }}</p>{%- assign said = said | append: fn.notes -%}{%- endunless -%}{%- endif -%}{%- endfor -%}
+    {%- comment -%} The couple's switch (the kit's own): a live Google map of the place. {%- endcomment -%}
+    {%- if content.settings.liveMap -%}{%- assign embed = first | maps_embed -%}{%- if embed != "" -%}<iframe src="{{ embed }}" title="Map of {{ place }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{%- endif -%}{%- endif -%}
+    <div class="sv-acts"><a class="sv-btn" href="{{ first | maps_directions }}" target="_blank" rel="noopener" aria-label="Get directions to {{ place }}">Get directions</a>{% for fn in mine %}<a class="sv-btn sv-ghost" href="{{ fn | ics_url }}" download aria-label="Add {{ fn.name }} to your calendar">Add {% if mine.size > 1 %}{{ fn.name }} {% endif %}to calendar</a>{% endfor %}</div>
+  </div></div>
+  {%- endfor %}
+</section>
+
+{%- assign worn = false -%}
+{%- for fn in content.functions -%}{%- if fn.dressCode -%}{%- assign worn = true -%}{%- endif -%}{%- endfor -%}
+{%- if worn -%}
+<section class="sv-sec sv-band sv-dress" id="dress">
+  <h2>What to wear</h2>
+  {%- unless content.settings.dressColours == false %}<div class="sv-hues" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>{% endunless -%}
+  <dl class="sv-list">{% for fn in content.functions %}{% if fn.dressCode %}<dt>{{ fn.name }}</dt><dd>{{ fn.dressCode }}</dd>{% endif %}{% endfor %}</dl>
+</section>
+{%- endif -%}
+{%- endif -%}

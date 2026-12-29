@@ -1,0 +1,89 @@
+{
+  "id": "the-garden-walk",
+  "name": "The Garden Walk",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "light",
+    "painted",
+    "garden",
+    "wisteria",
+    "arch",
+    "lake",
+    "swans",
+    "lanterns",
+    "lilac",
+    "indigo",
+    "film",
+    "music"
+  ],
+  "palettes": [
+    {
+      "id": "the-garden-walk",
+      "name": "Garden walk",
+      "vars": {
+        "--bg": "#F7F4F0",
+        "--ink": "#3A3D5C",
+        "--muted": "#4C4C94",
+        "--accent": "#4C4C94",
+        "--on-accent": "#FFFDF8",
+        "--indigo": "#2F3074",
+        "--clay": "#96502A",
+        "--lilac": "#D9D6EE"
+      }
+    }
+  ],
+  "fonts": ["Cormorant Upright", "EB Garamond"],
+  "fontQuery": "family=Cormorant+Upright:wght@500&family=EB+Garamond:wght@500;700&family=Manjari:wght@400;700&family=Tiro+Devanagari+Hindi",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Cormorant+Garamond:wght@600&family=DM+Sans:wght@400;600",
+      "vars": {
+        "--font-display": "'Cormorant Garamond', 'Manjari', 'Tiro Devanagari Hindi', serif",
+        "--font-body": "'DM Sans', 'Manjari', 'Tiro Devanagari Hindi', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=DM+Sans:wght@400;600",
+      "vars": {
+        "--font-display": "'DM Sans', 'Manjari', 'Tiro Devanagari Hindi', sans-serif",
+        "--font-body": "'DM Sans', 'Manjari', 'Tiro Devanagari Hindi', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 9,
+    "shapes": { "cover": 0.75, "story": 0.69, "gallery": [0.8, 0.8, 1.333] }
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap", "dressColours"],
+  "parts": [
+    { "id": "envelope", "name": "Flower bud" },
+    { "id": "cover", "name": "The walk" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date" },
+    { "id": "countdown", "name": "Countdown" },
+    { "id": "story", "name": "Our story" },
+    { "id": "celebrations", "name": "Celebrations" },
+    { "id": "places", "name": "Where to find us" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "good-to-know", "name": "Good to know" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}
