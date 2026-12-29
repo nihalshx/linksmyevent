@@ -188,7 +188,7 @@ check('gallery', async () => {
   const chips = (await page.locator('[data-occasion-chips] label').allTextContents()).map((c) =>
     c.replace(/\d+/g, '').trim(),
   )
-  if (chips.join(',') !== 'All,Weddings,Engagement,Anniversaries')
+  if (chips.join(',') !== 'All,Weddings,Engagement,Anniversaries,Birthdays')
     fail('gallery', `filters are ${chips.join(', ')}`)
   // The one free design (owner, 26 Dec 2026): Free shows Midnight Lace alone.
   await page.locator('[data-tier-chips] label', { hasText: 'Free' }).click()
@@ -203,8 +203,13 @@ check('gallery', async () => {
     fail('gallery', 'the address does not say ?occasion=engagement')
   // The address picks the filters when the page opens.
   await page.goto(BASE + '/templates?occasion=wedding&tier=plus', { waitUntil: 'load' })
-  if ((await visible()).sort().join(',') !== EVERY.replace(',midnight-lace', ''))
+  // Every wedding design on Plus: not the free one, and not the birthday one.
+  if ((await visible()).sort().join(',') !== EVERY.replace(',midnight-lace', '').replace('balloon-post,', ''))
     fail('gallery', `?occasion=wedding&tier=plus shows ${(await visible()).join(', ')}`)
+  // Birthdays have their own filter since their first design.
+  await page.goto(BASE + '/templates?occasion=birthday', { waitUntil: 'load' })
+  if ((await visible()).join(',') !== 'balloon-post')
+    fail('gallery', `?occasion=birthday shows ${(await visible()).join(', ')}`)
   await page.close()
 })
 

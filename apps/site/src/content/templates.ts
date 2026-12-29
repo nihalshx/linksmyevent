@@ -1150,6 +1150,7 @@ export const occasionFilters: readonly { id: Occasion | 'all'; label: string }[]
   { id: 'wedding', label: 'Weddings' },
   { id: 'engagement', label: 'Engagement' },
   { id: 'anniversary', label: 'Anniversaries' },
+  { id: 'birthday', label: 'Birthdays' },
 ]
 
 /** "What's inside" says how many of the couple's own photos the design shows (owner, 28 Dec 2026). */
