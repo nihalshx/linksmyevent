@@ -373,6 +373,46 @@
       }
     ]
   },
+  "painted-lotus": {
+    "cover": {
+      "id": "med_paintedlotus01",
+      "w": 900,
+      "h": 1202,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_paintedlotus02",
+      "w": 900,
+      "h": 1202,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_paintedlotus03",
+        "w": 900,
+        "h": 1202,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_paintedlotus04",
+        "w": 900,
+        "h": 1202,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_paintedlotus01",
+        "w": 900,
+        "h": 1202,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_paintedlotus02",
+        "w": 900,
+        "h": 1202,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
   "paper-palace": {
     "cover": {
       "id": "med_paperpalace01",
@@ -861,6 +901,46 @@
       },
       {
         "id": "med_velvethour07",
+        "w": 900,
+        "h": 1202,
+        "alt": "A photo of the couple"
+      }
+    ]
+  },
+  "white-curtains": {
+    "cover": {
+      "id": "med_whitecurtains01",
+      "w": 900,
+      "h": 1202,
+      "alt": "The couple"
+    },
+    "story": {
+      "id": "med_whitecurtains02",
+      "w": 900,
+      "h": 1202,
+      "alt": "The couple together"
+    },
+    "album": [
+      {
+        "id": "med_whitecurtains03",
+        "w": 900,
+        "h": 1202,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_whitecurtains01",
+        "w": 900,
+        "h": 1202,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_whitecurtains04",
+        "w": 900,
+        "h": 1202,
+        "alt": "A photo of the couple"
+      },
+      {
+        "id": "med_whitecurtains02",
         "w": 900,
         "h": 1202,
         "alt": "A photo of the couple"

@@ -1,0 +1,21 @@
+{%- if content.story.text or content.story.photo -%}
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+<!--lo:story-->
+<section class="lo-sec lo-scene lo-story" id="story" data-part="story">
+  <div class="lo-bg" aria-hidden="true"><img src="{{ a }}sc-pavilion.webp" alt="" width="900" height="1574" loading="lazy"></div>
+  {%- comment -%}
+    The photo hangs in an old gold frame and is painted in with one long zigzag brush stroke: the kit's own SVG mask,
+    with its own numbers. script.js draws the stroke (3.4 s, once). Without it the stroke is whole and the photo
+    simply shows.
+  {%- endcomment -%}
+  {%- if content.story.photo %}{% assign face = content.story.photo -%}
+  <div class="lo-gold"><img class="lo-rim" src="{{ a }}frame.webp" alt="" width="840" height="1085" loading="lazy"><svg class="lo-paint" viewBox="0 0 300 404" role="img" aria-label="{{ face.alt | default: who }}"><defs><filter id="lo-pm1f" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".012 .11" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter><mask id="lo-pm1" maskUnits="userSpaceOnUse" x="-30" y="-30" width="360" height="464"><g filter="url(#lo-pm1f)"><path d="M-40,4L340,15.2L-29,71.33L329,82.53L-31,138.67L331,149.87L-33,206L333,217.2L-35,273.33L335,284.53L-37,340.67L337,351.87L-39,408L339,419.2" pathLength="100" stroke-width="88"/></g></mask></defs><g mask="url(#lo-pm1)"><image href="{{ face | img: 800 }}" width="300" height="404" preserveAspectRatio="xMidYMid slice"/></g></svg></div>
+  {%- endif -%}
+  {%- comment -%} The letter, brought by a dove. {%- endcomment -%}
+  <div class="lo-letter"><img class="lo-deco lo-dove" src="{{ a }}dove.webp" alt="" aria-hidden="true" width="760" height="595" loading="lazy"><h2>{{ content.story.heading | default: "Our story" }}</h2>
+  {%- if content.story.text %}<p class="lo-text">{{ content.story.text }}</p>{% endif -%}
+  <img class="lo-deco lo-lily" src="{{ a }}lily.webp" alt="" aria-hidden="true" width="460" height="487" loading="lazy"></div>
+</section>
+{%- endif -%}

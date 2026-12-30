@@ -50,6 +50,8 @@ describe('designs (fresh start: the new designs are added as they are built)', (
       'silver-locket',
       'velvet-hour',
       'the-garden-walk',
+      'painted-lotus',
+      'white-curtains',
       'jacaranda-house',
       'shikara-lake',
       'kavad-nights',

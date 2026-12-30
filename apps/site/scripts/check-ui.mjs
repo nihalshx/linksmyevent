@@ -170,7 +170,7 @@ check('gallery', async () => {
       els.filter((e) => !e.closest('[hidden]') && e.offsetParent).map((e) => e.dataset.designCard),
     )
   const EVERY =
-    'balloon-post,blue-florence,bordeaux,calla,candlelit-garden,celeste,garden-gate,ink-and-petal,jacaranda-house,kavad-nights,kesar-mahal,kingfisher-courtyard,midnight-lace,moonrise,nacre,orchard-lights,paper-palace,pearl,peony,peony-cake,photo-booth,raj-bagh,riviera-garden,rose-swan,ruby,sakura-drive,shikara-lake,silk-peacocks,silver-locket,the-garden-walk,the-ring-box,thirumanam,velvet-hour,willow-river,wisteria-court'
+    'balloon-post,blue-florence,bordeaux,calla,candlelit-garden,celeste,garden-gate,ink-and-petal,jacaranda-house,kavad-nights,kesar-mahal,kingfisher-courtyard,midnight-lace,moonrise,nacre,orchard-lights,painted-lotus,paper-palace,pearl,peony,peony-cake,photo-booth,raj-bagh,riviera-garden,rose-swan,ruby,sakura-drive,shikara-lake,silk-peacocks,silver-locket,the-garden-walk,the-ring-box,thirumanam,velvet-hour,white-curtains,willow-river,wisteria-court'
   if ((await visible()).sort().join(',') !== EVERY) fail('gallery', 'the gallery does not show every design')
   const celeste = page.locator('[data-gallery] [data-design-card="celeste"]')
   if (!(await celeste.getByText('Premium', { exact: true }).isVisible()))
@@ -842,6 +842,8 @@ const REAL_DESIGNS = {
   'silver-locket': 'Silver Locket',
   'velvet-hour': 'Velvet Hour',
   'the-garden-walk': 'The Garden Walk',
+  'painted-lotus': 'Painted Lotus',
+  'white-curtains': 'White Curtains',
   'jacaranda-house': 'Jacaranda House',
   'shikara-lake': 'Shikara Lake',
   'kavad-nights': 'Kavad Nights',

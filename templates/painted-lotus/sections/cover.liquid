@@ -1,0 +1,39 @@
+<!--lo:cover-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+{%- assign face = content.cover.photo -%}
+{%- comment -%} One plate keeps the 9:16 picture whole. The film's last frame is this picture. A few painted petals fall slowly across it (script.js moves them, with the kit's own times). {%- endcomment -%}
+<section class="lo-stage" id="cover" data-part="cover" aria-label="Cover">
+  <div class="lo-plate">
+    <img class="lo-still" src="{{ a }}cover.webp" alt="" width="1080" height="1920" fetchpriority="high">
+    <div class="lo-drift" aria-hidden="true"><img src="{{ a }}petal1.webp" alt="" width="220" height="179" style="left:8%;--w:6%;--d:19s;--y:0s"><img src="{{ a }}petal2.webp" alt="" width="220" height="284" style="left:30%;--w:4%;--d:24s;--y:-10s"><img src="{{ a }}petal3.webp" alt="" width="220" height="164" style="left:54%;--w:5%;--d:21s;--y:-5s"><img src="{{ a }}petal4.webp" alt="" width="220" height="146" style="left:72%;--w:4.4%;--d:26s;--y:-16s"><img src="{{ a }}petal1.webp" alt="" width="220" height="179" style="left:88%;--w:6%;--d:20s;--y:-12s"></div>
+    <!--film-->
+  </div>
+  <div class="lo-cover-in">
+    {%- if people.hosts %}<p class="lo-hosts" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+    <h1 class="lo-names lo-two" data-part="names"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="lo-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</h1>
+    {%- if content.cover.tagline %}<p class="lo-tagline">{{ content.cover.tagline }}</p>{% endif -%}
+    <p class="lo-date" data-part="date">{{ content.mainDate | date_local }}</p>
+  </div>
+  <!--open-->
+</section>
+{%- comment -%} The couple: the cover photo in a white lace heart on the pond; without a photo the heart shows the first letters. {%- endcomment -%}
+<section class="lo-sec lo-scene lo-invite" aria-label="The couple" data-part="couple">
+  <div class="lo-bg" aria-hidden="true"><img src="{{ a }}sc-water.webp" alt="" width="900" height="749" loading="lazy"></div>
+  <h2>{% if content.occasion == "engagement" %}We are getting engaged{% elsif content.occasion == "anniversary" %}We are celebrating{% else %}We are getting married{% endif %}</h2>
+  <div class="lo-heart"><div class="lo-in">
+    {%- if face -%}
+      <img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 393px) 280px, 71vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async">
+    {%- else -%}
+      <span aria-hidden="true"><span class="lo-i">{{ people.primary | slice: 0 }}</span>{% if people.secondary %} <small>&amp;</small> <span class="lo-i">{{ people.secondary | slice: 0 }}</span>{% endif %}</span>
+    {%- endif -%}
+  </div><img class="lo-rim" src="{{ a }}heart.webp" alt="" width="900" height="919" loading="lazy"></div>
+  <div class="lo-float" aria-hidden="true"><img src="{{ a }}petal1.webp" alt="" width="220" height="179" loading="lazy"><img src="{{ a }}petal2.webp" alt="" width="220" height="284" loading="lazy"><img src="{{ a }}petal3.webp" alt="" width="220" height="164" loading="lazy"><img src="{{ a }}petal4.webp" alt="" width="220" height="146" loading="lazy"></div>
+</section>
+{%- comment -%} The invitation: the names on a white porcelain plate in a flower meadow. The plate turns once, then two flowers are laid on it. {%- endcomment -%}
+<section class="lo-sec lo-scene lo-with" aria-label="Invitation" data-part="invitation">
+  <div class="lo-bg" aria-hidden="true"><img src="{{ a }}sc-meadow.webp" alt="" width="900" height="1574" loading="lazy"></div>
+  <div class="lo-dish"><img class="lo-rim" src="{{ a }}plate.webp" alt="" width="880" height="891" loading="lazy"><div class="lo-on"><p>{% if content.occasion == "engagement" %}With love, we invite you to our engagement{% elsif content.occasion == "anniversary" %}With love, we invite you to our anniversary{% else %}With love, we invite you to our wedding{% endif %}</p><p class="lo-names lo-two"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="lo-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</p></div><img class="lo-deco lo-d1" src="{{ a }}peony.webp" alt="" aria-hidden="true" width="460" height="428" loading="lazy"><img class="lo-deco lo-d2" src="{{ a }}sweetpea.webp" alt="" aria-hidden="true" width="380" height="479" loading="lazy"></div>
+</section>

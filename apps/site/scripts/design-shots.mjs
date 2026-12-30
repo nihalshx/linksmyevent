@@ -61,6 +61,8 @@ const OWN_PARTS = {
   'silver-locket': { functions: '[data-part="celebrations"]' },
   'velvet-hour': { functions: '[data-part="celebrations"]' },
   'the-garden-walk': { functions: '[data-part="celebrations"]' },
+  'painted-lotus': { functions: '[data-part="celebrations"]' },
+  'white-curtains': { functions: '[data-part="celebrations"]' },
 }
 /**
  * Designs whose functions pass in front of a scene that stays: with motion off they are a plain list, so that one

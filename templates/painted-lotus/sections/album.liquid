@@ -1,0 +1,15 @@
+{%- if content.album.photos.size > 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--lo:photos-->
+<section class="lo-sec lo-scene lo-dark lo-photos" id="album" data-part="photos">
+  <div class="lo-bg" aria-hidden="true"><img src="{{ a }}sc-house.webp" alt="" width="900" height="1574" loading="lazy"></div>
+  <h2>Our photos</h2>
+  {%- comment -%} The kit's reel: each photo in a carved white oval frame, in front of an old Kerala house, swiped sideways. A tap opens Linksmyevent's viewer. {%- endcomment -%}
+  <div class="lo-reel" tabindex="0" aria-label="Photos">
+  {%- for photo in content.album.photos -%}
+    <button type="button" aria-label="Open photo {{ forloop.index }}"><img class="lo-ph" src="{{ photo | img: 800 }}" srcset="{{ photo | img_srcset }}" sizes="(min-width: 480px) 254px, 53vw" alt="{{ photo.alt | default: 'Photo' }}" width="{{ photo.w }}" height="{{ photo.h }}" loading="lazy" decoding="async"><img class="lo-rim" src="{{ a }}oval.webp" alt="" width="760" height="1098" loading="lazy"></button>
+  {%- endfor -%}
+  </div>
+  <img class="lo-deco lo-p1" src="{{ a }}peony.webp" alt="" aria-hidden="true" width="460" height="428" loading="lazy"><img class="lo-deco lo-p2" src="{{ a }}lily.webp" alt="" aria-hidden="true" width="460" height="487" loading="lazy">
+</section>
+{%- endif -%}

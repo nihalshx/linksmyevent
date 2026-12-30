@@ -1,0 +1,47 @@
+<!--wj:cover-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign people = content.people -%}
+{%- assign who = people.primary -%}
+{%- if people.secondary %}{% assign who = who | append: " and " | append: people.secondary %}{% endif -%}
+{%- assign face = content.cover.photo -%}
+{%- comment -%} One plate keeps the 9:16 picture whole. A few jasmine flowers fall slowly across it (script.js moves them). The film's last frame is this picture. {%- endcomment -%}
+<section class="wj-stage" id="cover" data-part="cover" aria-label="Cover">
+  <div class="wj-plate">
+    <img class="wj-still" src="{{ a }}cover.webp" alt="" width="1080" height="1920" fetchpriority="high">
+    <div class="wj-drift" aria-hidden="true">
+      <img src="{{ a }}jas1.webp" alt="" width="130" height="138" style="left:12%;--w:5%;--d:17s;--y:0s">
+      <img src="{{ a }}jas2.webp" alt="" width="130" height="130" style="left:31%;--w:3.6%;--d:21s;--y:-9s">
+      <img src="{{ a }}jas3.webp" alt="" width="130" height="134" style="left:52%;--w:4.4%;--d:19s;--y:-4s">
+      <img src="{{ a }}jas1.webp" alt="" width="130" height="138" style="left:70%;--w:3.4%;--d:23s;--y:-14s">
+      <img src="{{ a }}jas2.webp" alt="" width="130" height="130" style="left:86%;--w:5%;--d:18s;--y:-11s">
+      <img src="{{ a }}jas3.webp" alt="" width="130" height="134" style="left:43%;--w:3%;--d:25s;--y:-19s">
+      <img src="{{ a }}jas1.webp" alt="" width="130" height="138" style="left:21%;--w:3.2%;--d:20s;--y:-16s">
+      <img src="{{ a }}jas2.webp" alt="" width="130" height="130" style="left:62%;--w:5%;--d:22s;--y:-7s">
+      <img src="{{ a }}jas3.webp" alt="" width="130" height="134" style="left:78%;--w:3.8%;--d:19s;--y:-2s">
+      <img src="{{ a }}jas1.webp" alt="" width="130" height="138" style="left:6%;--w:3.4%;--d:24s;--y:-12s">
+    </div>
+    <!--film-->
+  </div>
+  <div class="wj-cover-in">
+    {%- if people.hosts %}<p class="wj-hosts" data-part="above-names">{{ people.hosts }}</p>{% endif -%}
+    <h1 class="wj-names wj-two" data-part="names"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="wj-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</h1>
+    {%- if content.cover.tagline %}<p class="wj-tagline">{{ content.cover.tagline }}</p>{% endif -%}
+    <p class="wj-date" data-part="date">{{ content.mainDate | date_local }}</p>
+  </div>
+  <!--open-->
+</section>
+{%- comment -%} The invitation: the cover photo waits behind the curtains of its own arched window; without a photo the window shows the garden. {%- endcomment -%}
+<section class="wj-sec wj-invite" aria-label="The couple">
+  <p class="wj-lede">{% if content.occasion == "engagement" %}We are getting engaged{% elsif content.occasion == "anniversary" %}We are celebrating{% else %}We are getting married{% endif %}</p>
+  <div class="wj-arch"><div class="wj-win">
+    {%- if face -%}
+    <img src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 438px) 350px, 80vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}">
+    {%- else -%}
+    <img class="wj-garden" src="{{ a }}cover.webp" alt="" width="1080" height="1920" loading="lazy">
+    {%- endif -%}
+    {%- comment -%} the window's own curtains: drawn open here, script.js closes them and opens them in view {%- endcomment -%}
+    <div class="wj-shut wj-drawn" aria-hidden="true"><i></i><i></i></div></div><img class="wj-leaves" src="{{ a }}garland.webp" alt="" width="1100" height="533"></div>
+  <div class="wj-sill"></div>
+  {%- comment -%} the invitation line and the names {%- endcomment -%}
+  <p class="wj-lede wj-say">{% if content.occasion == "engagement" %}With love, we invite you to our engagement{% elsif content.occasion == "anniversary" %}With love, we invite you to our anniversary{% else %}With love, we invite you to our wedding{% endif %}</p><p class="wj-names wj-inviteNames wj-two"><span>{{ people.primary }}</span>{% if people.secondary %} <span class="wj-amp">&amp;</span> <span>{{ people.secondary }}</span>{% endif %}</p>
+</section>

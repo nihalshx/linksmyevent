@@ -78,6 +78,8 @@ const COVER_PICTURES: Record<string, string> = {
   'silver-locket': 'silver-locket',
   'velvet-hour': 'velvet-hour',
   'the-garden-walk': 'the-garden-walk',
+  'painted-lotus': 'painted-lotus',
+  'white-curtains': 'white-curtains',
   'kavad-nights': 'kavad-nights',
 }
 

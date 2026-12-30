@@ -1,0 +1,8 @@
+<!--wj:bye-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- comment -%} The closing: the curtains of the first window draw shut again, then the names appear on them. {%- endcomment -%}
+<section class="wj-sec wj-closing" id="footer" data-part="closing">
+  <div class="wj-last"><div><img class="wj-still" src="{{ a }}cover.webp" alt="" width="1080" height="1920" loading="lazy"><div class="wj-shut" aria-hidden="true"><i></i><i></i></div><div class="wj-bye"><p class="wj-love">With love</p><p class="wj-names wj-closeNames wj-two"><span>{{ content.people.primary }}</span>{% if content.people.secondary %} <span class="wj-amp">&amp;</span> <span>{{ content.people.secondary }}</span>{% endif %}</p></div></div></div>
+</section>
+<!--wj:end-->
+<footer class="wj-made"><p>{% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a></p></footer>

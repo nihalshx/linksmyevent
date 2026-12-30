@@ -226,6 +226,25 @@ const ART = {
       ['lantern', { x: 700, cy: 190, h: 78, r: -6 }],
     ],
   },
+  'painted-lotus': {
+    bg: '#F5EDE3',
+    pieces: [
+      ['heart', { x: 890, cy: 300, h: 420 }],
+      ['swans', { x: 890, cy: 300, w: 210 }],
+      ['peony', { x: 716, b: 60, h: 170, r: -8 }],
+      ['lily', { x: 1070, b: 56, h: 180, flip: true }],
+      ['petal1', { x: 1090, cy: 110, h: 48, r: 20 }],
+    ],
+  },
+  'white-curtains': {
+    bg: '#F2F1EC',
+    pieces: [
+      ['garland', { x: 890, t: 24, w: 540 }],
+      ['frame', { x: 890, b: 40, h: 400 }],
+      ['roses', { x: 1050, b: 36, h: 210 }],
+      ['fn-wedding', { x: 890, cy: 372, h: 150 }],
+    ],
+  },
   'kesar-mahal': {
     pieces: [
       ['lantern-2', { x: 706, cy: 176, h: 150, r: 8 }],

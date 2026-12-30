@@ -1,0 +1,110 @@
+{
+  "id": "painted-lotus",
+  "name": "Painted Lotus",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "lotus",
+    "painted",
+    "oil painting",
+    "pond",
+    "sunrise",
+    "swans",
+    "lace",
+    "kerala",
+    "pastel",
+    "light",
+    "film"
+  ],
+  "palettes": [
+    {
+      "id": "dawn",
+      "name": "Dawn",
+      "vars": {
+        "--bg": "#F5EDE3",
+        "--ink": "#3F2F4D",
+        "--muted": "#8A4A68",
+        "--accent": "#54406A",
+        "--on-accent": "#FDF1EC",
+        "--soft": "#8A4A68",
+        "--paper": "#FFFAF5",
+        "--deep": "#54406A",
+        "--on-deep": "#FDF1EC",
+        "--line": "#93809F",
+        "--gilt": "#B89A63"
+      }
+    },
+    {
+      "id": "pond",
+      "name": "Pond",
+      "vars": {
+        "--bg": "#F0EFE4",
+        "--ink": "#234039",
+        "--muted": "#8A4A5E",
+        "--accent": "#2F5850",
+        "--on-accent": "#F6F4EA",
+        "--soft": "#8A4A5E",
+        "--paper": "#FFFAF5",
+        "--deep": "#2F5850",
+        "--on-deep": "#F6F4EA",
+        "--line": "#7D968C",
+        "--gilt": "#B89A63"
+      }
+    }
+  ],
+  "fonts": ["Italianno", "Spectral"],
+  "fontQuery": "family=Italianno&family=Spectral:ital,wght@0,400;0,600;1,400&family=Chilanka&family=Kalam&family=Noto+Serif+Malayalam:wght@400;700&family=Noto+Serif+Devanagari:wght@400;700",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Atkinson+Hyperlegible:wght@400;700",
+      "vars": {
+        "--font-display": "'Atkinson Hyperlegible', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif",
+        "--font-body": "'Atkinson Hyperlegible', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Figtree:wght@400;600",
+      "vars": {
+        "--font-display": "'Figtree', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif",
+        "--font-body": "'Figtree', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 12,
+    "shapes": { "cover": 1.174, "story": 0.743, "gallery": [0.728] }
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap", "dressColours"],
+  "parts": [
+    { "id": "envelope", "name": "Lotus bud before sunrise" },
+    { "id": "cover", "name": "Open lotus at sunrise" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date" },
+    { "id": "couple", "name": "Lace heart on the pond" },
+    { "id": "invitation", "name": "Porcelain plate" },
+    { "id": "countdown", "name": "Countdown" },
+    { "id": "story", "name": "Our story" },
+    { "id": "celebrations", "name": "Celebrations" },
+    { "id": "places", "name": "Where to find us" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "good-to-know", "name": "Good to know" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

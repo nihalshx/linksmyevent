@@ -1,0 +1,111 @@
+{
+  "id": "white-curtains",
+  "name": "White Curtains",
+  "version": "1.0.0",
+  "occasions": ["wedding", "engagement", "anniversary"],
+  "tier": "premium",
+  "tags": [
+    "curtains",
+    "jasmine",
+    "garden",
+    "white",
+    "green",
+    "plaster",
+    "medallions",
+    "roses",
+    "arches",
+    "light",
+    "mist",
+    "film"
+  ],
+  "palettes": [
+    {
+      "id": "garden",
+      "name": "Garden",
+      "vars": {
+        "--bg": "#F2F1EC",
+        "--ink": "#24452A",
+        "--muted": "#3D6B42",
+        "--accent": "#24482B",
+        "--on-accent": "#F7F8F0",
+        "--soft": "#3D6B42",
+        "--card": "#FFFEFB",
+        "--deep": "#24482B",
+        "--ondeep": "#F7F8F0",
+        "--line": "#6F8A6F",
+        "--tone": "#2B446300",
+        "--calm": "#80808000"
+      }
+    },
+    {
+      "id": "mist",
+      "name": "Mist",
+      "vars": {
+        "--bg": "#EEF0F3",
+        "--ink": "#263C57",
+        "--muted": "#45638A",
+        "--accent": "#2B4463",
+        "--on-accent": "#F4F7FB",
+        "--soft": "#45638A",
+        "--card": "#FFFEFB",
+        "--deep": "#2B4463",
+        "--ondeep": "#F4F7FB",
+        "--line": "#6F829B",
+        "--tone": "#3F8FA8",
+        "--calm": "#8080808C"
+      }
+    }
+  ],
+  "fonts": ["Ephesis", "Fanwood Text"],
+  "fontQuery": "family=Ephesis&family=Fanwood+Text:ital@0;1&family=Chilanka&family=Kalam&family=Noto+Serif+Malayalam:wght@400;700&family=Noto+Serif+Devanagari:wght@400;700",
+  "fontChoices": [
+    {
+      "id": "easy",
+      "name": "Easy for elders to read",
+      "hint": "Large, clear letters",
+      "query": "family=Atkinson+Hyperlegible:wght@400;700",
+      "vars": {
+        "--font-display": "'Atkinson Hyperlegible', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif",
+        "--font-body": "'Atkinson Hyperlegible', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif"
+      }
+    },
+    {
+      "id": "modern",
+      "name": "Modern and plain",
+      "hint": "Clean and simple",
+      "query": "family=Figtree:wght@400;600",
+      "vars": {
+        "--font-display": "'Figtree', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif",
+        "--font-body": "'Figtree', 'Noto Serif Malayalam', 'Noto Serif Devanagari', sans-serif"
+      }
+    }
+  ],
+  "photoSpots": {
+    "cover": true,
+    "story": true,
+    "gallery": 12,
+    "shapes": { "cover": 0.69, "story": 0.567, "gallery": [0.75] }
+  },
+  "animations": [],
+  "introAnimations": ["none"],
+  "editable": {
+    "palette": true,
+    "introAnimation": false
+  },
+  "options": ["liveMap", "dressColours"],
+  "parts": [
+    { "id": "envelope", "name": "Closed curtains" },
+    { "id": "cover", "name": "Open window" },
+    { "id": "above-names", "name": "Line above the names" },
+    { "id": "names", "name": "Names" },
+    { "id": "date", "name": "Date" },
+    { "id": "countdown", "name": "Countdown" },
+    { "id": "story", "name": "Our story" },
+    { "id": "celebrations", "name": "Celebrations" },
+    { "id": "places", "name": "Where to find us" },
+    { "id": "reply", "name": "Reply" },
+    { "id": "photos", "name": "Photos" },
+    { "id": "good-to-know", "name": "Good to know" },
+    { "id": "closing", "name": "Closing" }
+  ]
+}

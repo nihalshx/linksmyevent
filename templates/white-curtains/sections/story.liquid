@@ -1,0 +1,14 @@
+{%- if content.story.text or content.story.photo -%}
+{%- assign a = 'assets/' | asset_url -%}
+{%- assign who = content.people.primary -%}
+{%- if content.people.secondary %}{% assign who = who | append: " and " | append: content.people.secondary %}{% endif -%}
+<!--wj:story-->
+<section class="wj-sec wj-story" id="story" data-part="story">
+  {%- comment -%} The photo in a carved plaster frame, then the words. {%- endcomment -%}
+  {%- if content.story.photo %}{% assign face = content.story.photo -%}
+  <div class="wj-carved"><img class="wj-rim" src="{{ a }}frame.webp" alt="" width="800" height="1185" loading="lazy"><img class="wj-pic" src="{{ face | img: 800 }}" srcset="{{ face | img_srcset }}" sizes="(min-width: 415px) 230px, 56vw" alt="{{ face.alt | default: who }}" width="{{ face.w }}" height="{{ face.h }}" loading="lazy" decoding="async"></div>
+  {%- endif -%}
+  <h2{% unless content.story.photo %} class="wj-nopic"{% endunless %}>{{ content.story.heading | default: "Our story" }}</h2>
+  {%- if content.story.text %}<p class="wj-text">{{ content.story.text }}</p>{% endif -%}
+</section>
+{%- endif -%}

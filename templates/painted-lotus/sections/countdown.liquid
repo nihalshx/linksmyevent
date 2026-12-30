@@ -1,0 +1,42 @@
+{%- assign days = content.mainDate | countdown -%}
+{%- comment -%} The kit's countdown is gone once the day is here. Without JavaScript only the days show. {%- endcomment -%}
+{%- if days >= 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+{%- comment -%}
+  The calendar page is made from the date, as the kit makes it: the month of the day, with a heart drawn round the
+  day. "Sunday, 14 February 2027" gives the weekday, the day, the month and the year; the rest is counting.
+{%- endcomment -%}
+{%- assign long = content.mainDate | date_local | split: ", " -%}
+{%- assign dmy = long[1] | split: " " -%}
+{%- assign d = dmy[0] | plus: 0 -%}
+{%- assign y = dmy[2] | plus: 0 -%}
+{%- assign weekdays = "Sunday,Monday,Tuesday,Wednesday,Thursday,Friday,Saturday" | split: "," -%}
+{%- assign wd = 0 -%}
+{%- for name in weekdays -%}{%- if name == long[0] -%}{%- assign wd = forloop.index0 -%}{%- endif -%}{%- endfor -%}
+{%- assign back = d | minus: 1 | modulo: 7 -%}
+{%- assign lead = wd | plus: 7 | minus: back | modulo: 7 -%}
+{%- assign n = 31 -%}
+{%- if dmy[1] == "April" or dmy[1] == "June" or dmy[1] == "September" or dmy[1] == "November" -%}{%- assign n = 30 -%}{%- endif -%}
+{%- if dmy[1] == "February" -%}
+  {%- assign n = 28 -%}
+  {%- assign y4 = y | modulo: 4 -%}{%- assign y100 = y | modulo: 100 -%}{%- assign y400 = y | modulo: 400 -%}
+  {%- if y4 == 0 and y100 != 0 -%}{%- assign n = 29 -%}{%- endif -%}
+  {%- if y400 == 0 -%}{%- assign n = 29 -%}{%- endif -%}
+{%- endif -%}
+{%- assign letters = "S,M,T,W,T,F,S" | split: "," -%}
+<!--lo:count-->
+<section class="lo-sec lo-scene lo-countdown" id="countdown" data-part="countdown" data-lo-clock="{{ content | countdown_target }}">
+  <div class="lo-bg" aria-hidden="true"><img src="{{ a }}sc-lake.webp" alt="" width="900" height="1574" loading="lazy"></div>
+  <h2>Counting down</h2>
+  <div role="timer"><p class="lo-big lo-n">{{ days }}</p><p>days to go</p><div class="lo-hms" hidden><div><b class="lo-n">00</b><span>hours</span></div><div><b class="lo-n">00</b><span>minutes</span></div><div><b class="lo-n">00</b><span>seconds</span></div></div></div>
+  {%- if d > 0 and y > 0 -%}
+  <div class="lo-cal"><p class="lo-mon">{{ dmy[1] }} {{ dmy[2] }}</p><div class="lo-grid" aria-hidden="true">
+    {%- for l in letters -%}<b>{{ l }}</b>{%- endfor -%}
+    {%- if lead > 0 -%}{%- for i in (1..lead) -%}<i></i>{%- endfor -%}{%- endif -%}
+    {%- for i in (1..n) -%}
+      {%- if i == d -%}<span class="lo-day">{{ i }}<svg viewBox="0 0 60 54"><path pathLength="100" d="M30 50C10 36 3 25 5 14C8 3 23 3 30 15C36 2 53 2 56 14C58 27 47 37 28 51"/></svg></span>{%- else -%}<span>{{ i }}</span>{%- endif -%}
+    {%- endfor -%}
+  </div></div>
+  {%- endif -%}
+</section>
+{%- endif -%}

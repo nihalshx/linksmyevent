@@ -1,0 +1,10 @@
+{%- comment -%} Thank you: the pond at evening, as the page closes. The lotus has closed again, the two swans have met and their necks make a heart, and a few painted petals fall, clear of the words. The words stand in the open sky, in the kit's soft light. {%- endcomment -%}
+{%- assign a = 'assets/' | asset_url -%}
+<img class="ty-full loy-pond" src="{{ a }}film-start.webp" alt="">
+<div class="ty-full loy-air"></div>
+<span class="ty-at loy-swans" style="left:16cqw;bottom:12cqh;width:68cqw;z-index:3;--d:0.3s" data-ty="fade"><img src="{{ a }}swans.webp" alt=""></span>
+<span class="ty-at" data-ty="fall" style="left:1cqw;top:0;width:calc(var(--u)*6);--x:4cqw;--d:-3s;--t:19s"><img src="{{ a }}petal1.webp" alt=""></span>
+<span class="ty-at" data-ty="fall" style="left:40cqw;top:38cqh;width:calc(var(--u)*4);--d:-10s;--t:24s"><img src="{{ a }}petal2.webp" alt=""></span>
+<span class="ty-at" data-ty="fall" style="left:66cqw;top:38cqh;width:calc(var(--u)*5);--d:-6s;--t:21s"><img src="{{ a }}petal3.webp" alt=""></span>
+<span class="ty-at" data-ty="fall" style="left:91cqw;top:0;width:calc(var(--u)*5);--x:3cqw;--d:-15s;--t:26s"><img src="{{ a }}petal4.webp" alt=""></span>
+<div class="ty-words">{{ thanks.words | raw }}</div>

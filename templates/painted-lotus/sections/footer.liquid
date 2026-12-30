@@ -1,0 +1,8 @@
+<!--lo:bye-->
+{%- assign a = 'assets/' | asset_url -%}
+{%- comment -%} The closing: evening comes over the open lotus (the bud before sunrise fades in over it), and two swans swim together until their necks make a heart. Both follow the scroll. {%- endcomment -%}
+<section class="lo-sec lo-closing" id="footer" data-part="closing">
+  <div class="lo-last"><img src="{{ a }}cover.webp" alt="" width="1080" height="1920" loading="lazy"><img class="lo-dusk" src="{{ a }}film-start.webp" alt="" width="1080" height="1920" loading="lazy"><div class="lo-bye"><p class="lo-love">With love</p><p class="lo-names lo-two"><span>{{ content.people.primary }}</span>{% if content.people.secondary %} <span class="lo-amp">&amp;</span> <span>{{ content.people.secondary }}</span>{% endif %}</p></div><div class="lo-swans" aria-hidden="true"><img src="{{ a }}swans.webp" alt="" width="900" height="532" loading="lazy"><img src="{{ a }}swans.webp" alt="" width="900" height="532" loading="lazy"></div></div>
+</section>
+<!--lo:end-->
+<footer class="lo-made"><p>{% if runtime.showBadge %}<a class="badge" href="https://linksmyevent.com/?ref=badge" rel="nofollow noopener">Made with Linksmyevent</a><span aria-hidden="true"> · </span>{% endif %}<a href="{{ runtime.reportUrl }}" rel="nofollow">Report this page</a></p></footer>

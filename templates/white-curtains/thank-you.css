@@ -1,0 +1,53 @@
+.lme-ty {
+  --ty-script: 'Ephesis', 'Chilanka', 'Kalam', cursive;
+  --ty-text: 'Fanwood Text', 'Noto Serif Malayalam', 'Noto Serif Devanagari', serif;
+  --ty-ink: var(--ink, #24452a);
+  --ty-button: var(--deep, #24482b);
+  --ty-button-ink: var(--ondeep, #f7f8f0);
+  background: var(--bg, #f2f1ec);
+}
+.lme-ty .wjy-window {
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+.lme-ty .wjy-air {
+  background: radial-gradient(76% 30% at 50% 40%, rgba(250, 250, 247, 0.92) 45%, rgba(250, 250, 247, 0));
+}
+.lme-ty .wjy-roses {
+  rotate: -8deg;
+  filter: drop-shadow(0 12px 10px rgba(40, 60, 40, 0.35));
+}
+/* colour set 2: the art turns to cool blue, as on the page. This scene also opens a page of its own, so the palette
+   says it with two colours (clear in Garden): --tone turns the greens blue, --calm takes some colour out. */
+.lme-ty .wjy-tone,
+.lme-ty .wjy-calm {
+  z-index: 4;
+  pointer-events: none;
+}
+.lme-ty .wjy-tone {
+  background: var(--tone, transparent);
+  mix-blend-mode: hue;
+}
+.lme-ty .wjy-calm {
+  background: var(--calm, transparent);
+  mix-blend-mode: saturation;
+}
+.lme-ty .ty-words {
+  top: 27cqh;
+  width: calc(var(--u) * 76);
+  gap: calc(var(--u) * 1.2);
+  font-weight: 400;
+  font-size: calc(var(--u) * 5);
+}
+.lme-ty .ty-hi {
+  color: var(--ink, #24452a);
+  font-size: calc(var(--u) * 17);
+}
+.lme-ty .ty-names {
+  color: var(--soft, #3d6b42);
+}
+.lme-thanks {
+  --ty-corner: 2px;
+  --ty-edge: 8px;
+  --ty-edge-ink: #fffefb;
+}

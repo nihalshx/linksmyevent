@@ -138,5 +138,13 @@
   "the-garden-walk": {
     "version": "1.0.0",
     "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
+  },
+  "painted-lotus": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
+  },
+  "white-curtains": {
+    "version": "1.0.0",
+    "parts": ["opening", "cover", "countdown", "functions", "reply", "photos", "wishes"]
   }
 }

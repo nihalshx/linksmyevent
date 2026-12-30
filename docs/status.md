@@ -23,6 +23,18 @@ the reply is the platform's form in the kit's dress, photos open in the platform
 the platform's calendar files. All five are on the website and in the account, with pictures, films and share
 pictures, and the Deploy workflow publishes them on staging as premium. **Not checked:** real phones and Safari.
 
+**Ninth kit: two more designs (owner, 30 Dec 2026).** Both premium, built like Silver Locket, each with its own
+couple photos on the sample page and two colour sets:
+
+- **Painted Lotus** (`painted-lotus`, `lo-`): a lotus bud opens at sunrise in a silent film; a painted scene stays
+  still behind every part while the page scrolls over it; lace heart, porcelain plate, calendar page, gold frame
+  painted in with a brush stroke, a dove with a letter; the lotus closes and two swans meet at the end. Dawn and Pond.
+- **White Curtains** (`white-curtains`, `wj-`; the kit's "jasmine version"): sheer curtains open in a silent film
+  onto a misty garden with falling jasmine; photo in an arched window whose curtains open; plaster medallions for
+  the functions; the curtains close again at the end. Garden and Mist.
+
+The website and the account list 37 designs. **Not checked:** real phones and Safari.
+
 **Eighth kit: five more designs (owner, 29 Dec 2026).** Five more zips, built the same way, all premium, each with
 its own couple photos on the sample page:
 
@@ -42,7 +54,7 @@ its own couple photos on the sample page:
 show Sound and Skip buttons. Both are kept: the music starts only after the guest's tap and the Sound button turns
 it off. The couple has no switch for it. A design's own "reply sent" scene may now run up to 8 s before the
 platform's thank-you scene (`thanksWait`, was 5 s), so Paper Palace's boat and The Garden Walk's lantern finish.
-The website and the account list 35 designs. **Not checked:** real phones and Safari, and the music by ear.
+The website and the account listed 35 designs after these. **Not checked:** real phones and Safari, and the music by ear.
 
 **Balloon Post, and birthdays open (owner's kit, 29 Dec 2026).** The owner uploaded `Balloon Post.zip`: a child's
 birthday design (a teddy in a hot-air balloon rises through candy clouds in a film; the balloon travels with the

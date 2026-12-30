@@ -1,0 +1,62 @@
+{%- if content.functions.size > 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--lo:fns-->
+<section class="lo-sec lo-scene lo-functions" id="functions" data-part="celebrations">
+  <div class="lo-bg" aria-hidden="true"><img src="{{ a }}sc-dusk.webp" alt="" width="900" height="1574" loading="lazy"></div>
+  <h2>{% if content.functions.size > 1 %}The celebrations{% else %}The celebration{% endif %}</h2>
+  {%- for fn in content.functions -%}
+    {%- comment -%}
+      The kit picks each function's small framed painting from its name, in the kit's own order: turmeric (haldi),
+      henna (mehendi), drum (sangeet), glasses (reception), garlands and rings (wedding or engagement). Any other
+      name gets the two swans.
+    {%- endcomment -%}
+    {%- assign n = fn.name | downcase -%}
+    {%- assign kind = "other" -%}
+    {%- if n contains "haldi" or n contains "manjal" or n contains "ഹൽദി" or n contains "ഹല്‍ദി" or n contains "മഞ്ഞൾ" or n contains "हल्दी" -%}{%- assign kind = "haldi" -%}
+    {%- elsif n contains "mehendi" or n contains "mehndi" or n contains "mehedi" or n contains "mehdi" or n contains "mylanchi" or n contains "മെഹന്ദി" or n contains "മെഹന്തി" or n contains "മൈലാഞ്ചി" or n contains "मेहंदी" or n contains "मेहँदी" or n contains "मेंहदी" -%}{%- assign kind = "mehendi" -%}
+    {%- elsif n contains "sangeet" or n contains "സംഗീത" or n contains "संगीत" -%}{%- assign kind = "sangeet" -%}
+    {%- elsif n contains "reception" or n contains "റിസപ്ഷൻ" or n contains "സൽക്കാരം" or n contains "വിരുന്ന്" or n contains "रिसेप्शन" -%}{%- assign kind = "reception" -%}
+    {%- elsif n contains "wedding" or n contains "nikah" or n contains "shaadi" or n contains "muhurt" or n contains "engagement" or n contains "nischay" or n contains "വിവാഹ" or n contains "നിക്കാഹ്" or n contains "കല്യാണ" or n contains "നിശ്ചയ" or n contains "विवाह" or n contains "शादी" or n contains "निकाह" or n contains "सगाई" -%}{%- assign kind = "wedding" -%}
+    {%- endif -%}
+    {%- assign long = fn.startsAt | date_local | split: ", " -%}
+    {%- assign dm = fn.startsAt | date_local: "day" | split: " " %}
+  <div class="lo-fn" id="{{ fn.id }}"><img class="lo-medal" src="{{ a }}fn-{{ kind }}.webp" alt="" width="420" height="420" loading="lazy"><div><h3>{{ fn.name }}</h3><p><b>{{ long[0] }}, {{ dm[0] }} {{ dm[1] }}</b><br>{{ fn.startsAt | time_local }}{% if fn.endsAt %} to {{ fn.endsAt | time_local }}{% endif %}</p></div></div>
+  {%- endfor %}
+</section>
+
+{%- comment -%} One card per place in the cypress avenue, with the functions held there, as in the kit. Amaranth hangs from the top; a flower lies on each card. {%- endcomment -%}
+{%- assign places = content.functions | map: "venueName" | uniq -%}
+{%- assign sprigs = "peony,lily,sweetpea" | split: "," -%}
+{%- assign sprigW = "460,460,380" | split: "," -%}
+{%- assign sprigH = "428,487,479" | split: "," -%}
+<section class="lo-sec lo-scene lo-venue" id="venue" data-part="places">
+  <div class="lo-bg" aria-hidden="true"><img src="{{ a }}sc-avenue.webp" alt="" width="900" height="1574" loading="lazy"></div>
+  <img class="lo-deco lo-am1" src="{{ a }}amaranth.webp" alt="" aria-hidden="true" width="420" height="567" loading="lazy"><img class="lo-deco lo-am2" src="{{ a }}amaranth.webp" alt="" aria-hidden="true" width="420" height="567" loading="lazy">
+  <h2>Where to find us</h2>
+  {%- for place in places -%}
+    {%- assign mine = content.functions | where: "venueName", place -%}
+    {%- assign first = mine | first -%}
+    {%- assign at = forloop.index0 | modulo: 3 -%}
+    {%- assign said = "" %}
+  <div class="lo-card"><p class="lo-for">{% for fn in mine %}{{ fn.name }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p><h3>{{ place }}</h3>
+    {%- if first.address %}<p>{{ first.address }}</p>{% endif -%}
+    {%- for fn in mine -%}{%- if fn.notes -%}{%- unless said contains fn.notes -%}<p class="lo-notes">{{ fn.notes }}</p>{%- assign said = said | append: fn.notes -%}{%- endunless -%}{%- endif -%}{%- endfor -%}
+    {%- comment -%} The couple's switch (the kit's own): a live Google map of the place. {%- endcomment -%}
+    {%- if content.settings.liveMap -%}{%- assign embed = first | maps_embed -%}{%- if embed != "" -%}<iframe src="{{ embed }}" title="Map of {{ place }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>{%- endif -%}{%- endif -%}
+    <div class="lo-acts"><a class="lo-btn" href="{{ first | maps_directions }}" target="_blank" rel="noopener" aria-label="Get directions to {{ place }}">Get directions</a>{% for fn in mine %}<a class="lo-btn lo-ghost" href="{{ fn | ics_url }}" download aria-label="Add {{ fn.name }} to your calendar">Add {% if mine.size > 1 %}{{ fn.name }} {% endif %}to calendar</a>{% endfor %}</div><img class="lo-deco lo-sprig" src="{{ a }}{{ sprigs[at] }}.webp" alt="" aria-hidden="true" width="{{ sprigW[at] }}" height="{{ sprigH[at] }}" loading="lazy"></div>
+  {%- endfor %}
+</section>
+
+{%- assign worn = false -%}
+{%- for fn in content.functions -%}{%- if fn.dressCode -%}{%- assign worn = true -%}{%- endif -%}{%- endfor -%}
+{%- if worn -%}
+{%- comment -%} What to wear: five dabs of paint (the kit's own colours and brush filter) and a list on paper, in a dressing room with silk sarees. {%- endcomment -%}
+{%- assign hues = "#e8a9b8,#8f79ad,#8fa98c,#f6e7cf,#c9a45c" | split: "," -%}
+<section class="lo-sec lo-scene lo-dress" id="dress">
+  <div class="lo-bg" aria-hidden="true"><img src="{{ a }}sc-room.webp" alt="" width="900" height="1574" loading="lazy"></div>
+  <div class="lo-letter"><h2>What to wear</h2>
+  {%- unless content.settings.dressColours == false %}<div class="lo-hues" aria-hidden="true">{% for c in hues %}<svg viewBox="0 0 62 50"><filter id="lo-hb{{ forloop.index0 }}" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".02 .16" numOctaves="3" seed="{{ forloop.index0 | plus: 3 }}"/><feDisplacementMap in="SourceGraphic" scale="13" xChannelSelector="R" yChannelSelector="G"/></filter><g filter="url(#lo-hb{{ forloop.index0 }})" fill="none" stroke-linecap="round"><path d="M14 15L48 13L16 26L48 25L18 37L46 36" stroke="{{ c }}" stroke-width="13"/><path d="M16 12L45 10M18 23L44 22M20 34L42 33" stroke="#fff" stroke-opacity=".38" stroke-width="2.4"/></g></svg>{% endfor %}</div>{% endunless -%}
+  <dl class="lo-list">{% for fn in content.functions %}{% if fn.dressCode %}<dt>{{ fn.name }}</dt><dd>{{ fn.dressCode }}</dd>{% endif %}{% endfor %}</dl></div>
+</section>
+{%- endif -%}
+{%- endif -%}

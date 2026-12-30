@@ -1,0 +1,46 @@
+.lme-ty {
+  --ty-script: 'Italianno', 'Chilanka', 'Kalam', cursive;
+  --ty-text: 'Spectral', 'Noto Serif Malayalam', 'Noto Serif Devanagari', serif;
+  --ty-ink: var(--ink, #3f2f4d);
+  --ty-button: var(--deep, #54406a);
+  --ty-button-ink: var(--on-deep, #fdf1ec);
+  background: var(--bg, #f5ede3);
+}
+.lme-ty .loy-pond {
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+/* the kit's soft light behind the names */
+.lme-ty .loy-air {
+  background: radial-gradient(
+    80% 30% at 50% 26%,
+    rgba(250, 241, 232, 0.6),
+    rgba(250, 241, 232, 0.32) 55%,
+    rgba(250, 241, 232, 0)
+  );
+}
+.lme-ty .loy-swans {
+  -webkit-mask: linear-gradient(#000 84%, transparent);
+  mask: linear-gradient(#000 84%, transparent);
+  filter: brightness(0.93) saturate(0.9);
+}
+.lme-ty .ty-words {
+  top: 8cqh;
+  width: calc(var(--u) * 80);
+  gap: calc(var(--u) * 1.2);
+  font-weight: 400;
+  font-size: calc(var(--u) * 4.6);
+}
+.lme-ty .ty-hi {
+  font-size: calc(var(--u) * 20);
+  line-height: 0.9;
+}
+.lme-ty .ty-names {
+  color: var(--soft, #8a4a68);
+  font-weight: 700;
+}
+.lme-thanks {
+  --ty-corner: 2px;
+  --ty-edge: 8px;
+  --ty-edge-ink: #fffaf5;
+}

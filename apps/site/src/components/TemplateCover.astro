@@ -76,6 +76,10 @@ import velvetHour from './covers/velvet-hour.html?raw'
 import velvetHourOpening from './covers/velvet-hour-opening.html?raw'
 import theGardenWalk from './covers/the-garden-walk.html?raw'
 import theGardenWalkOpening from './covers/the-garden-walk-opening.html?raw'
+import paintedLotus from './covers/painted-lotus.html?raw'
+import paintedLotusOpening from './covers/painted-lotus-opening.html?raw'
+import whiteCurtains from './covers/white-curtains.html?raw'
+import whiteCurtainsOpening from './covers/white-curtains-opening.html?raw'
 import shikaraLake from './covers/shikara-lake.html?raw'
 import shikaraLakeOpening from './covers/shikara-lake-opening.html?raw'
 import kavadNights from './covers/kavad-nights.html?raw'
@@ -131,6 +135,8 @@ const covers: Record<CoverId, string> = {
   'silver-locket': silverLocket,
   'velvet-hour': velvetHour,
   'the-garden-walk': theGardenWalk,
+  'painted-lotus': paintedLotus,
+  'white-curtains': whiteCurtains,
   'kavad-nights': kavadNights,
 }
 /** Each design's opening (its envelope) as a picture of the real one, for the looping cards (board SaasHome2). */
@@ -169,6 +175,8 @@ const openings: Partial<Record<CoverId, string>> = {
   'silver-locket': silverLocketOpening,
   'velvet-hour': velvetHourOpening,
   'the-garden-walk': theGardenWalkOpening,
+  'painted-lotus': paintedLotusOpening,
+  'white-curtains': whiteCurtainsOpening,
   'kavad-nights': kavadNightsOpening,
 }
 const { id, loopOpening = false, sizes, later = false, film = true } = Astro.props

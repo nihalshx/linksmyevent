@@ -1,0 +1,12 @@
+{%- comment -%} Thank you: the open window and its misty garden. The jasmine garland drops in and hangs, white roses come up at the lower corner, clear of the button's place, a few jasmine flowers fall, and the words stand in the open sky. {%- endcomment -%}
+{%- assign a = 'assets/' | asset_url -%}
+<img class="ty-full wjy-window" src="{{ a }}cover.webp" alt="">
+<div class="ty-full wjy-air"></div>
+<span class="ty-at" style="left:-6cqw;top:-2cqh;width:112cqw;z-index:3;--d:0.1s" data-ty="drop"><img src="{{ a }}garland.webp" alt="" data-ty="hang"></span>
+<span class="ty-at" style="right:-9cqw;bottom:11cqh;width:calc(var(--u)*36);z-index:3;--d:0.5s" data-ty="rise"><img class="wjy-roses" src="{{ a }}roses.webp" alt="" data-ty="sway"></span>
+<span class="ty-at" style="left:14cqw;top:-6cqh;width:calc(var(--u)*5);z-index:3;--d:0.4s"><img src="{{ a }}jas1.webp" alt="" data-ty="fall"></span>
+<span class="ty-at" style="left:66cqw;top:-6cqh;width:calc(var(--u)*4);z-index:3;--d:3.6s"><img src="{{ a }}jas2.webp" alt="" data-ty="fall" style="--d:3.6s"></span>
+<span class="ty-at" style="left:38cqw;top:-6cqh;width:calc(var(--u)*3.4);z-index:3;--d:6.8s"><img src="{{ a }}jas3.webp" alt="" data-ty="fall" style="--d:6.8s"></span>
+<div class="ty-full wjy-tone"></div>
+<div class="ty-full wjy-calm"></div>
+<div class="ty-words">{{ thanks.words | raw }}</div>

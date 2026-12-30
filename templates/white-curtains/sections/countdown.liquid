@@ -1,0 +1,10 @@
+{%- assign days = content.mainDate | countdown -%}
+{%- comment -%} The kit's countdown is gone once the day is here. Without JavaScript only the days show. {%- endcomment -%}
+{%- if days >= 0 -%}
+{%- assign a = 'assets/' | asset_url -%}
+<!--wj:count-->
+<section class="wj-sec wj-countdown" id="countdown" data-part="countdown" data-wj-clock="{{ content | countdown_target }}">
+  <img class="wj-roses" src="{{ a }}roses.webp" alt="" width="620" height="683" loading="lazy"><h2>Counting down</h2>
+  <div role="timer"><p class="wj-big wj-n">{{ days }}</p><p>days to go</p><div class="wj-hms" hidden><div><b class="wj-n">00</b><span>hours</span></div><div><b class="wj-n">00</b><span>minutes</span></div><div><b class="wj-n">00</b><span>seconds</span></div></div></div>
+</section>
+{%- endif -%}
