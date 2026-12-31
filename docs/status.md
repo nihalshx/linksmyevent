@@ -23,6 +23,15 @@ the reply is the platform's form in the kit's dress, photos open in the platform
 the platform's calendar files. All five are on the website and in the account, with pictures, films and share
 pictures, and the Deploy workflow publishes them on staging as premium. **Not checked:** real phones and Safari.
 
+**Staging is open to people with the link (owner, 31 Dec 2026).** The owner wants friends to try it, so
+Cloudflare Access no longer stands in front of `staging.linksmyevent.com` (the Access application "Linksmyevent
+staging" now covers `admin.staging.linksmyevent.com` only; the admin panel and its test door are unchanged). To
+keep the copy out of Google, every answer from staging carries `X-Robots-Tag: noindex, nofollow`: the site Worker
+adds it when `NOINDEX = "1"` (staging only, `apps/site/worker/noindex.ts`), and `scripts/staging-noindex.mjs`
+adds it to the built `_headers` for the ready-made files. Still true on staging: the person check uses
+Cloudflare's always-pass test key, payments use Razorpay's test key, and `beta_unlimited` is on. **To close it
+again:** add `staging.linksmyevent.com` back to that Access application.
+
 **Ninth kit: two more designs (owner, 30 Dec 2026).** Both premium, built like Silver Locket, each with its own
 couple photos on the sample page and two colour sets:
 

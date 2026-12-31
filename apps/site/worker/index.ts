@@ -1,5 +1,6 @@
 import { handle } from '@astrojs/cloudflare/handler'
 import { isFilm, serveFilm } from './film'
+import { hideFromSearch } from './noindex'
 import { pageIsReal, routeRequest, toRender, wantsSiteNotFound } from './route'
 
 /**
@@ -19,28 +20,36 @@ interface Env {
   SITE_KV: KVNamespace
   /** Set in production only: the address pages hang off (`linksmyevent.com`). */
   PAGE_HOST?: string
+  /** Set on staging only: every answer asks search engines not to list it (worker/noindex.ts). */
+  NOINDEX?: string
+}
+
+async function answer(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const url = new URL(request.url)
+  if (isFilm(url)) return serveFilm(request, env.ASSETS)
+  const route = routeRequest(url, env.PAGE_HOST || undefined)
+  switch (route.kind) {
+    case 'redirect':
+      return Response.redirect(route.to, route.status)
+    case 'forward':
+      return (await pageIsReal(env.RENDER, url, route.page))
+        ? Response.redirect(route.to, 301)
+        : handle(request, env as never, ctx)
+    case 'account':
+      return env.APP.fetch(request)
+    case 'event': {
+      const res = await env.RENDER.fetch(toRender(request))
+      return wantsSiteNotFound(request, res) ? handle(request, env as never, ctx) : res
+    }
+    case 'notFound':
+      return handle(request, env as never, ctx)
+  }
 }
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const url = new URL(request.url)
-    if (isFilm(url)) return serveFilm(request, env.ASSETS)
-    const route = routeRequest(url, env.PAGE_HOST || undefined)
-    switch (route.kind) {
-      case 'redirect':
-        return Response.redirect(route.to, route.status)
-      case 'forward':
-        return (await pageIsReal(env.RENDER, url, route.page))
-          ? Response.redirect(route.to, 301)
-          : handle(request, env as never, ctx)
-      case 'account':
-        return env.APP.fetch(request)
-      case 'event': {
-        const res = await env.RENDER.fetch(toRender(request))
-        return wantsSiteNotFound(request, res) ? handle(request, env as never, ctx) : res
-      }
-      case 'notFound':
-        return handle(request, env as never, ctx)
-    }
+    const res = await answer(request, env, ctx)
+    // A WebSocket answer (101) cannot be copied; nothing here sends one, but leave it alone if it comes.
+    return env.NOINDEX === '1' && res.status !== 101 ? hideFromSearch(res) : res
   },
 }

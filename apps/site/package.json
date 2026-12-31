@@ -8,7 +8,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "typecheck": "astro check && tsc -p worker/tsconfig.json",
-    "deploy:staging": "CLOUDFLARE_ENV=staging astro build && wrangler deploy",
+    "deploy:staging": "CLOUDFLARE_ENV=staging astro build && node scripts/staging-noindex.mjs && wrangler deploy",
     "deploy:production": "tsx scripts/check-prices.ts production && CLOUDFLARE_ENV=production astro build && wrangler deploy",
     "images": "node scripts/make-images.cjs",
     "check:seo": "node scripts/check-site.mjs",

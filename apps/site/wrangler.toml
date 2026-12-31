@@ -47,7 +47,8 @@ services = [
   { binding = "APP", service = "lme-app-staging" },
 ]
 kv_namespaces = [{ binding = "SITE_KV", id = "680838ed55344c6f8880710f94474c62" }]
-vars = { API_ORIGIN = "https://api.staging.linksmyevent.com", TURNSTILE_SITE_KEY = "1x00000000000000000000AA" }
+# NOINDEX: staging is open to people with the link (owner, 31 Dec 2026), so it asks search engines not to list it.
+vars = { API_ORIGIN = "https://api.staging.linksmyevent.com", TURNSTILE_SITE_KEY = "1x00000000000000000000AA", NOINDEX = "1" }
 
 [env.production]
 name = "lme-site"
